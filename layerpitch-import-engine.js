@@ -218,7 +218,75 @@ function groupFilesBySequentialSlot(files) {
 const FOLDER_IMPORT_MODES = ['vertical-random', 'vertical', 'sequential', 'embranchement-vertical'];
 const FOLDER_IMPORT_AUDIO_RE = /\.(wav|mp3)$/i;
 const folderImportByName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+// ---- Fiche de réglages (28/11) : ce qu'un assistant peut dicter en plus de la structure ----
+// UNE seule définition, contrôlée deux fois : par le programme local avant l'envoi, puis par le Backstage avant d'appliquer (le plan
+// reçu est une donnée non fiable). Une clé inconnue est refusée : l'assistant ne doit pas promettre ce que LayerPitch ne sait pas faire.
+// Branchement mode par mode ; aujourd'hui : couches additives (vertical).
+const RECIPE_MODES = ['vertical'];
+const RECIPE_KEYS = {
+  vertical: ['layers', 'control', 'sliderLabel', 'sliderPoints', 'sliderStart', 'loopEngine', 'bpm', 'beatsPerBar', 'introBars', 'loopEndBar', 'loopCount', 'normalizeVolume', 'description', 'tags', 'note'],
+};
+const RECIPE_LOOP_COUNTS = ['infinite', 1, 2, 3, 5, 10];
+// Même nom de fichier quelle que soit la façon dont les accents sont écrits (macOS les décompose).
+const recipeFileKey = s => String(s || '').normalize('NFC');
+// Rend { errors: [textes], recipe } : recipe ne contient que des valeurs vérifiées, null s'il y a la moindre erreur.
+function checkRecipe(mode, raw, fileNames) {
+  if (!RECIPE_MODES.includes(mode)) return { errors: ['Les réglages ne sont pas encore pris en charge pour cette structure.'], recipe: null };
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { errors: ['La fiche de réglages doit être un objet JSON.'], recipe: null };
+  const errors = [], out = {};
+  const names = (fileNames || []).map(recipeFileKey);
+  const text = (v, max) => (typeof v === 'string' && v.trim() && v.length <= max ? v.trim() : null);
+  const int = (v, min, max) => (Number.isInteger(v) && v >= min && v <= max ? v : null);
+  const take = (key, value, message) => { if (value === null) errors.push(key + ' : ' + message); else out[key] = value; };
+  Object.keys(raw).forEach(k => { if (!RECIPE_KEYS[mode].includes(k)) errors.push('Réglage inconnu : ' + String(k).slice(0, 40)); });
+  const has = k => raw[k] !== undefined;
+  if (has('layers')) {
+    const list = Array.isArray(raw.layers) ? raw.layers : [];
+    const seen = new Set(), layers = [];
+    list.forEach(l => {
+      const file = l && typeof l.file === 'string' ? recipeFileKey(l.file) : '';
+      if (!names.includes(file)) { errors.push('layers : fichier inconnu « ' + file.slice(0, 80) + ' »'); return; }
+      if (seen.has(file)) { errors.push('layers : fichier cité deux fois « ' + file.slice(0, 80) + ' »'); return; }
+      seen.add(file);
+      if (l.name !== undefined && text(l.name, 80) === null) errors.push('layers : nom de couche vide ou trop long');
+      layers.push(l.name !== undefined ? { file, name: String(l.name).trim() } : { file });
+    });
+    if (list.length !== names.length || seen.size !== names.length) errors.push('layers : cite chaque fichier une fois, de la première couche à la dernière');
+    out.layers = layers;
+  }
+  if (has('control')) take('control', ['buttons', 'slider'].includes(raw.control) ? raw.control : null, '« buttons » ou « slider »');
+  if (out.control === 'slider' && names.length < 2) errors.push('control : un curseur demande au moins deux couches');
+  ['sliderLabel', 'sliderPoints', 'sliderStart'].forEach(k => { if (has(k) && raw.control !== 'slider') errors.push(k + ' : ne vaut qu\'avec « control » : « slider »'); });
+  if (has('sliderLabel')) take('sliderLabel', text(raw.sliderLabel, 60), '60 caractères au plus');
+  if (has('sliderStart')) take('sliderStart', int(raw.sliderStart, 0, 100), 'un entier de 0 à 100');
+  if (has('sliderPoints')) {
+    const p = raw.sliderPoints;
+    const ok = Array.isArray(p) && p.length === names.length - 1 && p.every((v, i) => int(v, 1, 99) !== null && (i === 0 || v > p[i - 1]));
+    take('sliderPoints', ok ? p.slice() : null, (names.length - 1) + ' pourcentage(s) croissant(s), entre 1 et 99 (entrée de chaque couche après la première)');
+  }
+  if (has('loopEngine')) take('loopEngine', ['simple', 'quantized'].includes(raw.loopEngine) ? raw.loopEngine : null, '« simple » ou « quantized »');
+  if (has('bpm')) take('bpm', typeof raw.bpm === 'number' && raw.bpm >= 20 && raw.bpm <= 400 ? raw.bpm : null, 'un nombre de 20 à 400');
+  if (has('beatsPerBar')) take('beatsPerBar', int(raw.beatsPerBar, 1, 16), 'un entier de 1 à 16');
+  if (has('introBars')) take('introBars', int(raw.introBars, 1, 999), 'un nombre de mesures (1 à 999)');
+  if (has('loopEndBar')) take('loopEndBar', int(raw.loopEndBar, 1, 9999), 'le numéro de la dernière mesure de la boucle (intro comprise)');
+  if (has('loopCount')) take('loopCount', RECIPE_LOOP_COUNTS.includes(raw.loopCount) ? raw.loopCount : null, '« infinite », 1, 2, 3, 5 ou 10');
+  // Un moteur « simple » reboucle tout le fichier : les réglages au tempo n'existent qu'en « quantized » (donner « loopEndBar » le suffit).
+  const quantized = raw.loopEngine === 'quantized' || (!has('loopEngine') && has('loopEndBar'));
+  if (raw.loopEngine === 'simple' && ['introBars', 'loopEndBar', 'loopCount'].some(has)) errors.push('loopEngine : « simple » reboucle le fichier entier, sans « introBars », « loopEndBar » ni « loopCount »');
+  else if (!quantized && (has('introBars') || has('loopCount'))) errors.push('introBars / loopCount : demandent « loopEngine » : « quantized »');
+  if (quantized && !has('bpm')) errors.push('loopEngine : le bouclage quantifié demande « bpm »');
+  if (out.introBars && out.loopEndBar && out.introBars >= out.loopEndBar) errors.push('introBars : doit être plus petit que « loopEndBar »');
+  if (has('normalizeVolume')) take('normalizeVolume', typeof raw.normalizeVolume === 'boolean' ? raw.normalizeVolume : null, 'true ou false');
+  if (has('description')) take('description', text(raw.description, 1000), '1000 caractères au plus');
+  if (has('note')) take('note', text(raw.note, 500), '500 caractères au plus');
+  if (has('tags')) {
+    const ok = Array.isArray(raw.tags) && raw.tags.length >= 1 && raw.tags.length <= 20 && raw.tags.every(t => text(t, 40) !== null && !t.includes(','));
+    take('tags', ok ? raw.tags.map(t => t.trim()) : null, '1 à 20 mots-clés de 40 caractères au plus, sans virgule');
+  }
+  return { errors, recipe: errors.length ? null : out };
+}
 const engine = {
+  RECIPE_MODES, recipeFileKey, checkRecipe,
   titleFromFilename, parseAudioFilenameHints, parseIntroBarsHint, titleFromFilenameStrippingHints, guessSequentialRole,
   nameFamilyKey, stripVariantSuffix, stripVariantSuffixLoose, groupFilesByNameFamily, firstFilenameHints,
   isTransitionFile, folderImportNumber, pairLoopsWithTransitions, guessFolderStructure, groupFilesBySequentialSlot,

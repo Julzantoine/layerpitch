@@ -145,6 +145,44 @@ function openRoleGridDialog(opts) {
 }
 if (typeof window !== 'undefined') window.openRoleGridDialog = openRoleGridDialog;
 
+// Fiche de réglages dictée à l'assistant (28/11), déjà vérifiée par checkRecipe : posée sur un morceau à couches additives.
+function applyVerticalRecipe(track, layerFiles, recipe) {
+  const names = new Map((recipe.layers || []).map(l => [l.file, l.name]));
+  track.layers.forEach((l, i) => { const n = names.get(recipeFileKey(layerFiles[i].name)); if (n) l.label = n; });
+  if (recipe.bpm) track.bpm = recipe.bpm;
+  if (recipe.beatsPerBar || recipe.bpm) track.beatsPerBar = recipe.beatsPerBar || 4;
+  if (recipe.loopEngine === 'simple') track.loopEngine = 'simple';
+  else if (recipe.loopEngine === 'quantized' || recipe.loopEndBar) {
+    track.loopEngine = 'quantized';
+    track.startTrackBeat = 0;
+    if (recipe.introBars) track.loopInBeat = recipe.introBars * track.beatsPerBar;
+    if (recipe.loopEndBar) track.loopOutBeat = recipe.loopEndBar * track.beatsPerBar; // absente : fin du fichier
+    track.maxLoops = typeof recipe.loopCount === 'number' ? recipe.loopCount : null;
+  }
+  if (recipe.normalizeVolume !== undefined) track.normalizeVolume = recipe.normalizeVolume;
+  if (recipe.description) track.description = recipe.description;
+  if (recipe.tags) track.tags = recipe.tags.join(', ');
+  if (recipe.note) track.implementationNote = recipe.note;
+  if (recipe.control === 'slider' && track.layers.length >= 2) {
+    if (!fxOpen('rtpc')) { window.LayerPitchNotify.error(tr('importRecipeSliderClosed')); return; }
+    // Une couche écartée dans la fenêtre change le nombre de zones : les limites dictées ne valent plus, découpage égal.
+    const points = (recipe.sliderPoints || []).length === track.layers.length - 1 ? recipe.sliderPoints.map(v => v / 100) : [];
+    track.fxSliders = [{ id: genId(), label: recipe.sliderLabel || tr('importRecipeSliderName'), defaultValue: recipe.sliderStart !== undefined ? recipe.sliderStart / 100 : 1,
+      smoothSec: 0.15, visible: true, bindings: [], thresholds: [], intensity: { bounds: points } }];
+  }
+}
+// Ce que la fenêtre de confirmation montre de la fiche, pour que le compositeur le voie AVANT de créer le morceau.
+function recipeSummaryHtml(recipe) {
+  const bits = [];
+  if (recipe.control) bits.push(tr(recipe.control === 'slider' ? 'importRecipeSlider' : 'importRecipeButtons'));
+  if (recipe.loopEngine) bits.push(tr(recipe.loopEngine === 'simple' ? 'importRecipeSimple' : 'importRecipeQuantized'));
+  if (recipe.bpm) bits.push(recipe.bpm + ' BPM');
+  if (recipe.loopEndBar) bits.push(tr('importRecipeLoop', { from: (recipe.introBars || 0) + 1, to: recipe.loopEndBar }));
+  if (typeof recipe.loopCount === 'number') bits.push(tr('importRecipeCount', { n: recipe.loopCount }));
+  if (recipe.normalizeVolume) bits.push(tr('importRecipeNormalize'));
+  if (recipe.tags) bits.push(recipe.tags.join(', '));
+  return bits.length ? '<br><strong>' + tr('importRecipeIntro') + '</strong> ' + escapeHtml(bits.join(' · ')) : '';
+}
 // Vertical : une couche par fichier. Rien n'est supposé : chaque fichier est une couche, sauf ceux que le compositeur écarte.
 // Morceau statique : l'unique fichier devient la piste ; titre, tempo et mesures lus dans son nom comme au choix d'un fichier.
 function importFolderAsStatic(title, files) {
@@ -156,19 +194,25 @@ function importFolderAsStatic(title, files) {
   registerImportedTrack(track, 1);
   probeImportedDurations(track, [[layer, f]]);
 }
-function importFolderAsVertical(title, files) {
+function importFolderAsVertical(title, files, recipe) {
+  if (recipe && recipe.layers) { // ordre dicté des couches
+    const rank = new Map(recipe.layers.map((l, i) => [l.file, i]));
+    files = files.slice().sort((a, b) => rank.get(recipeFileKey(a.name)) - rank.get(recipeFileKey(b.name)));
+  }
   openRoleGridDialog({
     title: tr('importFolderGroupedTitle', { title }), files, requiredRole: 'layer',
-    summary: tr('importFolderVerticalSummary', { files: files.length }),
+    summary: tr('importFolderVerticalSummary', { files: files.length }) + (recipe ? recipeSummaryHtml(recipe) : ''),
     roles: [{ value: 'layer', label: tr('importFolderRoleLayer') }, { value: 'skip', label: tr('vrsBatchSkipOption') }],
     defaultRole: () => 'layer',
     onConfirm: st => {
       const chosen = files.filter((f, i) => st.roles[i] === 'layer');
       const track = newFolderImportTrack(title, 'vertical');
       chosen.forEach(f => track.layers.push({ id: genId(), label: titleFromFilenameStrippingHints(f.name), remoteFile: null, pendingFile: f }));
+      if (recipe) applyVerticalRecipe(track, chosen, recipe);
       registerImportedTrack(track, chosen.length);
       probeImportedDurations(track, track.layers.map((l, i) => [l, chosen[i]]));
-      offerTrackTempoFromFilenames(track, chosen, true);
+      // Boucle dictée : rien à proposer ; moteur simple ou intro dictée : le tempo seul (les mesures des noms ne l'écrasent pas).
+      if (!(recipe && recipe.loopEndBar)) offerTrackTempoFromFilenames(track, chosen, !(recipe && (recipe.loopEngine === 'simple' || recipe.introBars)));
     }
   });
 }
@@ -429,7 +473,8 @@ function openFolderImportDialog(folder) {
     else if (state.mode === 'vertical-random') importFolderAsVerticalRandom(title, files);
     else if (state.mode === 'sequential') importFolderAsSequential(title, files);
     else if (state.mode === 'embranchement-vertical') importFolderAsEmbranchement(title, files);
-    else importFolderAsVertical(title, files);
+    // La fiche ne vaut que pour la structure pour laquelle elle a été écrite : changée à l'écran, elle est laissée de côté.
+    else importFolderAsVertical(title, files, state.mode === folder.presetMode ? folder.recipe : null);
   });
   overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
 }

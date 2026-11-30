@@ -58,7 +58,14 @@ async function openPendingImport(id) {
     }
     pendingImportDownload = null; renderPendingImports();
     const plan = p.plan || {};
+    // Réglages dictés : revérifiés ici (donnée reçue, non fiable). Refusés en bloc plutôt qu'appliqués à moitié.
+    let recipe = null;
+    if (plan.settings) {
+      recipe = checkRecipe(plan.mode, plan.settings, out.map(f => f.name)).recipe;
+      if (!recipe) window.LayerPitchNotify.error(tr('importRecipeIgnored'));
+    }
     openFolderImportDialog({
+      recipe,
       name: p.title || plan.folder || '', files: out.sort(folderImportByName), ignored: [],
       presetMode: ['vertical', 'vertical-random', 'sequential', 'embranchement-vertical', 'static'].includes(plan.mode) ? plan.mode : null,
       onRegistered: () => finishPendingImport(id, 'added'),

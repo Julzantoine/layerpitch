@@ -5,7 +5,7 @@ const {
   titleFromFilename, parseAudioFilenameHints, parseIntroBarsHint, titleFromFilenameStrippingHints, guessSequentialRole,
   nameFamilyKey, stripVariantSuffix, stripVariantSuffixLoose, groupFilesByNameFamily, firstFilenameHints,
   isTransitionFile, folderImportNumber, pairLoopsWithTransitions, guessFolderStructure, groupFilesBySequentialSlot,
-  FOLDER_IMPORT_MODES, FOLDER_IMPORT_AUDIO_RE, folderImportByName,
+  FOLDER_IMPORT_MODES, FOLDER_IMPORT_AUDIO_RE, folderImportByName, checkRecipe, recipeFileKey,
 } = window.LayerPitchImportEngine;
 if (typeof window !== 'undefined') window.parseAudioFilenameHints = parseAudioFilenameHints;
 // Choix d'un fichier un par un (bouton « Choisir un WAV »), qui ne lisait pas le nom alors que le dépôt groupé le lisait (21/10).
