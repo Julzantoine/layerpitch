@@ -221,7 +221,12 @@
       if (!next) {
         clearInterval(vrSchedulerTimer); vrSchedulerTimer = null;
         // Fin demandée depuis une section libre, sans outro : le fondu de sortie vient d'être programmé, on arrête après lui.
-        if (vrLeftFreeAtEnd) { vrLeftFreeAtEnd = false; vrFreeEndTimer = setTimeout(finishVR, VR_FREE_FADE_SEC * 1000 + 50); return; }
+        if (vrLeftFreeAtEnd) {
+          vrLeftFreeAtEnd = false;
+          vrFreeEndTimer = setTimeout(finishVR, VR_FREE_FADE_SEC * 1000 + 50);
+          if (chainHooks) chainHooks.onFinalBoundary(vrNextStartCtxTime); // hybride : la suivante démarre sous le fondu
+          return;
+        }
         armVRFinalEnd();
         if (chainHooks) chainHooks.onFinalBoundary(vrNextStartCtxTime);
         return;

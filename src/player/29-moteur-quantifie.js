@@ -122,7 +122,12 @@
     chainFinishRequested = true;
     if (!playing) return;
     if (isSequential) goToEndRequested = true;
-    else if (isVerticalRandom) { if (sectionScheduler) sectionScheduler.requestGoToEnd(); }
+    else if (isVerticalRandom) {
+      if (!sectionScheduler) return;
+      sectionScheduler.requestGoToEnd();
+      // Couches libres : aucune fin de cycle à attendre, la section ne finirait jamais seule -- on la quitte tout de suite.
+      if (vrFree) { vrLeftFreeAtEnd = !outroBuffer; leaveFreeSection(); }
+    }
     else if (!useQuantizedLoop && !isEmbrVert) armChainEndSimple();
   }
   // Coupe la section à cet instant, avec un fondu. La suivante démarre au début du fondu.

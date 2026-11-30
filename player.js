@@ -5596,7 +5596,12 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     chainFinishRequested = true;
     if (!playing) return;
     if (isSequential) goToEndRequested = true;
-    else if (isVerticalRandom) { if (sectionScheduler) sectionScheduler.requestGoToEnd(); }
+    else if (isVerticalRandom) {
+      if (!sectionScheduler) return;
+      sectionScheduler.requestGoToEnd();
+      // Couches libres : aucune fin de cycle à attendre, la section ne finirait jamais seule -- on la quitte tout de suite.
+      if (vrFree) { vrLeftFreeAtEnd = !outroBuffer; leaveFreeSection(); }
+    }
     else if (!useQuantizedLoop && !isEmbrVert) armChainEndSimple();
   }
   // Coupe la section à cet instant, avec un fondu. La suivante démarre au début du fondu.
@@ -6670,7 +6675,12 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
       if (!next) {
         clearInterval(vrSchedulerTimer); vrSchedulerTimer = null;
         // Fin demandée depuis une section libre, sans outro : le fondu de sortie vient d'être programmé, on arrête après lui.
-        if (vrLeftFreeAtEnd) { vrLeftFreeAtEnd = false; vrFreeEndTimer = setTimeout(finishVR, VR_FREE_FADE_SEC * 1000 + 50); return; }
+        if (vrLeftFreeAtEnd) {
+          vrLeftFreeAtEnd = false;
+          vrFreeEndTimer = setTimeout(finishVR, VR_FREE_FADE_SEC * 1000 + 50);
+          if (chainHooks) chainHooks.onFinalBoundary(vrNextStartCtxTime); // hybride : la suivante démarre sous le fondu
+          return;
+        }
         armVRFinalEnd();
         if (chainHooks) chainHooks.onFinalBoundary(vrNextStartCtxTime);
         return;
@@ -7326,7 +7336,8 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
       finishAt(mode, points, fadeSec) {
         chainFinishRequested = true;
         if (!playing) return;
-        const target = mode === 'beat' || mode === 'bar' || mode === 'point' ? chainNextExitSec(mode, points) : null;
+        // Couches libres : ni grille ni points de transition, la sortie passe par la fin demandée (fondu de la section libre).
+        const target = !vrFree && (mode === 'beat' || mode === 'bar' || mode === 'point') ? chainNextExitSec(mode, points) : null;
         if (target != null) chainCutAt(target, fadeSec);
         else chainRequestEnd();
       },
