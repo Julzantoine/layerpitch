@@ -354,6 +354,7 @@ window.LayerPlayerCore = {
   fetchAudio,
   fetchAudioBytes,
   createSectionPlaybackScheduler,
+  pickPoolIndex,
   PLAYABLE_MODES,
   WAVEFORM_STYLES,
   setWaveformStyle,

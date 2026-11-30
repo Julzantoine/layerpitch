@@ -161,6 +161,7 @@
                 <label style="margin-top:8px">${tr('labelFieldLabel')}</label><input type="text" placeholder="${tr('altLabelPlaceholder')}" data-pool-alt-field="label" data-ti="${ti}" data-si="${sci}" data-pi="${pi}" data-ai="${ai}" value="${escapeAttr(alt.label)}">
                 <label style="margin-top:8px" data-adv>${tr('altVolumeLabel')}</label><input data-adv type="number" step="0.5" min="-24" max="12" data-pool-alt-field="volumeDb" data-ti="${ti}" data-si="${sci}" data-pi="${pi}" data-ai="${ai}" value="${alt.volumeDb || 0}" style="max-width:120px">
                 <div class="hint-inline" data-adv>${tr('altVolumeHint')}</div>
+                ${currentUserIsAdmin ? `<div data-adv><label style="margin-top:8px">${tr('altWeightLabel')} · ${tr('fxAdminOnlyHint')}</label><input type="number" step="1" min="1" max="100" placeholder="50" data-pool-alt-field="weight" data-ti="${ti}" data-si="${sci}" data-pi="${pi}" data-ai="${ai}" value="${alt.weight || ''}" style="max-width:120px"><div class="hint-inline">${tr('altWeightHint')}</div></div>` : ''}
                 ${currentUserIsAdmin && section.freeLayers && !alt.pendingFile && !alt.remoteFile ? silenceDurationHtml(alt, ti, sci, pi, ai) : ''}
               `;
               const altCtrlHost = altRow.querySelector('[data-role="poolAltFileCtrl"]');

@@ -1073,6 +1073,26 @@ function vrSectionIsPlayable(track, idx) {
 //   { type: 'intro' }
 //   { type: 'section', index, isFirstEverForThisSection }
 //   { type: 'outro' }
+/* ---- Tirage d'une variation de pool, avec poids (30/11, chantier Wwise) ----
+   alternative.weight : de 1 à 100, 50 si vide (comme Wwise). skip : variation à écarter (anti-répétition immédiate),
+   ou undefined. Sans aucun poids réglé, le tirage reste exactement celui d'avant (mêmes appels au hasard : les prises
+   automatiques à graine fixe ne changent pas). */
+function pickPoolIndex(alternatives, n, skip, rand) {
+  const R = rand || Math.random;
+  const alts = alternatives || [];
+  const weightOf = i => { const w = alts[i] && Number(alts[i].weight); return w > 0 ? Math.min(100, w) : 50; };
+  const avoid = n > 1 && skip !== undefined;
+  if (!alts.some(a => a && Number(a.weight) > 0)) {
+    let idx = Math.floor(R() * n);
+    if (avoid) while (idx === skip) idx = Math.floor(R() * n);
+    return idx;
+  }
+  const candidates = [];
+  for (let i = 0; i < n; i++) if (!(avoid && i === skip)) candidates.push(i);
+  let x = R() * candidates.reduce((sum, i) => sum + weightOf(i), 0);
+  for (const i of candidates) { x -= weightOf(i); if (x < 0) return i; }
+  return candidates[candidates.length - 1];
+}
 function createSectionPlaybackScheduler(playableSections, options) {
   const randomize = !!(options && options.randomize);
   const hasIntro = !!(options && options.hasIntro);
@@ -3905,10 +3925,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     const n = bufs.length;
     if (n === 0) return -1;
     const key = canonicalPoolKey(secIdx, poolIdx);
-    let idx = Math.floor(Math.random() * n);
-    if (pool && pool.avoidImmediateRepeat && n > 1) {
-      while (idx === lastPickedPoolIndex[key]) idx = Math.floor(Math.random() * n);
-    }
+    const idx = pickPoolIndex(pool && pool.alternatives, n, pool && pool.avoidImmediateRepeat ? lastPickedPoolIndex[key] : undefined);
     lastPickedPoolIndex[key] = idx;
     return idx;
   }
@@ -8801,6 +8818,7 @@ window.LayerPlayerCore = {
   fetchAudio,
   fetchAudioBytes,
   createSectionPlaybackScheduler,
+  pickPoolIndex,
   PLAYABLE_MODES,
   WAVEFORM_STYLES,
   setWaveformStyle,

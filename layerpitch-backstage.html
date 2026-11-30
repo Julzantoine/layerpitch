@@ -12,7 +12,7 @@
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
 <script src="https://unpkg.com/wasm-media-encoders@0.7.0/dist/umd/WasmMediaEncoder.min.js" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796072095382">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796072712451">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -2389,20 +2389,20 @@
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1796072095382"></script>
-<script src="layerpitch-i18n.js?v=1796072095382"></script>
-<script src="layerpitch-import-engine.js?v=1796072095382"></script>
-<script src="layerpitch-appearance.js?v=1796072095382"></script>
-<script src="layerpitch-font-picker.js?v=1796072095382"></script>
-<script src="layerpitch-album-shared.js?v=1796072095382"></script>
-<script src="layerpitch-album-editor.js?v=1796072095382"></script>
-<script src="layerpitch-shell.js?v=1796072095382"></script>
-<script src="layerpitch-social-icons.js?v=1796072095382"></script>
-<script src="layerpitch-notify.js?v=1796072095382"></script>
-<script src="layerpitch-guide.js?v=1796072095382"></script>
-<script src="layerpitch-lesson-previews.js?v=1796072095382"></script>
-<script src="layerpitch-help.js?v=1796072095382"></script>
-<script src="player.js?v=1796072095382"></script>
+<script src="layerpitch-tuto.js?v=1796072712451"></script>
+<script src="layerpitch-i18n.js?v=1796072712451"></script>
+<script src="layerpitch-import-engine.js?v=1796072712451"></script>
+<script src="layerpitch-appearance.js?v=1796072712451"></script>
+<script src="layerpitch-font-picker.js?v=1796072712451"></script>
+<script src="layerpitch-album-shared.js?v=1796072712451"></script>
+<script src="layerpitch-album-editor.js?v=1796072712451"></script>
+<script src="layerpitch-shell.js?v=1796072712451"></script>
+<script src="layerpitch-social-icons.js?v=1796072712451"></script>
+<script src="layerpitch-notify.js?v=1796072712451"></script>
+<script src="layerpitch-guide.js?v=1796072712451"></script>
+<script src="layerpitch-lesson-previews.js?v=1796072712451"></script>
+<script src="layerpitch-help.js?v=1796072712451"></script>
+<script src="player.js?v=1796072712451"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -6849,9 +6849,9 @@ function buildPreviewTrack(track) {
   // Pour les alternatives d'un groupe : un slot vide reste un choix possible du tirage (silence),
   // il ne doit JAMAIS être filtré du pool — sinon la taille du pool et les probabilités changent.
   const mapAlternative = (item) => {
-    if (item && item.pendingFile) return { label: item.label || '', localFile: item.pendingFile, volumeDb: item.volumeDb || 0 };
-    if (item && item.remoteFile) return { label: item.label || '', file: item.remoteFile, gain: item.gain || 1, volumeDb: item.volumeDb || 0 };
-    return { label: (item && item.label) || '', file: null, silence: (item && item.silence) || null };
+    if (item && item.pendingFile) return { label: item.label || '', localFile: item.pendingFile, volumeDb: item.volumeDb || 0, weight: item.weight || null };
+    if (item && item.remoteFile) return { label: item.label || '', file: item.remoteFile, gain: item.gain || 1, volumeDb: item.volumeDb || 0, weight: item.weight || null };
+    return { label: (item && item.label) || '', file: null, silence: (item && item.silence) || null, weight: (item && item.weight) || null };
   };
   // Comme mapItem, mais conserve le nombre de mesures (intro/segments du mode séquentiel) ET le texte de
   // présentation optionnel (descriptionFr/descriptionEn, affiché pendant que l'élément est audible, voir
@@ -8359,6 +8359,7 @@ function renderLibrary() {
                 <label style="margin-top:8px">${tr('labelFieldLabel')}</label><input type="text" placeholder="${tr('altLabelPlaceholder')}" data-pool-alt-field="label" data-ti="${ti}" data-si="${sci}" data-pi="${pi}" data-ai="${ai}" value="${escapeAttr(alt.label)}">
                 <label style="margin-top:8px" data-adv>${tr('altVolumeLabel')}</label><input data-adv type="number" step="0.5" min="-24" max="12" data-pool-alt-field="volumeDb" data-ti="${ti}" data-si="${sci}" data-pi="${pi}" data-ai="${ai}" value="${alt.volumeDb || 0}" style="max-width:120px">
                 <div class="hint-inline" data-adv>${tr('altVolumeHint')}</div>
+                ${currentUserIsAdmin ? `<div data-adv><label style="margin-top:8px">${tr('altWeightLabel')} · ${tr('fxAdminOnlyHint')}</label><input type="number" step="1" min="1" max="100" placeholder="50" data-pool-alt-field="weight" data-ti="${ti}" data-si="${sci}" data-pi="${pi}" data-ai="${ai}" value="${alt.weight || ''}" style="max-width:120px"><div class="hint-inline">${tr('altWeightHint')}</div></div>` : ''}
                 ${currentUserIsAdmin && section.freeLayers && !alt.pendingFile && !alt.remoteFile ? silenceDurationHtml(alt, ti, sci, pi, ai) : ''}
               `;
               const altCtrlHost = altRow.querySelector('[data-role="poolAltFileCtrl"]');
@@ -10978,6 +10979,10 @@ document.getElementById('libraryContainer').addEventListener('input', e => {
     const alt = library[ti].sections[si].pools[pi].alternatives[ai];
     if (e.target.dataset.poolAltField === 'label') alt.label = e.target.value;
     else if (e.target.dataset.poolAltField === 'volumeDb') alt.volumeDb = Math.min(Math.max(parseFloat(e.target.value) || 0, -24), 12);
+    else if (e.target.dataset.poolAltField === 'weight') {
+      const w = Math.round(parseFloat(e.target.value));
+      alt.weight = w > 0 ? Math.min(w, 100) : null; // vide = 50 (défaut)
+    }
     else if (e.target.dataset.poolAltField === 'silenceMode') {
       const mode = e.target.value === 'range' ? 'range' : 'fixed';
       if (((alt.silence && alt.silence.mode) || 'fixed') !== mode) { alt.silence = { ...(alt.silence || {}), mode }; renderLibrary(); }
@@ -11312,7 +11317,8 @@ function describeVerticalRandom(track) {
     const pools = (sec.pools || []).filter(p => (p.alternatives || []).some(a => a.remoteFile || a.pendingFile));
     const poolDescs = pools.map(p => {
       const alts = (p.alternatives || []).filter(a => a.remoteFile || a.pendingFile);
-      return `${p.label || 'sans nom'} (${alts.length} variante(s)${p.avoidImmediateRepeat ? ', anti-répétition immédiate' : ''})`;
+      const weights = alts.some(a => a.weight) ? `, poids ${alts.map(a => a.weight || 50).join('/')}` : '';
+      return `${p.label || 'sans nom'} (${alts.length} variante(s)${weights}${p.avoidImmediateRepeat ? ', anti-répétition immédiate' : ''})`;
     });
     if (sec.freeLayers) {
       lines.push(`  ${sci + 1}. "${secLabel}" (couches libres, sans tempo commun) : ${pools.length} pool(s) indépendant(s), chacun retire une variante quand son fichier se termine — ${poolDescs.join(', ')}.`);
@@ -11447,7 +11453,7 @@ function buildTrackSheetJson(track) {
         timing: sec.freeLayers ? null : { bpm: sec.bpm || 120, beatsPerBar: sec.beatsPerBar || 4, loopInBeat: sec.loopInBeat || 0, loopOutBeat: sec.loopOutBeat || 16, defaultMaxLoops: sec.maxLoops || null },
         pools: (sec.pools || []).map(p => ({
           label: p.label || '', avoidImmediateRepeat: !!p.avoidImmediateRepeat,
-          alternatives: (p.alternatives || []).filter(a => a.label || a.remoteFile || a.pendingFile).map(a => ({ label: a.label || '' }))
+          alternatives: (p.alternatives || []).filter(a => a.label || a.remoteFile || a.pendingFile).map(a => ({ label: a.label || '', ...(a.weight ? { weight: a.weight } : {}) }))
         }))
       };
     });
@@ -15151,7 +15157,7 @@ async function loadData(silent) {
           pools: (sec.pools || []).map(p => ({
             id: p.id || genId(), label: p.label || '', avoidImmediateRepeat: p.avoidImmediateRepeat !== false,
             referencesPoolId: p.referencesPoolId || null,
-            alternatives: (p.alternatives || []).map(a => ({ label: a.label || '', remoteFile: a.file || null, originalFileName: a.originalFileName || null, pendingFile: null, gain: a.gain || 1, volumeDb: a.volumeDb || 0, silence: a.silence || null })),
+            alternatives: (p.alternatives || []).map(a => ({ label: a.label || '', remoteFile: a.file || null, originalFileName: a.originalFileName || null, pendingFile: null, gain: a.gain || 1, volumeDb: a.volumeDb || 0, silence: a.silence || null, weight: a.weight || null })),
             fx: p.fx || null
           }))
         }));
@@ -16956,7 +16962,7 @@ function buildDataSnapshot(effectivePlan, publishedAt) {
         pools: sec.referencesSectionId ? [] : (sec.pools || []).map(p => ({
           id: p.id, label: p.label || '', avoidImmediateRepeat: p.avoidImmediateRepeat !== false,
           referencesPoolId: p.referencesPoolId || null,
-          alternatives: p.referencesPoolId ? [] : (p.alternatives || []).map(a => ({ label: a.label || '', file: a.remoteFile || null, localUrl: a.remoteFile ? null : pendingPreviewUrl(a.pendingFile), originalFileName: a.originalFileName || null, gain: a.gain || 1, volumeDb: a.volumeDb || 0, silence: a.silence || null })),
+          alternatives: p.referencesPoolId ? [] : (p.alternatives || []).map(a => ({ label: a.label || '', file: a.remoteFile || null, localUrl: a.remoteFile ? null : pendingPreviewUrl(a.pendingFile), originalFileName: a.originalFileName || null, gain: a.gain || 1, volumeDb: a.volumeDb || 0, silence: a.silence || null, weight: a.weight || null })),
           fx: p.fx || null
         }))
       })),

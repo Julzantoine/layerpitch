@@ -110,6 +110,17 @@ const { JSDOM } = require('jsdom');
   const auto = await gapsOf('auto', null, 1800);
   check('silence sans réglage : durée moyenne des fichiers du pool', auto.length >= 1 && auto.every(g => Math.abs(g - 0.3) < 0.001));
 
+  // Poids par variation : 1 à 100, 50 si vide ; l'anti-répétition écarte d'abord la dernière tirée.
+  let seed = 1;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const count = (alts, skip) => { const n = alts.map(() => 0); for (let k = 0; k < 6000; k++) n[Core.pickPoolIndex(alts, alts.length, skip, rand)]++; return n; };
+  const w = count([{ weight: 20 }, { weight: 60 }, { weight: 20 }]);
+  check('poids 20 / 60 / 20 : environ un cinquième, trois cinquièmes, un cinquième', Math.abs(w[1] / 6000 - 0.6) < 0.03 && Math.abs(w[0] / 6000 - 0.2) < 0.03);
+  const empty = count([{}, { weight: 100 }]);
+  check('poids vide = 50 : deux fois moins souvent qu\'un poids de 100', Math.abs(empty[0] / 6000 - 1 / 3) < 0.03);
+  const skipped = count([{ weight: 100 }, { weight: 1 }, { weight: 1 }], 0);
+  check('anti-répétition : la dernière tirée est écartée, quel que soit son poids', skipped[0] === 0 && skipped[1] > 2500 && skipped[2] > 2500);
+
   window.close();
   if (failures) { console.log(failures + ' échec(s)'); process.exit(1); }
   console.log('Tout est bon.');
