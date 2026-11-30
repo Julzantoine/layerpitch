@@ -81,7 +81,8 @@
   }
   function tick() {
     if (!playing || isSequential || isEmbrVert) return;
-    const elapsed = computeElapsed();
+    const free = isVerticalRandom && vrFree && vrFree.secIdx === vrCurrentSectionOriginalIndex;
+    const elapsed = free ? freeElapsed() : computeElapsed();
     updateTailHeads();
     if (isDraggingSeek) { rafId = requestAnimationFrame(tick); return; } // laisse la position glissée visible, ne pas l'écraser
     updateProgressAt(elapsed);
@@ -94,7 +95,9 @@
         fillEl.style.width = Math.round(v * 100) + '%';
       });
     }
-    if (isVerticalRandom) {
+    if (free) {
+      paintFreeProgress(); // couches libres : chaque forme d'onde avance à son propre rythme
+    } else if (isVerticalRandom) {
       // Toutes les voix d'une même section redémarrent ensemble à chaque cycle (même scheduler partagé) :
       // une seule fraction de progression suffit à synchroniser le recouvrement de toutes les waveforms —
       // recalculée sur le tempo/timeline de la section EN COURS, plus un cycle unique pour tout le morceau.
