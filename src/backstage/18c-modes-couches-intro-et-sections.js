@@ -77,9 +77,20 @@
             ${isDuplicate ? `
               <div class="hint-inline">${tr('sectionDuplicateHint', { label: escapeAttr((sourceSection && sourceSection.label) || tr('untitledFallback')) })}</div>
             ` : `
+              ${currentUserIsAdmin ? `
+                <!-- Couches libres (30/11, chantier Wwise) : ADMIN SEULEMENT ; à l'ouverture, reste dans le mode « avancé » -->
+                <div data-adv style="margin-top:10px">
+                  <label style="display:flex;align-items:center;gap:8px;">
+                    <input type="checkbox" data-section-field="freeLayers" data-ti="${ti}" data-si="${sci}" ${section.freeLayers ? 'checked' : ''} style="width:auto;margin:0;">
+                    <span style="color:var(--text-dim);font-size:12px;">${tr('freeLayersLabel')} · ${tr('fxAdminOnlyHint')}</span>
+                  </label>
+                  <div class="hint-inline">${tr('freeLayersHint')}</div>
+                </div>
+              ` : ''}
               <label data-help="vrsSectionBatchDrop" style="margin-top:14px">${tr('vrsSectionBatchDropLabel')}${!flagOpen('bulk_drop') ? `<span class="hint-inline" style="margin:0 0 0 6px">${tr('fxAdminOnlyHint')}</span>` : ''}</label>
               <div class="hint-inline">${tr('vrsSectionBatchDropHint')}</div>
               <div data-role="vrsSectionDrop" class="${flagOpen('bulk_drop') ? '' : 'is-disabled'}" style="margin-top:6px">${tr('dropAllFilesHint')}</div>
+              <div${section.freeLayers ? ' style="display:none"' : ''}><!-- tempo, repères et boucles : sans objet en couches libres -->
               <label data-help="bpmMeasuresVerticalRandom" style="margin-top:14px">${tr('bpmMeasuresLabel')}</label>
               <div class="row" style="margin-top:8px">
                 <div><label>${tr('bpmLabel')}</label><input type="text" inputmode="decimal" data-section-field="bpm" data-ti="${ti}" data-si="${sci}" value="${sectionBpm}"></div>
@@ -94,6 +105,7 @@
                 ${[1,2,3,5,10].map(n => `<option value="${n}"${section.maxLoops === n ? ' selected' : ''}>${n}</option>`).join('')}
               </select>
               <div class="hint-inline">${tr('loopCountVisitorHint')}</div>
+              </div>
               <label data-help="vrsPools" style="margin-top:14px">${tr('vrsPoolsLabel')}</label>
               <div data-role="vrsPools"></div>
               <div class="actions"><button class="btn btn-small" data-action="add-pool" data-ti="${ti}" data-si="${sci}">${tr('addPoolBtn')}</button></div>
@@ -149,6 +161,7 @@
                 <label style="margin-top:8px">${tr('labelFieldLabel')}</label><input type="text" placeholder="${tr('altLabelPlaceholder')}" data-pool-alt-field="label" data-ti="${ti}" data-si="${sci}" data-pi="${pi}" data-ai="${ai}" value="${escapeAttr(alt.label)}">
                 <label style="margin-top:8px" data-adv>${tr('altVolumeLabel')}</label><input data-adv type="number" step="0.5" min="-24" max="12" data-pool-alt-field="volumeDb" data-ti="${ti}" data-si="${sci}" data-pi="${pi}" data-ai="${ai}" value="${alt.volumeDb || 0}" style="max-width:120px">
                 <div class="hint-inline" data-adv>${tr('altVolumeHint')}</div>
+                ${currentUserIsAdmin && section.freeLayers && !alt.pendingFile && !alt.remoteFile ? silenceDurationHtml(alt, ti, sci, pi, ai) : ''}
               `;
               const altCtrlHost = altRow.querySelector('[data-role="poolAltFileCtrl"]');
               altCtrlHost.innerHTML = fileCtrlHtml(tr('chooseWavMp3'), deleteIconBtnHtml('remove-pool-alt', { ti, si: sci, pi, ai }, tr('removeAlternativeBtn')));

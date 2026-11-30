@@ -56,6 +56,7 @@ async function loadData(silent) {
         sections = t.sections.map(sec => ({
           id: sec.id || genId(), label: sec.label || '',
           referencesSectionId: sec.referencesSectionId || null,
+          freeLayers: !!sec.freeLayers,
           bpm: sec.bpm || 120, beatsPerBar: sec.beatsPerBar || 4,
           startTrackBeat: sec.startTrackBeat || 0,
           loopInBeat: sec.loopInBeat || 0,
@@ -67,7 +68,7 @@ async function loadData(silent) {
           pools: (sec.pools || []).map(p => ({
             id: p.id || genId(), label: p.label || '', avoidImmediateRepeat: p.avoidImmediateRepeat !== false,
             referencesPoolId: p.referencesPoolId || null,
-            alternatives: (p.alternatives || []).map(a => ({ label: a.label || '', remoteFile: a.file || null, originalFileName: a.originalFileName || null, pendingFile: null, gain: a.gain || 1, volumeDb: a.volumeDb || 0 })),
+            alternatives: (p.alternatives || []).map(a => ({ label: a.label || '', remoteFile: a.file || null, originalFileName: a.originalFileName || null, pendingFile: null, gain: a.gain || 1, volumeDb: a.volumeDb || 0, silence: a.silence || null })),
             fx: p.fx || null
           }))
         }));

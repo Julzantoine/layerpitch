@@ -460,7 +460,7 @@ function buildPreviewTrack(track) {
   const mapAlternative = (item) => {
     if (item && item.pendingFile) return { label: item.label || '', localFile: item.pendingFile, volumeDb: item.volumeDb || 0 };
     if (item && item.remoteFile) return { label: item.label || '', file: item.remoteFile, gain: item.gain || 1, volumeDb: item.volumeDb || 0 };
-    return { label: (item && item.label) || '', file: null };
+    return { label: (item && item.label) || '', file: null, silence: (item && item.silence) || null };
   };
   // Comme mapItem, mais conserve le nombre de mesures (intro/segments du mode séquentiel) ET le texte de
   // présentation optionnel (descriptionFr/descriptionEn, affiché pendant que l'élément est audible, voir
@@ -580,7 +580,7 @@ function buildPreviewTrack(track) {
     // est déjà correctement transmise en prévision de ce chantier.
     randomizeSections: !!track.randomizeSections,
     sections: (track.sections || []).map(sec => ({
-      id: sec.id, label: sec.label, referencesSectionId: sec.referencesSectionId || null,
+      id: sec.id, label: sec.label, referencesSectionId: sec.referencesSectionId || null, freeLayers: !!sec.freeLayers,
       bpm: sec.bpm || 120, beatsPerBar: sec.beatsPerBar || 4, startTrackBeat: sec.startTrackBeat || 0,
       loopInBeat: sec.loopInBeat || 0, loopOutBeat: sec.loopOutBeat || 16,
       maxLoops: (sec.maxLoops !== undefined && sec.maxLoops !== null) ? sec.maxLoops : null,

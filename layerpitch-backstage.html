@@ -12,7 +12,7 @@
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
 <script src="https://unpkg.com/wasm-media-encoders@0.7.0/dist/umd/WasmMediaEncoder.min.js" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1795885569364">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796032205953">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -2389,20 +2389,20 @@
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1795885569364"></script>
-<script src="layerpitch-i18n.js?v=1795885569364"></script>
-<script src="layerpitch-import-engine.js?v=1795885569364"></script>
-<script src="layerpitch-appearance.js?v=1795885569364"></script>
-<script src="layerpitch-font-picker.js?v=1795885569364"></script>
-<script src="layerpitch-album-shared.js?v=1795885569364"></script>
-<script src="layerpitch-album-editor.js?v=1795885569364"></script>
-<script src="layerpitch-shell.js?v=1795885569364"></script>
-<script src="layerpitch-social-icons.js?v=1795885569364"></script>
-<script src="layerpitch-notify.js?v=1795885569364"></script>
-<script src="layerpitch-guide.js?v=1795885569364"></script>
-<script src="layerpitch-lesson-previews.js?v=1795885569364"></script>
-<script src="layerpitch-help.js?v=1795885569364"></script>
-<script src="player.js?v=1795885569364"></script>
+<script src="layerpitch-tuto.js?v=1796032205953"></script>
+<script src="layerpitch-i18n.js?v=1796032205953"></script>
+<script src="layerpitch-import-engine.js?v=1796032205953"></script>
+<script src="layerpitch-appearance.js?v=1796032205953"></script>
+<script src="layerpitch-font-picker.js?v=1796032205953"></script>
+<script src="layerpitch-album-shared.js?v=1796032205953"></script>
+<script src="layerpitch-album-editor.js?v=1796032205953"></script>
+<script src="layerpitch-shell.js?v=1796032205953"></script>
+<script src="layerpitch-social-icons.js?v=1796032205953"></script>
+<script src="layerpitch-notify.js?v=1796032205953"></script>
+<script src="layerpitch-guide.js?v=1796032205953"></script>
+<script src="layerpitch-lesson-previews.js?v=1796032205953"></script>
+<script src="layerpitch-help.js?v=1796032205953"></script>
+<script src="player.js?v=1796032205953"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -4694,12 +4694,15 @@ function fxSlidersEditorHtml(track, ti) {
   }
   // Décision du 24/09 : plus de cible par section -- une liaison agit sur TOUT le morceau, ou sur un Sfx attaché. Une
   // ancienne cible précise (déjà enregistrée) reste listée pour ne rien perdre.
-  const voiceChoices = [{ value: 'track', label: tr('fxTargetWholeTrackLegacy') }];
+  // 27/11 (demande de Jules-Antoine, chantier Wwise) : le choix d'une voix précise revient, pour un fondu entre deux couches
+  // avec un seul curseur. ADMIN SEULEMENT ; à l'ouverture, reste dans le mode « avancé » (le bloc est déjà en data-adv).
+  const voiceTargets = !!currentUserIsAdmin;
+  const voiceChoices = [{ value: 'track', label: tr(voiceTargets ? 'fxTargetAllVoices' : 'fxTargetWholeTrackLegacy') }];
   const legacyChoices = fxTriggerTargetChoices(track);
   // Sfx attachés au morceau (boutons Sfx) : cibles possibles pour les paramètres de spatialisation.
   const sfxChoices = (track.sfxIds || []).map(id => (typeof sfxLibrary !== 'undefined' ? sfxLibrary : []).find(x => x.id === id)).filter(Boolean)
     .map(x => ({ value: 'sfx:' + x.id, label: tr('fxSliderTargetSfx', { title: x.title || x.id }) }));
-  const choices = voiceChoices.concat(sfxChoices);
+  const choices = voiceChoices.concat(voiceTargets ? legacyChoices : [], sfxChoices);
   const paramsAll = window.LayerPlayerCore.FX_SLIDER_PARAMS;
   const paramsFor = b => Object.keys(paramsAll).filter(pk => (paramsAll[pk].kind === 'sfx') === !!(b.target && b.target.type === 'sfx'));
   const triggers = (track.fxTriggers || []).filter(d => d && d.id);
@@ -6848,7 +6851,7 @@ function buildPreviewTrack(track) {
   const mapAlternative = (item) => {
     if (item && item.pendingFile) return { label: item.label || '', localFile: item.pendingFile, volumeDb: item.volumeDb || 0 };
     if (item && item.remoteFile) return { label: item.label || '', file: item.remoteFile, gain: item.gain || 1, volumeDb: item.volumeDb || 0 };
-    return { label: (item && item.label) || '', file: null };
+    return { label: (item && item.label) || '', file: null, silence: (item && item.silence) || null };
   };
   // Comme mapItem, mais conserve le nombre de mesures (intro/segments du mode séquentiel) ET le texte de
   // présentation optionnel (descriptionFr/descriptionEn, affiché pendant que l'élément est audible, voir
@@ -6968,7 +6971,7 @@ function buildPreviewTrack(track) {
     // est déjà correctement transmise en prévision de ce chantier.
     randomizeSections: !!track.randomizeSections,
     sections: (track.sections || []).map(sec => ({
-      id: sec.id, label: sec.label, referencesSectionId: sec.referencesSectionId || null,
+      id: sec.id, label: sec.label, referencesSectionId: sec.referencesSectionId || null, freeLayers: !!sec.freeLayers,
       bpm: sec.bpm || 120, beatsPerBar: sec.beatsPerBar || 4, startTrackBeat: sec.startTrackBeat || 0,
       loopInBeat: sec.loopInBeat || 0, loopOutBeat: sec.loopOutBeat || 16,
       maxLoops: (sec.maxLoops !== undefined && sec.maxLoops !== null) ? sec.maxLoops : null,
@@ -7978,6 +7981,25 @@ function buildTransitionTimelineEl(trn, tempoOwner, track) {
   summary.textContent = tr('transitionTimelineSummary', { fade: formatBeat(fadeBeat), next: formatBeat(nextBeat), fadeSec: (fadeBeat * spb).toFixed(2), nextSec: (nextBeat * spb).toFixed(2) });
   return wrap;
 }
+// Couches libres (30/11) : durée d'une variation VIDE (silence), précise ou tirée entre deux valeurs. Admin, mode « avancé ».
+function silenceDurationHtml(alt, ti, si, pi, ai) {
+  const set = alt.silence || {};
+  const range = set.mode === 'range';
+  const ids = `data-ti="${ti}" data-si="${si}" data-pi="${pi}" data-ai="${ai}"`;
+  const field = (key, label, value) => `<div><label>${label}</label><input type="text" inputmode="decimal" data-pool-alt-field="${key}" ${ids} value="${value != null ? value : ''}" style="max-width:100px"></div>`;
+  return `<div data-adv data-role="silenceDuration" style="margin-top:8px">
+    <label>${tr('silenceDurationLabel')}</label>
+    <div class="row">
+      <div><select data-pool-alt-field="silenceMode" ${ids}>
+        <option value="fixed"${range ? '' : ' selected'}>${tr('silenceModeFixed')}</option>
+        <option value="range"${range ? ' selected' : ''}>${tr('silenceModeRange')}</option>
+      </select></div>
+      ${range ? field('silenceMin', tr('silenceMinLabel'), set.min) + field('silenceMax', tr('silenceMaxLabel'), set.max) : field('silenceMin', '', set.min)}
+    </div>
+    <div class="hint-inline">${tr('silenceDurationHint')}</div>
+  </div>`;
+}
+
 function renderLibrary() {
   // Stoppe proprement tout aperçu audio en cours avant de reconstruire le DOM (sinon le son continuerait "orphelin").
   activePreviewIds.forEach(id => document.dispatchEvent(new CustomEvent('stop-track', { detail: id })));
@@ -8305,9 +8327,20 @@ function renderLibrary() {
             ${isDuplicate ? `
               <div class="hint-inline">${tr('sectionDuplicateHint', { label: escapeAttr((sourceSection && sourceSection.label) || tr('untitledFallback')) })}</div>
             ` : `
+              ${currentUserIsAdmin ? `
+                <!-- Couches libres (30/11, chantier Wwise) : ADMIN SEULEMENT ; à l'ouverture, reste dans le mode « avancé » -->
+                <div data-adv style="margin-top:10px">
+                  <label style="display:flex;align-items:center;gap:8px;">
+                    <input type="checkbox" data-section-field="freeLayers" data-ti="${ti}" data-si="${sci}" ${section.freeLayers ? 'checked' : ''} style="width:auto;margin:0;">
+                    <span style="color:var(--text-dim);font-size:12px;">${tr('freeLayersLabel')} · ${tr('fxAdminOnlyHint')}</span>
+                  </label>
+                  <div class="hint-inline">${tr('freeLayersHint')}</div>
+                </div>
+              ` : ''}
               <label data-help="vrsSectionBatchDrop" style="margin-top:14px">${tr('vrsSectionBatchDropLabel')}${!flagOpen('bulk_drop') ? `<span class="hint-inline" style="margin:0 0 0 6px">${tr('fxAdminOnlyHint')}</span>` : ''}</label>
               <div class="hint-inline">${tr('vrsSectionBatchDropHint')}</div>
               <div data-role="vrsSectionDrop" class="${flagOpen('bulk_drop') ? '' : 'is-disabled'}" style="margin-top:6px">${tr('dropAllFilesHint')}</div>
+              <div${section.freeLayers ? ' style="display:none"' : ''}><!-- tempo, repères et boucles : sans objet en couches libres -->
               <label data-help="bpmMeasuresVerticalRandom" style="margin-top:14px">${tr('bpmMeasuresLabel')}</label>
               <div class="row" style="margin-top:8px">
                 <div><label>${tr('bpmLabel')}</label><input type="text" inputmode="decimal" data-section-field="bpm" data-ti="${ti}" data-si="${sci}" value="${sectionBpm}"></div>
@@ -8322,6 +8355,7 @@ function renderLibrary() {
                 ${[1,2,3,5,10].map(n => `<option value="${n}"${section.maxLoops === n ? ' selected' : ''}>${n}</option>`).join('')}
               </select>
               <div class="hint-inline">${tr('loopCountVisitorHint')}</div>
+              </div>
               <label data-help="vrsPools" style="margin-top:14px">${tr('vrsPoolsLabel')}</label>
               <div data-role="vrsPools"></div>
               <div class="actions"><button class="btn btn-small" data-action="add-pool" data-ti="${ti}" data-si="${sci}">${tr('addPoolBtn')}</button></div>
@@ -8377,6 +8411,7 @@ function renderLibrary() {
                 <label style="margin-top:8px">${tr('labelFieldLabel')}</label><input type="text" placeholder="${tr('altLabelPlaceholder')}" data-pool-alt-field="label" data-ti="${ti}" data-si="${sci}" data-pi="${pi}" data-ai="${ai}" value="${escapeAttr(alt.label)}">
                 <label style="margin-top:8px" data-adv>${tr('altVolumeLabel')}</label><input data-adv type="number" step="0.5" min="-24" max="12" data-pool-alt-field="volumeDb" data-ti="${ti}" data-si="${sci}" data-pi="${pi}" data-ai="${ai}" value="${alt.volumeDb || 0}" style="max-width:120px">
                 <div class="hint-inline" data-adv>${tr('altVolumeHint')}</div>
+                ${currentUserIsAdmin && section.freeLayers && !alt.pendingFile && !alt.remoteFile ? silenceDurationHtml(alt, ti, sci, pi, ai) : ''}
               `;
               const altCtrlHost = altRow.querySelector('[data-role="poolAltFileCtrl"]');
               altCtrlHost.innerHTML = fileCtrlHtml(tr('chooseWavMp3'), deleteIconBtnHtml('remove-pool-alt', { ti, si: sci, pi, ai }, tr('removeAlternativeBtn')));
@@ -10971,6 +11006,9 @@ document.getElementById('libraryContainer').addEventListener('input', e => {
     else if (e.target.dataset.sectionField === 'bpm') section.bpm = parseFloat(e.target.value) || 120;
     else if (e.target.dataset.sectionField === 'beatsPerBar') section.beatsPerBar = parseInt(e.target.value, 10) || 4;
     else if (e.target.dataset.sectionField === 'maxLoops') section.maxLoops = e.target.value === '' ? null : parseInt(e.target.value, 10);
+    else if (e.target.dataset.sectionField === 'freeLayers') {
+      if (section.freeLayers !== e.target.checked) { section.freeLayers = e.target.checked; renderLibrary(); }
+    }
     else if (e.target.dataset.sectionField === 'referencesSectionId') {
       const isReferencedByOthers = library[ti].sections.some(s2 => s2.referencesSectionId === section.id);
       if (isReferencedByOthers) { renderLibrary(); return; } // garde-fou : une section-source ne peut pas devenir elle-même un duplicata
@@ -10992,6 +11030,15 @@ document.getElementById('libraryContainer').addEventListener('input', e => {
     const alt = library[ti].sections[si].pools[pi].alternatives[ai];
     if (e.target.dataset.poolAltField === 'label') alt.label = e.target.value;
     else if (e.target.dataset.poolAltField === 'volumeDb') alt.volumeDb = Math.min(Math.max(parseFloat(e.target.value) || 0, -24), 12);
+    else if (e.target.dataset.poolAltField === 'silenceMode') {
+      const mode = e.target.value === 'range' ? 'range' : 'fixed';
+      if (((alt.silence && alt.silence.mode) || 'fixed') !== mode) { alt.silence = { ...(alt.silence || {}), mode }; renderLibrary(); }
+    }
+    else if (e.target.dataset.poolAltField === 'silenceMin' || e.target.dataset.poolAltField === 'silenceMax') {
+      const v = parseFloat(String(e.target.value).replace(',', '.'));
+      const key = e.target.dataset.poolAltField === 'silenceMin' ? 'min' : 'max';
+      alt.silence = { mode: 'fixed', ...(alt.silence || {}), [key]: v > 0 ? v : null };
+    }
   } else if (e.target.dataset.roleSelect) {
     // Reclassification d'un bloc du mode séquentiel entre intro / segment / outro (utilisé après le
     // dépôt groupé, dont le rôle deviné par nom de fichier peut avoir besoin d'être corrigé).
@@ -11319,6 +11366,10 @@ function describeVerticalRandom(track) {
       const alts = (p.alternatives || []).filter(a => a.remoteFile || a.pendingFile);
       return `${p.label || 'sans nom'} (${alts.length} variante(s)${p.avoidImmediateRepeat ? ', anti-répétition immédiate' : ''})`;
     });
+    if (sec.freeLayers) {
+      lines.push(`  ${sci + 1}. "${secLabel}" (couches libres, sans tempo commun) : ${pools.length} pool(s) indépendant(s), chacun retire une variante quand son fichier se termine — ${poolDescs.join(', ')}.`);
+      return;
+    }
     const bpm = sec.bpm || 120, bpb = sec.beatsPerBar || 4;
     lines.push(`  ${sci + 1}. "${secLabel}" (${bpm} BPM, ${bpb} temps/mesure, boucle entre le temps ${sec.loopInBeat || 0} et le temps ${sec.loopOutBeat || 16}) : ${pools.length} pool(s) simultané(s) — ${poolDescs.join(', ')}.`);
   });
@@ -11444,7 +11495,8 @@ function buildTrackSheetJson(track) {
       }
       return {
         ...base,
-        timing: { bpm: sec.bpm || 120, beatsPerBar: sec.beatsPerBar || 4, loopInBeat: sec.loopInBeat || 0, loopOutBeat: sec.loopOutBeat || 16, defaultMaxLoops: sec.maxLoops || null },
+        ...(sec.freeLayers ? { freeLayers: true } : {}),
+        timing: sec.freeLayers ? null : { bpm: sec.bpm || 120, beatsPerBar: sec.beatsPerBar || 4, loopInBeat: sec.loopInBeat || 0, loopOutBeat: sec.loopOutBeat || 16, defaultMaxLoops: sec.maxLoops || null },
         pools: (sec.pools || []).map(p => ({
           label: p.label || '', avoidImmediateRepeat: !!p.avoidImmediateRepeat,
           alternatives: (p.alternatives || []).filter(a => a.label || a.remoteFile || a.pendingFile).map(a => ({ label: a.label || '' }))
@@ -15139,6 +15191,7 @@ async function loadData(silent) {
         sections = t.sections.map(sec => ({
           id: sec.id || genId(), label: sec.label || '',
           referencesSectionId: sec.referencesSectionId || null,
+          freeLayers: !!sec.freeLayers,
           bpm: sec.bpm || 120, beatsPerBar: sec.beatsPerBar || 4,
           startTrackBeat: sec.startTrackBeat || 0,
           loopInBeat: sec.loopInBeat || 0,
@@ -15150,7 +15203,7 @@ async function loadData(silent) {
           pools: (sec.pools || []).map(p => ({
             id: p.id || genId(), label: p.label || '', avoidImmediateRepeat: p.avoidImmediateRepeat !== false,
             referencesPoolId: p.referencesPoolId || null,
-            alternatives: (p.alternatives || []).map(a => ({ label: a.label || '', remoteFile: a.file || null, originalFileName: a.originalFileName || null, pendingFile: null, gain: a.gain || 1, volumeDb: a.volumeDb || 0 })),
+            alternatives: (p.alternatives || []).map(a => ({ label: a.label || '', remoteFile: a.file || null, originalFileName: a.originalFileName || null, pendingFile: null, gain: a.gain || 1, volumeDb: a.volumeDb || 0, silence: a.silence || null })),
             fx: p.fx || null
           }))
         }));
@@ -16946,6 +16999,7 @@ function buildDataSnapshot(effectivePlan, publishedAt) {
       })) : (t.sections || []).map(sec => ({
         id: sec.id, label: sec.label || '',
         referencesSectionId: sec.referencesSectionId || null,
+        freeLayers: !!sec.freeLayers,
         bpm: sec.bpm || 120, beatsPerBar: sec.beatsPerBar || 4,
         startTrackBeat: sec.startTrackBeat || 0,
         loopInBeat: sec.loopInBeat || 0, loopOutBeat: sec.loopOutBeat || (sec.beatsPerBar || 4) * 4,
@@ -16954,7 +17008,7 @@ function buildDataSnapshot(effectivePlan, publishedAt) {
         pools: sec.referencesSectionId ? [] : (sec.pools || []).map(p => ({
           id: p.id, label: p.label || '', avoidImmediateRepeat: p.avoidImmediateRepeat !== false,
           referencesPoolId: p.referencesPoolId || null,
-          alternatives: p.referencesPoolId ? [] : (p.alternatives || []).map(a => ({ label: a.label || '', file: a.remoteFile || null, localUrl: a.remoteFile ? null : pendingPreviewUrl(a.pendingFile), originalFileName: a.originalFileName || null, gain: a.gain || 1, volumeDb: a.volumeDb || 0 })),
+          alternatives: p.referencesPoolId ? [] : (p.alternatives || []).map(a => ({ label: a.label || '', file: a.remoteFile || null, localUrl: a.remoteFile ? null : pendingPreviewUrl(a.pendingFile), originalFileName: a.originalFileName || null, gain: a.gain || 1, volumeDb: a.volumeDb || 0, silence: a.silence || null })),
           fx: p.fx || null
         }))
       })),
