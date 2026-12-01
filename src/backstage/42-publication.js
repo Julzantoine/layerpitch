@@ -10,6 +10,10 @@ function pendingPreviewUrl(file) {
 // Nom neuf à chaque envoi d'image (01/12) : réutiliser le nom de l'image remplacée faisait resservir l'ancienne par le
 // cache du navigateur et du serveur de médias.
 function freshImageName(base, file) { return `${base}-${Date.now().toString(36)}.${extOf(file.name)}`; }
+// Nom neuf à chaque envoi audio (01/12) : remplacer un fichier ne doit jamais écraser l'ancien, qui peut servir à la version d'un
+// fan (et à l'historique des versions audio, à construire). Il reste stocké : rien n'est effacé au remplacement. Le « _ » (jamais
+// produit par slug()) sépare le suffixe technique, que updateFileStatus() retire à l'affichage.
+function freshAudioName(stem) { return `${stem}_${Date.now().toString(36)}.ogg`; }
 // Assemblage de l'objet au format data.json/Postgres à partir de l'état en mémoire (extrait de
 // publishAll() le 7 septembre pour être réutilisable par la prévisualisation -- lecture pure, aucun
 // effet de bord, aucun appel réseau. Images d'AdReel tout juste choisies mais pas encore publiées :
@@ -417,7 +421,7 @@ async function publishAll() {
         // de ce correctif limitée au Vertical, décision du 20/08).
         if (isStatic || track.mode === 'vertical') { layer.duration = duration; recomputeTrackDuration(track); }
         else { track.duration = Math.max(track.duration, duration); }
-        const fileName = `${li}-${slug(layer.label || 'piste')}.ogg`;
+        const fileName = freshAudioName(`${li}-${slug(layer.label || 'piste')}`);
         const path = `audio/${track.id}/${fileName}`;
         log(tr('uploadingPath', { path }));
         await r2PutFile(path, bytes, 'audio/ogg');
@@ -428,7 +432,7 @@ async function publishAll() {
         log(tr('convertingGeneric', { title: track.title, label: track.intro.label || 'Intro' }));
         const { bytes, duration, measure } = await wavFileToOgg(track.intro.pendingFile);
         track.duration = Math.max(track.duration, duration);
-        const fileName = `intro-${slug(track.intro.label || 'intro')}.ogg`;
+        const fileName = freshAudioName(`intro-${slug(track.intro.label || 'intro')}`);
         const path = `audio/${track.id}/${fileName}`;
         log(tr('uploadingPath', { path }));
         await r2PutFile(path, bytes, 'audio/ogg');
@@ -439,7 +443,7 @@ async function publishAll() {
         log(tr('convertingGeneric', { title: track.title, label: track.outro.label || 'Outro' }));
         const { bytes, duration, measure } = await wavFileToOgg(track.outro.pendingFile);
         track.duration = Math.max(track.duration, duration);
-        const fileName = `outro-${slug(track.outro.label || 'outro')}.ogg`;
+        const fileName = freshAudioName(`outro-${slug(track.outro.label || 'outro')}`);
         const path = `audio/${track.id}/${fileName}`;
         log(tr('uploadingPath', { path }));
         await r2PutFile(path, bytes, 'audio/ogg');
@@ -454,7 +458,7 @@ async function publishAll() {
           log(tr('convertingGeneric', { title: track.title, label: tr('slotAltLabel', { si: si + 1, label: alt.label || tr('altFallbackShort') }) }));
           const { bytes, duration, measure } = await wavFileToOgg(alt.pendingFile);
           track.duration = Math.max(track.duration, duration);
-          const fileName = `slot${si}-${ai}-${slug(alt.label || 'alt')}.ogg`;
+          const fileName = freshAudioName(`slot${si}-${ai}-${slug(alt.label || 'alt')}`);
           const path = `audio/${track.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
@@ -470,7 +474,7 @@ async function publishAll() {
           log(tr('convertingGeneric', { title: track.title, label: opt.transition.label || tr('transitionFallbackShort') }));
           const { bytes, duration, measure } = await wavFileToOgg(opt.transition.pendingFile);
           track.duration = Math.max(track.duration, duration);
-          const fileName = `slot${si}-branch${oi}-transition-${slug(opt.transition.label || 'transition')}.ogg`;
+          const fileName = freshAudioName(`slot${si}-branch${oi}-transition-${slug(opt.transition.label || 'transition')}`);
           const path = `audio/${track.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
@@ -483,7 +487,7 @@ async function publishAll() {
         if (section.transition && section.transition.pendingFile) { // séquentiel hybride : fichier de transition vers la section suivante
           log(tr('convertingGeneric', { title: track.title, label: tr('transitionFallbackShort') }));
           const { bytes, measure } = await wavFileToOgg(section.transition.pendingFile);
-          const fileName = `section-${section.id}-transition.ogg`;
+          const fileName = freshAudioName(`section-${section.id}-transition`);
           const path = `audio/${track.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
@@ -494,7 +498,7 @@ async function publishAll() {
           if (!branch.transition || !branch.transition.pendingFile) continue;
           log(tr('convertingGeneric', { title: track.title, label: tr('transitionFallbackShort') }));
           const { bytes, measure } = await wavFileToOgg(branch.transition.pendingFile);
-          const fileName = `section-${section.id}-branch-${branch.id}-transition.ogg`;
+          const fileName = freshAudioName(`section-${section.id}-branch-${branch.id}-transition`);
           const path = `audio/${track.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
@@ -509,7 +513,7 @@ async function publishAll() {
             log(tr('convertingGeneric', { title: track.title, label: tr('vrsPoolAltLabel', { si: sci + 1, pool: pool.label || tr('untitledFallback'), label: alt.label || tr('altFallbackShort') }) }));
             const { bytes, duration, measure } = await wavFileToOgg(alt.pendingFile);
             track.duration = Math.max(track.duration, duration);
-            const fileName = `section${sci}-pool${pi}-${ai}-${slug(alt.label || 'alt')}.ogg`;
+            const fileName = freshAudioName(`section${sci}-pool${pi}-${ai}-${slug(alt.label || 'alt')}`);
             const path = `audio/${track.id}/${fileName}`;
             log(tr('uploadingPath', { path }));
             await r2PutFile(path, bytes, 'audio/ogg');
@@ -526,7 +530,7 @@ async function publishAll() {
           // Durée stockée par boucle (24/08, même correctif que ci-dessus pour les couches du mode
           // Vertical) -- ce point de publication polluait encore track.duration à l'ancienne jusqu'ici.
           loop.duration = duration;
-          const fileName = `loop${li}-${slug(loop.label || 'boucle')}.ogg`;
+          const fileName = freshAudioName(`loop${li}-${slug(loop.label || 'boucle')}`);
           const path = `audio/${track.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
@@ -539,7 +543,7 @@ async function publishAll() {
         if (loop.transition && loop.transition.pendingFile) {
           log(tr('convertingGeneric', { title: track.title, label: loop.transition.label || tr('transitionFallbackShort') }));
           const { bytes: transBytes } = await wavFileToOgg(loop.transition.pendingFile);
-          const transFileName = `loop${li}-transition-${slug(loop.transition.label || 'transition')}.ogg`;
+          const transFileName = freshAudioName(`loop${li}-transition-${slug(loop.transition.label || 'transition')}`);
           const transPath = `audio/${track.id}/${transFileName}`;
           log(tr('uploadingPath', { path: transPath }));
           await r2PutFile(transPath, transBytes, 'audio/ogg');
@@ -563,7 +567,7 @@ async function publishAll() {
         if (alt.pendingFile) {
           log(tr('convertingSfxAlt', { title: sfx.title, label: alt.label || tr('sfxAltFallbackShort', { n: ai + 1 }) }));
           const { bytes } = await wavFileToOgg(alt.pendingFile);
-          const fileName = `${ai}-${slug(alt.label || 'variation')}.ogg`;
+          const fileName = freshAudioName(`${ai}-${slug(alt.label || 'variation')}`);
           const path = `audio/sfx-${sfx.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
