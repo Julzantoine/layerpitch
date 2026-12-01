@@ -1452,7 +1452,7 @@ function showDirectoryBackdrop() {
 function resetLessonView(lesson) {
   if (!lesson || lesson.theme !== 'pitch' || !isTutoMode()) return;
   try {
-    const pub = document.getElementById('btnPublish'); if (pub) pub.disabled = false; // rien n'est réel en tutoriel : « Sauvegarder / publier » reste cliquable
+    if (document.getElementById('btnPublish')) enablePublishButton(); // rien n'est réel en tutoriel : « Sauvegarder / publier » reste cliquable
     if (typeof switchTab === 'function') switchTab('content');
     const start = lesson.startAdReel || 'main';
     if (typeof switchAdReel === 'function' && typeof adReels !== 'undefined' && currentAdReelId !== start && adReels.some(a => a.id === start)) switchAdReel(start);
