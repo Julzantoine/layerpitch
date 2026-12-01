@@ -364,6 +364,8 @@ if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute
   body.try-layers.dark-hero h1 .shine { background: none; color: #fff; animation: word-up .9s .18s cubic-bezier(.2,.7,.2,1) both; }
   body.try-layers.dark-hero h1 .w::before, body.try-layers.dark-hero h1 .w::after { content: attr(data-t); position: absolute; left: 0; top: 0; width: 100%; z-index: -1; color: transparent; -webkit-text-stroke: 2px #55c7e0; transform: translate(.05em, .05em); }
   body.try-layers.dark-hero h1 .w::after { z-index: -2; -webkit-text-stroke-color: #2f80c0; transform: translate(.1em, .1em); }
+  /* Seul « toutes les versions » porte les couches ; « Un lien, » reste net. */
+  body.try-layers.dark-hero h1 .w:not(.shine)::before, body.try-layers.dark-hero h1 .w:not(.shine)::after { display: none; }
   @media (prefers-reduced-motion: no-preference) {
     body.try-layers.dark-hero h1 .w::before, body.try-layers.dark-hero h1 .w::after { animation: spread .9s .5s cubic-bezier(.2,.7,.2,1) backwards; }
   }
