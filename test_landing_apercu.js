@@ -18,8 +18,8 @@ for (const [file, img, url] of pages) {
 check('la vérification Google Search Console est sur la page d\'accueil française', /google-site-verification/.test(read('nouvelle-landing/index.html')));
 
 // Anciennes adresses de l'application (landing.html, landing-en.html) : de simples renvois vers la landing, servie par Cloudflare Pages.
-check('landing.html renvoie vers /compositeurs', /url=https:\/\/www\.layerpitch\.com\/compositeurs/.test(read('landing.html')));
-check('landing-en.html renvoie vers /en/composers', /url=https:\/\/www\.layerpitch\.com\/en\/composers/.test(read('landing-en.html')));
+check('landing.html renvoie vers l\'accueil', /url=https:\/\/www\.layerpitch\.com\/">/.test(read('landing.html')));
+check('landing-en.html renvoie vers /en/', /url=https:\/\/www\.layerpitch\.com\/en\/">/.test(read('landing-en.html')));
 
 console.log(failures ? `\n${failures} ÉCHEC(S)` : '\nALL CHECKS PASSED');
 process.exit(failures ? 1 : 0);
