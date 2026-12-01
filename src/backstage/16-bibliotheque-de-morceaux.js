@@ -62,7 +62,7 @@ function setSeqStageFile(track, stage, f) {
   if (stage === 'intro') {
     if (h.bars) st.bars = h.bars;
     if (h.bpm) { st.bpm = h.bpm; st.timingOwn = true; } // tempo lu dans le nom : désormais pris en compte à la lecture
-    if (!track.title || !track.title.trim() || track.title === tr('defaultTrackTitle')) track.title = titleFromFilename(f.name);
+    if (!track.title || !track.title.trim() || track.title === tr('defaultTrackTitle')) track.title = titleFromFilenameStrippingHints(f.name);
   }
   hasUnsavedEdits = true;
   renderLibrary();
@@ -333,7 +333,7 @@ function applyVrsBatchDrop(track, section, files, res, hints) {
     if (hints.bars) section.loopOutBeat = (hints.introBars && hints.bars > hints.introBars ? 0 : (section.loopInBeat || 0)) + hints.bars * (section.beatsPerBar || 4);
   }
   hasUnsavedEdits = true;
-  if ((!track.title || !track.title.trim() || track.title === tr('defaultTrackTitle')) && files[0]) track.title = titleFromFilename(files[0].name);
+  if ((!track.title || !track.title.trim() || track.title === tr('defaultTrackTitle')) && files[0]) track.title = titleFromFilenameStrippingHints(files[0].name);
   renderLibrary();
   Promise.all(touched.map(probeAudioDuration)).then(durs => {
     const maxDur = Math.max(0, ...durs);
@@ -348,13 +348,13 @@ function applyVrsBatchDrop(track, section, files, res, hints) {
 // Un seul fichier déposé : un Sfx simple (une variation), sans fenêtre de vérification -- ou ajouté au Sfx du même nom.
 function addSimpleSfxFromFile(file) {
   const guess = groupFilesByNameFamily([file], false).groups[0];
-  const title = (guess && guess.label) || titleFromFilename(file.name);
+  const title = (guess && guess.label) || titleFromFilenameStrippingHints(file.name);
   let sfx = sfxLibrary.find(s => nameFamilyKey(s.title) === nameFamilyKey(title));
   if (!sfx) {
     sfx = { id: genId(), title, descriptionFr: '', descriptionEn: '', rrMode: 'random', duckMainTrack: false, alternatives: [], folderId: null };
     sfxLibrary.push(sfx);
   }
-  sfx.alternatives.push({ label: titleFromFilename(file.name), remoteFile: null, pendingFile: file });
+  sfx.alternatives.push({ label: titleFromFilenameStrippingHints(file.name), remoteFile: null, pendingFile: file });
   manageSfxSelectedId = sfx.id; sfxSelectedEntry.set(sfx.id, 'variations');
   hasUnsavedEdits = true;
   trackBackstageEvent('sfx_batch_add', { count: 1 });
@@ -375,7 +375,7 @@ function openSfxBatchDropDialog(files) {
           sfx = { id: genId(), title, descriptionFr: '', descriptionEn: '', rrMode: 'random', duckMainTrack: false, alternatives: [], folderId: null };
           sfxLibrary.push(sfx);
         }
-        g.files.forEach(f => sfx.alternatives.push({ label: titleFromFilename(f.name), remoteFile: null, pendingFile: f }));
+        g.files.forEach(f => sfx.alternatives.push({ label: titleFromFilenameStrippingHints(f.name), remoteFile: null, pendingFile: f }));
         lastId = sfx.id;
       });
       if (lastId) { manageSfxSelectedId = lastId; sfxSelectedEntry.set(lastId, 'variations'); }

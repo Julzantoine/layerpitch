@@ -38,7 +38,8 @@ function withoutAudioHints(filename) {
     .replace(/(?:^|[_\s-])intro(\d+)M(?=[_\s.-]|$)/i, '');
 }
 function titleFromFilenameStrippingHints(filename) {
-  return withoutAudioHints(filename).replace(/-+/g, ' ').replace(/^_+|_+$/g, '').trim();
+  const title = withoutAudioHints(filename).replace(/-+/g, ' ').replace(/^_+|_+$/g, '').trim();
+  return title || titleFromFilename(filename); // fichier nommé seulement « 120bpm.wav » : on garde son nom
 }
 // Version « de regroupement » (comportement d'avant le 11/11, « _ » et « - » -> espace) : les règles de familles de noms
 // (stripVariantSuffix : « Alt Perc 1 », « Hit A »...) lisent des espaces, pas des « _ ». Usage interne seulement.
