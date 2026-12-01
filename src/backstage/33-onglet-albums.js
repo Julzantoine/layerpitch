@@ -53,6 +53,7 @@ function albumEditorConfig(al) {
     // Version officielle automatique : admin seulement (nouvelles fonctions, feu vert pas encore donné) ; dans le tutoriel, pour un admin seulement
     // (tutoFullAccess) : la leçon « Créer un album » est publique, ses étapes « Générer automatiquement » sont sautées pour les autres.
     features: { rights: true, autoTake: albumAutoTakeOpen() },
+    view: al => (albumsFramed() && !al.contribution ? albumEntryOf(al) : null), // nouvelle barre : une rubrique à la fois (33a-page-albums.js)
     save: async p => { await loadPostgresReadScripts(); return A().upsertAlbum(p); },
     uploadCover: async a => {
       // Mode tutoriel : envoi simulé, rien n'est envoyé au stockage (la pochette choisie reste visible dans l'éditeur, enregistrée ou non).
@@ -83,13 +84,18 @@ function albumEditorConfig(al) {
 
 function renderAlbums() {
   const box = document.getElementById('albumsContainer');
+  const framed = albumsFramed(); // nouvelle barre : cadre et onglets, un seul album à la fois
+  albumRestoreStatic();
   albumsState.editors.forEach(ed => ed.destroy());
   albumsState.editors = [];
   box.innerHTML = '';
-  if (!albumsState.albums.length) { box.innerHTML = `<div class="sub">${tr('albumsEmpty')}</div>`; return; }
-  albumsState.albums.forEach(al => {
+  const panel = box.closest('.backstage-panel'); if (panel) panel.classList.toggle('nn-framed', framed);
+  const shown = framed ? albumRenderFrame(box) : -1;
+  if (!framed && !albumsState.albums.length) { box.innerHTML = `<div class="sub">${tr('albumsEmpty')}</div>`; return; }
+  albumsState.albums.forEach((al, ai) => {
+    if (framed && ai !== shown) return;
     const el = document.createElement('div');
-    el.className = 'list-block';
+    el.className = framed ? 'list-block nn-pack-block' : 'list-block';
     el.innerHTML = '<div class="list-block-body"></div>';
     box.appendChild(el);
     const ed = window.LayerPitchAlbumEditor.create({ host: el.firstChild, album: al, cfg: albumEditorConfig(al) });
@@ -152,7 +158,9 @@ async function claimTestAlbum(al) {
 }
 
 document.getElementById('btnAddAlbum').addEventListener('click', () => {
-  albumsState.albums.push(window.LayerPitchAlbumEditor.newAlbum());
+  const added = window.LayerPitchAlbumEditor.newAlbum();
+  albumsState.albums.push(added);
+  albumShow(added.id);
   renderAlbums();
 });
 

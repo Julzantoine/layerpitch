@@ -12,7 +12,7 @@
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
 <script src="https://unpkg.com/wasm-media-encoders@0.7.0/dist/umd/WasmMediaEncoder.min.js" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796154720425">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796156931282">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -1956,7 +1956,7 @@
         <div id="albumsContainer"></div>
         <div class="actions" style="margin-bottom:20px"><button class="btn btn-small" id="btnAddAlbum" data-i18n="addAlbum">+ Album</button></div>
 
-        <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--border)">
+        <div id="albumsLibraryBlock" style="margin-top:24px;padding-top:20px;border-top:1px solid var(--border)">
           <h3 style="margin:0 0 6px;font-size:14px" data-i18n="albumsLibraryTitle">Albums obtenus</h3>
           <div class="sub" data-i18n="albumsLibrarySub">Les albums que ton compte a obtenus.</div>
           <div id="albumsLibraryContainer"></div>
@@ -2506,22 +2506,22 @@
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1796154720425"></script>
-<script src="layerpitch-i18n.js?v=1796154720425"></script>
-<script src="layerpitch-import-engine.js?v=1796154720425"></script>
-<script src="layerpitch-appearance.js?v=1796154720425"></script>
-<script src="layerpitch-font-picker.js?v=1796154720425"></script>
-<script src="layerpitch-album-shared.js?v=1796154720425"></script>
-<script src="layerpitch-album-editor.js?v=1796154720425"></script>
-<script src="layerpitch-shell.js?v=1796154720425"></script>
-<script src="layerpitch-social-icons.js?v=1796154720425"></script>
-<script src="layerpitch-notify.js?v=1796154720425"></script>
-<script src="layerpitch-image-resize.js?v=1796154720425"></script>
-<script src="layerpitch-version-check.js?v=1796154720425"></script>
-<script src="layerpitch-guide.js?v=1796154720425"></script>
-<script src="layerpitch-lesson-previews.js?v=1796154720425"></script>
-<script src="layerpitch-help.js?v=1796154720425"></script>
-<script src="player.js?v=1796154720425"></script>
+<script src="layerpitch-tuto.js?v=1796156931282"></script>
+<script src="layerpitch-i18n.js?v=1796156931282"></script>
+<script src="layerpitch-import-engine.js?v=1796156931282"></script>
+<script src="layerpitch-appearance.js?v=1796156931282"></script>
+<script src="layerpitch-font-picker.js?v=1796156931282"></script>
+<script src="layerpitch-album-shared.js?v=1796156931282"></script>
+<script src="layerpitch-album-editor.js?v=1796156931282"></script>
+<script src="layerpitch-shell.js?v=1796156931282"></script>
+<script src="layerpitch-social-icons.js?v=1796156931282"></script>
+<script src="layerpitch-notify.js?v=1796156931282"></script>
+<script src="layerpitch-image-resize.js?v=1796156931282"></script>
+<script src="layerpitch-version-check.js?v=1796156931282"></script>
+<script src="layerpitch-guide.js?v=1796156931282"></script>
+<script src="layerpitch-lesson-previews.js?v=1796156931282"></script>
+<script src="layerpitch-help.js?v=1796156931282"></script>
+<script src="player.js?v=1796156931282"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -13904,17 +13904,25 @@ document.getElementById('packsContainer').addEventListener('click', e => {
 let collectionPacksRefreshers = []; // fonctions de re-rendu des sélecteurs de packs de chaque collection
 function renderCollections() {
   const container = document.getElementById('collectionsContainer');
+  const framed = collectionsFramed(); // nouvelle barre : cadre et onglets, une seule collection à la fois (31a-page-collections.js)
+  collRestoreStatic();
   container.innerHTML = '';
+  container.closest('.backstage-panel').classList.toggle('nn-framed', framed);
   collectionPacksRefreshers = [];
+  // Interface simple (14/11) : l'entrée « Apparence » est avancée ; masquée, on retombe sur « Présentation ».
+  const entryOf = coll => {
+    if (!collectionSelectedEntry.has(coll.id)) collectionSelectedEntry.set(coll.id, 'content');
+    return (collectionSelectedEntry.get(coll.id) === 'appearance' && uiSimpleActive()) ? 'presentation' : collectionSelectedEntry.get(coll.id);
+  };
+  const shown = framed ? collRenderFrame(container, entryOf) : -1;
   collections.forEach((coll, ci) => {
     if (!coll.packIds) coll.packIds = [];
+    if (framed && ci !== shown) return;
     const el = document.createElement('div');
-    el.className = 'list-block';
+    el.className = framed ? 'list-block nn-pack-block' : 'list-block';
     const collCollapsed = collapsedCollectionIds.has(coll.id);
-    if (!collectionSelectedEntry.has(coll.id)) collectionSelectedEntry.set(coll.id, 'content');
-    // Interface simple (14/11) : l'entrée « Apparence » est avancée ; masquée, on retombe sur « Présentation ».
-    const entrySel = (collectionSelectedEntry.get(coll.id) === 'appearance' && uiSimpleActive()) ? 'presentation' : collectionSelectedEntry.get(coll.id);
-    el.innerHTML = `
+    const entrySel = entryOf(coll);
+    el.innerHTML = framed ? '<div class="seq-detail-col" data-role="collectionDetail"></div>' : `
       <div class="list-block-head">
         <div class="list-block-head-left">
           <button class="btn btn-icon btn-toggle-collapse" data-action="toggle-collapse-collection" data-ci="${ci}" type="button">${collCollapsed ? '▸' : '▾'}</button>
@@ -13932,13 +13940,15 @@ function renderCollections() {
     `;
     const collMasterHost = el.querySelector('[data-role="collectionMaster"]');
     const collDetailHost = el.querySelector('[data-role="collectionDetail"]');
-    function collMasterItem(key, labelHtml) {
-      return simpleMasterItemEl('select-collection-entry', 'ci', ci, key, entrySel === key, labelHtml);
+    if (!framed) {
+      function collMasterItem(key, labelHtml) {
+        return simpleMasterItemEl('select-collection-entry', 'ci', ci, key, entrySel === key, labelHtml);
+      }
+      collMasterHost.appendChild(collMasterItem('presentation', `<div class="seq-master-item-label">${tr('sectionPresentation')}</div>`));
+      collMasterHost.appendChild(collMasterItem('content', `<div class="seq-master-item-label">${tr('trackSectionContent')}</div>`));
+      { const advItem = collMasterItem('appearance', `<div class="seq-master-item-label">${tr('sectionAppearance')}</div>`); advItem.setAttribute('data-adv', ''); collMasterHost.appendChild(advItem); }
+      collMasterHost.appendChild(collMasterItem('distribution', `<div class="seq-master-item-label">${tr('sectionDistribution')}</div>`));
     }
-    collMasterHost.appendChild(collMasterItem('presentation', `<div class="seq-master-item-label">${tr('sectionPresentation')}</div>`));
-    collMasterHost.appendChild(collMasterItem('content', `<div class="seq-master-item-label">${tr('trackSectionContent')}</div>`));
-    { const advItem = collMasterItem('appearance', `<div class="seq-master-item-label">${tr('sectionAppearance')}</div>`); advItem.setAttribute('data-adv', ''); collMasterHost.appendChild(advItem); }
-    collMasterHost.appendChild(collMasterItem('distribution', `<div class="seq-master-item-label">${tr('sectionDistribution')}</div>`));
 
     const detailEl = document.createElement('div');
     if (entrySel === 'presentation') {
@@ -14038,6 +14048,7 @@ function renderCollections() {
           <input type="text" data-collection-field="buyUrl" data-ci="${ci}" value="${escapeAttr(coll.buyUrl)}" placeholder="https://...">
           <div class="hint-inline">${tr('buyUrlNotLiveHint')}</div>
         ` : ''}
+        ${framed ? '' : `
         <label style="margin-top:14px">${tr('packDirectLinkLabel')}</label>
         <div id="collectionUrlBox_${coll.id}" class="hint-inline"></div>
         <div style="display:flex; gap:6px; margin-top:4px; flex-wrap:wrap;">
@@ -14046,6 +14057,7 @@ function renderCollections() {
           <button class="btn btn-small" data-action="share-collection-url" data-ci="${ci}" type="button" style="flex:1">${tr('shareBtn')}</button>
           <button class="btn btn-small" data-action="embed-collection" data-ci="${ci}" type="button" style="flex:1">${tr('embedBtn')}</button>
         </div>
+        `}
         <label data-help="publishToSocial" style="margin-top:14px">${tr('publishToSocialLabel')}</label>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">${publishButtonsHtml('publish-collection-social', 'ci', ci)}</div>
       `;
@@ -14065,15 +14077,17 @@ function renderCollections() {
       collectionPacksRefreshers.push(refresh);
     }
     if (entrySel === 'distribution') {
-      const collUrlBox = detailEl.querySelector(`#collectionUrlBox_${coll.id}`);
+      const collUrlBox = detailEl.querySelector(`#collectionUrlBox_${coll.id}`); // en mode encadré, le lien est dans le cadre
       const collUrl = computeCollectionUrl(coll.id);
-      collUrlBox.innerHTML = collUrl ? `<a href="${escapeAttr(collUrl)}" target="_blank" rel="noopener">${escapeHtml(collUrl)}</a>` : escapeHtml(adReelUrlMissingText());
+      if (collUrlBox) collUrlBox.innerHTML = collUrl ? `<a href="${escapeAttr(collUrl)}" target="_blank" rel="noopener">${escapeHtml(collUrl)}</a>` : escapeHtml(adReelUrlMissingText());
     }
     container.appendChild(el);
   });
 }
 document.getElementById('btnAddCollection').addEventListener('click', () => {
-  collections.push({ id: genId(), title: tr('defaultCollectionTitle'), illustration: null, pendingIllustration: null, presentationFr: '', presentationEn: '', bgColor: '#f5f6f8', textColor: '#24262b', font: 'default', buyable: false, buyUrl: '', freeDownloadEnabled: false, packIds: [] });
+  const added = { id: genId(), title: tr('defaultCollectionTitle'), illustration: null, pendingIllustration: null, presentationFr: '', presentationEn: '', bgColor: '#f5f6f8', textColor: '#24262b', font: 'default', buyable: false, buyUrl: '', freeDownloadEnabled: false, packIds: [] };
+  collections.push(added);
+  collShow(added.id);
   hasUnsavedEdits = true;
   trackBackstageEvent('collection_add', {});
   renderCollections();
@@ -14173,7 +14187,14 @@ document.getElementById('collectionsContainer').addEventListener('click', async 
   }
   const btn = e.target.closest('[data-action="remove-collection"]');
   if (!btn) return;
-  const ci = parseInt(btn.dataset.ci, 10);
+  let ci = parseInt(btn.dataset.ci, 10);
+  const removedId = collections[ci].id;
+  // Page encadrée : « Suppr. » est à côté du menu de choix, on confirme avant de retirer.
+  if (collectionsFramed()) {
+    const ok = await window.LayerPitchNotify.confirm(tr('collDeleteConfirm', { title: collName(collections[ci], ci) }), { okLabel: tr('deleteBtn'), danger: true });
+    ci = collections.findIndex(c => c.id === removedId);
+    if (!ok || ci < 0) return;
+  }
   collections.splice(ci, 1);
   hasUnsavedEdits = true;
   trackBackstageEvent('collection_delete', {});
@@ -14198,9 +14219,132 @@ document.getElementById('collectionsContainer').addEventListener('input', e => {
     // focus/curseur en cours de frappe.
     const card = e.target.closest('.list-block');
     card.querySelectorAll('[data-collection-field="title"]').forEach(inp => { if (inp !== e.target) inp.value = e.target.value; });
+    const pick = document.querySelector('#collectionsContainer [data-role="collPick"] option[value="' + collections[ci].id + '"]');
+    if (pick) pick.textContent = collName(collections[ci], ci); // page encadrée : le menu de choix suit le titre
   }
 });
 
+/* ---------------- Page « Collections » encadrée (nouvelle barre, feu vert « new_nav ») ----------------
+ * Même principe que la page Packs (30a-page-packs.js) : un cadre « Collection en édition » (choix, nouvelle, suppression, lien public,
+ * Aperçu / Copier / Partager / Code d'intégration) et des onglets, une seule collection à la fois, « Toutes les collections » pour la vue
+ * d'ensemble. Tout reste dessiné DANS #collectionsContainer par renderCollections() : mêmes data-action, mêmes écouteurs. Les styles du cadre
+ * (nn-pack-*) sont ceux des Packs. Sans la nouvelle barre, rien ne change.
+ * « var » partout : renderCollections() peut être appelé avant que ces lignes soient exécutées. */
+var COLL_LAST_KEY = 'layerpitch_last_collection';
+var collShownId = null;    // collection affichée
+var collShownIndex = 0;    // sa place, pour retomber sur la voisine quand on la supprime
+var collViewAll = false;   // onglet « Toutes les collections »
+var collStatic = null;     // « + Collection » déplacé dans le cadre : { add, addMark, moved }
+
+function collectionsFramed() { return typeof newNav !== 'undefined' && !!newNav; }
+
+// Remet « + Collection » à sa place d'origine : à faire AVANT de vider #collectionsContainer.
+function collRestoreStatic() {
+  if (!collStatic || !collStatic.moved) return;
+  collStatic.moved = false;
+  collStatic.addMark.after(collStatic.add);
+  collStatic.add.dataset.i18n = 'addCollection';
+  collStatic.add.textContent = tr('addCollection');
+}
+function collMoveStatic(addSlot) {
+  if (!collStatic) {
+    const add = document.getElementById('btnAddCollection');
+    collStatic = { add, addMark: document.createComment('cl') };
+    add.before(collStatic.addMark);
+  }
+  collStatic.moved = true;
+  addSlot.appendChild(collStatic.add);
+  collStatic.add.dataset.i18n = 'addNew';
+  collStatic.add.textContent = tr('addNew');
+}
+
+// Affiche une collection donnée (recherche rapide, nouvelle collection) : l'onglet du moment est conservé par l'appelant.
+function collShow(id) {
+  collShownId = id;
+  collViewAll = false;
+  try { localStorage.setItem(COLL_LAST_KEY, id); } catch (e) { /* stockage indisponible : le temps de la page */ }
+}
+// Quelle collection montrer : celle choisie, sinon la dernière éditée dans ce navigateur, sinon la voisine de celle qui a disparu.
+function collCurrentIndex() {
+  if (!collections.length) return -1;
+  if (collShownId === null) { try { collShownId = localStorage.getItem(COLL_LAST_KEY); } catch (e) { collShownId = null; } }
+  let i = collections.findIndex(c => c.id === collShownId);
+  if (i < 0) i = Math.min(collShownIndex, collections.length - 1);
+  collShownIndex = i;
+  collShownId = collections[i].id;
+  return i;
+}
+function collName(coll, i) { return coll.title || tr('collectionFallback', { n: i + 1 }); }
+
+// Dessine le cadre, les onglets et, selon le cas, la liste « Toutes les collections » ou l'état vide.
+// Renvoie la place de la collection dont renderCollections() doit dessiner l'onglet (-1 : aucune).
+function collRenderFrame(container, entryOf) {
+  const i = collCurrentIndex();
+  const coll = i < 0 ? null : collections[i];
+  const head = document.createElement('div');
+  head.className = 'nn-pack-head';
+  head.innerHTML = `
+    <div class="nn-pack-label">${tr('collFrameLabel')}</div>
+    <div class="nn-pack-row">
+      ${coll ? `<select data-role="collPick">${collections.map((c, n) => `<option value="${escapeAttr(c.id)}"${n === i ? ' selected' : ''}>${escapeHtml(collName(c, n))}</option>`).join('')}</select>` : ''}
+      <span data-slot="add"></span>
+      ${coll ? `<button class="btn btn-small btn-danger" data-action="remove-collection" data-ci="${i}" type="button">${tr('deleteShort')}</button>` : ''}
+    </div>
+    ${coll ? `
+      <div class="nn-pack-linklabel">${tr('packDirectLinkLabel')}</div>
+      <div class="nn-pack-row">
+        <div id="collectionUrlBox_${coll.id}" class="nn-pack-url"></div>
+        <button class="btn btn-small" data-action="preview-collection" data-ci="${i}" type="button" title="${escapeAttr(tr('previewHint'))}">${tr('previewBtn')}</button>
+        <button class="btn btn-small" data-action="copy-collection-url" data-ci="${i}" type="button">${tr('copyLink')}</button>
+        <button class="btn btn-small" data-action="share-collection-url" data-ci="${i}" type="button">${tr('shareBtn')}</button>
+        <button class="btn btn-small" data-action="embed-collection" data-ci="${i}" type="button">${tr('embedBtn')}</button>
+      </div>` : ''}`;
+  container.appendChild(head);
+  if (coll) {
+    const tabs = document.createElement('div');
+    tabs.className = 'nn-pack-tabs';
+    tabs.setAttribute('data-adv-zone', '');
+    const current = collViewAll ? null : entryOf(coll);
+    tabs.innerHTML = [['presentation', 'sectionPresentation'], ['content', 'collTabPacks'], ['appearance', 'sectionAppearance'], ['distribution', 'sectionDistribution']]
+      .map(([key, label]) => `<button type="button" class="nn-pack-tab${current === key ? ' active' : ''}" data-action="select-collection-entry" data-entry="${key}" data-ci="${i}"${key === 'appearance' ? ' data-adv' : ''}>${tr(label)}</button>`).join('')
+      + `<button type="button" class="nn-pack-tab nn-pack-tab-all${collViewAll ? ' active' : ''}" data-action="coll-view-all">${tr('collAllTab')}</button>`;
+    container.appendChild(tabs);
+  }
+  if (!coll || collViewAll) {
+    const all = document.createElement('div');
+    all.className = 'nn-pack-all';
+    all.innerHTML = `<div class="sub">${tr('collectionsPanelSub')}</div>`
+      + (coll ? collections.map((c, n) => `
+        <div class="nn-pack-line">
+          <button type="button" class="nn-pack-line-title" data-action="edit-collection" data-ci="${n}">${escapeHtml(collName(c, n))}</button>
+          <span class="nn-pack-line-count">${tr('collRowCount', { n: (c.packIds || []).length })}</span>
+          <button class="btn btn-small" type="button" data-action="edit-collection" data-ci="${n}">${tr('packRowEdit')}</button>
+          <button class="btn btn-small btn-danger" type="button" data-action="remove-collection" data-ci="${n}">${tr('deleteBtn')}</button>
+        </div>`).join('') : `<div class="nn-pack-empty">${tr('collEmpty')}</div>`);
+    container.appendChild(all);
+  }
+  collMoveStatic(head.querySelector('[data-slot="add"]'));
+  if (coll) {
+    const url = computeCollectionUrl(coll.id);
+    head.querySelector('.nn-pack-url').innerHTML = url ? `<a href="${escapeAttr(url)}" target="_blank" rel="noopener">${escapeHtml(url)}</a>` : escapeHtml(adReelUrlMissingText());
+  }
+  return coll && !collViewAll ? i : -1;
+}
+
+document.getElementById('collectionsContainer').addEventListener('change', e => {
+  if (!e.target.matches('[data-role="collPick"]')) return;
+  const next = collections.find(c => c.id === e.target.value);
+  if (!next) return;
+  const previous = collections.find(c => c.id === collShownId);
+  if (previous && collectionSelectedEntry.has(previous.id)) collectionSelectedEntry.set(next.id, collectionSelectedEntry.get(previous.id)); // on reste sur le même onglet
+  collShow(next.id);
+  renderCollections();
+});
+document.getElementById('collectionsContainer').addEventListener('click', e => {
+  if (e.target.closest('[data-action="coll-view-all"]')) { collViewAll = true; renderCollections(); return; }
+  const edit = e.target.closest('[data-action="edit-collection"]');
+  if (edit) { collShow(collections[parseInt(edit.dataset.ci, 10)].id); renderCollections(); }
+});
 /* ---------------- Apparence : thème général + réglages par bloc ---------------- */
 function fillAppearanceFields() {
   if (!profile.theme) profile.theme = Object.assign({}, DEFAULT_THEME);
@@ -14455,6 +14599,7 @@ function albumEditorConfig(al) {
     // Version officielle automatique : admin seulement (nouvelles fonctions, feu vert pas encore donné) ; dans le tutoriel, pour un admin seulement
     // (tutoFullAccess) : la leçon « Créer un album » est publique, ses étapes « Générer automatiquement » sont sautées pour les autres.
     features: { rights: true, autoTake: albumAutoTakeOpen() },
+    view: al => (albumsFramed() && !al.contribution ? albumEntryOf(al) : null), // nouvelle barre : une rubrique à la fois (33a-page-albums.js)
     save: async p => { await loadPostgresReadScripts(); return A().upsertAlbum(p); },
     uploadCover: async a => {
       // Mode tutoriel : envoi simulé, rien n'est envoyé au stockage (la pochette choisie reste visible dans l'éditeur, enregistrée ou non).
@@ -14485,13 +14630,18 @@ function albumEditorConfig(al) {
 
 function renderAlbums() {
   const box = document.getElementById('albumsContainer');
+  const framed = albumsFramed(); // nouvelle barre : cadre et onglets, un seul album à la fois
+  albumRestoreStatic();
   albumsState.editors.forEach(ed => ed.destroy());
   albumsState.editors = [];
   box.innerHTML = '';
-  if (!albumsState.albums.length) { box.innerHTML = `<div class="sub">${tr('albumsEmpty')}</div>`; return; }
-  albumsState.albums.forEach(al => {
+  const panel = box.closest('.backstage-panel'); if (panel) panel.classList.toggle('nn-framed', framed);
+  const shown = framed ? albumRenderFrame(box) : -1;
+  if (!framed && !albumsState.albums.length) { box.innerHTML = `<div class="sub">${tr('albumsEmpty')}</div>`; return; }
+  albumsState.albums.forEach((al, ai) => {
+    if (framed && ai !== shown) return;
     const el = document.createElement('div');
-    el.className = 'list-block';
+    el.className = framed ? 'list-block nn-pack-block' : 'list-block';
     el.innerHTML = '<div class="list-block-body"></div>';
     box.appendChild(el);
     const ed = window.LayerPitchAlbumEditor.create({ host: el.firstChild, album: al, cfg: albumEditorConfig(al) });
@@ -14554,7 +14704,9 @@ async function claimTestAlbum(al) {
 }
 
 document.getElementById('btnAddAlbum').addEventListener('click', () => {
-  albumsState.albums.push(window.LayerPitchAlbumEditor.newAlbum());
+  const added = window.LayerPitchAlbumEditor.newAlbum();
+  albumsState.albums.push(added);
+  albumShow(added.id);
   renderAlbums();
 });
 
@@ -15130,6 +15282,128 @@ fillAppearanceFields();
 
 // Arrivée depuis une invitation acceptée (invitation.html) : ouvre directement l'onglet Albums.
 if (new URLSearchParams(location.search).get('tab') === 'albums') { switchTab('albums'); loadAlbums(); }
+/* ---------------- Page « Albums » encadrée (nouvelle barre, feu vert « new_nav ») ----------------
+ * Même cadre que les Packs et les Collections : « Album en édition » (choix, nouvel album), des onglets (un par rubrique de l'éditeur
+ * commun layerpitch-album-editor.js, qui sait n'en afficher qu'une à la fois via cfg.view), un seul album à la fois, et « Tous les albums »
+ * (liste, « Albums obtenus », lien vers la page fan). L'éditeur reste celui de l'espace studio : rien n'y change sans cfg.view.
+ * Pas de bouton « Supprimer » : un album ne se supprime pas aujourd'hui (ni dans l'éditeur, ni en base).
+ * « var » partout : renderAlbums() peut être appelé avant que ces lignes soient exécutées. */
+var ALBUM_LAST_KEY = 'layerpitch_last_album';
+var ALBUM_TABS = [['presentation', 'sectionPresentation'], ['tracks', 'albTabTracks'], ['listen', 'albTabListen'], ['rights', 'albTabRights'], ['sell', 'albTabSell']];
+var albumShownId = null;
+var albumShownIndex = 0;
+var albumViewAll = false;
+var albumEntry = new Map();   // album -> rubrique affichée
+var albumStatic = null;       // éléments de la page déplacés : { add, addMark, lib, libMark, park, moved }
+
+function albumsFramed() { return typeof newNav !== 'undefined' && !!newNav; }
+
+function albumRestoreStatic() {
+  if (!albumStatic || !albumStatic.moved) return;
+  albumStatic.moved = false;
+  albumStatic.addMark.after(albumStatic.add);
+  albumStatic.libMark.after(albumStatic.lib);
+  albumStatic.add.dataset.i18n = 'addAlbum';
+  albumStatic.add.textContent = tr('addAlbum');
+}
+function albumMoveStatic(addSlot, libSlot) {
+  if (!albumStatic) {
+    const add = document.getElementById('btnAddAlbum'), lib = document.getElementById('albumsLibraryBlock');
+    const park = document.createElement('div'); // hors de la page : « Albums obtenus » reste trouvable par son id sans s'afficher
+    park.hidden = true;
+    document.body.appendChild(park);
+    albumStatic = { add, lib, park, addMark: document.createComment('al'), libMark: document.createComment('al') };
+    add.before(albumStatic.addMark);
+    lib.before(albumStatic.libMark);
+  }
+  albumStatic.moved = true;
+  addSlot.appendChild(albumStatic.add);
+  albumStatic.add.dataset.i18n = 'addNew';
+  albumStatic.add.textContent = tr('addNew');
+  (libSlot || albumStatic.park).appendChild(albumStatic.lib); // « Albums obtenus » : seulement dans « Tous les albums »
+}
+
+function albumShow(id) {
+  albumShownId = id;
+  albumViewAll = false;
+  try { localStorage.setItem(ALBUM_LAST_KEY, id); } catch (e) { /* stockage indisponible : le temps de la page */ }
+}
+function albumCurrentIndex() {
+  const list = albumsState.albums;
+  if (!list.length) return -1;
+  if (albumShownId === null) { try { albumShownId = localStorage.getItem(ALBUM_LAST_KEY); } catch (e) { albumShownId = null; } }
+  let i = list.findIndex(a => a.id === albumShownId);
+  if (i < 0) { i = Math.min(albumShownIndex, list.length - 1); if (albumShownIndex === 0 && list[i].contribution) { const own = list.findIndex(a => !a.contribution); if (own >= 0) i = own; } } // par défaut : un de mes albums plutôt qu'une invitation
+  albumShownIndex = i;
+  albumShownId = list[i].id;
+  return i;
+}
+function albumName(al, i) { return (al.title || tr('quickSearchUntitled')) + (al.contribution ? ' · ' + tr('albumFrameGuest') : ''); }
+// Rubrique affichée : un album invité n'a qu'une seule vue (ses morceaux) ; un album pas encore enregistré s'ouvre sur la Présentation.
+function albumEntryOf(al) {
+  if (al.contribution) return 'tracks';
+  if (!albumEntry.has(al.id)) albumEntry.set(al.id, al.saved ? 'tracks' : 'presentation');
+  return albumEntry.get(al.id);
+}
+
+// Dessine le cadre, les onglets et, selon le cas, « Tous les albums » ou l'état vide. Renvoie la place de l'album à dessiner (-1 : aucun).
+function albumRenderFrame(container) {
+  const list = albumsState.albums, i = albumCurrentIndex(), al = i < 0 ? null : list[i];
+  const badges = a => (a.contribution ? `<span class="badge">${tr('albumFrameGuest')}</span>` : !a.saved ? `<span class="badge">${tr('albumFrameUnsaved')}</span>` : a.buyable ? `<span class="badge">${tr('albumFrameOnSale')}</span>` : '');
+  const head = document.createElement('div');
+  head.className = 'nn-pack-head';
+  head.innerHTML = `
+    <div class="nn-pack-label">${tr('albumFrameLabel')}</div>
+    <div class="nn-pack-row">
+      ${al ? `<select data-role="albumPick">${list.map((a, n) => `<option value="${escapeAttr(a.id)}"${n === i ? ' selected' : ''}>${escapeHtml(albumName(a, n))}</option>`).join('')}</select>` : ''}
+      <span data-slot="add"></span>
+      ${al ? badges(al) : ''}
+    </div>`;
+  container.appendChild(head);
+  if (al) {
+    const tabs = document.createElement('div');
+    tabs.className = 'nn-pack-tabs';
+    const current = albumViewAll ? null : albumEntryOf(al);
+    tabs.innerHTML = (al.contribution ? [] : ALBUM_TABS).map(([key, label]) => `<button type="button" class="nn-pack-tab${current === key ? ' active' : ''}" data-action="select-album-entry" data-entry="${key}">${tr(label)}</button>`).join('')
+      + `<button type="button" class="nn-pack-tab nn-pack-tab-all${albumViewAll ? ' active' : ''}" data-action="album-view-all">${tr('albumAllTab')}</button>`;
+    container.appendChild(tabs);
+  }
+  let libSlot = null;
+  if (!al || albumViewAll) {
+    const all = document.createElement('div');
+    all.className = 'nn-pack-all';
+    all.innerHTML = `<div class="sub">${tr('albumsPanelSub')}</div>`
+      + (al ? list.map((a, n) => `
+        <div class="nn-pack-line">
+          <button type="button" class="nn-pack-line-title" data-action="edit-album" data-ai="${n}">${escapeHtml(albumName(a, n))}</button>
+          ${badges(a)}
+          <span class="nn-pack-line-count">${tr('albumRowCount', { n: a.trackIds.length })}</span>
+          <button class="btn btn-small" type="button" data-action="edit-album" data-ai="${n}">${tr('packRowEdit')}</button>
+        </div>`).join('') : `<div class="nn-pack-empty">${tr('albumsEmpty')}</div>`)
+      + '<div data-slot="library"></div>';
+    container.appendChild(all);
+    libSlot = all.querySelector('[data-slot="library"]');
+  }
+  albumMoveStatic(head.querySelector('[data-slot="add"]'), libSlot);
+  return al && !albumViewAll ? i : -1;
+}
+
+document.getElementById('albumsContainer').addEventListener('change', e => {
+  if (!e.target.matches('[data-role="albumPick"]')) return;
+  const next = albumsState.albums.find(a => a.id === e.target.value);
+  if (!next) return;
+  const previous = albumsState.albums.find(a => a.id === albumShownId);
+  if (previous && !previous.contribution && albumEntry.has(previous.id) && !next.contribution) albumEntry.set(next.id, albumEntry.get(previous.id)); // on reste sur la même rubrique
+  albumShow(next.id);
+  renderAlbums();
+});
+document.getElementById('albumsContainer').addEventListener('click', e => {
+  const entry = e.target.closest('[data-action="select-album-entry"]');
+  if (entry) { const al = albumsState.albums.find(a => a.id === albumShownId); if (al) { albumEntry.set(al.id, entry.dataset.entry); albumViewAll = false; renderAlbums(); } return; }
+  if (e.target.closest('[data-action="album-view-all"]')) { albumViewAll = true; renderAlbums(); return; }
+  const edit = e.target.closest('[data-action="edit-album"]');
+  if (edit) { albumShow(albumsState.albums[parseInt(edit.dataset.ai, 10)].id); renderAlbums(); }
+});
 /* ---------------- Polices personnalisées (portée globale, réutilisables par tout AdReel/bloc) ---------------- */
 function renderCustomFontsList() {
   const container = document.getElementById('customFontsContainer');
@@ -19777,6 +20051,7 @@ function quickSearchItems() {
   } }));
   collections.forEach((c, i) => items.push({ kind: 'collection', label: c.title || tr('collectionFallback', { n: i + 1 }), run: () => {
     openTab('collections');
+    if (collectionsFramed()) { collShow(c.id); renderCollections(); return; }
     if (collapsedCollectionIds.has(c.id)) { collapsedCollectionIds.delete(c.id); renderCollections(); }
     quickSearchScrollTo('collectionsContainer', i);
   } }));
@@ -19785,6 +20060,7 @@ function quickSearchItems() {
   if (albumsState.loaded && albumsNav && !albumsNav.hidden) {
     albumsState.albums.forEach((al, i) => items.push({ kind: 'album', label: al.title || tr('quickSearchUntitled'), run: () => {
       openTab('albums');
+      if (albumsFramed()) { albumShow(al.id); renderAlbums(); return; }
       quickSearchScrollTo('albumsContainer', i);
     } }));
   }
@@ -21115,8 +21391,8 @@ function applyNavChoice() {
     const key = old ? 'navNewBar' : 'navOldBar';
     label.dataset.i18n = key; label.textContent = tr(key);
   }
-  if (wanted && !newNav) { buildNewNav(); navTabChanged(); if (typeof renderPacks === 'function') renderPacks(); } // page Packs encadrée
-  else if (!wanted && newNav) { removeNewNav(); if (typeof renderPacks === 'function') renderPacks(); }
+  if (wanted && !newNav) { buildNewNav(); navTabChanged(); if (typeof renderPacks === 'function') renderPacks(); if (typeof renderCollections === 'function') renderCollections(); if (typeof albumsState !== 'undefined' && albumsState.loaded) renderAlbums(); } // pages Packs et Collections encadrées
+  else if (!wanted && newNav) { removeNewNav(); if (typeof renderPacks === 'function') renderPacks(); if (typeof renderCollections === 'function') renderCollections(); if (typeof albumsState !== 'undefined' && albumsState.loaded) renderAlbums(); }
 }
 
 (function initNewNav() {

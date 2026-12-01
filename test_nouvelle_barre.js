@@ -123,8 +123,31 @@ check('Tous les packs : deux lignes et le réglage global', box().querySelectorA
 box().querySelector('.nn-pack-line [data-action="edit-pack"][data-pi="1"]').click();
 check('Éditer depuis la liste ouvre ce pack', box().querySelector('[data-role="packPick"]').value === packs[1].id && box().querySelectorAll('.nn-pack-block').length === 1);
 
+// Page Collections encadrée
+const cbox = () => document.getElementById('collectionsContainer'), cadd = () => document.getElementById('btnAddCollection');
+switchTab('collections'); renderCollections();
+check('Collections sans collection : cadre avec « + Nouveau », pas d’onglets, état vide', !!cbox().querySelector('.nn-pack-head #btnAddCollection') && !cbox().querySelector('.nn-pack-tabs') && !!cbox().querySelector('.nn-pack-empty'));
+cadd().click(); cadd().click();
+check('+ Nouveau : la nouvelle collection est affichée, une seule à la fois', collections.length === 2 && cbox().querySelectorAll('.nn-pack-block').length === 1 && cbox().querySelector('[data-role="collPick"]').value === collections[1].id);
+check('quatre onglets puis « Toutes les collections »', [...cbox().querySelectorAll('.nn-pack-tab')].map(e => e.dataset.entry || e.dataset.action).join() === 'presentation,content,appearance,distribution,coll-view-all');
+check('lien, Aperçu, Copier, Partager, Intégrer dans le cadre', ['preview-collection','copy-collection-url','share-collection-url','embed-collection'].every(a => cbox().querySelectorAll('[data-action="' + a + '"]').length === 1 && cbox().querySelector('.nn-pack-head [data-action="' + a + '"]')));
+cbox().querySelector('[data-entry="distribution"]').click();
+check('Diffusion garde le téléchargement et la vente, sans répéter le lien', !!cbox().querySelector('input[data-collection-field="buyable"]') && cbox().querySelectorAll('[data-action="copy-collection-url"]').length === 1);
+cbox().querySelector('[data-entry="content"]').click();
+check('Packs de la collection : le sélecteur de packs est là', !!cbox().querySelector('[data-role="packSelector"]'));
+const cpick = cbox().querySelector('[data-role="collPick"]'); cpick.value = collections[0].id; cpick.dispatchEvent(new Event('change', { bubbles: true }));
+check('changer de collection garde le même onglet et se mémorise', cbox().querySelector('.nn-pack-tab.active').dataset.entry === 'content' && localStorage.getItem('layerpitch_last_collection') === collections[0].id);
+cbox().querySelector('[data-entry="presentation"]').click();
+const ctitle = cbox().querySelector('input[data-collection-field="title"]'); ctitle.value = 'Univers'; ctitle.dispatchEvent(new Event('input', { bubbles: true }));
+check('le menu suit le titre saisi', cbox().querySelector('[data-role="collPick"] option:checked').textContent === 'Univers');
+cbox().querySelector('[data-action="coll-view-all"]').click();
+check('Toutes les collections : deux lignes', cbox().querySelectorAll('.nn-pack-line').length === 2 && !cbox().querySelector('.nn-pack-block'));
+cbox().querySelector('.nn-pack-line [data-action="edit-collection"][data-ci="1"]').click();
+check('Éditer depuis la liste ouvre cette collection', cbox().querySelector('[data-role="collPick"]').value === collections[1].id && cbox().querySelectorAll('.nn-pack-block').length === 1);
+
 sw().click();
 check('Ancienne barre : page Packs d’avant (liste, + Pack, réglage global à leur place)', box().querySelectorAll(':scope > .list-block').length === 2 && !box().querySelector('.nn-pack-head') && addBtn().parentElement.className === 'actions' && !box().querySelector('#btnAddPack') && !!document.querySelector('.backstage-panel[data-panel="packs"] > [data-help="implementationSkills"] #skillWwise') && !document.querySelector('.backstage-panel[data-panel="packs"]').classList.contains('nn-framed'));
+check('Ancienne barre : page Collections d’avant (liste, + Collection à sa place)', cbox().querySelectorAll(':scope > .list-block').length === 2 && !cbox().querySelector('.nn-pack-head') && cadd().parentElement.className === 'actions' && !cbox().querySelector('#btnAddCollection') && !cbox().closest('.backstage-panel').classList.contains('nn-framed'));
 check('ancienne disposition : le lien est toujours dans Diffusion', (() => { box().querySelector('[data-entry="distribution"]').click(); return !!box().querySelector('.seq-detail-col [data-action="copy-pack-url"]'); })());
 check('Ancienne barre : barre d’avant, à l’identique', withoutSwitch() === before && !bar().classList.contains('nn-on'));
 check('Ancienne barre : plus d’en-tête AdReel dans la page', !head() && !tabs() && document.querySelector('[data-panel="manageAdreels"] > .sub').dataset.i18n === 'manageAdreelsPanelSub');
