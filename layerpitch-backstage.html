@@ -12,7 +12,7 @@
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
 <script src="https://unpkg.com/wasm-media-encoders@0.7.0/dist/umd/WasmMediaEncoder.min.js" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796146775294">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796150478820">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -2501,20 +2501,20 @@
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1796146775294"></script>
-<script src="layerpitch-i18n.js?v=1796146775294"></script>
-<script src="layerpitch-import-engine.js?v=1796146775294"></script>
-<script src="layerpitch-appearance.js?v=1796146775294"></script>
-<script src="layerpitch-font-picker.js?v=1796146775294"></script>
-<script src="layerpitch-album-shared.js?v=1796146775294"></script>
-<script src="layerpitch-album-editor.js?v=1796146775294"></script>
-<script src="layerpitch-shell.js?v=1796146775294"></script>
-<script src="layerpitch-social-icons.js?v=1796146775294"></script>
-<script src="layerpitch-notify.js?v=1796146775294"></script>
-<script src="layerpitch-guide.js?v=1796146775294"></script>
-<script src="layerpitch-lesson-previews.js?v=1796146775294"></script>
-<script src="layerpitch-help.js?v=1796146775294"></script>
-<script src="player.js?v=1796146775294"></script>
+<script src="layerpitch-tuto.js?v=1796150478820"></script>
+<script src="layerpitch-i18n.js?v=1796150478820"></script>
+<script src="layerpitch-import-engine.js?v=1796150478820"></script>
+<script src="layerpitch-appearance.js?v=1796150478820"></script>
+<script src="layerpitch-font-picker.js?v=1796150478820"></script>
+<script src="layerpitch-album-shared.js?v=1796150478820"></script>
+<script src="layerpitch-album-editor.js?v=1796150478820"></script>
+<script src="layerpitch-shell.js?v=1796150478820"></script>
+<script src="layerpitch-social-icons.js?v=1796150478820"></script>
+<script src="layerpitch-notify.js?v=1796150478820"></script>
+<script src="layerpitch-guide.js?v=1796150478820"></script>
+<script src="layerpitch-lesson-previews.js?v=1796150478820"></script>
+<script src="layerpitch-help.js?v=1796150478820"></script>
+<script src="player.js?v=1796150478820"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -5676,7 +5676,7 @@ function updateFileStatus(statusEl, pendingFile, remoteFile, originalFileName) {
   // "loop1-on-est-repere.ogg", dérivé du label) -- bien plus lisible pour le compositeur que le nom
   // technique. Absent sur les fichiers publiés AVANT ce chantier (jamais capturé à l'époque) : repli sur
   // le nom de stockage, comportement inchangé pour eux.
-  else if (remoteFile) { statusEl.textContent = tr('publishedFilePrefix', { name: originalFileName || basenameOf(remoteFile) }); statusEl.className = 'file-status ok'; }
+  else if (remoteFile) { statusEl.textContent = tr('publishedFilePrefix', { name: originalFileName || basenameOf(remoteFile).replace(/_[0-9a-z]{8,}\.ogg$/, '.ogg') }); statusEl.className = 'file-status ok'; }
   else { statusEl.textContent = tr('noFileStatus'); statusEl.className = 'file-status'; }
 }
 function wireFileControl(root, accept, getPending, getRemote, onSelect, getOriginalName) {
@@ -9585,8 +9585,7 @@ function renderHybridBranches(host, track, sec, si, hasOneTimeline, changed) {
       () => b.transition && b.transition.pendingFile, () => b.transition && b.transition.remoteFile,
       f => {
         if (!b.transition) b.transition = { remoteFile: null, originalFileName: null, pendingFile: null, bars: null };
-        if (b.transition.remoteFile) queueR2Delete(`audio/${track.id}/${b.transition.remoteFile}`);
-        b.transition.remoteFile = null;
+        b.transition.remoteFile = null; // remplacé : l'ancien fichier reste stocké (01/12)
         b.transition.pendingFile = f;
         changed();
       }, () => b.transition && b.transition.originalFileName);
@@ -9694,8 +9693,7 @@ function renderHybridEditor(host, track, ti) {
         () => sec.transition && sec.transition.pendingFile, () => sec.transition && sec.transition.remoteFile,
         f => {
           if (!sec.transition) sec.transition = { remoteFile: null, originalFileName: null, pendingFile: null, bars: null };
-          if (sec.transition.remoteFile) queueR2Delete(`audio/${track.id}/${sec.transition.remoteFile}`);
-          sec.transition.remoteFile = null;
+          sec.transition.remoteFile = null; // remplacé : l'ancien fichier reste stocké (01/12)
           sec.transition.pendingFile = f;
           changed();
         }, () => sec.transition && sec.transition.originalFileName);
@@ -17214,6 +17212,10 @@ function pendingPreviewUrl(file) {
 // Nom neuf à chaque envoi d'image (01/12) : réutiliser le nom de l'image remplacée faisait resservir l'ancienne par le
 // cache du navigateur et du serveur de médias.
 function freshImageName(base, file) { return `${base}-${Date.now().toString(36)}.${extOf(file.name)}`; }
+// Nom neuf à chaque envoi audio (01/12) : remplacer un fichier ne doit jamais écraser l'ancien, qui peut servir à la version d'un
+// fan (et à l'historique des versions audio, à construire). Il reste stocké : rien n'est effacé au remplacement. Le « _ » (jamais
+// produit par slug()) sépare le suffixe technique, que updateFileStatus() retire à l'affichage.
+function freshAudioName(stem) { return `${stem}_${Date.now().toString(36)}.ogg`; }
 // Assemblage de l'objet au format data.json/Postgres à partir de l'état en mémoire (extrait de
 // publishAll() le 7 septembre pour être réutilisable par la prévisualisation -- lecture pure, aucun
 // effet de bord, aucun appel réseau. Images d'AdReel tout juste choisies mais pas encore publiées :
@@ -17621,7 +17623,7 @@ async function publishAll() {
         // de ce correctif limitée au Vertical, décision du 20/08).
         if (isStatic || track.mode === 'vertical') { layer.duration = duration; recomputeTrackDuration(track); }
         else { track.duration = Math.max(track.duration, duration); }
-        const fileName = `${li}-${slug(layer.label || 'piste')}.ogg`;
+        const fileName = freshAudioName(`${li}-${slug(layer.label || 'piste')}`);
         const path = `audio/${track.id}/${fileName}`;
         log(tr('uploadingPath', { path }));
         await r2PutFile(path, bytes, 'audio/ogg');
@@ -17632,7 +17634,7 @@ async function publishAll() {
         log(tr('convertingGeneric', { title: track.title, label: track.intro.label || 'Intro' }));
         const { bytes, duration, measure } = await wavFileToOgg(track.intro.pendingFile);
         track.duration = Math.max(track.duration, duration);
-        const fileName = `intro-${slug(track.intro.label || 'intro')}.ogg`;
+        const fileName = freshAudioName(`intro-${slug(track.intro.label || 'intro')}`);
         const path = `audio/${track.id}/${fileName}`;
         log(tr('uploadingPath', { path }));
         await r2PutFile(path, bytes, 'audio/ogg');
@@ -17643,7 +17645,7 @@ async function publishAll() {
         log(tr('convertingGeneric', { title: track.title, label: track.outro.label || 'Outro' }));
         const { bytes, duration, measure } = await wavFileToOgg(track.outro.pendingFile);
         track.duration = Math.max(track.duration, duration);
-        const fileName = `outro-${slug(track.outro.label || 'outro')}.ogg`;
+        const fileName = freshAudioName(`outro-${slug(track.outro.label || 'outro')}`);
         const path = `audio/${track.id}/${fileName}`;
         log(tr('uploadingPath', { path }));
         await r2PutFile(path, bytes, 'audio/ogg');
@@ -17658,7 +17660,7 @@ async function publishAll() {
           log(tr('convertingGeneric', { title: track.title, label: tr('slotAltLabel', { si: si + 1, label: alt.label || tr('altFallbackShort') }) }));
           const { bytes, duration, measure } = await wavFileToOgg(alt.pendingFile);
           track.duration = Math.max(track.duration, duration);
-          const fileName = `slot${si}-${ai}-${slug(alt.label || 'alt')}.ogg`;
+          const fileName = freshAudioName(`slot${si}-${ai}-${slug(alt.label || 'alt')}`);
           const path = `audio/${track.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
@@ -17674,7 +17676,7 @@ async function publishAll() {
           log(tr('convertingGeneric', { title: track.title, label: opt.transition.label || tr('transitionFallbackShort') }));
           const { bytes, duration, measure } = await wavFileToOgg(opt.transition.pendingFile);
           track.duration = Math.max(track.duration, duration);
-          const fileName = `slot${si}-branch${oi}-transition-${slug(opt.transition.label || 'transition')}.ogg`;
+          const fileName = freshAudioName(`slot${si}-branch${oi}-transition-${slug(opt.transition.label || 'transition')}`);
           const path = `audio/${track.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
@@ -17687,7 +17689,7 @@ async function publishAll() {
         if (section.transition && section.transition.pendingFile) { // séquentiel hybride : fichier de transition vers la section suivante
           log(tr('convertingGeneric', { title: track.title, label: tr('transitionFallbackShort') }));
           const { bytes, measure } = await wavFileToOgg(section.transition.pendingFile);
-          const fileName = `section-${section.id}-transition.ogg`;
+          const fileName = freshAudioName(`section-${section.id}-transition`);
           const path = `audio/${track.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
@@ -17698,7 +17700,7 @@ async function publishAll() {
           if (!branch.transition || !branch.transition.pendingFile) continue;
           log(tr('convertingGeneric', { title: track.title, label: tr('transitionFallbackShort') }));
           const { bytes, measure } = await wavFileToOgg(branch.transition.pendingFile);
-          const fileName = `section-${section.id}-branch-${branch.id}-transition.ogg`;
+          const fileName = freshAudioName(`section-${section.id}-branch-${branch.id}-transition`);
           const path = `audio/${track.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
@@ -17713,7 +17715,7 @@ async function publishAll() {
             log(tr('convertingGeneric', { title: track.title, label: tr('vrsPoolAltLabel', { si: sci + 1, pool: pool.label || tr('untitledFallback'), label: alt.label || tr('altFallbackShort') }) }));
             const { bytes, duration, measure } = await wavFileToOgg(alt.pendingFile);
             track.duration = Math.max(track.duration, duration);
-            const fileName = `section${sci}-pool${pi}-${ai}-${slug(alt.label || 'alt')}.ogg`;
+            const fileName = freshAudioName(`section${sci}-pool${pi}-${ai}-${slug(alt.label || 'alt')}`);
             const path = `audio/${track.id}/${fileName}`;
             log(tr('uploadingPath', { path }));
             await r2PutFile(path, bytes, 'audio/ogg');
@@ -17730,7 +17732,7 @@ async function publishAll() {
           // Durée stockée par boucle (24/08, même correctif que ci-dessus pour les couches du mode
           // Vertical) -- ce point de publication polluait encore track.duration à l'ancienne jusqu'ici.
           loop.duration = duration;
-          const fileName = `loop${li}-${slug(loop.label || 'boucle')}.ogg`;
+          const fileName = freshAudioName(`loop${li}-${slug(loop.label || 'boucle')}`);
           const path = `audio/${track.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
@@ -17743,7 +17745,7 @@ async function publishAll() {
         if (loop.transition && loop.transition.pendingFile) {
           log(tr('convertingGeneric', { title: track.title, label: loop.transition.label || tr('transitionFallbackShort') }));
           const { bytes: transBytes } = await wavFileToOgg(loop.transition.pendingFile);
-          const transFileName = `loop${li}-transition-${slug(loop.transition.label || 'transition')}.ogg`;
+          const transFileName = freshAudioName(`loop${li}-transition-${slug(loop.transition.label || 'transition')}`);
           const transPath = `audio/${track.id}/${transFileName}`;
           log(tr('uploadingPath', { path: transPath }));
           await r2PutFile(transPath, transBytes, 'audio/ogg');
@@ -17767,7 +17769,7 @@ async function publishAll() {
         if (alt.pendingFile) {
           log(tr('convertingSfxAlt', { title: sfx.title, label: alt.label || tr('sfxAltFallbackShort', { n: ai + 1 }) }));
           const { bytes } = await wavFileToOgg(alt.pendingFile);
-          const fileName = `${ai}-${slug(alt.label || 'variation')}.ogg`;
+          const fileName = freshAudioName(`${ai}-${slug(alt.label || 'variation')}`);
           const path = `audio/sfx-${sfx.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');

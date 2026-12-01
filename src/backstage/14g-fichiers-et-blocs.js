@@ -21,7 +21,7 @@ function updateFileStatus(statusEl, pendingFile, remoteFile, originalFileName) {
   // "loop1-on-est-repere.ogg", dérivé du label) -- bien plus lisible pour le compositeur que le nom
   // technique. Absent sur les fichiers publiés AVANT ce chantier (jamais capturé à l'époque) : repli sur
   // le nom de stockage, comportement inchangé pour eux.
-  else if (remoteFile) { statusEl.textContent = tr('publishedFilePrefix', { name: originalFileName || basenameOf(remoteFile) }); statusEl.className = 'file-status ok'; }
+  else if (remoteFile) { statusEl.textContent = tr('publishedFilePrefix', { name: originalFileName || basenameOf(remoteFile).replace(/_[0-9a-z]{8,}\.ogg$/, '.ogg') }); statusEl.className = 'file-status ok'; }
   else { statusEl.textContent = tr('noFileStatus'); statusEl.className = 'file-status'; }
 }
 function wireFileControl(root, accept, getPending, getRemote, onSelect, getOriginalName) {
