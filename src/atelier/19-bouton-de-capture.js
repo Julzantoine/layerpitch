@@ -93,7 +93,7 @@ let openVideoCaptureDialog = () => {};
   let montageBaseId = null; // vidéo du montage lui-même (son image sans le son), voir plus bas
   // Vidéo reconnue à son type, ou à défaut à son extension (12/11 : un .mov / .mkv / .m4v arrive parfois sans type, selon le système).
   const looksLikeVideo = f => !!f && (/^video\//.test(f.type || '') || (!f.type && /\.(mp4|m4v|mov|webm|mkv|ogv)$/i.test(f.name || '')));
-  function handleFile(file) {
+  function handleFile(file, fromLibrary) {
     if (!looksLikeVideo(file)) {
       errorEl.textContent = tr('captureChooseVideoError');
       libStatus.textContent = '';
@@ -103,7 +103,7 @@ let openVideoCaptureDialog = () => {};
     dialog.close();
     const montageId = pendingMontageId;
     pendingMontageId = null;
-    openCapturePanel(file, { montageId });
+    openCapturePanel(file, { montageId, fromLibrary: !!fromLibrary });
   }
   // Réouverture d'un projet (01/12) : sa vidéo est déjà connue, le dialogue ne montre qu'un chargement (titre, avancement,
   // Annuler). Le dialogue complet revient seulement s'il faut choisir la vidéo (introuvable, ou téléchargement en échec).
@@ -232,7 +232,7 @@ let openVideoCaptureDialog = () => {};
       const guess = /\.webm$/i.test(name) ? 'video/webm' : /\.mov$/i.test(name) ? 'video/quicktime' : 'video/mp4';
       const type = [v.mimeType, blob.type].find(t => t && t.startsWith('video/')) || guess;
       libStatus.textContent = '';
-      handleFile(new File([blob], name, { type }));
+      handleFile(new File([blob], name, { type }), true);
     } catch (e) {
       console.error(e);
       setLoading(false);

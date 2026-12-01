@@ -15,6 +15,10 @@ const read = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
   // Montage rouvert sans sa vidéo d'origine en bibliothèque : sa copie d'image est chargée, sous le nom d'origine (01/12).
   check('atelier : réouverture avec la vidéo du montage', /rpc\('video_capture_base'[\s\S]{0,400}montageBaseId = match\.id/.test(atelier)
     && /v\.id === montageBaseId && pendingMontage && pendingMontage\.videoFilename/.test(atelier));
+  // Image du montage envoyée dès le choix de la vidéo ; « publié » se lit sur l'export, plus sur l'image (01/12).
+  check('atelier : image gardée dès le choix de la vidéo', /keepMontagePicture\(\{ id: savedCaptureId/.test(atelier) && /keepMontagePicture\(capture, !!row\.lastExportVideoId\)/.test(atelier)
+    && /if \(!mayKeepPicture \|\| published\) return;/.test(atelier) && /fromLibrary: !!fromLibrary/.test(atelier));
+  check('atelier : publié = vidéo exportée', /if \(row\.lastExportVideoId && lastPublishedKey === null\)/.test(atelier));
   check('page pack : plus d’outil de capture ni de leçon', !/setupCaptureTrigger|videoCaptureDialog|capture-plan\.js|atelier-lecons\.js|openCapturePanel/.test(pack));
   check('page pack : test public gardé + vidéo de sa bibliothèque si connecté (admin jusqu’au feu vert)', /id="videoTestDialog"/.test(pack) && /id="videoTestLibraryPick" hidden/.test(pack)
     && /openVideoTestDialog = \(\) => \{ dialog\.showModal\(\); loadLibrary\(\); \}/.test(pack) && /if \(!isAdmin\) return; \/\/ nouveauté réservée/.test(pack) && /service: 'library'/.test(pack));
