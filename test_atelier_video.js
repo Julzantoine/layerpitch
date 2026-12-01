@@ -12,6 +12,9 @@ const read = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
     && TARGETS.atelier.sources.some(s => s.dir === 'src/pack' && s.pattern.test('02-styles.css') && s.pattern.test('10-donnees-et-achat.js') && !s.pattern.test('20-demarrage-de-la-page.js')));
   check('outil de capture déplacé (pas recopié) : plus aucune tranche 13-19 dans src/pack', !fs.readdirSync(path.join(__dirname, 'src/pack')).some(f => /^1[3-9]-/.test(f)));
   const pack = read('pack.html'), atelier = read('atelier.html');
+  // Montage rouvert sans sa vidéo d'origine en bibliothèque : sa copie d'image est chargée, sous le nom d'origine (01/12).
+  check('atelier : réouverture avec la vidéo du montage', /rpc\('video_capture_base'[\s\S]{0,400}montageBaseId = match\.id/.test(atelier)
+    && /v\.id === montageBaseId && pendingMontage && pendingMontage\.videoFilename/.test(atelier));
   check('page pack : plus d’outil de capture ni de leçon', !/setupCaptureTrigger|videoCaptureDialog|capture-plan\.js|atelier-lecons\.js|openCapturePanel/.test(pack));
   check('page pack : test public gardé + vidéo de sa bibliothèque si connecté (admin jusqu’au feu vert)', /id="videoTestDialog"/.test(pack) && /id="videoTestLibraryPick" hidden/.test(pack)
     && /openVideoTestDialog = \(\) => \{ dialog\.showModal\(\); loadLibrary\(\); \}/.test(pack) && /if \(!isAdmin\) return; \/\/ nouveauté réservée/.test(pack) && /service: 'library'/.test(pack));

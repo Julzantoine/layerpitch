@@ -90,6 +90,7 @@ let openVideoCaptureDialog = () => {};
   const libStatus = document.getElementById('videoCaptureLibraryStatus');
   if (!dialog) return;
   let libraryVideos = [];
+  let montageBaseId = null; // vidéo du montage lui-même (son image sans le son), voir plus bas
   // Vidéo reconnue à son type, ou à défaut à son extension (12/11 : un .mov / .mkv / .m4v arrive parfois sans type, selon le système).
   const looksLikeVideo = f => !!f && (/^video\//.test(f.type || '') || (!f.type && /\.(mp4|m4v|mov|webm|mkv|ogv)$/i.test(f.name || '')));
   function handleFile(file) {
@@ -117,6 +118,7 @@ let openVideoCaptureDialog = () => {};
   openVideoCaptureDialog = async (montageId) => {
     pendingMontageId = montageId || window.__lpTutoMontageId || null; // __lpTutoMontageId : leçon « Les pas » (atelier-lecons.js), montage déjà prêt à ouvrir avec la vidéo
     pendingMontage = null;
+    montageBaseId = null;
     montageNote.hidden = true;
     libPick.hidden = true;
     libStatus.textContent = '';
@@ -145,7 +147,17 @@ let openVideoCaptureDialog = () => {};
     } catch (e) { console.error(e); libraryVideos = []; }
     if (!libraryVideos.length) { chooseByHand(); return; }
     const wanted = pendingMontage && pendingMontage.videoFilename;
-    const match = wanted ? libraryVideos.find(v => v.originalName === wanted || v.title === wanted || v.file === wanted) : null;
+    let match = wanted ? libraryVideos.find(v => v.originalName === wanted || v.title === wanted || v.file === wanted) : null;
+    // Vidéo d'origine absente de la bibliothèque (choisie à l'époque sur le disque) : le montage a sa propre copie de l'image,
+    // sans le son, rangée à sa première publication (01/12). L'atelier coupe de toute façon le son d'origine : elle la remplace.
+    if (!match && montageId && pendingMontageId) {
+      try {
+        const { data, error } = await window.LayerPitchSupabaseClient.getClient().rpc('video_capture_base', withStudio({ p_capture_id: montageId }));
+        if (error) throw error;
+        match = libraryVideos.find(v => v.id === data) || null;
+        if (match) montageBaseId = match.id;
+      } catch (e) { console.warn('[atelier] vidéo du montage introuvable :', e.message || e); }
+    }
     libSelect.innerHTML = libraryVideos.map(v => `<option value="${window.LayerPlayerCore.escapeHtml(v.id)}" ${match && match.id === v.id ? 'selected' : ''}>${window.LayerPlayerCore.escapeHtml(v.title || v.originalName || v.file)}${v.kind === 'capture_export' ? ' — ' + window.LayerPlayerCore.escapeHtml(tr('captureLibraryKindExport')) : ''}</option>`).join('');
     libPick.hidden = false;
     if (!match) { setLoading(false); libStatus.textContent = ''; }
@@ -214,7 +226,8 @@ let openVideoCaptureDialog = () => {};
       if (libAbort.signal.aborted) { libStatus.textContent = ''; return; } // annulé par l'utilisateur
       if (!blob) throw new Error((lastErr && lastErr.name ? lastErr.name + ' : ' : '') + (lastErr && lastErr.message || '') + ' (' + Math.round(got / 1048576) + ' Mo reçus)');
       // Nom du fichier d'origine : c'est lui que le montage a retenu (vérification « bonne vidéo » au chargement).
-      const name = v.originalName || v.title || v.file;
+      // La copie du montage prend elle aussi ce nom : l'enregistrement suivant ne doit pas renommer la vidéo du montage.
+      const name = (v.id === montageBaseId && pendingMontage && pendingMontage.videoFilename) || v.originalName || v.title || v.file;
       // Le type enregistré peut être générique (application/octet-stream) : on retombe sur le type d'après l'extension, sinon mp4.
       const guess = /\.webm$/i.test(name) ? 'video/webm' : /\.mov$/i.test(name) ? 'video/quicktime' : 'video/mp4';
       const type = [v.mimeType, blob.type].find(t => t && t.startsWith('video/')) || guess;
