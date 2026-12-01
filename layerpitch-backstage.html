@@ -12,7 +12,7 @@
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
 <script src="https://unpkg.com/wasm-media-encoders@0.7.0/dist/umd/WasmMediaEncoder.min.js" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796112493021">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796129502625">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -1472,6 +1472,12 @@
               </select>
             </label>
           </div>
+          <!-- Mode démo (01/12, admin seulement) : ouvre dans un autre onglet le Backstage du tutoriel (?tuto, faux serveur local) :
+               compte fictif, rien n'est enregistré. Sert à filmer sans toucher au vrai compte. -->
+          <a class="account-menu-item" id="accountMenuDemo" href="layerpitch-backstage.html?tuto" target="_blank" rel="noopener" hidden>
+            <span class="account-menu-item-label"><svg class="account-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="13" rx="1.5"/><path d="M10 8.5l5 2.5-5 2.5z"/><path d="M8 21h8"/></svg><span data-i18n="accountMenuDemo">Mode démo (rien n'est enregistré)</span></span>
+            <svg class="account-menu-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5h5v5"/><path d="M19 5l-8 8"/><path d="M17 14v4.5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H10"/></svg>
+          </a>
           <div class="account-menu-sep"></div>
           <a class="account-menu-item" href="mon-compte.html" target="_blank" rel="noopener">
             <span class="account-menu-item-label"><svg class="account-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.2 18.2a6.5 6.5 0 0 1 11.6 0"/></svg><span data-i18n="accountMenuMyAccount">Mon compte</span></span>
@@ -2455,20 +2461,20 @@
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1796112493021"></script>
-<script src="layerpitch-i18n.js?v=1796112493021"></script>
-<script src="layerpitch-import-engine.js?v=1796112493021"></script>
-<script src="layerpitch-appearance.js?v=1796112493021"></script>
-<script src="layerpitch-font-picker.js?v=1796112493021"></script>
-<script src="layerpitch-album-shared.js?v=1796112493021"></script>
-<script src="layerpitch-album-editor.js?v=1796112493021"></script>
-<script src="layerpitch-shell.js?v=1796112493021"></script>
-<script src="layerpitch-social-icons.js?v=1796112493021"></script>
-<script src="layerpitch-notify.js?v=1796112493021"></script>
-<script src="layerpitch-guide.js?v=1796112493021"></script>
-<script src="layerpitch-lesson-previews.js?v=1796112493021"></script>
-<script src="layerpitch-help.js?v=1796112493021"></script>
-<script src="player.js?v=1796112493021"></script>
+<script src="layerpitch-tuto.js?v=1796129502625"></script>
+<script src="layerpitch-i18n.js?v=1796129502625"></script>
+<script src="layerpitch-import-engine.js?v=1796129502625"></script>
+<script src="layerpitch-appearance.js?v=1796129502625"></script>
+<script src="layerpitch-font-picker.js?v=1796129502625"></script>
+<script src="layerpitch-album-shared.js?v=1796129502625"></script>
+<script src="layerpitch-album-editor.js?v=1796129502625"></script>
+<script src="layerpitch-shell.js?v=1796129502625"></script>
+<script src="layerpitch-social-icons.js?v=1796129502625"></script>
+<script src="layerpitch-notify.js?v=1796129502625"></script>
+<script src="layerpitch-guide.js?v=1796129502625"></script>
+<script src="layerpitch-lesson-previews.js?v=1796129502625"></script>
+<script src="layerpitch-help.js?v=1796129502625"></script>
+<script src="player.js?v=1796129502625"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -2841,7 +2847,7 @@ async function setAdminPreviewTier(tier) {
 // tout, docs/infrastructure.md). Confort d'affichage uniquement, comme dans admin.html : la vraie
 // barrière reste is_admin() côté serveur (RPC SECURITY DEFINER, RLS) sur chaque action, jamais
 // cette vérification client seule.
-const ADMIN_ONLY_PANEL_IDS = ['panelAdminTools', 'panelPgWrite', 'panelAdminLink', 'adminPreviewMenuWrap', 'appAdminTierOverrideWrap'];
+const ADMIN_ONLY_PANEL_IDS = ['panelAdminTools', 'panelPgWrite', 'panelAdminLink', 'adminPreviewMenuWrap', 'appAdminTierOverrideWrap', 'accountMenuDemo'];
 // La bibliothèque vidéo / capture (navItemVideoLibrary, panelVideoLibrary) avait été ouverte à tout
 // compositeur connecté le 16 septembre (voir
 // supabase/migrations/20260916040000_open_capture_video_to_composers.sql, toujours en place côté
