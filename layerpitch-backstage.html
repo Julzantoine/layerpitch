@@ -12,7 +12,7 @@
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
 <script src="https://unpkg.com/wasm-media-encoders@0.7.0/dist/umd/WasmMediaEncoder.min.js" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796148446565">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796154720425">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -457,6 +457,11 @@
   .nn-root { display: flex; flex-direction: column; }
   .nn-on .nn-root .nav-item { padding: 6px 8px; margin-bottom: 1px; }
   .nn-on .nn-root .nav-home-btn { padding-top: 9px; padding-bottom: 9px; margin-bottom: 2px; }
+  .nn-space { display: flex; gap: 2px; padding: 2px; margin: 0 0 8px; border: 1px solid var(--border); border-radius: 8px; }
+  .nn-space[hidden] { display: none; }
+  .nn-space-tab { flex: 1; text-align: center; padding: 5px 4px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--text-dim); text-decoration: none; }
+  .nn-space-tab[aria-current="true"] { background: var(--accent); color: #fff; }
+  html.lp-sidebar-collapsed .backstage-sidebar .nn-space { display: none; }
   .nn-section { margin-top: 14px; }
   .nn-section:not(:has(.nn-body > .nav-item:not([hidden]):not(.nav-user-hidden))):not([data-nav-section="creations"]) { display: none; }
   .nn-title-row { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }
@@ -2501,20 +2506,22 @@
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1796148446565"></script>
-<script src="layerpitch-i18n.js?v=1796148446565"></script>
-<script src="layerpitch-import-engine.js?v=1796148446565"></script>
-<script src="layerpitch-appearance.js?v=1796148446565"></script>
-<script src="layerpitch-font-picker.js?v=1796148446565"></script>
-<script src="layerpitch-album-shared.js?v=1796148446565"></script>
-<script src="layerpitch-album-editor.js?v=1796148446565"></script>
-<script src="layerpitch-shell.js?v=1796148446565"></script>
-<script src="layerpitch-social-icons.js?v=1796148446565"></script>
-<script src="layerpitch-notify.js?v=1796148446565"></script>
-<script src="layerpitch-guide.js?v=1796148446565"></script>
-<script src="layerpitch-lesson-previews.js?v=1796148446565"></script>
-<script src="layerpitch-help.js?v=1796148446565"></script>
-<script src="player.js?v=1796148446565"></script>
+<script src="layerpitch-tuto.js?v=1796154720425"></script>
+<script src="layerpitch-i18n.js?v=1796154720425"></script>
+<script src="layerpitch-import-engine.js?v=1796154720425"></script>
+<script src="layerpitch-appearance.js?v=1796154720425"></script>
+<script src="layerpitch-font-picker.js?v=1796154720425"></script>
+<script src="layerpitch-album-shared.js?v=1796154720425"></script>
+<script src="layerpitch-album-editor.js?v=1796154720425"></script>
+<script src="layerpitch-shell.js?v=1796154720425"></script>
+<script src="layerpitch-social-icons.js?v=1796154720425"></script>
+<script src="layerpitch-notify.js?v=1796154720425"></script>
+<script src="layerpitch-image-resize.js?v=1796154720425"></script>
+<script src="layerpitch-version-check.js?v=1796154720425"></script>
+<script src="layerpitch-guide.js?v=1796154720425"></script>
+<script src="layerpitch-lesson-previews.js?v=1796154720425"></script>
+<script src="layerpitch-help.js?v=1796154720425"></script>
+<script src="player.js?v=1796154720425"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -3031,6 +3038,7 @@ async function renderAdminOnlyPanels(session) {
       ['navSectionStudio', 'navLinkStudioLibrary', 'navLinkStudioTeam', 'navLinkStudioPlan'].forEach(id => {
         const el = document.getElementById(id); if (el) el.hidden = !show;
       });
+      if (typeof navSyncSpace === 'function') navSyncSpace(); // sélecteur Compositeur / Studio
     });
   }
   // Bloc « Réseaux sociaux » des AdReels (28/09) : admin seulement jusqu'au feu vert. Un bloc déjà posé reste
@@ -5676,7 +5684,7 @@ function updateFileStatus(statusEl, pendingFile, remoteFile, originalFileName) {
   // "loop1-on-est-repere.ogg", dérivé du label) -- bien plus lisible pour le compositeur que le nom
   // technique. Absent sur les fichiers publiés AVANT ce chantier (jamais capturé à l'époque) : repli sur
   // le nom de stockage, comportement inchangé pour eux.
-  else if (remoteFile) { statusEl.textContent = tr('publishedFilePrefix', { name: originalFileName || basenameOf(remoteFile) }); statusEl.className = 'file-status ok'; }
+  else if (remoteFile) { statusEl.textContent = tr('publishedFilePrefix', { name: originalFileName || basenameOf(remoteFile).replace(/_[0-9a-z]{8,}\.ogg$/, '.ogg') }); statusEl.className = 'file-status ok'; }
   else { statusEl.textContent = tr('noFileStatus'); statusEl.className = 'file-status'; }
 }
 function wireFileControl(root, accept, getPending, getRemote, onSelect, getOriginalName) {
@@ -6577,7 +6585,7 @@ function setSeqStageFile(track, stage, f) {
   if (stage === 'intro') {
     if (h.bars) st.bars = h.bars;
     if (h.bpm) { st.bpm = h.bpm; st.timingOwn = true; } // tempo lu dans le nom : désormais pris en compte à la lecture
-    if (!track.title || !track.title.trim() || track.title === tr('defaultTrackTitle')) track.title = titleFromFilename(f.name);
+    if (!track.title || !track.title.trim() || track.title === tr('defaultTrackTitle')) track.title = titleFromFilenameStrippingHints(f.name);
   }
   hasUnsavedEdits = true;
   renderLibrary();
@@ -6848,7 +6856,7 @@ function applyVrsBatchDrop(track, section, files, res, hints) {
     if (hints.bars) section.loopOutBeat = (hints.introBars && hints.bars > hints.introBars ? 0 : (section.loopInBeat || 0)) + hints.bars * (section.beatsPerBar || 4);
   }
   hasUnsavedEdits = true;
-  if ((!track.title || !track.title.trim() || track.title === tr('defaultTrackTitle')) && files[0]) track.title = titleFromFilename(files[0].name);
+  if ((!track.title || !track.title.trim() || track.title === tr('defaultTrackTitle')) && files[0]) track.title = titleFromFilenameStrippingHints(files[0].name);
   renderLibrary();
   Promise.all(touched.map(probeAudioDuration)).then(durs => {
     const maxDur = Math.max(0, ...durs);
@@ -6863,13 +6871,13 @@ function applyVrsBatchDrop(track, section, files, res, hints) {
 // Un seul fichier déposé : un Sfx simple (une variation), sans fenêtre de vérification -- ou ajouté au Sfx du même nom.
 function addSimpleSfxFromFile(file) {
   const guess = groupFilesByNameFamily([file], false).groups[0];
-  const title = (guess && guess.label) || titleFromFilename(file.name);
+  const title = (guess && guess.label) || titleFromFilenameStrippingHints(file.name);
   let sfx = sfxLibrary.find(s => nameFamilyKey(s.title) === nameFamilyKey(title));
   if (!sfx) {
     sfx = { id: genId(), title, descriptionFr: '', descriptionEn: '', rrMode: 'random', duckMainTrack: false, alternatives: [], folderId: null };
     sfxLibrary.push(sfx);
   }
-  sfx.alternatives.push({ label: titleFromFilename(file.name), remoteFile: null, pendingFile: file });
+  sfx.alternatives.push({ label: titleFromFilenameStrippingHints(file.name), remoteFile: null, pendingFile: file });
   manageSfxSelectedId = sfx.id; sfxSelectedEntry.set(sfx.id, 'variations');
   hasUnsavedEdits = true;
   trackBackstageEvent('sfx_batch_add', { count: 1 });
@@ -6890,7 +6898,7 @@ function openSfxBatchDropDialog(files) {
           sfx = { id: genId(), title, descriptionFr: '', descriptionEn: '', rrMode: 'random', duckMainTrack: false, alternatives: [], folderId: null };
           sfxLibrary.push(sfx);
         }
-        g.files.forEach(f => sfx.alternatives.push({ label: titleFromFilename(f.name), remoteFile: null, pendingFile: f }));
+        g.files.forEach(f => sfx.alternatives.push({ label: titleFromFilenameStrippingHints(f.name), remoteFile: null, pendingFile: f }));
         lastId = sfx.id;
       });
       if (lastId) { manageSfxSelectedId = lastId; sfxSelectedEntry.set(lastId, 'variations'); }
@@ -7621,7 +7629,7 @@ function openFolderImportDialog(folder) {
   if (preset) { guess.mode = preset; guess.why = 'assistant'; }
   activeFolderImport = folder.onRegistered || null; // un import manuel ultérieur n'efface jamais une zone d'attente
   const noClue = !preset && guess.why !== 'name';
-  const state = { mode: noClue ? '' : guess.mode, title: folder.name || titleFromFilename(files[0].name) };
+  const state = { mode: noClue ? '' : guess.mode, title: folder.name || titleFromFilenameStrippingHints(files[0].name) };
   const overlay = document.createElement('div');
   overlay.className = 'vrs-batch-overlay';
   const modal = document.createElement('div');
@@ -8439,7 +8447,7 @@ function renderLibrary() {
             f => {
               track.intro.pendingFile = f;
               hasUnsavedEdits = true;
-              if (!track.title || !track.title.trim() || track.title === tr('defaultTrackTitle')) track.title = titleFromFilename(f.name);
+              if (!track.title || !track.title.trim() || track.title === tr('defaultTrackTitle')) track.title = titleFromFilenameStrippingHints(f.name);
               renderLibrary();
               probeAudioDuration(f).then(dur => { if (dur > (track.duration || 0)) { track.duration = dur; renderLibrary(); } });
             }, () => track.intro.originalFileName);
@@ -8579,7 +8587,7 @@ function renderLibrary() {
                   alt.pendingFile = f;
                   hasUnsavedEdits = true;
                   applySectionTempoFromFileNames(section, [f], hadFiles);
-                  if (!alt.label || !alt.label.trim()) alt.label = titleFromFilename(f.name);
+                  if (!alt.label || !alt.label.trim()) alt.label = titleFromFilenameStrippingHints(f.name);
                   renderLibrary();
                   probeAudioDuration(f).then(dur => {
                     if (dur > (section.duration || 0)) { section.duration = dur; renderLibrary(); }
@@ -8797,8 +8805,8 @@ function renderLibrary() {
             f => {
               loop.pendingFile = f;
               hasUnsavedEdits = true;
-              if (!loop.label || !loop.label.trim()) loop.label = titleFromFilename(f.name);
-              if (!track.title || !track.title.trim() || track.title === tr('defaultTrackTitle')) track.title = titleFromFilename(f.name);
+              if (!loop.label || !loop.label.trim()) loop.label = titleFromFilenameStrippingHints(f.name);
+              if (!track.title || !track.title.trim() || track.title === tr('defaultTrackTitle')) track.title = titleFromFilenameStrippingHints(f.name);
               renderLibrary();
               // Durée stockée par boucle, pas accumulée sur track.duration (24/08, même correctif que le
               // mode Vertical de la semaine dernière) -- nécessaire ici pour construire la règle de points
@@ -8815,7 +8823,7 @@ function renderLibrary() {
                   loop.transition.pendingFile = f;
                   loop.transition.duration = null; // nouveau fichier : la frise de la transition relit sa durée
                   hasUnsavedEdits = true;
-                  if (!loop.transition.label || !loop.transition.label.trim()) loop.transition.label = titleFromFilename(f.name);
+                  if (!loop.transition.label || !loop.transition.label.trim()) loop.transition.label = titleFromFilenameStrippingHints(f.name);
                   renderLibrary();
                 }, () => loop.transition.originalFileName);
             }
@@ -8849,7 +8857,7 @@ function renderLibrary() {
             const res = addFilesToEmbranchementLoops(track, files);
             hasUnsavedEdits = true;
             const first = files.find(f => !isTransitionFile(f.name)) || files[0];
-            if ((!track.title || !track.title.trim() || track.title === tr('defaultTrackTitle')) && first) track.title = titleFromFilename(first.name);
+            if ((!track.title || !track.title.trim() || track.title === tr('defaultTrackTitle')) && first) track.title = titleFromFilenameStrippingHints(first.name);
             renderLibrary();
             res.added.forEach(a => probeAudioDuration(a.file).then(dur => { a.loop.duration = dur; renderLibrary(); }));
             [...res.added.filter(a => a.transition).map(a => ({ loop: a.loop, file: a.transition })), ...res.attached].forEach(a =>
@@ -8863,17 +8871,17 @@ function renderLibrary() {
             const fileBars = flagOpen('bulk_drop') ? parseAudioFilenameHints(f.name).bars : null;
             const emptyLoop = emptyLoops[idx];
             if (emptyLoop) {
-              emptyLoop.label = titleFromFilename(f.name);
+              emptyLoop.label = titleFromFilenameStrippingHints(f.name);
               emptyLoop.pendingFile = f;
               if (fileBars) emptyLoop.bars = fileBars;
               return emptyLoop;
             }
-            const newLoop = { id: genId(), label: flagOpen('bulk_drop') ? titleFromFilenameStrippingHints(f.name) : titleFromFilename(f.name), bars: fileBars || 8, isInitial: track.loops.length === 0 && idx === 0, remoteFile: null, pendingFile: f, switchQuantize: 'immediate', autoReturnEnabled: false, autoReturnValue: 4, autoReturnUnit: 'bars', detourMode: 'once', endLoopButtonLabel: '', isDetour: false, cutStyle: 'fade', customCutFadeSec: null, transition: null };
+            const newLoop = { id: genId(), label: titleFromFilenameStrippingHints(f.name), bars: fileBars || 8, isInitial: track.loops.length === 0 && idx === 0, remoteFile: null, pendingFile: f, switchQuantize: 'immediate', autoReturnEnabled: false, autoReturnValue: 4, autoReturnUnit: 'bars', detourMode: 'once', endLoopButtonLabel: '', isDetour: false, cutStyle: 'fade', customCutFadeSec: null, transition: null };
             track.loops.push(newLoop);
             return newLoop;
           });
           hasUnsavedEdits = true;
-          if ((!track.title || !track.title.trim() || track.title === tr('defaultTrackTitle')) && files[0]) track.title = titleFromFilename(files[0].name);
+          if ((!track.title || !track.title.trim() || track.title === tr('defaultTrackTitle')) && files[0]) track.title = titleFromFilenameStrippingHints(files[0].name);
           renderLibrary();
           // Durée par boucle (24/08, même correctif que ci-dessus) -- chaque fichier déposé alimente la
           // duration de SA PROPRE boucle, pas un agrégat au niveau du morceau.
@@ -8904,7 +8912,7 @@ function renderLibrary() {
               layer.pendingFile = f;
               hasUnsavedEdits = true;
               if (li === 0 && (!track.title || !track.title.trim() || track.title === tr('defaultTrackTitle'))) {
-                track.title = titleFromFilename(f.name);
+                track.title = titleFromFilenameStrippingHints(f.name);
                 renderLibrary();
               }
               probeAudioDuration(f).then(dur => { layer.duration = dur; recomputeTrackDuration(track); renderLibrary(); });
@@ -8918,14 +8926,14 @@ function renderLibrary() {
           const emptyLayers = track.layers.filter(l => !l.pendingFile && !l.remoteFile);
           const touchedLayers = files.map((f, idx) => {
             const target = emptyLayers[idx];
-            const layerLabel = flagOpen('bulk_drop') ? titleFromFilenameStrippingHints(f.name) : titleFromFilename(f.name);
+            const layerLabel = titleFromFilenameStrippingHints(f.name);
             if (target) { target.pendingFile = f; target.label = layerLabel; return target; }
             const newLayer = { id: genId(), label: layerLabel, remoteFile: null, pendingFile: f };
             track.layers.push(newLayer);
             return newLayer;
           });
           hasUnsavedEdits = true;
-          if ((!track.title || !track.title.trim() || track.title === tr('defaultTrackTitle')) && files[0]) track.title = titleFromFilename(files[0].name);
+          if ((!track.title || !track.title.trim() || track.title === tr('defaultTrackTitle')) && files[0]) track.title = titleFromFilenameStrippingHints(files[0].name);
           renderLibrary();
           touchedLayers.forEach((layer, i) => {
             probeAudioDuration(files[i]).then(dur => { layer.duration = dur; recomputeTrackDuration(track); renderLibrary(); });
@@ -9329,7 +9337,7 @@ function renderLibrary() {
                   opt.transition.duration = null; // nouveau fichier : la frise relit sa durée
                   applySeqTransitionFileNameHints(opt.transition, f);
                   hasUnsavedEdits = true;
-                  if (!opt.transition.label || !opt.transition.label.trim()) opt.transition.label = titleFromFilename(f.name);
+                  if (!opt.transition.label || !opt.transition.label.trim()) opt.transition.label = titleFromFilenameStrippingHints(f.name);
                   renderLibrary();
                 }, () => opt.transition.originalFileName);
             }
@@ -9375,7 +9383,7 @@ function renderLibrary() {
               alt.pendingFile = f;
               applySeqAltFileNameHints(slot, alt, f);
               hasUnsavedEdits = true;
-              if (!alt.label || !alt.label.trim()) alt.label = titleFromFilename(f.name);
+              if (!alt.label || !alt.label.trim()) alt.label = titleFromFilenameStrippingHints(f.name);
               renderLibrary();
               probeAudioDuration(f).then(dur => { if (dur > (track.duration || 0)) { track.duration = dur; renderLibrary(); } });
             }, () => alt.originalFileName);
@@ -9618,8 +9626,7 @@ function renderHybridBranches(host, track, sec, si, hasOneTimeline, changed) {
       () => b.transition && b.transition.pendingFile, () => b.transition && b.transition.remoteFile,
       f => {
         if (!b.transition) b.transition = { remoteFile: null, originalFileName: null, pendingFile: null, bars: null };
-        if (b.transition.remoteFile) queueR2Delete(`audio/${track.id}/${b.transition.remoteFile}`);
-        b.transition.remoteFile = null;
+        b.transition.remoteFile = null; // remplacé : l'ancien fichier reste stocké (01/12)
         b.transition.pendingFile = f;
         changed();
       }, () => b.transition && b.transition.originalFileName);
@@ -9727,8 +9734,7 @@ function renderHybridEditor(host, track, ti) {
         () => sec.transition && sec.transition.pendingFile, () => sec.transition && sec.transition.remoteFile,
         f => {
           if (!sec.transition) sec.transition = { remoteFile: null, originalFileName: null, pendingFile: null, bars: null };
-          if (sec.transition.remoteFile) queueR2Delete(`audio/${track.id}/${sec.transition.remoteFile}`);
-          sec.transition.remoteFile = null;
+          sec.transition.remoteFile = null; // remplacé : l'ancien fichier reste stocké (01/12)
           sec.transition.pendingFile = f;
           changed();
         }, () => sec.transition && sec.transition.originalFileName);
@@ -9906,14 +9912,14 @@ function renderSfxLibrary() {
         f => {
           alt.pendingFile = f;
           hasUnsavedEdits = true;
-          if (!alt.label || !alt.label.trim()) { alt.label = titleFromFilename(f.name); renderSfxLibrary(); }
+          if (!alt.label || !alt.label.trim()) { alt.label = titleFromFilenameStrippingHints(f.name); renderSfxLibrary(); }
         }, () => alt.originalFileName);
       altsHost.appendChild(row);
     });
     // Glisser-déposer l'ensemble des variations RR d'un coup — même mécanisme que les groupes
     // vertical-random et les emplacements séquentiels (wireBatchDrop), une alternative créée par fichier.
     const addSfxVariations = files => {
-      files.forEach(f => sfx.alternatives.push({ label: titleFromFilename(f.name), remoteFile: null, pendingFile: f }));
+      files.forEach(f => sfx.alternatives.push({ label: titleFromFilenameStrippingHints(f.name), remoteFile: null, pendingFile: f }));
       hasUnsavedEdits = true;
       renderSfxLibrary();
     };
@@ -12627,7 +12633,7 @@ function buildVideoCard(block) {
   let montageIdx = null;
   const montageMode = new WeakSet();
   const montageAllowed = () => flagOpen('video_upload') && entitlementLevel('versioning') === 'saved';
-  const montageChoices = () => ((montageIdx && montageIdx.captures) || []).filter(x => x.capture.baseVideoId || x.siblings.length);
+  const montageChoices = () => ((montageIdx && montageIdx.captures) || []).filter(x => x.siblings.length); // publiés : l'image seule existe dès le choix de la vidéo (01/12)
   function resetVideoLink(v) { v.libraryVideoId = null; v.url = ''; v.montageId = null; v.defaultVersion = null; v.hiddenVersions = []; }
   function renderList() {
     listEl.innerHTML = '';
@@ -16272,6 +16278,13 @@ function putWithProgress(url, headers, body, onProgress) {
   });
 }
 async function r2PutFile(key, bytes, contentType, onProgress) {
+  // Image lourde allégée avant l'envoi (1/12, layerpitch-image-resize.js) -- AVANT la demande d'URL, signée avec la taille exacte.
+  if (/^image\//.test(contentType) && window.LayerPitchImageResize) {
+    const before = bytes.byteLength != null ? bytes.byteLength : bytes.size;
+    bytes = await window.LayerPitchImageResize.shrink(bytes, contentType);
+    const after = bytes.byteLength != null ? bytes.byteLength : bytes.size;
+    if (after < before) log(tr('imageShrunk', { before: (before / 1048576).toFixed(1), after: (after / 1048576).toFixed(1) }), 'info');
+  }
   const { url, headers } = await r2SignedUrl(key, 'PUT', bytes.byteLength != null ? bytes.byteLength : bytes.size);
   // En-têtes imposés et signés par le serveur (type, et pour un SVG Content-Disposition) : renvoyés tels quels, sinon
   // R2 refuse l'envoi. contentType ne sert plus que si le serveur n'en renvoie pas (ancienne version).
@@ -17247,6 +17260,10 @@ function pendingPreviewUrl(file) {
 // Nom neuf à chaque envoi d'image (01/12) : réutiliser le nom de l'image remplacée faisait resservir l'ancienne par le
 // cache du navigateur et du serveur de médias.
 function freshImageName(base, file) { return `${base}-${Date.now().toString(36)}.${extOf(file.name)}`; }
+// Nom neuf à chaque envoi audio (01/12) : remplacer un fichier ne doit jamais écraser l'ancien, qui peut servir à la version d'un
+// fan (et à l'historique des versions audio, à construire). Il reste stocké : rien n'est effacé au remplacement. Le « _ » (jamais
+// produit par slug()) sépare le suffixe technique, que updateFileStatus() retire à l'affichage.
+function freshAudioName(stem) { return `${stem}_${Date.now().toString(36)}.ogg`; }
 // Assemblage de l'objet au format data.json/Postgres à partir de l'état en mémoire (extrait de
 // publishAll() le 7 septembre pour être réutilisable par la prévisualisation -- lecture pure, aucun
 // effet de bord, aucun appel réseau. Images d'AdReel tout juste choisies mais pas encore publiées :
@@ -17654,7 +17671,7 @@ async function publishAll() {
         // de ce correctif limitée au Vertical, décision du 20/08).
         if (isStatic || track.mode === 'vertical') { layer.duration = duration; recomputeTrackDuration(track); }
         else { track.duration = Math.max(track.duration, duration); }
-        const fileName = `${li}-${slug(layer.label || 'piste')}.ogg`;
+        const fileName = freshAudioName(`${li}-${slug(layer.label || 'piste')}`);
         const path = `audio/${track.id}/${fileName}`;
         log(tr('uploadingPath', { path }));
         await r2PutFile(path, bytes, 'audio/ogg');
@@ -17665,7 +17682,7 @@ async function publishAll() {
         log(tr('convertingGeneric', { title: track.title, label: track.intro.label || 'Intro' }));
         const { bytes, duration, measure } = await wavFileToOgg(track.intro.pendingFile);
         track.duration = Math.max(track.duration, duration);
-        const fileName = `intro-${slug(track.intro.label || 'intro')}.ogg`;
+        const fileName = freshAudioName(`intro-${slug(track.intro.label || 'intro')}`);
         const path = `audio/${track.id}/${fileName}`;
         log(tr('uploadingPath', { path }));
         await r2PutFile(path, bytes, 'audio/ogg');
@@ -17676,7 +17693,7 @@ async function publishAll() {
         log(tr('convertingGeneric', { title: track.title, label: track.outro.label || 'Outro' }));
         const { bytes, duration, measure } = await wavFileToOgg(track.outro.pendingFile);
         track.duration = Math.max(track.duration, duration);
-        const fileName = `outro-${slug(track.outro.label || 'outro')}.ogg`;
+        const fileName = freshAudioName(`outro-${slug(track.outro.label || 'outro')}`);
         const path = `audio/${track.id}/${fileName}`;
         log(tr('uploadingPath', { path }));
         await r2PutFile(path, bytes, 'audio/ogg');
@@ -17691,7 +17708,7 @@ async function publishAll() {
           log(tr('convertingGeneric', { title: track.title, label: tr('slotAltLabel', { si: si + 1, label: alt.label || tr('altFallbackShort') }) }));
           const { bytes, duration, measure } = await wavFileToOgg(alt.pendingFile);
           track.duration = Math.max(track.duration, duration);
-          const fileName = `slot${si}-${ai}-${slug(alt.label || 'alt')}.ogg`;
+          const fileName = freshAudioName(`slot${si}-${ai}-${slug(alt.label || 'alt')}`);
           const path = `audio/${track.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
@@ -17707,7 +17724,7 @@ async function publishAll() {
           log(tr('convertingGeneric', { title: track.title, label: opt.transition.label || tr('transitionFallbackShort') }));
           const { bytes, duration, measure } = await wavFileToOgg(opt.transition.pendingFile);
           track.duration = Math.max(track.duration, duration);
-          const fileName = `slot${si}-branch${oi}-transition-${slug(opt.transition.label || 'transition')}.ogg`;
+          const fileName = freshAudioName(`slot${si}-branch${oi}-transition-${slug(opt.transition.label || 'transition')}`);
           const path = `audio/${track.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
@@ -17720,7 +17737,7 @@ async function publishAll() {
         if (section.transition && section.transition.pendingFile) { // séquentiel hybride : fichier de transition vers la section suivante
           log(tr('convertingGeneric', { title: track.title, label: tr('transitionFallbackShort') }));
           const { bytes, measure } = await wavFileToOgg(section.transition.pendingFile);
-          const fileName = `section-${section.id}-transition.ogg`;
+          const fileName = freshAudioName(`section-${section.id}-transition`);
           const path = `audio/${track.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
@@ -17731,7 +17748,7 @@ async function publishAll() {
           if (!branch.transition || !branch.transition.pendingFile) continue;
           log(tr('convertingGeneric', { title: track.title, label: tr('transitionFallbackShort') }));
           const { bytes, measure } = await wavFileToOgg(branch.transition.pendingFile);
-          const fileName = `section-${section.id}-branch-${branch.id}-transition.ogg`;
+          const fileName = freshAudioName(`section-${section.id}-branch-${branch.id}-transition`);
           const path = `audio/${track.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
@@ -17746,7 +17763,7 @@ async function publishAll() {
             log(tr('convertingGeneric', { title: track.title, label: tr('vrsPoolAltLabel', { si: sci + 1, pool: pool.label || tr('untitledFallback'), label: alt.label || tr('altFallbackShort') }) }));
             const { bytes, duration, measure } = await wavFileToOgg(alt.pendingFile);
             track.duration = Math.max(track.duration, duration);
-            const fileName = `section${sci}-pool${pi}-${ai}-${slug(alt.label || 'alt')}.ogg`;
+            const fileName = freshAudioName(`section${sci}-pool${pi}-${ai}-${slug(alt.label || 'alt')}`);
             const path = `audio/${track.id}/${fileName}`;
             log(tr('uploadingPath', { path }));
             await r2PutFile(path, bytes, 'audio/ogg');
@@ -17763,7 +17780,7 @@ async function publishAll() {
           // Durée stockée par boucle (24/08, même correctif que ci-dessus pour les couches du mode
           // Vertical) -- ce point de publication polluait encore track.duration à l'ancienne jusqu'ici.
           loop.duration = duration;
-          const fileName = `loop${li}-${slug(loop.label || 'boucle')}.ogg`;
+          const fileName = freshAudioName(`loop${li}-${slug(loop.label || 'boucle')}`);
           const path = `audio/${track.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
@@ -17776,7 +17793,7 @@ async function publishAll() {
         if (loop.transition && loop.transition.pendingFile) {
           log(tr('convertingGeneric', { title: track.title, label: loop.transition.label || tr('transitionFallbackShort') }));
           const { bytes: transBytes } = await wavFileToOgg(loop.transition.pendingFile);
-          const transFileName = `loop${li}-transition-${slug(loop.transition.label || 'transition')}.ogg`;
+          const transFileName = freshAudioName(`loop${li}-transition-${slug(loop.transition.label || 'transition')}`);
           const transPath = `audio/${track.id}/${transFileName}`;
           log(tr('uploadingPath', { path: transPath }));
           await r2PutFile(transPath, transBytes, 'audio/ogg');
@@ -17800,7 +17817,7 @@ async function publishAll() {
         if (alt.pendingFile) {
           log(tr('convertingSfxAlt', { title: sfx.title, label: alt.label || tr('sfxAltFallbackShort', { n: ai + 1 }) }));
           const { bytes } = await wavFileToOgg(alt.pendingFile);
-          const fileName = `${ai}-${slug(alt.label || 'variation')}.ogg`;
+          const fileName = freshAudioName(`${ai}-${slug(alt.label || 'variation')}`);
           const path = `audio/sfx-${sfx.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
@@ -20830,8 +20847,7 @@ var NAV_SECTIONS = [
   { key: 'resources', title: 'navSecResources', help: 'navHelpResources' },
   { key: 'creations', title: 'navSecCreations', help: 'navHelpCreations' },
   { key: 'common', title: 'navCommon', help: 'navHelpCommon' },
-  { key: 'audience', title: 'navSecAudience', help: 'navHelpAudience' },
-  { key: 'studio', title: 'navStudio' }
+  { key: 'audience', title: 'navSecAudience', help: 'navHelpAudience' }
 ];
 var NAV_ICONS = {
   adreels: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="m10 9 5 3-5 3z"/>',
@@ -20880,6 +20896,13 @@ function buildNewNav() {
   const byTab = tab => nav.querySelector('.nav-item[data-tab="' + tab + '"]');
   const root = navCreate(nav, navEl('<div class="nn-root"></div>'));
   const closed = navClosed();
+  // Sélecteur Compositeur / Studio (étape 3), montré seulement aux comptes qui ont les deux (navSyncSpace).
+  const space = navCreate(root, navEl('<div class="nn-space" role="group" hidden><span class="nn-space-tab" aria-current="true"></span><a class="nn-space-tab" href="studio.html?tab=home"></a></div>'));
+  space.setAttribute('aria-label', tr('navSpaceLabel'));
+  navText(space.firstElementChild, 'navSpaceComposer');
+  navText(space.lastElementChild, 'navStudio');
+  space.lastElementChild.addEventListener('click', () => navStore('layerpitch_nav_space', 'studio'));
+  navStore('layerpitch_nav_space', 'composer');
 
   navMove(byId('navItemHome'), root);
   NAV_SECTIONS.forEach(s => {
@@ -20943,9 +20966,6 @@ function buildNewNav() {
   navCreate(body('audience'), navEntry('a', 'navLinkSales', 'sales', 'navSales', 'href="mon-compte.html?section=sales"'));
   navMove(byTab('socials'), body('audience'));
 
-  // Studio (en attendant le sélecteur Compositeur / Studio, étape 3)
-  ['navLinkStudioLibrary', 'navLinkStudioTeam', 'navLinkStudioPlan'].forEach(id => navMove(byId(id), body('studio')));
-
   // En bas
   const foot = navCreate(root, navEl('<div class="nn-foot"></div>'));
   navMove(byId('navItemTutorials'), foot);
@@ -20957,10 +20977,35 @@ function buildNewNav() {
   // L'annuaire sort de la barre (rangé hors de vue, son feu vert continue de le piloter ; il reste dans le menu du compte).
   const parked = navCreate(nav, navEl('<div class="nav-parked" hidden></div>'));
   navMove(byId('navLinkDirectory'), parked);
+  // Les liens Studio sont remplacés par le sélecteur.
+  ['navLinkStudioLibrary', 'navLinkStudioTeam', 'navLinkStudioPlan'].forEach(id => navMove(byId(id), parked));
+  navSyncSpace();
 
   const sw = byId('navSwitchBtn');
   if (sw) { navMove(sw, root); }
   navApplyCounts();
+}
+
+// Le compte a un studio et l'espace studio est ouvert : c'est ce que dit déjà la visibilité des liens Studio (14-…).
+function navSyncSpace() {
+  const space = newNav && navSidebar().querySelector('.nn-space'), studio = document.getElementById('navLinkStudioLibrary');
+  if (space) space.hidden = !studio || studio.hidden;
+}
+
+// Liens venus de la barre des autres pages : ?tab=… ouvre l'onglet (&sub=capture : le montage), ?feedback=1 le formulaire de retour.
+function openFromAddress() {
+  const q = new URLSearchParams(location.search);
+  const tab = q.get('tab'), feedback = q.get('feedback');
+  if (isTutoMode() || (!tab && !feedback)) return;
+  homeArrivalDone = homeArrivalDone || !!tab; // un onglet demandé : pas de retour forcé sur l'Accueil
+  if (tab && tab !== 'albums' && /^[a-zA-Z]+$/.test(tab) && document.querySelector('.backstage-panel[data-panel="' + tab + '"]')) {
+    openTab(tab);
+    if (tab === 'videoLibrary') { videoAutoOpened = true; switchVideoSubtab(q.get('sub') === 'capture' ? 'capture' : 'library'); }
+  }
+  if (feedback) openFeedbackModal();
+  // L'adresse redevient simple : un rafraîchissement suit ensuite l'onglet réellement affiché.
+  ['tab', 'sub', 'feedback'].forEach(k => q.delete(k));
+  history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
 }
 
 // Page « AdReels » (étape 2) : le cadre « AdReel en édition » et les trois vues (Contenu, Apparence, Gérer les AdReels) quittent la barre
@@ -21097,6 +21142,7 @@ function applyNavChoice() {
   });
   navAllowed = !isTutoMode() && navStored(NAV_HINT_KEY) === '1';
   applyNavChoice();
+  Promise.resolve().then(() => { try { openFromAddress(); } catch (e) { console.error('openFromAddress', e); } });
 })();
 </script>
 <script type="text/javascript">

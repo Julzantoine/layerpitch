@@ -434,7 +434,7 @@ function openFolderImportDialog(folder) {
   if (preset) { guess.mode = preset; guess.why = 'assistant'; }
   activeFolderImport = folder.onRegistered || null; // un import manuel ultérieur n'efface jamais une zone d'attente
   const noClue = !preset && guess.why !== 'name';
-  const state = { mode: noClue ? '' : guess.mode, title: folder.name || titleFromFilename(files[0].name) };
+  const state = { mode: noClue ? '' : guess.mode, title: folder.name || titleFromFilenameStrippingHints(files[0].name) };
   const overlay = document.createElement('div');
   overlay.className = 'vrs-batch-overlay';
   const modal = document.createElement('div');

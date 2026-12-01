@@ -441,6 +441,11 @@
   .nn-root { display: flex; flex-direction: column; }
   .nn-on .nn-root .nav-item { padding: 6px 8px; margin-bottom: 1px; }
   .nn-on .nn-root .nav-home-btn { padding-top: 9px; padding-bottom: 9px; margin-bottom: 2px; }
+  .nn-space { display: flex; gap: 2px; padding: 2px; margin: 0 0 8px; border: 1px solid var(--border); border-radius: 8px; }
+  .nn-space[hidden] { display: none; }
+  .nn-space-tab { flex: 1; text-align: center; padding: 5px 4px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--text-dim); text-decoration: none; }
+  .nn-space-tab[aria-current="true"] { background: var(--accent); color: #fff; }
+  html.lp-sidebar-collapsed .backstage-sidebar .nn-space { display: none; }
   .nn-section { margin-top: 14px; }
   .nn-section:not(:has(.nn-body > .nav-item:not([hidden]):not(.nav-user-hidden))):not([data-nav-section="creations"]) { display: none; }
   .nn-title-row { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }

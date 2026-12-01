@@ -32,7 +32,7 @@
             f => {
               track.intro.pendingFile = f;
               hasUnsavedEdits = true;
-              if (!track.title || !track.title.trim() || track.title === tr('defaultTrackTitle')) track.title = titleFromFilename(f.name);
+              if (!track.title || !track.title.trim() || track.title === tr('defaultTrackTitle')) track.title = titleFromFilenameStrippingHints(f.name);
               renderLibrary();
               probeAudioDuration(f).then(dur => { if (dur > (track.duration || 0)) { track.duration = dur; renderLibrary(); } });
             }, () => track.intro.originalFileName);
@@ -172,7 +172,7 @@
                   alt.pendingFile = f;
                   hasUnsavedEdits = true;
                   applySectionTempoFromFileNames(section, [f], hadFiles);
-                  if (!alt.label || !alt.label.trim()) alt.label = titleFromFilename(f.name);
+                  if (!alt.label || !alt.label.trim()) alt.label = titleFromFilenameStrippingHints(f.name);
                   renderLibrary();
                   probeAudioDuration(f).then(dur => {
                     if (dur > (section.duration || 0)) { section.duration = dur; renderLibrary(); }
