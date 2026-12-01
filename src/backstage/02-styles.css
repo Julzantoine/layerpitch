@@ -458,28 +458,40 @@
   @media (hover: none), (max-width: 720px) { .nn-info { display: inline-block; } }
   .nn-count { margin-left: auto; min-width: 17px; padding: 1px 5px; box-sizing: border-box; border-radius: 999px; background: var(--accent); color: #fff; font-size: 10px; font-weight: 700; text-align: center; }
   .nn-count[hidden] { display: none; }
-  .nn-adreel-sub { display: none; }
-  .nn-adreel-sub.nn-open { display: block; }
-  .nn-on .nn-adreel-sub .sidebar-adreel-group { margin: 4px 0 4px; padding: 8px; }
-  .nn-on .nn-adreel-sub .content-appearance-toggle { margin-top: 6px; }
-  .nn-on .nn-root .content-appearance-toggle .nav-item { padding: 5px 2px; }
-  .nn-on .nn-adreel-sub > .nav-item { font-size: 12px; color: var(--text-dim); padding-left: 33px; }
-  .nn-on .nn-adreel-sub > .nav-item.active { color: #fff; }
   /* Nuit : l'entrée active en gris très foncé disparaissait dans la barre ; bleu ici. */
   html[data-theme="dark"] .nn-on .nn-root .nav-item.active { background: var(--accent); border-color: var(--accent); color: #fff; }
   .nn-title { letter-spacing: 0.04em !important; }
   .nn-on .nn-root .nav-feedback-btn { margin: 0 0 1px; padding: 6px 8px; border: 0; background: none; color: var(--text); font-size: 13px; }
+  /* Page « AdReels » (étape 2) : le cadre de l'AdReel en haut de la page, sans boîte, puis les trois vues en onglets soulignés qui
+     restent visibles quand on défile. Ces deux blocs n'existent qu'avec la nouvelle barre. */
+  .nn-adreel-head, .nn-adreel-tabs { display: none; }
+  .nn-adreel-head.nn-open, body.lp-guide-active .nn-adreel-head { display: block; }
+  .nn-adreel-tabs.nn-open, body.lp-guide-active .nn-adreel-tabs { display: flex; }
+  .nn-adreel-head .sidebar-adreel-group { border: 0; background: none; padding: 0; margin: 0 0 10px; }
+  .nn-adreel-head .content-appearance-toggle { display: none; }
+  .nn-adreel-head .sidebar-adreel-selector { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; }
+  .nn-adreel-head .sidebar-adreel-selector select { flex: 0 1 320px; width: auto; min-width: 0; margin: 0; font-size: 15px; font-weight: 600; padding: 7px 10px; }
+  .nn-adreel-head .sidebar-adreel-actions { margin: 0; }
+  .nn-adreel-head .sidebar-adreel-actions .btn { flex: 0 0 auto; padding: 5px 12px; font-size: 12px; }
+  .nn-adreel-head .sidebar-adreel-selector .hint { flex: 0 0 100%; margin: 2px 0 0 !important; font-size: 11px !important; }
+  .nn-adreel-head #adReelUrlBox { min-width: 0; margin: 0 8px 0 0 !important; font-size: 12px !important; }
+  .nn-adreel-head #adReelLinkButtons { margin: 0 !important; }
+  .nn-adreel-head #adReelLinkButtons .btn { flex: 0 0 auto !important; white-space: nowrap; }
+  .nn-adreel-tabs { flex-wrap: wrap; gap: 0 22px; position: sticky; top: 62px; z-index: 300; margin-bottom: 18px; border-bottom: 1px solid var(--border); background: var(--backstage-bg, var(--bg)); }
+  .backstage-content .nn-adreel-tabs button.nav-item { width: auto; flex: 0 0 auto; margin: 0 0 -1px; padding: 10px 2px 9px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--text-dim); font-size: 14px; }
+  .backstage-content .nn-adreel-tabs button.nav-item:hover { color: var(--text); }
+  .backstage-content .nn-adreel-tabs button.nav-item.active { background: none; color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+  .backstage-content .nn-adreel-tabs button[data-tab="manageAdreels"] { margin-left: auto; font-size: 13px; }
+  .nn-adreel-tabs button[data-tab="manageAdreels"] .nav-icon { display: none; }
   .nn-foot { margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--border); }
   .nn-on .nn-root .nav-tuto-link { background: none; border: 0; color: var(--text); font-weight: 400; margin-bottom: 1px; }
   /* Pendant la visite guidée ou une leçon, tout est déplié : elles désignent des entrées qui peuvent être rangées. */
-  body.lp-guide-active .nn-on .nn-body, body.lp-guide-active .nn-on .nn-adreel-sub { display: block; }
   @media (min-width: 721px) {
     html.lp-sidebar-collapsed .backstage-sidebar.nn-on { width: 48px; }
     html.lp-sidebar-collapsed .nn-on .nn-title-row { height: 1px; margin: 0 2px 8px; background: var(--border); overflow: hidden; }
     html.lp-sidebar-collapsed .nn-on .nn-closed .nn-body { display: block; }
     html.lp-sidebar-collapsed .nn-on .nn-root .nav-item { padding: 8px 0; justify-content: center; position: relative; }
     html.lp-sidebar-collapsed .nn-on .nn-count { position: absolute; top: 0; right: 0; min-width: 7px; width: 7px; height: 7px; padding: 0; font-size: 0; }
-    html.lp-sidebar-collapsed .nn-on .nn-adreel-sub .sidebar-adreel-group { padding: 4px 3px; }
     html.lp-sidebar-collapsed .nn-on .nn-foot .nav-item-label > span { display: none; }
     html.lp-sidebar-collapsed .backstage-sidebar .nav-switch { justify-content: center; padding: 8px 0; }
     html.lp-sidebar-collapsed .backstage-sidebar .nav-switch span { display: none; }
@@ -1164,12 +1176,11 @@
     .nav-account-group { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .nav-account-group .nav-item { margin-bottom: 0; min-width: 0; }
     .backstage-sidebar.nn-on > .nav-account-group { display: none; }
-    .backstage-sidebar.nn-on > .nn-adreel-sub { order: 1; background: var(--bg-sidebar, #efeee9); padding: 8px; border-radius: 10px; }
-    .backstage-sidebar.nn-on > .nn-adreel-sub:not(.nn-open) { display: none; }
-    body.lp-guide-active .backstage-sidebar.nn-on > .nn-adreel-sub { display: block; }
     .backstage-sidebar.nn-on > .nn-root { background: var(--bg-sidebar, #efeee9); padding: 10px; border-radius: 10px; }
     .backstage-sidebar.nn-on > .nav-switch { order: 3; }
     .nn-on .nn-root .nav-item { padding: 10px 8px; }
+    .nn-adreel-tabs { top: 0; gap: 0 18px; }
+    .nn-adreel-head .sidebar-adreel-selector select { flex: 1 1 100%; }
     .phone-menu-fab { display: inline-flex; position: fixed; right: 14px; bottom: 14px; z-index: 450; padding: 10px 16px; border-radius: 999px; box-shadow: 0 4px 14px rgba(20,22,28,0.25); background: #24262b; color: #fff; border: none; font-size: 13px; }
     .backstage-content { width: 100%; }
     .backstage-content input[type="text"], .backstage-content input[type="email"], .backstage-content input[type="number"], .backstage-content select, .backstage-content textarea { max-width: 100%; box-sizing: border-box; }

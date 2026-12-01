@@ -7,7 +7,7 @@
 var NAV_HINT_KEY = 'lp_new_nav_on';           // « ouverte pour moi » : évite de voir l'ancienne barre le temps que les feux verts arrivent
 var NAV_CHOICE_KEY = 'layerpitch_nav_choice'; // 'old' = la personne est revenue à l'ancienne barre
 var NAV_CLOSED_KEY = 'layerpitch_nav_closed'; // sections repliées : ['resources', …]
-var newNav = null;                            // état quand la nouvelle barre est posée : { undo: [], sections: {}, sub }
+var newNav = null;                            // état quand la nouvelle barre est posée : { undo: [], sections: {}, head, tabs }
 var navAllowed = false;
 var navInboxWired = false, navInboxItems = [];
 var NAV_ADREEL_TABS = ['content', 'appearance', 'manageAdreels'];
@@ -21,7 +21,6 @@ var NAV_SECTIONS = [
 var NAV_ICONS = {
   adreels: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="m10 9 5 3-5 3z"/>',
   montage: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M8 5v14M15 10v9"/>',
-  invite: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M19 8v6M22 11h-6"/>',
   sales: '<path d="M17 5.5A7 7 0 1 0 17 18.5M3 10h10M3 14h10"/>',
   swap: '<path d="M7 7h13l-3-3M17 17H4l3 3"/>'
 };
@@ -94,12 +93,10 @@ function buildNewNav() {
   const videos = byId('navItemVideoLibrary');
   navMove(videos, body('resources')); navRelabel(videos, 'navVideos');
 
-  // Créations : AdReels, avec dessous le cadre « AdReel en édition » et « Gérer les AdReels » (déplacés dans la page à l'étape 2).
+  // Créations : une seule ligne « AdReels » ; le choix de l'AdReel, son lien et ses vues sont en haut de la page (étape 2).
   const adreels = navCreate(body('creations'), navEntry('button', 'navItemAdreels', 'adreels', 'navAdreels', 'type="button" data-nav="adreels"'));
   adreels.addEventListener('click', () => { openTab('content'); trackBackstageEvent('tab_switch', { tab: 'content' }); });
-  newNav.sub = navCreate(body('creations'), navEl('<div class="nn-adreel-sub"></div>'));
-  navMove(nav.querySelector('.sidebar-adreel-group'), newNav.sub);
-  navMove(byTab('manageAdreels'), newNav.sub);
+  buildAdreelPageHead();
   navMove(byTab('packs'), body('creations'));
   navMove(byTab('collections'), body('creations'));
   navMove(byId('navItemAlbums'), body('creations'));
@@ -118,7 +115,6 @@ function buildNewNav() {
   navMove(projects, body('common'));
   const invitations = byId('navLinkInvitations');
   navMove(invitations, body('common'));
-  navCreate(body('common'), navEntry('a', 'navLinkInvite', 'invite', 'navInvite', 'href="inviter.html"'));
   const shop = byId('navLinkCatalog');
   navMove(shop, body('common')); navRelabel(shop, 'navShop');
   [projects, invitations].forEach(el => {
@@ -149,8 +145,30 @@ function buildNewNav() {
 
   const sw = byId('navSwitchBtn');
   if (sw) { navMove(sw, root); }
-  navPlaceAdreelSub();
   navApplyCounts();
+}
+
+// Page « AdReels » (étape 2) : le cadre « AdReel en édition » et les trois vues (Contenu, Apparence, Gérer les AdReels) quittent la barre
+// pour le haut de la page. Mêmes éléments, déplacés : leurs écouteurs et les cibles de la visite guidée restent valables.
+function buildAdreelPageHead() {
+  const home = document.getElementById('homePanel');
+  const head = navEl('<div class="nn-adreel-head"></div>'), tabs = navEl('<div class="nn-adreel-tabs"></div>');
+  home.before(head, tabs);
+  newNav.undo.push(() => { head.remove(); tabs.remove(); });
+  newNav.head = head; newNav.tabs = tabs;
+  const nav = navSidebar();
+  ['content', 'appearance', 'manageAdreels'].forEach(tab => {
+    const btn = nav.querySelector('.nav-item[data-tab="' + tab + '"]');
+    navMove(btn, tabs);
+    btn.classList.remove('nav-user-hidden'); // « Personnaliser le menu » ne concerne que la barre
+  });
+  navMove(nav.querySelector('.sidebar-adreel-group'), head);
+  // L'introduction de « Gérer les AdReels » parlait du sélecteur « dans la barre latérale ».
+  const sub = document.querySelector('.backstage-panel[data-panel="manageAdreels"] > .sub');
+  if (sub) {
+    sub.dataset.i18n = 'manageAdreelsPanelSubNav'; sub.textContent = tr('manageAdreelsPanelSubNav');
+    newNav.undo.push(() => { sub.dataset.i18n = 'manageAdreelsPanelSub'; sub.textContent = tr('manageAdreelsPanelSub'); });
+  }
 }
 
 function removeNewNav() {
@@ -167,15 +185,7 @@ function navSetSectionOpen(key, open) {
   sec.querySelector('.nn-title').setAttribute('aria-expanded', String(open));
 }
 
-// Téléphone : la barre passe sous le contenu ; le cadre de l'AdReel, lui, doit rester au-dessus (comme avant).
-function navPlaceAdreelSub() {
-  if (!newNav) return;
-  const nav = navSidebar();
-  if (window.matchMedia && window.matchMedia('(max-width: 720px)').matches) nav.appendChild(newNav.sub);
-  else document.getElementById('navItemAdreels').after(newNav.sub);
-}
-
-// Onglet ou sous-onglet vidéo changé : entrée allumée, cadre de l'AdReel, section ouverte.
+// Onglet ou sous-onglet vidéo changé : entrée allumée, en-tête de la page AdReels, section ouverte.
 function navTabChanged() {
   if (!newNav) return;
   const panel = document.querySelector('.backstage-panel.active');
@@ -184,7 +194,8 @@ function navTabChanged() {
   const montageOn = tab === 'videoLibrary' && !!document.querySelector('#panelVideoLibrary .video-subpanel[data-video-subpanel="capture"].active');
   const adreels = document.getElementById('navItemAdreels'), montage = document.getElementById('navItemMontage'), videos = document.getElementById('navItemVideoLibrary');
   adreels.classList.toggle('active', onAdreel);
-  newNav.sub.classList.toggle('nn-open', onAdreel);
+  newNav.head.classList.toggle('nn-open', onAdreel);
+  newNav.tabs.classList.toggle('nn-open', onAdreel);
   montage.classList.toggle('active', montageOn);
   videos.classList.toggle('active', tab === 'videoLibrary' && !montageOn);
   if (newNav.tab !== tab) {
@@ -226,7 +237,6 @@ function syncNewNav() {
   const montage = document.getElementById('navItemMontage');
   montage.disabled = !flagOpen('video_upload');
   document.getElementById('navMontageBadge').hidden = flagOpen('video_upload');
-  document.getElementById('navLinkInvite').hidden = !flagOpen('projects');
   if (!navInboxWired && window.LayerPitchShell && window.LayerPitchShell.onInbox) {
     navInboxWired = true;
     window.LayerPitchShell.onInbox(items => { navInboxItems = items; navApplyCounts(); });
@@ -270,10 +280,6 @@ function applyNavChoice() {
     const info = e.target.closest('.nn-info');
     if (info && window.lpShowHelp) window.lpShowHelp(info);
   });
-  if (window.matchMedia) {
-    const mq = window.matchMedia('(max-width: 720px)');
-    if (mq.addEventListener) mq.addEventListener('change', navPlaceAdreelSub);
-  }
   navAllowed = !isTutoMode() && navStored(NAV_HINT_KEY) === '1';
   applyNavChoice();
 })();
