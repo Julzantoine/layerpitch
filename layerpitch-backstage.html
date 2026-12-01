@@ -12,7 +12,7 @@
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
 <script src="https://unpkg.com/wasm-media-encoders@0.7.0/dist/umd/WasmMediaEncoder.min.js" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796146061437">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796148224270">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -457,6 +457,11 @@
   .nn-root { display: flex; flex-direction: column; }
   .nn-on .nn-root .nav-item { padding: 6px 8px; margin-bottom: 1px; }
   .nn-on .nn-root .nav-home-btn { padding-top: 9px; padding-bottom: 9px; margin-bottom: 2px; }
+  .nn-space { display: flex; gap: 2px; padding: 2px; margin: 0 0 8px; border: 1px solid var(--border); border-radius: 8px; }
+  .nn-space[hidden] { display: none; }
+  .nn-space-tab { flex: 1; text-align: center; padding: 5px 4px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--text-dim); text-decoration: none; }
+  .nn-space-tab[aria-current="true"] { background: var(--accent); color: #fff; }
+  html.lp-sidebar-collapsed .backstage-sidebar .nn-space { display: none; }
   .nn-section { margin-top: 14px; }
   .nn-section:not(:has(.nn-body > .nav-item:not([hidden]):not(.nav-user-hidden))):not([data-nav-section="creations"]) { display: none; }
   .nn-title-row { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }
@@ -2501,20 +2506,20 @@
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1796146061437"></script>
-<script src="layerpitch-i18n.js?v=1796146061437"></script>
-<script src="layerpitch-import-engine.js?v=1796146061437"></script>
-<script src="layerpitch-appearance.js?v=1796146061437"></script>
-<script src="layerpitch-font-picker.js?v=1796146061437"></script>
-<script src="layerpitch-album-shared.js?v=1796146061437"></script>
-<script src="layerpitch-album-editor.js?v=1796146061437"></script>
-<script src="layerpitch-shell.js?v=1796146061437"></script>
-<script src="layerpitch-social-icons.js?v=1796146061437"></script>
-<script src="layerpitch-notify.js?v=1796146061437"></script>
-<script src="layerpitch-guide.js?v=1796146061437"></script>
-<script src="layerpitch-lesson-previews.js?v=1796146061437"></script>
-<script src="layerpitch-help.js?v=1796146061437"></script>
-<script src="player.js?v=1796146061437"></script>
+<script src="layerpitch-tuto.js?v=1796148224270"></script>
+<script src="layerpitch-i18n.js?v=1796148224270"></script>
+<script src="layerpitch-import-engine.js?v=1796148224270"></script>
+<script src="layerpitch-appearance.js?v=1796148224270"></script>
+<script src="layerpitch-font-picker.js?v=1796148224270"></script>
+<script src="layerpitch-album-shared.js?v=1796148224270"></script>
+<script src="layerpitch-album-editor.js?v=1796148224270"></script>
+<script src="layerpitch-shell.js?v=1796148224270"></script>
+<script src="layerpitch-social-icons.js?v=1796148224270"></script>
+<script src="layerpitch-notify.js?v=1796148224270"></script>
+<script src="layerpitch-guide.js?v=1796148224270"></script>
+<script src="layerpitch-lesson-previews.js?v=1796148224270"></script>
+<script src="layerpitch-help.js?v=1796148224270"></script>
+<script src="player.js?v=1796148224270"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -3031,6 +3036,7 @@ async function renderAdminOnlyPanels(session) {
       ['navSectionStudio', 'navLinkStudioLibrary', 'navLinkStudioTeam', 'navLinkStudioPlan'].forEach(id => {
         const el = document.getElementById(id); if (el) el.hidden = !show;
       });
+      if (typeof navSyncSpace === 'function') navSyncSpace(); // sélecteur Compositeur / Studio
     });
   }
   // Bloc « Réseaux sociaux » des AdReels (28/09) : admin seulement jusqu'au feu vert. Un bloc déjà posé reste
@@ -20797,8 +20803,7 @@ var NAV_SECTIONS = [
   { key: 'resources', title: 'navSecResources', help: 'navHelpResources' },
   { key: 'creations', title: 'navSecCreations', help: 'navHelpCreations' },
   { key: 'common', title: 'navCommon', help: 'navHelpCommon' },
-  { key: 'audience', title: 'navSecAudience', help: 'navHelpAudience' },
-  { key: 'studio', title: 'navStudio' }
+  { key: 'audience', title: 'navSecAudience', help: 'navHelpAudience' }
 ];
 var NAV_ICONS = {
   adreels: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="m10 9 5 3-5 3z"/>',
@@ -20847,6 +20852,13 @@ function buildNewNav() {
   const byTab = tab => nav.querySelector('.nav-item[data-tab="' + tab + '"]');
   const root = navCreate(nav, navEl('<div class="nn-root"></div>'));
   const closed = navClosed();
+  // Sélecteur Compositeur / Studio (étape 3), montré seulement aux comptes qui ont les deux (navSyncSpace).
+  const space = navCreate(root, navEl('<div class="nn-space" role="group" hidden><span class="nn-space-tab" aria-current="true"></span><a class="nn-space-tab" href="studio.html?tab=home"></a></div>'));
+  space.setAttribute('aria-label', tr('navSpaceLabel'));
+  navText(space.firstElementChild, 'navSpaceComposer');
+  navText(space.lastElementChild, 'navStudio');
+  space.lastElementChild.addEventListener('click', () => navStore('layerpitch_nav_space', 'studio'));
+  navStore('layerpitch_nav_space', 'composer');
 
   navMove(byId('navItemHome'), root);
   NAV_SECTIONS.forEach(s => {
@@ -20910,9 +20922,6 @@ function buildNewNav() {
   navCreate(body('audience'), navEntry('a', 'navLinkSales', 'sales', 'navSales', 'href="mon-compte.html?section=sales"'));
   navMove(byTab('socials'), body('audience'));
 
-  // Studio (en attendant le sélecteur Compositeur / Studio, étape 3)
-  ['navLinkStudioLibrary', 'navLinkStudioTeam', 'navLinkStudioPlan'].forEach(id => navMove(byId(id), body('studio')));
-
   // En bas
   const foot = navCreate(root, navEl('<div class="nn-foot"></div>'));
   navMove(byId('navItemTutorials'), foot);
@@ -20924,10 +20933,35 @@ function buildNewNav() {
   // L'annuaire sort de la barre (rangé hors de vue, son feu vert continue de le piloter ; il reste dans le menu du compte).
   const parked = navCreate(nav, navEl('<div class="nav-parked" hidden></div>'));
   navMove(byId('navLinkDirectory'), parked);
+  // Les liens Studio sont remplacés par le sélecteur.
+  ['navLinkStudioLibrary', 'navLinkStudioTeam', 'navLinkStudioPlan'].forEach(id => navMove(byId(id), parked));
+  navSyncSpace();
 
   const sw = byId('navSwitchBtn');
   if (sw) { navMove(sw, root); }
   navApplyCounts();
+}
+
+// Le compte a un studio et l'espace studio est ouvert : c'est ce que dit déjà la visibilité des liens Studio (14-…).
+function navSyncSpace() {
+  const space = newNav && navSidebar().querySelector('.nn-space'), studio = document.getElementById('navLinkStudioLibrary');
+  if (space) space.hidden = !studio || studio.hidden;
+}
+
+// Liens venus de la barre des autres pages : ?tab=… ouvre l'onglet (&sub=capture : le montage), ?feedback=1 le formulaire de retour.
+function openFromAddress() {
+  const q = new URLSearchParams(location.search);
+  const tab = q.get('tab'), feedback = q.get('feedback');
+  if (isTutoMode() || (!tab && !feedback)) return;
+  homeArrivalDone = homeArrivalDone || !!tab; // un onglet demandé : pas de retour forcé sur l'Accueil
+  if (tab && tab !== 'albums' && /^[a-zA-Z]+$/.test(tab) && document.querySelector('.backstage-panel[data-panel="' + tab + '"]')) {
+    openTab(tab);
+    if (tab === 'videoLibrary') { videoAutoOpened = true; switchVideoSubtab(q.get('sub') === 'capture' ? 'capture' : 'library'); }
+  }
+  if (feedback) openFeedbackModal();
+  // L'adresse redevient simple : un rafraîchissement suit ensuite l'onglet réellement affiché.
+  ['tab', 'sub', 'feedback'].forEach(k => q.delete(k));
+  history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
 }
 
 // Page « AdReels » (étape 2) : le cadre « AdReel en édition » et les trois vues (Contenu, Apparence, Gérer les AdReels) quittent la barre
@@ -21064,6 +21098,7 @@ function applyNavChoice() {
   });
   navAllowed = !isTutoMode() && navStored(NAV_HINT_KEY) === '1';
   applyNavChoice();
+  Promise.resolve().then(() => { try { openFromAddress(); } catch (e) { console.error('openFromAddress', e); } });
 })();
 </script>
 <script type="text/javascript">
