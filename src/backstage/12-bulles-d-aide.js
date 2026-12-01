@@ -79,7 +79,11 @@ function tHelp(key) {
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.lang-toggle button').forEach(btn => {
     btn.addEventListener('click', () => {
-      if (btn.dataset.lang === currentLang()) return;
+      // Comparé à la langue AFFICHÉE (pas à celle mémorisée) : le bouton doit répondre tant que la page n'a pas changé.
+      if (btn.dataset.lang === document.documentElement.lang) return;
+      // Changer de langue recharge la page : avec des modifications non enregistrées, on le dit au lieu de compter sur
+      // la fenêtre « quitter la page ? » du navigateur, qui laissait le bouton muet après un refus (01/12).
+      if (hasUnsavedEdits && !isTutoMode()) { window.LayerPitchNotify.info(tr('langSwitchUnsaved')); return; }
       localStorage.setItem('layerpitch_lang', btn.dataset.lang);
       location.reload();
     });
