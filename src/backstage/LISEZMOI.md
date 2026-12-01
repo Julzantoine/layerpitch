@@ -49,6 +49,8 @@ Les fichiers sont des **tranches de la même page**, collées dans l'ordre de le
 | 28-selecteur-de-collections.js | sélecteur de collections |
 | 29-selecteur-de-sfx.js | sélecteur de Sfx (bloc « Sfx ») et suite des blocs |
 | 30-packs.js | onglet Packs |
+| 33a-page-albums.js | nouvelle barre : page Albums encadrée (cadre, onglets par rubrique de l'éditeur d'albums commun) |
+| 31a-page-collections.js | nouvelle barre : page Collections encadrée (même cadre que les Packs) |
 | 30a-page-packs.js | nouvelle barre : page Packs encadrée (cadre « Pack en édition », onglets, « Tous les packs ») |
 | 31-collections.js | onglet Collections |
 | 32-apparence.js | apparence : thème général, réglages par bloc, partage, adresse de l'AdReel |

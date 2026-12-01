@@ -26,6 +26,8 @@
 //   renderCover(el, al, done)   (optionnel) commande de choix de pochette propre à la page ; done() redessine
 //   confirm(text, opts)    boîte de confirmation (LayerPitchNotify.confirm)
 //   onChange()             appelé après un enregistrement réussi
+//   view(al)               (optionnel) n'affiche qu'une rubrique à la fois : 'presentation' | 'tracks' | 'listen' | 'rights' | 'sell' ; absent ou
+//                          faux = tout l'éditeur à la suite, comme avant (c'est le cas de l'espace studio). « Enregistrer » est toujours là.
 //
 // Une seule écoute de version officielle et un seul enregistreur dans toute la page, quel que soit le nombre d'éditeurs
 // affichés (Backstage : un par album). Textes : namespace « albumEditor » de layerpitch-i18n.js.
@@ -240,25 +242,26 @@
     function render() {
       if (al.contribution) { renderContribution(); return; }
       const extra = (cfg.actions ? cfg.actions(al) : []) || [];
+      const view = cfg.view ? cfg.view(al) : null, show = k => !view || view === k; // une rubrique à la fois (Backstage, nouvelle barre) ou tout à la suite
       host.innerHTML = `<div class="lpae">
-        <div class="lpae-row" style="margin-top:0"><input type="text" data-ae-field="title" maxlength="200" value="${esc(al.title)}" placeholder="${esc(tr('titlePlaceholder'))}" style="flex:1 1 240px;min-width:0;width:auto">
+        ${show('presentation') ? `<div class="lpae-row" style="margin-top:0"><input type="text" data-ae-field="title" maxlength="200" value="${esc(al.title)}" placeholder="${esc(tr('titlePlaceholder'))}" style="flex:1 1 240px;min-width:0;width:auto">
           ${al.saved ? '' : `<span class="lpae-badge">${esc(tr('unsavedBadge'))}</span>`}</div>
         <label class="lpae-l">${esc(tr('presFr'))}</label><textarea data-ae-field="presentationFr" rows="3">${esc(al.presentationFr)}</textarea>
         <label class="lpae-l">${esc(tr('presEn'))}</label><textarea data-ae-field="presentationEn" rows="3">${esc(al.presentationEn)}</textarea>
-        ${coverBlock()}
-        <label class="lpae-l">${esc(tr('price'))}</label>
+        ${coverBlock()}` : ''}
+        ${show('sell') ? `<label class="lpae-l"${view ? ' style="margin-top:0"' : ''}>${esc(tr('price'))}</label>
         <input type="text" inputmode="decimal" data-ae-field="priceInput" placeholder="3.00" value="${esc(al.priceInput)}" style="max-width:140px">
-        <div class="lpae-hint">${esc(tr('priceHint'))}</div>
-        <label class="lpae-l">${esc(tr('tracks'))}</label>
+        <div class="lpae-hint">${esc(tr('priceHint'))}</div>` : ''}
+        ${show('tracks') ? `<label class="lpae-l"${view ? ' style="margin-top:0"' : ''}>${esc(tr('tracks'))}</label>
         ${trackRows()}
-        ${officialRows()}
-        ${listeningRows()}
-        ${(() => { const c = contributorsRows(); return c ? `<div data-adv>${c}</div>` : ''; })()}
-        ${rightsRows()}
-        <label class="lpae-row" style="margin-top:16px"><input type="checkbox" data-ae-buyable${al.buyable ? ' checked' : ''}><span>${esc(tr('buyable'))}</span></label>
+        ${officialRows()}` : ''}
+        ${show('listen') ? listeningRows() : ''}
+        ${show('rights') ? (() => { const c = contributorsRows(); return c ? `<div data-adv>${c}</div>` : ''; })() : ''}
+        ${show('rights') ? rightsRows() : ''}
+        ${show('sell') ? `<label class="lpae-row" style="margin-top:16px"><input type="checkbox" data-ae-buyable${al.buyable ? ' checked' : ''}><span>${esc(tr('buyable'))}</span></label>
         <div data-adv><label class="lpae-row"><input type="checkbox" data-ae-shop${al.shopListed ? ' checked' : ''}><span>${esc(tr('shopListed'))}</span></label>
         <div class="lpae-hint">${esc(tr('shopListedHint'))}</div></div>
-        ${feat.confirmRights ? `<label class="lpae-row" style="align-items:flex-start"><input type="checkbox" data-ae-confirm style="margin-top:3px"${al.confirmedRights ? ' checked' : ''}><span>${esc(tr('confirmRights'))}</span></label>` : ''}
+        ${feat.confirmRights ? `<label class="lpae-row" style="align-items:flex-start"><input type="checkbox" data-ae-confirm style="margin-top:3px"${al.confirmedRights ? ' checked' : ''}><span>${esc(tr('confirmRights'))}</span></label>` : ''}` : ''}
         <div class="lpae-actions">
           ${btn('data-ae-save', tr('save'), PRIMARY)}
           ${extra.map((a, i) => btn(`data-ae-extra="${i}"`, a.label, a.primary ? PRIMARY : '')).join('')}

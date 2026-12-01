@@ -30,8 +30,8 @@ vm.createContext(i18nSandbox);
 vm.runInContext(fs.readFileSync(path.join(__dirname, 'layerpitch-i18n.js'), 'utf-8'), i18nSandbox);
 const I18N = i18nSandbox.window.LAYERPITCH_I18N;
 
-async function scenario({ testEnabled, saveResult, claimResult, contributions }) {
-  const dom = new JSDOM(`<div id="albumsContainer"></div><button id="btnAddAlbum"></button><div id="albumsLibraryContainer"></div>`, { runScripts: 'outside-only' });
+async function scenario({ testEnabled, saveResult, claimResult, contributions, framed }) {
+  const dom = new JSDOM(`<div class="backstage-panel"><div id="albumsContainer"></div><button id="btnAddAlbum"></button><div id="albumsLibraryBlock"><div id="albumsLibraryContainer"></div></div></div>`, { runScripts: 'outside-only' });
   const w = dom.window;
   const calls = { upsert: [], claim: [] };
   let purchases = [];
@@ -84,7 +84,10 @@ async function scenario({ testEnabled, saveResult, claimResult, contributions })
   w.eval(fs.readFileSync(path.join(__dirname, 'layerpitch-album-shared.js'), 'utf-8'));
   w.eval(fs.readFileSync(path.join(__dirname, 'layerpitch-album-editor.js'), 'utf-8'));
   w.activePreviewIds = new Set();
-  dom.window.eval(block + '\nwindow.__t = { albumsState, loadAlbums, renderAlbums };');
+  if (framed) w.newNav = {};
+  
+  const page = framed ? fs.readFileSync(path.join(__dirname, 'src/backstage/33a-page-albums.js'), 'utf-8') : 'function albumsFramed() { return false; } function albumRestoreStatic() {} function albumShow() {} function albumEntryOf() { return null; }';
+  dom.window.eval(page + '\n' + block + '\nwindow.__t = { albumsState, loadAlbums, renderAlbums };');
   return { w, doc: w.document, calls, t: w.__t };
 }
 const change = (w, el) => el.dispatchEvent(new w.Event('change', { bubbles: true }));
@@ -251,6 +254,26 @@ const click = (el) => el.dispatchEvent(new (el.ownerDocument.defaultView.MouseEv
   check('enregistrer : seulement MES morceaux envoyés (t2 puis t1)', JSON.stringify(s.calls.contribSave) === JSON.stringify([{ id: 'alb_studio', ids: ['t2', 't1'] }]) && !s.calls.upsert.length);
   click(s.doc.querySelector('#albumsContainer [data-ae-contrib-leave]')); await tick(); await tick();
   check('quitter l\'album : l\'invité sort, la carte disparaît, l\'autre reste', s.calls.left === 'alb_studio' && s.doc.querySelectorAll('#albumsContainer .list-block').length === 1);
+
+  // ---- Nouvelle barre : page Albums encadrée (feu vert new_nav) ----
+  s = await scenario({ testEnabled: true, saveResult: () => ({ ok: true }), claimResult: () => ({ ok: true }), framed: true,
+    contributions: [{ albumId: 'alb_studio', title: 'OST du studio', buyable: true, studioEmail: 'studio@x.test', tracks: [{ trackId: 't2', title: 'Combat', hasOfficial: true, duration: 42 }] }] });
+  await s.t.loadAlbums(); await tick();
+  const box = () => s.doc.getElementById('albumsContainer');
+  const tabNames = () => [...box().querySelectorAll('.nn-pack-tab')].map(b => b.dataset.entry || 'all').join(',');
+  check('cadre : « Album en édition », choix, + Nouveau dans le cadre', !!box().querySelector('.nn-pack-head [data-role="albumPick"]') && !!box().querySelector('.nn-pack-head #btnAddAlbum') && s.doc.querySelector('.backstage-panel').classList.contains('nn-framed'));
+  check('cadre : cinq rubriques + Tous les albums', tabNames() === 'presentation,tracks,listen,rights,sell,all');
+  check('cadre : un seul album, ouvert sur Morceaux (déjà enregistré)', box().querySelectorAll('.list-block').length === 1 && !!box().querySelector('[data-ae-trk]') && !box().querySelector('[data-ae-field="title"]') && !box().querySelector('[data-ae-field="priceInput"]'));
+  click(box().querySelector('[data-entry="sell"]'));
+  check('Vente : prix présent, morceaux absents', !!box().querySelector('[data-ae-field="priceInput"]') && !box().querySelector('[data-ae-trk]') && !!box().querySelector('[data-ae-save]'));
+  click(box().querySelector('[data-entry="presentation"]'));
+  check('Présentation : titre présent, prix absent', !!box().querySelector('[data-ae-field="title"]') && !box().querySelector('[data-ae-field="priceInput"]'));
+  click(box().querySelector('[data-action="album-view-all"]'));
+  check('Tous les albums : 2 lignes, « Albums obtenus » dans la liste, pas d\'éditeur', box().querySelectorAll('.nn-pack-line').length === 2 && !!box().querySelector('#albumsLibraryBlock') && !box().querySelector('[data-ae-field]'));
+  click(box().querySelectorAll('[data-action="edit-album"]')[1]);
+  check('album invité : une seule vue (ses morceaux), seulement « Tous les albums » en onglet, badge Invité', tabNames() === 'all' && !!box().querySelector('[data-ae-contrib-save]') && /Invité/.test(box().querySelector('.nn-pack-head').textContent));
+  click(s.doc.getElementById('btnAddAlbum'));
+  check('+ Nouveau : le nouvel album s\'ouvre sur Présentation, badge Pas enregistré', !!box().querySelector('[data-ae-field="title"]') && /Pas enregistré/.test(box().querySelector('.nn-pack-head').textContent));
 
   console.log(failures ? `\n${failures} ÉCHEC(S)` : '\nALL CHECKS PASSED');
   process.exit(failures ? 1 : 0);
