@@ -20,6 +20,9 @@
 <meta name="twitter:image" content="https://www.layerpitch.com/assets/og-carte.png">
 <title>LayerPitch — Compositeurs &amp; sound designers : un lien, toutes les versions</title>
 <meta name="description" content="Compositeurs et sound designers, présentez votre musique adaptative telle qu’elle réagit au jeu, sans intégration ni middleware.">
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem('lp_theme'),c=localStorage.getItem('lp_contrast');
+if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='night';if(!c&&matchMedia('(prefers-contrast: more)').matches)c='high';
+if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute('data-contrast','high');}catch(e){}})();</script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=Caveat:wght@700&display=swap');
   /* Mise en page : titre + mini-lecteur côte à côte, puis les étapes numérotées dans l'ordre d'usage. Thème clair assumé, couleurs du Backstage. */
@@ -551,6 +554,45 @@
   .vprog i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 2px; background: #55c7e0; }
   .vprog i::after { content: ''; position: absolute; right: -6px; top: -4px; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
   .vprog span { color: #cfd9e6; font-size: 12px; font-variant-numeric: tabular-nums; }
+
+  /* Affichage : nuit et contraste renforcé (choix du visiteur, sinon réglages de son appareil). */
+  nav .tool { border: 1px solid rgba(255,255,255,0.3); background: none; color: #cfd9e6; border-radius: 999px; padding: 5px 12px; font-size: 12.5px; }
+  nav .tool[aria-pressed="true"] { background: #fff; border-color: #fff; color: #08101b; }
+  nav .tools { display: flex; gap: 8px; }
+  html[data-theme="night"] { color-scheme: dark; --bg: #0b1118; --surface: #131c27; --soft: #18222f; --line: #2a3646; --text: #e8edf3; --dim: #aebacb; --accent-strong: #86c5f2; --accent-soft: #17324a; }
+  html[data-theme="night"] body { background: #0b1118; color: var(--text); }
+  html[data-theme="night"] .c1 { --c: #16202c; color: #e8edf3; }
+  html[data-theme="night"] .c1 .band-tab { color: #e8edf3; }
+  html[data-theme="night"] .c1 .band-tab b { background: #86c5f2; }
+  html[data-theme="night"] .band .step .num { color: #e4f4ff; }
+  html[data-theme="night"] .c1 .hand { --ink: #bdf0fa; }
+  html[data-theme="night"] .story figcaption, html[data-theme="night"] .portrait figcaption { color: #8fe0f0; }
+  html[data-theme="night"] .band .sheet, html[data-theme="night"] .band .mapbox, html[data-theme="night"] .band .drop {
+    --surface: #ffffff; --soft: #efeee9; --line: #e2e2e6; --text: #24262b; --dim: #55575e; --accent-strong: #236596; --accent-soft: #e6eef8; color: #24262b; }
+  html[data-theme="night"] .tuto-popup { background: #131c27; color: #e8edf3; }
+  html[data-theme="night"] .signup input { color: #fff; }
+
+  html[data-contrast="high"] { --dim: #14161a; --line: #55575e; --accent-strong: #0b4a7a; }
+  html[data-contrast="high"][data-theme="night"] { --dim: #ffffff; --line: #aebacb; --accent-strong: #a9d8fa; }
+  html[data-contrast="high"] body { font-size: 17px; }
+  html[data-contrast="high"] a { text-decoration: underline; text-underline-offset: 3px; }
+  html[data-contrast="high"] :focus-visible { outline: 3px solid #ffbf00; outline-offset: 3px; }
+  html[data-contrast="high"] .band-tab { text-shadow: none; filter: none; }
+  html[data-contrast="high"] .band-tab::after { display: none; }
+  html[data-contrast="high"] .tag-word { filter: none; }
+  html[data-contrast="high"] .band .step .num, html[data-contrast="high"] h1 .w::before, html[data-contrast="high"] h1 .w::after, html[data-contrast="high"] .final h2 .w::before, html[data-contrast="high"] .final h2 .w::after { text-shadow: none; display: none; }
+  html[data-contrast="high"] .band .step .num { display: block; opacity: 1; }
+  html[data-contrast="high"] h1 .shine { background: none !important; color: inherit !important; -webkit-text-fill-color: currentColor !important; }
+  html[data-contrast="high"] .band, html[data-contrast="high"] .band p, html[data-contrast="high"] .band h3, html[data-contrast="high"] .final, html[data-contrast="high"] .final p, html[data-contrast="high"] .hero p, html[data-contrast="high"] .hero .small, html[data-contrast="high"] .hero .legal, html[data-contrast="high"] nav .item, html[data-contrast="high"] nav .lang, html[data-contrast="high"] footer, html[data-contrast="high"] .band .mode-view p { color: #fff; }
+  html[data-contrast="high"] .c1, html[data-contrast="high"] .c1 p, html[data-contrast="high"] .c1 h3 { color: #000; }
+  html[data-contrast="high"][data-theme="night"] .c1, html[data-contrast="high"][data-theme="night"] .c1 p, html[data-contrast="high"][data-theme="night"] .c1 h3 { color: #fff; }
+  html[data-contrast="high"] .c1 { --c: #ffffff; }
+  html[data-contrast="high"][data-theme="night"] .c1 { --c: #000; }
+  html[data-contrast="high"] .c2 { --c: #0b3b63; }
+  html[data-contrast="high"] .hand, html[data-contrast="high"] .c2 .hand, html[data-contrast="high"] .c3 .hand, html[data-contrast="high"] .c4 .hand { --ink: currentColor; font-size: 30px; }
+  html[data-contrast="high"] .small, html[data-contrast="high"] .legal, html[data-contrast="high"] small, html[data-contrast="high"] footer, html[data-contrast="high"] .credit { font-size: 15px; }
+  html[data-contrast="high"] .btn, html[data-contrast="high"] nav .tool, html[data-contrast="high"] nav .login { border-width: 2px; }
+  html[data-contrast="high"] body.dark-hero .states button, html[data-contrast="high"] body.dark-hero .player .track button, html[data-contrast="high"] body.dark-hero .track.off button { color: #fff; }
 </style>
 </head>
 <body class="dark-hero try-layers">
@@ -559,6 +601,7 @@
   <a class="logo" id="navLogo" href="./" aria-label="LayerPitch">LayerPitch</a>
   <a class="item" href="./a-propos">À propos</a><a class="item" href="./compositeurs" aria-current="page">Compositeurs</a><a class="item" href="https://beta.layerpitch.com/tutoriels.html" target="_blank" rel="noopener">Tutoriels</a><a class="item" href="./faq">FAQ</a>
   <span class="lang"><b>FR</b> / <a class="item" href="./en/composers" lang="en">EN</a></span>
+  <span class="tools"><button type="button" class="tool" id="themeBtn" aria-pressed="false">Mode nuit</button><button type="button" class="tool" id="contrastBtn" aria-pressed="false">Contraste élevé</button></span>
   <a class="login" href="https://beta.layerpitch.com/bienvenue.html">Se connecter</a>
 </nav>
 
@@ -946,6 +989,24 @@ document.querySelectorAll('.demo-video video').forEach((v) => {
   v.addEventListener('playing', () => requestAnimationFrame(run));
   ['loadedmetadata', 'timeupdate', 'pause'].forEach((e) => v.addEventListener(e, draw));
 });
+
+// Affichage : mode nuit et contraste élevé, retenus sur l'appareil.
+(function () {
+  const root = document.documentElement;
+  const bind = (id, attr, val, key) => {
+    const b = $(id); if (!b) return;
+    const sync = () => b.setAttribute('aria-pressed', root.getAttribute(attr) === val ? 'true' : 'false');
+    sync();
+    b.addEventListener('click', () => {
+      const on = root.getAttribute(attr) !== val;
+      on ? root.setAttribute(attr, val) : root.removeAttribute(attr);
+      try { localStorage.setItem(key, on ? val : 'off'); } catch (e) {}
+      sync();
+    });
+  };
+  bind('themeBtn', 'data-theme', 'night', 'lp_theme');
+  bind('contrastBtn', 'data-contrast', 'high', 'lp_contrast');
+})();
 
 // Schémas des cinq modes
 const box = (x, y, w, h, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${f ? '#2f80c0' : '#e6eef8'}"/>`;
