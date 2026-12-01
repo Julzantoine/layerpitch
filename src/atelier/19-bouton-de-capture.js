@@ -104,6 +104,13 @@ let openVideoCaptureDialog = () => {};
     pendingMontageId = null;
     openCapturePanel(file, { montageId });
   }
+  // Réouverture d'un projet (01/12) : sa vidéo est déjà connue, le dialogue ne montre qu'un chargement (titre, avancement,
+  // Annuler). Le dialogue complet revient seulement s'il faut choisir la vidéo (introuvable, ou téléchargement en échec).
+  const titleEl = dialog.querySelector('.video-test-dialog-title');
+  function setLoading(on) {
+    dialog.classList.toggle('is-loading', on);
+    titleEl.textContent = tr(on ? 'captureOpeningTitle' : 'captureDialogTitle');
+  }
   // Ouverture du dialogue ; montageId (facultatif) : montage sauvegardé à ouvrir dans la foulée. La vidéo n'étant jamais
   // sauvegardée avec le montage (seul son nom), elle se choisit ici -- sur le disque, ou (admin, 26/09) directement dans
   // la bibliothèque vidéo du compositeur, la vidéo d'origine présélectionnée si elle s'y trouve.
@@ -113,6 +120,8 @@ let openVideoCaptureDialog = () => {};
     montageNote.hidden = true;
     libPick.hidden = true;
     libStatus.textContent = '';
+    setLoading(!!montageId); // pas pour la leçon (__lpTutoMontageId) : elle montre la zone de dépôt
+    if (montageId) { libPick.hidden = false; libStatus.textContent = tr('captureLibraryDownloading'); }
     if (!dialog.open) dialog.showModal(); // déjà ouvert (pack republié pendant le choix) : showModal() lèverait une erreur
     if (pendingMontageId) {
       try {
@@ -126,17 +135,20 @@ let openVideoCaptureDialog = () => {};
         errorEl.textContent = tr('captureLoadFailed').replace('{error}', e.message);
       }
     }
-    if (!window.__lpCaptureIsAdmin) return; // nouveauté réservée à l'admin jusqu'au feu vert
+    // Plus de chargement automatique possible : retour au dialogue complet.
+    const chooseByHand = () => { setLoading(false); libPick.hidden = true; libStatus.textContent = ''; };
+    if (!window.__lpCaptureIsAdmin) { chooseByHand(); return; } // nouveauté réservée à l'admin jusqu'au feu vert
     try {
       const { data, error } = await window.LayerPitchSupabaseClient.getClient().rpc('list_my_videos', window.__lpStudioBuyer ? { p_studio: true } : {});
       if (error) throw error;
       libraryVideos = (data && data.videos) || [];
     } catch (e) { console.error(e); libraryVideos = []; }
-    if (!libraryVideos.length) return;
+    if (!libraryVideos.length) { chooseByHand(); return; }
     const wanted = pendingMontage && pendingMontage.videoFilename;
     const match = wanted ? libraryVideos.find(v => v.originalName === wanted || v.title === wanted || v.file === wanted) : null;
     libSelect.innerHTML = libraryVideos.map(v => `<option value="${window.LayerPlayerCore.escapeHtml(v.id)}" ${match && match.id === v.id ? 'selected' : ''}>${window.LayerPlayerCore.escapeHtml(v.title || v.originalName || v.file)}${v.kind === 'capture_export' ? ' — ' + window.LayerPlayerCore.escapeHtml(tr('captureLibraryKindExport')) : ''}</option>`).join('');
     libPick.hidden = false;
+    if (!match) { setLoading(false); libStatus.textContent = ''; }
     if (wanted && !match) libStatus.textContent = tr('captureLibraryNoMatch').replace('{video}', wanted);
     // Montage à rouvrir dont la vidéo d'origine est dans la bibliothèque : on la charge directement, sans redemander (06/11).
     if (match && dialog.open) libBtn.click();
@@ -210,6 +222,7 @@ let openVideoCaptureDialog = () => {};
       handleFile(new File([blob], name, { type }));
     } catch (e) {
       console.error(e);
+      setLoading(false);
       libStatus.textContent = tr('captureLibraryDownloadFailed').replace('{error}', e.message);
     } finally {
       libBtn.disabled = false;
@@ -224,7 +237,9 @@ let openVideoCaptureDialog = () => {};
     dropzone.classList.remove('dragover');
     handleFile(e.dataTransfer.files[0]);
   });
-  cancelBtn.addEventListener('click', () => { pendingMontageId = null; if (libAbort) libAbort.abort(); dialog.close(); });
+  const abandon = () => { pendingMontageId = null; if (libAbort) libAbort.abort(); };
+  cancelBtn.addEventListener('click', () => { abandon(); dialog.close(); });
+  dialog.addEventListener('cancel', abandon); // touche Échap
   dialog.addEventListener('close', () => { errorEl.textContent = ''; fileInput.value = ''; });
 })();
 

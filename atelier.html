@@ -8,8 +8,8 @@
 <base href="/">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="atelierPageTitle">LayerPitch — Atelier vidéo</title>
-<link rel="stylesheet" href="player.css?v=1796136646011">
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796136646011">
+<link rel="stylesheet" href="player.css?v=1796138962400">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796138962400">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 
@@ -614,6 +614,9 @@
 body.lp-ui-simple [data-adv], body.lp-ui-simple .vct-track-group-head { display: none !important; }
 .lp-adv-hint { margin: 10px 12px 6px; font-size: 11px; opacity: .75; }
 .lp-adv-hint .lp-adv-show { background: none; border: 0; padding: 0; margin-left: 4px; font: inherit; color: #2f80c0; cursor: pointer; text-decoration: underline; }
+/* Réouverture d'un projet : chargement seul. */
+#videoCaptureDialog.is-loading :is(.video-capture-montage-note, .video-test-dialog-hint, .video-capture-dropzone, .video-capture-library-row) { display: none; }
+#videoCaptureDialog.is-loading .video-capture-library-pick { margin-top: 0; padding-top: 0; border-top: 0; }
 </style>
 </head>
 <body>
@@ -661,19 +664,19 @@ body.lp-ui-simple [data-adv], body.lp-ui-simple .vct-track-group-head { display:
 </dialog>
 
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-i18n.js?v=1796136646011"></script>
-<script src="layerpitch-help.js?v=1796136646011"></script>
-<script src="layerpitch-help-engine.js?v=1796136646011"></script>
-<script src="layerpitch-notify.js?v=1796136646011"></script>
-<script src="public-page.js?v=1796136646011"></script>
-<script src="player.js?v=1796136646011"></script>
-<script src="capture-plan.js?v=1796136646011"></script>
-<script src="capture-render.js?v=1796136646011"></script>
-<script src="capture-retarget.js?v=1796136646011"></script>
-<script src="layerpitch-av-sync.js?v=1796136646011"></script>
-<script src="capture-versioning.js?v=1796136646011"></script>
-<script src="layerpitch-guide.js?v=1796136646011"></script>
-<script src="atelier-lecons.js?v=1796136646011"></script>
+<script src="layerpitch-i18n.js?v=1796138962400"></script>
+<script src="layerpitch-help.js?v=1796138962400"></script>
+<script src="layerpitch-help-engine.js?v=1796138962400"></script>
+<script src="layerpitch-notify.js?v=1796138962400"></script>
+<script src="public-page.js?v=1796138962400"></script>
+<script src="player.js?v=1796138962400"></script>
+<script src="capture-plan.js?v=1796138962400"></script>
+<script src="capture-render.js?v=1796138962400"></script>
+<script src="capture-retarget.js?v=1796138962400"></script>
+<script src="layerpitch-av-sync.js?v=1796138962400"></script>
+<script src="capture-versioning.js?v=1796138962400"></script>
+<script src="layerpitch-guide.js?v=1796138962400"></script>
+<script src="atelier-lecons.js?v=1796138962400"></script>
 <script>
 const { escapeHtml, linkify, renderTracksBlock, setupContrastToggle, setupNightModeToggle, section } = window.LayerPlayerCore;
 
@@ -4504,6 +4507,13 @@ let openVideoCaptureDialog = () => {};
     pendingMontageId = null;
     openCapturePanel(file, { montageId });
   }
+  // Réouverture d'un projet (01/12) : sa vidéo est déjà connue, le dialogue ne montre qu'un chargement (titre, avancement,
+  // Annuler). Le dialogue complet revient seulement s'il faut choisir la vidéo (introuvable, ou téléchargement en échec).
+  const titleEl = dialog.querySelector('.video-test-dialog-title');
+  function setLoading(on) {
+    dialog.classList.toggle('is-loading', on);
+    titleEl.textContent = tr(on ? 'captureOpeningTitle' : 'captureDialogTitle');
+  }
   // Ouverture du dialogue ; montageId (facultatif) : montage sauvegardé à ouvrir dans la foulée. La vidéo n'étant jamais
   // sauvegardée avec le montage (seul son nom), elle se choisit ici -- sur le disque, ou (admin, 26/09) directement dans
   // la bibliothèque vidéo du compositeur, la vidéo d'origine présélectionnée si elle s'y trouve.
@@ -4513,6 +4523,8 @@ let openVideoCaptureDialog = () => {};
     montageNote.hidden = true;
     libPick.hidden = true;
     libStatus.textContent = '';
+    setLoading(!!montageId); // pas pour la leçon (__lpTutoMontageId) : elle montre la zone de dépôt
+    if (montageId) { libPick.hidden = false; libStatus.textContent = tr('captureLibraryDownloading'); }
     if (!dialog.open) dialog.showModal(); // déjà ouvert (pack republié pendant le choix) : showModal() lèverait une erreur
     if (pendingMontageId) {
       try {
@@ -4526,17 +4538,20 @@ let openVideoCaptureDialog = () => {};
         errorEl.textContent = tr('captureLoadFailed').replace('{error}', e.message);
       }
     }
-    if (!window.__lpCaptureIsAdmin) return; // nouveauté réservée à l'admin jusqu'au feu vert
+    // Plus de chargement automatique possible : retour au dialogue complet.
+    const chooseByHand = () => { setLoading(false); libPick.hidden = true; libStatus.textContent = ''; };
+    if (!window.__lpCaptureIsAdmin) { chooseByHand(); return; } // nouveauté réservée à l'admin jusqu'au feu vert
     try {
       const { data, error } = await window.LayerPitchSupabaseClient.getClient().rpc('list_my_videos', window.__lpStudioBuyer ? { p_studio: true } : {});
       if (error) throw error;
       libraryVideos = (data && data.videos) || [];
     } catch (e) { console.error(e); libraryVideos = []; }
-    if (!libraryVideos.length) return;
+    if (!libraryVideos.length) { chooseByHand(); return; }
     const wanted = pendingMontage && pendingMontage.videoFilename;
     const match = wanted ? libraryVideos.find(v => v.originalName === wanted || v.title === wanted || v.file === wanted) : null;
     libSelect.innerHTML = libraryVideos.map(v => `<option value="${window.LayerPlayerCore.escapeHtml(v.id)}" ${match && match.id === v.id ? 'selected' : ''}>${window.LayerPlayerCore.escapeHtml(v.title || v.originalName || v.file)}${v.kind === 'capture_export' ? ' — ' + window.LayerPlayerCore.escapeHtml(tr('captureLibraryKindExport')) : ''}</option>`).join('');
     libPick.hidden = false;
+    if (!match) { setLoading(false); libStatus.textContent = ''; }
     if (wanted && !match) libStatus.textContent = tr('captureLibraryNoMatch').replace('{video}', wanted);
     // Montage à rouvrir dont la vidéo d'origine est dans la bibliothèque : on la charge directement, sans redemander (06/11).
     if (match && dialog.open) libBtn.click();
@@ -4610,6 +4625,7 @@ let openVideoCaptureDialog = () => {};
       handleFile(new File([blob], name, { type }));
     } catch (e) {
       console.error(e);
+      setLoading(false);
       libStatus.textContent = tr('captureLibraryDownloadFailed').replace('{error}', e.message);
     } finally {
       libBtn.disabled = false;
@@ -4624,7 +4640,9 @@ let openVideoCaptureDialog = () => {};
     dropzone.classList.remove('dragover');
     handleFile(e.dataTransfer.files[0]);
   });
-  cancelBtn.addEventListener('click', () => { pendingMontageId = null; if (libAbort) libAbort.abort(); dialog.close(); });
+  const abandon = () => { pendingMontageId = null; if (libAbort) libAbort.abort(); };
+  cancelBtn.addEventListener('click', () => { abandon(); dialog.close(); });
+  dialog.addEventListener('cancel', abandon); // touche Échap
   dialog.addEventListener('close', () => { errorEl.textContent = ''; fileInput.value = ''; });
 })();
 

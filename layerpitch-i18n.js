@@ -654,6 +654,7 @@ window.LAYERPITCH_I18N = {
       // Panneau de capture vidéo (admin uniquement, 2026-09-16) -- ajouté pour permettre de filmer un
       // tutoriel en anglais, voir decisions/2026-09-15-capture-tiers-sauvegarde.md (docs privés).
       captureDialogTitle: 'Capturer une prise',
+      captureOpeningTitle: 'Ouverture du montage',
       captureDialogHint: 'Importe ta propre vidéo de gameplay (fichier local -- un lien YouTube/Vimeo ne peut pas être réutilisé dans un export). Le lecteur ci-dessous enregistrera l\'horodatage de chaque déclenchement pendant que tu joues.',
       captureDropzoneHint: 'Glisse un fichier vidéo ici, ou clique pour en choisir un',
       captureChooseVideoError: 'Choisis un fichier vidéo.',
@@ -6549,6 +6550,7 @@ window.LAYERPITCH_I18N = {
       invoicePreparingMsg: 'Preparing your invoice…',
       downloadInvoiceBtn: 'Download my invoice',
       captureDialogTitle: 'Capture a take',
+      captureOpeningTitle: 'Opening the montage',
       captureDialogHint: 'Import your own gameplay video (a local file -- a YouTube/Vimeo link can\'t be reused in an export). The player below will log the exact timestamp of every trigger while you play.',
       captureDropzoneHint: 'Drag a video file here, or click to choose one',
       captureChooseVideoError: 'Choose a video file.',
