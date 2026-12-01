@@ -489,6 +489,7 @@ function switchVideoSubtab(name) {
   document.querySelectorAll('#panelVideoLibrary [data-video-subtab]').forEach(b => b.classList.toggle('active', b.dataset.videoSubtab === name));
   if (name === 'capture') { initVideoProjects(); refreshAtelierUnsavedNote(); }
   syncVideoCols();
+  if (typeof navTabChanged === 'function') navTabChanged(); // « Vidéos » ou « Montage et versioning » allumé
 }
 document.querySelectorAll('#panelVideoLibrary [data-video-subtab]').forEach(btn => {
   btn.addEventListener('click', () => {

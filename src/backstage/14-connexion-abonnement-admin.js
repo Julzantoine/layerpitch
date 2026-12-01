@@ -154,10 +154,11 @@ async function loadMyEntitlements() {
 // reçoit un liseré violet en pointillés + une étiquette ADMIN, et une pastille flottante liste tous les feux fermés.
 // Les éléments créés à la volée (cartes, listes) ne sont pas listés ici : ils figurent dans la pastille.
 const ADMIN_ONLY_MARK_TARGETS = {
-  video_upload: ['#navItemVideoLibrary'],
+  new_nav: ['#navSwitchBtn'],
+  video_upload: ['#navItemVideoLibrary', '#navItemMontage'],
   studio_space: ['#accountMenuStudio', '#navSectionStudio', '#navLinkStudioLibrary', '#navLinkStudioTeam', '#navLinkStudioPlan'],
   composer_directory: ['#accountMenuDirectory', '#navLinkDirectory'],
-  projects: ['#accountMenuProjects', '#navLinkProjects'],
+  projects: ['#accountMenuProjects', '#navLinkProjects', '#navLinkInvite'],
   shop: ['#navLinkCatalog'],
   adreel_socials: ['#btnAddSocialsBlock'],
   adreel_link_preview_block: ['#btnAddLinkPreviewBlock'],
@@ -260,6 +261,7 @@ async function renderAdminOnlyPanels(session) {
   // un admin verrait le pitch grisé jusqu'au prochain clic (renderLibrary() no-op si le panneau n'est pas
   // monté, voir sa garde en tête de fonction).
   renderLibrary();
+  if (typeof syncNewNav === 'function') syncNewNav(); // nouvelle barre (feu vert new_nav)
   renderAdminOnlyMarks(isAdmin);
   const sfxDrop = document.getElementById('sfxLibraryDrop');
   if (sfxDrop) sfxDrop.classList.toggle('is-disabled', !flagOpen('bulk_drop'));

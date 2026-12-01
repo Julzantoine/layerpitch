@@ -1,0 +1,279 @@
+/* ---------------- Nouvelle barre « Ressources / Créations » (01/12, étape 1, feu vert « new_nav ») ----------------
+ * Validée sur maquettes par Jules-Antoine. Réservée aux comptes qui ont le feu vert (admin seulement pour l'instant), avec un bouton
+ * « Revenir à l'ancienne barre » (choix mémorisé dans ce navigateur). On ne construit PAS une deuxième barre : les entrées existantes
+ * (mêmes id, mêmes écouteurs, mêmes conditions d'affichage) sont DÉPLACÉES dans des sections, et remises exactement à leur place en
+ * mode ancien (un repère garde la place de chaque élément). Seules les entrées qui n'existaient pas sont créées puis retirées.
+ * « var » partout : switchTab() (14a) peut appeler navTabChanged() avant que ce fichier soit lu. */
+var NAV_HINT_KEY = 'lp_new_nav_on';           // « ouverte pour moi » : évite de voir l'ancienne barre le temps que les feux verts arrivent
+var NAV_CHOICE_KEY = 'layerpitch_nav_choice'; // 'old' = la personne est revenue à l'ancienne barre
+var NAV_CLOSED_KEY = 'layerpitch_nav_closed'; // sections repliées : ['resources', …]
+var newNav = null;                            // état quand la nouvelle barre est posée : { undo: [], sections: {}, sub }
+var navAllowed = false;
+var navInboxWired = false, navInboxItems = [];
+var NAV_ADREEL_TABS = ['content', 'appearance', 'manageAdreels'];
+var NAV_SECTIONS = [
+  { key: 'resources', title: 'navSecResources', help: 'navHelpResources' },
+  { key: 'creations', title: 'navSecCreations', help: 'navHelpCreations' },
+  { key: 'common', title: 'navCommon', help: 'navHelpCommon' },
+  { key: 'audience', title: 'navSecAudience', help: 'navHelpAudience' },
+  { key: 'studio', title: 'navStudio' }
+];
+var NAV_ICONS = {
+  adreels: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="m10 9 5 3-5 3z"/>',
+  montage: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M8 5v14M15 10v9"/>',
+  invite: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M19 8v6M22 11h-6"/>',
+  sales: '<path d="M17 5.5A7 7 0 1 0 17 18.5M3 10h10M3 14h10"/>',
+  swap: '<path d="M7 7h13l-3-3M17 17H4l3 3"/>'
+};
+function navStored(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+function navStore(key, v) { try { if (v === null) localStorage.removeItem(key); else localStorage.setItem(key, v); } catch (e) { /* stockage indisponible : le temps de la page */ } }
+function navClosed() { try { const a = JSON.parse(navStored(NAV_CLOSED_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function navSvg(name) { return '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + NAV_ICONS[name] + '</svg>'; }
+function navEl(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; }
+// Pose le texte traduit et sa clé (applyI18n et « Personnaliser le menu » la relisent).
+function navText(el, key) { el.dataset.i18n = key; el.textContent = tr(key); }
+function navSidebar() { return document.querySelector('.backstage-sidebar'); }
+
+// Déplace un élément existant en gardant sa place d'origine.
+function navMove(el, parent) {
+  if (!el) return;
+  const mark = document.createComment('nn');
+  el.before(mark);
+  parent.appendChild(el);
+  newNav.undo.push(() => mark.replaceWith(el));
+}
+function navCreate(parent, el) { parent.appendChild(el); newNav.undo.push(() => el.remove()); return el; }
+// Libellé propre à la nouvelle barre (« Bibliothèque musicale » -> « Musiques »).
+function navRelabel(el, key) {
+  const span = el && el.querySelector('[data-i18n]');
+  if (!span) return;
+  const old = span.dataset.i18n;
+  span.dataset.i18n = key; span.textContent = tr(key);
+  newNav.undo.push(() => { span.dataset.i18n = old; span.textContent = tr(old); });
+}
+function navEntry(tag, id, icon, labelKey, attrs) {
+  const el = navEl('<' + tag + ' class="nav-item" id="' + id + '" ' + (attrs || '') + '><span class="nav-item-label">' + navSvg(icon) + '<span></span></span></' + tag + '>');
+  navText(el.querySelector('.nav-item-label > span'), labelKey);
+  return el;
+}
+
+function buildNewNav() {
+  const nav = navSidebar();
+  if (!nav || newNav) return;
+  newNav = { undo: [], sections: {} };
+  nav.classList.add('nn-on');
+  const byId = id => document.getElementById(id);
+  const byTab = tab => nav.querySelector('.nav-item[data-tab="' + tab + '"]');
+  const root = navCreate(nav, navEl('<div class="nn-root"></div>'));
+  const closed = navClosed();
+
+  navMove(byId('navItemHome'), root);
+  NAV_SECTIONS.forEach(s => {
+    const sec = navEl('<div class="nn-section" data-nav-section="' + s.key + '"><div class="nn-title-row">' +
+      '<button type="button" class="nn-title"' + (s.help ? ' data-help="" data-help-i18n="' + s.help + '"' : '') + '><span class="nn-title-text"></span>' +
+      '<span class="nn-dot" hidden></span><span class="nn-chevron" aria-hidden="true"></span></button>' +
+      (s.help ? '<button type="button" class="nn-info" data-help="" data-help-i18n="' + s.help + '" aria-label="' + escapeHtml(tr(s.help)) + '">?</button>' : '') +
+      '</div><div class="nn-body"></div></div>');
+    navText(sec.querySelector('.nn-title-text'), s.title);
+    root.appendChild(sec);
+    newNav.sections[s.key] = sec;
+    navSetSectionOpen(s.key, !closed.includes(s.key));
+    sec.querySelector('.nn-title').addEventListener('click', () => {
+      const open = sec.classList.contains('nn-closed');
+      navSetSectionOpen(s.key, open);
+      const next = navClosed().filter(k => k !== s.key);
+      if (!open) next.push(s.key);
+      navStore(NAV_CLOSED_KEY, JSON.stringify(next));
+    });
+  });
+  const body = key => newNav.sections[key].querySelector('.nn-body');
+
+  // Ressources
+  navMove(byTab('library'), body('resources')); navRelabel(byTab('library'), 'navMusic');
+  navMove(byTab('sfxLibrary'), body('resources')); navRelabel(byTab('sfxLibrary'), 'navSfxShort');
+  const videos = byId('navItemVideoLibrary');
+  navMove(videos, body('resources')); navRelabel(videos, 'navVideos');
+
+  // Créations : AdReels, avec dessous le cadre « AdReel en édition » et « Gérer les AdReels » (déplacés dans la page à l'étape 2).
+  const adreels = navCreate(body('creations'), navEntry('button', 'navItemAdreels', 'adreels', 'navAdreels', 'type="button" data-nav="adreels"'));
+  adreels.addEventListener('click', () => { openTab('content'); trackBackstageEvent('tab_switch', { tab: 'content' }); });
+  newNav.sub = navCreate(body('creations'), navEl('<div class="nn-adreel-sub"></div>'));
+  navMove(nav.querySelector('.sidebar-adreel-group'), newNav.sub);
+  navMove(byTab('manageAdreels'), newNav.sub);
+  navMove(byTab('packs'), body('creations'));
+  navMove(byTab('collections'), body('creations'));
+  navMove(byId('navItemAlbums'), body('creations'));
+  const montage = navCreate(body('creations'), navEntry('button', 'navItemMontage', 'montage', 'navMontage', 'type="button" data-nav="montage"'));
+  const soon = montage.appendChild(navEl('<span class="nav-badge" id="navMontageBadge" hidden></span>'));
+  navText(soon, 'comingSoonBadge');
+  montage.addEventListener('click', () => {
+    if (montage.disabled) return;
+    videoAutoOpened = true;
+    openTab('videoLibrary'); switchVideoSubtab('capture');
+    trackBackstageEvent('tab_switch', { tab: 'videoLibrary' });
+  });
+
+  // Commun
+  const projects = byId('navLinkProjects');
+  navMove(projects, body('common'));
+  const invitations = byId('navLinkInvitations');
+  navMove(invitations, body('common'));
+  navCreate(body('common'), navEntry('a', 'navLinkInvite', 'invite', 'navInvite', 'href="inviter.html"'));
+  const shop = byId('navLinkCatalog');
+  navMove(shop, body('common')); navRelabel(shop, 'navShop');
+  [projects, invitations].forEach(el => {
+    if (!el) return;
+    const count = navEl('<span class="nn-count" hidden></span>');
+    navCreate(el, count);
+  });
+
+  // Audience et revenus
+  navMove(byTab('analytics'), body('audience'));
+  navCreate(body('audience'), navEntry('a', 'navLinkSales', 'sales', 'navSales', 'href="mon-compte.html?section=sales"'));
+  navMove(byTab('socials'), body('audience'));
+
+  // Studio (en attendant le sélecteur Compositeur / Studio, étape 3)
+  ['navLinkStudioLibrary', 'navLinkStudioTeam', 'navLinkStudioPlan'].forEach(id => navMove(byId(id), body('studio')));
+
+  // En bas
+  const foot = navCreate(root, navEl('<div class="nn-foot"></div>'));
+  navMove(byId('navItemTutorials'), foot);
+  const feedback = byId('btnOpenFeedback');
+  navMove(feedback, foot); navRelabel(feedback, 'navFeedbackShort');
+  const account = byId('navLinkAccount');
+  navMove(account, foot); navRelabel(account, 'navAccountShort');
+
+  // L'annuaire sort de la barre (rangé hors de vue, son feu vert continue de le piloter ; il reste dans le menu du compte).
+  const parked = navCreate(nav, navEl('<div class="nav-parked" hidden></div>'));
+  navMove(byId('navLinkDirectory'), parked);
+
+  const sw = byId('navSwitchBtn');
+  if (sw) { navMove(sw, root); }
+  navPlaceAdreelSub();
+  navApplyCounts();
+}
+
+function removeNewNav() {
+  if (!newNav) return;
+  newNav.undo.slice().reverse().forEach(fn => fn());
+  newNav = null;
+  navSidebar().classList.remove('nn-on');
+}
+
+function navSetSectionOpen(key, open) {
+  const sec = newNav && newNav.sections[key];
+  if (!sec) return;
+  sec.classList.toggle('nn-closed', !open);
+  sec.querySelector('.nn-title').setAttribute('aria-expanded', String(open));
+}
+
+// Téléphone : la barre passe sous le contenu ; le cadre de l'AdReel, lui, doit rester au-dessus (comme avant).
+function navPlaceAdreelSub() {
+  if (!newNav) return;
+  const nav = navSidebar();
+  if (window.matchMedia && window.matchMedia('(max-width: 720px)').matches) nav.appendChild(newNav.sub);
+  else document.getElementById('navItemAdreels').after(newNav.sub);
+}
+
+// Onglet ou sous-onglet vidéo changé : entrée allumée, cadre de l'AdReel, section ouverte.
+function navTabChanged() {
+  if (!newNav) return;
+  const panel = document.querySelector('.backstage-panel.active');
+  const tab = panel ? panel.dataset.panel : '';
+  const onAdreel = NAV_ADREEL_TABS.includes(tab);
+  const montageOn = tab === 'videoLibrary' && !!document.querySelector('#panelVideoLibrary .video-subpanel[data-video-subpanel="capture"].active');
+  const adreels = document.getElementById('navItemAdreels'), montage = document.getElementById('navItemMontage'), videos = document.getElementById('navItemVideoLibrary');
+  adreels.classList.toggle('active', onAdreel);
+  newNav.sub.classList.toggle('nn-open', onAdreel);
+  montage.classList.toggle('active', montageOn);
+  videos.classList.toggle('active', tab === 'videoLibrary' && !montageOn);
+  if (newNav.tab !== tab) {
+    newNav.tab = tab;
+    const current = onAdreel ? adreels : navSidebar().querySelector('.nav-item[data-tab="' + tab + '"]');
+    const sec = current && current.closest('.nn-section');
+    if (sec) navSetSectionOpen(sec.dataset.navSection, true); // sans l'enregistrer : le choix de la personne reste
+  }
+}
+
+// Pastilles (invitations en attente, nouveautés des Projets) ; une section repliée la signale sur son titre.
+function navApplyCounts() {
+  if (!newNav) return;
+  const invitation = navInboxItems.find(it => it.kind === 'invitation');
+  const counts = {
+    navLinkInvitations: invitation ? Number(String(invitation.key).split(':')[1]) || 0 : 0,
+    navLinkProjects: navInboxItems.filter(it => it.kind === 'project' && it.unread).length
+  };
+  Object.keys(counts).forEach(id => {
+    const el = document.getElementById(id), badge = el && el.querySelector('.nn-count');
+    if (!badge) return;
+    badge.textContent = !counts[id] ? '' : counts[id] > 9 ? '9+' : String(counts[id]); // vide quand caché : l'infobulle de la barre repliée lit le texte
+    badge.hidden = !counts[id];
+  });
+  Object.keys(newNav.sections).forEach(key => {
+    const sec = newNav.sections[key];
+    sec.querySelector('.nn-dot').hidden = !sec.querySelector('.nn-body .nav-item:not([hidden]) .nn-count:not([hidden])');
+  });
+}
+
+// Bouton « ancienne barre / nouvelle barre » + état des entrées. Rappelé à chaque lecture des droits (renderAdminOnlyPanels).
+function syncNewNav() {
+  if (!isTutoMode() && Object.prototype.hasOwnProperty.call(myFlags, 'new_nav')) {
+    navAllowed = flagOpen('new_nav');
+    navStore(NAV_HINT_KEY, navAllowed ? '1' : null);
+  }
+  applyNavChoice();
+  if (!newNav) return;
+  const montage = document.getElementById('navItemMontage');
+  montage.disabled = !flagOpen('video_upload');
+  document.getElementById('navMontageBadge').hidden = flagOpen('video_upload');
+  document.getElementById('navLinkInvite').hidden = !flagOpen('projects');
+  if (!navInboxWired && window.LayerPitchShell && window.LayerPitchShell.onInbox) {
+    navInboxWired = true;
+    window.LayerPitchShell.onInbox(items => { navInboxItems = items; navApplyCounts(); });
+  }
+  navApplyCounts();
+  if (typeof applyHomeMenu === 'function' && typeof homePrefs !== 'undefined') applyHomeMenu(); // entrées masquées par la personne
+}
+
+function applyNavChoice() {
+  const sw = document.getElementById('navSwitchBtn');
+  const old = navStored(NAV_CHOICE_KEY) === 'old';
+  const wanted = navAllowed && !old;
+  if (sw) {
+    sw.hidden = !navAllowed;
+    const label = sw.querySelector('span');
+    const key = old ? 'navNewBar' : 'navOldBar';
+    label.dataset.i18n = key; label.textContent = tr(key);
+  }
+  if (wanted && !newNav) { buildNewNav(); navTabChanged(); }
+  else if (!wanted && newNav) removeNewNav();
+}
+
+(function initNewNav() {
+  const sw = document.getElementById('navSwitchBtn');
+  if (!sw) return;
+  sw.addEventListener('click', () => {
+    navStore(NAV_CHOICE_KEY, navStored(NAV_CHOICE_KEY) === 'old' ? null : 'old');
+    applyNavChoice();
+    syncNewNav();
+    renderAdminOnlyMarks(currentUserIsAdmin);
+  });
+  // « Vidéos » ouvre la bibliothèque (et non le dernier projet, qui a désormais son entrée « Montage et versioning »).
+  const videos = document.getElementById('navItemVideoLibrary');
+  if (videos) videos.addEventListener('click', () => {
+    if (!newNav || videos.disabled) return;
+    videoAutoOpened = true;
+    switchVideoSubtab('library');
+  });
+  // Bulle d'aide des titres au doigt (téléphone) : le « ? » à côté du titre.
+  navSidebar().addEventListener('click', e => {
+    const info = e.target.closest('.nn-info');
+    if (info && window.lpShowHelp) window.lpShowHelp(info);
+  });
+  if (window.matchMedia) {
+    const mq = window.matchMedia('(max-width: 720px)');
+    if (mq.addEventListener) mq.addEventListener('change', navPlaceAdreelSub);
+  }
+  navAllowed = !isTutoMode() && navStored(NAV_HINT_KEY) === '1';
+  applyNavChoice();
+})();

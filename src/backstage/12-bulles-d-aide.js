@@ -47,7 +47,9 @@ function tHelp(key) {
     // bulles du parcours (classe posée par openGuide / retirée par closeBackstageTour, dans 43-visite-guidee.js).
     if (document.body.classList.contains('lp-guide-active')) return;
     if (document.body.classList.contains('lp-help-off')) return; // « Aide contextuelle » coupée dans les Réglages rapides de l'Accueil
-    const text = tHelp(target.dataset.help);
+    // Titres de la nouvelle barre : texte dans layerpitch-i18n.js (data-help-i18n), même réglage « masquer les bulles ».
+    if (target.dataset.helpI18n && window.LayerPitchShell && window.LayerPitchShell.helpIsOff && window.LayerPitchShell.helpIsOff()) return;
+    const text = target.dataset.helpI18n ? tr(target.dataset.helpI18n) : tHelp(target.dataset.help);
     if (!text) return;
     tooltipEl.textContent = text;
     tooltipEl.classList.add('visible');
@@ -69,6 +71,9 @@ function tHelp(key) {
   });
   // Un scroll pendant l'affichage peut désaligner la bulle par rapport au contrôle -> on la masque simplement.
   document.addEventListener('scroll', hideTooltip, true);
+  // Bulle au doigt (titres de la nouvelle barre) : affichée tout de suite, refermée au prochain appui ailleurs.
+  window.lpShowHelp = target => { clearTimeout(showTimer); currentTarget = target; showTooltip(target); };
+  document.addEventListener('click', e => { if (!e.target.closest('.nn-info')) hideTooltip(); });
 })();
 
 document.addEventListener('DOMContentLoaded', () => {
