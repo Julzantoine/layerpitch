@@ -84,7 +84,33 @@ navInboxItems = [{ kind: 'invitation', key: 'invitations:2' }]; navApplyCounts()
 check('pastille d’invitation signalée sur le titre', !section('common').querySelector('.nn-dot').hidden && document.querySelector('#navLinkInvitations .nn-count').textContent === '2');
 navInboxItems = []; navApplyCounts();
 
+// Page Packs encadrée
+const box = () => document.getElementById('packsContainer');
+const addBtn = () => document.getElementById('btnAddPack');
+switchTab('packs'); renderPacks();
+check('Packs sans pack : cadre avec « + Nouveau », pas d’onglets, texte d’état vide', !!box().querySelector('.nn-pack-head #btnAddPack') && !box().querySelector('.nn-pack-tabs') && !!box().querySelector('.nn-pack-empty'));
+check('le réglage « Aide à l’implémentation » reste accessible', !!box().querySelector('.nn-pack-all #skillWwise'));
+addBtn().click(); addBtn().click();
+check('+ Nouveau : le nouveau pack est affiché, un seul à la fois', packs.length === 2 && box().querySelectorAll('.nn-pack-block').length === 1 && box().querySelector('[data-role="packPick"]').value === packs[1].id);
+check('quatre onglets puis « Tous les packs »', [...box().querySelectorAll('.nn-pack-tab')].map(e => e.dataset.entry || e.dataset.action).join() === 'presentation,content,appearance,distribution,pack-view-all');
+check('lien, Aperçu, Copier, Partager, Intégrer dans le cadre', ['preview-pack','copy-pack-url','share-pack-url','embed-pack'].every(a => box().querySelectorAll('[data-action="' + a + '"]').length === 1 && box().querySelector('.nn-pack-head [data-action="' + a + '"]')));
+box().querySelector('[data-entry="distribution"]').click();
+check('Diffusion garde le prix et la vente, sans répéter le lien', !!box().querySelector('select[data-pack-field="priceEurCents"]') && !!box().querySelector('input[data-pack-field="buyable"]') && box().querySelectorAll('[data-action="copy-pack-url"]').length === 1);
+check('le réglage global n’est pas sur la page d’un pack', !document.querySelector('.backstage-content #skillWwise') && !!document.getElementById('skillWwise'));
+const pick = box().querySelector('[data-role="packPick"]'); pick.value = packs[0].id; pick.dispatchEvent(new Event('change', { bubbles: true }));
+check('changer de pack garde le même onglet', box().querySelector('.nn-pack-tab.active').dataset.entry === 'distribution' && box().querySelector('[data-role="packPick"]').value === packs[0].id);
+check('dernier pack affiché mémorisé', localStorage.getItem('layerpitch_last_pack') === packs[0].id);
+box().querySelector('[data-entry="presentation"]').click();
+const title = box().querySelector('input[data-pack-field="title"]'); title.value = 'Ville'; title.dispatchEvent(new Event('input', { bubbles: true }));
+check('le menu suit le titre saisi', box().querySelector('[data-role="packPick"] option:checked').textContent === 'Ville');
+box().querySelector('[data-action="pack-view-all"]').click();
+check('Tous les packs : deux lignes et le réglage global', box().querySelectorAll('.nn-pack-line').length === 2 && !!box().querySelector('#skillWwise') && !box().querySelector('.nn-pack-block'));
+box().querySelector('.nn-pack-line [data-action="edit-pack"][data-pi="1"]').click();
+check('Éditer depuis la liste ouvre ce pack', box().querySelector('[data-role="packPick"]').value === packs[1].id && box().querySelectorAll('.nn-pack-block').length === 1);
+
 sw().click();
+check('Ancienne barre : page Packs d’avant (liste, + Pack, réglage global à leur place)', box().querySelectorAll(':scope > .list-block').length === 2 && !box().querySelector('.nn-pack-head') && addBtn().parentElement.className === 'actions' && !box().querySelector('#btnAddPack') && !!document.querySelector('.backstage-panel[data-panel="packs"] > [data-help="implementationSkills"] #skillWwise') && !document.querySelector('.backstage-panel[data-panel="packs"]').classList.contains('nn-framed'));
+check('ancienne disposition : le lien est toujours dans Diffusion', (() => { box().querySelector('[data-entry="distribution"]').click(); return !!box().querySelector('.seq-detail-col [data-action="copy-pack-url"]'); })());
 check('Ancienne barre : barre d’avant, à l’identique', withoutSwitch() === before && !bar().classList.contains('nn-on'));
 check('Ancienne barre : plus d’en-tête AdReel dans la page', !head() && !tabs() && document.querySelector('[data-panel="manageAdreels"] > .sub').dataset.i18n === 'manageAdreelsPanelSub');
 check('choix mémorisé, bouton pour revenir', localStorage.getItem('layerpitch_nav_choice') === 'old' && !sw().hidden);

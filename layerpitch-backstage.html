@@ -12,7 +12,7 @@
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
 <script src="https://unpkg.com/wasm-media-encoders@0.7.0/dist/umd/WasmMediaEncoder.min.js" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796134274627">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796136695007">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -501,6 +501,29 @@
   .backstage-content .nn-adreel-tabs button.nav-item.active { background: none; color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
   .backstage-content .nn-adreel-tabs button[data-tab="manageAdreels"] { margin-left: auto; font-size: 13px; }
   .nn-adreel-tabs button[data-tab="manageAdreels"] .nav-icon { display: none; }
+  /* Page « Packs » (02/12) : même cadre que la page AdReels, un seul pack à la fois (30a-page-packs.js). */
+  .backstage-panel.nn-framed > h2, .backstage-panel.nn-framed > .sub, .backstage-panel.nn-framed > .actions { display: none; }
+  .nn-pack-head { padding: 14px 16px 12px; border: 1px solid var(--border); border-bottom: 0; border-radius: 12px 12px 0 0; background: var(--bg-card); }
+  .nn-pack-head:has(+ .nn-pack-all) { border-bottom: 1px solid var(--border); border-radius: 12px; margin-bottom: 20px; } /* aucun pack : cadre sans onglets */
+  .nn-pack-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-dimmer); margin-bottom: 6px; }
+  .nn-pack-linklabel { margin: 8px 0 4px; font-size: 11px; color: var(--text-dimmer); }
+  .nn-pack-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+  .nn-pack-row select { flex: 0 1 320px; width: auto; min-width: 0; margin: 0; font-size: 15px; font-weight: 600; padding: 7px 10px; }
+  .nn-pack-row .btn { flex: 0 0 auto; margin: 0; white-space: nowrap; }
+  .nn-pack-url { min-width: 0; margin-right: 8px; font-size: 12px; overflow-wrap: anywhere; }
+  .nn-pack-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 0 22px; position: sticky; top: 62px; z-index: 300; margin-bottom: 20px; padding: 0 16px; border: 1px solid var(--border); border-radius: 0 0 12px 12px; background: var(--bg-card); box-shadow: 0 1px 3px rgba(20,22,28,.08); }
+  .nn-pack-tab { margin: 0 0 -1px; padding: 10px 2px 9px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--text-dim); font: inherit; font-size: 14px; cursor: pointer; }
+  .nn-pack-tab:hover { color: var(--text); }
+  .nn-pack-tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+  .nn-pack-tab-all { margin-left: auto; font-size: 13px; }
+  .nn-pack-tabs .lp-adv-hint { margin: 0; padding: 0; font-size: 11px; }
+  .backstage-content .list-block.nn-pack-block { border: 0; background: none; padding: 0; }
+  .nn-pack-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--border); }
+  .nn-pack-line:first-of-type { border-top: 0; }
+  .nn-pack-line-title { padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-align: left; }
+  .nn-pack-line-title:hover { color: var(--accent); }
+  .nn-pack-line-count { flex: 1; min-width: 0; font-size: 12px; color: var(--text-dimmer); }
+  .nn-pack-empty { padding: 10px 0; color: var(--text-dim); }
   .nn-foot { margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--border); }
   .nn-on .nn-root .nav-tuto-link { background: none; border: 0; color: var(--text); font-weight: 400; margin-bottom: 1px; }
   /* Pendant la visite guidée ou une leçon, tout est déplié : elles désignent des entrées qui peuvent être rangées. */
@@ -1200,6 +1223,9 @@
     .nn-adreel-head { margin-top: 0; padding: 12px 12px 10px; }
     .nn-adreel-tabs { top: 0; gap: 0 18px; padding: 0 12px; }
     .nn-adreel-head .sidebar-adreel-selector select { flex: 1 1 100%; }
+    .nn-pack-head { padding: 12px 12px 10px; }
+    .nn-pack-tabs { top: 0; gap: 0 16px; padding: 0 12px; }
+    .nn-pack-row select { flex: 1 1 100%; }
     .phone-menu-fab { display: inline-flex; position: fixed; right: 14px; bottom: 14px; z-index: 450; padding: 10px 16px; border-radius: 999px; box-shadow: 0 4px 14px rgba(20,22,28,0.25); background: #24262b; color: #fff; border: none; font-size: 13px; }
     .backstage-content { width: 100%; }
     .backstage-content input[type="text"], .backstage-content input[type="email"], .backstage-content input[type="number"], .backstage-content select, .backstage-content textarea { max-width: 100%; box-sizing: border-box; }
@@ -2475,20 +2501,20 @@
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1796134274627"></script>
-<script src="layerpitch-i18n.js?v=1796134274627"></script>
-<script src="layerpitch-import-engine.js?v=1796134274627"></script>
-<script src="layerpitch-appearance.js?v=1796134274627"></script>
-<script src="layerpitch-font-picker.js?v=1796134274627"></script>
-<script src="layerpitch-album-shared.js?v=1796134274627"></script>
-<script src="layerpitch-album-editor.js?v=1796134274627"></script>
-<script src="layerpitch-shell.js?v=1796134274627"></script>
-<script src="layerpitch-social-icons.js?v=1796134274627"></script>
-<script src="layerpitch-notify.js?v=1796134274627"></script>
-<script src="layerpitch-guide.js?v=1796134274627"></script>
-<script src="layerpitch-lesson-previews.js?v=1796134274627"></script>
-<script src="layerpitch-help.js?v=1796134274627"></script>
-<script src="player.js?v=1796134274627"></script>
+<script src="layerpitch-tuto.js?v=1796136695007"></script>
+<script src="layerpitch-i18n.js?v=1796136695007"></script>
+<script src="layerpitch-import-engine.js?v=1796136695007"></script>
+<script src="layerpitch-appearance.js?v=1796136695007"></script>
+<script src="layerpitch-font-picker.js?v=1796136695007"></script>
+<script src="layerpitch-album-shared.js?v=1796136695007"></script>
+<script src="layerpitch-album-editor.js?v=1796136695007"></script>
+<script src="layerpitch-shell.js?v=1796136695007"></script>
+<script src="layerpitch-social-icons.js?v=1796136695007"></script>
+<script src="layerpitch-notify.js?v=1796136695007"></script>
+<script src="layerpitch-guide.js?v=1796136695007"></script>
+<script src="layerpitch-lesson-previews.js?v=1796136695007"></script>
+<script src="layerpitch-help.js?v=1796136695007"></script>
+<script src="player.js?v=1796136695007"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -13228,12 +13254,22 @@ document.getElementById('btnAddContactBlock').addEventListener('click', () => {
 /* ---------------- Packs ---------------- */
 function renderPacks() {
   const container = document.getElementById('packsContainer');
+  const framed = packsFramed(); // nouvelle barre : cadre et onglets, un seul pack à la fois (30a-page-packs.js)
+  packRestoreStatic();
   container.innerHTML = '';
+  container.closest('.backstage-panel').classList.toggle('nn-framed', framed);
   packTracksRefreshers = [];
   packSfxRefreshers = [];
+  // Interface simple (14/11) : l'entrée « Apparence » est avancée ; masquée, on retombe sur « Présentation ».
+  const entryOf = pack => {
+    if (!packSelectedEntry.has(pack.id)) packSelectedEntry.set(pack.id, 'content');
+    return (packSelectedEntry.get(pack.id) === 'appearance' && uiSimpleActive()) ? 'presentation' : packSelectedEntry.get(pack.id);
+  };
+  const shown = framed ? packRenderFrame(container, entryOf) : -1;
   packs.forEach((pack, pi) => {
     if (!pack.trackIds) pack.trackIds = [];
     if (!pack.sfxIds) pack.sfxIds = [];
+    if (framed && pi !== shown) return;
     const el = document.createElement('div');
     el.className = 'list-block';
     const packCollapsed = collapsedPackIds.has(pack.id);
@@ -13243,10 +13279,9 @@ function renderPacks() {
     const packKindBadge = (hasMusic && hasSfx) ? `<span class="badge">${tr('packKindHybrid')}</span>`
       : hasSfx ? `<span class="badge">${tr('packKindSfx')}</span>`
       : hasMusic ? `<span class="badge">${tr('packKindMusic')}</span>` : '';
-    if (!packSelectedEntry.has(pack.id)) packSelectedEntry.set(pack.id, 'content');
-    // Interface simple (14/11) : l'entrée « Apparence » est avancée ; masquée, on retombe sur « Présentation ».
-    const entrySel = (packSelectedEntry.get(pack.id) === 'appearance' && uiSimpleActive()) ? 'presentation' : packSelectedEntry.get(pack.id);
-    el.innerHTML = `
+    const entrySel = entryOf(pack);
+    if (framed) el.className = 'list-block nn-pack-block';
+    el.innerHTML = framed ? '<div class="seq-detail-col" data-role="packDetail"></div>' : `
       <div class="list-block-head">
         <div class="list-block-head-left">
           <button class="btn btn-icon btn-toggle-collapse" data-action="toggle-collapse-pack" data-pi="${pi}" type="button">${packCollapsed ? '▸' : '▾'}</button>
@@ -13266,13 +13301,15 @@ function renderPacks() {
     `;
     const packMasterHost = el.querySelector('[data-role="packMaster"]');
     const packDetailHost = el.querySelector('[data-role="packDetail"]');
-    function packMasterItem(key, labelHtml) {
-      return simpleMasterItemEl('select-pack-entry', 'pi', pi, key, entrySel === key, labelHtml);
+    if (!framed) {
+      function packMasterItem(key, labelHtml) {
+        return simpleMasterItemEl('select-pack-entry', 'pi', pi, key, entrySel === key, labelHtml);
+      }
+      packMasterHost.appendChild(packMasterItem('presentation', `<div class="seq-master-item-label">${tr('sectionPresentation')}</div>`));
+      packMasterHost.appendChild(packMasterItem('content', `<div class="seq-master-item-label">${tr('trackSectionContent')}</div>`));
+      { const advItem = packMasterItem('appearance', `<div class="seq-master-item-label">${tr('sectionAppearance')}</div>`); advItem.setAttribute('data-adv', ''); packMasterHost.appendChild(advItem); }
+      packMasterHost.appendChild(packMasterItem('distribution', `<div class="seq-master-item-label">${tr('sectionDistribution')}</div>`));
     }
-    packMasterHost.appendChild(packMasterItem('presentation', `<div class="seq-master-item-label">${tr('sectionPresentation')}</div>`));
-    packMasterHost.appendChild(packMasterItem('content', `<div class="seq-master-item-label">${tr('trackSectionContent')}</div>`));
-    { const advItem = packMasterItem('appearance', `<div class="seq-master-item-label">${tr('sectionAppearance')}</div>`); advItem.setAttribute('data-adv', ''); packMasterHost.appendChild(advItem); }
-    packMasterHost.appendChild(packMasterItem('distribution', `<div class="seq-master-item-label">${tr('sectionDistribution')}</div>`));
 
     const detailEl = document.createElement('div');
     if (entrySel === 'presentation') {
@@ -13335,6 +13372,7 @@ function renderPacks() {
           ${adReels.map(a => `<option value="${a.id}"${pack.linkedAdReelId === a.id ? ' selected' : ''}>${escapeAttr(a.label || a.id)}</option>`).join('')}
         </select>
         <div class="hint-inline">${tr('packLinkedAdReelHint')}</div>
+        ${framed ? '' : `
         <label style="margin-top:14px">${tr('packDirectLinkLabel')}</label>
         <div id="packUrlBox_${pack.id}" class="hint-inline"></div>
         <div style="display:flex; gap:6px; margin-top:4px; flex-wrap:wrap;">
@@ -13343,6 +13381,7 @@ function renderPacks() {
           <button class="btn btn-small" data-action="share-pack-url" data-pi="${pi}" type="button" style="flex:1">${tr('shareBtn')}</button>
           <button class="btn btn-small" data-action="embed-pack" data-pi="${pi}" type="button" style="flex:1">${tr('embedBtn')}</button>
         </div>
+        `}
         <label data-help="publishToSocial" style="margin-top:14px">${tr('publishToSocialLabel')}</label>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">${publishButtonsHtml('publish-pack-social', 'pi', pi)}</div>
         <div class="actions" data-adv style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border)">
@@ -13449,9 +13488,9 @@ function renderPacks() {
           .forEach(c => { c.disabled = true; c.title = tr('examplePackNoPage'); });
         detailEl.insertAdjacentHTML('afterbegin', `<div class="hint-inline lp-example-notice" style="margin:0 0 10px">${escapeHtml(tr('examplePackNotice'))}</div>`);
       }
-      const packUrlBox = detailEl.querySelector(`#packUrlBox_${pack.id}`);
+      const packUrlBox = detailEl.querySelector(`#packUrlBox_${pack.id}`); // en mode encadré, le lien est dans le cadre
       const packUrl = computePackUrl(pack.id);
-      packUrlBox.innerHTML = packUrl ? `<a href="${escapeAttr(packUrl)}" target="_blank" rel="noopener">${escapeHtml(packUrl)}</a>` : escapeHtml(adReelUrlMissingText(pack));
+      if (packUrlBox) packUrlBox.innerHTML = packUrl ? `<a href="${escapeAttr(packUrl)}" target="_blank" rel="noopener">${escapeHtml(packUrl)}</a>` : escapeHtml(adReelUrlMissingText(pack));
     }
     if (entrySel === 'content') {
       const selectorHost = detailEl.querySelector('[data-role="trackSelector"]');
@@ -13509,6 +13548,7 @@ function createPackFromFolder(kind, folderId) {
   }
   packs.push(pack);
   packSelectedEntry.set(pack.id, 'content');
+  packShow(pack.id);
   hasUnsavedEdits = true;
   trackBackstageEvent('pack_add', { fromFolder: kind, tracks: pack.trackIds.length, sfx: pack.sfxIds.length });
   renderPacks();
@@ -13519,7 +13559,9 @@ function createPackFromFolder(kind, folderId) {
   window.LayerPitchNotify.info(tr('packFromFolderDone', { tracks: pack.trackIds.length, sfx: pack.sfxIds.length }));
 }
 document.getElementById('btnAddPack').addEventListener('click', () => {
-  packs.push(newPackObject());
+  const added = newPackObject();
+  packs.push(added);
+  packShow(added.id);
   hasUnsavedEdits = true;
   trackBackstageEvent('pack_add', {});
   renderPacks();
@@ -13527,6 +13569,7 @@ document.getElementById('btnAddPack').addEventListener('click', () => {
 document.getElementById('packsContainer').addEventListener('click', async e => {
   const entryBtn = e.target.closest('[data-action="select-pack-entry"]');
   if (entryBtn) {
+    packViewAll = false;
     const pi = parseInt(entryBtn.dataset.pi, 10);
     packSelectedEntry.set(packs[pi].id, entryBtn.dataset.entry);
     renderPacks();
@@ -13626,8 +13669,14 @@ document.getElementById('packsContainer').addEventListener('click', async e => {
   }
   const btn = e.target.closest('[data-action="remove-pack"]');
   if (!btn) return;
-  const pi = parseInt(btn.dataset.pi, 10);
+  let pi = parseInt(btn.dataset.pi, 10);
   const removedId = packs[pi].id;
+  // Page encadrée : « Suppr. » est à côté du menu de choix, on confirme avant de retirer.
+  if (packsFramed()) {
+    const ok = await window.LayerPitchNotify.confirm(tr('packDeleteConfirm', { title: packName(packs[pi], pi) }), { okLabel: tr('deleteBtn'), danger: true });
+    pi = packs.findIndex(p => p.id === removedId);
+    if (!ok || pi < 0) return;
+  }
   packs.splice(pi, 1);
   // Même nettoyage que pour un Sfx retiré : sans ça, une collection ou un bloc "packs" garderait l'id d'un pack
   // désormais supprimé en base, et upsert_collection échouerait à la publication suivante.
@@ -13665,11 +13714,153 @@ document.getElementById('packsContainer').addEventListener('input', e => {
   if (field === 'title') {
     // Le titre est éditable à deux endroits (en-tête de carte + entrée Présentation), synchronisés en
     // direct sans re-rendu complet -- un renderPacks() ici perdrait le focus/curseur en cours de frappe.
+    const option = document.querySelector('#packsContainer [data-role="packPick"] option:checked');
+    if (option) option.textContent = packName(packs[pi], pi); // le menu du cadre suit le titre en cours de frappe
     const card = e.target.closest('.list-block');
     card.querySelectorAll('[data-pack-field="title"]').forEach(inp => { if (inp !== e.target) inp.value = e.target.value; });
   }
 });
 
+/* ---------------- Page « Packs » encadrée (02/12, nouvelle barre, feu vert « new_nav ») ----------------
+ * Comme la page AdReels : un cadre « Pack en édition » (choix, nouveau, suppression, lien public) et des onglets, un seul pack à la fois,
+ * « Tous les packs » pour la vue d'ensemble (avec le réglage global « Aide à l'implémentation »). Tout reste dessiné DANS
+ * #packsContainer par renderPacks() : mêmes data-action, mêmes écouteurs. Sans la nouvelle barre, rien ne change.
+ * « var » partout : renderPacks() peut être appelé avant que ces lignes soient exécutées. */
+var PACK_LAST_KEY = 'layerpitch_last_pack';
+var packShownId = null;   // pack affiché
+var packShownIndex = 0;   // sa place, pour retomber sur le voisin quand on le supprime
+var packViewAll = false;  // onglet « Tous les packs »
+var packStatic = null;    // éléments de la page déplacés dans le cadre : { add, skills, marks, park }
+
+function packsFramed() { return typeof newNav !== 'undefined' && !!newNav; }
+
+// Remet « + Pack » et « Aide à l'implémentation » à leur place d'origine : à faire AVANT de vider #packsContainer.
+function packRestoreStatic() {
+  if (!packStatic || !packStatic.moved) return;
+  packStatic.moved = false;
+  packStatic.addMark.after(packStatic.add);
+  packStatic.skillsMark.after(packStatic.skills);
+  packStatic.add.dataset.i18n = 'addPack';
+  packStatic.add.textContent = tr('addPack');
+}
+function packMoveStatic(addSlot, skillsSlot) {
+  if (!packStatic) {
+    const add = document.getElementById('btnAddPack');
+    const skills = document.querySelector('.backstage-panel[data-panel="packs"] [data-help="implementationSkills"]');
+    const park = document.createElement('div'); // hors de la page : ses cases restent trouvables par leur id, sans s'afficher
+    park.hidden = true;
+    document.body.appendChild(park);
+    packStatic = { add, skills, park, addMark: document.createComment('pk'), skillsMark: document.createComment('pk') };
+    add.before(packStatic.addMark);
+    skills.before(packStatic.skillsMark);
+  }
+  packStatic.moved = true;
+  addSlot.appendChild(packStatic.add);
+  packStatic.add.dataset.i18n = 'addNew';
+  packStatic.add.textContent = tr('addNew');
+  (skillsSlot || packStatic.park).appendChild(packStatic.skills); // « Aide à l'implémentation » : seulement dans « Tous les packs »
+}
+
+// Affiche un pack donné (recherche rapide, exemple, nouveau pack) : l'onglet du moment est conservé par l'appelant.
+function packShow(id) {
+  packShownId = id;
+  packViewAll = false;
+  try { localStorage.setItem(PACK_LAST_KEY, id); } catch (e) { /* stockage indisponible : le temps de la page */ }
+}
+// Quel pack montrer : celui choisi, sinon le dernier édité dans ce navigateur, sinon le voisin du pack disparu.
+function packCurrentIndex() {
+  if (!packs.length) return -1;
+  if (packShownId === null) { try { packShownId = localStorage.getItem(PACK_LAST_KEY); } catch (e) { packShownId = null; } }
+  let i = packs.findIndex(p => p.id === packShownId);
+  if (i < 0) i = Math.min(packShownIndex, packs.length - 1);
+  packShownIndex = i;
+  packShownId = packs[i].id;
+  return i;
+}
+function packKindLabel(pack) {
+  const music = (pack.trackIds || []).length > 0, sfx = (pack.sfxIds || []).length > 0;
+  return music && sfx ? tr('packKindHybrid') : sfx ? tr('packKindSfx') : music ? tr('packKindMusic') : '';
+}
+function packBadgesHtml(pack) {
+  const kind = packKindLabel(pack);
+  return (kind ? `<span class="badge">${kind}</span>` : '') + (isExample(pack) ? exampleBadgeHtml() : '');
+}
+function packName(pack, i) { return pack.title || tr('packFallback', { n: i + 1 }); }
+
+// Dessine le cadre, les onglets et, selon le cas, la liste « Tous les packs » ou l'état vide.
+// Renvoie la place du pack dont renderPacks() doit dessiner l'onglet (-1 : aucun).
+function packRenderFrame(container, entrySelected) {
+  const i = packCurrentIndex();
+  const pack = i < 0 ? null : packs[i];
+  const head = document.createElement('div');
+  head.className = 'nn-pack-head';
+  head.innerHTML = `
+    <div class="nn-pack-label">${tr('packFrameLabel')}</div>
+    <div class="nn-pack-row">
+      ${pack ? `<select data-role="packPick">${packs.map((p, n) => `<option value="${escapeAttr(p.id)}"${n === i ? ' selected' : ''}>${escapeHtml(packName(p, n))}</option>`).join('')}</select>` : ''}
+      <span data-slot="add"></span>
+      ${pack ? `<button class="btn btn-small btn-danger" data-action="remove-pack" data-pi="${i}" type="button">${tr('deleteShort')}</button>${packBadgesHtml(pack)}` : ''}
+    </div>
+    ${pack ? `
+      <div class="nn-pack-linklabel">${tr('packDirectLinkLabel')}</div>
+      <div class="nn-pack-row">
+        <div id="packUrlBox_${pack.id}" class="nn-pack-url"></div>
+        <button class="btn btn-small" data-action="preview-pack" data-pi="${i}" type="button" title="${escapeAttr(tr('previewHint'))}">${tr('previewBtn')}</button>
+        <button class="btn btn-small" data-action="copy-pack-url" data-pi="${i}" type="button">${tr('copyLink')}</button>
+        <button class="btn btn-small" data-action="share-pack-url" data-pi="${i}" type="button">${tr('shareBtn')}</button>
+        <button class="btn btn-small" data-action="embed-pack" data-pi="${i}" type="button">${tr('embedBtn')}</button>
+      </div>` : ''}`;
+  container.appendChild(head);
+  let skillsSlot = null;
+  if (pack) {
+    const tabs = document.createElement('div');
+    tabs.className = 'nn-pack-tabs';
+    tabs.setAttribute('data-adv-zone', '');
+    const current = packViewAll ? null : entrySelected(pack);
+    tabs.innerHTML = [['presentation', 'sectionPresentation'], ['content', 'packTabTracks'], ['appearance', 'sectionAppearance'], ['distribution', 'sectionDistribution']]
+      .map(([key, label]) => `<button type="button" class="nn-pack-tab${current === key ? ' active' : ''}" data-action="select-pack-entry" data-entry="${key}" data-pi="${i}"${key === 'appearance' ? ' data-adv' : ''}>${tr(label)}</button>`).join('')
+      + `<button type="button" class="nn-pack-tab nn-pack-tab-all${packViewAll ? ' active' : ''}" data-action="pack-view-all">${tr('packAllTab')}</button>`;
+    container.appendChild(tabs);
+  }
+  if (!pack || packViewAll) {
+    const all = document.createElement('div');
+    all.className = 'nn-pack-all';
+    all.innerHTML = `<div class="sub">${tr('packsPanelSub')}</div>`
+      + (pack ? packs.map((p, n) => `
+        <div class="nn-pack-line">
+          <button type="button" class="nn-pack-line-title" data-action="edit-pack" data-pi="${n}">${escapeHtml(packName(p, n))}</button>
+          ${packBadgesHtml(p)}
+          <span class="nn-pack-line-count">${tr('packRowCount', { tracks: (p.trackIds || []).length, sfx: (p.sfxIds || []).length })}</span>
+          <button class="btn btn-small" type="button" data-action="edit-pack" data-pi="${n}">${tr('packRowEdit')}</button>
+          <button class="btn btn-small btn-danger" type="button" data-action="remove-pack" data-pi="${n}">${tr('deleteBtn')}</button>
+        </div>`).join('') : `<div class="nn-pack-empty">${tr('packEmpty')}</div>`)
+      + '<div data-slot="skills"></div>';
+    container.appendChild(all);
+    skillsSlot = all.querySelector('[data-slot="skills"]');
+  }
+  packMoveStatic(head.querySelector('[data-slot="add"]'), skillsSlot);
+  if (pack) {
+    if (isExample(pack)) head.querySelectorAll('[data-action="copy-pack-url"], [data-action="share-pack-url"], [data-action="embed-pack"]').forEach(c => { c.disabled = true; c.title = tr('examplePackNoPage'); });
+    const url = computePackUrl(pack.id);
+    head.querySelector('.nn-pack-url').innerHTML = url ? `<a href="${escapeAttr(url)}" target="_blank" rel="noopener">${escapeHtml(url)}</a>` : escapeHtml(adReelUrlMissingText(pack));
+  }
+  return pack && !packViewAll ? i : -1;
+}
+
+document.getElementById('packsContainer').addEventListener('change', e => {
+  if (!e.target.matches('[data-role="packPick"]')) return;
+  const next = packs.find(p => p.id === e.target.value);
+  if (!next) return;
+  const previous = packs.find(p => p.id === packShownId);
+  if (previous && packSelectedEntry.has(previous.id)) packSelectedEntry.set(next.id, packSelectedEntry.get(previous.id)); // on reste sur le même onglet
+  packShow(next.id);
+  renderPacks();
+});
+document.getElementById('packsContainer').addEventListener('click', e => {
+  if (e.target.closest('[data-action="pack-view-all"]')) { packViewAll = true; renderPacks(); return; }
+  const edit = e.target.closest('[data-action="edit-pack"]');
+  if (edit) { packShow(packs[parseInt(edit.dataset.pi, 10)].id); renderPacks(); }
+});
 /* ---------------- Collections (regroupement de packs) ---------------- */
 let collectionPacksRefreshers = []; // fonctions de re-rendu des sélecteurs de packs de chaque collection
 function renderCollections() {
@@ -19425,7 +19616,8 @@ function sectionTourRunExample(kind) {
   if (kind === 'library') { if (ex.folderId) collapsedLibraryFolderIds.delete(ex.folderId); manageLibrarySelectedId = ex.id; renderLibrary(); showSelected('#libraryMaster'); }
   else if (kind === 'sfx') { if (ex.folderId) collapsedSfxFolderIds.delete(ex.folderId); manageSfxSelectedId = ex.id; renderSfxLibrary(); showSelected('#sfxLibraryMaster'); }
   else if (kind === 'pack') {
-    collapsedPackIds.delete(ex.id); renderPacks();
+    collapsedPackIds.delete(ex.id); packShow(ex.id); renderPacks();
+    if (packsFramed()) return;
     const idx = packs.findIndex(p => p.id === ex.id);
     const el = document.querySelectorAll('#packsContainer > .list-block')[idx];
     if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start', behavior: 'smooth' });
@@ -19518,6 +19710,7 @@ function quickSearchItems() {
   } }));
   packs.forEach((p, i) => items.push({ kind: 'pack', label: p.title || tr('packFallback', { n: i + 1 }), run: () => {
     openTab('packs');
+    if (packsFramed()) { packShow(p.id); renderPacks(); return; }
     if (collapsedPackIds.has(p.id)) { collapsedPackIds.delete(p.id); renderPacks(); }
     quickSearchScrollTo('packsContainer', i);
   } }));
@@ -20833,8 +21026,8 @@ function applyNavChoice() {
     const key = old ? 'navNewBar' : 'navOldBar';
     label.dataset.i18n = key; label.textContent = tr(key);
   }
-  if (wanted && !newNav) { buildNewNav(); navTabChanged(); }
-  else if (!wanted && newNav) removeNewNav();
+  if (wanted && !newNav) { buildNewNav(); navTabChanged(); if (typeof renderPacks === 'function') renderPacks(); } // page Packs encadrée
+  else if (!wanted && newNav) { removeNewNav(); if (typeof renderPacks === 'function') renderPacks(); }
 }
 
 (function initNewNav() {
