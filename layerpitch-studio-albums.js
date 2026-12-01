@@ -88,7 +88,8 @@
   async function uploadCover(al) {
     const ext = ((/\.([a-z0-9]+)$/i.exec(al.pendingCover.name) || [0, 'jpg'])[1]).toLowerCase();
     const path = `images/${S.studioId}/album-${al.id}-${Date.now().toString(36)}.${ext}`; // nom neuf à chaque envoi (cache)
-    const bytes = new Uint8Array(await al.pendingCover.arrayBuffer());
+    let bytes = new Uint8Array(await al.pendingCover.arrayBuffer());
+    if (window.LayerPitchImageResize) bytes = await window.LayerPitchImageResize.shrink(bytes, al.pendingCover.type); // image lourde allégée (1/12)
     const { data, error } = await client().functions.invoke('create-media-signed-url', { body: { path, method: 'PUT', size: bytes.byteLength } });
     if (error) throw new Error(await window.LayerPitchAuth.describeFunctionError(error));
     if (!data || !data.url) throw new Error((data && data.error) || 'Réponse inattendue.');

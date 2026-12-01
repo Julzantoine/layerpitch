@@ -36,6 +36,13 @@ function putWithProgress(url, headers, body, onProgress) {
   });
 }
 async function r2PutFile(key, bytes, contentType, onProgress) {
+  // Image lourde allégée avant l'envoi (1/12, layerpitch-image-resize.js) -- AVANT la demande d'URL, signée avec la taille exacte.
+  if (/^image\//.test(contentType) && window.LayerPitchImageResize) {
+    const before = bytes.byteLength != null ? bytes.byteLength : bytes.size;
+    bytes = await window.LayerPitchImageResize.shrink(bytes, contentType);
+    const after = bytes.byteLength != null ? bytes.byteLength : bytes.size;
+    if (after < before) log(tr('imageShrunk', { before: (before / 1048576).toFixed(1), after: (after / 1048576).toFixed(1) }), 'info');
+  }
   const { url, headers } = await r2SignedUrl(key, 'PUT', bytes.byteLength != null ? bytes.byteLength : bytes.size);
   // En-têtes imposés et signés par le serveur (type, et pour un SVG Content-Disposition) : renvoyés tels quels, sinon
   // R2 refuse l'envoi. contentType ne sert plus que si le serveur n'en renvoie pas (ancienne version).

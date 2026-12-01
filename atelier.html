@@ -8,8 +8,8 @@
 <base href="/">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="atelierPageTitle">LayerPitch — Atelier vidéo</title>
-<link rel="stylesheet" href="player.css?v=1796146061437">
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796146061437">
+<link rel="stylesheet" href="player.css?v=1796148889666">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796148889666">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 
@@ -664,19 +664,21 @@ body.lp-ui-simple [data-adv], body.lp-ui-simple .vct-track-group-head { display:
 </dialog>
 
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-i18n.js?v=1796146061437"></script>
-<script src="layerpitch-help.js?v=1796146061437"></script>
-<script src="layerpitch-help-engine.js?v=1796146061437"></script>
-<script src="layerpitch-notify.js?v=1796146061437"></script>
-<script src="public-page.js?v=1796146061437"></script>
-<script src="player.js?v=1796146061437"></script>
-<script src="capture-plan.js?v=1796146061437"></script>
-<script src="capture-render.js?v=1796146061437"></script>
-<script src="capture-retarget.js?v=1796146061437"></script>
-<script src="layerpitch-av-sync.js?v=1796146061437"></script>
-<script src="capture-versioning.js?v=1796146061437"></script>
-<script src="layerpitch-guide.js?v=1796146061437"></script>
-<script src="atelier-lecons.js?v=1796146061437"></script>
+<script src="layerpitch-i18n.js?v=1796148889666"></script>
+<script src="layerpitch-help.js?v=1796148889666"></script>
+<script src="layerpitch-help-engine.js?v=1796148889666"></script>
+<script src="layerpitch-notify.js?v=1796148889666"></script>
+<script src="layerpitch-image-resize.js?v=1796148889666"></script>
+<script src="layerpitch-version-check.js?v=1796148889666"></script>
+<script src="public-page.js?v=1796148889666"></script>
+<script src="player.js?v=1796148889666"></script>
+<script src="capture-plan.js?v=1796148889666"></script>
+<script src="capture-render.js?v=1796148889666"></script>
+<script src="capture-retarget.js?v=1796148889666"></script>
+<script src="layerpitch-av-sync.js?v=1796148889666"></script>
+<script src="capture-versioning.js?v=1796148889666"></script>
+<script src="layerpitch-guide.js?v=1796148889666"></script>
+<script src="atelier-lecons.js?v=1796148889666"></script>
 <script>
 const { escapeHtml, linkify, renderTracksBlock, setupContrastToggle, setupNightModeToggle, section } = window.LayerPlayerCore;
 
@@ -2720,6 +2722,8 @@ function uploadProgressReporter(onStatus) {
   };
 }
 async function r2PutFile(key, bytes, contentType, onProgress) {
+  // Image lourde allégée avant l'envoi (1/12, layerpitch-image-resize.js) -- AVANT la demande d'URL, signée avec la taille exacte.
+  if (/^image\//.test(contentType) && window.LayerPitchImageResize) bytes = await window.LayerPitchImageResize.shrink(bytes, contentType);
   const { url, headers } = await r2SignedUrl(key, 'PUT', bytes.byteLength != null ? bytes.byteLength : bytes.size);
   // En-têtes imposés et signés par le serveur (type, et pour un SVG Content-Disposition) : renvoyés tels quels, sinon
   // R2 refuse l'envoi. contentType ne sert plus que si le serveur n'en renvoie pas (ancienne version).
