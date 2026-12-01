@@ -20,6 +20,9 @@
 <meta name="twitter:image" content="https://www.layerpitch.com/assets/og-carte.png">
 <title>LayerPitch — Compositeurs &amp; sound designers : un lien, toutes les versions</title>
 <meta name="description" content="Compositeurs et sound designers, présentez votre musique adaptative telle qu’elle réagit au jeu, sans intégration ni middleware.">
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem('lp_theme'),c=localStorage.getItem('lp_contrast');
+if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='night';if(!c&&matchMedia('(prefers-contrast: more)').matches)c='high';
+if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute('data-contrast','high');}catch(e){}})();</script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=Caveat:wght@700&display=swap');
   /* Mise en page : titre + mini-lecteur côte à côte, puis les étapes numérotées dans l'ordre d'usage. Thème clair assumé, couleurs du Backstage. */
@@ -544,14 +547,61 @@
   .tuto-popup-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
   .tuto-popup-actions .btn { text-decoration: none; }
   .tuto-popup-later { background: none; border: 0; padding: 10px 12px; font-size: 14px; color: var(--dim); }
+  a.see-it { display: inline-block; text-decoration: none; }
+  .credit a { color: inherit; text-decoration: underline; }
+  .vprog { display: flex; align-items: center; gap: 12px; padding: 10px 6px 0; pointer-events: none; user-select: none; }
+  .vprog > div { position: relative; flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.18); }
+  .vprog i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 2px; background: #55c7e0; }
+  .vprog i::after { content: ''; position: absolute; right: -6px; top: -4px; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
+  .vprog span { color: #cfd9e6; font-size: 12px; font-variant-numeric: tabular-nums; }
+
+  /* Affichage : nuit et contraste renforcé (choix du visiteur, sinon réglages de son appareil). */
+  nav .tool { border: 1px solid rgba(255,255,255,0.3); background: none; color: #cfd9e6; border-radius: 999px; padding: 5px 12px; font-size: 12.5px; }
+  nav .tool[aria-pressed="true"] { background: #fff; border-color: #fff; color: #08101b; }
+  nav .tools { display: flex; gap: 8px; }
+  html[data-theme="night"] { color-scheme: dark; --bg: #0b1118; --surface: #131c27; --soft: #18222f; --line: #2a3646; --text: #e8edf3; --dim: #aebacb; --accent-strong: #86c5f2; --accent-soft: #17324a; }
+  html[data-theme="night"] body { background: #0b1118; color: var(--text); }
+  html[data-theme="night"] .c1 { --c: #16202c; color: #e8edf3; }
+  html[data-theme="night"] .c1 .band-tab { color: #e8edf3; }
+  html[data-theme="night"] .c1 .band-tab b { background: #86c5f2; }
+  html[data-theme="night"] .band .step .num { color: #e4f4ff; }
+  html[data-theme="night"] .c1 .hand { --ink: #bdf0fa; }
+  html[data-theme="night"] .story figcaption, html[data-theme="night"] .portrait figcaption { color: #8fe0f0; }
+  html[data-theme="night"] .band .sheet, html[data-theme="night"] .band .mapbox, html[data-theme="night"] .band .drop {
+    --surface: #ffffff; --soft: #efeee9; --line: #e2e2e6; --text: #24262b; --dim: #55575e; --accent-strong: #236596; --accent-soft: #e6eef8; color: #24262b; }
+  html[data-theme="night"] .tuto-popup { background: #131c27; color: #e8edf3; }
+  html[data-theme="night"] .signup input { color: #fff; }
+
+  html[data-contrast="high"] { --dim: #14161a; --line: #55575e; --accent-strong: #0b4a7a; }
+  html[data-contrast="high"][data-theme="night"] { --dim: #ffffff; --line: #aebacb; --accent-strong: #a9d8fa; }
+  html[data-contrast="high"] body { font-size: 17px; }
+  html[data-contrast="high"] a { text-decoration: underline; text-underline-offset: 3px; }
+  html[data-contrast="high"] :focus-visible { outline: 3px solid #ffbf00; outline-offset: 3px; }
+  html[data-contrast="high"] .band-tab { text-shadow: none; filter: none; }
+  html[data-contrast="high"] .band-tab::after { display: none; }
+  html[data-contrast="high"] .tag-word { filter: none; }
+  html[data-contrast="high"] .band .step .num, html[data-contrast="high"] h1 .w::before, html[data-contrast="high"] h1 .w::after, html[data-contrast="high"] .final h2 .w::before, html[data-contrast="high"] .final h2 .w::after { text-shadow: none; display: none; }
+  html[data-contrast="high"] .band .step .num { display: block; opacity: 1; }
+  html[data-contrast="high"] h1 .shine { background: none !important; color: inherit !important; -webkit-text-fill-color: currentColor !important; }
+  html[data-contrast="high"] .band, html[data-contrast="high"] .band p, html[data-contrast="high"] .band h3, html[data-contrast="high"] .final, html[data-contrast="high"] .final p, html[data-contrast="high"] .hero p, html[data-contrast="high"] .hero .small, html[data-contrast="high"] .hero .legal, html[data-contrast="high"] nav .item, html[data-contrast="high"] nav .lang, html[data-contrast="high"] footer, html[data-contrast="high"] .band .mode-view p { color: #fff; }
+  html[data-contrast="high"] .c1, html[data-contrast="high"] .c1 p, html[data-contrast="high"] .c1 h3 { color: #000; }
+  html[data-contrast="high"][data-theme="night"] .c1, html[data-contrast="high"][data-theme="night"] .c1 p, html[data-contrast="high"][data-theme="night"] .c1 h3 { color: #fff; }
+  html[data-contrast="high"] .c1 { --c: #ffffff; }
+  html[data-contrast="high"][data-theme="night"] .c1 { --c: #000; }
+  html[data-contrast="high"] .c2 { --c: #0b3b63; }
+  html[data-contrast="high"] .hand, html[data-contrast="high"] .c2 .hand, html[data-contrast="high"] .c3 .hand, html[data-contrast="high"] .c4 .hand { --ink: currentColor; font-size: 30px; }
+  html[data-contrast="high"] .small, html[data-contrast="high"] .legal, html[data-contrast="high"] small, html[data-contrast="high"] footer, html[data-contrast="high"] .credit { font-size: 15px; }
+  html[data-contrast="high"] .btn, html[data-contrast="high"] nav .tool, html[data-contrast="high"] nav .login { border-width: 2px; }
+  html[data-contrast="high"] body.dark-hero .states button, html[data-contrast="high"] body.dark-hero .player .track button, html[data-contrast="high"] body.dark-hero .track.off button { color: #fff; }
 </style>
 </head>
 <body class="dark-hero try-layers">
 <div id="top">
 <nav class="wrap">
   <a class="logo" id="navLogo" href="./" aria-label="LayerPitch">LayerPitch</a>
-  <a class="item" href="./a-propos">À propos</a><a class="item" href="./compositeurs" aria-current="page">Compositeurs</a><a class="item" href="./studios">Studios</a><a class="item" href="https://beta.layerpitch.com/tutoriels.html" target="_blank" rel="noopener">Tutoriels</a><a class="item" href="./faq">FAQ</a>
+  <a class="item" href="./a-propos">À propos</a><a class="item" href="./compositeurs" aria-current="page">Compositeurs</a><a class="item" href="https://beta.layerpitch.com/tutoriels.html" target="_blank" rel="noopener">Tutoriels</a><a class="item" href="./faq">FAQ</a>
   <span class="lang"><b>FR</b> / <a class="item" href="./en/composers" lang="en">EN</a></span>
+  <span class="tools"><button type="button" class="tool" id="themeBtn" aria-pressed="false">Mode nuit</button><button type="button" class="tool" id="contrastBtn" aria-pressed="false">Contraste élevé</button></span>
   <a class="login" href="https://beta.layerpitch.com/bienvenue.html">Se connecter</a>
 </nav>
 
@@ -641,8 +691,8 @@
   <div class="sheet adreel">
     <figure class="demo-video"><video class="adreel-vid" id="vClient" src="media/client.mp4" poster="media/client.jpg" muted loop playsinline preload="none" style="aspect-ratio: 1260 / 960" aria-label="Côté client : la page de l’AdReel, les couches d’un morceau puis la vidéo de jeu"></video></figure>
     <div class="demo-bar"><button type="button" class="btn" id="vClientSound" aria-pressed="false">Activer le son</button><small>Ce que voit et entend votre client.</small></div>
-    <div class="linkrow"><span class="url">layerpitch.com/forjoe</span><button class="ghost" type="button" id="copy">Copier le lien</button></div>
-    <p class="note" id="copyMsg">Votre client l’ouvre dans son navigateur et manipule la musique lui-même.</p>
+    <div class="linkrow"><a class="btn see-it" href="https://beta.layerpitch.com/julzantoine/forjoe" target="_blank" rel="noopener" onclick="window.umami && window.umami.track('landing_demo_click')">Allez voir par vous-même !</a></div>
+    <p class="note">Votre client l’ouvre dans son navigateur et manipule la musique lui-même.</p>
   </div>
 </section>
 
@@ -697,7 +747,7 @@
     </div>
     <audio id="audioA" src="media/version-a.mp4" preload="none"></audio>
     <audio id="audioB" src="media/version-b.mp4" preload="none"></audio>
-    <p class="credit">Images de gameplay : Protocol Interactive, « Something Is Wrong » (en développement), avec leur aimable autorisation. Les commentaires sont ceux du projet de démo, fictif.</p>
+    <p class="credit">Tous les visuels viennent de Protocol Interactive et de leur jeu à venir, <i>Something Is Wrong</i>. Merci à eux ! <a href="https://store.steampowered.com/app/3895130/Something_is_wrong/" target="_blank" rel="noopener">Ajoutez leur démo à votre liste de souhaits sur Steam</a>. Les commentaires sont ceux du projet de démo, fictif.</p>
   </div>
 </section>
 
@@ -778,6 +828,7 @@
 
 <script>
 const $ = (id) => document.getElementById(id);
+const stoppers = []; // un seul son à la fois sur la page
 function el(tag, attrs, html) { const e = document.createElement(tag); Object.assign(e, attrs || {}); if (html !== undefined) e.innerHTML = html; return e; }
 
 // Forme d'onde de remplacement avant chargement, stable d'un chargement à l'autre
@@ -911,7 +962,7 @@ render();
   v.addEventListener('volumechange', () => { if (!v.muted) stopOthers('depot'); });
   if (still) v.controls = true;
   new IntersectionObserver(([e]) => { if (!e.isIntersecting) v.pause(); else if (!still) v.play().catch(() => { v.controls = true; }); }, { threshold: .35 }).observe(v);
-  addEventListener('load', () => stoppers.push({ id: 'depot', stop: () => setSound(false) }));
+  stoppers.push({ id: 'depot', stop: () => setSound(false) });
 }
 
 // Vidéos des étapes 3 et 4 : jouent seulement à l’écran, muettes au départ.
@@ -923,8 +974,39 @@ render();
   client.addEventListener('volumechange', () => { if (!client.muted) stopOthers('client'); });
   const seen = new IntersectionObserver((entries) => entries.forEach(({ target: v, isIntersecting }) => { if (!isIntersecting) v.pause(); else if (!still) v.play().catch(() => { v.controls = true; }); }), { threshold: .35 });
   document.querySelectorAll('.adreel-vid').forEach((v) => { if (still) v.controls = true; seen.observe(v); });
-  addEventListener('load', () => stoppers.push({ id: 'client', stop: () => setSound(false) }));
+  stoppers.push({ id: 'client', stop: () => setSound(false) });
 }
+
+// Tête de lecture sous les captures qui démarrent seules : on voit que la vidéo est en cours. Non cliquable.
+document.querySelectorAll('.demo-video video').forEach((v) => {
+  v.parentElement.insertAdjacentHTML('beforeend', '<div class="vprog" aria-hidden="true"><div><i></i></div><span>0:00</span></div>');
+  const bar = v.parentElement.querySelector('.vprog i'), time = v.parentElement.querySelector('.vprog span');
+  const clock = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  const draw = () => {
+    if (v.duration) { bar.style.width = (v.currentTime / v.duration * 100) + '%'; time.textContent = clock(v.currentTime) + ' / ' + clock(v.duration); }
+  };
+  const run = () => { draw(); if (!v.paused) requestAnimationFrame(run); };
+  v.addEventListener('playing', () => requestAnimationFrame(run));
+  ['loadedmetadata', 'timeupdate', 'pause'].forEach((e) => v.addEventListener(e, draw));
+});
+
+// Affichage : mode nuit et contraste élevé, retenus sur l'appareil.
+(function () {
+  const root = document.documentElement;
+  const bind = (id, attr, val, key) => {
+    const b = $(id); if (!b) return;
+    const sync = () => b.setAttribute('aria-pressed', root.getAttribute(attr) === val ? 'true' : 'false');
+    sync();
+    b.addEventListener('click', () => {
+      const on = root.getAttribute(attr) !== val;
+      on ? root.setAttribute(attr, val) : root.removeAttribute(attr);
+      try { localStorage.setItem(key, on ? val : 'off'); } catch (e) {}
+      sync();
+    });
+  };
+  bind('themeBtn', 'data-theme', 'night', 'lp_theme');
+  bind('contrastBtn', 'data-contrast', 'high', 'lp_contrast');
+})();
 
 // Schémas des cinq modes
 const box = (x, y, w, h, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${f ? '#2f80c0' : '#e6eef8'}"/>`;
@@ -943,12 +1025,7 @@ function showMode(k) {
 modes.forEach((m, i) => { const b = el('button', { type: 'button', textContent: m[0] }); b.onclick = () => showMode(i); $('modeList').append(b); });
 showMode(1);
 
-$('copy').onclick = async () => {
-  try { await navigator.clipboard.writeText('layerpitch.com/forjoe'); $('copyMsg').textContent = 'Adresse d’exemple copiée.'; }
-  catch (e) { $('copyMsg').textContent = 'Copie impossible ici. Sélectionnez l’adresse à la main.'; }
-};
 const MAP = {"nodes": [{"id": "poste", "x": 90, "y": 250, "type": "start", "label": "Poste de travail", "note": "O. commence ici, au milieu des piles de dossiers."}, {"id": "photocop", "x": 230, "y": 130, "type": "place", "label": "Photocopieuse", "note": "Le son régulier qui rythme la journée. O. y prend un document."}, {"id": "bureauchef", "x": 290, "y": 250, "type": "place", "label": "Bureau où apporter le document", "note": "Le petit enjeu qui fait tout peser."}, {"id": "ascenseur", "x": 385, "y": 200, "type": "place", "label": "Ascenseur", "note": "Seule sortie. À l'ouverture des portes, la musique du bureau s'arrête."}, {"id": "couloir", "x": 510, "y": 200, "type": "place", "label": "Couloir sombre", "note": "On déambule, lumières éteintes. Un seul drone."}, {"id": "archives", "x": 740, "y": 200, "type": "place", "label": "Salle d'archives", "note": "Vide et dans le noir. Des étagères nues."}, {"id": "lampe", "x": 830, "y": 120, "type": "treasure", "label": "La lampe", "note": "Première lumière du niveau. Elle éclaire de moins en moins loin."}, {"id": "porte", "x": 800, "y": 330, "type": "place", "label": "Porte dissimulée", "note": "Derrière la dernière étagère, une porte qu'on n'avait pas vue."}, {"id": "secrete", "x": 780, "y": 440, "type": "place", "label": "Salle secrète", "note": "Ce que le bureau ne montre pas."}], "edges": [["poste", "photocop"], ["photocop", "bureauchef"], ["bureauchef", "ascenseur"], ["ascenseur", "couloir"], ["couloir", "archives"], ["archives", "lampe"], ["archives", "porte"], ["porte", "secrete"]], "zones": [{"id": "z-bureau", "x": 40, "y": 60, "w": 360, "h": 260, "color": "#2f80c0", "label": "Bureau"}, {"id": "z-couloir", "x": 400, "y": 160, "w": 240, "h": 90, "color": "#5f6b7a", "label": "Couloir"}, {"id": "z-archives", "x": 640, "y": 60, "w": 260, "h": 270, "color": "#b8862e", "label": "Salle d'archives"}, {"id": "z-secrete", "x": 680, "y": 330, "w": 200, "h": 210, "color": "#7a5cc0", "label": "Salle secrète"}]};
-const stoppers = [];
 function stopOthers(me) { stoppers.forEach((s) => { if (s.id !== me) s.stop(); }); }
 stoppers.push({ id: 'hero', stop: () => { if (playing) $('sound').click(); } });
 $('sound').addEventListener('click', () => { if (!playing) stopOthers('hero'); });
