@@ -41,6 +41,7 @@ function quickSearchItems() {
   } }));
   packs.forEach((p, i) => items.push({ kind: 'pack', label: p.title || tr('packFallback', { n: i + 1 }), run: () => {
     openTab('packs');
+    if (packsFramed()) { packShow(p.id); renderPacks(); return; }
     if (collapsedPackIds.has(p.id)) { collapsedPackIds.delete(p.id); renderPacks(); }
     quickSearchScrollTo('packsContainer', i);
   } }));

@@ -15,8 +15,7 @@ var NAV_SECTIONS = [
   { key: 'resources', title: 'navSecResources', help: 'navHelpResources' },
   { key: 'creations', title: 'navSecCreations', help: 'navHelpCreations' },
   { key: 'common', title: 'navCommon', help: 'navHelpCommon' },
-  { key: 'audience', title: 'navSecAudience', help: 'navHelpAudience' },
-  { key: 'studio', title: 'navStudio' }
+  { key: 'audience', title: 'navSecAudience', help: 'navHelpAudience' }
 ];
 var NAV_ICONS = {
   adreels: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="m10 9 5 3-5 3z"/>',
@@ -65,6 +64,13 @@ function buildNewNav() {
   const byTab = tab => nav.querySelector('.nav-item[data-tab="' + tab + '"]');
   const root = navCreate(nav, navEl('<div class="nn-root"></div>'));
   const closed = navClosed();
+  // Sélecteur Compositeur / Studio (étape 3), montré seulement aux comptes qui ont les deux (navSyncSpace).
+  const space = navCreate(root, navEl('<div class="nn-space" role="group" hidden><span class="nn-space-tab" aria-current="true"></span><a class="nn-space-tab" href="studio.html?tab=home"></a></div>'));
+  space.setAttribute('aria-label', tr('navSpaceLabel'));
+  navText(space.firstElementChild, 'navSpaceComposer');
+  navText(space.lastElementChild, 'navStudio');
+  space.lastElementChild.addEventListener('click', () => navStore('layerpitch_nav_space', 'studio'));
+  navStore('layerpitch_nav_space', 'composer');
 
   navMove(byId('navItemHome'), root);
   NAV_SECTIONS.forEach(s => {
@@ -128,9 +134,6 @@ function buildNewNav() {
   navCreate(body('audience'), navEntry('a', 'navLinkSales', 'sales', 'navSales', 'href="mon-compte.html?section=sales"'));
   navMove(byTab('socials'), body('audience'));
 
-  // Studio (en attendant le sélecteur Compositeur / Studio, étape 3)
-  ['navLinkStudioLibrary', 'navLinkStudioTeam', 'navLinkStudioPlan'].forEach(id => navMove(byId(id), body('studio')));
-
   // En bas
   const foot = navCreate(root, navEl('<div class="nn-foot"></div>'));
   navMove(byId('navItemTutorials'), foot);
@@ -142,10 +145,35 @@ function buildNewNav() {
   // L'annuaire sort de la barre (rangé hors de vue, son feu vert continue de le piloter ; il reste dans le menu du compte).
   const parked = navCreate(nav, navEl('<div class="nav-parked" hidden></div>'));
   navMove(byId('navLinkDirectory'), parked);
+  // Les liens Studio sont remplacés par le sélecteur.
+  ['navLinkStudioLibrary', 'navLinkStudioTeam', 'navLinkStudioPlan'].forEach(id => navMove(byId(id), parked));
+  navSyncSpace();
 
   const sw = byId('navSwitchBtn');
   if (sw) { navMove(sw, root); }
   navApplyCounts();
+}
+
+// Le compte a un studio et l'espace studio est ouvert : c'est ce que dit déjà la visibilité des liens Studio (14-…).
+function navSyncSpace() {
+  const space = newNav && navSidebar().querySelector('.nn-space'), studio = document.getElementById('navLinkStudioLibrary');
+  if (space) space.hidden = !studio || studio.hidden;
+}
+
+// Liens venus de la barre des autres pages : ?tab=… ouvre l'onglet (&sub=capture : le montage), ?feedback=1 le formulaire de retour.
+function openFromAddress() {
+  const q = new URLSearchParams(location.search);
+  const tab = q.get('tab'), feedback = q.get('feedback');
+  if (isTutoMode() || (!tab && !feedback)) return;
+  homeArrivalDone = homeArrivalDone || !!tab; // un onglet demandé : pas de retour forcé sur l'Accueil
+  if (tab && tab !== 'albums' && /^[a-zA-Z]+$/.test(tab) && document.querySelector('.backstage-panel[data-panel="' + tab + '"]')) {
+    openTab(tab);
+    if (tab === 'videoLibrary') { videoAutoOpened = true; switchVideoSubtab(q.get('sub') === 'capture' ? 'capture' : 'library'); }
+  }
+  if (feedback) openFeedbackModal();
+  // L'adresse redevient simple : un rafraîchissement suit ensuite l'onglet réellement affiché.
+  ['tab', 'sub', 'feedback'].forEach(k => q.delete(k));
+  history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
 }
 
 // Page « AdReels » (étape 2) : le cadre « AdReel en édition » et les trois vues (Contenu, Apparence, Gérer les AdReels) quittent la barre
@@ -255,8 +283,8 @@ function applyNavChoice() {
     const key = old ? 'navNewBar' : 'navOldBar';
     label.dataset.i18n = key; label.textContent = tr(key);
   }
-  if (wanted && !newNav) { buildNewNav(); navTabChanged(); }
-  else if (!wanted && newNav) removeNewNav();
+  if (wanted && !newNav) { buildNewNav(); navTabChanged(); if (typeof renderPacks === 'function') renderPacks(); } // page Packs encadrée
+  else if (!wanted && newNav) { removeNewNav(); if (typeof renderPacks === 'function') renderPacks(); }
 }
 
 (function initNewNav() {
@@ -282,4 +310,5 @@ function applyNavChoice() {
   });
   navAllowed = !isTutoMode() && navStored(NAV_HINT_KEY) === '1';
   applyNavChoice();
+  Promise.resolve().then(() => { try { openFromAddress(); } catch (e) { console.error('openFromAddress', e); } });
 })();

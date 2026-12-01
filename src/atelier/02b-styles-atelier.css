@@ -172,3 +172,6 @@
 body.lp-ui-simple [data-adv], body.lp-ui-simple .vct-track-group-head { display: none !important; }
 .lp-adv-hint { margin: 10px 12px 6px; font-size: 11px; opacity: .75; }
 .lp-adv-hint .lp-adv-show { background: none; border: 0; padding: 0; margin-left: 4px; font: inherit; color: #2f80c0; cursor: pointer; text-decoration: underline; }
+/* Réouverture d'un projet : chargement seul. */
+#videoCaptureDialog.is-loading :is(.video-capture-montage-note, .video-test-dialog-hint, .video-capture-dropzone, .video-capture-library-row) { display: none; }
+#videoCaptureDialog.is-loading .video-capture-library-pick { margin-top: 0; padding-top: 0; border-top: 0; }

@@ -441,6 +441,11 @@
   .nn-root { display: flex; flex-direction: column; }
   .nn-on .nn-root .nav-item { padding: 6px 8px; margin-bottom: 1px; }
   .nn-on .nn-root .nav-home-btn { padding-top: 9px; padding-bottom: 9px; margin-bottom: 2px; }
+  .nn-space { display: flex; gap: 2px; padding: 2px; margin: 0 0 8px; border: 1px solid var(--border); border-radius: 8px; }
+  .nn-space[hidden] { display: none; }
+  .nn-space-tab { flex: 1; text-align: center; padding: 5px 4px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--text-dim); text-decoration: none; }
+  .nn-space-tab[aria-current="true"] { background: var(--accent); color: #fff; }
+  html.lp-sidebar-collapsed .backstage-sidebar .nn-space { display: none; }
   .nn-section { margin-top: 14px; }
   .nn-section:not(:has(.nn-body > .nav-item:not([hidden]):not(.nav-user-hidden))):not([data-nav-section="creations"]) { display: none; }
   .nn-title-row { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }
@@ -485,6 +490,29 @@
   .backstage-content .nn-adreel-tabs button.nav-item.active { background: none; color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
   .backstage-content .nn-adreel-tabs button[data-tab="manageAdreels"] { margin-left: auto; font-size: 13px; }
   .nn-adreel-tabs button[data-tab="manageAdreels"] .nav-icon { display: none; }
+  /* Page « Packs » (02/12) : même cadre que la page AdReels, un seul pack à la fois (30a-page-packs.js). */
+  .backstage-panel.nn-framed > h2, .backstage-panel.nn-framed > .sub, .backstage-panel.nn-framed > .actions { display: none; }
+  .nn-pack-head { padding: 14px 16px 12px; border: 1px solid var(--border); border-bottom: 0; border-radius: 12px 12px 0 0; background: var(--bg-card); }
+  .nn-pack-head:has(+ .nn-pack-all) { border-bottom: 1px solid var(--border); border-radius: 12px; margin-bottom: 20px; } /* aucun pack : cadre sans onglets */
+  .nn-pack-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-dimmer); margin-bottom: 6px; }
+  .nn-pack-linklabel { margin: 8px 0 4px; font-size: 11px; color: var(--text-dimmer); }
+  .nn-pack-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+  .nn-pack-row select { flex: 0 1 320px; width: auto; min-width: 0; margin: 0; font-size: 15px; font-weight: 600; padding: 7px 10px; }
+  .nn-pack-row .btn { flex: 0 0 auto; margin: 0; white-space: nowrap; }
+  .nn-pack-url { min-width: 0; margin-right: 8px; font-size: 12px; overflow-wrap: anywhere; }
+  .nn-pack-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 0 22px; position: sticky; top: 62px; z-index: 300; margin-bottom: 20px; padding: 0 16px; border: 1px solid var(--border); border-radius: 0 0 12px 12px; background: var(--bg-card); box-shadow: 0 1px 3px rgba(20,22,28,.08); }
+  .nn-pack-tab { margin: 0 0 -1px; padding: 10px 2px 9px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--text-dim); font: inherit; font-size: 14px; cursor: pointer; }
+  .nn-pack-tab:hover { color: var(--text); }
+  .nn-pack-tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+  .nn-pack-tab-all { margin-left: auto; font-size: 13px; }
+  .nn-pack-tabs .lp-adv-hint { margin: 0; padding: 0; font-size: 11px; }
+  .backstage-content .list-block.nn-pack-block { border: 0; background: none; padding: 0; }
+  .nn-pack-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--border); }
+  .nn-pack-line:first-of-type { border-top: 0; }
+  .nn-pack-line-title { padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-align: left; }
+  .nn-pack-line-title:hover { color: var(--accent); }
+  .nn-pack-line-count { flex: 1; min-width: 0; font-size: 12px; color: var(--text-dimmer); }
+  .nn-pack-empty { padding: 10px 0; color: var(--text-dim); }
   .nn-foot { margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--border); }
   .nn-on .nn-root .nav-tuto-link { background: none; border: 0; color: var(--text); font-weight: 400; margin-bottom: 1px; }
   /* Pendant la visite guidée ou une leçon, tout est déplié : elles désignent des entrées qui peuvent être rangées. */
@@ -1184,6 +1212,9 @@
     .nn-adreel-head { margin-top: 0; padding: 12px 12px 10px; }
     .nn-adreel-tabs { top: 0; gap: 0 18px; padding: 0 12px; }
     .nn-adreel-head .sidebar-adreel-selector select { flex: 1 1 100%; }
+    .nn-pack-head { padding: 12px 12px 10px; }
+    .nn-pack-tabs { top: 0; gap: 0 16px; padding: 0 12px; }
+    .nn-pack-row select { flex: 1 1 100%; }
     .phone-menu-fab { display: inline-flex; position: fixed; right: 14px; bottom: 14px; z-index: 450; padding: 10px 16px; border-radius: 999px; box-shadow: 0 4px 14px rgba(20,22,28,0.25); background: #24262b; color: #fff; border: none; font-size: 13px; }
     .backstage-content { width: 100%; }
     .backstage-content input[type="text"], .backstage-content input[type="email"], .backstage-content input[type="number"], .backstage-content select, .backstage-content textarea { max-width: 100%; box-sizing: border-box; }
