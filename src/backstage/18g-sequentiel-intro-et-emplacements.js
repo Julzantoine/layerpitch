@@ -262,7 +262,7 @@
                   opt.transition.duration = null; // nouveau fichier : la frise relit sa durée
                   applySeqTransitionFileNameHints(opt.transition, f);
                   hasUnsavedEdits = true;
-                  if (!opt.transition.label || !opt.transition.label.trim()) opt.transition.label = titleFromFilename(f.name);
+                  if (!opt.transition.label || !opt.transition.label.trim()) opt.transition.label = titleFromFilenameStrippingHints(f.name);
                   renderLibrary();
                 }, () => opt.transition.originalFileName);
             }
@@ -308,7 +308,7 @@
               alt.pendingFile = f;
               applySeqAltFileNameHints(slot, alt, f);
               hasUnsavedEdits = true;
-              if (!alt.label || !alt.label.trim()) alt.label = titleFromFilename(f.name);
+              if (!alt.label || !alt.label.trim()) alt.label = titleFromFilenameStrippingHints(f.name);
               renderLibrary();
               probeAudioDuration(f).then(dur => { if (dur > (track.duration || 0)) { track.duration = dur; renderLibrary(); } });
             }, () => alt.originalFileName);

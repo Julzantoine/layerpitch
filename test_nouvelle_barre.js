@@ -84,6 +84,21 @@ navInboxItems = [{ kind: 'invitation', key: 'invitations:2' }]; navApplyCounts()
 check('pastille d’invitation signalée sur le titre', !section('common').querySelector('.nn-dot').hidden && document.querySelector('#navLinkInvitations .nn-count').textContent === '2');
 navInboxItems = []; navApplyCounts();
 
+// Étape 3 : sélecteur Compositeur / Studio et liens des autres pages
+const space = () => bar().querySelector('.nn-space'), studioLink = document.getElementById('navLinkStudioLibrary');
+check('sans studio : pas de sélecteur, pas de liens Studio dans la barre', space().hidden && !!studioLink.closest('.nav-parked'));
+studioLink.hidden = false; navSyncSpace();
+check('avec un studio : sélecteur Compositeur / Studio', !space().hidden && space().querySelector('a').getAttribute('href') === 'studio.html?tab=home');
+studioLink.hidden = true; navSyncSpace();
+const goTo = q => { history.replaceState(null, '', location.pathname + q); openFromAddress(); };
+goTo('?tab=videoLibrary&sub=capture');
+check('?tab=…&sub=capture ouvre le montage puis nettoie l’adresse', document.querySelector('[data-panel="videoLibrary"]').classList.contains('active') && document.querySelector('[data-video-subpanel="capture"]').classList.contains('active') && location.search === '');
+goTo('?tab=collections');
+check('?tab=collections ouvre les Collections', document.querySelector('[data-panel="collections"]').classList.contains('active'));
+goTo('?feedback=1');
+check('?feedback=1 ouvre le formulaire de retour', document.getElementById('feedbackModalOverlay').style.display === 'flex');
+document.getElementById('feedbackCancel').click();
+
 // Page Packs encadrée
 const box = () => document.getElementById('packsContainer');
 const addBtn = () => document.getElementById('btnAddPack');
