@@ -158,7 +158,7 @@ const ADMIN_ONLY_MARK_TARGETS = {
   video_upload: ['#navItemVideoLibrary', '#navItemMontage'],
   studio_space: ['#accountMenuStudio', '#navSectionStudio', '#navLinkStudioLibrary', '#navLinkStudioTeam', '#navLinkStudioPlan'],
   composer_directory: ['#accountMenuDirectory', '#navLinkDirectory'],
-  projects: ['#accountMenuProjects', '#navLinkProjects', '#navLinkInvite'],
+  projects: ['#accountMenuProjects', '#navLinkProjects'],
   shop: ['#navLinkCatalog'],
   adreel_socials: ['#btnAddSocialsBlock'],
   adreel_link_preview_block: ['#btnAddLinkPreviewBlock'],
