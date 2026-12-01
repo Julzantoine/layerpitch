@@ -60,7 +60,7 @@ function albumEditorConfig(al) {
       await loadPostgresReadScripts();
       const { composerId, error } = await window.LayerPitchAuth.ensureMyComposerProfile();
       if (error || !composerId) throw new Error(error || 'aucun profil compositeur');
-      const fileName = `${composerId}/album-${a.id}.${extOf(a.pendingCover.name)}`;
+      const fileName = freshImageName(`${composerId}/album-${a.id}`, a.pendingCover);
       await r2PutFile(`images/${fileName}`, new Uint8Array(await a.pendingCover.arrayBuffer()), imageContentType(extOf(fileName)));
       return { illustration: fileName, illustrationOriginalName: a.pendingCover.name };
     },

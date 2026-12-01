@@ -66,6 +66,7 @@ async function scenario({ testEnabled, saveResult, claimResult, contributions })
   w.wireFileControl = (root, accept, getPending, getRemote, onSelect) => { calls.coverSelect[[...root.ownerDocument.querySelectorAll('.list-block')].indexOf(root.closest('.list-block'))] = onSelect; };
   w.MEDIA_BASE = 'https://media.layerpitch.com/';
   w.extOf = n => (/\.([a-z0-9]+)$/i.exec(n || '') || [0, 'jpg'])[1].toLowerCase();
+  w.freshImageName = (base, file) => `${base}-neuf.${w.extOf(file.name)}`; // le vrai (42-publication.js) horodate
   w.imageContentType = e => 'image/' + e;
   w.r2PutFile = async (key, bytes, type) => { calls.put.push({ key, type, n: bytes.length }); };
   w.URL.createObjectURL = () => 'blob:cover'; w.URL.revokeObjectURL = () => {};
@@ -180,9 +181,9 @@ const click = (el) => el.dispatchEvent(new (el.ownerDocument.defaultView.MouseEv
   check('pochette choisie : aperçu local affiché', s.doc.querySelector('#albumsContainer img').getAttribute('src') === 'blob:cover');
   click(s.doc.querySelector('[data-ae-save]')); await tick(); await tick(); await tick();
   const up = s.calls.upsert[s.calls.upsert.length - 1];
-  check('pochette envoyée dans le dossier du compositeur, images/<id compositeur>/album-<id>.png', s.calls.put.length === 1 && s.calls.put[0].key === 'images/comp-1/album-alb_old.png' && s.calls.put[0].type === 'image/png' && s.calls.put[0].n === 3);
-  check('pochette enregistrée avec l\'album (nom de fichier + nom d\'origine)', up.illustration === 'comp-1/album-alb_old.png' && up.illustrationOriginalName === 'Ma pochette.PNG');
-  check('après enregistrement : image servie depuis le stockage', s.doc.querySelector('#albumsContainer img').getAttribute('src') === 'https://media.layerpitch.com/images/comp-1/album-alb_old.png');
+  check('pochette envoyée dans le dossier du compositeur, images/<id compositeur>/album-<id>-<horodatage>.png', s.calls.put.length === 1 && s.calls.put[0].key === 'images/comp-1/album-alb_old-neuf.png' && s.calls.put[0].type === 'image/png' && s.calls.put[0].n === 3);
+  check('pochette enregistrée avec l\'album (nom de fichier + nom d\'origine)', up.illustration === 'comp-1/album-alb_old-neuf.png' && up.illustrationOriginalName === 'Ma pochette.PNG');
+  check('après enregistrement : image servie depuis le stockage', s.doc.querySelector('#albumsContainer img').getAttribute('src') === 'https://media.layerpitch.com/images/comp-1/album-alb_old-neuf.png');
   click(s.doc.querySelector('[data-ae-save]')); await tick(); await tick();
   check('enregistrement suivant : pas de nouvel envoi, pochette non écrasée', s.calls.put.length === 1 && !('illustration' in s.calls.upsert[s.calls.upsert.length - 1]));
 

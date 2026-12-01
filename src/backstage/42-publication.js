@@ -7,6 +7,9 @@
 function pendingPreviewUrl(file) {
   return file ? URL.createObjectURL(file) : null;
 }
+// Nom neuf à chaque envoi d'image (01/12) : réutiliser le nom de l'image remplacée faisait resservir l'ancienne par le
+// cache du navigateur et du serveur de médias.
+function freshImageName(base, file) { return `${base}-${Date.now().toString(36)}.${extOf(file.name)}`; }
 // Assemblage de l'objet au format data.json/Postgres à partir de l'état en mémoire (extrait de
 // publishAll() le 7 septembre pour être réutilisable par la prévisualisation -- lecture pure, aucun
 // effet de bord, aucun appel réseau. Images d'AdReel tout juste choisies mais pas encore publiées :
@@ -134,7 +137,7 @@ function buildDataSnapshot(effectivePlan, publishedAt) {
     seqMapTheme: window.LayerPlayerCore.SEQ_MAP_THEMES.includes(seqMapTheme) ? seqMapTheme : 'light',
     embedAllowed: cleanEmbedAllowed(),
     sharePreview: { title: (sharePreview.title || '').trim(), description: (sharePreview.description || '').trim(), image: sharePreview.image || null, imageOriginalName: sharePreview.imageOriginalName || null, autoFit: sharePreview.autoFit !== false, fitMode: sharePreview.fitMode === 'contain' ? 'contain' : 'fill', fitColor: /^#[0-9a-f]{6}$/i.test(sharePreview.fitColor || '') ? sharePreview.fitColor : '#ffffff' },
-    collections: collections.map(c => ({ id: c.id, title: c.title, illustration: c.illustration || null, illustrationOriginalName: c.illustrationOriginalName || null, presentationFr: c.presentationFr || '', presentationEn: c.presentationEn || '', bgColor: c.bgColor || '#f6f5f3', textColor: c.textColor || '#262521', font: c.font || 'default', presetId: c.presetId || null, separator: c.separator || null, effectivePlan, buyable: !!c.buyable, buyUrl: c.buyUrl || '', freeDownloadEnabled: !!c.freeDownloadEnabled, packIds: c.packIds || [] })),
+    collections: collections.map(c => ({ id: c.id, title: c.title, illustration: pendingPreviewUrl(c.pendingIllustration) || c.illustration || null, illustrationOriginalName: c.illustrationOriginalName || null, presentationFr: c.presentationFr || '', presentationEn: c.presentationEn || '', bgColor: c.bgColor || '#f6f5f3', textColor: c.textColor || '#262521', font: c.font || 'default', presetId: c.presetId || null, separator: c.separator || null, effectivePlan, buyable: !!c.buyable, buyUrl: c.buyUrl || '', freeDownloadEnabled: !!c.freeDownloadEnabled, packIds: c.packIds || [] })),
     customFonts: customFonts.filter(f => f.remoteFile).map(f => ({ id: f.id, name: f.name || '', file: f.remoteFile, originalFileName: f.originalFileName || null })),
     adReels: adReels.map(ar => ({
       id: ar.id,
@@ -143,8 +146,8 @@ function buildDataSnapshot(effectivePlan, publishedAt) {
       blocks: ar.blocks.map(b => {
         let out;
         if (b.type === 'text') out = { id: b.id, type: 'text', title: b.title || '', content: b.content || '', align: b.align || 'left' };
-        else if (b.type === 'photo') out = { id: b.id, type: 'photo', align: b.align || 'left', caption: b.caption || '', images: b.images.filter(i => i.file || i.pendingFile).map(i => ({ file: i.file || pendingPreviewUrl(i.pendingFile), originalFileName: i.originalFileName || null })) };
-        else if (b.type === 'video') out = { id: b.id, type: 'video', videos: b.videos.map(v => ({ title: v.title || '', url: v.url || '', comment: v.comment || '', thumbnail: v.thumbnail || pendingPreviewUrl(v.pendingThumbnail) || null, thumbnailOriginalName: v.thumbnailOriginalName || null, source: v.source === 'library' ? 'library' : 'url', libraryVideoId: v.libraryVideoId || null, ...videoMontageFields(v) })) };
+        else if (b.type === 'photo') out = { id: b.id, type: 'photo', align: b.align || 'left', caption: b.caption || '', images: b.images.filter(i => i.file || i.pendingFile).map(i => ({ file: pendingPreviewUrl(i.pendingFile) || i.file, originalFileName: i.originalFileName || null })) };
+        else if (b.type === 'video') out = { id: b.id, type: 'video', videos: b.videos.map(v => ({ title: v.title || '', url: v.url || '', comment: v.comment || '', thumbnail: pendingPreviewUrl(v.pendingThumbnail) || v.thumbnail || null, thumbnailOriginalName: v.thumbnailOriginalName || null, source: v.source === 'library' ? 'library' : 'url', libraryVideoId: v.libraryVideoId || null, ...videoMontageFields(v) })) };
         else if (b.type === 'packs') out = { id: b.id, type: 'packs', presentation: b.presentation || '', packIds: b.packIds || [] };
         else if (b.type === 'collections') out = { id: b.id, type: 'collections', presentation: b.presentation || '', collectionIds: b.collectionIds || [] };
         else if (b.type === 'sfx') out = { id: b.id, type: 'sfx', sfxIds: b.sfxIds || [] };
@@ -158,7 +161,7 @@ function buildDataSnapshot(effectivePlan, publishedAt) {
         if (b.appearance && Object.keys(b.appearance).length) out.appearance = Object.assign({}, b.appearance);
         if (b._pending_bgImage) {
           if (!out.appearance) out.appearance = {};
-          out.appearance.bgImage = out.appearance.bgImage || pendingPreviewUrl(b._pending_bgImage);
+          out.appearance.bgImage = pendingPreviewUrl(b._pending_bgImage) || out.appearance.bgImage;
         }
         // Réglage par élément (Chantier Apparence, palier Pro, 05/09) : toujours écrit tel quel, même si
         // le compositeur n'est plus Pro au moment de PUBLIER -- le gating à l'application se fait côté
@@ -171,14 +174,14 @@ function buildDataSnapshot(effectivePlan, publishedAt) {
         // Admin seulement : palier de publication forcé pour CET AdReel (vérifier son rendu public sous un
         // autre palier). Sans override : le palier passé en paramètre (réel à la publication, affiché à l'aperçu).
         effectivePlan: (currentUserIsAdmin && ar.profile && ar.profile.adminTierOverride) || effectivePlan,
-        logo: ar.profile.logo || pendingPreviewUrl(ar.logoPendingFile),
-        photo: ar.profile.photo || pendingPreviewUrl(ar.photoPendingFile),
+        logo: pendingPreviewUrl(ar.logoPendingFile) || ar.profile.logo,
+        photo: pendingPreviewUrl(ar.photoPendingFile) || ar.profile.photo,
         theme: ar.profile.theme
-          ? Object.assign({}, ar.profile.theme, { bgImage: ar.profile.theme.bgImage || pendingPreviewUrl(ar.themeBgImagePendingFile) })
+          ? Object.assign({}, ar.profile.theme, { bgImage: pendingPreviewUrl(ar.themeBgImagePendingFile) || ar.profile.theme.bgImage })
           : ar.profile.theme
       }),
       testimonials: ar.testimonials.map(tm => {
-        const out = Object.assign({}, tm, { avatar: tm.avatar || pendingPreviewUrl(tm.avatarPendingFile) });
+        const out = Object.assign({}, tm, { avatar: pendingPreviewUrl(tm.avatarPendingFile) || tm.avatar });
         delete out.avatarPendingFile;
         return out;
       }),
@@ -274,7 +277,7 @@ async function publishAll() {
       if (ar.logoPendingFile) {
         log(tr('uploadingLogo', { id: ar.id }));
         const bytes = new Uint8Array(await ar.logoPendingFile.arrayBuffer());
-        const fileName = `${myComposerId}/logo-${ar.id}.${extOf(ar.logoPendingFile.name)}`;
+        const fileName = freshImageName(`${myComposerId}/logo-${ar.id}`, ar.logoPendingFile);
         await r2PutFile(`images/${fileName}`, bytes, imageContentType(extOf(fileName)));
         ar.profile.logo = fileName; ar.profile.logoOriginalName = ar.logoPendingFile.name; ar.logoPendingFile = null;
         log(tr('uploadedImageGeneric', { file: fileName }), 'ok');
@@ -282,7 +285,7 @@ async function publishAll() {
       if (ar.photoPendingFile) {
         log(tr('uploadingBioPhoto', { id: ar.id }));
         const bytes = new Uint8Array(await ar.photoPendingFile.arrayBuffer());
-        const fileName = `${myComposerId}/photo-${ar.id}.${extOf(ar.photoPendingFile.name)}`;
+        const fileName = freshImageName(`${myComposerId}/photo-${ar.id}`, ar.photoPendingFile);
         await r2PutFile(`images/${fileName}`, bytes, imageContentType(extOf(fileName)));
         ar.profile.photo = fileName; ar.profile.photoOriginalName = ar.photoPendingFile.name; ar.photoPendingFile = null;
         log(tr('uploadedImageGeneric', { file: fileName }), 'ok');
@@ -290,7 +293,7 @@ async function publishAll() {
       if (ar.themeBgImagePendingFile) {
         log(tr('uploadingThemeBgImage', { id: ar.id }));
         const bytes = new Uint8Array(await ar.themeBgImagePendingFile.arrayBuffer());
-        const fileName = `${myComposerId}/theme-bg-${ar.id}.${extOf(ar.themeBgImagePendingFile.name)}`;
+        const fileName = freshImageName(`${myComposerId}/theme-bg-${ar.id}`, ar.themeBgImagePendingFile);
         await r2PutFile(`images/${fileName}`, bytes, imageContentType(extOf(fileName)));
         if (!ar.profile.theme) ar.profile.theme = Object.assign({}, DEFAULT_THEME);
         ar.profile.theme.bgImage = fileName; ar.profile.theme.bgImageOriginalName = ar.themeBgImagePendingFile.name; ar.themeBgImagePendingFile = null;
@@ -301,7 +304,7 @@ async function publishAll() {
         if (!tm.avatarPendingFile) continue;
         log(tr('uploadingTestimonialAvatar', { id: ar.id, n: i + 1 }));
         const bytes = new Uint8Array(await tm.avatarPendingFile.arrayBuffer());
-        const fileName = `${myComposerId}/${ar.id}-testimonial-avatar-${i}.${extOf(tm.avatarPendingFile.name)}`;
+        const fileName = freshImageName(`${myComposerId}/${ar.id}-testimonial-avatar-${i}`, tm.avatarPendingFile);
         await r2PutFile(`images/${fileName}`, bytes, imageContentType(extOf(fileName)));
         tm.avatar = fileName; tm.avatarOriginalName = tm.avatarPendingFile.name; tm.avatarPendingFile = null;
         log(tr('uploadedImageGeneric', { file: fileName }), 'ok');
@@ -313,7 +316,7 @@ async function publishAll() {
             if (!img.pendingFile) continue;
             log(tr('uploadingBlockPhoto', { id: b.id, n: i + 1 }));
             const bytes = new Uint8Array(await img.pendingFile.arrayBuffer());
-            const fileName = `${myComposerId}/${b.id}-${i}.${extOf(img.pendingFile.name)}`;
+            const fileName = freshImageName(`${myComposerId}/${b.id}-${i}`, img.pendingFile);
             await r2PutFile(`images/${fileName}`, bytes, imageContentType(extOf(fileName)));
             img.file = fileName; img.originalFileName = img.pendingFile.name; img.pendingFile = null;
             log(tr('uploadedImageGeneric', { file: fileName }), 'ok');
@@ -337,7 +340,7 @@ async function publishAll() {
             if (!v.pendingThumbnail) continue;
             log(tr('uploadingThumbnail', { id: b.id, n: i + 1 }));
             const bytes = new Uint8Array(await v.pendingThumbnail.arrayBuffer());
-            const fileName = `${myComposerId}/${b.id}-thumb-${i}.${extOf(v.pendingThumbnail.name)}`;
+            const fileName = freshImageName(`${myComposerId}/${b.id}-thumb-${i}`, v.pendingThumbnail);
             await r2PutFile(`images/${fileName}`, bytes, imageContentType(extOf(fileName)));
             v.thumbnail = fileName; v.thumbnailOriginalName = v.pendingThumbnail.name; v.pendingThumbnail = null;
             log(tr('uploadedImageGeneric', { file: fileName }), 'ok');
@@ -349,7 +352,7 @@ async function publishAll() {
         if (b._pending_bgImage) {
           log(tr('uploadingBlockBgImage', { id: b.id }));
           const bytes = new Uint8Array(await b._pending_bgImage.arrayBuffer());
-          const fileName = `${myComposerId}/${b.id}-bg.${extOf(b._pending_bgImage.name)}`;
+          const fileName = freshImageName(`${myComposerId}/${b.id}-bg`, b._pending_bgImage);
           await r2PutFile(`images/${fileName}`, bytes, imageContentType(extOf(fileName)));
           if (!b.appearance) b.appearance = {};
           b.appearance.bgImage = fileName; b._pending_bgImage = null;
@@ -361,7 +364,7 @@ async function publishAll() {
       if (!pack.pendingIllustration) continue;
       log(tr('uploadingPackIllustration', { title: pack.title }));
       const bytes = new Uint8Array(await pack.pendingIllustration.arrayBuffer());
-      const fileName = `${myComposerId}/pack-${pack.id}.${extOf(pack.pendingIllustration.name)}`;
+      const fileName = freshImageName(`${myComposerId}/pack-${pack.id}`, pack.pendingIllustration);
       await r2PutFile(`images/${fileName}`, bytes, imageContentType(extOf(fileName)));
       pack.illustration = fileName; pack.illustrationOriginalName = pack.pendingIllustration.name; pack.pendingIllustration = null;
       log(tr('uploadedImageGeneric', { file: fileName }), 'ok');
@@ -370,7 +373,7 @@ async function publishAll() {
       if (!pack.pendingWatermark) continue;
       log(tr('uploadingPackWatermark', { title: pack.title }));
       const bytes = new Uint8Array(await pack.pendingWatermark.arrayBuffer());
-      const fileName = `${myComposerId}/pack-watermark-${pack.id}.${extOf(pack.pendingWatermark.name)}`;
+      const fileName = freshImageName(`${myComposerId}/pack-watermark-${pack.id}`, pack.pendingWatermark);
       await r2PutFile(`images/${fileName}`, bytes, imageContentType(extOf(fileName)));
       pack.watermark = fileName; pack.watermarkOriginalName = pack.pendingWatermark.name; pack.pendingWatermark = null;
       log(tr('uploadedImageGeneric', { file: fileName }), 'ok');
@@ -379,7 +382,7 @@ async function publishAll() {
       if (!coll.pendingIllustration) continue;
       log(tr('uploadingCollectionIllustration', { title: coll.title }));
       const bytes = new Uint8Array(await coll.pendingIllustration.arrayBuffer());
-      const fileName = `${myComposerId}/collection-${coll.id}.${extOf(coll.pendingIllustration.name)}`;
+      const fileName = freshImageName(`${myComposerId}/collection-${coll.id}`, coll.pendingIllustration);
       await r2PutFile(`images/${fileName}`, bytes, imageContentType(extOf(fileName)));
       coll.illustration = fileName; coll.illustrationOriginalName = coll.pendingIllustration.name; coll.pendingIllustration = null;
       log(tr('uploadedImageGeneric', { file: fileName }), 'ok');
