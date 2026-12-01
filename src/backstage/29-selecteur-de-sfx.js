@@ -206,7 +206,7 @@ function buildVideoCard(block) {
   let montageIdx = null;
   const montageMode = new WeakSet();
   const montageAllowed = () => flagOpen('video_upload') && entitlementLevel('versioning') === 'saved';
-  const montageChoices = () => ((montageIdx && montageIdx.captures) || []).filter(x => x.capture.baseVideoId || x.siblings.length);
+  const montageChoices = () => ((montageIdx && montageIdx.captures) || []).filter(x => x.siblings.length); // publiés : l'image seule existe dès le choix de la vidéo (01/12)
   function resetVideoLink(v) { v.libraryVideoId = null; v.url = ''; v.montageId = null; v.defaultVersion = null; v.hiddenVersions = []; }
   function renderList() {
     listEl.innerHTML = '';

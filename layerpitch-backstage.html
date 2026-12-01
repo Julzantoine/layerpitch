@@ -12,7 +12,7 @@
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
 <script src="https://unpkg.com/wasm-media-encoders@0.7.0/dist/umd/WasmMediaEncoder.min.js" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796150538846">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796151291344">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -2506,20 +2506,20 @@
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1796150538846"></script>
-<script src="layerpitch-i18n.js?v=1796150538846"></script>
-<script src="layerpitch-import-engine.js?v=1796150538846"></script>
-<script src="layerpitch-appearance.js?v=1796150538846"></script>
-<script src="layerpitch-font-picker.js?v=1796150538846"></script>
-<script src="layerpitch-album-shared.js?v=1796150538846"></script>
-<script src="layerpitch-album-editor.js?v=1796150538846"></script>
-<script src="layerpitch-shell.js?v=1796150538846"></script>
-<script src="layerpitch-social-icons.js?v=1796150538846"></script>
-<script src="layerpitch-notify.js?v=1796150538846"></script>
-<script src="layerpitch-guide.js?v=1796150538846"></script>
-<script src="layerpitch-lesson-previews.js?v=1796150538846"></script>
-<script src="layerpitch-help.js?v=1796150538846"></script>
-<script src="player.js?v=1796150538846"></script>
+<script src="layerpitch-tuto.js?v=1796151291344"></script>
+<script src="layerpitch-i18n.js?v=1796151291344"></script>
+<script src="layerpitch-import-engine.js?v=1796151291344"></script>
+<script src="layerpitch-appearance.js?v=1796151291344"></script>
+<script src="layerpitch-font-picker.js?v=1796151291344"></script>
+<script src="layerpitch-album-shared.js?v=1796151291344"></script>
+<script src="layerpitch-album-editor.js?v=1796151291344"></script>
+<script src="layerpitch-shell.js?v=1796151291344"></script>
+<script src="layerpitch-social-icons.js?v=1796151291344"></script>
+<script src="layerpitch-notify.js?v=1796151291344"></script>
+<script src="layerpitch-guide.js?v=1796151291344"></script>
+<script src="layerpitch-lesson-previews.js?v=1796151291344"></script>
+<script src="layerpitch-help.js?v=1796151291344"></script>
+<script src="player.js?v=1796151291344"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -12598,7 +12598,7 @@ function buildVideoCard(block) {
   let montageIdx = null;
   const montageMode = new WeakSet();
   const montageAllowed = () => flagOpen('video_upload') && entitlementLevel('versioning') === 'saved';
-  const montageChoices = () => ((montageIdx && montageIdx.captures) || []).filter(x => x.capture.baseVideoId || x.siblings.length);
+  const montageChoices = () => ((montageIdx && montageIdx.captures) || []).filter(x => x.siblings.length); // publiés : l'image seule existe dès le choix de la vidéo (01/12)
   function resetVideoLink(v) { v.libraryVideoId = null; v.url = ''; v.montageId = null; v.defaultVersion = null; v.hiddenVersions = []; }
   function renderList() {
     listEl.innerHTML = '';
