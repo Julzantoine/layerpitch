@@ -194,6 +194,33 @@ function importFolderAsStatic(title, files) {
   registerImportedTrack(track, 1);
   probeImportedDurations(track, [[layer, f]]);
 }
+// Plusieurs morceaux statiques d'un coup (01/12, demande de Jules-Antoine) : un morceau par fichier, titre / tempo / mesures lus
+// dans chaque nom. Les durées sont décodées l'une après l'autre : un gros lot n'ouvre pas des dizaines d'AudioContext à la fois.
+function importFilesAsStaticTracks(files) {
+  const pairs = files.map(f => {
+    const track = newFolderImportTrack(titleFromFilenameStrippingHints(f.name), 'static');
+    const layer = { id: genId(), label: track.title, remoteFile: null, pendingFile: f };
+    track.layers.push(layer);
+    applyStaticFileNameHints(track, f);
+    library.push(track);
+    return { track, layer, f };
+  });
+  manageLibrarySelectedId = pairs[0].track.id;
+  hasUnsavedEdits = true;
+  trackBackstageEvent('track_add', { via: 'folder_import', mode: 'static', count: files.length, batch: true });
+  renderLibrary();
+  if (blockTracksRefresh) blockTracksRefresh(); packTracksRefreshers.forEach(fn => fn());
+  window.LayerPitchNotify.info(tr('importStaticBatchDone', { n: files.length }));
+  const done = activeFolderImport; activeFolderImport = null;
+  if (done) done();
+  (async () => {
+    for (const { track, layer, f } of pairs) {
+      layer.duration = await probeAudioDuration(f);
+      recomputeTrackDuration(track);
+      renderLibrary();
+    }
+  })();
+}
 function importFolderAsVertical(title, files, recipe) {
   if (recipe && recipe.layers) { // ordre dicté des couches
     const rank = new Map(recipe.layers.map((l, i) => [l.file, i]));
@@ -415,16 +442,16 @@ function openFolderImportDialog(folder) {
   overlay.appendChild(modal);
   document.body.appendChild(overlay);
   const close = () => overlay.remove();
-  const optionLabel = { static: 'modeOptionStatic', 'vertical-random': 'modeOptionVerticalRandom', vertical: 'modeOptionVertical', sequential: 'modeOptionSequential', 'embranchement-vertical': 'modeOptionEmbranchementVertical' };
+  const optionLabel = { 'static-batch': 'importStaticBatchOption', static: 'modeOptionStatic', 'vertical-random': 'modeOptionVerticalRandom', vertical: 'modeOptionVertical', sequential: 'modeOptionSequential', 'embranchement-vertical': 'modeOptionEmbranchementVertical' };
   const ignored = folder.ignored || [];
   modal.innerHTML = `
     <h3>${tr('importFolderTitle')}</h3>
     <div class="hint-inline">${tr('importFolderSummary', { files: files.length, folder: escapeHtml(folder.name || '…') })}</div>
     <div class="vrs-batch-body">
-      <label>${tr('importFolderTitleLabel')}</label>
-      <input type="text" data-fi="title" value="${escapeAttr(state.title)}">
+      <div data-fi-wrap="title"><label>${tr('importFolderTitleLabel')}</label>
+      <input type="text" data-fi="title" value="${escapeAttr(state.title)}"></div>
       <label style="margin-top:12px">${tr('importFolderStructureLabel')}</label>
-      <select data-fi="mode">${noClue ? `<option value="" selected>${tr('importFolderChoosePlaceholder')}</option>` : ''}${(files.length === 1 ? ['static', ...FOLDER_IMPORT_MODES] : FOLDER_IMPORT_MODES).map(m => `<option value="${m}"${m === state.mode ? ' selected' : ''}>${tr(optionLabel[m])}</option>`).join('')}</select>
+      <select data-fi="mode">${noClue ? `<option value="" selected>${tr('importFolderChoosePlaceholder')}</option>` : ''}${[files.length === 1 ? 'static' : 'static-batch', ...FOLDER_IMPORT_MODES].map(m => `<option value="${m}"${m === state.mode ? ' selected' : ''}>${tr(optionLabel[m], { n: files.length })}</option>`).join('')}</select>
       <div class="hint-inline">${!noClue ? tr('importFolderGuess', { why: tr(preset ? 'importFolderWhy_assistant' : 'importFolderWhy_name') })
         : (guess.why === 'default' ? tr('importFolderNoClue')
         : (guess.why === 'transitionsUnclear' ? tr('importFolderNoClueTransition')
@@ -433,7 +460,7 @@ function openFolderImportDialog(folder) {
       ${noClue ? `
         <div class="vrs-batch-group" style="margin-top:12px">
           <div class="vrs-batch-group-head"><strong>${tr('importFolderWhatAreTheyTitle')}</strong></div>
-          ${[['vertical-random', 'importFolderWhatRandom'], ['vertical', 'importFolderWhatLevels'], ['sequential', 'importFolderWhatSteps'], ['embranchement-vertical', 'importFolderWhatLoops']].map(([m, k]) => `
+          ${[...(files.length > 1 ? [['static-batch', 'importFolderWhatSeparate']] : []), ['vertical-random', 'importFolderWhatRandom'], ['vertical', 'importFolderWhatLevels'], ['sequential', 'importFolderWhatSteps'], ['embranchement-vertical', 'importFolderWhatLoops']].map(([m, k]) => `
             <label class="vrs-batch-check"><input type="radio" name="fiWhat" data-fi-radio="${m}" style="width:auto;margin:0"><span>${tr(k)}</span></label>`).join('')}
         </div>` : ''}
       ${ignored.length ? `<div class="hint-inline" style="color:#b45309;margin-top:10px">${tr('importFolderIgnored', { list: escapeHtml(ignored.map(s => `${s.name} (${s.count})`).join(', ')) })}</div>` : ''}
@@ -443,18 +470,22 @@ function openFolderImportDialog(folder) {
       <button class="btn btn-small" type="button" data-fi-btn="cancel">${tr('cancel')}</button>
       <button class="btn btn-small btn-primary" type="button" data-fi-btn="go"${noClue ? ' disabled' : ''}>${tr('importFolderContinue')}</button>
     </div>`;
+  const syncTitle = () => { modal.querySelector('[data-fi-wrap="title"]').hidden = state.mode === 'static-batch'; }; // chaque morceau prend le nom de son fichier
+  syncTitle();
   modal.addEventListener('input', e => { if (e.target.dataset.fi === 'title') state.title = e.target.value; });
   modal.addEventListener('change', e => {
     if (e.target.dataset.fiRadio) { // réponse en langage clair : règle la structure (et la liste ci-dessus)
       state.mode = e.target.dataset.fiRadio;
       modal.querySelector('[data-fi="mode"]').value = state.mode;
       modal.querySelector('[data-fi-btn="go"]').disabled = false;
+      syncTitle();
       return;
     }
     if (e.target.dataset.fi !== 'mode') return;
     state.mode = e.target.value;
     modal.querySelectorAll('[data-fi-radio]').forEach(r => { r.checked = r.dataset.fiRadio === state.mode; });
     modal.querySelector('[data-fi-btn="go"]').disabled = !state.mode;
+    syncTitle();
   });
   modal.addEventListener('click', e => {
     const b = e.target.closest('[data-fi-btn]');
@@ -464,12 +495,14 @@ function openFolderImportDialog(folder) {
       state.mode = guess.mode;
       modal.querySelector('[data-fi="mode"]').value = guess.mode;
       modal.querySelector('[data-fi-btn="go"]').disabled = false;
+      syncTitle();
       return;
     }
     if (!state.mode) return; // rien choisi : on ne devine pas à sa place
     close();
     const title = (state.title || '').trim() || tr('defaultTrackTitle');
-    if (state.mode === 'static') importFolderAsStatic(title, files);
+    if (state.mode === 'static-batch') importFilesAsStaticTracks(files);
+    else if (state.mode === 'static') importFolderAsStatic(title, files);
     else if (state.mode === 'vertical-random') importFolderAsVerticalRandom(title, files);
     else if (state.mode === 'sequential') importFolderAsSequential(title, files);
     else if (state.mode === 'embranchement-vertical') importFolderAsEmbranchement(title, files);
