@@ -101,7 +101,7 @@ async function setAdminPreviewTier(tier) {
 // tout, docs/infrastructure.md). Confort d'affichage uniquement, comme dans admin.html : la vraie
 // barrière reste is_admin() côté serveur (RPC SECURITY DEFINER, RLS) sur chaque action, jamais
 // cette vérification client seule.
-const ADMIN_ONLY_PANEL_IDS = ['panelAdminTools', 'panelPgWrite', 'panelAdminLink', 'adminPreviewMenuWrap', 'appAdminTierOverrideWrap'];
+const ADMIN_ONLY_PANEL_IDS = ['panelAdminTools', 'panelPgWrite', 'panelAdminLink', 'adminPreviewMenuWrap', 'appAdminTierOverrideWrap', 'accountMenuDemo'];
 // La bibliothèque vidéo / capture (navItemVideoLibrary, panelVideoLibrary) avait été ouverte à tout
 // compositeur connecté le 16 septembre (voir
 // supabase/migrations/20260916040000_open_capture_video_to_composers.sql, toujours en place côté
