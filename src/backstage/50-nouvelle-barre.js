@@ -255,8 +255,8 @@ function applyNavChoice() {
     const key = old ? 'navNewBar' : 'navOldBar';
     label.dataset.i18n = key; label.textContent = tr(key);
   }
-  if (wanted && !newNav) { buildNewNav(); navTabChanged(); }
-  else if (!wanted && newNav) removeNewNav();
+  if (wanted && !newNav) { buildNewNav(); navTabChanged(); if (typeof renderPacks === 'function') renderPacks(); } // page Packs encadrée
+  else if (!wanted && newNav) { removeNewNav(); if (typeof renderPacks === 'function') renderPacks(); }
 }
 
 (function initNewNav() {
