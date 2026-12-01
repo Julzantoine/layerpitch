@@ -8,7 +8,7 @@ const check = (label, cond) => { console.log((cond ? 'OK   ' : 'FAIL ') + label)
 const read = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
 const meta = (html, prop) => { const m = new RegExp(`<meta (?:property|name)="${prop}" content="([^"]*)"`).exec(html); return m && m[1]; };
 
-const pages = [['nouvelle-landing/index.html', 'og-carte.png', 'https://www.layerpitch.com/'], ['nouvelle-landing/en/index.html', 'og-carte-en.png', 'https://www.layerpitch.com/en/']];
+const pages = [['nouvelle-landing/index.html', 'og-accueil.png', 'https://www.layerpitch.com/'], ['nouvelle-landing/en/index.html', 'og-accueil-en.png', 'https://www.layerpitch.com/en/']];
 for (const [file, img, url] of pages) {
   const h = read(file);
   check(`${file} : titre, description, adresse et image d'aperçu`, !!meta(h, 'og:title') && !!meta(h, 'og:description') && meta(h, 'og:url') === url && meta(h, 'og:image') === 'https://www.layerpitch.com/assets/' + img && meta(h, 'twitter:card') === 'summary_large_image');
