@@ -54,6 +54,8 @@ function albumCurrentIndex() {
   albumShownId = list[i].id;
   return i;
 }
+// Page publique d'un album en vente (album.html, route /album/<id>) : même hôte que les liens des packs.
+function albumPublicUrl(al) { return `https://beta.layerpitch.com/album/${encodeURIComponent(al.id)}`; }
 function albumName(al, i) { return (al.title || tr('quickSearchUntitled')) + (al.contribution ? ' · ' + tr('albumFrameGuest') : ''); }
 // Rubrique affichée : un album invité n'a qu'une seule vue (ses morceaux) ; un album pas encore enregistré s'ouvre sur la Présentation.
 function albumEntryOf(al) {
@@ -73,8 +75,17 @@ function albumRenderFrame(container) {
     <div class="nn-pack-row">
       ${al ? `<select data-role="albumPick">${list.map((a, n) => `<option value="${escapeAttr(a.id)}"${n === i ? ' selected' : ''}>${escapeHtml(albumName(a, n))}</option>`).join('')}</select>` : ''}
       <span data-slot="add"></span>
+      ${al && !al.contribution ? `<button class="btn btn-small btn-danger" data-action="remove-album" type="button">${tr('deleteShort')}</button>` : ''}
       ${al ? badges(al) : ''}
-    </div>`;
+    </div>
+    ${al && !al.contribution && al.saved ? (al.buyable ? `
+      <div class="nn-pack-linklabel">${tr('packDirectLinkLabel')}</div>
+      <div class="nn-pack-row">
+        <div class="nn-pack-url"><a href="${escapeAttr(albumPublicUrl(al))}" target="_blank" rel="noopener">${escapeHtml(albumPublicUrl(al))}</a></div>
+        <button class="btn btn-small" data-action="preview-album" type="button">${tr('previewBtn')}</button>
+        <button class="btn btn-small" data-action="copy-album-url" type="button">${tr('copyLink')}</button>
+        <button class="btn btn-small" data-action="share-album-url" type="button">${tr('shareBtn')}</button>
+      </div>` : `<div class="sub nn-pack-linklabel">${tr('albumLinkNeedsSale')}</div>`) : ''}`;
   container.appendChild(head);
   if (al) {
     const tabs = document.createElement('div');
@@ -117,6 +128,38 @@ document.getElementById('albumsContainer').addEventListener('click', e => {
   const entry = e.target.closest('[data-action="select-album-entry"]');
   if (entry) { const al = albumsState.albums.find(a => a.id === albumShownId); if (al) { albumEntry.set(al.id, entry.dataset.entry); albumViewAll = false; renderAlbums(); } return; }
   if (e.target.closest('[data-action="album-view-all"]')) { albumViewAll = true; renderAlbums(); return; }
+  const linkBtn = e.target.closest('[data-action="preview-album"], [data-action="copy-album-url"], [data-action="share-album-url"]');
+  if (linkBtn) {
+    const al = albumsState.albums.find(a => a.id === albumShownId);
+    if (!al) return;
+    const url = albumPublicUrl(al), act = linkBtn.dataset.action;
+    if (act === 'preview-album') { window.open(url, '_blank', 'noopener'); return; }
+    const flash = () => { const t = linkBtn.textContent; linkBtn.textContent = tr('copiedStatus'); setTimeout(() => { linkBtn.textContent = t; }, 1500); };
+    if (act === 'share-album-url') { shareViaSocialsOrFallback(url, al.title || 'LayerPitch').then(r => { if (r === 'copied') flash(); }); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(flash).catch(() => window.LayerPitchNotify.error(tr('copyFailedAlert')));
+    else window.LayerPitchNotify.error(tr('copyFailedAlert'));
+    return;
+  }
+  if (e.target.closest('[data-action="remove-album"]')) { removeShownAlbum(); return; }
   const edit = e.target.closest('[data-action="edit-album"]');
   if (edit) { albumShow(albumsState.albums[parseInt(edit.dataset.ai, 10)].id); renderAlbums(); }
 });
+
+// « Suppr. » : un album jamais enregistré part tout de suite ; sinon la base décide (supprimé s'il n'a pas d'acheteur, retiré de la vente sinon).
+async function removeShownAlbum() {
+  const i = albumsState.albums.findIndex(a => a.id === albumShownId);
+  if (i < 0) return;
+  const al = albumsState.albums[i];
+  const ok = await window.LayerPitchNotify.confirm(tr(al.saved ? 'albumDeleteConfirm' : 'albumDeleteConfirmDraft', { title: albumName(al, i) }), { okLabel: tr('deleteBtn'), danger: true });
+  if (!ok) return;
+  let outcome = 'deleted';
+  if (al.saved) {
+    const res = await window.LayerPitchAlbums.deleteAlbum(al.id);
+    if (!res.ok) { window.LayerPitchNotify.error(res.error); return; }
+    outcome = res.result;
+  }
+  albumsState.albums.splice(i, 1);
+  albumShownId = null;
+  renderAlbums();
+  if (outcome === 'archived') window.LayerPitchNotify.info(tr('albumArchivedNote'));
+}
