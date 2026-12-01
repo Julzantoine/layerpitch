@@ -75,6 +75,7 @@ function albumRenderFrame(container) {
     <div class="nn-pack-row">
       ${al ? `<select data-role="albumPick">${list.map((a, n) => `<option value="${escapeAttr(a.id)}"${n === i ? ' selected' : ''}>${escapeHtml(albumName(a, n))}</option>`).join('')}</select>` : ''}
       <span data-slot="add"></span>
+      ${al && !al.contribution ? `<button class="btn btn-small btn-danger" data-action="remove-album" type="button">${tr('deleteShort')}</button>` : ''}
       ${al ? badges(al) : ''}
     </div>
     ${al && !al.contribution && al.saved ? (al.buyable ? `
@@ -139,6 +140,26 @@ document.getElementById('albumsContainer').addEventListener('click', e => {
     else window.LayerPitchNotify.error(tr('copyFailedAlert'));
     return;
   }
+  if (e.target.closest('[data-action="remove-album"]')) { removeShownAlbum(); return; }
   const edit = e.target.closest('[data-action="edit-album"]');
   if (edit) { albumShow(albumsState.albums[parseInt(edit.dataset.ai, 10)].id); renderAlbums(); }
 });
+
+// « Suppr. » : un album jamais enregistré part tout de suite ; sinon la base décide (supprimé s'il n'a pas d'acheteur, retiré de la vente sinon).
+async function removeShownAlbum() {
+  const i = albumsState.albums.findIndex(a => a.id === albumShownId);
+  if (i < 0) return;
+  const al = albumsState.albums[i];
+  const ok = await window.LayerPitchNotify.confirm(tr(al.saved ? 'albumDeleteConfirm' : 'albumDeleteConfirmDraft', { title: albumName(al, i) }), { okLabel: tr('deleteBtn'), danger: true });
+  if (!ok) return;
+  let outcome = 'deleted';
+  if (al.saved) {
+    const res = await window.LayerPitchAlbums.deleteAlbum(al.id);
+    if (!res.ok) { window.LayerPitchNotify.error(res.error); return; }
+    outcome = res.result;
+  }
+  albumsState.albums.splice(i, 1);
+  albumShownId = null;
+  renderAlbums();
+  if (outcome === 'archived') window.LayerPitchNotify.info(tr('albumArchivedNote'));
+}
