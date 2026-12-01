@@ -264,6 +264,7 @@ const click = (el) => el.dispatchEvent(new (el.ownerDocument.defaultView.MouseEv
   check('cadre : « Album en édition », choix, + Nouveau dans le cadre', !!box().querySelector('.nn-pack-head [data-role="albumPick"]') && !!box().querySelector('.nn-pack-head #btnAddAlbum') && s.doc.querySelector('.backstage-panel').classList.contains('nn-framed'));
   check('cadre : cinq rubriques + Tous les albums', tabNames() === 'presentation,tracks,listen,rights,sell,all');
   check('cadre : un seul album, ouvert sur Morceaux (déjà enregistré)', box().querySelectorAll('.list-block').length === 1 && !!box().querySelector('[data-ae-trk]') && !box().querySelector('[data-ae-field="title"]') && !box().querySelector('[data-ae-field="priceInput"]'));
+  check('lien public : album en vente -> adresse /album/<id>, Aperçu / Copier / Partager', !!box().querySelector('.nn-pack-url a[href="https://beta.layerpitch.com/album/alb_old"]') && !!box().querySelector('[data-action="preview-album"]') && !!box().querySelector('[data-action="copy-album-url"]') && !!box().querySelector('[data-action="share-album-url"]'));
   click(box().querySelector('[data-entry="sell"]'));
   check('Vente : prix présent, morceaux absents', !!box().querySelector('[data-ae-field="priceInput"]') && !box().querySelector('[data-ae-trk]') && !!box().querySelector('[data-ae-save]'));
   click(box().querySelector('[data-entry="presentation"]'));
@@ -274,6 +275,7 @@ const click = (el) => el.dispatchEvent(new (el.ownerDocument.defaultView.MouseEv
   check('album invité : une seule vue (ses morceaux), seulement « Tous les albums » en onglet, badge Invité', tabNames() === 'all' && !!box().querySelector('[data-ae-contrib-save]') && /Invité/.test(box().querySelector('.nn-pack-head').textContent));
   click(s.doc.getElementById('btnAddAlbum'));
   check('+ Nouveau : le nouvel album s\'ouvre sur Présentation, badge Pas enregistré', !!box().querySelector('[data-ae-field="title"]') && /Pas enregistré/.test(box().querySelector('.nn-pack-head').textContent));
+  check('lien public : album pas enregistré -> pas de lien', !box().querySelector('.nn-pack-url') && !box().querySelector('[data-action="preview-album"]'));
 
   console.log(failures ? `\n${failures} ÉCHEC(S)` : '\nALL CHECKS PASSED');
   process.exit(failures ? 1 : 0);
