@@ -20,10 +20,9 @@ const fs = require('fs');
   // --- fonction et formulaires ---
   const fn = fs.readFileSync('supabase/functions/submit-access-request/index.ts', 'utf8');
   check('fonction : accepte l\'intention « studio »', /intent === 'studio'/.test(fn));
-  for (const f of ['nouvelle-landing/studios.html', 'nouvelle-landing/en/studios.html']) {
-    const h = fs.readFileSync(f, 'utf8');
-    check(f + ' : envoie l\'intention « studio », plus de préfixe « [STUDIO] »', /intent: 'studio'/.test(h) && !/\[STUDIO\]/.test(h));
-  }
+  for (const f of ['nouvelle-landing/studios.html', 'nouvelle-landing/en/studios.html']) check(f + ' : page supprimée', !fs.existsSync(f));
+  const redir = fs.readFileSync('nouvelle-landing/_redirects', 'utf8');
+  check('anciennes adresses Studios redirigées vers l\'accueil', /^\/studios +\/ +301$/m.test(redir) && /^\/en\/studios +\/en\/ +301$/m.test(redir));
 
   // Le panneau d'invitation (type de compte « Studio », ?persona=studio) est testé dans test_panneau_admin_invitations.js : il vit
   // désormais dans le panneau admin (admin.html) et non plus dans le Backstage.

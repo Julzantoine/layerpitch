@@ -1,5 +1,5 @@
 # Cloudflare Pages : anciennes adresses du site actuel (servi par GitHub Pages) vers les nouvelles pages.
-# Les adresses en .html des pages (/studios.html, /faq.html...) sont déjà redirigées vers l'adresse propre par Cloudflare Pages.
+# Les adresses en .html des pages (/faq.html...) sont déjà redirigées vers l'adresse propre par Cloudflare Pages.
 /en.html          /en/              301
 /landing.html     /     301
 /landing-en.html  /en/  301
@@ -7,3 +7,5 @@
 /en/composers     /en/  301
 /a-propos        /     301
 /en/about        /en/  301
+/studios         /     301
+/en/studios      /en/  301
