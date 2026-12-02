@@ -1416,6 +1416,29 @@ $('finalLogo').innerHTML = logoSvg('#fff', '#08101b');
   addEventListener('scroll',ask,{passive:true}); addEventListener('resize',ask); update();
 })();
 </script>
+<script>
+// Mesures d'usage de la page (Umami, sans cookie) : démo, repères de navigation, profondeur de lecture, tutoriels.
+(function(){
+  var lang=document.documentElement.lang.slice(0,2), seen={};
+  function track(name, data){ if(window.umami) window.umami.track(name, Object.assign({lang:lang}, data||{})); }
+  function once(key, name, data){ if(!seen[key]){ seen[key]=1; track(name, data); } }
+  document.addEventListener('click', function(e){
+    if(!e.isTrusted) return;
+    var t=e.target.closest('#sound, #states button, .path a, .rail a, a[href*="tutoriels"]'); if(!t) return;
+    if(t.id==='sound') once('sound','landing_demo_sound');
+    else if(t.closest('#states')){ var i=Array.prototype.indexOf.call(t.parentNode.children,t)+1; once('layer'+i,'landing_demo_layer',{layer:i}); }
+    else if(t.closest('.path')) track('landing_path_click',{target:t.getAttribute('href').slice(1)});
+    else if(t.closest('.rail')) track('landing_rail_click',{target:t.getAttribute('href').slice(1)});
+    else track('landing_tutorials_click');
+  }, true);
+  if(!('IntersectionObserver' in window)) return;
+  var marks=[['#chap-1','1-importer'],['#chap-2','2-pitcher'],['#chap-3','3-travailler'],['#chap-4','4-vendre'],['section.final','5-fin']];
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){ if(en.isIntersecting){ once('read'+en.target.lpMark,'landing_read',{section:en.target.lpMark}); io.unobserve(en.target); } });
+  }, {rootMargin:'0px 0px -30% 0px'});
+  marks.forEach(function(m){ var el=document.querySelector(m[0]); if(el){ el.lpMark=m[1]; io.observe(el); } });
+})();
+</script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="2dd3435c-f5c8-45c0-ab07-3b0e9fa09d2f"></script>
 <script>
   // Origine du lien (utm_source / utm_medium / utm_campaign) : retenue pour la visite (sessionStorage),
