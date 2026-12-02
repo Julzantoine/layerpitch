@@ -235,9 +235,7 @@ if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute
   body.dark-hero .hero p.promise { font: 400 19px/1.55 var(--body); color: #cfd9e6; max-width: 50ch; margin-bottom: 24px; text-wrap: balance; }
   body.dark-hero .hero .signup { width: min(520px, 100%); }
   body.dark-hero .hero .small { color: #b7c3d3; }
-  body.dark-hero .bridge { text-align: center; padding-top: 32px; margin-top: 16px; border-top: 1px solid rgba(255,255,255,0.12); }
-  body.dark-hero .bridge h2 { font-size: 22px; color: #fff; max-width: none; margin-left: auto; margin-right: auto; }
-  body.dark-hero .hero .bridge p { font-size: 15px; color: #9fb0c6; margin: 6px 0 -8px; }
+  body.dark-hero .hero p.after { text-align: center; font-size: 17px; line-height: 1.6; color: #cfd9e6; margin: 24px auto 0; }
   body.dark-hero .hero .small a { color: #8fc8f2; }
   body.dark-hero .signup input { background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.22); color: #fff; }
   body.dark-hero .msg { color: #8fc8f2; }
@@ -597,7 +595,7 @@ if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute
   html[data-contrast="high"][data-theme="night"] .c1 { --c: #000; }
   html[data-contrast="high"] .c2 { --c: #0b3b63; }
   html[data-contrast="high"] .hand, html[data-contrast="high"] .c2 .hand, html[data-contrast="high"] .c3 .hand, html[data-contrast="high"] .c4 .hand { --ink: currentColor; font-size: 30px; }
-  html[data-contrast="high"] body.dark-hero .hero p.promise, html[data-contrast="high"] body.dark-hero .hero p.kicker, html[data-contrast="high"] body.dark-hero .hero .bridge p, html[data-contrast="high"] body.dark-hero .hero .legal { color: #fff; opacity: 1; }
+  html[data-contrast="high"] body.dark-hero .hero p.promise, html[data-contrast="high"] body.dark-hero .hero p.kicker, html[data-contrast="high"] body.dark-hero .hero p.after, html[data-contrast="high"] body.dark-hero .hero .legal { color: #fff; opacity: 1; }
   html[data-contrast="high"] .small, html[data-contrast="high"] .legal, html[data-contrast="high"] small, html[data-contrast="high"] footer, html[data-contrast="high"] .credit { font-size: 15px; }
   html[data-contrast="high"] .btn, html[data-contrast="high"] nav .tool, html[data-contrast="high"] nav .login { border-width: 2px; }
   html[data-contrast="high"] body.dark-hero .states button, html[data-contrast="high"] body.dark-hero .player .track button, html[data-contrast="high"] body.dark-hero .track.off button { color: #fff; }
@@ -662,7 +660,7 @@ if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute
   <div>
     <p class="kicker">For video game composers and sound designers</p>
     <h1><span class="w" data-t="One link,">One link,</span> <span class="w shine" data-t="every version.">every version.</span></h1>
-    <p class="promise">Send a simple link: your client explores all your music and videos, in all their forms, always up to date.</p>
+    <p class="promise">Linear or adaptive, your client explores your music (and your videos) in all their forms, always up to date.</p>
     <form class="signup" id="signup">
       <input type="email" id="email" name="email" aria-label="Your email" placeholder="you@email.com" required>
       <button class="btn" type="submit">Join the beta</button>
@@ -672,10 +670,6 @@ if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute
     <p class="small">Closed beta. Not sure yet? <a href="https://beta.layerpitch.com/tutoriels.html?lang=en">Try the tutorials, no account needed</a>.</p>
   </div>
 
-  <div class="bridge">
-    <h2>Does your music adapt to gameplay? Show it!</h2>
-    <p>No integration, no middleware.<br>Iterate freely, implement once it’s approved.</p>
-  </div>
 
   <div class="player">
     <div class="player-head">
@@ -690,6 +684,7 @@ if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute
     <div class="bars"><span>0:00</span><span>0:32</span><span>1:04</span><span>1:36</span></div>
     <div class="hnote" id="hnote" aria-live="polite"></div>
   </div>
+    <p class="after">No integration, no middleware.<br>Iterate freely, implement once it’s approved.</p>
 </header>
 
 </div>
