@@ -599,6 +599,20 @@ if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute
   html[data-contrast="high"] .small, html[data-contrast="high"] .legal, html[data-contrast="high"] small, html[data-contrast="high"] footer, html[data-contrast="high"] .credit { font-size: 15px; }
   html[data-contrast="high"] .btn, html[data-contrast="high"] nav .tool, html[data-contrast="high"] nav .login { border-width: 2px; }
   html[data-contrast="high"] body.dark-hero .states button, html[data-contrast="high"] body.dark-hero .player .track button, html[data-contrast="high"] body.dark-hero .track.off button { color: #fff; }
+  /* sommaire de côté : vue d'ensemble des étapes */
+  .rail { display: none; position: fixed; z-index: 40; left: 14px; top: 50%; transform: translateY(-50%); max-height: 90vh; overflow-y: auto; padding: 12px 8px; border-radius: 12px; background: rgba(11,18,27,0.94); border: 1px solid rgba(255,255,255,0.14); opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
+  .rail.on { opacity: 1; visibility: visible; }
+  .rail p { margin: 10px 6px 3px; font-size: 10.5px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: #8fc8f2; }
+  .rail p:first-child { margin-top: 0; }
+  .rail a { display: flex; gap: 8px; align-items: baseline; padding: 3px 6px; border-radius: 6px; font-size: 13px; line-height: 1.35; color: #c3cddb; text-decoration: none; }
+  .rail a b { min-width: 12px; font-weight: 700; color: #6f8099; }
+  .rail a:hover { color: #fff; background: rgba(255,255,255,0.08); }
+  .rail a[aria-current] { color: #fff; background: #1f73b4; }
+  .rail a[aria-current] b { color: #fff; }
+  .rail span, .rail p { display: none; }
+  .rail a:hover span, .rail a:focus-visible span { display: inline; }
+  @media (min-width: 1000px) { .rail { display: block; } }
+  @media (min-width: 1500px) { .rail { width: 200px; } .rail span { display: inline; } .rail p { display: block; } }
 </style>
 <!-- ld:start (généré par scripts/landing-structured-data.js, ne pas modifier à la main) -->
 <script type="application/ld+json">
@@ -1359,6 +1373,37 @@ $('finalLogo').innerHTML = logoSvg('#fff', '#08101b');
   </div>
 </dialog>
 
+<script>
+(function(){
+  var items=document.querySelectorAll('.band-tab, section.step, section.sales'); if(!items.length) return;
+  var fr=document.documentElement.lang.indexOf('fr')===0;
+  var nav=document.createElement('nav'); nav.className='rail'; nav.setAttribute('aria-label', fr?'Les étapes':'The steps');
+  var links=[], n=0;
+  items.forEach(function(el){
+    if(el.classList.contains('band-tab')){
+      var w=el.querySelector('[aria-label]'), p=document.createElement('p');
+      p.textContent=w?w.getAttribute('aria-label'):''; nav.appendChild(p); return;
+    }
+    var h=el.querySelector('h3'); if(!h) return;
+    var sales=el.classList.contains('sales'), name=sales?(fr?'Packs et OST':'Packs and OSTs'):h.textContent;
+    var a=document.createElement('a'), b=document.createElement('b'), s=document.createElement('span');
+    if(!el.id) el.id=sales?'vendre':'etape-'+(n+1);
+    a.href='#'+el.id; a.title=name; b.textContent=sales?'€':++n; s.textContent=name;
+    a.appendChild(b); a.appendChild(s); nav.appendChild(a); links.push([el,a]);
+  });
+  document.body.appendChild(nav);
+  var first=items[0], end=document.querySelector('section.wip')||document.querySelector('section.story'), wait=false;
+  function update(){
+    wait=false;
+    var mid=innerHeight*0.45;
+    nav.classList.toggle('on', first.getBoundingClientRect().top<mid && (!end||end.getBoundingClientRect().top>innerHeight*0.7));
+    var cur=null; links.forEach(function(l){ if(l[0].getBoundingClientRect().top<mid) cur=l[1]; });
+    links.forEach(function(l){ if(l[1]===cur) l[1].setAttribute('aria-current','step'); else l[1].removeAttribute('aria-current'); });
+  }
+  function ask(){ if(!wait){ wait=true; requestAnimationFrame(update); } }
+  addEventListener('scroll',ask,{passive:true}); addEventListener('resize',ask); update();
+})();
+</script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="2dd3435c-f5c8-45c0-ab07-3b0e9fa09d2f"></script>
 <script>
   // Origine du lien (utm_source / utm_medium / utm_campaign) : retenue pour la visite (sessionStorage),
