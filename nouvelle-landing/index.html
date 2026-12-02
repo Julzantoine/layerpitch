@@ -625,6 +625,23 @@ if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute
   .fs-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .film { position: relative; }
   video:fullscreen { background: #000; object-fit: contain; border-radius: 0; }
+  /* encadré blanc autour de tous les écrans */
+  .framed { background: #fff; color: #26282d; border-radius: 20px; padding: 16px; box-shadow: 0 18px 40px rgba(6,16,30,0.28); box-sizing: border-box; min-width: 0; }
+  .framed > .demo-video, .framed > .film { box-shadow: none; }
+  .framed .demo-bar small, .framed p.note { color: #4a5260; }
+  .linkrow.out { justify-content: center; margin: 22px 0 0; }
+  .linkrow.out .btn { background: #fff; border-color: #fff; color: #1c3d5c; }
+  /* pause au toucher : le symbole n’apparaît que pendant la pause */
+  .held { position: absolute; z-index: 2; left: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: rgba(8,16,27,0.72); pointer-events: none; }
+  .held::after { content: ""; position: absolute; left: 25px; top: 19px; border-style: solid; border-width: 13px 0 13px 21px; border-color: transparent transparent transparent #fff; }
+  .held[hidden] { display: none; }
+  .framed p.note { font-size: 13px; margin: 12px 0 0; }
+  .step.wide .framed { width: 100%; max-width: 892px; margin: 0 auto; }
+  .demo-after > .framed { max-width: 892px; margin: 0 auto; }
+  @media (max-width: 640px) { .framed { padding: 10px; border-radius: 16px; } }
+  /* le bouton plein écran garde son aspect dans la scène de gameplay (règles .film button) */
+  .demo-video .fs-btn, .film .fs-btn { border: 1px solid rgba(255,255,255,0.35); border-radius: 10px; background: rgba(8,16,27,0.78); padding: 0; width: 40px; height: 40px; }
+  .demo-video video:not(:fullscreen) { cursor: pointer; }
 </style>
 <!-- ld:start (généré par scripts/landing-structured-data.js, ne pas modifier à la main) -->
 <script type="application/ld+json">
@@ -751,8 +768,10 @@ if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute
 </section>
 
 <div class="demo-after wrap">
+  <div class="framed">
   <figure class="demo-video"><video id="vDepot" src="media/depot-2.mp4" poster="media/depot-2.jpg" muted loop playsinline preload="metadata" aria-label="Dans LayerPitch : trois fichiers audio sont déposés, leur mode est choisi, puis le morceau joue et ses couches s’allument."></video></figure>
   <div class="demo-bar"><button type="button" class="btn" id="vDepotSound" aria-pressed="false">Activer le son</button><small>Le son démarre quand le morceau joue.</small></div>
+  </div>
 </div>
 
 </div>
@@ -764,7 +783,7 @@ if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute
     <h3>Créez votre AdReel</h3>
     <p>Un AdReel est votre page de présentation adaptative. Choisissez vos morceaux, ajoutez du texte, des photos ou des vidéos, et mettez la page à votre image ou à celle du client visé.</p>
   </div>
-  <figure class="demo-video"><video class="adreel-vid" id="vCreer" src="media/envoi.mp4" poster="media/envoi.jpg" muted loop playsinline preload="none" style="aspect-ratio: 1200 / 800" aria-label="Un AdReel est créé dans LayerPitch, son lien est copié puis collé dans un mail, où une vignette s’affiche"></video></figure>
+  <div class="framed"><figure class="demo-video"><video class="adreel-vid" id="vCreer" src="media/envoi.mp4" poster="media/envoi.jpg" muted loop playsinline preload="none" style="aspect-ratio: 1200 / 800" aria-label="Un AdReel est créé dans LayerPitch, son lien est copié puis collé dans un mail, où une vignette s’affiche"></video></figure></div>
 </section>
 
 <section class="step wide wrap">
@@ -773,12 +792,12 @@ if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute
     <h3>Envoyez votre AdReel</h3>
     <p>Copiez le lien et envoyez-le. Votre client n’a rien à installer de son côté.</p>
   </div>
-  <div class="sheet adreel">
+  <div class="framed adreel">
     <figure class="demo-video"><video class="adreel-vid" id="vClient" src="media/client.mp4" poster="media/client.jpg" muted loop playsinline preload="none" style="aspect-ratio: 1260 / 960" aria-label="Côté client : la page de l’AdReel, les couches d’un morceau puis la vidéo de jeu"></video></figure>
     <div class="demo-bar"><button type="button" class="btn" id="vClientSound" aria-pressed="false">Activer le son</button><small>Ce que voit et entend votre client.</small></div>
-    <div class="linkrow"><a class="btn see-it" href="https://beta.layerpitch.com/julzantoine/forjoe" target="_blank" rel="noopener" onclick="window.umami && window.umami.track('landing_demo_click'); window.lpLog && window.lpLog('demo_link')">Allez voir par vous-même !</a></div>
     <p class="note">Votre client l’ouvre dans son navigateur et manipule la musique lui-même.</p>
   </div>
+  <div class="linkrow out"><a class="btn see-it" href="https://beta.layerpitch.com/julzantoine/forjoe" target="_blank" rel="noopener" onclick="window.umami && window.umami.track('landing_demo_click'); window.lpLog && window.lpLog('demo_link')">Manipulez un AdReel vous-même →</a></div>
 </section>
 
 <section class="step wide wrap">
@@ -815,21 +834,21 @@ if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute
   <div>
     <span class="num">6</span>
     <h3>Testez sur son gameplay</h3>
-    <p>Posez votre musique sur une vidéo du jeu, proposez plusieurs versions et recevez les retours à l’instant précis. Lancez la scène, puis passez d’une version à l’autre.</p>
+    <p>Posez votre musique sur une vidéo du jeu, proposez plusieurs versions et recevez les retours à l’instant précis. Activez le son, puis passez d’une version à l’autre.</p>
     <div class="hand" aria-hidden="true"><span>passez de A à B en pleine scène</span><svg viewBox="0 0 52 36" aria-hidden="true"><path d="M4 8 C28 2 42 12 40 32 M40 32 L32 21 M40 32 L48 22"/></svg></div>
   </div>
   <div>
-    <div class="film">
-      <video id="vid" src="media/gameplay.mp4" poster="media/poster.jpg" muted playsinline preload="metadata"></video>
+    <div class="framed"><div class="film">
+      <video id="vid" src="media/gameplay.mp4" poster="media/poster.jpg" muted loop playsinline preload="metadata"></video>
       <div class="film-bar">
-        <button type="button" id="play">▶ Lire la scène</button>
+        <button type="button" id="play" aria-pressed="false">Activer le son</button>
         <button type="button" id="va" aria-pressed="true">Version A, mélodie</button>
         <button type="button" id="vb" aria-pressed="false">Version B, texture</button>
         <span class="time" id="clock">0:00</span>
       </div>
       <div class="track-line" id="line"><i id="fill"></i></div>
       <div class="comment" id="comment" aria-live="polite"></div>
-    </div>
+    </div></div>
     <audio id="audioA" src="media/version-a.mp4" preload="none"></audio>
     <audio id="audioB" src="media/version-b.mp4" preload="none"></audio>
     <p class="credit">Tous les visuels viennent de Protocol Interactive et de leur jeu à venir, <i>Something Is Wrong</i>. Merci à eux ! <a href="https://store.steampowered.com/app/3895130/Something_is_wrong/" target="_blank" rel="noopener">Ajoutez leur démo à votre liste de souhaits sur Steam</a>. Les commentaires sont ceux du projet de démo, fictif.</p>
@@ -1043,10 +1062,9 @@ render();
   const v = $('vDepot'), btn = $('vDepotSound');
   const setSound = (on) => { v.muted = !on; btn.textContent = on ? 'Couper le son' : 'Activer le son'; btn.setAttribute('aria-pressed', on); };
   setSound(false);
-  btn.onclick = () => { const on = v.muted; if (on) stopOthers('depot'); setSound(on); if (on) v.play().catch(() => { v.controls = true; }); };
+  btn.onclick = () => { const on = v.muted; if (on) stopOthers('depot'); setSound(on); if (on) v.play().catch(() => {}); };
   v.addEventListener('volumechange', () => { if (!v.muted) stopOthers('depot'); });
-  if (still) v.controls = true;
-  new IntersectionObserver(([e]) => { if (!e.isIntersecting) { if (!v.dataset.fs) v.pause(); } else if (!still) v.play().catch(() => { v.controls = true; }); }, { threshold: .35 }).observe(v);
+  new IntersectionObserver(([e]) => { if (!e.isIntersecting) { if (!v.dataset.fs) v.pause(); } else if (!still && !v.dataset.held) v.play().catch(() => {}); }, { threshold: .35 }).observe(v);
   stoppers.push({ id: 'depot', stop: () => setSound(false) });
 }
 
@@ -1055,10 +1073,10 @@ render();
   const btn = $('vClientSound'), client = $('vClient');
   const setSound = (on) => { client.muted = !on; btn.textContent = on ? 'Couper le son' : 'Activer le son'; btn.setAttribute('aria-pressed', on); };
   setSound(false);
-  btn.onclick = () => { const on = client.muted; if (on) stopOthers('client'); setSound(on); if (on) client.play().catch(() => { client.controls = true; }); };
+  btn.onclick = () => { const on = client.muted; if (on) stopOthers('client'); setSound(on); if (on) client.play().catch(() => {}); };
   client.addEventListener('volumechange', () => { if (!client.muted) stopOthers('client'); });
-  const seen = new IntersectionObserver((entries) => entries.forEach(({ target: v, isIntersecting }) => { if (!isIntersecting) { if (!v.dataset.fs) v.pause(); } else if (!still) v.play().catch(() => { v.controls = true; }); }), { threshold: .35 });
-  document.querySelectorAll('.adreel-vid').forEach((v) => { if (still) v.controls = true; seen.observe(v); });
+  const seen = new IntersectionObserver((entries) => entries.forEach(({ target: v, isIntersecting }) => { if (!isIntersecting) { if (!v.dataset.fs) v.pause(); } else if (!still && !v.dataset.held) v.play().catch(() => {}); }), { threshold: .35 });
+  document.querySelectorAll('.adreel-vid').forEach((v) => { seen.observe(v); });
   stoppers.push({ id: 'client', stop: () => setSound(false) });
 }
 
@@ -1067,10 +1085,9 @@ const FS_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M1
 function addFullscreen(v, host) {
   const b = el('button', { type: 'button', className: 'fs-btn', innerHTML: FS_ICON });
   b.setAttribute('aria-label', 'Plein écran'); b.title = 'Plein écran';
-  let hadControls = false;
   const leave = () => {
     if (!v.dataset.fs) return;
-    delete v.dataset.fs; v.controls = hadControls;
+    delete v.dataset.fs; v.controls = false;
     if (v.loop && !still) v.play().catch(() => {});
   };
   v.addEventListener('webkitendfullscreen', leave);
@@ -1079,8 +1096,8 @@ function addFullscreen(v, host) {
   }));
   b.onclick = (e) => {
     e.stopPropagation();
-    hadControls = v.controls; v.dataset.fs = '1'; v.controls = true;
-    if (v.id === 'vid') { if (v.paused) playScene(); } else v.play().catch(() => {});
+    v.dataset.fs = '1'; v.controls = true;
+    v.play().catch(() => {});
     const go = () => {
       const req = v.requestFullscreen || v.webkitRequestFullscreen;
       try { if (req) { const p = req.call(v); if (p && p.catch) p.catch(leave); } else v.webkitEnterFullscreen(); } catch (err) { leave(); }
@@ -1089,7 +1106,22 @@ function addFullscreen(v, host) {
   };
   host.appendChild(b);
 }
-document.querySelectorAll('.demo-video video').forEach((v) => addFullscreen(v, v.parentElement));
+// Une touche sur la vidéo met en pause, une autre reprend ; elle sert aussi à lancer une vidéo que le téléphone n'a pas démarrée.
+function tapToPause(v, host) {
+  const badge = el('div', { className: 'held', hidden: true });
+  host.appendChild(badge);
+  v.addEventListener('click', () => {
+    if (v.dataset.fs) return;
+    if (v.paused) { v.play().catch(() => {}); return; }
+    v.dataset.held = '1'; v.pause();
+    badge.style.top = (v.offsetTop + v.offsetHeight / 2) + 'px'; badge.hidden = false;
+  });
+  v.addEventListener('play', () => { delete v.dataset.held; badge.hidden = true; });
+}
+document.querySelectorAll('.demo-video video').forEach((v) => {
+  addFullscreen(v, v.parentElement);
+  tapToPause(v, v.parentElement);
+});
 
 // Tête de lecture sous les captures qui démarrent seules : on voit que la vidéo est en cours. Non cliquable.
 document.querySelectorAll('.demo-video video').forEach((v) => {
@@ -1245,31 +1277,37 @@ notes.forEach((n, i) => {
   $('line').append(b);
 });
 $('line').onclick = (e) => { const r = $('line').getBoundingClientRect(); seek(Math.max(0, Math.min(DUR - 1, (e.clientX - r.left) / r.width * DUR))); };
-function playScene() {
-  stopOthers('film');
-  cur.currentTime = vid.currentTime;
-  Promise.all([vid.play(), cur.play()]).catch(() => { $('comment').textContent = 'La lecture n’a pas pu démarrer ici.'; pauseScene(); });
-  $('play').textContent = '❚❚ Pause';
+// Comme les autres vidéos : l'image tourne seule et sans son quand elle est à l'écran, seul le son se commande.
+let filmSound = false;
+function playPicture() { vid.play().catch(() => {}); }
+function playTrack() { cur.currentTime = vid.currentTime; cur.play().catch(() => { $('comment').textContent = 'La lecture n’a pas pu démarrer ici.'; }); }
+function setFilmSound(on) {
+  filmSound = on;
+  $('play').textContent = on ? 'Couper le son' : 'Activer le son';
+  $('play').setAttribute('aria-pressed', on);
+  if (!on) { A.pause(); B.pause(); }
 }
-function pauseScene() { vid.pause(); A.pause(); B.pause(); $('play').textContent = '▶ Lire la scène'; }
-$('play').onclick = () => (vid.paused ? playScene() : pauseScene());
-vid.onclick = () => { if (!vid.dataset.fs) $('play').onclick(); };
-// En plein écran, ce sont les commandes du lecteur du téléphone qui agissent : le son de la version suit.
+$('play').onclick = () => {
+  if (filmSound) { setFilmSound(false); return; }
+  stopOthers('film'); setFilmSound(true); playTrack();
+  if (vid.paused) playPicture();
+};
+tapToPause(vid, vid.parentElement);
 vid.addEventListener('pause', () => { cur.pause(); });
 addFullscreen(vid, vid.parentElement);
 vid.onwaiting = () => cur.pause();
-vid.onplaying = () => { cur.currentTime = vid.currentTime; cur.play().catch(() => {}); };
-vid.onended = pauseScene;
-vid.ontimeupdate = () => { if (!vid.paused && cur.seekable.length && cur.seekable.end(0) > vid.currentTime && Math.abs(cur.currentTime - vid.currentTime) > 0.25) cur.currentTime = vid.currentTime; paint(vid.currentTime); };
+vid.onplaying = () => { if (filmSound) playTrack(); };
+new IntersectionObserver(([e]) => { if (!e.isIntersecting) { if (!vid.dataset.fs) vid.pause(); } else if (!still && !vid.dataset.held) playPicture(); }, { threshold: .35 }).observe(vid);
+vid.ontimeupdate = () => { if (filmSound && !vid.paused && cur.paused) playTrack(); if (!vid.paused && cur.seekable.length && cur.seekable.end(0) > vid.currentTime && Math.abs(cur.currentTime - vid.currentTime) > 0.25) cur.currentTime = vid.currentTime; paint(vid.currentTime); };
 function version(a) {
-  const wasPlaying = !vid.paused;
+  const wasPlaying = filmSound && !vid.paused;
   cur.pause(); cur = a;
   $('va').setAttribute('aria-pressed', a === A); $('vb').setAttribute('aria-pressed', a === B);
   if (wasPlaying) { cur.currentTime = vid.currentTime; cur.play().catch(() => {}); }
 }
 $('va').onclick = () => version(A);
 $('vb').onclick = () => version(B);
-stoppers.push({ id: 'film', stop: pauseScene });
+stoppers.push({ id: 'film', stop: () => setFilmSound(false) });
 paint(0);
 
 // ---- Étape 6 : la carte du projet de démo ----
