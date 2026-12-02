@@ -141,12 +141,12 @@ const SITE_NAV_LIVE = true;
   if (session) return;
   const SITE = 'https://www.layerpitch.com';
   const T = pageLang === 'en'
-    ? { about: 'About', composers: 'Composers & sound designers', studios: 'Studios', catalog: 'Audio catalog', pricing: 'Pricing', faq: 'FAQ', login: 'Log in', pre: '/en', soon: 'Coming soon', aboutPath: 'about', compPath: 'composers' }
-    : { about: 'À propos', composers: 'Compositeurs & sound designers', studios: 'Studios', catalog: 'Catalogue audio', pricing: 'Tarifs', faq: 'FAQ', login: 'Se connecter', pre: '', soon: 'Bientôt', aboutPath: 'a-propos', compPath: 'compositeurs' };
+    ? { about: 'About', composers: 'Composers & sound designers', catalog: 'Audio catalog', pricing: 'Pricing', faq: 'FAQ', login: 'Log in', pre: '/en', soon: 'Coming soon', aboutPath: 'about', compPath: 'composers' }
+    : { about: 'À propos', composers: 'Compositeurs & sound designers', catalog: 'Catalogue audio', pricing: 'Tarifs', faq: 'FAQ', login: 'Se connecter', pre: '', soon: 'Bientôt', aboutPath: 'a-propos', compPath: 'compositeurs' };
   const q = pageLang === 'en' ? '?lang=en' : '';
   let siteNavHtml;
   if (SITE_NAV_LIVE) {
-    siteNavHtml = `<a href="${SITE}${T.pre}/${T.aboutPath}.html">${esc(T.about)}</a><a href="${SITE}${T.pre}/${T.compPath}.html">${esc(T.composers)}</a><a href="${SITE}${T.pre}/studios.html">${esc(T.studios)}</a>
+    siteNavHtml = `<a href="${SITE}${T.pre}/${T.aboutPath}.html">${esc(T.about)}</a><a href="${SITE}${T.pre}/${T.compPath}.html">${esc(T.composers)}</a>
       <a class="on" href="/shop${q}">${esc(T.catalog)}</a><span class="soon" title="${esc(T.soon)}">${esc(T.pricing)}</span><a href="${SITE}${T.pre}/faq.html">${esc(T.faq)}</a>`;
   } else { siteNavHtml = ''; }
   document.getElementById('siteNav').innerHTML = siteNavHtml;
