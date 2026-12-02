@@ -1369,17 +1369,36 @@ function loadOffice() {
   })();
   return loading;
 }
-const fades = new Map();
+// Sur iPhone, le volume d'un <audio> ne se règle pas : le niveau passe par un gain Web Audio, et l'arrêt par pause().
+const fades = new Map(), levels = new Map(), outs = new Map();
+function wire(a) {
+  if (outs.has(a) || !actx || !actx.createMediaElementSource) return;
+  const g = actx.createGain();
+  g.gain.value = a === lever || a === lift ? 1 : levels.get(a) || 0;
+  actx.createMediaElementSource(a).connect(g).connect(actx.destination);
+  a.volume = 1; outs.set(a, g);
+}
+function setLevel(a, v) {
+  levels.set(a, v);
+  if (outs.has(a)) outs.get(a).gain.value = v; else a.volume = v;
+}
 function fade(a, to) {
   clearInterval(fades.get(a));
   if (to > 0 && a.paused) a.play().catch(() => {});
   fades.set(a, setInterval(() => {
-    const next = a.volume + Math.sign(to - a.volume) * 0.05;
-    if (Math.abs(to - a.volume) <= 0.05) { a.volume = to; if (!to) a.pause(); clearInterval(fades.get(a)); } else a.volume = next;
+    const now = levels.get(a) || 0;
+    if (Math.abs(to - now) <= 0.05) { setLevel(a, to); if (!to) a.pause(); clearInterval(fades.get(a)); }
+    else setLevel(a, now + Math.sign(to - now) * 0.05);
   }, 80));
 }
+function silenceMap() {
+  [drone1, drone2, room].forEach((a) => { clearInterval(fades.get(a)); setLevel(a, 0); a.pause(); });
+  lever.pause(); lift.pause();
+  if (office) office.forEach((g) => { g.gain.cancelScheduledValues(actx.currentTime); g.gain.setValueAtTime(0, actx.currentTime); });
+}
 function mix() {
-  if (!mapOn) { lever.pause(); lift.pause(); }
+  // Son coupé : tout s'arrête net, pour ne rien laisser sous le son d'une autre vidéo.
+  if (!mapOn) { silenceMap(); $('playing').textContent = 'Sound off'; return; }
   const zone = zoneOf[here];
   const layers = mapOn && zone === 'z-bureau' ? LAYERS[here] || 3 : 0;
   if (office) office.forEach((g, i) => g.gain.setTargetAtTime(i < layers ? 0.9 : 0, actx.currentTime, 0.4));
@@ -1426,6 +1445,7 @@ async function setMapSound(on) {
       stopOthers('map');
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
       await actx.resume();
+      [drone1, drone2, room, lift, lever].forEach(wire);
       mix();
       $('playing').textContent = 'Loading sound…';
       await loadOffice();
@@ -1435,6 +1455,8 @@ async function setMapSound(on) {
 }
 $('mapSound').onclick = () => setMapSound(!mapOn);
 stoppers.push({ id: 'map', stop: () => { if (mapOn) setMapSound(false); } });
+// La carte se tait dès qu'elle sort de l'écran.
+new IntersectionObserver(([e]) => { if (!e.isIntersecting && mapOn) setMapSound(false); }).observe(root.closest('.mapbox'));
 arrive('poste');
 
 
