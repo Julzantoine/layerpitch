@@ -103,6 +103,29 @@ const { loadBackstage } = require('./scripts/test-harness.js');
   check('openVideoAtelier(montage) : onglet Projets vidéo, projet sélectionné', /id=p1&montage=cap1$/.test(frame.getAttribute('src') || '') && !frame.hidden && select.value === 'cap1'
     && doc.querySelector('#panelVideoLibrary .video-subpanel[data-video-subpanel="capture"]').classList.contains('active'));
 
+  // Nouvelle barre (new_nav) : cadre « Projet vidéo en cours », sans recharger l'atelier.
+  const panel = doc.getElementById('panelVideoLibrary');
+  const src = frame.getAttribute('src');
+  ev('navTabChanged = function () {}; newNav = { undo: [] }; syncVideoCols();'); // la barre elle-même est testée ailleurs
+  const head = () => panel.querySelector('.nn-montage-head'), tabs = () => panel.querySelector('.nn-montage-tabs');
+  check('cadre : choix du projet, + Nouveau, Suppr., lien de relecture ; colonnes remplacées', !!head() && !head().hidden && head().querySelector('select').value === 'cap1'
+    && ['new', 'delete', 'reviewLink'].every(a => !!head().querySelector(`[data-mt="${a}"]`)) && panel.classList.contains('nn-montage'));
+  check('cadre : onglets Atelier / Versioning / Relecture client / Réglages / Tous les projets', [...tabs().querySelectorAll('[data-mt]')].map(b => b.dataset.mt).join() === 'atelier,versioning,review,settings,all');
+  check('l\'atelier n\'est pas rechargé par le cadre', frame.getAttribute('src') === src);
+  tabs().querySelector('[data-mt="versioning"]').click();
+  check('onglet Versioning : section choisie, onglet allumé', ev('videoView') === 'versioning' && tabs().querySelector('[data-mt="versioning"]').classList.contains('active'));
+  head().querySelector('[data-mt="reviewLink"]').click();
+  check('lien de relecture : ouvre Relecture client', ev('videoView') === 'review');
+  tabs().querySelector('[data-mt="all"]').click();
+  const lines = panel.querySelectorAll('.nn-montage-all .nn-pack-line');
+  check('Tous les projets : une ligne par projet, atelier gardé chargé', lines.length === ev('videoProjects.length') && panel.classList.contains('nn-montage-list') && frame.getAttribute('src') === src);
+  panel.querySelector('.nn-montage-all [data-mt="open"][data-id="cap1"]').click(); await settle();
+  check('rouvrir le projet courant : retour à l\'atelier sans rechargement', !panel.classList.contains('nn-montage-list') && frame.getAttribute('src') === src);
+  ev("switchVideoSubtab('library')");
+  check('« Vidéos » : pas de cadre, bibliothèque gardée', head().hidden && tabs().hidden && panel.classList.contains('nn-videos') && !panel.classList.contains('nn-montage'));
+  ev("switchVideoSubtab('capture'); newNav = null; syncVideoCols();");
+  check('ancienne barre : rien ne change', head().hidden && !panel.classList.contains('nn-montage') && !panel.classList.contains('nn-videos') && !panel.classList.contains('nn-framed'));
+
   console.log(failures ? `\n${failures} échec(s)` : '\nTous les tests passent.');
   process.exit(failures ? 1 : 0);
 })();

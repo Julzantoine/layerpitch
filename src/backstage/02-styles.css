@@ -315,6 +315,15 @@
   .video-zones .video-fold-btn[aria-pressed="true"]#videoAtelierFullBtn { color: #2f80c0; }
   .video-fold-btn[aria-pressed="true"] { border-color: #2f80c0; color: #2f80c0; }
   .video-project-bar { display: none !important; }
+  /* Montage encadré (nouvelle barre) : l'atelier prend la place des deux colonnes ; « Vidéos » garde la bibliothèque. */
+  #panelVideoLibrary.nn-montage .video-col-list, #panelVideoLibrary.nn-montage .video-col-nav,
+  #panelVideoLibrary.nn-videos .video-col-nav, #panelVideoLibrary.nn-videos [data-fold-key="projects"],
+  #panelVideoLibrary.nn-montage #videoZone2, #panelVideoLibrary.nn-montage #videoZone3,
+  #panelVideoLibrary.nn-videos #videoZone2, #panelVideoLibrary.nn-videos #videoZone3 { display: none; }
+  #panelVideoLibrary.nn-videos .video-col-list { display: block; }
+  #panelVideoLibrary.nn-montage .video-cols { margin-top: 0; }
+  #panelVideoLibrary .nn-montage-head[hidden], #panelVideoLibrary .nn-montage-tabs[hidden], #panelVideoLibrary .nn-montage-all[hidden] { display: none; }
+  #panelVideoLibrary.nn-montage-list .video-cols { height: 0; overflow: hidden; visibility: hidden; } /* « Tous les projets » : l'atelier reste chargé */
   .video-project-settings[hidden] { display: none; }
   .video-project-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
   .video-subpanel.view-settings .video-atelier-frame { height: 0; min-height: 0; margin: 0; border: 0; visibility: hidden; }
