@@ -17,7 +17,6 @@ Key facts:
 ## Pages (English)
 
 - [Home, for composers and sound designers](https://www.layerpitch.com/en/): AdReels, presenting adaptive music to studios
-- [For studios](https://www.layerpitch.com/en/studios): Project space, Moodboard, working with a composer
 - [FAQ](https://www.layerpitch.com/en/faq): access, AdReels, projects, pricing, ownership and data
 - [LayerPitch vs Wwise and FMOD](https://www.layerpitch.com/en/layerpitch-vs-wwise-fmod): how LayerPitch differs from audio middleware (presenting and validating music before integration)
 - [LayerPitch vs DISCO, Dropbox and SoundCloud](https://www.layerpitch.com/en/layerpitch-vs-disco-dropbox): how LayerPitch differs from file and catalogue sharing tools (playing adaptive music vs sharing linear tracks)
@@ -25,7 +24,6 @@ Key facts:
 ## Pages (français)
 
 - [Accueil, pour compositeurs et sound designers](https://www.layerpitch.com/)
-- [Studios](https://www.layerpitch.com/studios)
 - [FAQ](https://www.layerpitch.com/faq)
 - [LayerPitch vs Wwise et FMOD](https://www.layerpitch.com/layerpitch-vs-wwise-fmod)
 - [LayerPitch vs DISCO, Dropbox et SoundCloud](https://www.layerpitch.com/layerpitch-vs-disco-dropbox)
