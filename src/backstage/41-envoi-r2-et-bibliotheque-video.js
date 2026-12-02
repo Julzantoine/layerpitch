@@ -691,6 +691,7 @@ function syncVideoCols() {
   if (capPanel) capPanel.classList.toggle('view-settings', showView === 'settings');
   if (el.settings) el.settings.hidden = showView !== 'settings';
   if (window.syncVideoZoneBtns) window.syncVideoZoneBtns();
+  if (typeof syncMontageFrame === 'function') syncMontageFrame(); // nouvelle barre : cadre « Projet vidéo en cours » (41a)
 }
 // Dit à l'atelier (dans le cadre) quelle section montrer ; « Réglages » est la partie du Backstage : l'atelier garde alors sa dernière section.
 function pushVideoView() {

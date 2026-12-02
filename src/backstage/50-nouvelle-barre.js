@@ -283,8 +283,8 @@ function applyNavChoice() {
     const key = old ? 'navNewBar' : 'navOldBar';
     label.dataset.i18n = key; label.textContent = tr(key);
   }
-  if (wanted && !newNav) { buildNewNav(); navTabChanged(); if (typeof renderPacks === 'function') renderPacks(); if (typeof renderCollections === 'function') renderCollections(); if (typeof albumsState !== 'undefined' && albumsState.loaded) renderAlbums(); } // pages Packs et Collections encadrées
-  else if (!wanted && newNav) { removeNewNav(); if (typeof renderPacks === 'function') renderPacks(); if (typeof renderCollections === 'function') renderCollections(); if (typeof albumsState !== 'undefined' && albumsState.loaded) renderAlbums(); }
+  if (wanted && !newNav) { buildNewNav(); navTabChanged(); if (typeof renderPacks === 'function') renderPacks(); if (typeof renderCollections === 'function') renderCollections(); if (typeof albumsState !== 'undefined' && albumsState.loaded) renderAlbums(); if (typeof syncVideoCols === 'function') syncVideoCols(); } // pages Packs et Collections encadrées
+  else if (!wanted && newNav) { removeNewNav(); if (typeof renderPacks === 'function') renderPacks(); if (typeof renderCollections === 'function') renderCollections(); if (typeof albumsState !== 'undefined' && albumsState.loaded) renderAlbums(); if (typeof syncVideoCols === 'function') syncVideoCols(); }
 }
 
 (function initNewNav() {
