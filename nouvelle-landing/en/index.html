@@ -619,6 +619,12 @@ if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute
   .path li + li::before { content: "→"; opacity: .45; }
   .path a { font-size: 18px; font-weight: 600; color: inherit; text-decoration: none; border-bottom: 3px solid #35c3dc; padding-bottom: 2px; }
   .path a:hover { border-bottom-color: #1f73b4; }
+  /* plein écran des vidéos (surtout pour le téléphone) */
+  .demo-video { position: relative; }
+  .fs-btn { position: absolute; z-index: 3; top: 16px; right: 16px; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 1px solid rgba(255,255,255,0.35); border-radius: 10px; background: rgba(8,16,27,0.78); color: #fff; cursor: pointer; }
+  .fs-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .film { position: relative; }
+  video:fullscreen { background: #000; object-fit: contain; border-radius: 0; }
 </style>
 <!-- ld:start (généré par scripts/landing-structured-data.js, ne pas modifier à la main) -->
 <script type="application/ld+json">
@@ -1040,7 +1046,7 @@ render();
   btn.onclick = () => { const on = v.muted; if (on) stopOthers('depot'); setSound(on); if (on) v.play().catch(() => { v.controls = true; }); };
   v.addEventListener('volumechange', () => { if (!v.muted) stopOthers('depot'); });
   if (still) v.controls = true;
-  new IntersectionObserver(([e]) => { if (!e.isIntersecting) v.pause(); else if (!still) v.play().catch(() => { v.controls = true; }); }, { threshold: .35 }).observe(v);
+  new IntersectionObserver(([e]) => { if (!e.isIntersecting) { if (!v.dataset.fs) v.pause(); } else if (!still) v.play().catch(() => { v.controls = true; }); }, { threshold: .35 }).observe(v);
   stoppers.push({ id: 'depot', stop: () => setSound(false) });
 }
 
@@ -1051,10 +1057,39 @@ render();
   setSound(false);
   btn.onclick = () => { const on = client.muted; if (on) stopOthers('client'); setSound(on); if (on) client.play().catch(() => { client.controls = true; }); };
   client.addEventListener('volumechange', () => { if (!client.muted) stopOthers('client'); });
-  const seen = new IntersectionObserver((entries) => entries.forEach(({ target: v, isIntersecting }) => { if (!isIntersecting) v.pause(); else if (!still) v.play().catch(() => { v.controls = true; }); }), { threshold: .35 });
+  const seen = new IntersectionObserver((entries) => entries.forEach(({ target: v, isIntersecting }) => { if (!isIntersecting) { if (!v.dataset.fs) v.pause(); } else if (!still) v.play().catch(() => { v.controls = true; }); }), { threshold: .35 });
   document.querySelectorAll('.adreel-vid').forEach((v) => { if (still) v.controls = true; seen.observe(v); });
   stoppers.push({ id: 'client', stop: () => setSound(false) });
 }
+
+// Plein écran : sur iPhone seule la vidéo elle-même peut l'occuper (webkitEnterFullscreen).
+const FS_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
+function addFullscreen(v, host) {
+  const b = el('button', { type: 'button', className: 'fs-btn', innerHTML: FS_ICON });
+  b.setAttribute('aria-label', 'Full screen'); b.title = 'Full screen';
+  let hadControls = false;
+  const leave = () => {
+    if (!v.dataset.fs) return;
+    delete v.dataset.fs; v.controls = hadControls;
+    if (v.loop && !still) v.play().catch(() => {});
+  };
+  v.addEventListener('webkitendfullscreen', leave);
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach((n) => document.addEventListener(n, () => {
+    if (!(document.fullscreenElement || document.webkitFullscreenElement)) leave();
+  }));
+  b.onclick = (e) => {
+    e.stopPropagation();
+    hadControls = v.controls; v.dataset.fs = '1'; v.controls = true;
+    if (v.id === 'vid') { if (v.paused) playScene(); } else v.play().catch(() => {});
+    const go = () => {
+      const req = v.requestFullscreen || v.webkitRequestFullscreen;
+      try { if (req) { const p = req.call(v); if (p && p.catch) p.catch(leave); } else v.webkitEnterFullscreen(); } catch (err) { leave(); }
+    };
+    if (v.requestFullscreen || v.readyState >= 1) go(); else v.addEventListener('loadedmetadata', go, { once: true });
+  };
+  host.appendChild(b);
+}
+document.querySelectorAll('.demo-video video').forEach((v) => addFullscreen(v, v.parentElement));
 
 // Tête de lecture sous les captures qui démarrent seules : on voit que la vidéo est en cours. Non cliquable.
 document.querySelectorAll('.demo-video video').forEach((v) => {
@@ -1217,7 +1252,11 @@ function playScene() {
   $('play').textContent = '❚❚ Pause';
 }
 function pauseScene() { vid.pause(); A.pause(); B.pause(); $('play').textContent = '▶ Play the scene'; }
-$('play').onclick = vid.onclick = () => (vid.paused ? playScene() : pauseScene());
+$('play').onclick = () => (vid.paused ? playScene() : pauseScene());
+vid.onclick = () => { if (!vid.dataset.fs) $('play').onclick(); };
+// En plein écran, ce sont les commandes du lecteur du téléphone qui agissent : le son de la version suit.
+vid.addEventListener('pause', () => { cur.pause(); });
+addFullscreen(vid, vid.parentElement);
 vid.onwaiting = () => cur.pause();
 vid.onplaying = () => { cur.currentTime = vid.currentTime; cur.play().catch(() => {}); };
 vid.onended = pauseScene;
