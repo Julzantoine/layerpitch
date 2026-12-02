@@ -630,7 +630,10 @@ if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute
   .framed > .demo-video, .framed > .film { box-shadow: none; }
   .framed .demo-bar small, .framed p.note { color: #4a5260; }
   .linkrow.out { justify-content: center; margin: 22px 0 0; }
-  .linkrow.out .btn { background: #fff; border-color: #fff; color: #1c3d5c; }
+  .linkrow.out { margin-bottom: 30px; }
+  .linkrow.out .btn { background: #fff; border: 3px solid #fff; color: #10304d; font-size: 19px; font-weight: 700; padding: 17px 30px; border-radius: 14px; box-shadow: 7px 7px 0 #35c3dc, 14px 14px 0 #0f3f66; transition: transform .15s, box-shadow .15s; }
+  .linkrow.out .btn:hover, .linkrow.out .btn:focus-visible { transform: translate(3px, 3px); box-shadow: 4px 4px 0 #35c3dc, 8px 8px 0 #0f3f66; }
+  @media (max-width: 640px) { .linkrow.out .btn { font-size: 16px; padding: 15px 18px; margin-right: 14px; text-align: center; } }
   /* pause au toucher : le symbole n’apparaît que pendant la pause */
   .held { position: absolute; z-index: 2; left: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: rgba(8,16,27,0.72); pointer-events: none; }
   .held::after { content: ""; position: absolute; left: 25px; top: 19px; border-style: solid; border-width: 13px 0 13px 21px; border-color: transparent transparent transparent #fff; }
@@ -1295,10 +1298,21 @@ $('play').onclick = () => {
 tapToPause(vid, vid.parentElement);
 vid.addEventListener('pause', () => { cur.pause(); });
 addFullscreen(vid, vid.parentElement);
-vid.onwaiting = () => cur.pause();
-vid.onplaying = () => { if (filmSound) playTrack(); };
-new IntersectionObserver(([e]) => { if (!e.isIntersecting) { if (!vid.dataset.fs) vid.pause(); } else if (!still && !vid.dataset.held) playPicture(); }, { threshold: .35 }).observe(vid);
-vid.ontimeupdate = () => { if (filmSound && !vid.paused && cur.paused) playTrack(); if (!vid.paused && cur.seekable.length && cur.seekable.end(0) > vid.currentTime && Math.abs(cur.currentTime - vid.currentTime) > 0.25) cur.currentTime = vid.currentTime; paint(vid.currentTime); };
+// La musique ne doit jamais être coupée ni déplacée pour suivre l'image : c'est l'image, muette, qui se recale sur elle.
+A.loop = B.loop = true;
+let lastAlign = 0;
+vid.onplaying = () => { if (filmSound && cur.paused) playTrack(); };
+// La scène ne s'arrête que lorsqu'elle est entièrement sortie de l'écran : un petit défilement ne coupe pas la musique.
+new IntersectionObserver(([e]) => {
+  if (!e.isIntersecting) { if (!vid.dataset.fs) vid.pause(); }
+  else if (e.intersectionRatio >= .35 && vid.paused && !still && !vid.dataset.held) playPicture();
+}, { threshold: [0, .35] }).observe(vid);
+vid.ontimeupdate = () => {
+  if (filmSound && !vid.paused && !cur.paused && !vid.seeking && Math.abs(cur.currentTime - vid.currentTime) > 0.6 && Date.now() - lastAlign > 3000) {
+    lastAlign = Date.now(); vid.currentTime = cur.currentTime;
+  }
+  paint(vid.currentTime);
+};
 function version(a) {
   const wasPlaying = filmSound && !vid.paused;
   cur.pause(); cur = a;
