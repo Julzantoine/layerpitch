@@ -770,7 +770,7 @@ if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute
   <div class="sheet adreel">
     <figure class="demo-video"><video class="adreel-vid" id="vClient" src="../media/client.mp4" poster="../media/client.jpg" muted loop playsinline preload="none" style="aspect-ratio: 1260 / 960" aria-label="Client side: the AdReel page, the layers of a piece, then the gameplay video"></video></figure>
     <div class="demo-bar"><button type="button" class="btn" id="vClientSound" aria-pressed="false">Turn sound on</button><small>What your client sees and hears.</small></div>
-    <div class="linkrow"><a class="btn see-it" href="https://beta.layerpitch.com/julzantoine/forjoe" target="_blank" rel="noopener" onclick="window.umami && window.umami.track('landing_demo_click')">See for yourself!</a></div>
+    <div class="linkrow"><a class="btn see-it" href="https://beta.layerpitch.com/julzantoine/forjoe" target="_blank" rel="noopener" onclick="window.umami && window.umami.track('landing_demo_click'); window.lpLog && window.lpLog('demo_link')">See for yourself!</a></div>
     <p class="note">Your client opens it in their browser and plays with the music themselves.</p>
   </div>
 </section>
@@ -1417,10 +1417,28 @@ $('finalLogo').innerHTML = logoSvg('#fff', '#08101b');
 })();
 </script>
 <script>
-// Mesures d'usage de la page (Umami, sans cookie) : démo, repères de navigation, profondeur de lecture, tutoriels.
+// Mesures d'usage de la page (Umami + notre base, sans cookie) : démo, repères de navigation, profondeur de lecture, tutoriels.
 (function(){
   var lang=document.documentElement.lang.slice(0,2), seen={};
-  function track(name, data){ if(window.umami) window.umami.track(name, Object.assign({lang:lang}, data||{})); }
+  // Notre base (tableau « Accueil » de l'admin) : identifiant tiré au hasard pour la visite, seulement sur le site public.
+  var live=/(^|\.)layerpitch\.com$/.test(location.hostname), visit='';
+  try { visit=sessionStorage.getItem('lp_visit'); if(!visit){ visit='v'+Math.random().toString(36).slice(2)+Date.now().toString(36); sessionStorage.setItem('lp_visit',visit); } }
+  catch(e){ visit='v'+Math.random().toString(36).slice(2); }
+  function log(name, target){
+    if(!live) return;
+    var o=typeof lpOrigin==='function'?lpOrigin():{};
+    var detail={lang:lang, device:matchMedia('(max-width: 760px)').matches?'mobile':'desktop',
+      origin:[o.utm_source,o.utm_medium,o.utm_campaign].filter(Boolean).join(' / '), target:target==null?'':String(target)};
+    try { fetch(LAYERPITCH_SUPABASE_URL+'/rest/v1/rpc/log_landing_event', { method:'POST', keepalive:true,
+      headers:{'Content-Type':'application/json', apikey:LAYERPITCH_ANON_KEY, Authorization:'Bearer '+LAYERPITCH_ANON_KEY},
+      body:JSON.stringify({p_session_id:visit, p_event_name:name, p_detail:detail}) }).catch(function(){}); } catch(e){}
+  }
+  window.lpLog=log;
+  document.addEventListener('DOMContentLoaded', function(){ log('visit'); });
+  function track(name, data){
+    if(window.umami) window.umami.track(name, Object.assign({lang:lang}, data||{}));
+    var d=data||{}; log(name.replace('landing_',''), d.layer||d.section||d.target);
+  }
   function once(key, name, data){ if(!seen[key]){ seen[key]=1; track(name, data); } }
   document.addEventListener('click', function(e){
     if(!e.isTrusted) return;
@@ -1475,6 +1493,7 @@ $('finalLogo').innerHTML = logoSvg('#fff', '#08101b');
         });
         if (res.ok) {
           window.umami && window.umami.track('landing_signup', { intent: 'beta' });
+          window.lpLog && window.lpLog('signup');
           msg.textContent = '';
           form.innerHTML = '<div class="ok">Thanks, we’ll keep you posted ✓ <a href="https://beta.layerpitch.com/layerpitch-backstage.html?tuto&amp;lang=en" target="_blank" rel="noopener">Take the tutorial</a></div>';
           document.getElementById('tutoPopupTitle').textContent = 'Thanks, your invite is on its way!';
