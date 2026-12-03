@@ -63,7 +63,8 @@ async function setupCaptureTrigger(pack, container, opts) {
   captureBtn.type = 'button';
   captureBtn.className = 'video-capture-trigger-btn';
   captureBtn.textContent = tr('atelierChooseVideoBtn');
-  captureBtn.addEventListener('click', () => { if (!videoCaptureState) openVideoCaptureDialog(); }); // pas pendant une prise : elle se perdrait
+  // Pas pendant une prise : elle se perdrait. Nouvelle barre (03/12) : la vidéo choisie va au projet ouvert, jamais à un montage neuf.
+  captureBtn.addEventListener('click', () => { if (!videoCaptureState) openVideoCaptureDialog(document.body.classList.contains('atelier-tabs') ? (new URLSearchParams(location.search).get('montage') || undefined) : undefined); });
   container.insertBefore(captureBtn, container.firstChild);
   // &montage=<id> (Backstage → Vidéo → Versioning, bloc vidéo d'un AdReel, espace studio) : ce montage sauvegardé s'ouvre dès que
   // la vidéo est choisie -- le dialogue s'ouvre tout de suite.
@@ -115,15 +116,16 @@ let openVideoCaptureDialog = () => {};
   // Ouverture du dialogue ; montageId (facultatif) : montage sauvegardé à ouvrir dans la foulée. La vidéo n'étant jamais
   // sauvegardée avec le montage (seul son nom), elle se choisit ici -- sur le disque, ou (admin, 26/09) directement dans
   // la bibliothèque vidéo du compositeur, la vidéo d'origine présélectionnée si elle s'y trouve.
-  openVideoCaptureDialog = async (montageId) => {
+  openVideoCaptureDialog = async (montageId, opts) => {
+    const pickByHand = !!(opts && opts.pick); // « Changer de vidéo » : rien n'est chargé d'office
     pendingMontageId = montageId || window.__lpTutoMontageId || null; // __lpTutoMontageId : leçon « Les pas » (atelier-lecons.js), montage déjà prêt à ouvrir avec la vidéo
     pendingMontage = null;
     montageBaseId = null;
     montageNote.hidden = true;
     libPick.hidden = true;
     libStatus.textContent = '';
-    setLoading(!!montageId); // pas pour la leçon (__lpTutoMontageId) : elle montre la zone de dépôt
-    if (montageId) { libPick.hidden = false; libStatus.textContent = tr('captureLibraryDownloading'); }
+    setLoading(!!montageId && !pickByHand); // pas pour la leçon (__lpTutoMontageId) : elle montre la zone de dépôt
+    if (montageId && !pickByHand) { libPick.hidden = false; libStatus.textContent = tr('captureLibraryDownloading'); }
     if (!dialog.open) dialog.showModal(); // déjà ouvert (pack republié pendant le choix) : showModal() lèverait une erreur
     if (pendingMontageId) {
       try {
@@ -163,7 +165,7 @@ let openVideoCaptureDialog = () => {};
     if (!match) { setLoading(false); libStatus.textContent = ''; }
     if (wanted && !match) libStatus.textContent = tr('captureLibraryNoMatch').replace('{video}', wanted);
     // Montage à rouvrir dont la vidéo d'origine est dans la bibliothèque : on la charge directement, sans redemander (06/11).
-    if (match && dialog.open) libBtn.click();
+    if (match && dialog.open && !pickByHand) libBtn.click();
   };
   let libAbort = null; // téléchargement de la bibliothèque en cours (arrêté par Annuler)
   libBtn.addEventListener('click', async () => {

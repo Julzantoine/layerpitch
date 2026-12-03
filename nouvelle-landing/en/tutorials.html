@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="../affichage.js?v=1796299391877"></script>
+<script src="../affichage.js?v=1796331278808"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- Aperçu des liens (LinkedIn, WhatsApp...) : titre et description de la page ; image provisoire = la carte des chemins (à valider). -->
@@ -13,14 +13,14 @@
 <meta property="og:locale" content="en_GB">
 <meta property="og:url" content="https://www.layerpitch.com/en/tutorials">
 <meta property="og:title" content="LayerPitch — Tutorials">
-<meta property="og:description" content="Three short lessons to try LayerPitch without an account: vertical layering, vertical branching and building an AdReel.">
+<meta property="og:description" content="Four short lessons to try LayerPitch without an account: vertical layering, vertical branching, building an AdReel and walking a level map.">
 <meta property="og:image" content="https://www.layerpitch.com/assets/og-carte-en.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="LayerPitch — Tutorials">
-<meta name="twitter:description" content="Three short lessons to try LayerPitch without an account: vertical layering, vertical branching and building an AdReel.">
+<meta name="twitter:description" content="Four short lessons to try LayerPitch without an account: vertical layering, vertical branching, building an AdReel and walking a level map.">
 <meta name="twitter:image" content="https://www.layerpitch.com/assets/og-carte-en.png">
 <title>LayerPitch — Tutorials</title>
-<meta name="description" content="Three short lessons to try LayerPitch without an account: vertical layering, vertical branching and building an AdReel.">
+<meta name="description" content="Four short lessons to try LayerPitch without an account: vertical layering, vertical branching, building an AdReel and walking a level map.">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
   :root {
@@ -203,6 +203,7 @@
   .join-small { font-size: 12.5px; opacity: .75; margin: 10px 0 0; }
   .join-small a { color: inherit; text-decoration: underline; }
 </style>
+<link rel="stylesheet" href="../charte-pages.css?v=1796331278808">
 <!-- ld:start (généré par scripts/landing-structured-data.js, ne pas modifier à la main) -->
 <script type="application/ld+json">
 {
@@ -441,13 +442,14 @@
 
 <header class="hero wrap" style="padding-bottom:0">
   <h1>Try it yourself</h1>
-  <p class="lessons-sub">Three short lessons, in your browser, no account needed.</p>
+  <p class="lessons-sub">Four short lessons, in your browser, no account needed.</p>
 </header>
 
 <main class="wrap lessons">
   <div class="lesson"><div><h2>Vertical layering</h2><p>Stack layers, with buttons or a slider.</p></div><a class="btn btn-secondary" href="https://beta.layerpitch.com/layerpitch-backstage.html?tuto&amp;lesson=additive&amp;lang=en" target="_blank" rel="noopener">Take the lesson</a></div>
   <div class="lesson"><div><h2>Vertical branching</h2><p>Loops locked together, switched with a click.</p></div><a class="btn btn-secondary" href="https://beta.layerpitch.com/layerpitch-backstage.html?tuto&amp;lesson=embranchement&amp;lang=en" target="_blank" rel="noopener">Take the lesson</a></div>
   <div class="lesson"><div><h2>Create your AdReel</h2><p>Build an AdReel for a studio, preview it and send it.</p></div><a class="btn btn-secondary" href="https://beta.layerpitch.com/layerpitch-backstage.html?tuto&amp;lesson=adreel&amp;lang=en" target="_blank" rel="noopener">Take the lesson</a></div>
+  <div class="lesson"><div><h2>Using co-creation tools: the interactive music map</h2><p>Walk through a level’s music map that has already been built.</p></div><a class="btn btn-secondary" href="https://beta.layerpitch.com/layerpitch-backstage.html?tuto&amp;lesson=pj-map-walk&amp;lang=en" target="_blank" rel="noopener">Take the lesson</a></div>
 </main>
 
 <div class="cta-band">
@@ -482,6 +484,17 @@ document.getElementById('join').addEventListener('submit', async (e) => {
     });
     if (!res.ok) { msg.textContent = 'Something went wrong, please try again.'; return; }
     window.umami && window.umami.track('landing_signup', { intent: 'beta', page: 'tutorials' });
+    // Compté aussi dans l'onglet admin « Accueil » (même identifiant de visite que l'accueil, site public seulement).
+    if (/(^|\.)layerpitch\.com$/.test(location.hostname)) {
+      let visit = '';
+      try { visit = sessionStorage.getItem('lp_visit') || ''; } catch (err) {}
+      if (!visit) visit = 'v' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+      fetch('https://ypygllyjfynrnvapufow.supabase.co/rest/v1/rpc/log_landing_event', { method: 'POST', keepalive: true,
+        headers: { 'Content-Type': 'application/json', apikey: key, Authorization: `Bearer ${key}` },
+        body: JSON.stringify({ p_session_id: visit, p_event_name: 'signup', p_detail: { lang: 'en', target: 'tutoriels',
+          device: matchMedia('(max-width: 760px)').matches ? 'mobile' : 'desktop',
+          origin: [origin.utm_source, origin.utm_medium, origin.utm_campaign].filter(Boolean).join(' / ') } }) }).catch(() => {});
+    }
     msg.textContent = 'Thanks, we’ll keep you posted ✓';
     form.remove();
   } catch (err) { msg.textContent = 'Could not send (connection?), please try again.'; }

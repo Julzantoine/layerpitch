@@ -12,7 +12,7 @@
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
 <script src="https://unpkg.com/wasm-media-encoders@0.7.0/dist/umd/WasmMediaEncoder.min.js" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796299391877">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796331278808">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -2515,22 +2515,22 @@
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1796299391877"></script>
-<script src="layerpitch-i18n.js?v=1796299391877"></script>
-<script src="layerpitch-import-engine.js?v=1796299391877"></script>
-<script src="layerpitch-appearance.js?v=1796299391877"></script>
-<script src="layerpitch-font-picker.js?v=1796299391877"></script>
-<script src="layerpitch-album-shared.js?v=1796299391877"></script>
-<script src="layerpitch-album-editor.js?v=1796299391877"></script>
-<script src="layerpitch-shell.js?v=1796299391877"></script>
-<script src="layerpitch-social-icons.js?v=1796299391877"></script>
-<script src="layerpitch-notify.js?v=1796299391877"></script>
-<script src="layerpitch-image-resize.js?v=1796299391877"></script>
-<script src="layerpitch-version-check.js?v=1796299391877"></script>
-<script src="layerpitch-guide.js?v=1796299391877"></script>
-<script src="layerpitch-lesson-previews.js?v=1796299391877"></script>
-<script src="layerpitch-help.js?v=1796299391877"></script>
-<script src="player.js?v=1796299391877"></script>
+<script src="layerpitch-tuto.js?v=1796331278808"></script>
+<script src="layerpitch-i18n.js?v=1796331278808"></script>
+<script src="layerpitch-import-engine.js?v=1796331278808"></script>
+<script src="layerpitch-appearance.js?v=1796331278808"></script>
+<script src="layerpitch-font-picker.js?v=1796331278808"></script>
+<script src="layerpitch-album-shared.js?v=1796331278808"></script>
+<script src="layerpitch-album-editor.js?v=1796331278808"></script>
+<script src="layerpitch-shell.js?v=1796331278808"></script>
+<script src="layerpitch-social-icons.js?v=1796331278808"></script>
+<script src="layerpitch-notify.js?v=1796331278808"></script>
+<script src="layerpitch-image-resize.js?v=1796331278808"></script>
+<script src="layerpitch-version-check.js?v=1796331278808"></script>
+<script src="layerpitch-guide.js?v=1796331278808"></script>
+<script src="layerpitch-lesson-previews.js?v=1796331278808"></script>
+<script src="layerpitch-help.js?v=1796331278808"></script>
+<script src="player.js?v=1796331278808"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -17242,7 +17242,7 @@ function videoMontageFields(v) {
 // video_capture_versions. Rien de neuf en base : « + Nouveau » crée un montage vide (nom + pack), l'atelier s'ouvre dessus, la vidéo s'y choisit.
 // Palier qui enregistre les montages (versioning 'saved') ; sans lui, l'atelier s'ouvre comme avant (choix du pack dans l'atelier), sans projet.
 // Colonnes de la section Vidéo (09/11) : 1 = projets, 2 = sections du projet choisi, 3 = contenu (voir 03-ecran-et-scripts.html).
-let videoView = 'atelier'; // 'atelier' | 'versioning' | 'review' | 'settings'
+let videoView = 'atelier'; // 'atelier' | 'versioning' | 'publish' (nouvelle barre) | 'review' | 'settings'
 function videoColsEls() {
   const g = id => document.getElementById(id);
   return { cols: g('videoCols'), nav: g('videoColNav'), navTitle: g('videoColNavTitle'), list: g('videoProjectList'), solo: g('videoAtelierSoloItem'), newBtn: g('videoProjectNewBtn'), settings: g('videoProjectSettings') };
@@ -17273,7 +17273,16 @@ function syncVideoCols() {
 function pushVideoView() {
   const frame = document.getElementById('videoAtelierFrame');
   if (!frame || !frame.contentWindow || !frame.getAttribute('src')) return;
-  try { frame.contentWindow.postMessage({ source: 'lp-backstage', type: 'atelierView', view: videoView === 'settings' ? 'atelier' : videoView }, location.origin); } catch (e) { /* cadre pas prêt : il redemandera au chargement */ }
+  try { frame.contentWindow.postMessage({ source: 'lp-backstage', type: 'atelierView', view: videoView === 'settings' ? 'atelier' : videoView, tabs: !!document.querySelector('#panelVideoLibrary.nn-montage') }, location.origin); } catch (e) { /* cadre pas prêt : il redemandera au chargement */ }
+}
+// Leçons « Versioning vidéo » (03/12) : le bouton « Atelier » est caché tant que les colonnes n'ont pas été synchronisées (et sa section peut
+// être repliée sur cet appareil) : la bulle n'avait rien à mettre en surbrillance.
+function showVideoAtelierEntry() {
+  syncVideoCols();
+  const sec = document.querySelector('#videoColList [data-fold-key="projects"]');
+  if (sec && sec.classList.contains('folded')) sec.querySelector('.video-col-sechead').click();
+  const list = document.getElementById('videoZone2');
+  if (list && list.getAttribute('aria-pressed') === 'false') list.click();
 }
 function setVideoView(view) {
   videoView = view;
@@ -17626,6 +17635,15 @@ function montageOpen(id, leaveList) {
   else syncVideoCols();
 }
 
+// L'atelier demande un onglet (« Publier → », « Aller à l'atelier », retour en plein écran).
+window.addEventListener('message', e => {
+  const frame = document.getElementById('videoAtelierFrame');
+  if (e.origin !== location.origin || !frame || e.source !== frame.contentWindow || !e.data || e.data.source !== 'lp-atelier' || e.data.type !== 'gotoView') return;
+  if (!['atelier', 'publish'].includes(e.data.view)) return;
+  montageViewAll = false;
+  setVideoView(e.data.view);
+});
+
 function syncMontageFrame() {
   const panel = document.getElementById('panelVideoLibrary');
   if (!panel) return;
@@ -17633,7 +17651,10 @@ function syncMontageFrame() {
   try { framed = !!newNav; } catch (e) { framed = false; } // avant la mise en place de la barre
   const active = name => !!panel.querySelector(`.video-subpanel.active[data-video-subpanel="${name}"]`);
   const montage = framed && active('capture') && videoProjectsMode();
+  const was = panel.classList.contains('nn-montage');
   panel.classList.toggle('nn-montage', montage);
+  // Cadre posé ou retiré (aller-retour avec l'ancienne barre) : l'atelier est prévenu ; « Publier » n'existe que sous le cadre.
+  if (was !== montage) { if (!montage && videoView === 'publish') videoView = 'atelier'; pushVideoView(); }
   panel.classList.toggle('nn-videos', framed && active('library'));
   panel.classList.toggle('nn-framed', montage);
   const cur = videoProjects.find(p => p.id === videoProjectSelectedId);
@@ -17651,7 +17672,7 @@ function syncMontageFrame() {
       <button class="btn btn-small" type="button" data-mt="reviewLink" data-adv>${tr('montageReviewLink')}</button>` : ''}
     </div>`;
   ui.tabs.hidden = !cur;
-  const tabs = [['atelier', 'videoViewAtelier'], ['versioning', 'videoViewVersioning'], ['review', 'videoViewReview'], ['settings', 'videoViewSettings']];
+  const tabs = [['atelier', 'videoViewAtelier'], ['versioning', 'videoViewVersioning'], ['publish', 'videoViewPublish'], ['review', 'videoViewReview'], ['settings', 'videoViewSettings']];
   ui.tabs.innerHTML = tabs.map(([key, label]) => `<button type="button" class="nn-pack-tab${!montageViewAll && videoView === key ? ' active' : ''}" data-mt="${key}"${key === 'review' || key === 'settings' ? ' data-adv' : ''}>${tr(label)}</button>`).join('')
     + `<button type="button" class="nn-pack-tab nn-pack-tab-all${montageViewAll ? ' active' : ''}" data-mt="all">${tr('montageAllTab')}</button>`;
   ui.all.hidden = !montageViewAll;
@@ -18446,7 +18467,9 @@ function lessonsAccessOpen() { return flagOpen('in_app_lessons'); }
 // Pour débloquer un thème (par exemple « pitch », quand les leçons AdReel seront refaites) : l'ajouter à cette liste.
 const LESSON_THEMES_OPEN = ['engine', 'pitch']; // 'preprod' (leçons Projet sur « Dernier Étage ») refermé le 19/11 le temps que Jules-Antoine les vérifie ; accord Protocol Interactive reçu
 // `adminOnly` (sur une leçon) : réservée aux admins même dans un thème ouvert, le temps que sa fonction ait son feu vert (leçon « hybrid »).
-function lessonOpenToMe(lesson) { return !lesson || ((LESSON_THEMES_OPEN.includes(lesson.theme) && !lesson.adminOnly) || (isTutoMode() ? tutoFullAccess : currentUserIsAdmin)); }
+// Leçons ouvertes une par une alors que leur thème reste fermé (03/12 : la balade dans la carte, liée depuis la page Tutoriels du site).
+const LESSONS_OPEN_ALONE = ['pj-map-walk'];
+function lessonOpenToMe(lesson) { return !lesson || (((LESSON_THEMES_OPEN.includes(lesson.theme) || LESSONS_OPEN_ALONE.includes(lesson.id)) && !lesson.adminOnly) || (isTutoMode() ? tutoFullAccess : currentUserIsAdmin)); }
 function lessonPlayable(lesson) { return lessonOpenToMe(lesson) && (!isTutoMode() || tutoFullAccess || lessonIsPublic(lesson)); }
 // URL de chaque fichier d'exemple (nom de fichier -> URL), à renseigner quand les fichiers seront en ligne (stockage
 // des médias, avec CORS ouvert à l'origine du Backstage). Tant qu'un nom manque, le bouton « Utiliser » n'apparaît pas.
@@ -19658,7 +19681,7 @@ const LESSONS = [
     { titleKey: 'lvWelcomeTitle', textKey: 'lvWelcomeText' },
     { selector: '.nav-item[data-tab="videoLibrary"]', titleKey: 'lvVideoTabTitle', textKey: 'lvVideoTabText',
       done: () => !!document.querySelector('.backstage-panel[data-panel="videoLibrary"].active') },
-    { selector: '#panelVideoLibrary [data-video-subtab="capture"]:not([hidden])', titleKey: 'lvAtelierTabTitle', textKey: 'lvAtelierTabText',
+    { selector: '#videoAtelierSoloItem', enter: () => showVideoAtelierEntry(), titleKey: 'lvAtelierTabTitle', textKey: 'lvAtelierTabText',
       done: () => !!document.querySelector('#panelVideoLibrary .video-subpanel[data-video-subpanel="capture"].active') },
     // La suite se passe DANS l'atelier (ses propres bulles) ; cette étape avance seule quand l'atelier a fini sa partie.
     // 05/11 : l'atelier en plein écran avant de commencer (dans le cadre, il était trop petit et les cibles sortaient de l'écran).
@@ -19674,9 +19697,9 @@ const LESSONS = [
     { selector: '.nav-item[data-tab="content"]', titleKey: 'lvAdreelTitle', textKey: 'lvAdreelText', done: () => !!document.querySelector('.nav-item[data-tab="content"].active') },
     { selector: '#btnAddVideoBlock', titleKey: 'laAddVideoTitle', textKey: 'laAddVideoText', clickDone: true, done: () => blocks.some(b => b.type === 'video') },
     { selector: '.block-editor-card[data-type="video"] [data-role="addBtn"]', titleKey: 'laVideoItemTitle', textKey: 'laVideoItemText', clickDone: true, done: () => blocks.some(b => b.type === 'video' && (b.videos || []).length >= 1) },
-    { selector: '.block-editor-card[data-type="video"] [data-role="sourceRadio"][value="library"]', titleKey: 'laVideoSourceTitle', textKey: 'laVideoSourceText',
-      done: () => lessonAdreelVideo() && lessonAdreelVideo().source === 'library' },
-    { selector: '.block-editor-card[data-type="video"] [data-role="librarySelect"]', titleKey: 'lvBlockPickTitle', textKey: 'lvBlockPickText',
+    { selector: '.block-editor-card[data-type="video"] [data-role="sourceRadio"][value="montage"]', titleKey: 'lvBlockSourceTitle', textKey: 'lvBlockSourceText',
+      done: () => !!document.querySelector('.block-editor-card[data-type="video"] [data-role="sourceRadio"][value="montage"]:checked') },
+    { selector: '.block-editor-card[data-type="video"] [data-role="montageSelect"]', titleKey: 'lvBlockPickTitle', textKey: 'lvBlockPickText',
       done: () => !!(lessonAdreelVideo() && lessonAdreelVideo().montageId) },
     { selector: '.block-editor-card[data-type="video"] [data-role="versionSelect"]', titleKey: 'lvBlockVersionTitle', textKey: 'lvBlockVersionText' },
     { selector: '.block-editor-card[data-type="video"] [data-role="versionShown"]', titleKey: 'lvBlockMenuTitle', textKey: 'lvBlockMenuText' },
@@ -19690,7 +19713,7 @@ const LESSONS = [
     { titleKey: 'lvpWelcomeTitle', textKey: 'lvpWelcomeText' },
     { selector: '.nav-item[data-tab="videoLibrary"]', titleKey: 'lvVideoTabTitle', textKey: 'lvVideoTabText',
       done: () => !!document.querySelector('.backstage-panel[data-panel="videoLibrary"].active') },
-    { selector: '#panelVideoLibrary [data-video-subtab="capture"]:not([hidden])', titleKey: 'lvAtelierTabTitle', textKey: 'lvAtelierTabText',
+    { selector: '#videoAtelierSoloItem', enter: () => showVideoAtelierEntry(), titleKey: 'lvAtelierTabTitle', textKey: 'lvAtelierTabText',
       done: () => !!document.querySelector('#panelVideoLibrary .video-subpanel[data-video-subpanel="capture"].active') },
     { selector: '#videoAtelierFullBtn', titleKey: 'lvFullTitle', textKey: 'lvFullText', done: () => document.body.classList.contains('video-atelier-full') },
     { selector: '#videoAtelierFrame', titleKey: 'lvpInAtelierTitle', textKey: 'lvpInAtelierText', done: () => atelierLessonFinished },

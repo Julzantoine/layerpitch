@@ -13,14 +13,14 @@
 <meta property="og:site_name" content="LayerPitch">
 <meta property="og:locale" content="en_GB">
 <meta property="og:url" content="https://www.layerpitch.com/en/">
-<meta property="og:title" content="LayerPitch — Composers &amp; sound designers: one link, every version">
+<meta property="og:title" content="LayerPitch — Game music: one link, every version">
 <meta property="og:description" content="Composers and sound designers, present your adaptive music the way it reacts to the game, with no integration and no middleware.">
 <meta property="og:image" content="https://www.layerpitch.com/assets/og-accueil-en.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="LayerPitch — Composers &amp; sound designers: one link, every version">
+<meta name="twitter:title" content="LayerPitch — Game music: one link, every version">
 <meta name="twitter:description" content="Composers and sound designers, present your adaptive music the way it reacts to the game, with no integration and no middleware.">
 <meta name="twitter:image" content="https://www.layerpitch.com/assets/og-accueil-en.png">
-<title>LayerPitch — Composers &amp; sound designers: one link, every version</title>
+<title>LayerPitch — Game music: one link, every version</title>
 <meta name="description" content="Composers and sound designers, present your adaptive music the way it reacts to the game, with no integration and no middleware.">
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem('lp_theme'),c=localStorage.getItem('lp_contrast');
 if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='night';if(!c&&matchMedia('(prefers-contrast: more)').matches)c='high';
@@ -645,7 +645,21 @@ if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute
   /* le bouton plein écran garde son aspect dans la scène de gameplay (règles .film button) */
   .demo-video .fs-btn, .film .fs-btn { border: 1px solid rgba(255,255,255,0.35); border-radius: 10px; background: rgba(8,16,27,0.78); padding: 0; width: 40px; height: 40px; }
   .demo-video video:not(:fullscreen) { cursor: pointer; }
+  .try { text-align: center; padding-top: 72px; padding-bottom: 72px; }
+  .try h2 { font-family: var(--title); font-size: clamp(28px, 4.5vw, 44px); line-height: 1.1; margin: 0 auto 8px; max-width: none; text-align: center; color: inherit; }
+  .try > p { color: var(--dim); margin: 0 auto 30px; }
+  .try-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 34px; text-align: left; }
+  .try-card { display: flex; flex-direction: column; gap: 8px; background: #fff; color: #10304d; text-decoration: none; border-radius: 16px; padding: 26px 28px; box-shadow: 7px 7px 0 #35c3dc, 14px 14px 0 #0f3f66; transition: transform .15s, box-shadow .15s; }
+  .try-card:hover, .try-card:focus-visible { transform: translate(3px, 3px); box-shadow: 4px 4px 0 #35c3dc, 8px 8px 0 #0f3f66; }
+  .try-card h3 { font-family: var(--title); font-size: 24px; margin: 0; color: #10304d; }
+  .try-card p { margin: 0; color: #3d5470; }
+  .try-card small { color: #5d7390; }
+  .try-card span { margin-top: auto; padding-top: 10px; font-weight: 700; color: #1f6aa5; }
+  .try > p.try-more { margin: 52px auto 0; color: inherit; }
+  .try-more a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+  @media (max-width: 760px) { .try-grid { grid-template-columns: minmax(0,1fr); } .try-card { margin-right: 14px; } }
 </style>
+<link rel="stylesheet" href="../charte.css?v=1796331278808">
 <!-- ld:start (généré par scripts/landing-structured-data.js, ne pas modifier à la main) -->
 <script type="application/ld+json">
 {
@@ -734,6 +748,11 @@ if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute
 
 </div>
 
+<section class="quotes wrap">
+  <figure><blockquote>“The branching music system really has the ability to wow someone!”</blockquote><figcaption><b>Michael W.</b> · Game composer: Matchington Mansion, Realm Defense, Project Makeover, Wardens Rising</figcaption></figure>
+  <figure><blockquote>“I’ve never seen a tool for presenting interactive music like this before.”</blockquote><figcaption><b>William R.</b> · PhD student in ludomusicology (translated from French)</figcaption></figure>
+</section>
+
 <section class="intro wrap">
   <h2 class="big">Everything LayerPitch does, <span class="hl">in the order</span> you use it.</h2>
   <ul class="path" aria-label="The journey">
@@ -751,9 +770,11 @@ if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute
     <span class="num">1</span>
     <h3>Drop in your tracks</h3>
     <p>Your stems, loops and transitions. Each file becomes a part of your piece, ready to be set up.</p>
-    <div class="hand" aria-hidden="true"><span>your files, as they are</span><svg viewBox="0 0 52 36" aria-hidden="true"><path d="M3 10 C18 30 34 30 49 18 M49 18 L37 17 M49 18 L44 30"/></svg></div>
   </div>
+  <div class="files-col">
   <div id="files"><div class="drop">Drag your audio files here</div></div>
+    <div class="hand" aria-hidden="true"><svg viewBox="0 0 52 36" aria-hidden="true"><path d="M48 30 C28 32 14 22 12 5 M12 5 L5 15 M12 5 L21 13"/></svg><span>your WAVs, converted automatically</span></div>
+  </div>
 </section>
 
 <section class="step wrap">
@@ -897,6 +918,15 @@ if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute
   <div><h3>Interactive OSTs</h3><p>Once the game is out, showcase its music and sell it as an album, in its interactive version.</p></div>
 </section>
 </div>
+<section class="try wrap">
+  <h2>See for yourself</h2>
+  <p>No account, in your browser.</p>
+  <div class="try-grid">
+    <a class="try-card" href="https://beta.layerpitch.com/julzantoine/forjoe" target="_blank" rel="noopener" onclick="window.umami && window.umami.track('landing_demo_click', { target: 'adreel' }); window.lpLog && window.lpLog('demo_link', 'adreel')"><h3>Play with an AdReel</h3><p>What your client receives: they listen and act on the music.</p><span>Open the AdReel →</span></a>
+    <a class="try-card" href="https://beta.layerpitch.com/projet.html?demo&amp;lang=en" target="_blank" rel="noopener" onclick="window.umami && window.umami.track('landing_demo_click', { target: 'projet' }); window.lpLog && window.lpLog('demo_link', 'projet')"><h3>Explore a whole project</h3><p>The space shared with the studio: moodboard, map, video, discussion.</p><small>More comfortable on a computer.</small><span>Open the project →</span></a>
+  </div>
+  <p class="try-more"><a href="./tutorials">Discover the tutorials →</a></p>
+</section>
 <section class="wip wrap">
   <span>In the works</span>
   <div class="wip-grid">
@@ -1060,7 +1090,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 })();
 render();
 
-[['its-all-good.ogg', 3], ['how-many-of-them.ogg', 5], ['we-are-all-gonna-die.ogg', 8]].forEach(([n, s]) => {
+[['Battleloop_layer1_Low.ogg', 3], ['Battleloop_layer2_Med.ogg', 5], ['Battleloop_layer3_Hi.ogg', 8]].forEach(([n, s]) => {
   $('files').insertAdjacentHTML('beforeend', `<div class="file"><b>${n}</b>${wave(s * 13, false)}<small>120 BPM</small></div>`);
 });
 
@@ -1177,6 +1207,19 @@ function showMode(k) {
 }
 modes.forEach((m, i) => { const b = el('button', { type: 'button', textContent: m[0] }); b.onclick = () => showMode(i); $('modeList').append(b); });
 showMode(1);
+// Les modes défilent seuls tant que le bloc est à l'écran ; un clic ou le focus clavier arrête, le survol met en pause.
+(() => {
+  const root = $('modeList').closest('.modes');
+  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let k = 1, seen = false, over = false, stopped = false;
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; }, { threshold: .5 }).observe(root);
+  root.addEventListener('mouseenter', () => { over = true; });
+  root.addEventListener('mouseleave', () => { over = false; });
+  const stop = () => { stopped = true; clearInterval(timer); };
+  root.addEventListener('click', stop);
+  root.addEventListener('focusin', stop);
+  const timer = setInterval(() => { if (seen && !over && !stopped) showMode(k = (k + 1) % modes.length); }, 3500);
+})();
 
 const MAP = {"nodes": [{"id": "poste", "x": 90, "y": 250, "type": "start", "label": "Workstation", "note": "O. starts here, among piles of files."}, {"id": "photocop", "x": 230, "y": 130, "type": "place", "label": "Photocopier", "note": "The steady sound that paces the day. O. picks up a document here."}, {"id": "bureauchef", "x": 290, "y": 250, "type": "place", "label": "Office where the document goes", "note": "The small stake that makes everything weigh."}, {"id": "ascenseur", "x": 385, "y": 200, "type": "place", "label": "Lift", "note": "The only way out. When the doors open, the office music stops."}, {"id": "couloir", "x": 510, "y": 200, "type": "place", "label": "Dark corridor", "note": "Wandering with the lights off. A single drone."}, {"id": "archives", "x": 740, "y": 200, "type": "place", "label": "Archive room", "note": "Empty and pitch black. Bare shelves."}, {"id": "lampe", "x": 830, "y": 120, "type": "treasure", "label": "The lamp", "note": "The first light of the level. It reaches less and less far."}, {"id": "porte", "x": 800, "y": 330, "type": "place", "label": "Hidden door", "note": "Behind the last shelf, a door nobody had noticed."}, {"id": "secrete", "x": 780, "y": 440, "type": "place", "label": "Secret room", "note": "What the office doesn’t show."}], "edges": [["poste", "photocop"], ["photocop", "bureauchef"], ["bureauchef", "ascenseur"], ["ascenseur", "couloir"], ["couloir", "archives"], ["archives", "lampe"], ["archives", "porte"], ["porte", "secrete"]], "zones": [{"id": "z-bureau", "x": 40, "y": 60, "w": 360, "h": 260, "color": "#2f80c0", "label": "Office"}, {"id": "z-couloir", "x": 400, "y": 160, "w": 240, "h": 90, "color": "#5f6b7a", "label": "Corridor"}, {"id": "z-archives", "x": 640, "y": 60, "w": 260, "h": 270, "color": "#b8862e", "label": "Archive room"}, {"id": "z-secrete", "x": 680, "y": 330, "w": 200, "h": 210, "color": "#7a5cc0", "label": "Secret room"}]};
 function stopOthers(me) { stoppers.forEach((s) => { if (s.id !== me) s.stop(); }); }

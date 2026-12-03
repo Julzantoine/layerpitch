@@ -41,6 +41,15 @@ function montageOpen(id, leaveList) {
   else syncVideoCols();
 }
 
+// L'atelier demande un onglet (« Publier → », « Aller à l'atelier », retour en plein écran).
+window.addEventListener('message', e => {
+  const frame = document.getElementById('videoAtelierFrame');
+  if (e.origin !== location.origin || !frame || e.source !== frame.contentWindow || !e.data || e.data.source !== 'lp-atelier' || e.data.type !== 'gotoView') return;
+  if (!['atelier', 'publish'].includes(e.data.view)) return;
+  montageViewAll = false;
+  setVideoView(e.data.view);
+});
+
 function syncMontageFrame() {
   const panel = document.getElementById('panelVideoLibrary');
   if (!panel) return;
@@ -48,7 +57,10 @@ function syncMontageFrame() {
   try { framed = !!newNav; } catch (e) { framed = false; } // avant la mise en place de la barre
   const active = name => !!panel.querySelector(`.video-subpanel.active[data-video-subpanel="${name}"]`);
   const montage = framed && active('capture') && videoProjectsMode();
+  const was = panel.classList.contains('nn-montage');
   panel.classList.toggle('nn-montage', montage);
+  // Cadre posé ou retiré (aller-retour avec l'ancienne barre) : l'atelier est prévenu ; « Publier » n'existe que sous le cadre.
+  if (was !== montage) { if (!montage && videoView === 'publish') videoView = 'atelier'; pushVideoView(); }
   panel.classList.toggle('nn-videos', framed && active('library'));
   panel.classList.toggle('nn-framed', montage);
   const cur = videoProjects.find(p => p.id === videoProjectSelectedId);
@@ -66,7 +78,7 @@ function syncMontageFrame() {
       <button class="btn btn-small" type="button" data-mt="reviewLink" data-adv>${tr('montageReviewLink')}</button>` : ''}
     </div>`;
   ui.tabs.hidden = !cur;
-  const tabs = [['atelier', 'videoViewAtelier'], ['versioning', 'videoViewVersioning'], ['review', 'videoViewReview'], ['settings', 'videoViewSettings']];
+  const tabs = [['atelier', 'videoViewAtelier'], ['versioning', 'videoViewVersioning'], ['publish', 'videoViewPublish'], ['review', 'videoViewReview'], ['settings', 'videoViewSettings']];
   ui.tabs.innerHTML = tabs.map(([key, label]) => `<button type="button" class="nn-pack-tab${!montageViewAll && videoView === key ? ' active' : ''}" data-mt="${key}"${key === 'review' || key === 'settings' ? ' data-adv' : ''}>${tr(label)}</button>`).join('')
     + `<button type="button" class="nn-pack-tab nn-pack-tab-all${montageViewAll ? ' active' : ''}" data-mt="all">${tr('montageAllTab')}</button>`;
   ui.all.hidden = !montageViewAll;
