@@ -811,7 +811,6 @@ function openCapturePanel(file, opts) {
       <label class="atelier-export-opt"><input type="radio" name="atelierExportMode" value="audio" checked> ${esc(tr('captureExportAudioBtn'))}</label>
       <label class="atelier-export-opt"><input type="radio" name="atelierExportMode" value="copy"> ${esc(tr('captureExportCopyBtn'))}</label>
       <label class="atelier-export-opt" data-adv title="${esc(tr('captureCreditHelp'))}"><input type="checkbox" id="atelierExportCredit"> ${esc(tr('captureCreditLabel'))}</label>
-      <label class="atelier-export-opt" data-adv title="${esc(tr('captureKeepOldHelp'))}"><input type="checkbox" id="atelierExportKeepOld"> ${esc(tr('captureKeepOldLabel'))}</label>
       <div class="video-test-dialog-actions">
         <button type="button" class="video-test-btn-secondary" value="cancel">${esc(tr('cancel'))}</button>
         <button type="submit" class="video-test-btn-primary" value="go">${esc(tr('captureExportGoBtn'))}</button>
@@ -834,20 +833,56 @@ function openCapturePanel(file, opts) {
     return { events: mat.events, laneOverrides: v.events ? (v.laneOverrides || {}) : baseState().laneOverrides, laneLayout: v.events ? normLayout(v.laneLayout) : baseState().laneLayout, name: v.title || key };
   }
   exportDialog.querySelector('[value="cancel"]').addEventListener('click', () => exportDialog.close('cancel'));
-  exportBtn.addEventListener('click', () => {
+  function openExportDialog() {
     exportDialog.querySelector('#atelierExportCredit').checked = creditCheckbox.checked;
-    exportDialog.querySelector('#atelierExportKeepOld').checked = keepOldCheckbox.checked;
     const alts = altList();
     exportAltBox.hidden = alts.length === 0;
     exportAltBox.innerHTML = alts.length ? `<div class="video-test-dialog-title">${esc(tr('altExportWhich'))}</div>`
       + [{ id: '', label: origName() }].concat(alts.map((v, i) => ({ id: v.id, label: altName(v, i) })))
           .map(o => `<label class="atelier-export-opt"><input type="checkbox" data-alt-export="${esc(o.id)}" ${o.id === (activeAltId || '') ? 'checked' : ''}> ${esc(o.label)}</label>`).join('') : '';
     exportDialog.showModal();
+  }
+  // Un seul bouton « Publier ou télécharger… » (03/12, demande de Jules-Antoine, à la manière d'Audacity) : la différence entre les deux
+  // gestes s'explique au moment de choisir. Sans enregistrement (palier), il n'y a rien à publier : le bouton reste « Exporter… ».
+  const finishDialog = document.createElement('dialog');
+  finishDialog.className = 'video-test-dialog atelier-finish-dialog';
+  finishDialog.innerHTML = `<div class="video-test-form">
+      <div class="video-test-dialog-title">${esc(tr('captureFinishTitle'))}</div>
+      <div class="atelier-finish-cols">
+        <div class="atelier-finish-col" data-finish="publish">
+          <strong>${esc(tr('captureFinishPublishTitle'))}</strong>
+          <p>${esc(tr('captureFinishPublishText'))}</p>
+          <label class="atelier-export-opt" data-adv title="${esc(tr('captureCreditHelp'))}"><input type="checkbox" id="atelierPublishCredit"> ${esc(tr('captureCreditLabel'))}</label>
+          <label class="atelier-export-opt" data-adv title="${esc(tr('captureKeepOldHelp'))}"><input type="checkbox" id="atelierExportKeepOld"> ${esc(tr('captureKeepOldLabel'))}</label>
+        </div>
+        <div class="atelier-finish-col">
+          <strong>${esc(tr('captureFinishDownloadTitle'))}</strong>
+          <p>${esc(tr('captureFinishDownloadText'))}</p>
+          <button type="button" class="video-test-btn-secondary" value="download">${esc(tr('captureFinishDownloadBtn'))}</button>
+        </div>
+      </div>
+      <div class="video-test-dialog-actions"><button type="button" class="video-test-btn-secondary" value="cancel">${esc(tr('cancel'))}</button></div>
+    </div>`;
+  panel.appendChild(finishDialog);
+  updateEverywhereBtn.className = 'video-test-btn-primary';
+  finishDialog.querySelector('[data-finish="publish"]').appendChild(updateEverywhereBtn);
+  updateEverywhereBtn.addEventListener('click', () => { // avant la publication elle-même (branchée plus bas) : reprend les deux cases
+    creditCheckbox.checked = finishDialog.querySelector('#atelierPublishCredit').checked;
+    keepOldCheckbox.checked = finishDialog.querySelector('#atelierExportKeepOld').checked;
+    finishDialog.close();
+  });
+  finishDialog.querySelector('[value="cancel"]').addEventListener('click', () => finishDialog.close());
+  finishDialog.querySelector('[value="download"]').addEventListener('click', () => { finishDialog.close(); openExportDialog(); });
+  if (captureCanSave && packId) exportBtn.textContent = tr('captureFinishBtn');
+  exportBtn.addEventListener('click', () => {
+    if (!captureCanSave || !packId) { openExportDialog(); return; }
+    finishDialog.querySelector('#atelierPublishCredit').checked = creditCheckbox.checked;
+    finishDialog.querySelector('#atelierExportKeepOld').checked = keepOldCheckbox.checked;
+    finishDialog.showModal();
   });
   exportDialog.addEventListener('close', () => {
     if (exportDialog.returnValue !== 'go') return;
     creditCheckbox.checked = exportDialog.querySelector('#atelierExportCredit').checked;
-    keepOldCheckbox.checked = exportDialog.querySelector('#atelierExportKeepOld').checked;
     const keys = [...exportAltBox.querySelectorAll('[data-alt-export]')].filter(c => c.checked).map(c => c.dataset.altExport);
     runExport(exportDialog.querySelector('input[name="atelierExportMode"]:checked').value, keys.length ? keys : null);
   });

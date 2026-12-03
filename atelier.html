@@ -8,8 +8,8 @@
 <base href="/">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="atelierPageTitle">LayerPitch — Atelier vidéo</title>
-<link rel="stylesheet" href="player.css?v=1796331278808">
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796331278808">
+<link rel="stylesheet" href="player.css?v=1796333528680">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796333528680">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 
@@ -550,6 +550,12 @@
 
   .atelier-export-opt { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 13px; cursor: pointer; }
   .atelier-export-opt input { width: auto; margin: 0; }
+  /* « Publier ou télécharger… » (03/12) : deux colonnes sans cadre, l'une sous l'autre sur petit écran. */
+  .atelier-finish-dialog { width: min(560px, calc(100vw - 32px)); max-width: none; }
+  .atelier-finish-cols { display: flex; flex-wrap: wrap; gap: 28px; margin: 6px 0 12px; }
+  .atelier-finish-col { flex: 1 1 200px; display: flex; flex-direction: column; align-items: flex-start; font-size: 13px; line-height: 1.5; }
+  .atelier-finish-col p { margin: 6px 0 10px; flex: 1 0 auto; }
+  .atelier-finish-col > button { margin-top: 8px; }
 
   /* Sections du projet (09/11, voir setAtelierView) : le Backstage montre l'atelier, le Versioning ou la relecture client, un seul à la fois. */
   body.atelier-view-atelier #videoCaptureVersioning { display: none; }
@@ -681,21 +687,21 @@ body.lp-ui-simple [data-adv], body.lp-ui-simple .vct-track-group-head { display:
 </dialog>
 
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-i18n.js?v=1796331278808"></script>
-<script src="layerpitch-help.js?v=1796331278808"></script>
-<script src="layerpitch-help-engine.js?v=1796331278808"></script>
-<script src="layerpitch-notify.js?v=1796331278808"></script>
-<script src="layerpitch-image-resize.js?v=1796331278808"></script>
-<script src="layerpitch-version-check.js?v=1796331278808"></script>
-<script src="public-page.js?v=1796331278808"></script>
-<script src="player.js?v=1796331278808"></script>
-<script src="capture-plan.js?v=1796331278808"></script>
-<script src="capture-render.js?v=1796331278808"></script>
-<script src="capture-retarget.js?v=1796331278808"></script>
-<script src="layerpitch-av-sync.js?v=1796331278808"></script>
-<script src="capture-versioning.js?v=1796331278808"></script>
-<script src="layerpitch-guide.js?v=1796331278808"></script>
-<script src="atelier-lecons.js?v=1796331278808"></script>
+<script src="layerpitch-i18n.js?v=1796333528680"></script>
+<script src="layerpitch-help.js?v=1796333528680"></script>
+<script src="layerpitch-help-engine.js?v=1796333528680"></script>
+<script src="layerpitch-notify.js?v=1796333528680"></script>
+<script src="layerpitch-image-resize.js?v=1796333528680"></script>
+<script src="layerpitch-version-check.js?v=1796333528680"></script>
+<script src="public-page.js?v=1796333528680"></script>
+<script src="player.js?v=1796333528680"></script>
+<script src="capture-plan.js?v=1796333528680"></script>
+<script src="capture-render.js?v=1796333528680"></script>
+<script src="capture-retarget.js?v=1796333528680"></script>
+<script src="layerpitch-av-sync.js?v=1796333528680"></script>
+<script src="capture-versioning.js?v=1796333528680"></script>
+<script src="layerpitch-guide.js?v=1796333528680"></script>
+<script src="atelier-lecons.js?v=1796333528680"></script>
 <script>
 const { escapeHtml, linkify, renderTracksBlock, setupContrastToggle, setupNightModeToggle, section } = window.LayerPlayerCore;
 
@@ -3827,7 +3833,6 @@ function openCapturePanel(file, opts) {
       <label class="atelier-export-opt"><input type="radio" name="atelierExportMode" value="audio" checked> ${esc(tr('captureExportAudioBtn'))}</label>
       <label class="atelier-export-opt"><input type="radio" name="atelierExportMode" value="copy"> ${esc(tr('captureExportCopyBtn'))}</label>
       <label class="atelier-export-opt" data-adv title="${esc(tr('captureCreditHelp'))}"><input type="checkbox" id="atelierExportCredit"> ${esc(tr('captureCreditLabel'))}</label>
-      <label class="atelier-export-opt" data-adv title="${esc(tr('captureKeepOldHelp'))}"><input type="checkbox" id="atelierExportKeepOld"> ${esc(tr('captureKeepOldLabel'))}</label>
       <div class="video-test-dialog-actions">
         <button type="button" class="video-test-btn-secondary" value="cancel">${esc(tr('cancel'))}</button>
         <button type="submit" class="video-test-btn-primary" value="go">${esc(tr('captureExportGoBtn'))}</button>
@@ -3850,20 +3855,56 @@ function openCapturePanel(file, opts) {
     return { events: mat.events, laneOverrides: v.events ? (v.laneOverrides || {}) : baseState().laneOverrides, laneLayout: v.events ? normLayout(v.laneLayout) : baseState().laneLayout, name: v.title || key };
   }
   exportDialog.querySelector('[value="cancel"]').addEventListener('click', () => exportDialog.close('cancel'));
-  exportBtn.addEventListener('click', () => {
+  function openExportDialog() {
     exportDialog.querySelector('#atelierExportCredit').checked = creditCheckbox.checked;
-    exportDialog.querySelector('#atelierExportKeepOld').checked = keepOldCheckbox.checked;
     const alts = altList();
     exportAltBox.hidden = alts.length === 0;
     exportAltBox.innerHTML = alts.length ? `<div class="video-test-dialog-title">${esc(tr('altExportWhich'))}</div>`
       + [{ id: '', label: origName() }].concat(alts.map((v, i) => ({ id: v.id, label: altName(v, i) })))
           .map(o => `<label class="atelier-export-opt"><input type="checkbox" data-alt-export="${esc(o.id)}" ${o.id === (activeAltId || '') ? 'checked' : ''}> ${esc(o.label)}</label>`).join('') : '';
     exportDialog.showModal();
+  }
+  // Un seul bouton « Publier ou télécharger… » (03/12, demande de Jules-Antoine, à la manière d'Audacity) : la différence entre les deux
+  // gestes s'explique au moment de choisir. Sans enregistrement (palier), il n'y a rien à publier : le bouton reste « Exporter… ».
+  const finishDialog = document.createElement('dialog');
+  finishDialog.className = 'video-test-dialog atelier-finish-dialog';
+  finishDialog.innerHTML = `<div class="video-test-form">
+      <div class="video-test-dialog-title">${esc(tr('captureFinishTitle'))}</div>
+      <div class="atelier-finish-cols">
+        <div class="atelier-finish-col" data-finish="publish">
+          <strong>${esc(tr('captureFinishPublishTitle'))}</strong>
+          <p>${esc(tr('captureFinishPublishText'))}</p>
+          <label class="atelier-export-opt" data-adv title="${esc(tr('captureCreditHelp'))}"><input type="checkbox" id="atelierPublishCredit"> ${esc(tr('captureCreditLabel'))}</label>
+          <label class="atelier-export-opt" data-adv title="${esc(tr('captureKeepOldHelp'))}"><input type="checkbox" id="atelierExportKeepOld"> ${esc(tr('captureKeepOldLabel'))}</label>
+        </div>
+        <div class="atelier-finish-col">
+          <strong>${esc(tr('captureFinishDownloadTitle'))}</strong>
+          <p>${esc(tr('captureFinishDownloadText'))}</p>
+          <button type="button" class="video-test-btn-secondary" value="download">${esc(tr('captureFinishDownloadBtn'))}</button>
+        </div>
+      </div>
+      <div class="video-test-dialog-actions"><button type="button" class="video-test-btn-secondary" value="cancel">${esc(tr('cancel'))}</button></div>
+    </div>`;
+  panel.appendChild(finishDialog);
+  updateEverywhereBtn.className = 'video-test-btn-primary';
+  finishDialog.querySelector('[data-finish="publish"]').appendChild(updateEverywhereBtn);
+  updateEverywhereBtn.addEventListener('click', () => { // avant la publication elle-même (branchée plus bas) : reprend les deux cases
+    creditCheckbox.checked = finishDialog.querySelector('#atelierPublishCredit').checked;
+    keepOldCheckbox.checked = finishDialog.querySelector('#atelierExportKeepOld').checked;
+    finishDialog.close();
+  });
+  finishDialog.querySelector('[value="cancel"]').addEventListener('click', () => finishDialog.close());
+  finishDialog.querySelector('[value="download"]').addEventListener('click', () => { finishDialog.close(); openExportDialog(); });
+  if (captureCanSave && packId) exportBtn.textContent = tr('captureFinishBtn');
+  exportBtn.addEventListener('click', () => {
+    if (!captureCanSave || !packId) { openExportDialog(); return; }
+    finishDialog.querySelector('#atelierPublishCredit').checked = creditCheckbox.checked;
+    finishDialog.querySelector('#atelierExportKeepOld').checked = keepOldCheckbox.checked;
+    finishDialog.showModal();
   });
   exportDialog.addEventListener('close', () => {
     if (exportDialog.returnValue !== 'go') return;
     creditCheckbox.checked = exportDialog.querySelector('#atelierExportCredit').checked;
-    keepOldCheckbox.checked = exportDialog.querySelector('#atelierExportKeepOld').checked;
     const keys = [...exportAltBox.querySelectorAll('[data-alt-export]')].filter(c => c.checked).map(c => c.dataset.altExport);
     runExport(exportDialog.querySelector('input[name="atelierExportMode"]:checked').value, keys.length ? keys : null);
   });
