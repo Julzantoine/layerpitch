@@ -44,7 +44,7 @@
         totals: { visits: e.visits, plays: e.plays, mobile: e.mobile, desktop: e.desktop, unknownDevice: 0 },
         series: { visits: e.series, plays: e.series.map(v => v * 3) },
         tracks: [['Jazz Hi Lay. Add.', 0.46, 0.74, 0.08], ['Jazz Hi-Lo Vert. Branch.', 0.27, 0.58, 0.19], ['Jazz Hi Seq. Branch.', 0.17, 0.64, 0.12], ['Jazz Lo Vert. Rand.', 0.10, 0.4, 0.3]]
-          .map(([title, share, end, skip]) => { const plays = Math.round(e.plays * share); return { title, plays, reachedEnd: Math.round(plays * end), skipped: Math.round(plays * skip) }; }),
+          .map(([title, share, end, skip]) => { const plays = Math.round(e.plays * share); return { title, plays, reachedEnd: Math.round(plays * end), skipped: Math.round(plays * skip), completable: plays, avgSeconds: Math.round(30 + 90 * end) }; }),
         interactions: [{ name: 'voice_volume_change', count: 18 }, { name: 'seq_branch_select', count: 11 }, { name: 'pool_refresh', count: 7 }],
         fxButtons: [],
         recentSessions: [3, 26, 50].map((h, i) => ({ openedAt: new Date(Date.now() - h * 3600000).toISOString(), device: i === 1 ? 'Mobile' : 'Ordinateur', plays: [6, 2, 9][i] })) };

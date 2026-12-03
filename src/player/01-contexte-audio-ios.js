@@ -66,6 +66,52 @@ function captureMark(name, detail) {
     document.dispatchEvent(new CustomEvent('layerpitch-capture-mark', { detail: { name, detail: d } }));
   } catch (e) { /* jamais bloquant */ }
 }
+// Écoute réellement entendue (statistiques, 03/12) : « arrivé à la fin » ne se déduisait que d'un clic sur « Aller à la fin ».
+// Chaque lecture (playId) envoie ses secondes de lecture par tranches ('track_listen') : toutes les 15 s, puis à la pause,
+// à l'arrêt, à la fin et à la fermeture de la page. Le serveur additionne. durationSec n'est fourni que pour un morceau qui a
+// une vraie durée (statique) : sans lui, pas de « écouté jusqu'au bout ». Jamais envoyé à Umami ni à la capture vidéo.
+const lpListenMeters = new Set();
+function createListenMeter(trackId, durationSec) {
+  let playId = null, since = null, timer = null, carry = 0;
+  const now = () => performance.now() / 1000;
+  function flush() {
+    if (since == null) return;
+    const t = now();
+    carry += Math.max(0, t - since);
+    since = t;
+    const seconds = Math.round(carry * 10) / 10;
+    if (seconds < 1) return;
+    carry = 0;
+    try {
+      const c = window.__lpTrackContext || {};
+      if (!window.LayerPitchAnalytics || !c.sessionId || !(c.type === 'adreel' || c.type === 'pack' || c.type === 'collection')) return;
+      const detail = { trackId, playId, seconds };
+      const d = typeof durationSec === 'function' ? durationSec() : null;
+      if (d > 0) detail.durationSec = Math.round(d * 10) / 10;
+      window.LayerPitchAnalytics.logAnalyticsEvent(c.type, c.id, c.sessionId, 'track_listen', detail, lpDeviceType(), c.ownerId || null);
+    } catch (e) { /* jamais bloquant */ }
+  }
+  const meter = {
+    newPlay() { meter.stop(); playId = Math.random().toString(36).slice(2, 10); carry = 0; return playId; },
+    start() {
+      if (since != null) return;
+      if (!playId) meter.newPlay();
+      since = now();
+      timer = setInterval(flush, 15000);
+      lpListenMeters.add(flush);
+    },
+    stop() {
+      if (since == null) return;
+      flush();
+      since = null;
+      clearInterval(timer);
+      lpListenMeters.delete(flush);
+    },
+  };
+  return meter;
+}
+if (typeof window !== 'undefined') window.addEventListener('pagehide', () => lpListenMeters.forEach(flush => flush()));
+
 // captureExtra : détails utiles à la seule capture vidéo (jamais envoyés aux statistiques).
 function trackPublicEvent(name, detail, captureExtra) {
   // Section d'un séquentiel hybride : les statistiques comptent le morceau d'origine.
