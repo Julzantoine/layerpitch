@@ -252,7 +252,18 @@ function applyBlockAppearance(el, block, customFonts) {
   if (ov.playButtonColor) el.style.setProperty('--play-btn-color', ov.playButtonColor);
   if (ov.font) {
     const family = fontCssFamily(ov.font, customFonts);
-    if (family) el.style.setProperty('--font-body', family);
+    if (family) {
+      el.style.setProperty('--font-body', family);
+      // La police du bloc vaut pour TOUT le texte du bloc, titres compris (03/12, retour de Jules-Antoine :
+      // le titre de l'en-tête ne changeait pas). Les titres ont une police fixée dans reel.css
+      // (.header-title, .section-label...) que --font-body n'atteint pas : on la pose donc sur chaque
+      // texte que propose « Personnaliser par élément ». applyElementAppearance passe après et
+      // l'emporte, pour garder une police différente sur le titre si on le souhaite.
+      (ELEMENT_APPEARANCE_REGISTRY[block.type] || []).forEach(entry => {
+        if (entry.type !== 'text') return;
+        el.querySelectorAll(entry.selector).forEach(t => { t.style.fontFamily = family; });
+      });
+    }
   }
   // Image de fond propre à CE bloc : un calque interne en arrière-plan (position absolue, opacité
   // réglable) plutôt que de mettre l'opacité sur le bloc entier — sans ça, le texte du bloc deviendrait
@@ -603,6 +614,13 @@ function reelApplyTheme(theme, separator, container, opts) {
   const usedFontValues = new Set([theme.font].filter(Boolean));
   if (tier !== 'free') {
     (opts.blocks || []).forEach(b => { if (b.appearance && b.appearance.font) usedFontValues.add(b.appearance.font); });
+  }
+  // Polices choisies dans « Personnaliser par élément » (palier Pro) : à charger elles aussi, sinon une
+  // police posée seulement sur un titre restait introuvable sur la page publique (03/12).
+  if (tier === 'pro') {
+    (opts.blocks || []).forEach(b => {
+      Object.values(b.elementAppearance || {}).forEach(v => { if (v && v.font) usedFontValues.add(v.font); });
+    });
   }
   injectFontAssets(usedFontValues, opts.customFonts);
   document.documentElement.style.setProperty('--font-body', fontCssFamily(theme.font, opts.customFonts) || "'Inter', sans-serif");
