@@ -703,6 +703,7 @@ async function publishAll() {
     hasUnsavedEdits = false;
     clearDraft(); // tout est publié : le brouillon ne sert plus
     rememberPublishedCatalog();
+    loadContentDates();
     renderLibrary();
     renderSfxLibrary();
     renderSocials();

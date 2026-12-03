@@ -41,6 +41,13 @@ function reelApplyTheme(theme, separator, container, opts) {
   if (tier !== 'free') {
     (opts.blocks || []).forEach(b => { if (b.appearance && b.appearance.font) usedFontValues.add(b.appearance.font); });
   }
+  // Polices choisies dans « Personnaliser par élément » (palier Pro) : à charger elles aussi, sinon une
+  // police posée seulement sur un titre restait introuvable sur la page publique (03/12).
+  if (tier === 'pro') {
+    (opts.blocks || []).forEach(b => {
+      Object.values(b.elementAppearance || {}).forEach(v => { if (v && v.font) usedFontValues.add(v.font); });
+    });
+  }
   injectFontAssets(usedFontValues, opts.customFonts);
   document.documentElement.style.setProperty('--font-body', fontCssFamily(theme.font, opts.customFonts) || "'Inter', sans-serif");
   // Image de fond générale : calque plein écran fixe, sous le contenu — reste indépendante de l'opacité
