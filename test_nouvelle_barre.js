@@ -156,7 +156,18 @@ syncNewNav();
 check('le choix tient à la relecture des droits', !document.querySelector('.nn-root'));
 sw().click();
 check('Essayer la nouvelle barre : elle revient, section toujours repliée', !!document.querySelector('.nn-root') && section('resources').classList.contains('nn-closed'));
+// Visites et leçons avec la nouvelle barre (03/12, 51-visites-nouvelle-barre.js)
+const tourKeys = navTourSteps().map(s => s.titleKey);
+check('visite : sections et AdReels dans l’ordre de la nouvelle barre', ['tourSecResourcesTitle', 'tourAdreelsNavTitle', 'tourContentTitle', 'tourSecCommonTitle'].every(k => tourKeys.includes(k)) && tourKeys.indexOf('tourLibraryTitle') < tourKeys.indexOf('tourContentTitle'));
+check('textes : variante « Nav » quand elle existe, texte d’origine sinon', guideTr('lsLibText') === tr('lsLibTextNav') && guideTr('lsAddText') === tr('lsAddText'));
+const lesson = id => navAdaptSteps('lesson', LESSONS.find(l => l.id === id).steps, id);
+check('leçon Album : un geste par onglet', ['Tracks', 'Listen', 'Rights', 'Sell'].every(n => lesson('album').some(s => s.titleKey === 'lnAlb' + n + 'Title')));
+check('leçon Intégrer : plus d’étape « Diffusion »', !lesson('embed').some(s => s.titleKey === 'leDistTitle'));
+check('leçons Versioning : par « Montage et versioning »', lesson('versioning').some(s => s.selector === '#navItemMontage') && !lesson('versioning').some(s => s.selector === '#videoAtelierSoloItem'));
+const missing = [...navTourSteps(), ...lesson('album'), ...lesson('versioning')].flatMap(s => [s.titleKey, s.textKey]).filter(k => k && tr(k) === k);
+check('tous les textes de la nouvelle barre existent' + (missing.length ? ' (' + missing.join() + ')' : ''), !missing.length);
 myFlags = { new_nav: false }; syncNewNav();
+check('ancienne barre : leçons inchangées', navAdaptSteps('lesson', LESSONS.find(l => l.id === 'album').steps, 'album') === LESSONS.find(l => l.id === 'album').steps);
 check('feu vert retiré : ancienne barre à l’identique', withoutSwitch() === before && sw().hidden);
 `;
 
