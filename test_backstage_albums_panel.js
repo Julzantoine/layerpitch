@@ -88,7 +88,7 @@ async function scenario({ testEnabled, saveResult, claimResult, contributions, f
   if (framed) w.newNav = {};
   
   const page = framed ? fs.readFileSync(path.join(__dirname, 'src/backstage/33a-page-albums.js'), 'utf-8') : 'function albumsFramed() { return false; } function albumRestoreStatic() {} function albumShow() {} function albumEntryOf() { return null; }';
-  dom.window.eval(page + '\n' + block + '\nwindow.__t = { albumsState, loadAlbums, renderAlbums };');
+  dom.window.eval('function nnMoreHtml(h) { return \'<div class="nn-more">\' + h + \'</div>\'; }\n' + page + '\n' + block + '\nwindow.__t = { albumsState, loadAlbums, renderAlbums };');
   return { w, doc: w.document, calls, t: w.__t };
 }
 const change = (w, el) => el.dispatchEvent(new w.Event('change', { bubbles: true }));

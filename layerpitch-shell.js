@@ -160,12 +160,12 @@
   .lp-header-pop[hidden] { display: none; }
   /* Disposition « Backstage » (28/11, mode Projet) : bandeau sur toute la largeur, puis barre de gauche en bloc et contenu,
      mêmes dimensions et mêmes couleurs que layerpitch-backstage.html (src/backstage/02-styles.css). */
-  :where(html.lp-framed) { --backstage-bg: #f7f6f3; --bg-sidebar: #efeee9; }
+  :where(html.lp-framed) { --backstage-bg: #f2f3f5; --bg-sidebar: #e9ebef; }
   html.lp-framed body.lp-shell-on { background: var(--backstage-bg); }
   .lp-header, .lp-framed .lp-nav { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
   .lp-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; position: sticky; top: 12px; z-index: 900; box-sizing: border-box;
     padding: 8px 12px; border-radius: 12px; box-shadow: 0 1px 3px rgba(20,22,28,.08);
-    background: color-mix(in srgb, var(--backstage-bg, #f7f6f3) 72%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
+    background: color-mix(in srgb, var(--backstage-bg, #f2f3f5) 72%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
   .lp-header-title { font-size: 18px; font-weight: 700; color: var(--text, #24262b); }
   .lp-framed .lp-crumbs, .lp-framed .lp-main .page { max-width: none; }
   @media (min-width: 821px) {

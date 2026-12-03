@@ -13,8 +13,8 @@
     --accent-soft: #e6eef8; /* teinte claire de --accent, même principe que index.html/pack.html -- utilisée pour la surbrillance du nœud courant de la carte des chemins (03/09) */
     --seq-map-success: #2f8f5b;
     --seq-map-choice: #b8862e;
-    --backstage-bg: #f7f6f3;
-    --bg-sidebar: #efeee9;
+    --backstage-bg: #f2f3f5;
+    --bg-sidebar: #e9ebef;
     --text: #24262b;
   }
   /* Thème nuit, couleur de fond et filigrane : layerpitch-appearance.js (29/09), commun à toutes les pages d'espace. */
@@ -525,13 +525,6 @@
   .nn-pack-line-title:hover { color: var(--accent); }
   .nn-pack-line-count { flex: 1; min-width: 0; font-size: 12px; color: var(--text-dimmer); }
   .nn-pack-empty { padding: 10px 0; color: var(--text-dim); }
-  /* Cadre « … en édition » (03/12, piste A de la charte) : fond bleu doux commun aux AdReels, packs, collections, albums et
-     projets vidéo, pour qu'il se détache des blocs de contenu. */
-  .nn-adreel-head, .nn-pack-head, .nn-adreel-tabs, .nn-pack-tabs { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 28%, transparent); }
-  .nn-adreel-tabs, .nn-pack-tabs { border-top: 1px solid color-mix(in srgb, var(--accent) 18%, transparent); box-shadow: none; }
-  .nn-pack-label, .nn-adreel-head .nav-section-label { color: #236596; }
-  html[data-theme="dark"] .nn-pack-label, html[data-theme="dark"] .nn-adreel-head .nav-section-label { color: #8fc4f5; }
-  .nn-pack-linklabel, .nn-adreel-head .hint { color: var(--text-dim) !important; }
   .nn-foot { margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--border); }
   .nn-on .nn-root .nav-tuto-link { background: none; border: 0; color: var(--text); font-weight: 400; margin-bottom: 1px; }
   /* Pendant la visite guidée ou une leçon, tout est déplié : elles désignent des entrées qui peuvent être rangées. */
@@ -1219,13 +1212,13 @@
        (Compte, Studio, Commun…) descendent sous le contenu ; le bouton « Menu » (en bas à droite) y ramène, un clic sur une entrée remonte au contenu. */
     .backstage-sidebar { display: contents; }
     .backstage-sidebar > .lp-collapse-btn-own { display: none; }
-    .backstage-sidebar > .sidebar-adreel-group { order: 1; background: var(--bg-sidebar, #efeee9); padding: 12px; border-radius: 10px; margin-bottom: 0; }
+    .backstage-sidebar > .sidebar-adreel-group { order: 1; background: var(--bg-sidebar, #e9ebef); padding: 12px; border-radius: 10px; margin-bottom: 0; }
     .backstage-content { order: 2; }
     .backstage-sidebar > :not(.sidebar-adreel-group):not(.lp-collapse-btn-own) { order: 3; }
     .nav-account-group { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .nav-account-group .nav-item { margin-bottom: 0; min-width: 0; }
     .backstage-sidebar.nn-on > .nav-account-group { display: none; }
-    .backstage-sidebar.nn-on > .nn-root { background: var(--bg-sidebar, #efeee9); padding: 10px; border-radius: 10px; }
+    .backstage-sidebar.nn-on > .nn-root { background: var(--bg-sidebar, #e9ebef); padding: 10px; border-radius: 10px; }
     .backstage-sidebar.nn-on > .nav-switch { order: 3; }
     .nn-on .nn-root .nav-item { padding: 10px 8px; }
     .nn-adreel-head { margin-top: 0; padding: 12px 12px 10px; }
@@ -1426,3 +1419,37 @@
 .admin-only-pill-btn { background: #8a5cc0; color: #fff; border: 0; border-radius: 14px; padding: 5px 11px; cursor: pointer; font-size: 12px; }
 .admin-only-pill-list { position: absolute; bottom: 34px; left: 0; background: var(--panel-bg, #fff); color: var(--text, #222); border: 1px solid #8a5cc0; border-radius: 8px; padding: 8px 12px; max-height: 50vh; overflow: auto; min-width: 200px; box-shadow: 0 4px 16px rgba(0,0,0,.2); }
 .admin-only-pill-list ul { margin: 6px 0 0; padding-left: 16px; }
+  /* Cadre « … en édition » (03/12) : couches décalées de la vitrine et surligneur du logo sur l'onglet choisi, communs aux AdReels,
+     packs, collections, albums et projets vidéo. Couleurs en variables : d'autres thèmes que le bleu sont prévus. */
+  :root { --nn-layer1: #55c7e0; --nn-layer2: #2f80c0; --nn-hl: #8fe0f0; }
+  html[data-theme="dark"] { --nn-hl: #1f6178; }
+  .nn-adreel-head, .nn-pack-head, .nn-adreel-tabs, .nn-pack-tabs { background: var(--bg); }
+  .nn-adreel-head, .nn-pack-head { position: relative; }
+  .nn-adreel-head::after, .nn-pack-head::after, .nn-adreel-head::before, .nn-pack-head::before { content: ''; position: absolute; width: 3px; bottom: -14px; pointer-events: none; }
+  .nn-adreel-head::after, .nn-pack-head::after { left: calc(100% + 1px); top: 8px; background: var(--nn-layer1); }
+  .nn-adreel-head::before, .nn-pack-head::before { left: calc(100% + 4px); top: 11px; background: var(--nn-layer2); }
+  .nn-adreel-tabs, .nn-pack-tabs { border-top: 0; box-shadow: 3px 3px 0 var(--nn-layer1), 6px 6px 0 var(--nn-layer2); }
+  .nn-pack-head:has(+ .nn-pack-all) { box-shadow: 3px 3px 0 var(--nn-layer1), 6px 6px 0 var(--nn-layer2); }
+  .nn-pack-head:has(+ .nn-pack-all)::before, .nn-pack-head:has(+ .nn-pack-all)::after { display: none; }
+  .nn-adreel-head:has(.nn-more-open), .nn-pack-head:has(.nn-more-open) { z-index: 350; }
+  .nn-pack-label, .nn-adreel-head .nav-section-label { color: var(--text-dimmer); }
+  .nn-adreel-head .sidebar-adreel-selector .hint, .nn-adreel-head .lp-badge-hidden { display: none; }
+  .nn-pack-row select, .nn-adreel-head .sidebar-adreel-selector select { flex: 0 1 auto; width: auto; max-width: 100%; margin: 0 auto 0 0; padding: 2px 4px 2px 0; border: 0; background-color: transparent; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; cursor: pointer; }
+  .nn-adreel-head .sidebar-adreel-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
+  .nn-adreel-head .sidebar-adreel-selector select { margin-right: 0; }
+  .nn-adreel-head #adReelUrlBox { flex: 0 0 100%; order: 5; margin: 0 !important; }
+  .nn-adreel-head #adReelLinkButtons { display: none !important; }
+  .backstage-content .nn-pack-head .btn.nn-main, .backstage-content .nn-adreel-head .btn.nn-main { background: var(--accent); border-color: var(--accent); color: #fff; font-size: 12px; padding: 7px 14px; }
+  .backstage-content .nn-pack-head .btn.nn-quiet, .backstage-content .nn-adreel-head .btn.nn-quiet, .backstage-content .nn-pack-head [data-slot="add"] .btn { background: none; border-color: transparent; color: var(--accent); }
+  .nn-more { position: relative; }
+  .nn-more-pop { display: none; position: absolute; right: 0; top: calc(100% + 6px); z-index: 400; min-width: 190px; flex-direction: column; padding: 6px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 10px 28px rgba(20,30,50,.16); }
+  .nn-more-open .nn-more-pop { display: flex; }
+  .backstage-content .nn-more-pop .btn { width: 100%; margin: 0; padding: 7px 10px !important; border: 0; background: none; text-align: left; font-size: 12px; }
+  .backstage-content .nn-more-pop .btn:hover:not(:disabled) { background: var(--bg-card); }
+  .backstage-content .nn-more-pop .btn-danger { color: #b5442e; border-top: 1px solid var(--border); border-radius: 0; }
+  body.lp-guide-active .nn-more-btn { display: none; }
+  body.lp-guide-active .nn-more-pop { display: flex; position: static; flex-direction: row; flex-wrap: wrap; box-shadow: none; }
+  .nn-pack-tab.active, .backstage-content .nn-adreel-tabs button.nav-item.active { position: relative; isolation: isolate; border-bottom-color: transparent; color: var(--text); }
+  .nn-pack-tab.active::after, .backstage-content .nn-adreel-tabs button.nav-item.active::after { content: ''; position: absolute; z-index: -1; left: -5px; right: -5px; top: 14px; height: 16px; background: var(--nn-hl); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 18' preserveAspectRatio='none'%3E%3Cpath d='M8 12 C80 5 180 14 292 6' fill='none' stroke='%23000' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 18' preserveAspectRatio='none'%3E%3Cpath d='M8 12 C80 5 180 14 292 6' fill='none' stroke='%23000' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+  /* Entrée active de la nouvelle barre, de jour : carte blanche au lieu de l'aplat sombre. */
+  html:not([data-theme="dark"]) .backstage-sidebar.nn-on .nav-item.active:not(.nav-home-btn), html:not([data-theme="dark"]) .backstage-sidebar.nn-on .nav-item.active:not(.nav-home-btn):hover:not(:disabled) { background: var(--bg); border-color: var(--border); color: #14304a; font-weight: 600; }
