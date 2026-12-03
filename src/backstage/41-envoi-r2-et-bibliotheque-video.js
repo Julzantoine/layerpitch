@@ -699,6 +699,15 @@ function pushVideoView() {
   if (!frame || !frame.contentWindow || !frame.getAttribute('src')) return;
   try { frame.contentWindow.postMessage({ source: 'lp-backstage', type: 'atelierView', view: videoView === 'settings' ? 'atelier' : videoView }, location.origin); } catch (e) { /* cadre pas prêt : il redemandera au chargement */ }
 }
+// Leçons « Versioning vidéo » (03/12) : le bouton « Atelier » est caché tant que les colonnes n'ont pas été synchronisées (et sa section peut
+// être repliée sur cet appareil) : la bulle n'avait rien à mettre en surbrillance.
+function showVideoAtelierEntry() {
+  syncVideoCols();
+  const sec = document.querySelector('#videoColList [data-fold-key="projects"]');
+  if (sec && sec.classList.contains('folded')) sec.querySelector('.video-col-sechead').click();
+  const list = document.getElementById('videoZone2');
+  if (list && list.getAttribute('aria-pressed') === 'false') list.click();
+}
 function setVideoView(view) {
   videoView = view;
   syncVideoCols();

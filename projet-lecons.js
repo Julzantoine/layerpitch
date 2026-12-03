@@ -45,7 +45,8 @@
     const secMsgCount = () => (S.secMsgs || []).length;
     // ---- Carte de niveau : retrouver un élément du dessin par son nom (le dessin est refait à chaque geste) ----
     const nodeEls = () => [...document.querySelectorAll('#lmSvg [data-node]')];
-    const nodeEl = label => nodeEls().find(g => g.textContent.includes(label)) || null;
+    // Nom entier d'abord (data-label) : le dessin coupe les noms longs (« Poste de… » sur le losange de départ).
+    const nodeEl = label => nodeEls().find(g => g.dataset.label === label) || nodeEls().find(g => (g.dataset.label || g.textContent).includes(label)) || null;
     const nodeCount = () => nodeEls().length;
     const edgeCount = () => document.querySelectorAll('#lmSvg [data-edge]').length;
     const isHere = label => { const g = nodeEl(label); return !!(g && g.classList.contains('here')); };
