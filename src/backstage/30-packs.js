@@ -114,7 +114,7 @@ function renderPacks() {
         </label>
         <div class="hint-inline">${tr('videoTestModeHint')}</div>
         <label data-help="packLinkedAdReel" style="margin-top:14px">${tr('packLinkedAdReelLabel')}</label>
-        <select data-pack-field="linkedAdReelId" data-pi="${pi}">
+        <select data-lp-picker="adreel" data-pack-field="linkedAdReelId" data-pi="${pi}">
           <option value="">${tr('packLinkedAdReelNone')}</option>
           ${adReels.map(a => `<option value="${a.id}"${pack.linkedAdReelId === a.id ? ' selected' : ''}>${escapeAttr(a.label || a.id)}</option>`).join('')}
         </select>

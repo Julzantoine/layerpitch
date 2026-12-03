@@ -12,7 +12,7 @@
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
 <script src="https://unpkg.com/wasm-media-encoders@0.7.0/dist/umd/WasmMediaEncoder.min.js" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796334465546">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796336429096">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -1298,6 +1298,16 @@
   .add-picker-item.in-folder { padding-left: 26px; }
   .add-picker-item.active { background: var(--accent-soft); color: var(--accent); }
   .add-picker-empty { padding: 8px 12px; color: var(--text-dimmer); }
+  /* Menu universel (03/12, layerpitch-picker.js) */
+  .add-picker-sort { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 4px 12px 8px; border-bottom: 1px solid var(--border); font-size: 12px; color: var(--text-dim); }
+  .add-picker-sort label { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: normal; cursor: pointer; }
+  .add-picker-sort input { width: auto; margin: 0; }
+  .add-picker-folder { cursor: pointer; }
+  .add-picker-item.selected { font-weight: 600; }
+  .add-picker-item.selected::after { content: ' ✓'; color: var(--accent); }
+  .lp-pick-btn { width: 100%; text-align: left; padding: 7px 26px 7px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 9px center; color: var(--text); font: inherit; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; cursor: pointer; }
+  .lp-pick-pop { position: fixed; right: auto; z-index: 10000; display: flex; flex-direction: column; overflow-y: auto; }
+  .lp-pick-search { margin: 4px 8px; width: calc(100% - 16px); flex: 0 0 auto; }
 
   /* ---- Accueil (13/11, feu vert home_dashboard) : 48-accueil.js ---- */
   #homePanel { max-width: 1100px; }
@@ -1617,7 +1627,7 @@
       <div class="sidebar-adreel-group">
         <div class="nav-section-label" data-i18n="navSite">AdReel en édition</div>
         <div class="sidebar-adreel-selector">
-          <select id="adReelSelect"></select>
+          <select id="adReelSelect" data-lp-picker="adreel"></select>
           <div class="sidebar-adreel-actions">
             <button class="btn" id="btnAddAdReel" type="button" data-i18n-title="newAdreelTitle" data-i18n="addNew" title="Nouvel AdReel">+ Nouveau</button>
             <button class="btn btn-danger" id="btnDeleteAdReel" type="button" data-i18n-title="deleteAdreelTitle" data-i18n="deleteShort" title="Supprimer cet AdReel">Suppr.</button>
@@ -2515,22 +2525,22 @@
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1796334465546"></script>
-<script src="layerpitch-i18n.js?v=1796334465546"></script>
-<script src="layerpitch-import-engine.js?v=1796334465546"></script>
-<script src="layerpitch-appearance.js?v=1796334465546"></script>
-<script src="layerpitch-font-picker.js?v=1796334465546"></script>
-<script src="layerpitch-album-shared.js?v=1796334465546"></script>
-<script src="layerpitch-album-editor.js?v=1796334465546"></script>
-<script src="layerpitch-shell.js?v=1796334465546"></script>
-<script src="layerpitch-social-icons.js?v=1796334465546"></script>
-<script src="layerpitch-notify.js?v=1796334465546"></script>
-<script src="layerpitch-image-resize.js?v=1796334465546"></script>
-<script src="layerpitch-version-check.js?v=1796334465546"></script>
-<script src="layerpitch-guide.js?v=1796334465546"></script>
-<script src="layerpitch-lesson-previews.js?v=1796334465546"></script>
-<script src="layerpitch-help.js?v=1796334465546"></script>
-<script src="player.js?v=1796334465546"></script>
+<script src="layerpitch-tuto.js?v=1796336429096"></script>
+<script src="layerpitch-i18n.js?v=1796336429096"></script>
+<script src="layerpitch-import-engine.js?v=1796336429096"></script>
+<script src="layerpitch-appearance.js?v=1796336429096"></script>
+<script src="layerpitch-font-picker.js?v=1796336429096"></script>
+<script src="layerpitch-album-shared.js?v=1796336429096"></script>
+<script src="layerpitch-album-editor.js?v=1796336429096"></script>
+<script src="layerpitch-shell.js?v=1796336429096"></script>
+<script src="layerpitch-social-icons.js?v=1796336429096"></script>
+<script src="layerpitch-notify.js?v=1796336429096"></script>
+<script src="layerpitch-image-resize.js?v=1796336429096"></script>
+<script src="layerpitch-version-check.js?v=1796336429096"></script>
+<script src="layerpitch-guide.js?v=1796336429096"></script>
+<script src="layerpitch-lesson-previews.js?v=1796336429096"></script>
+<script src="layerpitch-help.js?v=1796336429096"></script>
+<script src="player.js?v=1796336429096"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -2954,6 +2964,7 @@ async function loadMyEntitlements() {
   if (window.LayerPitchShell && window.LayerPitchShell.setHelpAllowed) window.LayerPitchShell.setHelpAllowed(!!nf.help_toggle); // bouton « ? » de la barre
   // Les droits arrivent parfois APRÈS l'ouverture de l'onglet Vidéo (11/11, retour de Jules-Antoine : « Atelier » au lieu des projets) :
   // la colonne des projets se remet alors d'accord avec le vrai droit et charge la liste.
+  try { if (typeof enableUniversalMenus === 'function') enableUniversalMenus(); } catch (e) { console.warn(e); }
   try { if (typeof preloadVideoProjectList === 'function' && document.getElementById('videoCols')) preloadVideoProjectList(); } catch (e) { /* onglet Vidéo pas prêt */ }
 }
 // Repère « fonction non ouverte au public » (23/11) : pour un admin, tout élément piloté par un feu vert encore fermé
@@ -2961,6 +2972,7 @@ async function loadMyEntitlements() {
 // Les éléments créés à la volée (cartes, listes) ne sont pas listés ici : ils figurent dans la pastille.
 const ADMIN_ONLY_MARK_TARGETS = {
   new_nav: ['#navSwitchBtn'],
+  universal_menus: ['#adReelSelectButton'],
   video_upload: ['#navItemVideoLibrary', '#navItemMontage'],
   studio_space: ['#accountMenuStudio', '#navSectionStudio', '#navLinkStudioLibrary', '#navLinkStudioTeam', '#navLinkStudioPlan'],
   composer_directory: ['#accountMenuDirectory', '#navLinkDirectory'],
@@ -5815,79 +5827,241 @@ function freshBlocks() {
   ];
 }
 
+/* ---------------- Menu universel : le moteur (ne dépend de rien du Backstage, voir 15a pour le branchement) ---------------- */
+// Menu universel (03/12) : recherche par nom, dossiers repliables, tri alphabétique ou dernière modification.
+// Le même panneau sert à deux choses :
+//   - LayerPitchPicker.attach(host, input, opts) : champ « Ajouter… » (voir buildAddPicker) ;
+//   - <select data-lp-picker="genre"> : le <select> reste là (valeur et événement « change » inchangés), un bouton le remplace
+//     à l'écran. Rien d'autre à écrire pour qu'une nouvelle liste ait la même logique.
+// La page fournit LayerPitchPicker.config = { tr(clé), folders(genre), info(genre, id) -> { folderId, modified } }.
+(function () {
+  const P = window.LayerPitchPicker = { config: null, enabled: false };
+  const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const tr = k => P.config.tr(k);
+  const collapsed = new Set(); // "genre:dossier", le temps de la visite
+
+  const getSort = kind => { try { return localStorage.getItem('lp_menu_sort_' + kind) || ''; } catch (e) { return ''; } };
+  const setSort = (kind, v) => { try { localStorage.setItem('lp_menu_sort_' + kind, v); } catch (e) { /* préférence perdue, sans gravité */ } };
+
+  // Élément jamais enregistré (pas de date) : le plus récent.
+  const when = it => { const t = Date.parse(it.modified || ''); return isNaN(t) ? Number.MAX_SAFE_INTEGER : t; };
+  const byName = (a, b) => String(a).localeCompare(String(b), undefined, { sensitivity: 'base', numeric: true });
+
+  // items : [{ id, title, folderId, modified }] ; rend [{ id, label, items }], hors dossier en dernier (en premier si pinRoot).
+  P.groups = function (items, folders, query, sort, pinRoot) {
+    const q = norm(query);
+    const known = new Set(folders.map(f => f.id));
+    const order = list => sort === 'az' ? list.slice().sort((a, b) => byName(a.title, b.title))
+      : sort === 'recent' ? list.slice().sort((a, b) => when(b) - when(a)) : list;
+    const make = (id, label, list) => {
+      const hit = q && norm(label).includes(q);
+      return { id, label, items: order(list.filter(it => !q || hit || norm(it.title).includes(q))) };
+    };
+    let out = folders.map(f => make(f.id, f.label || tr('untitledFallback'), items.filter(it => it.folderId === f.id))).filter(g => g.items.length);
+    if (sort === 'az') out.sort((a, b) => byName(a.label, b.label));
+    if (sort === 'recent') out.sort((a, b) => Math.max(...b.items.map(when)) - Math.max(...a.items.map(when)));
+    const root = make('', folders.length && !pinRoot ? tr('addPickerNoFolder') : '', items.filter(it => !it.folderId || !known.has(it.folderId)));
+    if (root.items.length) out = pinRoot ? [root, ...out] : [...out, root];
+    return out;
+  };
+
+  // Liste + cases de tri dans `panel`. opts : kind, items(), folders(), query(), onPick(id), selected(), pinRoot.
+  function list(panel, opts) {
+    let visible = [], active = 0;
+    panel.innerHTML = (P.enabled ? `<div class="add-picker-sort">
+      <label><input type="checkbox" data-sort="az">${esc(tr('menuSortAz'))}</label>
+      <label><input type="checkbox" data-sort="recent">${esc(tr('menuSortRecent'))}</label></div>` : '') + '<div class="add-picker-list"></div>';
+    const box = panel.querySelector('.add-picker-list');
+    function highlight() {
+      const rows = box.querySelectorAll('.add-picker-item');
+      rows.forEach((el, i) => el.classList.toggle('active', i === active));
+      if (rows[active] && rows[active].scrollIntoView) rows[active].scrollIntoView({ block: 'nearest' });
+    }
+    function draw() {
+      const sort = P.enabled ? getSort(opts.kind) : '';
+      panel.querySelectorAll('[data-sort]').forEach(c => { c.checked = c.dataset.sort === sort; });
+      const query = opts.query();
+      const groups = P.groups(opts.items(), opts.folders(), query, sort, opts.pinRoot);
+      const selected = opts.selected ? opts.selected() : null;
+      visible = [];
+      box.innerHTML = groups.length ? groups.map(g => {
+        const key = opts.kind + ':' + g.id;
+        const open = !!norm(query) || !g.label || !collapsed.has(key);
+        const head = g.label ? `<div class="add-picker-folder" data-folder-key="${esc(key)}">${P.enabled ? (open ? '▾ ' : '▸ ') : ''}📁 ${esc(g.label)}</div>` : '';
+        return head + (open ? g.items.map(it => {
+          visible.push(it.id);
+          return `<div class="add-picker-item${g.label ? ' in-folder' : ''}${it.id === selected ? ' selected' : ''}" data-pick-id="${esc(it.id)}">${esc(it.title) || esc(tr('untitledFallback'))}</div>`;
+        }).join('') : '');
+      }).join('') : `<div class="add-picker-empty">${esc(tr('addPickerNoMatch'))}</div>`;
+      active = Math.max(0, Math.min(active, visible.length - 1));
+      highlight();
+    }
+    // mousedown (et non click) : sinon la perte de focus du champ ferme la liste avant que le clic n'arrive.
+    panel.addEventListener('mousedown', e => {
+      e.preventDefault();
+      const row = e.target.closest('[data-pick-id]');
+      if (row) return opts.onPick(row.dataset.pickId);
+      const head = e.target.closest('[data-folder-key]');
+      if (head && P.enabled) { const k = head.dataset.folderKey; if (!collapsed.delete(k)) collapsed.add(k); draw(); }
+    });
+    // Les cases : on gère le clic sur le libellé entier ; les deux s'excluent.
+    panel.addEventListener('click', e => {
+      const label = e.target.closest('.add-picker-sort label');
+      if (!label) return;
+      e.preventDefault();
+      const key = label.querySelector('[data-sort]').dataset.sort;
+      setSort(opts.kind, getSort(opts.kind) === key ? '' : key);
+      setTimeout(draw, 0); // après que le navigateur a annulé la coche
+    });
+    return {
+      draw,
+      reset() { active = 0; draw(); },
+      key(e) {
+        if (e.key === 'ArrowDown') { e.preventDefault(); active = Math.min(active + 1, visible.length - 1); highlight(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(active - 1, 0); highlight(); }
+        else if (e.key === 'Enter') { e.preventDefault(); if (visible[active] != null) opts.onPick(visible[active]); }
+      }
+    };
+  }
+
+  P.attach = function (panel, input, opts) {
+    let view = null;
+    const close = () => { panel.hidden = true; };
+    const open = () => {
+      if (!panel.hidden) return;
+      panel.hidden = false;
+      view = list(panel, Object.assign({}, opts, { query: () => input.value, onPick: id => { close(); input.value = ''; opts.onPick(id); } }));
+      view.reset();
+    };
+    input.addEventListener('focus', open);
+    input.addEventListener('click', open);
+    input.addEventListener('input', () => { open(); view.reset(); });
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { if (!panel.hidden) { e.preventDefault(); e.stopPropagation(); close(); } return; }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') open();
+      if (!panel.hidden) view.key(e);
+    });
+    input.addEventListener('blur', close);
+  };
+
+  // ---- Remplacement d'un <select data-lp-picker> ----
+  let closeCurrent = null;
+  function enhance(sel) {
+    if (sel.lpPicker) return;
+    const kind = sel.dataset.lpPicker;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'lp-pick-btn';
+    if (sel.id) btn.id = sel.id + 'Button';
+    sel.after(btn);
+    sel.style.display = 'none';
+    const sync = () => {
+      const o = sel.options[sel.selectedIndex];
+      const text = o ? o.textContent.trim() : '';
+      if (btn.textContent !== text) btn.textContent = text;
+      btn.disabled = sel.disabled;
+    };
+    // Une valeur posée par le code ne déclenche ni « change » ni mutation : on suit l'affectation.
+    const proto = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value');
+    Object.defineProperty(sel, 'value', { configurable: true, get() { return proto.get.call(sel); }, set(v) { proto.set.call(sel, v); sync(); } });
+    new MutationObserver(sync).observe(sel, { childList: true, subtree: true, attributes: true, characterData: true });
+    sel.addEventListener('change', sync);
+    btn.addEventListener('click', () => openSelect(sel, btn, kind));
+    sel.lpPicker = btn;
+    sync();
+  }
+
+  function openSelect(sel, btn, kind) {
+    if (closeCurrent) closeCurrent();
+    const pop = document.createElement('div');
+    pop.className = 'add-picker-panel lp-pick-pop';
+    const input = document.createElement('input');
+    input.type = 'search'; input.className = 'lp-pick-search'; input.autocomplete = 'off';
+    input.placeholder = tr('menuSearch');
+    const inner = document.createElement('div');
+    pop.append(input, inner);
+    // L'option vide (« — Choisir — ») reste en tête, quel que soit le tri.
+    const options = () => Array.from(sel.options);
+    const items = () => options().map(o => {
+      const info = P.config.info(kind, o.value) || {};
+      return { id: o.value, title: o.textContent.trim(), folderId: o.value ? info.folderId : null, modified: o.value ? info.modified : null };
+    });
+    const close = () => {
+      pop.remove(); closeCurrent = null;
+      document.removeEventListener('mousedown', outside, true);
+      window.removeEventListener('resize', close);
+      window.removeEventListener('scroll', onScroll, true);
+    };
+    const outside = e => { if (!pop.contains(e.target) && e.target !== btn) close(); };
+    const onScroll = e => { if (!pop.contains(e.target)) close(); };
+    const current = items().find(i => i.id === sel.value);
+    if (current && current.folderId) collapsed.delete(kind + ':' + current.folderId);
+    const view = list(inner, {
+      kind, items: () => items().filter(i => i.id), folders: () => P.config.folders(kind), query: () => input.value, selected: () => sel.value,
+      onPick: id => {
+        close(); btn.focus();
+        if (sel.value === id) return;
+        sel.value = id;
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+    const empty = options().find(o => !o.value);
+    if (empty) {
+      const row = document.createElement('div');
+      row.className = 'add-picker-item'; row.textContent = empty.textContent.trim();
+      row.addEventListener('mousedown', e => { e.preventDefault(); close(); if (sel.value) { sel.value = ''; sel.dispatchEvent(new Event('change', { bubbles: true })); } });
+      inner.insertBefore(row, inner.querySelector('.add-picker-list'));
+    }
+    input.addEventListener('input', () => view.reset());
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); close(); btn.focus(); return; }
+      view.key(e);
+    });
+    document.body.appendChild(pop);
+    const r = btn.getBoundingClientRect();
+    const width = Math.max(r.width, 300);
+    pop.style.width = width + 'px';
+    pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - width - 8)) + 'px';
+    const below = window.innerHeight - r.bottom - 12;
+    if (below < 260 && r.top > below) { pop.style.bottom = (window.innerHeight - r.top + 4) + 'px'; pop.style.maxHeight = Math.min(420, r.top - 12) + 'px'; }
+    else { pop.style.top = (r.bottom + 4) + 'px'; pop.style.maxHeight = Math.max(160, Math.min(420, below)) + 'px'; }
+    view.reset();
+    document.addEventListener('mousedown', outside, true);
+    window.addEventListener('resize', close);
+    window.addEventListener('scroll', onScroll, true);
+    closeCurrent = close;
+    input.focus();
+  }
+
+  // Appelé par la page quand le feu vert est ouvert : toutes les listes marquées, présentes ou à venir, sont remplacées.
+  P.enable = function () {
+    if (P.enabled) return;
+    P.enabled = true;
+    const scan = () => document.querySelectorAll('select[data-lp-picker]').forEach(enhance);
+    scan();
+    new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+  };
+})();
 /* ---------------- Menu « Ajouter… » avec recherche et dossiers (06/11) ----------------
  * Remplace l'ancienne liste déroulante, devenue ingérable avec beaucoup de morceaux : un champ de recherche qui
  * ouvre une liste rangée par dossier (dans l'ordre des dossiers de la bibliothèque, puis « Sans dossier »).
  * On tape quelques lettres (accents et majuscules ignorés) : seuls les éléments dont le titre OU le nom du dossier
  * correspond restent. Flèches pour choisir, Entrée pour ajouter, Échap pour fermer. Servi aux morceaux (AdReel, Pack)
  * et aux Sfx. items : [{ id, title, folderId }] ; folders : [{ id, label }] ; onPick(id). */
-function addPickerNormalize(s) {
-  return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
-}
 function buildAddPicker(hostEl, items, folders, placeholder, onPick) {
+  const kind = folders === sfxFolders ? 'sfx' : 'track';
   hostEl.classList.add('add-picker');
   hostEl.innerHTML = `
     <input type="search" class="add-picker-input" data-sel-action="add" placeholder="${escapeAttr(placeholder)}" autocomplete="off" spellcheck="false">
     <div class="add-picker-panel" hidden></div>
   `;
-  const input = hostEl.querySelector('.add-picker-input');
-  const panel = hostEl.querySelector('.add-picker-panel');
-  let visible = []; // ids affichés, dans l'ordre, pour le clavier
-  let active = 0;
-
-  function groups(query) {
-    const q = addPickerNormalize(query);
-    const known = new Set(folders.map(f => f.id));
-    const out = [];
-    const push = (label, list) => {
-      const folderHit = q && addPickerNormalize(label).includes(q);
-      const kept = list.filter(it => !q || folderHit || addPickerNormalize(it.title).includes(q));
-      if (kept.length) out.push({ label, items: kept });
-    };
-    folders.forEach(f => push(f.label || tr('untitledFallback'), items.filter(it => it.folderId === f.id)));
-    push(folders.length ? tr('addPickerNoFolder') : '', items.filter(it => !it.folderId || !known.has(it.folderId)));
-    return out;
-  }
-  function draw() {
-    const gs = groups(input.value);
-    visible = [];
-    if (!gs.length) {
-      panel.innerHTML = `<div class="add-picker-empty">${tr('addPickerNoMatch')}</div>`;
-      return;
-    }
-    panel.innerHTML = gs.map(g => `
-      ${g.label ? `<div class="add-picker-folder">📁 ${escapeAttr(g.label)}</div>` : ''}
-      ${g.items.map(it => { visible.push(it.id); return `<div class="add-picker-item${g.label ? ' in-folder' : ''}" data-pick-id="${escapeAttr(it.id)}">${escapeAttr(it.title) || tr('untitledFallback')}</div>`; }).join('')}
-    `).join('');
-    if (active >= visible.length) active = visible.length - 1;
-    if (active < 0) active = 0;
-    highlight();
-  }
-  function highlight() {
-    panel.querySelectorAll('.add-picker-item').forEach((el, i) => el.classList.toggle('active', i === active));
-    const el = panel.querySelectorAll('.add-picker-item')[active];
-    if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
-  }
-  function open() { if (panel.hidden) { panel.hidden = false; active = 0; draw(); } }
-  function close() { panel.hidden = true; }
-  function pick(id) { if (!id) return; close(); input.value = ''; onPick(id); }
-
-  input.addEventListener('focus', open);
-  input.addEventListener('click', open);
-  input.addEventListener('input', () => { panel.hidden = false; active = 0; draw(); });
-  input.addEventListener('keydown', e => {
-    if (e.key === 'ArrowDown') { e.preventDefault(); open(); active = Math.min(active + 1, visible.length - 1); highlight(); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(active - 1, 0); highlight(); }
-    else if (e.key === 'Enter') { e.preventDefault(); if (!panel.hidden) pick(visible[active]); }
-    else if (e.key === 'Escape') { if (!panel.hidden) { e.preventDefault(); e.stopPropagation(); close(); } }
+  window.LayerPitchPicker.attach(hostEl.querySelector('.add-picker-panel'), hostEl.querySelector('.add-picker-input'), {
+    kind,
+    items: () => items.map(it => ({ id: it.id, title: it.title, folderId: it.folderId, modified: contentDates[kind + ':' + it.id] || null })),
+    folders: () => folders,
+    onPick
   });
-  // mousedown (et non click) : sinon la perte de focus du champ ferme la liste avant que le clic n'arrive.
-  panel.addEventListener('mousedown', e => {
-    e.preventDefault();
-    const row = e.target.closest('[data-pick-id]');
-    if (row) pick(row.dataset.pickId);
-  });
-  input.addEventListener('blur', close);
 }
 
 /* ---------------- Sélecteur de morceaux (bibliothèque -> AdReel ou Pack) ---------------- */
@@ -6197,7 +6371,7 @@ document.getElementById('embedCopyBtn').addEventListener('click', async () => {
 });
 function renderAdReelSelect() {
   const sel = document.getElementById('adReelSelect');
-  sel.innerHTML = adReels.map(a => `<option value="${a.id}"${a.id === currentAdReelId ? ' selected' : ''}>${escapeAttr(a.label || a.id)} (${escapeAttr(a.id)})</option>`).join('');
+  sel.innerHTML = adReels.map(a => `<option value="${a.id}"${a.id === currentAdReelId ? ' selected' : ''}>${escapeAttr(a.label || a.id)}${flagOpen('universal_menus') ? '' : ' (' + escapeAttr(a.id) + ')'}</option>`).join('');
   const url = computeAdReelUrl(currentAdReelId);
   const box = document.getElementById('adReelUrlBox');
   box.innerHTML = url
@@ -6536,6 +6710,34 @@ async function deleteAdReel(id) {
 }
 document.getElementById('btnDeleteAdReel').addEventListener('click', () => deleteAdReel(currentAdReelId));
 
+/* ---------------- Menu universel (03/12) : ce que layerpitch-picker.js sait du Backstage ---------------- */
+// Admin seulement jusqu'au feu vert 'universal_menus'. Dates de dernière modification : RPC my_content_dates().
+let contentDates = {};
+async function loadContentDates() {
+  if (!flagOpen('universal_menus')) return;
+  const { data, error } = await window.LayerPitchSupabaseClient.getClient().rpc('my_content_dates');
+  if (error) { console.warn('my_content_dates() en erreur, tri par date indisponible :', error.message || error); return; }
+  contentDates = data || {};
+}
+function menuLists(kind) {
+  if (kind === 'adreel') return { items: adReels, folders: adReelFolders };
+  if (kind === 'track') return { items: library, folders: libraryFolders };
+  if (kind === 'sfx') return { items: sfxLibrary, folders: sfxFolders };
+  return { items: [], folders: [] };
+}
+window.LayerPitchPicker.config = {
+  tr: key => tr(key),
+  folders: kind => menuLists(kind).folders,
+  info: (kind, id) => {
+    const item = menuLists(kind).items.find(x => x.id === id);
+    return { folderId: item ? item.folderId : null, modified: contentDates[kind + ':' + id] || null };
+  }
+};
+function enableUniversalMenus() {
+  if (!flagOpen('universal_menus')) return;
+  window.LayerPitchPicker.enable();
+  loadContentDates();
+}
 /* ---------------- Bibliothèque de morceaux ---------------- */
 // Lecture des noms de fichiers : moteur partagé (layerpitch-import-engine.js, chargé avant ce script ; phase 1 du MCP, 27/10).
 // Il ne se modifie QUE là-bas -- le serveur MCP lira exactement le même fichier.
@@ -9695,7 +9897,7 @@ function renderHybridEditor(host, track, ti) {
         </div>
       </div>
       <label>${tr('hybridSectionTrackLabel')}</label>
-      <select data-hybrid="track">
+      <select data-lp-picker="track" data-hybrid="track">
         <option value="">${tr('hybridPickTrack')}</option>
         ${eligible.map(l => `<option value="${escapeAttr(l.id)}"${l.id === sec.trackId ? ' selected' : ''}>${escapeHtml(l.title || tr('untitledFallback'))}</option>`).join('')}
       </select>
@@ -12343,7 +12545,7 @@ function buildPackSelectorWidget(hostEl, selectedIds, onChange, allowExamples) {
     addRow.style.marginTop = '8px';
     if (unselected.length) {
       addRow.innerHTML = `
-        <select data-sel-action="add">
+        <select data-sel-action="add" data-lp-picker="pack">
           <option value="">${tr('addPackOption')}</option>
           ${unselected.map(p => `<option value="${p.id}">${escapeAttr(p.title) || tr('untitledFallback')}</option>`).join('')}
         </select>
@@ -12415,7 +12617,7 @@ function buildCollectionSelectorWidget(hostEl, selectedIds, onChange) {
     addRow.style.marginTop = '8px';
     if (unselected.length) {
       addRow.innerHTML = `
-        <select data-sel-action="add">
+        <select data-sel-action="add" data-lp-picker="collection">
           <option value="">${tr('addCollectionOption')}</option>
           ${unselected.map(c => `<option value="${c.id}">${escapeAttr(c.title) || tr('untitledFallback')}</option>`).join('')}
         </select>
@@ -12702,7 +12904,7 @@ function buildVideoCard(block) {
         <div data-role="libraryWrap" ${source === 'url' ? 'style="display:none"' : ''}>
           <div data-role="montageWrap" ${source === 'montage' ? '' : 'style="display:none"'}>
             <label>${tr('videoMontageSelectLabel')}</label>
-            <select data-role="montageSelect" data-i="${i}">
+            <select data-lp-picker="montage" data-role="montageSelect" data-i="${i}">
               <option value="">${tr('videoMontageSelectPlaceholder')}</option>
               ${choices.map(x => `<option value="${escapeAttr(x.capture.id)}" ${v.montageId === x.capture.id ? 'selected' : ''}>${escapeAttr(x.capture.title || (x.capture.videoFilename || '').replace(/\.[^.]+$/, '') || tr('videoVersioningUntitled'))}</option>`).join('')}
             </select>
@@ -12710,7 +12912,7 @@ function buildVideoCard(block) {
           </div>
           <div data-role="fileWrap" ${source === 'library' ? '' : 'style="display:none"'}>
           <label>${tr('videoLibrarySelectLabel')}</label>
-          <select data-role="librarySelect" data-i="${i}">
+          <select data-lp-picker="video" data-role="librarySelect" data-i="${i}">
             <option value="">${tr('videoLibrarySelectPlaceholder')}</option>
             ${libraryVideos.filter(lv => lv.kind !== 'capture_base' || lv.id === v.libraryVideoId).map(lv => `<option value="${lv.id}" ${v.libraryVideoId === lv.id ? 'selected' : ''}>${escapeAttr(lv.title || lv.originalName || lv.file)}</option>`).join('')}
           </select>
@@ -13442,7 +13644,7 @@ function renderPacks() {
         </label>
         <div class="hint-inline">${tr('videoTestModeHint')}</div>
         <label data-help="packLinkedAdReel" style="margin-top:14px">${tr('packLinkedAdReelLabel')}</label>
-        <select data-pack-field="linkedAdReelId" data-pi="${pi}">
+        <select data-lp-picker="adreel" data-pack-field="linkedAdReelId" data-pi="${pi}">
           <option value="">${tr('packLinkedAdReelNone')}</option>
           ${adReels.map(a => `<option value="${a.id}"${pack.linkedAdReelId === a.id ? ' selected' : ''}>${escapeAttr(a.label || a.id)}</option>`).join('')}
         </select>
@@ -18417,6 +18619,7 @@ async function publishAll() {
     hasUnsavedEdits = false;
     clearDraft(); // tout est publié : le brouillon ne sert plus
     rememberPublishedCatalog();
+    loadContentDates();
     renderLibrary();
     renderSfxLibrary();
     renderSocials();
@@ -19442,7 +19645,7 @@ const LESSONS = [
   // L'annuaire des compositeurs n'existe PAS encore : le texte final le présente comme « à venir ».
   { id: 'adreel-intro', theme: 'pitch', public: true, reload: true, titleKey: 'liTitle', descKey: 'liDesc', steps: [
     { titleKey: 'liWelcomeTitle', textKey: 'liWelcomeText' },
-    { selector: '#adReelSelect', titleKey: 'liMainTitle', textKey: 'liMainText' },
+    { selector: '#adReelSelectButton, #adReelSelect', titleKey: 'liMainTitle', textKey: 'liMainText' },
     { selector: '#btnAddAdReel', titleKey: 'liNewTitle', textKey: 'liNewText' },
     { selector: '#btnToggleCollapseAllBlocks', titleKey: 'liOpenTitle', textKey: 'liOpenText', done: () => !!document.querySelector('.block-editor-body:not(.collapsed)') },
     { selector: '.block-editor-card[data-type="header"]', titleKey: 'liHeaderTitle', textKey: 'liHeaderText' },

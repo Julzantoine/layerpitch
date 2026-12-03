@@ -239,7 +239,7 @@ function buildVideoCard(block) {
         <div data-role="libraryWrap" ${source === 'url' ? 'style="display:none"' : ''}>
           <div data-role="montageWrap" ${source === 'montage' ? '' : 'style="display:none"'}>
             <label>${tr('videoMontageSelectLabel')}</label>
-            <select data-role="montageSelect" data-i="${i}">
+            <select data-lp-picker="montage" data-role="montageSelect" data-i="${i}">
               <option value="">${tr('videoMontageSelectPlaceholder')}</option>
               ${choices.map(x => `<option value="${escapeAttr(x.capture.id)}" ${v.montageId === x.capture.id ? 'selected' : ''}>${escapeAttr(x.capture.title || (x.capture.videoFilename || '').replace(/\.[^.]+$/, '') || tr('videoVersioningUntitled'))}</option>`).join('')}
             </select>
@@ -247,7 +247,7 @@ function buildVideoCard(block) {
           </div>
           <div data-role="fileWrap" ${source === 'library' ? '' : 'style="display:none"'}>
           <label>${tr('videoLibrarySelectLabel')}</label>
-          <select data-role="librarySelect" data-i="${i}">
+          <select data-lp-picker="video" data-role="librarySelect" data-i="${i}">
             <option value="">${tr('videoLibrarySelectPlaceholder')}</option>
             ${libraryVideos.filter(lv => lv.kind !== 'capture_base' || lv.id === v.libraryVideoId).map(lv => `<option value="${lv.id}" ${v.libraryVideoId === lv.id ? 'selected' : ''}>${escapeAttr(lv.title || lv.originalName || lv.file)}</option>`).join('')}
           </select>
