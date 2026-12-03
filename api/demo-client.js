@@ -88,7 +88,7 @@
     resolve_composer_handle: () => DEMO_COMPOSER_ID,
     team_owns_pack: () => false,
     save_video_capture: a => { CAPTURES.set(a.p_id, { id: a.p_id, packId: a.p_pack_id, title: a.p_title || '', videoFilename: a.p_video_filename || null, events: a.p_events || [], laneOverrides: a.p_lane_overrides || {}, collapsedGroups: a.p_collapsed_groups || {}, markers: (a.p_markers || []).map(m => Object.assign({}, m)), lastExportVideoId: null, baseVideoId: null, createdAt: (CAPTURES.get(a.p_id) || {}).createdAt || new Date().toISOString(), updatedAt: new Date().toISOString() }); return { ok: true, id: a.p_id, updatedAt: new Date().toISOString() }; },
-    get_video_capture: a => CAPTURES.get(a.p_id) || null,
+    get_video_capture: a => CAPTURES.get(a.p_id) || (a.p_id === 'cap-joris-debut' ? DEBUT_CAPTURE : null),
     delete_video_capture: a => { CAPTURES.delete(a.p_id); return null; },
     save_video_capture_version: a => { VERSIONS.set(a.p_id, { id: a.p_id, captureId: a.p_capture_id, title: a.p_title || '', substitutions: a.p_substitutions || {}, lastExportVideoId: null, createdAt: (VERSIONS.get(a.p_id) || {}).createdAt || new Date().toISOString(), updatedAt: new Date().toISOString() }); return { ok: true, id: a.p_id }; },
     delete_video_capture_version: a => { VERSIONS.delete(a.p_id); return null; },
@@ -272,6 +272,8 @@
   const MC_CAPTURE = { id: 'cap-music-city', packId: 'p-music-city', title: 'Music City : de la rue au club', videoFilename: 'music-city-gameplay-muette.mp4', lastExportVideoId: 'vid-music-city-1', createdAt: '2026-10-20T10:00:00Z', updatedAt: '2026-10-20T10:00:00Z' };
   const lessonParam = () => { try { return new URLSearchParams(window.location.search).get('lesson'); } catch (e) { return null; } };
   if (lessonParam() === 'versioning-pas') CAPTURES.set(PAS_CAPTURE.id, PAS_CAPTURE);
+  // Leçon « Versioning » : montage vide, avec le seul repère de la photocopieuse (atelier-lecons.js). Lu à l'ouverture de la vidéo, pas listé.
+  const DEBUT_CAPTURE = Object.assign({}, PAS_CAPTURE, { id: 'cap-joris-debut', title: '', events: [], laneOverrides: {}, collapsedGroups: {}, markers: [{ id: 'mk-photo', t: 16.8, label: 'Photocopieuse' }] });
   const isLivePlayPackPage = () => lessonParam() === 'live-play' && !!(window.location && /\/pack\.html$/.test(window.location.pathname));
   // Morceaux d'exemple : leçon AdReel (Backstage) et pages Projets (leur propre bibliothèque, pour le pack et la carte). Pack : pages Projets.
   const listRows = table => {

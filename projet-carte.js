@@ -866,14 +866,14 @@
         const sel = st.sel && st.sel.kind === 'node' && st.sel.id === n.id;
         const { hx, hy } = halfSize(n);
         if (n.type === 'junction') { // point de passage : un petit rond, nom facultatif dessous
-          out += `<g class="lm-node lm-junction${sel ? ' sel' : ''}${hereIs('node', n.id) ? ' here' : ''}${st.linkFrom === n.id ? ' link-from' : ''}" data-node="${esc(n.id)}" style="--lm-color:${COLORS.junction}"><circle class="lm-shape" cx="${n.x}" cy="${n.y}" r="${hx}"/>${n.label ? `<text x="${n.x}" y="${n.y + hy + 14}" text-anchor="middle">${esc(n.label.length > 16 ? n.label.slice(0, 15) + '…' : n.label)}</text>` : ''}${soundCount(n) ? `<text class="lm-badge" x="${n.x + hx + 2}" y="${n.y - hy}" text-anchor="start">♪${soundCount(n)}</text>` : ''}</g>`;
+          out += `<g class="lm-node lm-junction${sel ? ' sel' : ''}${hereIs('node', n.id) ? ' here' : ''}${st.linkFrom === n.id ? ' link-from' : ''}" data-node="${esc(n.id)}" data-label="${esc(n.label || '')}" style="--lm-color:${COLORS.junction}"><circle class="lm-shape" cx="${n.x}" cy="${n.y}" r="${hx}"/>${n.label ? `<text x="${n.x}" y="${n.y + hy + 14}" text-anchor="middle">${esc(n.label.length > 16 ? n.label.slice(0, 15) + '…' : n.label)}</text>` : ''}${soundCount(n) ? `<text class="lm-badge" x="${n.x + hx + 2}" y="${n.y - hy}" text-anchor="start">♪${soundCount(n)}</text>` : ''}</g>`;
           return;
         }
         const shape = n.type === 'start' ? `<polygon class="lm-shape" points="${n.x},${n.y - hy} ${n.x + hx},${n.y} ${n.x},${n.y + hy} ${n.x - hx},${n.y}"/>`
           : `<rect class="lm-shape" x="${n.x - hx}" y="${n.y - hy}" width="${hx * 2}" height="${hy * 2}" rx="${n.type === 'quest' ? 20 : 6}"${n.type === 'boss' ? ' stroke-width="3.5"' : ''}/>`;
         const full = n.label || tr('map_type_' + n.type), max = n.type === 'start' ? 9 : 16;
         const text = full.length > max ? full.slice(0, max - 1) + '…' : full;
-        out += `<g class="lm-node${sel ? ' sel' : ''}${hereIs('node', n.id) ? ' here' : ''}${st.linkFrom === n.id ? ' link-from' : ''}" data-node="${esc(n.id)}" style="--lm-color:${COLORS[n.type]}">${shape}
+        out += `<g class="lm-node${sel ? ' sel' : ''}${hereIs('node', n.id) ? ' here' : ''}${st.linkFrom === n.id ? ' link-from' : ''}" data-node="${esc(n.id)}" data-label="${esc(n.label || '')}" style="--lm-color:${COLORS[n.type]}">${shape}
           <text class="lm-glyph" x="${n.x - hx + 12}" y="${n.y + 4.5}" text-anchor="middle">${GLYPH[n.type]}</text>
           <text x="${n.x + 6}" y="${n.y + 4.5}" text-anchor="middle">${esc(text)}</text>${n.side ? `<text class="lm-badge" x="${n.x}" y="${n.y - hy - 4}" text-anchor="middle">${esc(tr('map_sideTag'))}</text>` : ''}
           ${soundCount(n) ? `<text class="lm-badge" x="${n.x + hx - 4}" y="${n.y - hy + 11}" text-anchor="end">♪${soundCount(n)}</text>` : ''}${n.link ? `<text class="lm-door" x="${n.x + hx + 3}" y="${n.y - hy + 4}">🚪</text>` : ''}</g>`;

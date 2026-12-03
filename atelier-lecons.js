@@ -49,7 +49,11 @@
     // Leçon « Les pas » : le montage prêt s'ouvre avec la vidéo (atelier : window.__lpTutoMontageId lu à l'ouverture du dialogue vidéo).
     const lessonId = new URLSearchParams(location.search).get('lesson') === 'versioning-pas' ? 'versioning-pas' : 'versioning';
     const PAS = lessonId === 'versioning-pas';
-    if (PAS) window.__lpTutoMontageId = 'cap-joris-pas';
+    // Montage ouvert avec la vidéo : « Les pas » = montage prêt ; « Versioning » = vide, avec le seul repère de la photocopieuse (03/12).
+    window.__lpTutoMontageId = PAS ? 'cap-joris-pas' : 'cap-joris-debut';
+    const isFull = () => typeof atelierIsFullscreen === 'function' && atelierIsFullscreen();
+    const fullStep = { selector: '.video-test-panel-btn.atelier-fullscreen-toggle', titleKey: 'pvFullTitle', textKey: 'pvFullText', skip: isFull, done: isFull };
+    const atPhoto = () => { const v = $('#videoCaptureEl'); return !!v && Math.abs(v.currentTime - T_PHOTO) <= 1.5; };
     const STONE = 'bmw3dg2foqzndw', CONCRETE = 'bmw3dfcf4ye93a', FOOT_PACK = 'p-footsteps';
     // Passe additive en temps réel : on compte les clics sur le bouton de lecture de « Stone Walk » PENDANT l'enregistrement (la frise vivante ne montre pas toujours les Sfx).
     const recording = () => !!$('#videoCaptureRecordBtn.recording');
@@ -63,6 +67,7 @@
       { selector: '.video-capture-trigger-btn', titleKey: 'pvOpenTitle', textKey: 'pvOpenText', clickDone: true },
       { selector: '#videoCaptureDropzone', titleKey: 'pvVideoTitle', textKey: 'pvpVideoText', done: () => !!$('#videoCaptureEl') && markerTimes().length >= 4,
         drops: ready() ? [{ kind: 'file', label: KIT.video.label, url: KIT.video.url, name: KIT.video.name }] : [] },
+      fullStep,
       { selector: '#videoCaptureTimeline', titleKey: 'pvpReadyTitle', textKey: 'pvpReadyText' },
       { selector: '#videoCaptureAdditiveLabel', titleKey: 'pvpMergeTitle', textKey: 'pvpMergeText', done: () => { const c = $('#videoCaptureAdditiveCheckbox'); return !!(c && c.checked); } },
       { selector: '#videoCaptureRecordBtn', titleKey: 'pvpRecordTitle', textKey: 'pvpRecordText', done: () => { if (recording() && !wasRec) { wasRec = true; stepsN = 0; } return recording(); } },
@@ -82,10 +87,11 @@
       { titleKey: 'pvWelcomeTitle', textKey: 'pvWelcomeText' },
       { selector: '#atelierPackSelect', titleKey: 'pvPackTitle', textKey: 'pvPackText', done: () => !!($('#atelierPackSelect') && $('#atelierPackSelect').value) },
       { selector: '.video-capture-trigger-btn', titleKey: 'pvOpenTitle', textKey: 'pvOpenText', clickDone: true },
-      { selector: '#videoCaptureDropzone', titleKey: 'pvVideoTitle', textKey: 'pvVideoText', done: () => !!$('#videoCaptureEl'),
+      { selector: '#videoCaptureDropzone', titleKey: 'pvVideoTitle', textKey: 'pvVideoText', done: () => !!$('#videoCaptureEl') && markerNear(T_PHOTO, 0.5),
         drops: ready() ? [{ kind: 'file', label: KIT.video.label, url: KIT.video.url, name: KIT.video.name }] : [] },
-      // Marqueurs d'abord, d'après l'image : ils repèrent les moments où la musique change.
-      { selector: '#videoCaptureTimeline .vct-ruler', titleKey: 'pvMarkPhotoTitle', textKey: 'pvMarkPhotoText', done: () => markerNear(T_PHOTO, 2.5) },
+      fullStep,
+      // Marqueurs d'abord, d'après l'image : ils repèrent les moments où la musique change. Le premier est déjà posé : on y amène la tête de lecture.
+      { selector: '#videoCaptureTimeline .vct-ruler', titleKey: 'pvMarkPhotoTitle', textKey: 'pvMarkPhotoText', done: atPhoto },
       { selector: '#videoCaptureTimeline .vct-ruler', titleKey: 'pvMarkHallTitle', textKey: 'pvMarkHallText', done: () => markerNear(T_HALL, 2.5) },
       { selector: '#videoCaptureTimeline .vct-ruler', titleKey: 'pvMarkElevTitle', textKey: 'pvMarkElevText', done: () => markerNear(T_ELEV, 2.5) },
       { selector: '#videoCaptureTimeline .vct-ruler', titleKey: 'pvMarkExitTitle', textKey: 'pvMarkExitText', done: () => markerNear(T_EXIT, 2.5) },

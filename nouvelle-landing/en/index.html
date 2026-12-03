@@ -13,14 +13,14 @@
 <meta property="og:site_name" content="LayerPitch">
 <meta property="og:locale" content="en_GB">
 <meta property="og:url" content="https://www.layerpitch.com/en/">
-<meta property="og:title" content="LayerPitch — Composers &amp; sound designers: one link, every version">
+<meta property="og:title" content="LayerPitch — Game music: one link, every version">
 <meta property="og:description" content="Composers and sound designers, present your adaptive music the way it reacts to the game, with no integration and no middleware.">
 <meta property="og:image" content="https://www.layerpitch.com/assets/og-accueil-en.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="LayerPitch — Composers &amp; sound designers: one link, every version">
+<meta name="twitter:title" content="LayerPitch — Game music: one link, every version">
 <meta name="twitter:description" content="Composers and sound designers, present your adaptive music the way it reacts to the game, with no integration and no middleware.">
 <meta name="twitter:image" content="https://www.layerpitch.com/assets/og-accueil-en.png">
-<title>LayerPitch — Composers &amp; sound designers: one link, every version</title>
+<title>LayerPitch — Game music: one link, every version</title>
 <meta name="description" content="Composers and sound designers, present your adaptive music the way it reacts to the game, with no integration and no middleware.">
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem('lp_theme'),c=localStorage.getItem('lp_contrast');
 if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='night';if(!c&&matchMedia('(prefers-contrast: more)').matches)c='high';
@@ -645,6 +645,19 @@ if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute
   /* le bouton plein écran garde son aspect dans la scène de gameplay (règles .film button) */
   .demo-video .fs-btn, .film .fs-btn { border: 1px solid rgba(255,255,255,0.35); border-radius: 10px; background: rgba(8,16,27,0.78); padding: 0; width: 40px; height: 40px; }
   .demo-video video:not(:fullscreen) { cursor: pointer; }
+  .try { text-align: center; padding-top: 72px; padding-bottom: 72px; }
+  .try h2 { font-family: var(--title); font-size: clamp(28px, 4.5vw, 44px); line-height: 1.1; margin: 0 auto 8px; max-width: none; text-align: center; color: inherit; }
+  .try > p { color: var(--dim); margin: 0 auto 30px; }
+  .try-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 34px; text-align: left; }
+  .try-card { display: flex; flex-direction: column; gap: 8px; background: #fff; color: #10304d; text-decoration: none; border-radius: 16px; padding: 26px 28px; box-shadow: 7px 7px 0 #35c3dc, 14px 14px 0 #0f3f66; transition: transform .15s, box-shadow .15s; }
+  .try-card:hover, .try-card:focus-visible { transform: translate(3px, 3px); box-shadow: 4px 4px 0 #35c3dc, 8px 8px 0 #0f3f66; }
+  .try-card h3 { font-family: var(--title); font-size: 24px; margin: 0; color: #10304d; }
+  .try-card p { margin: 0; color: #3d5470; }
+  .try-card small { color: #5d7390; }
+  .try-card span { margin-top: auto; padding-top: 10px; font-weight: 700; color: #1f6aa5; }
+  .try > p.try-more { margin: 52px auto 0; color: inherit; }
+  .try-more a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+  @media (max-width: 760px) { .try-grid { grid-template-columns: minmax(0,1fr); } .try-card { margin-right: 14px; } }
 </style>
 <!-- ld:start (généré par scripts/landing-structured-data.js, ne pas modifier à la main) -->
 <script type="application/ld+json">
@@ -897,6 +910,15 @@ if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute
   <div><h3>Interactive OSTs</h3><p>Once the game is out, showcase its music and sell it as an album, in its interactive version.</p></div>
 </section>
 </div>
+<section class="try wrap">
+  <h2>See for yourself</h2>
+  <p>No account, in your browser.</p>
+  <div class="try-grid">
+    <a class="try-card" href="https://beta.layerpitch.com/julzantoine/forjoe" target="_blank" rel="noopener" onclick="window.umami && window.umami.track('landing_demo_click', { target: 'adreel' }); window.lpLog && window.lpLog('demo_link', 'adreel')"><h3>Play with an AdReel</h3><p>What your client receives: they listen and act on the music.</p><span>Open the AdReel →</span></a>
+    <a class="try-card" href="https://beta.layerpitch.com/projet.html?demo&amp;lang=en" target="_blank" rel="noopener" onclick="window.umami && window.umami.track('landing_demo_click', { target: 'projet' }); window.lpLog && window.lpLog('demo_link', 'projet')"><h3>Explore a whole project</h3><p>The space shared with the studio: moodboard, map, video, discussion.</p><small>More comfortable on a computer.</small><span>Open the project →</span></a>
+  </div>
+  <p class="try-more"><a href="./tutorials">Discover the tutorials →</a></p>
+</section>
 <section class="wip wrap">
   <span>In the works</span>
   <div class="wip-grid">

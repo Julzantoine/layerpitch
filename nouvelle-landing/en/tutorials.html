@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="../affichage.js?v=1796300917536"></script>
+<script src="../affichage.js?v=1796307505994"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- Aperçu des liens (LinkedIn, WhatsApp...) : titre et description de la page ; image provisoire = la carte des chemins (à valider). -->
@@ -483,6 +483,17 @@ document.getElementById('join').addEventListener('submit', async (e) => {
     });
     if (!res.ok) { msg.textContent = 'Something went wrong, please try again.'; return; }
     window.umami && window.umami.track('landing_signup', { intent: 'beta', page: 'tutorials' });
+    // Compté aussi dans l'onglet admin « Accueil » (même identifiant de visite que l'accueil, site public seulement).
+    if (/(^|\.)layerpitch\.com$/.test(location.hostname)) {
+      let visit = '';
+      try { visit = sessionStorage.getItem('lp_visit') || ''; } catch (err) {}
+      if (!visit) visit = 'v' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+      fetch('https://ypygllyjfynrnvapufow.supabase.co/rest/v1/rpc/log_landing_event', { method: 'POST', keepalive: true,
+        headers: { 'Content-Type': 'application/json', apikey: key, Authorization: `Bearer ${key}` },
+        body: JSON.stringify({ p_session_id: visit, p_event_name: 'signup', p_detail: { lang: 'en', target: 'tutoriels',
+          device: matchMedia('(max-width: 760px)').matches ? 'mobile' : 'desktop',
+          origin: [origin.utm_source, origin.utm_medium, origin.utm_campaign].filter(Boolean).join(' / ') } }) }).catch(() => {});
+    }
     msg.textContent = 'Thanks, we’ll keep you posted ✓';
     form.remove();
   } catch (err) { msg.textContent = 'Could not send (connection?), please try again.'; }
