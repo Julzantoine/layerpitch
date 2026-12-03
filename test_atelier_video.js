@@ -92,7 +92,7 @@ const read = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
   const src43pre = read('src/backstage/43-visite-guidee.js');
   const order = second.opened.map(s => s.titleKey);
   // 07/11 : leçon sur « Joris » : marqueurs d'après l'image -> blocs à la souris (musique 1, ascenseur, musique 2) -> passe additive (pas en temps réel) -> écoute -> nom -> enregistrement -> version.
-  const seq = ['pvVideoTitle', 'pvMarkPhotoTitle', 'pvMarkHallTitle', 'pvMarkElevTitle', 'pvMarkExitTitle', 'pvLayer1Title', 'pvLayer2Title', 'pvLayer3Title', 'pvEndsTitle', 'pvElevTitle', 'pvDroneTitle', 'pvHearTitle', 'pvNameTitle', 'pvSaveTitle', 'pvNewTitle', 'pvPickAltTitle', 'pvPickDroneTitle', 'pvListenTitle', 'pvKeepTitle'];
+  const seq = ['pvVideoTitle', 'pvFullTitle', 'pvMarkPhotoTitle', 'pvMarkHallTitle', 'pvMarkElevTitle', 'pvMarkExitTitle', 'pvLayer1Title', 'pvLayer2Title', 'pvLayer3Title', 'pvEndsTitle', 'pvElevTitle', 'pvDroneTitle', 'pvHearTitle', 'pvNameTitle', 'pvSaveTitle', 'pvNewTitle', 'pvPickAltTitle', 'pvPickDroneTitle', 'pvListenTitle', 'pvKeepTitle'];
   check('atelier (Joris) : 4 marqueurs → 3 couches → arrêt à l’ascenseur → ascenseur → drone → écoute → nom → version (Alt2, drone 2)',
     seq.every((k, i) => order.indexOf(k) >= 0 && (i === 0 || order.indexOf(k) === order.indexOf(seq[i - 1]) + 1)));
   const al = read('atelier-lecons.js');
@@ -110,18 +110,18 @@ const read = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
   check('atelier : la vidéo reste accrochée en haut quand on fait défiler (sticky, sans saut de mise en page)', /function pinCaptureVideo/.test(read('atelier.html')) && /\.video-capture-dock \{ position: sticky; top: 0/.test(read('atelier.html')) && !/video-capture-pinned \{ position: fixed/.test(read('atelier.html')));
   const src43 = src43pre;
   const lv = src43.slice(src43.indexOf("{ id: 'versioning'"), src43.indexOf('] },', src43.indexOf("{ id: 'versioning'")));
-  check('leçon (Backstage) : onglet Vidéo → Atelier, sans page pack ; s’arrête à la sortie de l’atelier', /data-tab="videoLibrary"/.test(lv) && /data-video-subtab="capture"/.test(lv) && /#videoAtelierFrame/.test(lv)
+  check('leçon (Backstage) : onglet Vidéo → Atelier, sans page pack ; s’arrête à la sortie de l’atelier', /data-tab="videoLibrary"/.test(lv) && /#videoAtelierSoloItem', enter: \(\) => showVideoAtelierEntry\(\)/.test(lv) && /#videoAtelierFrame/.test(lv)
     && !/versionNew/.test(lv) && !/page: 'pack'/.test(lv) && /reload: true, titleKey/.test(lv) && !/soon: true/.test(lv));
   // 05/11 : la partie « bloc vidéo d'un AdReel » est sa propre leçon, juste après.
   const lva = src43.slice(src43.indexOf("{ id: 'versioning-adreel'"), src43.indexOf('] },', src43.indexOf("{ id: 'versioning-adreel'")));
-  check('leçon « Montrer les versions dans un AdReel » : juste après, bloc vidéo, versions, nouvelle version', src43.indexOf("{ id: 'versioning-adreel'") > src43.indexOf("{ id: 'versioning'") && /\[data-role="versionSelect"\]/.test(lva) && /\[data-role="versionNew"\]/.test(lva) && /reload: true/.test(lva)
+  check('leçon « Montrer les versions dans un AdReel » : juste après, bloc vidéo, versions, nouvelle version', src43.indexOf("{ id: 'versioning-adreel'") > src43.indexOf("{ id: 'versioning'") && /\[data-role="montageSelect"\]/.test(lva) && /\[data-role="versionSelect"\]/.test(lva) && /\[data-role="versionNew"\]/.test(lva) && /reload: true/.test(lva)
     && [...lva.matchAll(/(?:titleKey|textKey|descKey): '([^']+)'/g)].every(m => has(m[1])) && /\['versioning', 'versioning-adreel', 'versioning-pas'\]\.includes\(lessonParam\(\)\)/.test(read('api/demo-client.js')));
   // Leçon « Les pas » (14/11) : montage Joris déjà prêt, passe additive « Stone Walk », version « Concrete Walk » via le pack « Footsteps ».
   const lvp = src43.slice(src43.indexOf("{ id: 'versioning-pas'"), src43.indexOf('] },', src43.indexOf("{ id: 'versioning-pas'")));
   const pasKeys = [...(al.slice(al.indexOf('const stepsPas'), al.indexOf('const stepsVersioning'))).matchAll(/(?:titleKey|textKey): '([^']+)'/g)].map(m => m[1]);
   check('leçon « Les pas » : entrée Backstage (admin seulement, rechargement), mêmes étapes jusqu’à l’atelier, textes FR/EN', /adminOnly: true/.test(lvp) && /reload: true/.test(lvp) && /atelierLessonFinished/.test(lvp)
     && [...lvp.matchAll(/(?:titleKey|textKey|descKey): '([^']+)'/g)].every(m => has(m[1])) && pasKeys.length > 20 && pasKeys.every(k => has(k)) && /'versioning-pas'/.test(read('layerpitch-tuto.js')));
-  check('leçon « Les pas » : montage prêt chargé à l’ouverture de la vidéo, ≥ 10 pas, fusion, pack Footsteps, Stone → Concrete', /__lpTutoMontageId = 'cap-joris-pas'/.test(al) && /__lpTutoMontageId/.test(read('src/atelier/19-bouton-de-capture.js'))
+  check('leçon « Les pas » : montage prêt chargé à l’ouverture de la vidéo, ≥ 10 pas, fusion, pack Footsteps, Stone → Concrete', /__lpTutoMontageId = PAS \? 'cap-joris-pas' : 'cap-joris-debut'/.test(al) && /__lpTutoMontageId/.test(read('src/atelier/19-bouton-de-capture.js'))
     && /stepsN >= 10/.test(al) && /videoCaptureAdditiveCheckbox/.test(al) && /removePack"\]\[data-pack="\$\{FOOT_PACK\}"/.test(al) && /sel\.value === CONCRETE/.test(al) && /id: 'cap-joris-pas'/.test(dc) && /CAPTURES\.set\(PAS_CAPTURE\.id/.test(dc)
     && /DEMO_SFX_PAS = \[sfxPas\(SFX_STONE, 'Stone Walk'/.test(dc) && /packPas\('p-footsteps', 'Footsteps', \[\], \[SFX_CONCRETE\]\)/.test(dc));
   const bkeys = [...lv.matchAll(/(?:titleKey|textKey): '([^']+)'/g)].map(m => m[1]);
