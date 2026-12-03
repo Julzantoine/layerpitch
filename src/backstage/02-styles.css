@@ -1451,6 +1451,8 @@
   .nn-pack-row select, .nn-adreel-head .sidebar-adreel-selector select { flex: 0 1 auto; width: auto; max-width: 100%; margin: 0 auto 0 0; padding: 2px 4px 2px 0; border: 0; background-color: transparent; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; cursor: pointer; }
   .nn-adreel-head .sidebar-adreel-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
   .nn-adreel-head .sidebar-adreel-selector select { margin-right: 0; }
+  /* Menu universel : son bouton remplace le sélecteur, même gros titre. */
+  .nn-adreel-head .sidebar-adreel-selector .lp-pick-btn { flex: 0 1 auto; width: auto; max-width: 100%; margin: 0; padding: 2px 24px 2px 0; border: 0; background-color: transparent; background-position: right 2px center; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; text-overflow: ellipsis; cursor: pointer; }
   .nn-adreel-head #adReelUrlBox { flex: 0 0 100%; order: 5; margin: 0 !important; }
   .nn-adreel-head #adReelLinkButtons { display: none !important; }
   .backstage-content .nn-pack-head .btn.nn-main, .backstage-content .nn-adreel-head .btn.nn-main { background: var(--accent); border-color: var(--accent); color: #fff; font-size: 12px; padding: 7px 14px; }
