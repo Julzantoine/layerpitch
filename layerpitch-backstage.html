@@ -398,6 +398,9 @@
   .nav-item.nav-tuto-link:hover:not(:disabled) { background: var(--accent-soft); filter: brightness(1.08); }
   .nav-item:hover:not(:disabled) { background: var(--bg); }
   .nav-item.active { background: #24262b; color: #fff; }
+  /* Survol de l'entrée active (03/12) : sans cela le fond clair du survol passait sous le texte blanc, qui disparaissait. */
+  .nav-item.active:not(.nav-home-btn):hover:not(:disabled) { background: #24262b; }
+  .nav-item.nav-home-btn.active:hover:not(:disabled) { background: var(--accent); }
   .nav-item:disabled { color: var(--text-dimmer); cursor: default; }
   .nav-item-label { display: flex; align-items: center; gap: 9px; flex: 1; min-width: 0; }
   /* Items de la section "Compte" encadrés individuellement (19/08, retour visuel) -- scopé à ce groupe
@@ -539,6 +542,13 @@
   .nn-pack-line-title:hover { color: var(--accent); }
   .nn-pack-line-count { flex: 1; min-width: 0; font-size: 12px; color: var(--text-dimmer); }
   .nn-pack-empty { padding: 10px 0; color: var(--text-dim); }
+  /* Cadre « … en édition » (03/12, piste A de la charte) : fond bleu doux commun aux AdReels, packs, collections, albums et
+     projets vidéo, pour qu'il se détache des blocs de contenu. */
+  .nn-adreel-head, .nn-pack-head, .nn-adreel-tabs, .nn-pack-tabs { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 28%, transparent); }
+  .nn-adreel-tabs, .nn-pack-tabs { border-top: 1px solid color-mix(in srgb, var(--accent) 18%, transparent); box-shadow: none; }
+  .nn-pack-label, .nn-adreel-head .nav-section-label { color: #236596; }
+  html[data-theme="dark"] .nn-pack-label, html[data-theme="dark"] .nn-adreel-head .nav-section-label { color: #8fc4f5; }
+  .nn-pack-linklabel, .nn-adreel-head .hint { color: var(--text-dim) !important; }
   .nn-foot { margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--border); }
   .nn-on .nn-root .nav-tuto-link { background: none; border: 0; color: var(--text); font-weight: 400; margin-bottom: 1px; }
   /* Pendant la visite guidée ou une leçon, tout est déplié : elles désignent des entrées qui peuvent être rangées. */
