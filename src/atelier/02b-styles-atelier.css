@@ -138,8 +138,21 @@
   .atelier-stepbar-btn.on .n { background: #2f80c0; color: #fff; }
   .atelier-step-next { margin-left: auto; background: #2f80c0; border-color: #2f80c0; color: #fff; }
   .video-test-panel.atelier-v2 #videoCaptureAdditiveLabel { display: none !important; } /* remplacée par le choix Fusionner / Remplacer au clic sur Enregistrer */
-  .video-test-panel.atelier-v2[data-step="montage"] .video-step-publier { display: none; }
-  .video-test-panel.atelier-v2[data-step="publier"] .video-step-montage { display: none; }
+  /* Les étapes ne s'appliquent ni sous les onglets du Backstage (atelier-tabs) ni, pour « montage », dans Versioning / Relecture : leur
+     contenu est rangé dans « publier » et restait masqué (03/12). */
+  body:not(.atelier-tabs):not(.atelier-view-versioning):not(.atelier-view-review) .video-test-panel.atelier-v2[data-step="montage"] .video-step-publier { display: none; }
+  body:not(.atelier-tabs) .video-test-panel.atelier-v2[data-step="publier"] .video-step-montage { display: none; }
+  /* Nouvelle barre (03/12) : les onglets du cadre dirigent la vue. */
+  .atelier-tabs-only, .atelier-full-only, .atelier-novideo { display: none; }
+  body.atelier-tabs .atelier-tabs-only { display: inline-block; }
+  body.atelier-tabs.atelier-fullscreen .atelier-full-only { display: inline-block; }
+  body.atelier-tabs .atelier-stepbar, body.atelier-tabs #videoCaptureCloseBtn { display: none; }
+  body.atelier-tabs.atelier-view-atelier .video-step-publier { display: none; }
+  body.atelier-tabs.atelier-view-publish .video-step-montage, body.atelier-tabs.atelier-view-publish #videoCaptureVersioning { display: none; }
+  body.atelier-tabs:not(.video-panel-active) .atelier-head, body.atelier-tabs:not(.video-panel-active) .atelier-steps,
+  body.atelier-tabs:not(.video-panel-active) .pub-section { display: none; }
+  body.atelier-tabs:not(.video-panel-active):not(.atelier-view-atelier) .page > #content { display: none; }
+  body.atelier-tabs:not(.video-panel-active):not(.atelier-view-atelier) .atelier-novideo { display: block; padding: 24px 0; }
   body.atelier-view-versioning .video-capture-bar, body.atelier-view-review .video-capture-bar,
   body.atelier-view-versioning #videoCaptureTimeline, body.atelier-view-review #videoCaptureTimeline,
   body.atelier-view-versioning #videoCaptureHistory, body.atelier-view-review #videoCaptureHistory { display: none; }

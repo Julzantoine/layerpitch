@@ -110,7 +110,7 @@ const { loadBackstage } = require('./scripts/test-harness.js');
   const head = () => panel.querySelector('.nn-montage-head'), tabs = () => panel.querySelector('.nn-montage-tabs');
   check('cadre : choix du projet, + Nouveau, Suppr., lien de relecture ; colonnes remplacées', !!head() && !head().hidden && head().querySelector('select').value === 'cap1'
     && ['new', 'delete', 'reviewLink'].every(a => !!head().querySelector(`[data-mt="${a}"]`)) && panel.classList.contains('nn-montage'));
-  check('cadre : onglets Atelier / Versioning / Relecture client / Réglages / Tous les projets', [...tabs().querySelectorAll('[data-mt]')].map(b => b.dataset.mt).join() === 'atelier,versioning,review,settings,all');
+  check('cadre : onglets Atelier / Versioning / Publier / Relecture client / Réglages / Tous les projets', [...tabs().querySelectorAll('[data-mt]')].map(b => b.dataset.mt).join() === 'atelier,versioning,publish,review,settings,all');
   check('l\'atelier n\'est pas rechargé par le cadre', frame.getAttribute('src') === src);
   tabs().querySelector('[data-mt="versioning"]').click();
   check('onglet Versioning : section choisie, onglet allumé', ev('videoView') === 'versioning' && tabs().querySelector('[data-mt="versioning"]').classList.contains('active'));

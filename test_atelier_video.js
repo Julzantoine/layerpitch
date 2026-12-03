@@ -34,6 +34,15 @@ const read = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
   check('atelier : données publiées du compositeur du pack (le sien ou le vendeur)', /lastResolvedOwnerId = owner\.owner_id/.test(atelier) && /loadSiteDataFromPostgres\(owner\.owner_id\)/.test(atelier));
   check('atelier : prévient la page qui l’accueille (même origine)', /postMessage\(Object\.assign\(\{ source: 'lp-atelier', type \}/.test(atelier) && /location\.origin\)/.test(atelier));
 
+  // Nouvelle barre (03/12) : les onglets du cadre dirigent l'atelier.
+  const css = read('src/atelier/02b-styles-atelier.css');
+  check('onglets du cadre : étapes et croix masquées, « Publier » sans la frise', /body\.atelier-tabs \.atelier-stepbar, body\.atelier-tabs #videoCaptureCloseBtn \{ display: none; \}/.test(css)
+    && /atelier-view-publish \.video-step-montage/.test(css));
+  check('Versioning / Relecture : leur contenu n’est plus masqué par l’étape « Montage »', /:not\(\.atelier-view-versioning\):not\(\.atelier-view-review\) \.video-test-panel\.atelier-v2\[data-step="montage"\]/.test(css));
+  check('sans vidéo : les autres onglets le disent, avec un retour à l’atelier', /class="atelier-novideo"/.test(atelier) && /data-atelier-goto="atelier"/.test(atelier));
+  check('« Changer de vidéo » : le montage ouvert est gardé, rien de chargé d’office', /openVideoCaptureDialog\(savedCaptureId \|\| atelierParams\.get\('montage'\) \|\| undefined, \{ pick: true \}\)/.test(atelier) && /dialog\.open && !pickByHand\) libBtn\.click/.test(atelier));
+  check('pendant une prise, on reste sur l’atelier', /tabs && view !== 'atelier' && videoCaptureState/.test(atelier));
+
   // Backstage : sous-onglet Projets vidéo (cadre) et bloc vidéo l'ouvrent.
   const bs = read('layerpitch-backstage.html');
   check('Backstage : sous-onglet Atelier = cadre atelier.html', /<iframe id="videoAtelierFrame"/.test(bs) && /return '\.\/atelier\.html\?' \+/.test(bs));

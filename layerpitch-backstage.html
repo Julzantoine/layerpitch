@@ -12,7 +12,7 @@
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
 <script src="https://unpkg.com/wasm-media-encoders@0.7.0/dist/umd/WasmMediaEncoder.min.js" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796304191481">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796307505994">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -2515,22 +2515,22 @@
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1796304191481"></script>
-<script src="layerpitch-i18n.js?v=1796304191481"></script>
-<script src="layerpitch-import-engine.js?v=1796304191481"></script>
-<script src="layerpitch-appearance.js?v=1796304191481"></script>
-<script src="layerpitch-font-picker.js?v=1796304191481"></script>
-<script src="layerpitch-album-shared.js?v=1796304191481"></script>
-<script src="layerpitch-album-editor.js?v=1796304191481"></script>
-<script src="layerpitch-shell.js?v=1796304191481"></script>
-<script src="layerpitch-social-icons.js?v=1796304191481"></script>
-<script src="layerpitch-notify.js?v=1796304191481"></script>
-<script src="layerpitch-image-resize.js?v=1796304191481"></script>
-<script src="layerpitch-version-check.js?v=1796304191481"></script>
-<script src="layerpitch-guide.js?v=1796304191481"></script>
-<script src="layerpitch-lesson-previews.js?v=1796304191481"></script>
-<script src="layerpitch-help.js?v=1796304191481"></script>
-<script src="player.js?v=1796304191481"></script>
+<script src="layerpitch-tuto.js?v=1796307505994"></script>
+<script src="layerpitch-i18n.js?v=1796307505994"></script>
+<script src="layerpitch-import-engine.js?v=1796307505994"></script>
+<script src="layerpitch-appearance.js?v=1796307505994"></script>
+<script src="layerpitch-font-picker.js?v=1796307505994"></script>
+<script src="layerpitch-album-shared.js?v=1796307505994"></script>
+<script src="layerpitch-album-editor.js?v=1796307505994"></script>
+<script src="layerpitch-shell.js?v=1796307505994"></script>
+<script src="layerpitch-social-icons.js?v=1796307505994"></script>
+<script src="layerpitch-notify.js?v=1796307505994"></script>
+<script src="layerpitch-image-resize.js?v=1796307505994"></script>
+<script src="layerpitch-version-check.js?v=1796307505994"></script>
+<script src="layerpitch-guide.js?v=1796307505994"></script>
+<script src="layerpitch-lesson-previews.js?v=1796307505994"></script>
+<script src="layerpitch-help.js?v=1796307505994"></script>
+<script src="player.js?v=1796307505994"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -17234,7 +17234,7 @@ function videoMontageFields(v) {
 // video_capture_versions. Rien de neuf en base : « + Nouveau » crée un montage vide (nom + pack), l'atelier s'ouvre dessus, la vidéo s'y choisit.
 // Palier qui enregistre les montages (versioning 'saved') ; sans lui, l'atelier s'ouvre comme avant (choix du pack dans l'atelier), sans projet.
 // Colonnes de la section Vidéo (09/11) : 1 = projets, 2 = sections du projet choisi, 3 = contenu (voir 03-ecran-et-scripts.html).
-let videoView = 'atelier'; // 'atelier' | 'versioning' | 'review' | 'settings'
+let videoView = 'atelier'; // 'atelier' | 'versioning' | 'publish' (nouvelle barre) | 'review' | 'settings'
 function videoColsEls() {
   const g = id => document.getElementById(id);
   return { cols: g('videoCols'), nav: g('videoColNav'), navTitle: g('videoColNavTitle'), list: g('videoProjectList'), solo: g('videoAtelierSoloItem'), newBtn: g('videoProjectNewBtn'), settings: g('videoProjectSettings') };
@@ -17265,7 +17265,7 @@ function syncVideoCols() {
 function pushVideoView() {
   const frame = document.getElementById('videoAtelierFrame');
   if (!frame || !frame.contentWindow || !frame.getAttribute('src')) return;
-  try { frame.contentWindow.postMessage({ source: 'lp-backstage', type: 'atelierView', view: videoView === 'settings' ? 'atelier' : videoView }, location.origin); } catch (e) { /* cadre pas prêt : il redemandera au chargement */ }
+  try { frame.contentWindow.postMessage({ source: 'lp-backstage', type: 'atelierView', view: videoView === 'settings' ? 'atelier' : videoView, tabs: !!document.querySelector('#panelVideoLibrary.nn-montage') }, location.origin); } catch (e) { /* cadre pas prêt : il redemandera au chargement */ }
 }
 // Leçons « Versioning vidéo » (03/12) : le bouton « Atelier » est caché tant que les colonnes n'ont pas été synchronisées (et sa section peut
 // être repliée sur cet appareil) : la bulle n'avait rien à mettre en surbrillance.
@@ -17627,6 +17627,15 @@ function montageOpen(id, leaveList) {
   else syncVideoCols();
 }
 
+// L'atelier demande un onglet (« Publier → », « Aller à l'atelier », retour en plein écran).
+window.addEventListener('message', e => {
+  const frame = document.getElementById('videoAtelierFrame');
+  if (e.origin !== location.origin || !frame || e.source !== frame.contentWindow || !e.data || e.data.source !== 'lp-atelier' || e.data.type !== 'gotoView') return;
+  if (!['atelier', 'publish'].includes(e.data.view)) return;
+  montageViewAll = false;
+  setVideoView(e.data.view);
+});
+
 function syncMontageFrame() {
   const panel = document.getElementById('panelVideoLibrary');
   if (!panel) return;
@@ -17634,7 +17643,10 @@ function syncMontageFrame() {
   try { framed = !!newNav; } catch (e) { framed = false; } // avant la mise en place de la barre
   const active = name => !!panel.querySelector(`.video-subpanel.active[data-video-subpanel="${name}"]`);
   const montage = framed && active('capture') && videoProjectsMode();
+  const was = panel.classList.contains('nn-montage');
   panel.classList.toggle('nn-montage', montage);
+  // Cadre posé ou retiré (aller-retour avec l'ancienne barre) : l'atelier est prévenu ; « Publier » n'existe que sous le cadre.
+  if (was !== montage) { if (!montage && videoView === 'publish') videoView = 'atelier'; pushVideoView(); }
   panel.classList.toggle('nn-videos', framed && active('library'));
   panel.classList.toggle('nn-framed', montage);
   const cur = videoProjects.find(p => p.id === videoProjectSelectedId);
@@ -17652,7 +17664,7 @@ function syncMontageFrame() {
       <button class="btn btn-small" type="button" data-mt="reviewLink" data-adv>${tr('montageReviewLink')}</button>` : ''}
     </div>`;
   ui.tabs.hidden = !cur;
-  const tabs = [['atelier', 'videoViewAtelier'], ['versioning', 'videoViewVersioning'], ['review', 'videoViewReview'], ['settings', 'videoViewSettings']];
+  const tabs = [['atelier', 'videoViewAtelier'], ['versioning', 'videoViewVersioning'], ['publish', 'videoViewPublish'], ['review', 'videoViewReview'], ['settings', 'videoViewSettings']];
   ui.tabs.innerHTML = tabs.map(([key, label]) => `<button type="button" class="nn-pack-tab${!montageViewAll && videoView === key ? ' active' : ''}" data-mt="${key}"${key === 'review' || key === 'settings' ? ' data-adv' : ''}>${tr(label)}</button>`).join('')
     + `<button type="button" class="nn-pack-tab nn-pack-tab-all${montageViewAll ? ' active' : ''}" data-mt="all">${tr('montageAllTab')}</button>`;
   ui.all.hidden = !montageViewAll;
