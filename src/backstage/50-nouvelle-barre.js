@@ -191,6 +191,14 @@ function buildAdreelPageHead() {
     btn.classList.remove('nav-user-hidden'); // « Personnaliser le menu » ne concerne que la barre
   });
   navMove(nav.querySelector('.sidebar-adreel-group'), head);
+  // Même formule que « Tous les packs » (03/12) : l'onglet et le titre de sa page.
+  navRelabel(tabs.querySelector('[data-tab="manageAdreels"]'), 'adreelAllTab');
+  const title = document.querySelector('.backstage-panel[data-panel="manageAdreels"] > h2');
+  if (title) {
+    const old = title.dataset.i18n;
+    title.dataset.i18n = 'adreelAllTab'; title.textContent = tr('adreelAllTab');
+    newNav.undo.push(() => { title.dataset.i18n = old; title.textContent = tr(old); });
+  }
   // L'introduction de « Gérer les AdReels » parlait du sélecteur « dans la barre latérale ».
   const sub = document.querySelector('.backstage-panel[data-panel="manageAdreels"] > .sub');
   if (sub) {

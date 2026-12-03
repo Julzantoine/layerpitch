@@ -75,6 +75,7 @@ check('le cadre de l’AdReel est en haut de la page, plus dans la barre', !!hea
 check('Contenu, Apparence, Gérer les AdReels en onglets de la page', [...tabs().querySelectorAll('.nav-item')].map(e => e.dataset.tab).join() === 'content,appearance,manageAdreels');
 check('sur le Contenu, l’en-tête est affiché et AdReels allumé', head().classList.contains('nn-open') && tabs().classList.contains('nn-open') && document.getElementById('navItemAdreels').classList.contains('active'));
 tabs().querySelector('[data-tab="manageAdreels"]').click();
+check('l’onglet s’appelle « Tous les AdReels »', tabs().querySelector('[data-tab="manageAdreels"] [data-i18n]').dataset.i18n === 'adreelAllTab');
 check('l’onglet Gérer les AdReels ouvre son panneau', document.querySelector('[data-panel="manageAdreels"]').classList.contains('active') && head().classList.contains('nn-open'));
 switchTab('packs');
 check('sur les Packs, l’en-tête disparaît', !head().classList.contains('nn-open') && !tabs().classList.contains('nn-open') && !document.getElementById('navItemAdreels').classList.contains('active'));

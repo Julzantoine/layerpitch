@@ -12,7 +12,7 @@
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
 <script src="https://unpkg.com/wasm-media-encoders@0.7.0/dist/umd/WasmMediaEncoder.min.js" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796333619878">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796334345446">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -2519,22 +2519,22 @@
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1796333619878"></script>
-<script src="layerpitch-i18n.js?v=1796333619878"></script>
-<script src="layerpitch-import-engine.js?v=1796333619878"></script>
-<script src="layerpitch-appearance.js?v=1796333619878"></script>
-<script src="layerpitch-font-picker.js?v=1796333619878"></script>
-<script src="layerpitch-album-shared.js?v=1796333619878"></script>
-<script src="layerpitch-album-editor.js?v=1796333619878"></script>
-<script src="layerpitch-shell.js?v=1796333619878"></script>
-<script src="layerpitch-social-icons.js?v=1796333619878"></script>
-<script src="layerpitch-notify.js?v=1796333619878"></script>
-<script src="layerpitch-image-resize.js?v=1796333619878"></script>
-<script src="layerpitch-version-check.js?v=1796333619878"></script>
-<script src="layerpitch-guide.js?v=1796333619878"></script>
-<script src="layerpitch-lesson-previews.js?v=1796333619878"></script>
-<script src="layerpitch-help.js?v=1796333619878"></script>
-<script src="player.js?v=1796333619878"></script>
+<script src="layerpitch-tuto.js?v=1796334345446"></script>
+<script src="layerpitch-i18n.js?v=1796334345446"></script>
+<script src="layerpitch-import-engine.js?v=1796334345446"></script>
+<script src="layerpitch-appearance.js?v=1796334345446"></script>
+<script src="layerpitch-font-picker.js?v=1796334345446"></script>
+<script src="layerpitch-album-shared.js?v=1796334345446"></script>
+<script src="layerpitch-album-editor.js?v=1796334345446"></script>
+<script src="layerpitch-shell.js?v=1796334345446"></script>
+<script src="layerpitch-social-icons.js?v=1796334345446"></script>
+<script src="layerpitch-notify.js?v=1796334345446"></script>
+<script src="layerpitch-image-resize.js?v=1796334345446"></script>
+<script src="layerpitch-version-check.js?v=1796334345446"></script>
+<script src="layerpitch-guide.js?v=1796334345446"></script>
+<script src="layerpitch-lesson-previews.js?v=1796334345446"></script>
+<script src="layerpitch-help.js?v=1796334345446"></script>
+<script src="player.js?v=1796334345446"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -21460,6 +21460,14 @@ function buildAdreelPageHead() {
     btn.classList.remove('nav-user-hidden'); // « Personnaliser le menu » ne concerne que la barre
   });
   navMove(nav.querySelector('.sidebar-adreel-group'), head);
+  // Même formule que « Tous les packs » (03/12) : l'onglet et le titre de sa page.
+  navRelabel(tabs.querySelector('[data-tab="manageAdreels"]'), 'adreelAllTab');
+  const title = document.querySelector('.backstage-panel[data-panel="manageAdreels"] > h2');
+  if (title) {
+    const old = title.dataset.i18n;
+    title.dataset.i18n = 'adreelAllTab'; title.textContent = tr('adreelAllTab');
+    newNav.undo.push(() => { title.dataset.i18n = old; title.textContent = tr(old); });
+  }
   // L'introduction de « Gérer les AdReels » parlait du sélecteur « dans la barre latérale ».
   const sub = document.querySelector('.backstage-panel[data-panel="manageAdreels"] > .sub');
   if (sub) {
