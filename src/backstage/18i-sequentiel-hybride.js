@@ -187,7 +187,7 @@ function renderHybridEditor(host, track, ti) {
         </div>
       </div>
       <label>${tr('hybridSectionTrackLabel')}</label>
-      <select data-hybrid="track">
+      <select data-lp-picker="track" data-hybrid="track">
         <option value="">${tr('hybridPickTrack')}</option>
         ${eligible.map(l => `<option value="${escapeAttr(l.id)}"${l.id === sec.trackId ? ' selected' : ''}>${escapeHtml(l.title || tr('untitledFallback'))}</option>`).join('')}
       </select>
