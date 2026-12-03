@@ -131,3 +131,6 @@ html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"])
 html[data-theme="night"] .band .files-col .hand{--ink:#5ee0b0}
 .band #files .file{grid-template-columns:max-content minmax(0,1fr) auto}
 @media (max-width:620px){.band #files .file{grid-template-columns:minmax(0,1fr) auto}.band #files .file .wave{grid-column:1/-1;grid-row:2}}
+/* Titre : de jour, les calques sont pleins ; de nuit, ils restent en contour */
+html:not([data-theme="night"]):not([data-contrast="high"]) body.try-layers.dark-hero h1 .w.shine::before{color:#55c7e0;-webkit-text-stroke-color:#55c7e0}
+html:not([data-theme="night"]):not([data-contrast="high"]) body.try-layers.dark-hero h1 .w.shine::after{color:#2f80c0;-webkit-text-stroke-color:#2f80c0}
