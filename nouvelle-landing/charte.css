@@ -1,0 +1,133 @@
+/* Charte « B signé » (03/12) : jour clair et bleu, nuit graphite et vert. Chargée après le style de l'accueil.
+   Le contraste élevé garde ses propres règles. */
+html:not([data-contrast="high"]){--bg:#f5f6f8;--surface:#fff;--soft:#eceef2;--line:#dfe2e8;--text:#22252b;--dim:#575c66;--accent:#2f80c0;--accent-strong:#236596;--accent-soft:#e6eef8;--title:'Space Grotesk','Inter',sans-serif;--body:'Inter',system-ui,sans-serif}
+html:not([data-contrast="high"]) body{background:#f5f6f8;color:#22252b}
+html:not([data-contrast="high"]) body.dark-hero #top{background:#ffffff;color:#1c1f25}
+html:not([data-contrast="high"]) body.dark-hero nav a.item,html:not([data-contrast="high"]) body.dark-hero nav .lang,html:not([data-contrast="high"]) nav .tool,html:not([data-contrast="high"]) body.dark-hero .player-head span,html:not([data-contrast="high"]) body.dark-hero .hero .small,html:not([data-contrast="high"]) body.dark-hero .hero .legal,html:not([data-contrast="high"]) body.dark-hero .bars,html:not([data-contrast="high"]) body.dark-hero .hero p.promise,html:not([data-contrast="high"]) body.dark-hero .hero p.after,html:not([data-contrast="high"]) body.dark-hero .states button{color:#575c66}
+html:not([data-contrast="high"]) body.dark-hero nav a.item[aria-current],html:not([data-contrast="high"]) body.dark-hero .player .track button,html:not([data-contrast="high"]) body.dark-hero .hnote b{color:#1c1f25}
+html:not([data-contrast="high"]) body.dark-hero nav .login,html:not([data-contrast="high"]) nav .tool,html:not([data-contrast="high"]) body.dark-hero .signup input,html:not([data-contrast="high"]) body.dark-hero .player{border-color:color-mix(in srgb,#1c1f25 22%,transparent);color:#1c1f25}
+html:not([data-contrast="high"]) body.dark-hero .signup input,html:not([data-contrast="high"]) body.dark-hero .states{background:color-mix(in srgb,#1c1f25 7%,transparent)}
+html:not([data-contrast="high"]) body.dark-hero .player{background:color-mix(in srgb,#1c1f25 3%,transparent);box-shadow:none}
+html:not([data-contrast="high"]) body.dark-hero .hero p.kicker,html:not([data-contrast="high"]) body.dark-hero .hero .small a,html:not([data-contrast="high"]) body.dark-hero .scribble{color:#5a9bd0}
+html:not([data-contrast="high"]) body.dark-hero .btn,html:not([data-contrast="high"]) body.dark-hero .states button[aria-pressed="true"]{background:#2f80c0;border-color:#2f80c0;color:#fff}
+html:not([data-contrast="high"]) body.dark-hero .sound{background:#1c1f25;border-color:#1c1f25;color:#ffffff}
+html:not([data-contrast="high"]) body.dark-hero .track:nth-child(2){--layer:#2f80c0}
+html:not([data-contrast="high"]) body.dark-hero .track:nth-child(3){--layer:#5a9bd0}
+html:not([data-contrast="high"]) body.dark-hero .track:nth-child(4){--layer:#8db9de}
+html:not([data-contrast="high"]) body.dark-hero h1 .w,html:not([data-contrast="high"]) body.try-layers.dark-hero h1 .shine{color:#1c1f25}
+html:not([data-contrast="high"]) body.try-layers.dark-hero h1 .w::before,html:not([data-contrast="high"]) body.try-layers.dark-hero h1 .w::after,html:not([data-contrast="high"]) .final h2 .w::before,html:not([data-contrast="high"]) .final h2 .w::after{display:none}
+html:not([data-contrast="high"]) .final{background:#e6eef8;color:#14304a}
+html:not([data-contrast="high"]) .final p,html:not([data-contrast="high"]) .final .legal,html:not([data-contrast="high"]) .final .legal a{color:#14304a}
+html:not([data-contrast="high"]) .final .btn{background:#2f80c0;border-color:#2f80c0;color:#fff}
+html:not([data-contrast="high"]) .final .signup input{background:#fff;color:#111}
+html:not([data-contrast="high"]) .band-tab{filter:none;text-shadow:none;color:#22252b;font-size:15px;padding:9px 30px 7px 18px;--t1:transparent;--t2:transparent;--l1:transparent;--l2:transparent}
+html:not([data-contrast="high"]) .band-tab::after{display:none}
+html:not([data-contrast="high"]) .tag-word{filter:none;height:19px;width:auto;max-width:200px}
+html:not([data-contrast="high"]) .band .step .num{text-shadow:none;color:#236596;-webkit-text-stroke:0}
+html:not([data-contrast="high"]) .wip>span{background:#e6eef8;color:#236596}
+html:not([data-contrast="high"]) .wip-grid>div{border:1px solid #dfe2e8}
+html:not([data-contrast="high"]) .story{background:#fff}
+html:not([data-contrast="high"]) .story .portrait img{box-shadow:none}
+html:not([data-contrast="high"]) .portrait figcaption,html:not([data-contrast="high"]) .hand,html:not([data-contrast="high"]) .c2 .hand,html:not([data-contrast="high"]) .c3 .hand,html:not([data-contrast="high"]) .c4 .hand{--ink:#236596;color:#236596}
+html:not([data-contrast="high"]) .band,html:not([data-contrast="high"]) .band p,html:not([data-contrast="high"]) .band h3,html:not([data-contrast="high"]) .band .step p{color:#22252b}
+html:not([data-contrast="high"]) .band .step .sheet p.note{color:#575c66}
+html:not([data-contrast="high"]) .c1{--c:#f5f6f8;color:#22252b}
+html:not([data-contrast="high"]) .c1 .band-tab{color:#22252b}
+html:not([data-contrast="high"]) .c1 .band-tab b{background:#236596}
+html:not([data-contrast="high"]) .c2{--c:#ffffff;color:#22252b}
+html:not([data-contrast="high"]) .c2 .band-tab{color:#22252b}
+html:not([data-contrast="high"]) .c2 .band-tab b{background:#236596}
+html:not([data-contrast="high"]) .c3{--c:#f5f6f8;color:#22252b}
+html:not([data-contrast="high"]) .c3 .band-tab{color:#22252b}
+html:not([data-contrast="high"]) .c3 .band-tab b{background:#236596}
+html:not([data-contrast="high"]) .c4{--c:#ffffff;color:#22252b}
+html:not([data-contrast="high"]) .c4 .band-tab{color:#22252b}
+html:not([data-contrast="high"]) .c4 .band-tab b{background:#236596}
+html:not([data-contrast="high"]) .band{border-radius:0;border-top:1px solid #dfe2e8}
+html:not([data-contrast="high"]) .band+.band{margin-top:0}
+html:not([data-contrast="high"]) .band-tab::before,html:not([data-contrast="high"]) .band-tab::after{display:none}
+html:not([data-contrast="high"]) .band-tab{background:var(--c);border:1px solid #dfe2e8;border-bottom:0;border-radius:14px 14px 0 0;filter:none;padding:12px 24px 8px 18px;align-items:center}
+html:not([data-contrast="high"]) .band-tab .tag-word{display:block;width:min(var(--w),calc(100vw - 140px));max-width:none;height:auto;color:#14304a;filter:none}
+@media (min-width:821px){
+html:not([data-contrast="high"]) .band-tab .tag-word{width:calc(var(--w) * .7)}
+}
+html:not([data-contrast="high"]) .try-card,html:not([data-contrast="high"]) .try-card:hover,html:not([data-contrast="high"]) .sales>div,html:not([data-contrast="high"]) .sales>div+div,html:not([data-contrast="high"]) .linkrow.out .btn,html:not([data-contrast="high"]) .linkrow.out .btn:hover{box-shadow:none;border:1.5px solid #cfd5de}
+html:not([data-contrast="high"]) .sales>div{background:#fff;color:#22252b}
+html:not([data-contrast="high"]) .sales>div h3,html:not([data-contrast="high"]) .sales>div p{color:#22252b}
+html:not([data-contrast="high"]) .try .try-card{background:#fff}
+html:not([data-contrast="high"]) .try .try-card *{color:#22252b!important}
+html:not([data-contrast="high"]) .try .try-card > :last-child{color:#236596!important}
+html:not([data-contrast="high"]) .hand,html:not([data-contrast="high"]) .c2 .hand,html:not([data-contrast="high"]) .c3 .hand,html:not([data-contrast="high"]) .c4 .hand{--ink:#236596;color:#236596}
+html:not([data-contrast="high"]) body.dark-hero .scribble{color:#236596}
+html:not([data-contrast="high"]) .rail a[aria-current]{background:#2f80c0}
+html:not([data-contrast="high"]) .band .mode-view p,html:not([data-contrast="high"]) .band .mode-view p *{color:#cfd9e6}
+html:not([data-contrast="high"]) body.try-layers.dark-hero h1 .shine{color:#1c1f25}
+html:not([data-contrast="high"]) .logo svg g:first-child path:nth-child(1){stroke:#8fe0f0}
+html:not([data-contrast="high"]) .logo svg g:first-child path:nth-child(2){stroke:#55c7e0}
+html:not([data-contrast="high"]) .logo svg g:first-child path:nth-child(n+3){stroke:#2f80c0}
+html:not([data-contrast="high"]) .logo svg g:nth-child(n+2) *{filter:brightness(0)}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]){--bg:#0f141b;--surface:#18202b;--soft:#202a37;--line:#2e3a4a;--text:#e8edf3;--dim:#aebacb;--accent-strong:#86c5f2;--accent-soft:#173047}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body.dark-hero #top{background:#0f141b;color:#e8edf3}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .band,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .c1,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .c2,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .c3,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .c4{--c:#151c26;color:#e8edf3;border-color:#2e3a4a}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .c2,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .c4{--c:#0f141b}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .band h3,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .band p,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .band .step p,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) h2,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) h3,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .story,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .story p,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .sales p,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .sales h3,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .try .try-card,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body .try .try-card *{color:#e8edf3!important}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .story,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .try .try-card,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .sales>div,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .try-card{background:#18202b}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .band .step .num{color:#86c5f2}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .band .band-tab,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .band-tab,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .band-tab .tag-word{color:#e8edf3}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .hand,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .c2 .hand,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .c3 .hand,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .c4 .hand,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body.dark-hero .scribble,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .portrait figcaption{color:#8fe0f0;--ink:#8fe0f0}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body.dark-hero h1 .w,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body.try-layers.dark-hero h1 .shine,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body.dark-hero .player .track button,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body.dark-hero .player-head strong,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body.dark-hero nav a.item[aria-current]{color:#fff!important}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body.dark-hero .hero p,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body.dark-hero nav a.item,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body.dark-hero .states button,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) nav .tool,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) nav .login{color:#c3cddb}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body.dark-hero .states button[aria-pressed="true"]{color:#fff}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body.dark-hero .hnote,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body.dark-hero .player-head span,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body.dark-hero .bars{color:#c3cddb!important}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body.dark-hero .hnote b{color:#8fc8f2!important}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .final{background:#101a27;color:#fff}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .logo svg g:nth-child(n+2) *{filter:none}
+html:not([data-contrast="high"]) body.try-layers.dark-hero h1 .w.shine::before,html:not([data-contrast="high"]) body.try-layers.dark-hero h1 .w.shine::after{display:block}
+html:not([data-contrast="high"]) body.try-layers.dark-hero h1 .w.shine{isolation:isolate;margin-right:.14em;padding-bottom:.14em}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]){--bg:#111315;--surface:#191c1f;--soft:#22262a;--line:#30353b;--text:#eceeef;--dim:#a3abb2;--accent:#c4f25a;--accent-strong:#c4f25a;--accent-soft:#27301a}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body.dark-hero #top,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .c2,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .c4{background:#111315}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .c2,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .c4{--c:#111315}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .c1,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .c3{--c:#15181a;border-color:#30353b}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .band{border-color:#30353b}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .story,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .try .try-card,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .sales>div,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .try-card{background:#191c1f;border-color:#30353b}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .final{background:#0b0c0d}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body.dark-hero .btn,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body.dark-hero .states button[aria-pressed="true"],html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .final .btn,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .rail a[aria-current],html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .rail a[aria-current] b{background:#c4f25a;border-color:#c4f25a;color:#10150a}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .band .step .num,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body.dark-hero .hero p.kicker,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body.dark-hero .hero .small a,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body .try .try-card > :last-child{color:#c4f25a!important}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .hand,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .c2 .hand,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .c3 .hand,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .c4 .hand,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body.dark-hero .scribble,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .portrait figcaption{color:#5ee0b0;--ink:#5ee0b0}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body.dark-hero .hnote b{color:#5ee0b0!important}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body.try-layers.dark-hero h1 .w::before{-webkit-text-stroke-color:#c4f25a}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body.try-layers.dark-hero h1 .w::after{-webkit-text-stroke-color:#5ee0b0}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body.dark-hero .track:nth-child(2){--layer:#c4f25a}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body.dark-hero .track:nth-child(3){--layer:#5ee0b0}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body.dark-hero .track:nth-child(4){--layer:#e9eeea}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .logo svg g:first-child path:nth-child(1){stroke:#e9eeea}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .logo svg g:first-child path:nth-child(2){stroke:#5ee0b0}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .logo svg g:first-child path:nth-child(n+3){stroke:#c4f25a}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .band h3{filter:hue-rotate(-115deg) saturate(1.2)}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .band h3{filter:none}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .band-tab b{background:#c4f25a}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .hl,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .band h3,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .sales h3{--s:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 30' preserveAspectRatio='none'%3E%3Cg fill='none' stroke-linecap='round' stroke-width='6'%3E%3Cpath d='M8 7 C80 2 160 11 226 5' stroke='%23e9eeea'/%3E%3Cpath d='M52 16 C130 11 220 20 292 13' stroke='%23c4f25a'/%3E%3Cpath d='M18 25 C90 21 150 28 204 23' stroke='%235ee0b0'/%3E%3C/g%3E%3C/svg%3E")}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .path a{border-color:#c4f25a!important;text-decoration-color:#c4f25a!important}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .band .sheet p,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .band .sheet h3,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .band .drop p,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .band .mapbox p{color:#24262b!important}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .band .sheet p.note{color:#55575e!important}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body .band .framed p,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body .band .framed p.note{color:#55575e!important}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body .hpins button{color:#111315!important}
+html:not([data-contrast="high"]) body .final p,html:not([data-contrast="high"]) body .final .legal,html:not([data-contrast="high"]) body .final .legal a{color:inherit}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body .final,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body .final p,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body .final .legal,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) body .final .legal a{color:#e8edf3!important}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) nav .tool[aria-pressed="true"]{background:#fff;color:#111315}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) nav .lang,html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) nav .lang b{color:#c3cddb}
+html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .player button:not([aria-pressed="true"])[class=""],html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .hpins button:not([aria-pressed="true"]),html:not([data-contrast="high"])[data-theme="night"]:not([data-contrast="high"]) .film .track-line button:not([aria-pressed="true"]){color:#111315;background:#e9eeea}
+
+/* Citations et note sous le bloc des fichiers (valables aussi en contraste élevé) */
+.quotes{display:flex;flex-wrap:wrap;gap:40px;justify-content:center;padding-top:56px;padding-bottom:8px}
+.quotes figure{flex:1 1 280px;max-width:460px;border-left:3px solid var(--accent);padding-left:20px}
+.quotes blockquote{font:500 20px/1.4 var(--title)}
+.quotes figcaption{margin-top:12px;font-size:13px;color:var(--dim)}
+.quotes figcaption b{color:var(--text)}
+.files-col{min-width:0}
+.files-col .hand{max-width:none;align-items:flex-start;margin:12px 0 0 28px;transform:rotate(-2deg)}
+.files-col .hand span{margin-top:14px}
+.step .files-col .hand,.band .files-col .hand{--ink:#236596}
+html[data-theme="night"] .band .files-col .hand{--ink:#5ee0b0}
+.band #files .file{grid-template-columns:max-content minmax(0,1fr) auto}
+@media (max-width:620px){.band #files .file{grid-template-columns:minmax(0,1fr) auto}.band #files .file .wave{grid-column:1/-1;grid-row:2}}

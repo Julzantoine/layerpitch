@@ -659,6 +659,7 @@ if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute
   .try-more a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
   @media (max-width: 760px) { .try-grid { grid-template-columns: minmax(0,1fr); } .try-card { margin-right: 14px; } }
 </style>
+<link rel="stylesheet" href="charte.css">
 <!-- ld:start (généré par scripts/landing-structured-data.js, ne pas modifier à la main) -->
 <script type="application/ld+json">
 {
@@ -747,6 +748,11 @@ if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute
 
 </div>
 
+<section class="quotes wrap">
+  <figure><blockquote>« C’est la première fois que je vois un outil de présentation de musique interactive comme ça. »</blockquote><figcaption><b>William R.</b> · doctorant en ludomusicologie</figcaption></figure>
+  <figure><blockquote lang="en">“The branching music system really has the ability to wow someone!”</blockquote><figcaption><b>Michael W.</b> · <span lang="en">Game composer : Matchington Mansion, Realm Defense, Project Makeover, Wardens Rising</span></figcaption></figure>
+</section>
+
 <section class="intro wrap">
   <h2 class="big">Tout ce que fait LayerPitch, <span class="hl">dans l’ordre</span> où vous vous en servez.</h2>
   <ul class="path" aria-label="Le parcours">
@@ -764,9 +770,11 @@ if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute
     <span class="num">1</span>
     <h3>Déposez vos pistes</h3>
     <p>Vos stems, vos boucles, vos transitions. Chaque fichier devient un élément de votre morceau, prêt à être réglé.</p>
-    <div class="hand" aria-hidden="true"><span>vos fichiers, tels quels</span><svg viewBox="0 0 52 36" aria-hidden="true"><path d="M3 10 C18 30 34 30 49 18 M49 18 L37 17 M49 18 L44 30"/></svg></div>
   </div>
+  <div class="files-col">
   <div id="files"><div class="drop">Glissez vos fichiers audio ici</div></div>
+    <div class="hand" aria-hidden="true"><svg viewBox="0 0 52 36" aria-hidden="true"><path d="M48 30 C28 32 14 22 12 5 M12 5 L5 15 M12 5 L21 13"/></svg><span>vos WAV, convertis automatiquement</span></div>
+  </div>
 </section>
 
 <section class="step wrap">
@@ -1082,7 +1090,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 })();
 render();
 
-[['ca-va-c-est-cool.ogg', 3], ['mais-ils-sont-combien-comme-ca.ogg', 5], ['on-va-tous-crever.ogg', 8]].forEach(([n, s]) => {
+[['Battleloop_layer1_Low.ogg', 3], ['Battleloop_layer2_Med.ogg', 5], ['Battleloop_layer3_Hi.ogg', 8]].forEach(([n, s]) => {
   $('files').insertAdjacentHTML('beforeend', `<div class="file"><b>${n}</b>${wave(s * 13, false)}<small>120 BPM</small></div>`);
 });
 
@@ -1199,6 +1207,19 @@ function showMode(k) {
 }
 modes.forEach((m, i) => { const b = el('button', { type: 'button', textContent: m[0] }); b.onclick = () => showMode(i); $('modeList').append(b); });
 showMode(1);
+// Les modes défilent seuls tant que le bloc est à l'écran ; un clic ou le focus clavier arrête, le survol met en pause.
+(() => {
+  const root = $('modeList').closest('.modes');
+  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let k = 1, seen = false, over = false, stopped = false;
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; }, { threshold: .5 }).observe(root);
+  root.addEventListener('mouseenter', () => { over = true; });
+  root.addEventListener('mouseleave', () => { over = false; });
+  const stop = () => { stopped = true; clearInterval(timer); };
+  root.addEventListener('click', stop);
+  root.addEventListener('focusin', stop);
+  const timer = setInterval(() => { if (seen && !over && !stopped) showMode(k = (k + 1) % modes.length); }, 3500);
+})();
 
 const MAP = {"nodes": [{"id": "poste", "x": 90, "y": 250, "type": "start", "label": "Poste de travail", "note": "O. commence ici, au milieu des piles de dossiers."}, {"id": "photocop", "x": 230, "y": 130, "type": "place", "label": "Photocopieuse", "note": "Le son régulier qui rythme la journée. O. y prend un document."}, {"id": "bureauchef", "x": 290, "y": 250, "type": "place", "label": "Bureau où apporter le document", "note": "Le petit enjeu qui fait tout peser."}, {"id": "ascenseur", "x": 385, "y": 200, "type": "place", "label": "Ascenseur", "note": "Seule sortie. À l'ouverture des portes, la musique du bureau s'arrête."}, {"id": "couloir", "x": 510, "y": 200, "type": "place", "label": "Couloir sombre", "note": "On déambule, lumières éteintes. Un seul drone."}, {"id": "archives", "x": 740, "y": 200, "type": "place", "label": "Salle d'archives", "note": "Vide et dans le noir. Des étagères nues."}, {"id": "lampe", "x": 830, "y": 120, "type": "treasure", "label": "La lampe", "note": "Première lumière du niveau. Elle éclaire de moins en moins loin."}, {"id": "porte", "x": 800, "y": 330, "type": "place", "label": "Porte dissimulée", "note": "Derrière la dernière étagère, une porte qu'on n'avait pas vue."}, {"id": "secrete", "x": 780, "y": 440, "type": "place", "label": "Salle secrète", "note": "Ce que le bureau ne montre pas."}], "edges": [["poste", "photocop"], ["photocop", "bureauchef"], ["bureauchef", "ascenseur"], ["ascenseur", "couloir"], ["couloir", "archives"], ["archives", "lampe"], ["archives", "porte"], ["porte", "secrete"]], "zones": [{"id": "z-bureau", "x": 40, "y": 60, "w": 360, "h": 260, "color": "#2f80c0", "label": "Bureau"}, {"id": "z-couloir", "x": 400, "y": 160, "w": 240, "h": 90, "color": "#5f6b7a", "label": "Couloir"}, {"id": "z-archives", "x": 640, "y": 60, "w": 260, "h": 270, "color": "#b8862e", "label": "Salle d'archives"}, {"id": "z-secrete", "x": 680, "y": 330, "w": 200, "h": 210, "color": "#7a5cc0", "label": "Salle secrète"}]};
 function stopOthers(me) { stoppers.forEach((s) => { if (s.id !== me) s.stop(); }); }
