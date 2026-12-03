@@ -21,6 +21,12 @@
     'html[data-theme="night"] .legal .draft{background:#2b2616;border-color:#5c4b1e;color:#e9d9a5}' +
     'html[data-contrast="high"]{--text-dim:#14161a;--text-dimmer:#2d3037;--border:#55575e;--accent:#0b4a7a;--accent-dark:#06304f}' +
     'html[data-contrast="high"][data-theme="night"]{--text:#fff;--text-dim:#fff;--text-dimmer:#e4eaf1;--border:#aab5c3;--accent:#a9d8fa;--accent-dark:#d3ebfc}' +
+    // Contraste élevé de jour : fond de page blanc, sans halo coloré. Le bandeau sombre du bas garde un texte blanc.
+    'html[data-contrast="high"]:not([data-theme="night"]){--bg:#fff}' +
+    'html[data-contrast="high"]:not([data-theme="night"]) .nav{background:#fff}' +
+    'html[data-contrast="high"]:not([data-theme="night"]) .hero{background:none}' +
+    'html[data-contrast="high"]{--text-on-dark-dim:#fff}' +
+    'html[data-contrast="high"] .join-small{opacity:1}' +
     'html[data-contrast="high"] body{font-size:17px}' +
     'html[data-contrast="high"] a{text-decoration:underline;text-underline-offset:3px}' +
     'html[data-contrast="high"] :focus-visible{outline:3px solid #ffbf00;outline-offset:3px}' +
