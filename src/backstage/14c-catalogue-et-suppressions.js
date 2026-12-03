@@ -4,6 +4,12 @@ function allReferencedR2Keys() {
   const keys = new Set();
   library.forEach(t => trackRemoteFileKeys(t).forEach(k => keys.add(k)));
   sfxLibrary.forEach(sfx => sfxRemoteFileKeys(sfx).forEach(k => keys.add(k)));
+  // Images des AdReels (03/12) : un AdReel créé en reprenant le Header/la Bio/le thème d'un autre partage le même fichier ;
+  // retirer l'image d'un seul ne doit jamais effacer celle encore utilisée par l'autre.
+  adReels.forEach(ar => {
+    const p = ar.profile || {};
+    [p.logo, p.photo, p.theme && p.theme.bgImage].forEach(f => { if (f) keys.add('images/' + f); });
+  });
   return keys;
 }
 function currentCatalog() {
