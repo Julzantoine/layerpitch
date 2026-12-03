@@ -500,7 +500,9 @@
   .backstage-content .nn-adreel-tabs button.nav-item { width: auto; flex: 0 0 auto; margin: 0 0 -1px; padding: 10px 2px 9px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--text-dim); font-size: 14px; }
   .backstage-content .nn-adreel-tabs button.nav-item:hover { color: var(--text); }
   .backstage-content .nn-adreel-tabs button.nav-item.active { background: none; color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
-  .backstage-content .nn-adreel-tabs button[data-tab="manageAdreels"] { margin-left: auto; font-size: 13px; }
+  /* La vue « tous les éléments » (Gérer les AdReels, Tous les packs…) suit les autres onglets, séparée par un fin filet (03/12). */
+  .backstage-content .nn-adreel-tabs button[data-tab="manageAdreels"] { position: relative; font-size: 13px; }
+  .nn-adreel-tabs button[data-tab="manageAdreels"]::before, .nn-pack-tab-all::before { content: ""; position: absolute; left: -11px; top: 11px; bottom: 10px; width: 1px; background: var(--border); }
   .nn-adreel-tabs button[data-tab="manageAdreels"] .nav-icon { display: none; }
   /* Page « Packs » (02/12) : même cadre que la page AdReels, un seul pack à la fois (30a-page-packs.js). */
   .backstage-panel.nn-framed > h2, .backstage-panel.nn-framed > .sub, .backstage-panel.nn-framed > .actions { display: none; }
@@ -516,7 +518,7 @@
   .nn-pack-tab { margin: 0 0 -1px; padding: 10px 2px 9px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--text-dim); font: inherit; font-size: 14px; cursor: pointer; }
   .nn-pack-tab:hover { color: var(--text); }
   .nn-pack-tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
-  .nn-pack-tab-all { margin-left: auto; font-size: 13px; }
+  .nn-pack-tab-all { position: relative; font-size: 13px; }
   .nn-pack-tabs .lp-adv-hint { margin: 0; padding: 0; font-size: 11px; }
   .backstage-content .list-block.nn-pack-block { border: 0; background: none; padding: 0; }
   .nn-pack-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--border); }
@@ -1223,9 +1225,11 @@
     .nn-on .nn-root .nav-item { padding: 10px 8px; }
     .nn-adreel-head { margin-top: 0; padding: 12px 12px 10px; }
     .nn-adreel-tabs { top: 0; gap: 0 18px; padding: 0 12px; }
+    .nn-adreel-tabs button[data-tab="manageAdreels"]::before, .nn-pack-tab-all::before { left: -9px; }
     .nn-adreel-head .sidebar-adreel-selector select { flex: 1 1 100%; }
     .nn-pack-head { padding: 12px 12px 10px; }
     .nn-pack-tabs { top: 0; gap: 0 16px; padding: 0 12px; }
+    .nn-pack-tabs .nn-pack-tab-all::before { left: -8px; }
     .nn-pack-row select { flex: 1 1 100%; }
     .phone-menu-fab { display: inline-flex; position: fixed; right: 14px; bottom: 14px; z-index: 450; padding: 10px 16px; border-radius: 999px; box-shadow: 0 4px 14px rgba(20,22,28,0.25); background: #24262b; color: #fff; border: none; font-size: 13px; }
     .backstage-content { width: 100%; }
