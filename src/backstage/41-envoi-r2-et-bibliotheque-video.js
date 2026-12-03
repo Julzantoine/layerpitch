@@ -666,7 +666,7 @@ function videoMontageFields(v) {
 // video_capture_versions. Rien de neuf en base : « + Nouveau » crée un montage vide (nom + pack), l'atelier s'ouvre dessus, la vidéo s'y choisit.
 // Palier qui enregistre les montages (versioning 'saved') ; sans lui, l'atelier s'ouvre comme avant (choix du pack dans l'atelier), sans projet.
 // Colonnes de la section Vidéo (09/11) : 1 = projets, 2 = sections du projet choisi, 3 = contenu (voir 03-ecran-et-scripts.html).
-let videoView = 'atelier'; // 'atelier' | 'versioning' | 'review' | 'settings'
+let videoView = 'atelier'; // 'atelier' | 'versioning' | 'publish' (nouvelle barre) | 'review' | 'settings'
 function videoColsEls() {
   const g = id => document.getElementById(id);
   return { cols: g('videoCols'), nav: g('videoColNav'), navTitle: g('videoColNavTitle'), list: g('videoProjectList'), solo: g('videoAtelierSoloItem'), newBtn: g('videoProjectNewBtn'), settings: g('videoProjectSettings') };
@@ -697,7 +697,7 @@ function syncVideoCols() {
 function pushVideoView() {
   const frame = document.getElementById('videoAtelierFrame');
   if (!frame || !frame.contentWindow || !frame.getAttribute('src')) return;
-  try { frame.contentWindow.postMessage({ source: 'lp-backstage', type: 'atelierView', view: videoView === 'settings' ? 'atelier' : videoView }, location.origin); } catch (e) { /* cadre pas prêt : il redemandera au chargement */ }
+  try { frame.contentWindow.postMessage({ source: 'lp-backstage', type: 'atelierView', view: videoView === 'settings' ? 'atelier' : videoView, tabs: !!document.querySelector('#panelVideoLibrary.nn-montage') }, location.origin); } catch (e) { /* cadre pas prêt : il redemandera au chargement */ }
 }
 function setVideoView(view) {
   videoView = view;

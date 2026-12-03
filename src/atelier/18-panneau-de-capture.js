@@ -89,13 +89,24 @@ window.addEventListener('message', e => {
 let atelierHostAnswered = false;
 // Sections du projet (09/11) : dans le Backstage, la colonne du milieu (Atelier / Versioning / Relecture client) dit quelle partie de l'atelier montrer.
 // Sans message (atelier seul, tutoriel, studio) : tout est affiché, comme avant. Classes sur <body> : atelier-view-atelier / -versioning / -review.
-function setAtelierView(view) {
-  ['atelier', 'versioning', 'review'].forEach(n => document.body.classList.toggle('atelier-view-' + n, n === view));
+// Nouvelle barre (03/12) : les onglets du cadre « Projet vidéo en cours » dirigent toute la vue (message avec « tabs »). La barre d'étapes et
+// la croix disparaissent (classe atelier-tabs), « Publier » est un onglet, et sans vidéo les autres onglets le disent au lieu de montrer l'accueil.
+function atelierAskView(view) { atelierTell('gotoView', { view }); }
+function setAtelierView(view, tabs) {
+  // Pendant une prise, le bouton Arrêter doit rester sous la main : on reste sur l'atelier.
+  if (tabs && view !== 'atelier' && videoCaptureState) { atelierAskView('atelier'); return; }
+  document.body.classList.toggle('atelier-tabs', !!tabs);
+  ['atelier', 'versioning', 'publish', 'review'].forEach(n => document.body.classList.toggle('atelier-view-' + n, n === view));
   if (typeof window.__lpRerenderVersioning === 'function') window.__lpRerenderVersioning(); // la relecture s'ouvre d'elle-même dans sa section
+  window.dispatchEvent(new Event('resize')); // la frise réapparaît : son calage se remet à jour
 }
 window.addEventListener('message', e => {
   if (e.origin !== location.origin || !e.data || e.data.source !== 'lp-backstage' || e.data.type !== 'atelierView') return;
-  setAtelierView(e.data.view);
+  setAtelierView(e.data.view, !!e.data.tabs);
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-atelier-goto]');
+  if (b) atelierAskView(b.dataset.atelierGoto);
 });
 // Les zones bas / droite se commandent depuis le Backstage (groupe d'icônes unique au-dessus du contenu) : il écrit le choix dans le
 // stockage du navigateur (même site) puis nous prévient.
@@ -277,6 +288,7 @@ function openCapturePanel(file, opts) {
     </div>
     <div class="video-capture-bar video-step-publier">
       <input type="checkbox" id="videoCaptureCreditCheckbox" checked hidden>
+      <button type="button" class="video-capture-download-btn atelier-full-only" data-atelier-goto="atelier">${tr('atelierBackToMontage')}</button>
       <button type="button" class="video-capture-download-btn" data-help="atelier_export" id="videoCaptureExportBtn" disabled>${tr('captureExportMenuBtn')}</button>
       <button type="button" class="video-capture-download-btn" data-help="atelier_addToLibrary" id="videoCaptureAddToLibraryBtn" hidden>${tr('captureAddToLibraryBtn')}</button>
       <button type="button" class="video-capture-download-btn" data-help="atelier_updateEverywhere" id="videoCaptureUpdateEverywhereBtn" title="${tr('captureUpdateEverywhereHelp')}">${tr('captureUpdateEverywhereBtn')}</button>
@@ -289,6 +301,7 @@ function openCapturePanel(file, opts) {
       <select class="video-capture-load-select" data-help="atelier_loadSelect" id="videoCaptureLoadSelect" disabled><option value="">${tr('captureLoadOptionDefault')}</option></select>
       <button type="button" class="video-capture-download-btn" id="videoCaptureLoadBtn" disabled>${tr('captureLoadBtn')}</button>
       <span class="video-capture-count" id="videoCaptureSaveStatus"></span>
+      <button type="button" class="video-capture-download-btn atelier-tabs-only" id="atelierChangeVideoBtn">${tr('atelierChangeVideoBtn')}</button>
       <span class="video-capture-count" id="videoCapturePictureStatus" role="status" hidden></span>
     </div>
     <div class="video-capture-timeline video-step-montage" data-help="atelier_timeline" id="videoCaptureTimeline"></div>
@@ -304,6 +317,7 @@ function openCapturePanel(file, opts) {
     const goStep = (step) => {
       if (step === 'video') { document.getElementById('videoCaptureCloseBtn').click(); return; } // revient au choix de la vidéo (confirme si rien n'est publié)
       if (videoCaptureState) return; // pendant une prise, le bouton Arrêter doit rester sous la main
+      if (document.body.classList.contains('atelier-tabs')) { atelierAskView(step === 'publier' ? 'publish' : 'atelier'); return; }
       panel.dataset.step = step;
       stepBtns.forEach(b => {
         const on = b.dataset.step === step;
@@ -1415,6 +1429,12 @@ function openCapturePanel(file, opts) {
       if (versioning) setTimeout(() => versioningHost.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
     }).catch(e => { console.error(e); saveStatus.textContent = tr('captureLoadFailed').replace('{error}', e.message); });
   }
+  // « Changer de vidéo » (nouvelle barre) : le montage reste ouvert tant qu'aucune autre vidéo n'est choisie ; elle rouvre CE montage.
+  document.getElementById('atelierChangeVideoBtn').addEventListener('click', async () => {
+    if (videoCaptureState) return;
+    try { if (window.__lpFlushAutosave) await window.__lpFlushAutosave(); } catch (e) { window.LayerPitchNotify.error(tr('atelierRefreshSaveFailed')); return; }
+    openVideoCaptureDialog(savedCaptureId || atelierParams.get('montage') || undefined, { pick: true });
+  });
   document.getElementById('videoCaptureCloseBtn').addEventListener('click', async () => {
     // Panneau détaché (06/11) : la croix du panneau fait comme la croix de la fenêtre -- le lecteur se raccroche à la page, il ne se perd jamais.
     if (capturePanelDetachedWindow && !capturePanelDetachedWindow.closed) { capturePanelDetachedWindow.close(); return; }
