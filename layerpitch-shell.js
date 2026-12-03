@@ -580,6 +580,8 @@
   function wrap() {
     if (document.querySelector('.lp-shell')) return;
     const style = document.createElement('style'); style.textContent = CSS; document.head.appendChild(style);
+    // Logo commun (layerpitch-logo.css) : barre latérale et bandeau.
+    if (!document.querySelector('link[href^="layerpitch-logo.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'layerpitch-logo.css?v=1'; document.head.appendChild(l); }
     const shell = document.createElement('div'); shell.className = 'lp-shell';
     const nav = document.createElement('nav'); nav.className = 'lp-nav'; nav.setAttribute('aria-label', tr('navLabel'));
     const main = document.createElement('div'); main.className = 'lp-main';
@@ -802,7 +804,7 @@
       if (it.soon) return `<span class="lp-item lp-disabled" aria-disabled="true">${body}</span>`;
       return `<a class="lp-item${sub ? ' lp-sub' : ''}" href="${esc(withLang(it.href))}"${state.active === it.id || (!sub && !it.children && isActive(it.id)) ? ' aria-current="page"' : ''}>${body}</a>`;
     };
-    let html = `<div class="lp-nav-top"><a class="lp-nav-brand" href="${esc(withLang(ctx.composerId ? 'layerpitch-backstage.html' : 'mon-compte.html'))}">LayerPitch</a></div>`;
+    let html = `<div class="lp-nav-top"><a class="lp-nav-brand" href="${esc(withLang(ctx.composerId ? 'layerpitch-backstage.html' : 'mon-compte.html'))}" aria-label="LayerPitch"><span class="lp-logo"></span></a></div>`;
     if (fresh) html += newNavHtml(ctx, link);
     else {
       // Tutoriels (21/11) : lien mis en valeur en haut de la barre, pour les compositeurs comme pour les studios ; la page est publique.
@@ -887,7 +889,7 @@
     shell.classList.add('lp-framed'); document.documentElement.classList.add('lp-framed');
     let bar = shell.querySelector(':scope > .lp-header');
     if (!bar) { bar = document.createElement('header'); bar.className = 'lp-header'; shell.insertBefore(bar, shell.firstChild); }
-    bar.innerHTML = `<div class="lp-header-title">${esc(tr(state.header))}</div>
+    bar.innerHTML = `<div class="lp-header-title lp-logo-title"><span class="lp-logo" role="img" aria-label="LayerPitch"></span><span>${esc(tr(state.header).replace(/^LayerPitch\s*—\s*/, ''))}</span></div>
       <div class="lp-header-actions">
         <span class="lp-bell-host" id="lpBellHost"></span>
         <a class="lp-header-btn" href="${esc(withLang('tutoriels.html'))}">${CAP_ICON}<span>${esc(tr('headerTutorial'))}</span></a>
