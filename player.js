@@ -67,6 +67,52 @@ function captureMark(name, detail) {
     document.dispatchEvent(new CustomEvent('layerpitch-capture-mark', { detail: { name, detail: d } }));
   } catch (e) { /* jamais bloquant */ }
 }
+// Écoute réellement entendue (statistiques, 03/12) : « arrivé à la fin » ne se déduisait que d'un clic sur « Aller à la fin ».
+// Chaque lecture (playId) envoie ses secondes de lecture par tranches ('track_listen') : toutes les 15 s, puis à la pause,
+// à l'arrêt, à la fin et à la fermeture de la page. Le serveur additionne. durationSec n'est fourni que pour un morceau qui a
+// une vraie durée (statique) : sans lui, pas de « écouté jusqu'au bout ». Jamais envoyé à Umami ni à la capture vidéo.
+const lpListenMeters = new Set();
+function createListenMeter(trackId, durationSec) {
+  let playId = null, since = null, timer = null, carry = 0;
+  const now = () => performance.now() / 1000;
+  function flush() {
+    if (since == null) return;
+    const t = now();
+    carry += Math.max(0, t - since);
+    since = t;
+    const seconds = Math.round(carry * 10) / 10;
+    if (seconds < 1) return;
+    carry = 0;
+    try {
+      const c = window.__lpTrackContext || {};
+      if (!window.LayerPitchAnalytics || !c.sessionId || !(c.type === 'adreel' || c.type === 'pack' || c.type === 'collection')) return;
+      const detail = { trackId, playId, seconds };
+      const d = typeof durationSec === 'function' ? durationSec() : null;
+      if (d > 0) detail.durationSec = Math.round(d * 10) / 10;
+      window.LayerPitchAnalytics.logAnalyticsEvent(c.type, c.id, c.sessionId, 'track_listen', detail, lpDeviceType(), c.ownerId || null);
+    } catch (e) { /* jamais bloquant */ }
+  }
+  const meter = {
+    newPlay() { meter.stop(); playId = Math.random().toString(36).slice(2, 10); carry = 0; return playId; },
+    start() {
+      if (since != null) return;
+      if (!playId) meter.newPlay();
+      since = now();
+      timer = setInterval(flush, 15000);
+      lpListenMeters.add(flush);
+    },
+    stop() {
+      if (since == null) return;
+      flush();
+      since = null;
+      clearInterval(timer);
+      lpListenMeters.delete(flush);
+    },
+  };
+  return meter;
+}
+if (typeof window !== 'undefined') window.addEventListener('pagehide', () => lpListenMeters.forEach(flush => flush()));
+
 // captureExtra : détails utiles à la seule capture vidéo (jamais envoyés aux statistiques).
 function trackPublicEvent(name, detail, captureExtra) {
   // Section d'un séquentiel hybride : les statistiques comptent le morceau d'origine.
@@ -3077,6 +3123,8 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
   const isStatic = track.mode === 'static';
   const isVerticalRandom = track.mode === 'vertical-random';
   const isSequential = track.mode === 'sequential';
+  // Secondes réellement écoutées (statistiques) ; la durée n'est lue qu'à l'envoi (trackPitchRatio connu d'ici là).
+  const listenMeter = createListenMeter(String(track.id), () => (isStatic ? track.duration / trackPitchRatio : null));
   const isEmbrVert = track.mode === 'embranchement-vertical';
   const supported = PLAYABLE_MODES.includes(track.mode);
   // Pitch "vitesse" (chantier 2, 22/09) — réglage de MORCEAU ENTIER, jamais par couche/boucle/emplacement/
@@ -5349,6 +5397,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
   function setStoppedUI() {
     updateTailHeads(); // plus rien ne joue : la deuxième tête disparaît
     pauseTake(); // pause, arrêt ou fin naturelle : le temps d'écoute de la prise s'arrête là
+    listenMeter.stop();
     if (!lpManualStop && lpEndedCb) { const cb = lpEndedCb; lpEndedCb = null; try { cb(); } catch (e) { console.warn('fin de morceau :', e); } } // fin naturelle seulement
     playIcon.innerHTML = PLAY_SVG;
     if (statusEl) statusEl.textContent = t('pausedStatus');
@@ -7056,7 +7105,11 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     // l'annoncer, pour que la capture parte de la bonne intensité.
     if (!isContinuation && !pausedResume && fxStructureSlider && track.mode === 'vertical') level = fxZoneOfValue(fxStructureSlider.def);
     // Capture vidéo : niveau d'intensité de départ (le visiteur a pu le choisir avant d'appuyer sur Lecture).
-    if (!isContinuation) trackPublicEvent('track_play', { trackId: track.id, mode: track.mode }, { level });
+    // Les sections d'un séquentiel hybride ('~') sont mesurées par le morceau d'origine (34-sequentiel-hybride.js).
+    const isHybridSection = String(track.id).includes('~');
+    const playId = (!isContinuation && !isHybridSection) ? listenMeter.newPlay() : undefined;
+    if (!isContinuation) trackPublicEvent('track_play', { trackId: track.id, mode: track.mode, playId }, { level });
+    if (!isHybridSection) listenMeter.start();
     if (!isContinuation && !pausedResume) resetFxTriggers();
     // Prise (Figer) : un vrai démarrage en ouvre une nouvelle ; une reprise, un saut ou un retour de veille continue la
     // même (le journal note ce qui est réellement rejoué, quel que soit le chemin pris par le moteur).
@@ -8140,6 +8193,7 @@ function initHybridPlayer(track, wrapper, elementColors) {
     return i + 1 < sections.length ? i + 1 : -1;
   }
   function setPlayUI() {
+    if (playing) listenMeter.start(); else listenMeter.stop();
     playIcon.innerHTML = playing ? HYBRID_PAUSE_SVG : HYBRID_PLAY_SVG;
     stopBtn.style.display = (playing || paused) ? '' : 'none';
     statusEl.textContent = t(playing ? 'playingStatus' : paused ? 'pausedStatus' : 'readyStatus');
@@ -8218,6 +8272,7 @@ function initHybridPlayer(track, wrapper, elementColors) {
     resumeAudioContext();
     setDetailsExpanded(details, true);
   }
+  const listenMeter = createListenMeter(String(track.id));
   function play() {
     startChain();
     if (paused) {
@@ -8232,7 +8287,7 @@ function initHybridPlayer(track, wrapper, elementColors) {
       queuedAt = null;
       chosen = null;
       cur = 0;
-      trackPublicEvent('track_play', { trackId: track.id, mode: track.mode });
+      trackPublicEvent('track_play', { trackId: track.id, mode: track.mode, playId: listenMeter.newPlay() });
       startSection(0, startSoon());
       show(0);
     }
