@@ -63,7 +63,7 @@ myFlags = { new_nav: true, projects: true, video_upload: true }; syncNewNav();
 check('feu vert : nouvelle barre posée, bouton visible', !!document.querySelector('.nn-root') && !sw().hidden);
 check('Ressources = Musiques, Sfx, Vidéos', keys('resources').join() === 'library,sfxLibrary,videoLibrary');
 check('Créations = AdReels (une seule ligne), Packs, Collections, Albums, Montage', keys('creations').join() === 'navItemAdreels,packs,collections,albums,navItemMontage');
-check('Commun = Projets, Invitations (une seule ligne), Boutique', keys('common').join() === 'navLinkProjects,navLinkInvitations,navLinkCatalog');
+check('Commun = Projets, Invitations (une seule ligne), Boutique, Bibliothèque', keys('common').join() === 'navLinkProjects,navLinkInvitations,navLinkCatalog,navLinkLibrary');
 check('Audience = Analytics, Ventes et versements, Réseaux sociaux', keys('audience').join() === 'analytics,navLinkSales,socials');
 check('Ventes mène à la section ventes du compte', document.getElementById('navLinkSales').getAttribute('href') === 'mon-compte.html?section=sales');
 check('en bas : Tutoriels, Faire un retour, Compte', [...document.querySelectorAll('.nn-foot .nav-item')].map(e => e.id).join() === 'navItemTutorials,btnOpenFeedback,navLinkAccount');

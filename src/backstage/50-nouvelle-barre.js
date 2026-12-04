@@ -134,6 +134,7 @@ function buildNewNav() {
   navMove(invitations, body('common'));
   const shop = byId('navLinkCatalog');
   navMove(shop, body('common')); navRelabel(shop, 'navShop');
+  navMove(byId('navLinkLibrary'), body('common'));
   [projects, invitations].forEach(el => {
     if (!el) return;
     const count = navEl('<span class="nn-count" hidden></span>');

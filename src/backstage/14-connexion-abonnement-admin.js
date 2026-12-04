@@ -243,6 +243,7 @@ async function renderAdminOnlyPanels(session) {
       ['navSectionStudio', 'navLinkStudioLibrary', 'navLinkStudioTeam', 'navLinkStudioPlan'].forEach(id => {
         const el = document.getElementById(id); if (el) el.hidden = !show;
       });
+      const library = document.getElementById('navLinkLibrary'); if (library) library.hidden = show;
       if (typeof navSyncSpace === 'function') navSyncSpace(); // sélecteur Compositeur / Studio
     });
   }
