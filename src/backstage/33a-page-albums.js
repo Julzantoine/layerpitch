@@ -68,24 +68,22 @@ function albumEntryOf(al) {
 function albumRenderFrame(container) {
   const list = albumsState.albums, i = albumCurrentIndex(), al = i < 0 ? null : list[i];
   const badges = a => (a.contribution ? `<span class="badge">${tr('albumFrameGuest')}</span>` : !a.saved ? `<span class="badge">${tr('albumFrameUnsaved')}</span>` : a.buyable ? `<span class="badge">${tr('albumFrameOnSale')}</span>` : '');
+  const linked = !!(al && !al.contribution && al.saved && al.buyable);
   const head = document.createElement('div');
   head.className = 'nn-pack-head';
   head.innerHTML = `
     <div class="nn-pack-label">${tr('albumFrameLabel')}</div>
     <div class="nn-pack-row">
       ${al ? `<select data-role="albumPick">${list.map((a, n) => `<option value="${escapeAttr(a.id)}"${n === i ? ' selected' : ''}>${escapeHtml(albumName(a, n))}</option>`).join('')}</select>` : ''}
-      <span data-slot="add"></span>
-      ${al && !al.contribution ? `<button class="btn btn-small btn-danger" data-action="remove-album" type="button">${tr('deleteShort')}</button>` : ''}
       ${al ? badges(al) : ''}
+      ${linked ? `<button class="btn btn-small nn-main" data-action="copy-album-url" type="button">${tr('copyLink')}</button>` : ''}
+      <span data-slot="add"></span>
+      ${linked ? `<button class="btn btn-small nn-quiet" data-action="preview-album" type="button">${tr('previewBtn')}</button>` : ''}
+      ${al && !al.contribution ? nnMoreHtml((linked ? `<button class="btn btn-small" data-action="share-album-url" type="button">${tr('shareBtn')}</button>` : '')
+        + `<button class="btn btn-small btn-danger" data-action="remove-album" type="button">${tr('deleteShort')}</button>`) : ''}
     </div>
-    ${al && !al.contribution && al.saved ? (al.buyable ? `
-      <div class="nn-pack-linklabel">${tr('packDirectLinkLabel')}</div>
-      <div class="nn-pack-row">
-        <div class="nn-pack-url"><a href="${escapeAttr(albumPublicUrl(al))}" target="_blank" rel="noopener">${escapeHtml(albumPublicUrl(al))}</a></div>
-        <button class="btn btn-small" data-action="preview-album" type="button">${tr('previewBtn')}</button>
-        <button class="btn btn-small" data-action="copy-album-url" type="button">${tr('copyLink')}</button>
-        <button class="btn btn-small" data-action="share-album-url" type="button">${tr('shareBtn')}</button>
-      </div>` : `<div class="sub nn-pack-linklabel">${tr('albumLinkNeedsSale')}</div>`) : ''}`;
+    ${linked ? `<div class="nn-pack-row"><div class="nn-pack-url"><a href="${escapeAttr(albumPublicUrl(al))}" target="_blank" rel="noopener">${escapeHtml(albumPublicUrl(al))}</a></div></div>`
+      : al && !al.contribution && al.saved ? `<div class="sub nn-pack-linklabel">${tr('albumLinkNeedsSale')}</div>` : ''}`;
   container.appendChild(head);
   if (al) {
     const tabs = document.createElement('div');
