@@ -658,6 +658,8 @@
     // Page « Inviter » (17/11) : saisie d'e-mails + choix de la destination (Projet ou équipe studio) ; même feu vert que les Projets.
     if (ctx.flags.projects) common.push({ id: 'inviter', icon: 'inviter', href: 'inviter.html' });
     common.push({ id: 'invitations', icon: 'invitations', href: 'invitation.html', badge: ctx.invitations });
+    // Sans studio, aucune autre entrée ne mène aux achats (03/12). Même id que « Mes achats » : library.html le déclare actif.
+    if (!ctx.studioId) common.push({ id: 'studio.library', icon: 'purchases', href: 'library.html', label: 'item_library' });
     if (ctx.isAdmin && !(ctx.preview && ctx.preview.hideUnreleased)) common.push({ id: 'albums', icon: 'albums', href: 'mes-albums.html' });
     common.push({ id: 'account', icon: 'account', href: 'mon-compte.html', children: [
       { id: 'account.profile', href: 'mon-compte.html?section=profile' },
@@ -693,6 +695,7 @@
     const common = [
       ...(f.projects ? [{ id: 'projects', icon: 'projects', href: 'projets.html', count: true }] : []),
       { id: 'invitations', icon: 'invitations', href: 'invitation.html', badge: ctx.invitations },
+      ...(ctx.studioId ? [] : [{ id: 'studio.library', icon: 'purchases', href: 'library.html', label: 'item_library' }]),
       ...(f.shop ? [{ id: 'shop', icon: 'catalog', href: 'shop.html', label: 'new_shop' }] : []),
       ...(admin ? [{ id: 'albums', icon: 'albums', href: 'mes-albums.html' }] : []),
     ];
