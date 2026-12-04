@@ -12,7 +12,7 @@
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
 <script src="https://unpkg.com/wasm-media-encoders@0.7.0/dist/umd/WasmMediaEncoder.min.js" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796336429096">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796368515249">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -947,6 +947,7 @@
   .vert-wave-fg { clip-path: inset(0 100% 0 0); opacity: 0.35; }
   .vert-layer-btn.active .vert-wave-fg { opacity: 1; }
   .vert-layer-btn:not(.active) .vert-wave-bg { opacity: 0.55; }
+  .vert-wave-head { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; margin-left: -1px; background: var(--text); opacity: 0.85; pointer-events: none; z-index: 1; } /* tête de lecture (03/12) */
   .vert-wave-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.03em; z-index: 1; padding: 0 8px; pointer-events: none; }
   .vert-layer-rows.is-slider-driven .vert-layer-btn { cursor: default; }
   .intensity-picker.is-slider-driven .embr-wave-btn { cursor: default; }
@@ -988,7 +989,7 @@
     display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; padding: 0; color: var(--play-btn-color, var(--text-dim));
   }
   .play-btn:hover { border-color: var(--accent); color: var(--accent); }
-  .play-btn svg { width: 12px; height: 12px; }
+  .play-btn svg { width: 12px; height: 12px; fill: currentColor; }
   .play-btn svg.loading-icon { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; animation: layerpitch-spin 0.8s linear infinite; transform-origin: center; }
   .play-btn svg.error-icon { fill: none; stroke: currentColor; stroke-width: 2; }
   @keyframes layerpitch-spin { to { transform: rotate(360deg); } }
@@ -2241,6 +2242,10 @@
                 <label data-i18n="themePlayButtonColorLabel" data-help="playButtonColorAppearance">Couleur des boutons de lecture</label>
                 <input type="color" id="appThemePlayButtonColor">
               </div>
+              <div data-adv>
+                <label data-i18n="themeAccentColorLabel" data-help="accentColorAppearance">Couleur des commandes</label>
+                <input type="color" id="appThemeAccentColor">
+              </div>
             </div>
             <div style="margin-top:14px">
               <label data-i18n="themeFontLabel" data-help="fontAppearance">Police</label>
@@ -2525,22 +2530,22 @@
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1796336429096"></script>
-<script src="layerpitch-i18n.js?v=1796336429096"></script>
-<script src="layerpitch-import-engine.js?v=1796336429096"></script>
-<script src="layerpitch-appearance.js?v=1796336429096"></script>
-<script src="layerpitch-font-picker.js?v=1796336429096"></script>
-<script src="layerpitch-album-shared.js?v=1796336429096"></script>
-<script src="layerpitch-album-editor.js?v=1796336429096"></script>
-<script src="layerpitch-shell.js?v=1796336429096"></script>
-<script src="layerpitch-social-icons.js?v=1796336429096"></script>
-<script src="layerpitch-notify.js?v=1796336429096"></script>
-<script src="layerpitch-image-resize.js?v=1796336429096"></script>
-<script src="layerpitch-version-check.js?v=1796336429096"></script>
-<script src="layerpitch-guide.js?v=1796336429096"></script>
-<script src="layerpitch-lesson-previews.js?v=1796336429096"></script>
-<script src="layerpitch-help.js?v=1796336429096"></script>
-<script src="player.js?v=1796336429096"></script>
+<script src="layerpitch-tuto.js?v=1796368515249"></script>
+<script src="layerpitch-i18n.js?v=1796368515249"></script>
+<script src="layerpitch-import-engine.js?v=1796368515249"></script>
+<script src="layerpitch-appearance.js?v=1796368515249"></script>
+<script src="layerpitch-font-picker.js?v=1796368515249"></script>
+<script src="layerpitch-album-shared.js?v=1796368515249"></script>
+<script src="layerpitch-album-editor.js?v=1796368515249"></script>
+<script src="layerpitch-shell.js?v=1796368515249"></script>
+<script src="layerpitch-social-icons.js?v=1796368515249"></script>
+<script src="layerpitch-notify.js?v=1796368515249"></script>
+<script src="layerpitch-image-resize.js?v=1796368515249"></script>
+<script src="layerpitch-version-check.js?v=1796368515249"></script>
+<script src="layerpitch-guide.js?v=1796368515249"></script>
+<script src="layerpitch-lesson-previews.js?v=1796368515249"></script>
+<script src="layerpitch-help.js?v=1796368515249"></script>
+<script src="player.js?v=1796368515249"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -3461,6 +3466,7 @@ const APPEARANCE_FIELDS = [
   { key: 'contentColor', label: 'themeContentColorLabel', type: 'color' },
   { key: 'sectionLabelColor', label: 'themeSectionLabelColorLabel', type: 'color' },
   { key: 'playButtonColor', label: 'themePlayButtonColorLabel', type: 'color' },
+  { key: 'accentColor', label: 'themeAccentColorLabel', type: 'color' },
   { key: 'font', label: 'themeFontLabel', type: 'font' },
   { key: 'bgImage', label: 'themeBgImageLabel', type: 'image' },
   { key: 'bgImageOpacity', label: 'themeBgImageOpacityLabel', type: 'opacity' }
@@ -14584,6 +14590,16 @@ document.getElementById('collectionsContainer').addEventListener('click', e => {
   if (edit) { collShow(collections[parseInt(edit.dataset.ci, 10)].id); renderCollections(); }
 });
 /* ---------------- Apparence : thème général + réglages par bloc ---------------- */
+function backstageAccentFallback(theme) {
+  const t = (theme && theme.titleColor) || '';
+  const m = /^#?([0-9a-f]{6})$/i.exec(t);
+  if (m) {
+    const n = parseInt(m[1], 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    if (max > 40 && (max - min) / max > 0.35) return '#' + m[1];
+  }
+  return '#2f80c0';
+}
 function fillAppearanceFields() {
   if (!profile.theme) profile.theme = Object.assign({}, DEFAULT_THEME);
   document.getElementById('appThemeBgColor').value = profile.theme.bgColor || DEFAULT_THEME.bgColor;
@@ -14591,6 +14607,10 @@ function fillAppearanceFields() {
   document.getElementById('appThemeContentColor').value = profile.theme.contentColor || DEFAULT_THEME.contentColor;
   document.getElementById('appThemeSectionLabelColor').value = profile.theme.sectionLabelColor || DEFAULT_THEME.sectionLabelColor;
   document.getElementById('appThemePlayButtonColor').value = profile.theme.playButtonColor || profile.theme.contentColor || DEFAULT_THEME.playButtonColor;
+  // Couleur des commandes (curseurs, barres de niveau et de lecture, liens, boutons actifs -- 03/12) : tant
+  // qu'elle n'est pas réglée, la page publique prend la couleur des titres si elle est colorée, sinon le bleu
+  // du site (themeDerivedColorVars, player.js) ; la case affiche ce repli pour montrer ce qu'on verra.
+  document.getElementById('appThemeAccentColor').value = profile.theme.accentColor || backstageAccentFallback(profile.theme);
   document.getElementById('appThemeFont').innerHTML = buildFontSelectOptionsHtml(profile.theme.font || DEFAULT_THEME.font);
   renderCustomFontsList();
   fillWaveformStyleField();
@@ -15364,6 +15384,7 @@ document.getElementById('appThemeTitleColor').addEventListener('input', e => han
 document.getElementById('appThemeContentColor').addEventListener('input', e => handleThemeFieldChange('contentColor', e.target.value));
 document.getElementById('appThemeSectionLabelColor').addEventListener('input', e => handleThemeFieldChange('sectionLabelColor', e.target.value));
 document.getElementById('appThemePlayButtonColor').addEventListener('input', e => handleThemeFieldChange('playButtonColor', e.target.value));
+document.getElementById('appThemeAccentColor').addEventListener('input', e => handleThemeFieldChange('accentColor', e.target.value));
 document.getElementById('appThemeFont').addEventListener('change', e => handleThemeFieldChange('font', e.target.value));
 document.getElementById('appThemeBgImageOpacity').addEventListener('input', e => {
   document.getElementById('appThemeBgImageOpacityValue').textContent = Math.round(parseFloat(e.target.value) * 100) + '%';

@@ -233,6 +233,21 @@ function resolveThemePreset(presetId) {
   return THEME_PRESETS.find(p => p.id === presetId) || THEME_PRESETS[0];
 }
 const DEFAULT_SEPARATOR = { visible: false, color: '#E2E2E6', thickness: 1 };
+// Couleurs secondaires d'un bloc à fond ou texte propre (03/12) : même calcul que pour toute la page
+// (themeDerivedColorVars, player.js) -- texte atténué, cartes et bordures sur fond sombre, couleur des
+// commandes. Sans ça, la couleur du contenu d'un bloc ne changeait pas la bio (gris fixe).
+function reelApplyBlockColorVars(el, ov) {
+  const core = window.LayerPlayerCore || {};
+  const rootStyle = getComputedStyle(document.documentElement);
+  const bg = ov.bgColor || rootStyle.getPropertyValue('--bg').trim();
+  const text = ov.contentColor || rootStyle.getPropertyValue('--text').trim();
+  if (ov.contentColor) el.style.setProperty('--text', ov.contentColor);
+  if (!core.themeDerivedColorVars) return;
+  const derived = core.themeDerivedColorVars(ov.bgColor ? bg : null, ov.contentColor ? text : (ov.bgColor ? text : null), ov.titleColor || null, ov.accentColor || null);
+  // Sur un bloc dont seule la couleur de fond change, on recalcule cartes et bordures avec le texte de la page.
+  if (ov.bgColor && !ov.contentColor) { delete derived['--text-dim']; delete derived['--text-dimmer']; }
+  Object.keys(derived).forEach(k => el.style.setProperty(k, derived[k]));
+}
 // Applique le réglage d'apparence par bloc (block.appearance), s'il existe, par-dessus le thème général —
 // un bloc sans override n'est jamais touché (transparent, hérite entièrement du thème). Un bloc avec une
 // couleur de fond personnalisée devient visuellement une "carte" (fond + marge intérieure) puisqu'il se
@@ -247,7 +262,7 @@ function applyBlockAppearance(el, block, customFonts) {
     el.style.margin = '12px 0';
   }
   if (ov.titleColor) el.style.setProperty('--text-title', ov.titleColor);
-  if (ov.contentColor) el.style.setProperty('--text', ov.contentColor);
+  if (ov.contentColor || ov.bgColor || ov.titleColor || ov.accentColor) reelApplyBlockColorVars(el, ov);
   if (ov.sectionLabelColor) el.style.setProperty('--section-label-color', ov.sectionLabelColor);
   if (ov.playButtonColor) el.style.setProperty('--play-btn-color', ov.playButtonColor);
   if (ov.font) {
@@ -593,6 +608,13 @@ function reelApplyTheme(theme, separator, container, opts) {
   const tier = opts.tier;
   document.documentElement.style.setProperty('--bg', theme.bgColor);
   document.documentElement.style.setProperty('--text', theme.contentColor);
+  // Couleurs secondaires tirées du thème (03/12, voir themeDerivedColorVars dans player.js) : posées ici aussi
+  // pour les vitrines de Projet, qui n'ont pas les cases nuit/contraste (applyVisualModes refait le même calcul).
+  const deriveColors = (window.LayerPlayerCore || {}).themeDerivedColorVars;
+  if (deriveColors) {
+    const derived = deriveColors(theme.bgColor, theme.contentColor, theme.titleColor, theme.accentColor);
+    Object.keys(derived).forEach(k => document.documentElement.style.setProperty(k, derived[k]));
+  }
   document.documentElement.style.setProperty('--text-title', theme.titleColor);
   // Couleur des petits titres de bloc (MUSIQUE, À PROPOS, TÉMOIGNAGES...) -- réglage ajouté le 7
   // septembre, absent -> repli sur --accent (comportement inchangé pour tout AdReel publié avant ce

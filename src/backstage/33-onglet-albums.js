@@ -580,6 +580,7 @@ document.getElementById('appThemeTitleColor').addEventListener('input', e => han
 document.getElementById('appThemeContentColor').addEventListener('input', e => handleThemeFieldChange('contentColor', e.target.value));
 document.getElementById('appThemeSectionLabelColor').addEventListener('input', e => handleThemeFieldChange('sectionLabelColor', e.target.value));
 document.getElementById('appThemePlayButtonColor').addEventListener('input', e => handleThemeFieldChange('playButtonColor', e.target.value));
+document.getElementById('appThemeAccentColor').addEventListener('input', e => handleThemeFieldChange('accentColor', e.target.value));
 document.getElementById('appThemeFont').addEventListener('change', e => handleThemeFieldChange('font', e.target.value));
 document.getElementById('appThemeBgImageOpacity').addEventListener('input', e => {
   document.getElementById('appThemeBgImageOpacityValue').textContent = Math.round(parseFloat(e.target.value) * 100) + '%';
