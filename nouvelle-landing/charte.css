@@ -1,0 +1,159 @@
+/* Charte « B signé » (03/12) : jour clair et bleu, nuit graphite et vert. Chargée après le style de l'accueil.
+   Le contraste élevé garde ce design et le renforce (bloc en fin de fichier). */
+html:root{--bg:#f5f6f8;--surface:#fff;--soft:#eceef2;--line:#dfe2e8;--text:#22252b;--dim:#575c66;--accent:#2f80c0;--accent-strong:#236596;--accent-soft:#e6eef8;--title:'Space Grotesk','Inter',sans-serif;--body:'Inter',system-ui,sans-serif}
+html:root body{background:#f5f6f8;color:#22252b}
+html:root body.dark-hero #top{background:#ffffff;color:#1c1f25}
+html:root body.dark-hero nav a.item,html:root body.dark-hero nav .lang,html:root nav .tool,html:root body.dark-hero .player-head span,html:root body.dark-hero .hero .small,html:root body.dark-hero .hero .legal,html:root body.dark-hero .bars,html:root body.dark-hero .hero p.promise,html:root body.dark-hero .hero p.after,html:root body.dark-hero .states button{color:#575c66}
+html:root body.dark-hero nav a.item[aria-current],html:root body.dark-hero .player .track button,html:root body.dark-hero .hnote b{color:#1c1f25}
+html:root body.dark-hero nav .login,html:root nav .tool,html:root body.dark-hero .signup input,html:root body.dark-hero .player{border-color:color-mix(in srgb,#1c1f25 22%,transparent);color:#1c1f25}
+html:root body.dark-hero .signup input,html:root body.dark-hero .states{background:color-mix(in srgb,#1c1f25 7%,transparent)}
+html:root body.dark-hero .player{background:color-mix(in srgb,#1c1f25 3%,transparent);box-shadow:none}
+html:root body.dark-hero .hero p.kicker,html:root body.dark-hero .hero .small a,html:root body.dark-hero .scribble{color:#5a9bd0}
+html:root body.dark-hero .btn,html:root body.dark-hero .states button[aria-pressed="true"]{background:#2f80c0;border-color:#2f80c0;color:#fff}
+html:root body.dark-hero .sound{background:#1c1f25;border-color:#1c1f25;color:#ffffff}
+html:root body.dark-hero .track:nth-child(2){--layer:#2f80c0}
+html:root body.dark-hero .track:nth-child(3){--layer:#5a9bd0}
+html:root body.dark-hero .track:nth-child(4){--layer:#8db9de}
+html:root body.dark-hero h1 .w,html:root body.try-layers.dark-hero h1 .shine{color:#1c1f25}
+html:root body.try-layers.dark-hero h1 .w::before,html:root body.try-layers.dark-hero h1 .w::after,html:root .final h2 .w::before,html:root .final h2 .w::after{display:none}
+html:root .final{background:#e6eef8;color:#14304a}
+html:root .final p,html:root .final .legal,html:root .final .legal a{color:#14304a}
+html:root .final .btn{background:#2f80c0;border-color:#2f80c0;color:#fff}
+html:root .final .signup input{background:#fff;color:#111}
+html:root .band-tab{filter:none;text-shadow:none;color:#22252b;font-size:15px;padding:9px 30px 7px 18px;--t1:transparent;--t2:transparent;--l1:transparent;--l2:transparent}
+html:root .band-tab::after{display:none}
+html:root .tag-word{filter:none;height:19px;width:auto;max-width:200px}
+html:root .band .step .num{text-shadow:none;color:#236596;-webkit-text-stroke:0}
+html:root .wip>span{background:#e6eef8;color:#236596}
+html:root .wip-grid>div{border:1px solid #dfe2e8}
+html:root .story{background:#fff}
+html:root .story .portrait img{box-shadow:none}
+html:root .portrait figcaption,html:root .hand,html:root .c2 .hand,html:root .c3 .hand,html:root .c4 .hand{--ink:#236596;color:#236596}
+html:root .band,html:root .band p,html:root .band h3,html:root .band .step p{color:#22252b}
+html:root .band .step .sheet p.note{color:#575c66}
+html:root .c1{--c:#f5f6f8;color:#22252b}
+html:root .c1 .band-tab{color:#22252b}
+html:root .c1 .band-tab b{background:#236596}
+html:root .c2{--c:#ffffff;color:#22252b}
+html:root .c2 .band-tab{color:#22252b}
+html:root .c2 .band-tab b{background:#236596}
+html:root .c3{--c:#f5f6f8;color:#22252b}
+html:root .c3 .band-tab{color:#22252b}
+html:root .c3 .band-tab b{background:#236596}
+html:root .c4{--c:#ffffff;color:#22252b}
+html:root .c4 .band-tab{color:#22252b}
+html:root .c4 .band-tab b{background:#236596}
+html:root .band{border-radius:0;border-top:1px solid #dfe2e8}
+html:root .band+.band{margin-top:0}
+html:root .band-tab::before,html:root .band-tab::after{display:none}
+html:root .band-tab{background:var(--c);border:1px solid #dfe2e8;border-bottom:0;border-radius:14px 14px 0 0;filter:none;padding:12px 24px 8px 18px;align-items:center}
+html:root .band-tab .tag-word{display:block;width:min(var(--w),calc(100vw - 140px));max-width:none;height:auto;color:#14304a;filter:none}
+@media (min-width:821px){
+html:root .band-tab .tag-word{width:calc(var(--w) * .7)}
+}
+html:root .try-card,html:root .try-card:hover,html:root .sales>div,html:root .sales>div+div,html:root .linkrow.out .btn,html:root .linkrow.out .btn:hover{box-shadow:none;border:1.5px solid #cfd5de}
+html:root .sales>div{background:#fff;color:#22252b}
+html:root .sales>div h3,html:root .sales>div p{color:#22252b}
+html:root .try .try-card{background:#fff}
+html:root .try .try-card *{color:#22252b!important}
+html:root .try .try-card > :last-child{color:#236596!important}
+html:root .hand,html:root .c2 .hand,html:root .c3 .hand,html:root .c4 .hand{--ink:#236596;color:#236596}
+html:root body.dark-hero .scribble{color:#236596}
+html:root .rail a[aria-current]{background:#2f80c0}
+html:root .band .mode-view p,html:root .band .mode-view p *{color:#cfd9e6}
+html:root body.try-layers.dark-hero h1 .shine{color:#1c1f25}
+html:root .logo svg g:first-child path:nth-child(1){stroke:#8fe0f0}
+html:root .logo svg g:first-child path:nth-child(2){stroke:#55c7e0}
+html:root .logo svg g:first-child path:nth-child(n+3){stroke:#2f80c0}
+html:root .logo svg g:nth-child(n+2) *{filter:brightness(0)}
+html:root[data-theme="night"]:root{--bg:#0f141b;--surface:#18202b;--soft:#202a37;--line:#2e3a4a;--text:#e8edf3;--dim:#aebacb;--accent-strong:#86c5f2;--accent-soft:#173047}
+html:root[data-theme="night"]:root body,html:root[data-theme="night"]:root body.dark-hero #top{background:#0f141b;color:#e8edf3}
+html:root[data-theme="night"]:root .band,html:root[data-theme="night"]:root .c1,html:root[data-theme="night"]:root .c2,html:root[data-theme="night"]:root .c3,html:root[data-theme="night"]:root .c4{--c:#151c26;color:#e8edf3;border-color:#2e3a4a}
+html:root[data-theme="night"]:root .c2,html:root[data-theme="night"]:root .c4{--c:#0f141b}
+html:root[data-theme="night"]:root .band h3,html:root[data-theme="night"]:root .band p,html:root[data-theme="night"]:root .band .step p,html:root[data-theme="night"]:root h2,html:root[data-theme="night"]:root h3,html:root[data-theme="night"]:root .story,html:root[data-theme="night"]:root .story p,html:root[data-theme="night"]:root .sales p,html:root[data-theme="night"]:root .sales h3,html:root[data-theme="night"]:root .try .try-card,html:root[data-theme="night"]:root body .try .try-card *{color:#e8edf3!important}
+html:root[data-theme="night"]:root .story,html:root[data-theme="night"]:root .try .try-card,html:root[data-theme="night"]:root .sales>div,html:root[data-theme="night"]:root .try-card{background:#18202b}
+html:root[data-theme="night"]:root .band .step .num{color:#86c5f2}
+html:root[data-theme="night"]:root .band .band-tab,html:root[data-theme="night"]:root .band-tab,html:root[data-theme="night"]:root .band-tab .tag-word{color:#e8edf3}
+html:root[data-theme="night"]:root .hand,html:root[data-theme="night"]:root .c2 .hand,html:root[data-theme="night"]:root .c3 .hand,html:root[data-theme="night"]:root .c4 .hand,html:root[data-theme="night"]:root body.dark-hero .scribble,html:root[data-theme="night"]:root .portrait figcaption{color:#8fe0f0;--ink:#8fe0f0}
+html:root[data-theme="night"]:root body.dark-hero h1 .w,html:root[data-theme="night"]:root body.try-layers.dark-hero h1 .shine,html:root[data-theme="night"]:root body.dark-hero .player .track button,html:root[data-theme="night"]:root body.dark-hero .player-head strong,html:root[data-theme="night"]:root body.dark-hero nav a.item[aria-current]{color:#fff!important}
+html:root[data-theme="night"]:root body.dark-hero .hero p,html:root[data-theme="night"]:root body.dark-hero nav a.item,html:root[data-theme="night"]:root body.dark-hero .states button,html:root[data-theme="night"]:root nav .tool,html:root[data-theme="night"]:root nav .login{color:#c3cddb}
+html:root[data-theme="night"]:root body.dark-hero .states button[aria-pressed="true"]{color:#fff}
+html:root[data-theme="night"]:root body.dark-hero .hnote,html:root[data-theme="night"]:root body.dark-hero .player-head span,html:root[data-theme="night"]:root body.dark-hero .bars{color:#c3cddb!important}
+html:root[data-theme="night"]:root body.dark-hero .hnote b{color:#8fc8f2!important}
+html:root[data-theme="night"]:root .final{background:#101a27;color:#fff}
+html:root[data-theme="night"]:root .logo svg g:nth-child(n+2) *{filter:none}
+html:root body.try-layers.dark-hero h1 .w.shine::before,html:root body.try-layers.dark-hero h1 .w.shine::after{display:block}
+html:root body.try-layers.dark-hero h1 .w.shine{isolation:isolate;margin-right:.14em;padding-bottom:.14em}
+html:root[data-theme="night"]:root{--bg:#111315;--surface:#191c1f;--soft:#22262a;--line:#30353b;--text:#eceeef;--dim:#a3abb2;--accent:#c4f25a;--accent-strong:#c4f25a;--accent-soft:#27301a}
+html:root[data-theme="night"]:root body,html:root[data-theme="night"]:root body.dark-hero #top,html:root[data-theme="night"]:root .c2,html:root[data-theme="night"]:root .c4{background:#111315}
+html:root[data-theme="night"]:root .c2,html:root[data-theme="night"]:root .c4{--c:#111315}
+html:root[data-theme="night"]:root .c1,html:root[data-theme="night"]:root .c3{--c:#15181a;border-color:#30353b}
+html:root[data-theme="night"]:root .band{border-color:#30353b}
+html:root[data-theme="night"]:root .story,html:root[data-theme="night"]:root .try .try-card,html:root[data-theme="night"]:root .sales>div,html:root[data-theme="night"]:root .try-card{background:#191c1f;border-color:#30353b}
+html:root[data-theme="night"]:root .final{background:#0b0c0d}
+html:root[data-theme="night"]:root body.dark-hero .btn,html:root[data-theme="night"]:root body.dark-hero .states button[aria-pressed="true"],html:root[data-theme="night"]:root .final .btn,html:root[data-theme="night"]:root .rail a[aria-current],html:root[data-theme="night"]:root .rail a[aria-current] b{background:#c4f25a;border-color:#c4f25a;color:#10150a}
+html:root[data-theme="night"]:root .band .step .num,html:root[data-theme="night"]:root body.dark-hero .hero p.kicker,html:root[data-theme="night"]:root body.dark-hero .hero .small a,html:root[data-theme="night"]:root body .try .try-card > :last-child{color:#c4f25a!important}
+html:root[data-theme="night"]:root .hand,html:root[data-theme="night"]:root .c2 .hand,html:root[data-theme="night"]:root .c3 .hand,html:root[data-theme="night"]:root .c4 .hand,html:root[data-theme="night"]:root body.dark-hero .scribble,html:root[data-theme="night"]:root .portrait figcaption{color:#5ee0b0;--ink:#5ee0b0}
+html:root[data-theme="night"]:root body.dark-hero .hnote b{color:#5ee0b0!important}
+html:root[data-theme="night"]:root body.try-layers.dark-hero h1 .w::before{-webkit-text-stroke-color:#c4f25a}
+html:root[data-theme="night"]:root body.try-layers.dark-hero h1 .w::after{-webkit-text-stroke-color:#5ee0b0}
+html:root[data-theme="night"]:root body.dark-hero .track:nth-child(2){--layer:#c4f25a}
+html:root[data-theme="night"]:root body.dark-hero .track:nth-child(3){--layer:#5ee0b0}
+html:root[data-theme="night"]:root body.dark-hero .track:nth-child(4){--layer:#e9eeea}
+html:root[data-theme="night"]:root .logo svg g:first-child path:nth-child(1){stroke:#e9eeea}
+html:root[data-theme="night"]:root .logo svg g:first-child path:nth-child(2){stroke:#5ee0b0}
+html:root[data-theme="night"]:root .logo svg g:first-child path:nth-child(n+3){stroke:#c4f25a}
+html:root[data-theme="night"]:root .band h3{filter:hue-rotate(-115deg) saturate(1.2)}
+html:root[data-theme="night"]:root .band h3{filter:none}
+html:root[data-theme="night"]:root .band-tab b{background:#c4f25a}
+html:root[data-theme="night"]:root .hl,html:root[data-theme="night"]:root .band h3,html:root[data-theme="night"]:root .sales h3{--s:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 30' preserveAspectRatio='none'%3E%3Cg fill='none' stroke-linecap='round' stroke-width='6'%3E%3Cpath d='M8 7 C80 2 160 11 226 5' stroke='%23e9eeea'/%3E%3Cpath d='M52 16 C130 11 220 20 292 13' stroke='%23c4f25a'/%3E%3Cpath d='M18 25 C90 21 150 28 204 23' stroke='%235ee0b0'/%3E%3C/g%3E%3C/svg%3E")}
+html:root[data-theme="night"]:root .path a{border-color:#c4f25a!important;text-decoration-color:#c4f25a!important}
+html:root[data-theme="night"]:root .band .sheet p,html:root[data-theme="night"]:root .band .sheet h3,html:root[data-theme="night"]:root .band .drop p,html:root[data-theme="night"]:root .band .mapbox p{color:#24262b!important}
+html:root[data-theme="night"]:root .band .sheet p.note{color:#55575e!important}
+html:root[data-theme="night"]:root body .band .framed p,html:root[data-theme="night"]:root body .band .framed p.note{color:#55575e!important}
+html:root[data-theme="night"]:root body .hpins button{color:#111315!important}
+html:root body .final p,html:root body .final .legal,html:root body .final .legal a{color:inherit}
+html:root[data-theme="night"]:root body .final,html:root[data-theme="night"]:root body .final p,html:root[data-theme="night"]:root body .final .legal,html:root[data-theme="night"]:root body .final .legal a{color:#e8edf3!important}
+html:root[data-theme="night"]:root nav .tool[aria-pressed="true"]{background:#fff;color:#111315}
+html:root[data-theme="night"]:root nav .lang,html:root[data-theme="night"]:root nav .lang b{color:#c3cddb}
+html:root[data-theme="night"]:root .player button:not([aria-pressed="true"])[class=""],html:root[data-theme="night"]:root .hpins button:not([aria-pressed="true"]),html:root[data-theme="night"]:root .film .track-line button:not([aria-pressed="true"]){color:#111315;background:#e9eeea}
+
+/* Citations et note sous le bloc des fichiers (valables aussi en contraste élevé) */
+.quotes{display:flex;flex-wrap:wrap;gap:40px;justify-content:center;padding-top:56px;padding-bottom:8px}
+.quotes figure{flex:1 1 280px;max-width:460px;border-left:3px solid var(--accent);padding-left:20px}
+.quotes blockquote{font:500 20px/1.4 var(--title)}
+.quotes figcaption{margin-top:12px;font-size:13px;color:var(--dim)}
+.quotes figcaption b{color:var(--text)}
+.files-col{min-width:0}
+.files-col .hand{max-width:none;align-items:flex-start;margin:12px 0 0 28px;transform:rotate(-2deg)}
+.files-col .hand span{margin-top:14px}
+.step .files-col .hand,.band .files-col .hand{--ink:#236596}
+html[data-theme="night"] .band .files-col .hand{--ink:#5ee0b0}
+.band #files .file{grid-template-columns:max-content minmax(0,1fr) auto}
+@media (max-width:620px){.band #files .file{grid-template-columns:minmax(0,1fr) auto}.band #files .file .wave{grid-column:1/-1;grid-row:2}}
+/* Titre : de jour, les calques sont pleins ; de nuit, ils restent en contour */
+html:not([data-theme="night"]):root body.try-layers.dark-hero h1 .w.shine::before{color:#55c7e0;-webkit-text-stroke-color:#55c7e0}
+html:not([data-theme="night"]):root body.try-layers.dark-hero h1 .w.shine::after{color:#2f80c0;-webkit-text-stroke-color:#2f80c0}
+
+/* ---- Contraste élevé : même design, fonds francs, textes noirs (jour) ou blancs (nuit), sans calques ni dégradés ---- */
+html:root[data-contrast="high"]{--bg:#fff;--surface:#fff;--soft:#eef0f3;--line:#55575e;--text:#000;--dim:#14161a;--accent:#0b4a7a;--accent-strong:#06304f;--accent-soft:#e6eef8}
+html:root[data-contrast="high"][data-theme="night"]{--bg:#000;--surface:#000;--soft:#16181b;--line:#aab5c3;--text:#fff;--dim:#fff;--accent:#d6f78a;--accent-strong:#e4fbab;--accent-soft:#1d2512}
+html:root[data-contrast="high"] body,html:root[data-contrast="high"] body.dark-hero #top,html:root[data-contrast="high"] .band,html:root[data-contrast="high"] .story,html:root[data-contrast="high"] .final,html:root[data-contrast="high"] .c1,html:root[data-contrast="high"] .c2,html:root[data-contrast="high"] .c3,html:root[data-contrast="high"] .c4{--c:var(--bg);background:var(--bg)!important;color:var(--text)!important}
+html:root[data-contrast="high"] :is(h1,h2,h3,p,li,small,cite,figcaption,blockquote,label),html:root[data-contrast="high"] nav :is(a,span,b),html:root[data-contrast="high"] .player-head :is(strong,span),html:root[data-contrast="high"] .band-tab,html:root[data-contrast="high"] .band-tab .tag-word,html:root[data-contrast="high"] .path a,html:root[data-contrast="high"] .try-card *,html:root[data-contrast="high"] .hnote b,html:root[data-contrast="high"] .scribble,html:root[data-contrast="high"] .hand,html:root[data-contrast="high"] .quotes figcaption b,html:root[data-contrast="high"] footer *{color:var(--text)!important}
+html:root[data-contrast="high"] .hand,html:root[data-contrast="high"] .scribble{--ink:var(--text)}
+html:root[data-contrast="high"] :is(.band #files,.band .mode-view,.reel,.film,.mapbox .bar) :is(p,span,b,strong,small,div){color:#fff!important}
+html:root[data-contrast="high"] .band .sheet :is(p,h3,li,figcaption,small,b,strong,th,td),html:root[data-contrast="high"] .band .framed :is(p,small),html:root[data-contrast="high"] .band .mapbox .story-line,html:root[data-contrast="high"] .band .mapbox .story-line b{color:#14161a!important}
+html:root[data-contrast="high"] body h1 .w::before,html:root[data-contrast="high"] body h1 .w::after,html:root[data-contrast="high"] .final h2 .w::before,html:root[data-contrast="high"] .final h2 .w::after{display:none!important}
+html:root[data-contrast="high"] .band .step .num{color:var(--accent-strong)!important;text-shadow:none}
+html:root[data-contrast="high"] body .btn,html:root[data-contrast="high"] body .final .btn,html:root[data-contrast="high"] body.dark-hero .states button[aria-pressed="true"],html:root[data-contrast="high"] body .sound{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important}
+html:root[data-contrast="high"][data-theme="night"] body .btn,html:root[data-contrast="high"][data-theme="night"] body .final .btn,html:root[data-contrast="high"][data-theme="night"] body.dark-hero .states button[aria-pressed="true"],html:root[data-contrast="high"][data-theme="night"] body .sound{color:#000!important}
+html:root[data-contrast="high"] body .signup input,html:root[data-contrast="high"] body .player,html:root[data-contrast="high"] .try-card,html:root[data-contrast="high"] .sales>div,html:root[data-contrast="high"] .quotes figure{border-color:var(--line)!important}
+html:root[data-contrast="high"] body .signup input{background:var(--bg)!important;color:var(--text)!important}
+html:root[data-contrast="high"] body .signup input::placeholder{color:var(--dim)}
+html:root[data-contrast="high"] body.dark-hero .states button:not([aria-pressed="true"]){color:var(--text)!important}
+html:root[data-contrast="high"] body.dark-hero .player .track button{color:var(--text)!important}
+html:root[data-contrast="high"] .sales>div,html:root[data-contrast="high"] .try .try-card{background:var(--bg)!important}
+html:root[data-contrast="high"] .sales>div :is(h3,p){color:var(--text)!important}
+html:root[data-contrast="high"] nav .tool[aria-pressed="true"]{background:var(--text)!important;color:var(--bg)!important}
+html:root[data-contrast="high"] body footer{background:var(--bg)!important}
+html:root[data-contrast="high"] body footer a{color:var(--text)!important}

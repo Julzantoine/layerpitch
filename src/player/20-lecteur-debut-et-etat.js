@@ -24,6 +24,8 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
   const isStatic = track.mode === 'static';
   const isVerticalRandom = track.mode === 'vertical-random';
   const isSequential = track.mode === 'sequential';
+  // Secondes réellement écoutées (statistiques) ; la durée n'est lue qu'à l'envoi (trackPitchRatio connu d'ici là).
+  const listenMeter = createListenMeter(String(track.id), () => (isStatic ? track.duration / trackPitchRatio : null));
   const isEmbrVert = track.mode === 'embranchement-vertical';
   const supported = PLAYABLE_MODES.includes(track.mode);
   // Pitch "vitesse" (chantier 2, 22/09) — réglage de MORCEAU ENTIER, jamais par couche/boucle/emplacement/
