@@ -685,9 +685,9 @@ function renderElementAppearanceFields(host, block, registry) {
       const size = has && ov.size ? ov.size : 100;
       control = `
         <div class="row" style="margin-top:6px">
-          <div><label class="hint-inline">${tr('elementColorLabel')}</label><input type="color" data-el-field="color" data-el-key="${entry.key}" value="${color}" ${has ? '' : 'disabled'}></div>
-          <div><label class="hint-inline">${tr('elementFontLabel')}</label><select data-el-field="font" data-el-key="${entry.key}" ${has ? '' : 'disabled'}>${buildFontSelectOptionsHtml(font)}</select></div>
-          <div><label class="hint-inline">${tr('elementSizeLabel')} <span data-role="elSizeValue" data-el-key="${entry.key}">${size} %</span></label><input type="range" min="${ELEMENT_FONT_SIZE_MIN}" max="${ELEMENT_FONT_SIZE_MAX}" step="5" data-el-field="size" data-el-key="${entry.key}" value="${size}" ${has ? '' : 'disabled'}></div>
+          <div><label class="hint-inline hint-keep">${tr('elementColorLabel')}</label><input type="color" data-el-field="color" data-el-key="${entry.key}" value="${color}" ${has ? '' : 'disabled'}></div>
+          <div><label class="hint-inline hint-keep">${tr('elementFontLabel')}</label><select data-el-field="font" data-el-key="${entry.key}" ${has ? '' : 'disabled'}>${buildFontSelectOptionsHtml(font)}</select></div>
+          <div><label class="hint-inline hint-keep">${tr('elementSizeLabel')} <span data-role="elSizeValue" data-el-key="${entry.key}">${size} %</span></label><input type="range" min="${ELEMENT_FONT_SIZE_MIN}" max="${ELEMENT_FONT_SIZE_MAX}" step="5" data-el-field="size" data-el-key="${entry.key}" value="${size}" ${has ? '' : 'disabled'}></div>
         </div>
         <div class="hint-inline" data-role="elContrastWarning" data-el-key="${entry.key}"></div>
       `;
@@ -700,8 +700,8 @@ function renderElementAppearanceFields(host, block, registry) {
       const unplayed = has ? ov.unplayedColor : mutedVariant(titleColor);
       control = `
         <div class="row" style="margin-top:6px">
-          <div><label class="hint-inline">${tr('elementPlayedColorLabel')}</label><input type="color" data-el-field="playedColor" data-el-key="${entry.key}" value="${played}" ${has ? '' : 'disabled'}></div>
-          <div><label class="hint-inline">${tr('elementUnplayedColorLabel')}</label><input type="color" data-el-field="unplayedColor" data-el-key="${entry.key}" value="${unplayed}" ${has ? '' : 'disabled'}></div>
+          <div><label class="hint-inline hint-keep">${tr('elementPlayedColorLabel')}</label><input type="color" data-el-field="playedColor" data-el-key="${entry.key}" value="${played}" ${has ? '' : 'disabled'}></div>
+          <div><label class="hint-inline hint-keep">${tr('elementUnplayedColorLabel')}</label><input type="color" data-el-field="unplayedColor" data-el-key="${entry.key}" value="${unplayed}" ${has ? '' : 'disabled'}></div>
         </div>
       `;
     }
