@@ -321,6 +321,16 @@
   #panelVideoLibrary.nn-montage #videoZone2, #panelVideoLibrary.nn-montage #videoZone3,
   #panelVideoLibrary.nn-videos #videoZone2, #panelVideoLibrary.nn-videos #videoZone3 { display: none; }
   #panelVideoLibrary.nn-videos .video-col-list { display: block; }
+  /* « Vidéos » (04/12, retour de Jules-Antoine : trop de place perdue) : zone de dépôt en haut, vignettes en grille dessous.
+     Le titre de section et « + Importer une vidéo » doublaient la zone de dépôt : masqués ici. */
+  #panelVideoLibrary.nn-videos .video-cols { flex-direction: column; align-items: stretch; }
+  #panelVideoLibrary.nn-videos .video-col-main { order: -1; flex: none; width: 100%; }
+  #panelVideoLibrary.nn-videos .video-col-list { flex: none; width: 100%; padding: 0; border: 0; background: none; }
+  #panelVideoLibrary.nn-videos .video-col-sechead, #panelVideoLibrary.nn-videos .video-col-item[data-video-subtab="library"] { display: none; }
+  #panelVideoLibrary.nn-videos [data-fold-key="library"] .video-col-secbody { display: block; }
+  #panelVideoLibrary.nn-videos .video-library-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  #panelVideoLibrary.nn-videos .video-library-item { align-content: flex-start; }
+  #panelVideoLibrary.nn-videos .video-library-empty { grid-column: 1 / -1; }
   #panelVideoLibrary.nn-montage .video-cols { margin-top: 0; }
   #panelVideoLibrary .nn-montage-head[hidden], #panelVideoLibrary .nn-montage-tabs[hidden], #panelVideoLibrary .nn-montage-all[hidden] { display: none; }
   #panelVideoLibrary.nn-montage-list .video-cols { height: 0; overflow: hidden; visibility: hidden; } /* « Tous les projets » : l'atelier reste chargé */
