@@ -99,6 +99,47 @@ const { loadBackstage } = require('./scripts/test-harness.js');
   check('hybride : les deux fichiers de transition sont remplacés', !!(sec.transition.pendingFile && sec.branches[0].transition.pendingFile));
   check('hybride : remplacer ne met rien en file d\'effacement (' + (ev('[...pendingOrphanR2Keys].join()') || 'vide') + ')', ev('pendingOrphanR2Keys.size') === 0);
 
+  // ---- Historique des versions (04/12) : chaque remplacement est noté avant l'écriture en base, retour en arrière compris ----
+  const rpcs = [];
+  w.__rpcs = rpcs;
+  w.__versions = [];
+  w.fetch = async () => ({ ok: false, headers: { get: () => null } });
+  ev(`
+    flagOpen = k => k === 'audio_history';
+    audioHistoryRpc = async (name, args) => {
+      window.__rpcs.push([name, args]);
+      if (name === 'record_audio_version') return { data: { removed: args.p_old_file === 'ancienne.ogg' ? ['tres-vieille.ogg'] : [] } };
+      if (name === 'list_audio_versions') return { data: window.__versions };
+      if (name === 'my_audio_history_usage') return { data: { count: 1, bytes: 2097152 } };
+      return { data: null };
+    };
+    library = [{ id: 'tA', title: 'A', mode: 'vertical', duration: 4, base: '', layers: [{ label: 'Piano', remoteFile: 'ancienne.ogg', pendingFile: new File(['x'], 'neuf.wav'), duration: 4 }] }];
+    sfxLibrary = []; pendingOrphanR2Keys.clear();
+    publishedCatalog = { tracks: new Map([['tA', 'A']]), sfx: new Map(), packs: new Map(), collections: new Map(), adReels: new Map() };
+  `);
+  deletes.length = 0;
+  await publish();
+  const recorded = () => rpcs.filter(r => r[0] === 'record_audio_version').map(r => r[1]);
+  const neuf = ev('library[0].layers[0].remoteFile');
+  check('remplacement noté : ancien et nouveau fichier', recorded().length === 1 && recorded()[0].p_old_file === 'ancienne.ogg' && recorded()[0].p_new_file === neuf && recorded()[0].p_new_name === 'neuf.wav');
+  check('version sortie de l\'historique : effacement demandé', deletes.join() === 'audio/tA/tres-vieille.ogg');
+
+  // Retour en arrière : la fenêtre propose l'ancienne, « Rétablir » la remet dans l'emplacement, la publication le note.
+  w.__versions = [{ id: 2, lineage: 'L', file: neuf, replacedAt: null }, { id: 1, lineage: 'L', file: 'ancienne.ogg', replacedAt: '2026-12-04T10:00:00Z', originalName: 'v1.wav', settings: { duration: 9, gain: 0.5 } }];
+  ev(`publishedCatalog = { tracks: new Map([['tA', 'A']]), sfx: new Map(), packs: new Map(), collections: new Map(), adReels: new Map() };`);
+  await ev(`openAudioHistory({ kind: 'track', item: library[0], obj: library[0].layers[0] })`);
+  const win = w.document.querySelector('.lp-audio-history');
+  check('fenêtre : une ancienne version, avec écoute', !!win && win.querySelectorAll('audio').length === 1 && win.textContent.includes('v1.wav'));
+  win.querySelector('[data-ah="restore"]').click();
+  const layer = ev('library[0].layers[0]');
+  check('rétablir : fichier et réglages liés repris, rien d\'enregistré tant qu\'on ne publie pas', layer.remoteFile === 'ancienne.ogg' && layer.duration === 9 && layer.gain === 0.5 && recorded().length === 1);
+  await publish();
+  check('publication : retour en arrière noté', recorded().length === 2 && recorded()[1].p_old_file === neuf && recorded()[1].p_new_file === 'ancienne.ogg' && !layer._restoredFrom);
+
+  ev('flagOpen = () => false');
+  check('feu vert fermé : aucun bouton « Versions »', ev(`(() => { const d = document.createElement('div'); addAudioHistoryButton(d, () => 'a.ogg'); return d.children.length; })()`) === 0);
+  check('feu vert ouvert : bouton sur un fichier publié', ev(`(() => { flagOpen = () => true; const d = document.createElement('div'); addAudioHistoryButton(d, () => 'a.ogg'); const n = d.children.length; flagOpen = () => false; return n; })()`) === 1);
+
   console.log(failures ? `\n${failures} CHECK(S) FAILED` : '\nALL CHECKS PASSED');
   process.exit(failures ? 1 : 0);
 })().catch(e => { console.error('TEST THREW:', e); process.exit(1); });

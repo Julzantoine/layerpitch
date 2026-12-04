@@ -133,6 +133,7 @@ function renderHybridBranches(host, track, sec, si, hasOneTimeline, changed) {
       () => b.transition && b.transition.pendingFile, () => b.transition && b.transition.remoteFile,
       f => {
         if (!b.transition) b.transition = { remoteFile: null, originalFileName: null, pendingFile: null, bars: null };
+        if (b.transition.remoteFile) b.transition._replaced = publishedAudioFile(b.transition); // pour l'historique des versions
         b.transition.remoteFile = null; // remplacé : l'ancien fichier reste stocké (01/12)
         b.transition.pendingFile = f;
         changed();
@@ -241,6 +242,7 @@ function renderHybridEditor(host, track, ti) {
         () => sec.transition && sec.transition.pendingFile, () => sec.transition && sec.transition.remoteFile,
         f => {
           if (!sec.transition) sec.transition = { remoteFile: null, originalFileName: null, pendingFile: null, bars: null };
+          if (sec.transition.remoteFile) sec.transition._replaced = publishedAudioFile(sec.transition); // pour l'historique des versions
           sec.transition.remoteFile = null; // remplacé : l'ancien fichier reste stocké (01/12)
           sec.transition.pendingFile = f;
           changed();
