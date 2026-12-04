@@ -73,9 +73,9 @@ function syncMontageFrame() {
     <div class="nn-pack-label">${tr('montageFrameLabel')}</div>
     <div class="nn-pack-row">
       ${cur ? `<select data-role="montagePick">${videoProjects.map(p => `<option value="${escapeAttr(p.id)}"${p.id === cur.id ? ' selected' : ''}>${escapeHtml(videoProjectTitle(p))}</option>`).join('')}</select>` : ''}
-      <button class="btn btn-small" type="button" data-mt="new">${tr('addNew')}</button>
-      ${cur ? `<button class="btn btn-small btn-danger" type="button" data-mt="delete">${tr('deleteShort')}</button>
-      <button class="btn btn-small" type="button" data-mt="reviewLink" data-adv>${tr('montageReviewLink')}</button>` : ''}
+      ${cur ? `<button class="btn btn-small nn-main" type="button" data-mt="reviewLink" data-adv>${tr('montageReviewLink')}</button>` : ''}
+      <button class="btn btn-small nn-quiet" type="button" data-mt="new">${tr('addNew')}</button>
+      ${cur ? nnMoreHtml(`<button class="btn btn-small btn-danger" type="button" data-mt="delete">${tr('deleteShort')}</button>`) : ''}
     </div>`;
   ui.tabs.hidden = !cur;
   const tabs = [['atelier', 'videoViewAtelier'], ['versioning', 'videoViewVersioning'], ['publish', 'videoViewPublish'], ['review', 'videoViewReview'], ['settings', 'videoViewSettings']];
