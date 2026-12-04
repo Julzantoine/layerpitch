@@ -721,7 +721,9 @@ function openCapturePanel(file, opts) {
       // Sauvegarder créera une ligne distincte plutôt que de mettre à jour l'ancienne. Une passe ADDITIVE,
       // elle, continue de construire la MÊME prise -- currentCaptureId (et son titre) sont conservés, un
       // Sauvegarder après coup met à jour la même ligne.
-      if (!additive) {
+      // Étape 0 de la page unique (03/12, admin avec la barre d'étapes) : « Remplacer » remplace vraiment la prise du montage ouvert,
+      // sans créer un second projet du même nom ; Cmd/Ctrl + Z revient à l'ancienne prise. Les autres gardent la règle ci-dessus.
+      if (!additive && !stepsV2) {
         currentCaptureId = null;
         savedCaptureId = null;
         lastSavedKey = null; lastPublishedKey = null; // nouvelle prise : ni enregistrée ni publiée
