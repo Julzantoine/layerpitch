@@ -108,6 +108,12 @@
 
   .atelier-export-opt { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 13px; cursor: pointer; }
   .atelier-export-opt input { width: auto; margin: 0; }
+  /* « Publier ou télécharger… » (03/12) : deux colonnes sans cadre, l'une sous l'autre sur petit écran. */
+  .atelier-finish-dialog { width: min(560px, calc(100vw - 32px)); max-width: none; }
+  .atelier-finish-cols { display: flex; flex-wrap: wrap; gap: 28px; margin: 6px 0 12px; }
+  .atelier-finish-col { flex: 1 1 200px; display: flex; flex-direction: column; align-items: flex-start; font-size: 13px; line-height: 1.5; }
+  .atelier-finish-col p { margin: 6px 0 10px; flex: 1 0 auto; }
+  .atelier-finish-col > button { margin-top: 8px; }
 
   /* Sections du projet (09/11, voir setAtelierView) : le Backstage montre l'atelier, le Versioning ou la relecture client, un seul à la fois. */
   body.atelier-view-atelier #videoCaptureVersioning { display: none; }
