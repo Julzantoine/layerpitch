@@ -1357,7 +1357,7 @@ function buildTrackRow(track, packsForTrack, globalNoAiCertified, suppressIndivi
     const rowH = n <= 4 ? 34 : Math.round(34 - (Math.min(n, 7) - 4) * (14 / 3));
     const rows = Array.from({ length: n }, (_, i) => {
       const label = escapeHtml((track.layers[i] && track.layers[i].label) || t('layerFallback', { n: i + 1 }));
-      return `<button type="button" class="vert-layer-btn${i === 0 ? ' active' : ''}" data-level="${i}"><canvas class="vert-wave-bg" data-role="vertWaveBg-${i}"></canvas><canvas class="vert-wave-fg" data-role="vertWaveFg-${i}"></canvas><span class="vert-wave-label"><span class="intensity-chip-num">${i + 1}</span>${label}</span></button>`;
+      return `<button type="button" class="vert-layer-btn${i === 0 ? ' active' : ''}" data-level="${i}"><canvas class="vert-wave-bg" data-role="vertWaveBg-${i}"></canvas><canvas class="vert-wave-fg" data-role="vertWaveFg-${i}"></canvas><span class="vert-wave-head" aria-hidden="true"></span><span class="vert-wave-label"><span class="intensity-chip-num">${i + 1}</span>${label}</span></button>`;
     }).join('');
     intensityBlockHtml = `
       <div class="track-intensity-block">
@@ -5313,7 +5313,12 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     if (head) head.style.left = pct + '%';
     if (waveformFg) waveformFg.style.clipPath = `inset(0 ${Math.max(0, 100 - pct)}% 0 0)`;
     // Mode vertical additif : toutes les lignes (une par couche) avancent en même temps.
-    vertLayerRows.forEach(btn => { const f = btn.querySelector('.vert-wave-fg'); if (f) f.style.clipPath = `inset(0 ${Math.max(0, 100 - pct)}% 0 0)`; });
+    // Tête de lecture (03/12) : un trait fin à la position courante, lisible même quand la couleur « jouée » et
+    // la couleur « à jouer » de la forme d'onde sont proches (deux rouges sur le thème Cramoisi...).
+    vertLayerRows.forEach(btn => {
+      const f = btn.querySelector('.vert-wave-fg'); if (f) f.style.clipPath = `inset(0 ${Math.max(0, 100 - pct)}% 0 0)`;
+      const h = btn.querySelector('.vert-wave-head'); if (h) h.style.left = Math.min(100, Math.max(0, pct)) + '%';
+    });
     timeCurrent.textContent = formatTime(elapsed);
   }
   // Repères de boucle sur la forme d'onde (moteur quantifié) : entrée, sortie et queue du fichier, placés en % de sa durée
@@ -8440,7 +8445,68 @@ const NIGHT_MODE_VARS = {
   '--text-dim': '#9a9aa0', '--text-dimmer': '#707078', '--border': '#3a3a40'
 };
 const VISUAL_MODE_VAR_KEYS = ['--bg', '--bg-card', '--text', '--text-title', '--text-dim', '--text-dimmer', '--border', '--accent', '--accent-soft'];
-function applyVisualModes(customBg, customText, customTitleColor) {
+// ---- Couleurs secondaires tirées du thème (03/12) ----------------------------------------------------
+// Le thème ne réglait que fond / titres / contenu ; tout le reste (texte atténué de la bio et des blocs
+// texte, fond des cartes de couches, boutons S/M, bordures, curseurs de volume, barres de niveau, barre de
+// lecture, liens « Pack »...) restait sur les valeurs fixes de la feuille de style, pensées pour un fond
+// clair et la couleur bleue du site : illisible ou « pas raccord » sur un thème sombre comme Cramoisi.
+// Ici, un seul calcul pour tout le monde (AdReel, Pack, Collection, réglage par bloc) :
+//  - texte atténué : couleur du contenu en partie transparente (suit la couleur, s'adapte au fond) ;
+//  - fond sombre seulement : cartes et bordures tirées du fond et du contenu (sur fond clair, on garde le
+//    blanc et le gris clair d'origine, rien ne change pour les thèmes clairs) ;
+//  - couleur des commandes : réglage « Couleur des commandes » s'il existe, sinon la couleur des titres si
+//    elle est vraiment colorée (Cramoisi, Ambre, Néon...), sinon le bleu du site (thèmes neutres).
+function themeHexToRgb(hex) {
+  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(hex || '').trim());
+  if (!m) return null;
+  const full = m[1].length === 3 ? m[1].split('').map(c => c + c).join('') : m[1];
+  const n = parseInt(full, 16);
+  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+}
+function themeIsDark(hex) {
+  const c = themeHexToRgb(hex);
+  if (!c) return false;
+  const lin = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  return (0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b)) < 0.2;
+}
+function themeIsColorful(hex) {
+  const c = themeHexToRgb(hex);
+  if (!c) return false;
+  const max = Math.max(c.r, c.g, c.b), min = Math.min(c.r, c.g, c.b);
+  return max > 40 && (max - min) / max > 0.35;
+}
+// Couleurs calculées ici en valeurs simples (#rrggbb / rgba), jamais en color-mix() : les formes d'onde
+// sont dessinées dans des <canvas> qui relisent ces variables, et un canvas ignore color-mix() (tout
+// finissait dessiné de la même couleur, la progression devenait invisible).
+function themeMixHex(a, b, weightA) {
+  const ca = themeHexToRgb(a), cb = themeHexToRgb(b);
+  if (!ca || !cb) return null;
+  const m = k => Math.round(ca[k] * weightA + cb[k] * (1 - weightA)).toString(16).padStart(2, '0');
+  return '#' + m('r') + m('g') + m('b');
+}
+function themeAlpha(hex, alpha) {
+  const c = themeHexToRgb(hex);
+  return c ? 'rgba(' + c.r + ', ' + c.g + ', ' + c.b + ', ' + alpha + ')' : null;
+}
+function themeDerivedColorVars(bg, text, title, accent) {
+  const vars = {};
+  const put = (k, v) => { if (v) vars[k] = v; };
+  if (text) {
+    put('--text-dim', themeAlpha(text, 0.7));
+    put('--text-dimmer', themeAlpha(text, 0.45));
+  }
+  if (bg && text && themeIsDark(bg)) {
+    put('--bg-card', themeMixHex(bg, text, 0.88));
+    put('--border', themeMixHex(bg, text, 0.72));
+  }
+  const acc = themeHexToRgb(accent) ? accent : (themeIsColorful(title) ? title : null);
+  if (acc) {
+    put('--accent', acc);
+    put('--accent-soft', themeMixHex(acc, bg || '#ffffff', 0.2));
+  }
+  return vars;
+}
+function applyVisualModes(customBg, customText, customTitleColor, customAccent) {
   const root = document.documentElement;
   const contrastToggle = document.getElementById('contrastToggle');
   const nightToggle = document.getElementById('nightModeToggle');
@@ -8449,6 +8515,8 @@ function applyVisualModes(customBg, customText, customTitleColor) {
   VISUAL_MODE_VAR_KEYS.forEach(key => root.style.removeProperty(key));
   if (customBg) root.style.setProperty('--bg', customBg);
   if (customText) root.style.setProperty('--text', customText);
+  const derived = themeDerivedColorVars(customBg, customText, customTitleColor, customAccent);
+  Object.keys(derived).forEach(key => root.style.setProperty(key, derived[key]));
   if (customTitleColor) root.style.setProperty('--text-title', customTitleColor);
   if (nightOn) Object.keys(NIGHT_MODE_VARS).forEach(key => root.style.setProperty(key, NIGHT_MODE_VARS[key]));
   if (contrastOn) {
@@ -8459,15 +8527,15 @@ function applyVisualModes(customBg, customText, customTitleColor) {
   document.body.classList.toggle('high-contrast', contrastOn);
   document.dispatchEvent(new CustomEvent('layerpitch-contrast-changed'));
 }
-function setupContrastToggle(toggleId, customBg, customText, customTitleColor) {
+function setupContrastToggle(toggleId, customBg, customText, customTitleColor, customAccent) {
   const toggle = document.getElementById(toggleId);
   if (!toggle) return;
   let saved = false;
   try { saved = localStorage.getItem('layerpitch-high-contrast') === '1'; } catch (e) {}
   toggle.checked = saved;
-  applyVisualModes(customBg, customText, customTitleColor);
+  applyVisualModes(customBg, customText, customTitleColor, customAccent);
   toggle.addEventListener('change', () => {
-    applyVisualModes(customBg, customText, customTitleColor);
+    applyVisualModes(customBg, customText, customTitleColor, customAccent);
     try { localStorage.setItem('layerpitch-high-contrast', toggle.checked ? '1' : '0'); } catch (e) {}
   });
 }
@@ -8476,15 +8544,15 @@ function setupContrastToggle(toggleId, customBg, customText, customTitleColor) {
 // telle quelle, mais partage applyVisualModes() pour que les deux restent lisibles ensemble. Disponible
 // sur tout AdReel/Pack/Collection publié quel que soit le palier du compositeur -- un contrôle du
 // confort d'affichage du visiteur, pas une personnalisation du compositeur.
-function setupNightModeToggle(toggleId, customBg, customText, customTitleColor) {
+function setupNightModeToggle(toggleId, customBg, customText, customTitleColor, customAccent) {
   const toggle = document.getElementById(toggleId);
   if (!toggle) return;
   let saved = false;
   try { saved = localStorage.getItem('layerpitch-night-mode') === '1'; } catch (e) {}
   toggle.checked = saved;
-  applyVisualModes(customBg, customText, customTitleColor);
+  applyVisualModes(customBg, customText, customTitleColor, customAccent);
   toggle.addEventListener('change', () => {
-    applyVisualModes(customBg, customText, customTitleColor);
+    applyVisualModes(customBg, customText, customTitleColor, customAccent);
     try { localStorage.setItem('layerpitch-night-mode', toggle.checked ? '1' : '0'); } catch (e) {}
   });
 }
@@ -8837,6 +8905,7 @@ window.LayerPlayerCore = {
   applyListenerYaw,
   setupContrastToggle,
   setupNightModeToggle,
+  themeDerivedColorVars,
   getModeLabel,
   setLang,
   setSfxLibrary,

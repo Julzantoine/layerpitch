@@ -12,7 +12,9 @@
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
 <script src="https://unpkg.com/wasm-media-encoders@0.7.0/dist/umd/WasmMediaEncoder.min.js" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796331278808">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796372397081">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&display=swap">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1796372397081">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -29,8 +31,8 @@
     --accent-soft: #e6eef8; /* teinte claire de --accent, même principe que index.html/pack.html -- utilisée pour la surbrillance du nœud courant de la carte des chemins (03/09) */
     --seq-map-success: #2f8f5b;
     --seq-map-choice: #b8862e;
-    --backstage-bg: #f7f6f3;
-    --bg-sidebar: #efeee9;
+    --backstage-bg: #f2f3f5;
+    --bg-sidebar: #e9ebef;
     --text: #24262b;
   }
   /* Thème nuit, couleur de fond et filigrane : layerpitch-appearance.js (29/09), commun à toutes les pages d'espace. */
@@ -397,6 +399,9 @@
   .nav-item.nav-tuto-link:hover:not(:disabled) { background: var(--accent-soft); filter: brightness(1.08); }
   .nav-item:hover:not(:disabled) { background: var(--bg); }
   .nav-item.active { background: #24262b; color: #fff; }
+  /* Survol de l'entrée active (03/12) : sans cela le fond clair du survol passait sous le texte blanc, qui disparaissait. */
+  .nav-item.active:not(.nav-home-btn):hover:not(:disabled) { background: #24262b; }
+  .nav-item.nav-home-btn.active:hover:not(:disabled) { background: var(--accent); }
   .nav-item:disabled { color: var(--text-dimmer); cursor: default; }
   .nav-item-label { display: flex; align-items: center; gap: 9px; flex: 1; min-width: 0; }
   /* Items de la section "Compte" encadrés individuellement (19/08, retour visuel) -- scopé à ce groupe
@@ -513,7 +518,9 @@
   .backstage-content .nn-adreel-tabs button.nav-item { width: auto; flex: 0 0 auto; margin: 0 0 -1px; padding: 10px 2px 9px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--text-dim); font-size: 14px; }
   .backstage-content .nn-adreel-tabs button.nav-item:hover { color: var(--text); }
   .backstage-content .nn-adreel-tabs button.nav-item.active { background: none; color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
-  .backstage-content .nn-adreel-tabs button[data-tab="manageAdreels"] { margin-left: auto; font-size: 13px; }
+  /* La vue « tous les éléments » (Gérer les AdReels, Tous les packs…) suit les autres onglets, séparée par un fin filet (03/12). */
+  .backstage-content .nn-adreel-tabs button[data-tab="manageAdreels"] { position: relative; font-size: 13px; }
+  .nn-adreel-tabs button[data-tab="manageAdreels"]::before, .nn-pack-tab-all::before { content: ""; position: absolute; left: -11px; top: 11px; bottom: 10px; width: 1px; background: var(--border); }
   .nn-adreel-tabs button[data-tab="manageAdreels"] .nav-icon { display: none; }
   /* Page « Packs » (02/12) : même cadre que la page AdReels, un seul pack à la fois (30a-page-packs.js). */
   .backstage-panel.nn-framed > h2, .backstage-panel.nn-framed > .sub, .backstage-panel.nn-framed > .actions { display: none; }
@@ -529,7 +536,7 @@
   .nn-pack-tab { margin: 0 0 -1px; padding: 10px 2px 9px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--text-dim); font: inherit; font-size: 14px; cursor: pointer; }
   .nn-pack-tab:hover { color: var(--text); }
   .nn-pack-tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
-  .nn-pack-tab-all { margin-left: auto; font-size: 13px; }
+  .nn-pack-tab-all { position: relative; font-size: 13px; }
   .nn-pack-tabs .lp-adv-hint { margin: 0; padding: 0; font-size: 11px; }
   .backstage-content .list-block.nn-pack-block { border: 0; background: none; padding: 0; }
   .nn-pack-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--border); }
@@ -947,6 +954,7 @@
   .vert-wave-fg { clip-path: inset(0 100% 0 0); opacity: 0.35; }
   .vert-layer-btn.active .vert-wave-fg { opacity: 1; }
   .vert-layer-btn:not(.active) .vert-wave-bg { opacity: 0.55; }
+  .vert-wave-head { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; margin-left: -1px; background: var(--text); opacity: 0.85; pointer-events: none; z-index: 1; } /* tête de lecture (03/12) */
   .vert-wave-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.03em; z-index: 1; padding: 0 8px; pointer-events: none; }
   .vert-layer-rows.is-slider-driven .vert-layer-btn { cursor: default; }
   .intensity-picker.is-slider-driven .embr-wave-btn { cursor: default; }
@@ -988,7 +996,7 @@
     display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; padding: 0; color: var(--play-btn-color, var(--text-dim));
   }
   .play-btn:hover { border-color: var(--accent); color: var(--accent); }
-  .play-btn svg { width: 12px; height: 12px; }
+  .play-btn svg { width: 12px; height: 12px; fill: currentColor; }
   .play-btn svg.loading-icon { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; animation: layerpitch-spin 0.8s linear infinite; transform-origin: center; }
   .play-btn svg.error-icon { fill: none; stroke: currentColor; stroke-width: 2; }
   @keyframes layerpitch-spin { to { transform: rotate(360deg); } }
@@ -1225,20 +1233,22 @@
        (Compte, Studio, Commun…) descendent sous le contenu ; le bouton « Menu » (en bas à droite) y ramène, un clic sur une entrée remonte au contenu. */
     .backstage-sidebar { display: contents; }
     .backstage-sidebar > .lp-collapse-btn-own { display: none; }
-    .backstage-sidebar > .sidebar-adreel-group { order: 1; background: var(--bg-sidebar, #efeee9); padding: 12px; border-radius: 10px; margin-bottom: 0; }
+    .backstage-sidebar > .sidebar-adreel-group { order: 1; background: var(--bg-sidebar, #e9ebef); padding: 12px; border-radius: 10px; margin-bottom: 0; }
     .backstage-content { order: 2; }
     .backstage-sidebar > :not(.sidebar-adreel-group):not(.lp-collapse-btn-own) { order: 3; }
     .nav-account-group { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .nav-account-group .nav-item { margin-bottom: 0; min-width: 0; }
     .backstage-sidebar.nn-on > .nav-account-group { display: none; }
-    .backstage-sidebar.nn-on > .nn-root { background: var(--bg-sidebar, #efeee9); padding: 10px; border-radius: 10px; }
+    .backstage-sidebar.nn-on > .nn-root { background: var(--bg-sidebar, #e9ebef); padding: 10px; border-radius: 10px; }
     .backstage-sidebar.nn-on > .nav-switch { order: 3; }
     .nn-on .nn-root .nav-item { padding: 10px 8px; }
     .nn-adreel-head { margin-top: 0; padding: 12px 12px 10px; }
     .nn-adreel-tabs { top: 0; gap: 0 18px; padding: 0 12px; }
+    .nn-adreel-tabs button[data-tab="manageAdreels"]::before, .nn-pack-tab-all::before { left: -9px; }
     .nn-adreel-head .sidebar-adreel-selector select { flex: 1 1 100%; }
     .nn-pack-head { padding: 12px 12px 10px; }
     .nn-pack-tabs { top: 0; gap: 0 16px; padding: 0 12px; }
+    .nn-pack-tabs .nn-pack-tab-all::before { left: -8px; }
     .nn-pack-row select { flex: 1 1 100%; }
     .phone-menu-fab { display: inline-flex; position: fixed; right: 14px; bottom: 14px; z-index: 450; padding: 10px 16px; border-radius: 999px; box-shadow: 0 4px 14px rgba(20,22,28,0.25); background: #24262b; color: #fff; border: none; font-size: 13px; }
     .backstage-content { width: 100%; }
@@ -1298,6 +1308,16 @@
   .add-picker-item.in-folder { padding-left: 26px; }
   .add-picker-item.active { background: var(--accent-soft); color: var(--accent); }
   .add-picker-empty { padding: 8px 12px; color: var(--text-dimmer); }
+  /* Menu universel (03/12, layerpitch-picker.js) */
+  .add-picker-sort { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 4px 12px 8px; border-bottom: 1px solid var(--border); font-size: 12px; color: var(--text-dim); }
+  .add-picker-sort label { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: normal; cursor: pointer; }
+  .add-picker-sort input { width: auto; margin: 0; }
+  .add-picker-folder { cursor: pointer; }
+  .add-picker-item.selected { font-weight: 600; }
+  .add-picker-item.selected::after { content: ' ✓'; color: var(--accent); }
+  .lp-pick-btn { width: 100%; text-align: left; padding: 7px 26px 7px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 9px center; color: var(--text); font: inherit; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; cursor: pointer; }
+  .lp-pick-pop { position: fixed; right: auto; z-index: 10000; display: flex; flex-direction: column; overflow-y: auto; }
+  .lp-pick-search { margin: 4px 8px; width: calc(100% - 16px); flex: 0 0 auto; }
 
   /* ---- Accueil (13/11, feu vert home_dashboard) : 48-accueil.js ---- */
   #homePanel { max-width: 1100px; }
@@ -1432,6 +1452,42 @@
 .admin-only-pill-btn { background: #8a5cc0; color: #fff; border: 0; border-radius: 14px; padding: 5px 11px; cursor: pointer; font-size: 12px; }
 .admin-only-pill-list { position: absolute; bottom: 34px; left: 0; background: var(--panel-bg, #fff); color: var(--text, #222); border: 1px solid #8a5cc0; border-radius: 8px; padding: 8px 12px; max-height: 50vh; overflow: auto; min-width: 200px; box-shadow: 0 4px 16px rgba(0,0,0,.2); }
 .admin-only-pill-list ul { margin: 6px 0 0; padding-left: 16px; }
+  /* Cadre « … en édition » (03/12) : couches décalées de la vitrine et surligneur du logo sur l'onglet choisi, communs aux AdReels,
+     packs, collections, albums et projets vidéo. Couleurs en variables : d'autres thèmes que le bleu sont prévus. */
+  :root { --nn-layer1: #55c7e0; --nn-layer2: #2f80c0; --nn-hl: #8fe0f0; }
+  html[data-theme="dark"] { --nn-hl: #1f6178; }
+  .nn-adreel-head, .nn-pack-head, .nn-adreel-tabs, .nn-pack-tabs { background: var(--bg); }
+  .nn-adreel-head, .nn-pack-head { position: relative; }
+  .nn-adreel-head::after, .nn-pack-head::after, .nn-adreel-head::before, .nn-pack-head::before { content: ''; position: absolute; width: 3px; bottom: -14px; pointer-events: none; }
+  .nn-adreel-head::after, .nn-pack-head::after { left: calc(100% + 1px); top: 8px; background: var(--nn-layer1); }
+  .nn-adreel-head::before, .nn-pack-head::before { left: calc(100% + 4px); top: 11px; background: var(--nn-layer2); }
+  .nn-adreel-tabs, .nn-pack-tabs { border-top: 0; box-shadow: 3px 3px 0 var(--nn-layer1), 6px 6px 0 var(--nn-layer2); }
+  .nn-pack-head:has(+ .nn-pack-all) { box-shadow: 3px 3px 0 var(--nn-layer1), 6px 6px 0 var(--nn-layer2); }
+  .nn-pack-head:has(+ .nn-pack-all)::before, .nn-pack-head:has(+ .nn-pack-all)::after { display: none; }
+  .nn-adreel-head:has(.nn-more-open), .nn-pack-head:has(.nn-more-open) { z-index: 350; }
+  .nn-pack-label, .nn-adreel-head .nav-section-label { color: var(--text-dimmer); }
+  .nn-adreel-head .sidebar-adreel-selector .hint, .nn-adreel-head .lp-badge-hidden { display: none; }
+  .nn-pack-row select, .nn-adreel-head .sidebar-adreel-selector select { flex: 0 1 auto; width: auto; max-width: 100%; margin: 0 auto 0 0; padding: 2px 4px 2px 0; border: 0; background-color: transparent; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; cursor: pointer; }
+  .nn-adreel-head .sidebar-adreel-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
+  .nn-adreel-head .sidebar-adreel-selector select { margin-right: 0; }
+  /* Menu universel : son bouton remplace le sélecteur, même gros titre. */
+  .nn-adreel-head .sidebar-adreel-selector .lp-pick-btn { flex: 0 1 auto; width: auto; max-width: 100%; margin: 0; padding: 2px 24px 2px 0; border: 0; background-color: transparent; background-position: right 2px center; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; text-overflow: ellipsis; cursor: pointer; }
+  .nn-adreel-head #adReelUrlBox { flex: 0 0 100%; order: 5; margin: 0 !important; }
+  .nn-adreel-head #adReelLinkButtons { display: none !important; }
+  .backstage-content .nn-pack-head .btn.nn-main, .backstage-content .nn-adreel-head .btn.nn-main { background: var(--accent); border-color: var(--accent); color: #fff; font-size: 12px; padding: 7px 14px; }
+  .backstage-content .nn-pack-head .btn.nn-quiet, .backstage-content .nn-adreel-head .btn.nn-quiet, .backstage-content .nn-pack-head [data-slot="add"] .btn { background: none; border-color: transparent; color: var(--accent); }
+  .nn-more { position: relative; }
+  .nn-more-pop { display: none; position: absolute; right: 0; top: calc(100% + 6px); z-index: 400; min-width: 190px; flex-direction: column; padding: 6px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 10px 28px rgba(20,30,50,.16); }
+  .nn-more-open .nn-more-pop { display: flex; }
+  .backstage-content .nn-more-pop .btn { width: 100%; margin: 0; padding: 7px 10px !important; border: 0; background: none; text-align: left; font-size: 12px; }
+  .backstage-content .nn-more-pop .btn:hover:not(:disabled) { background: var(--bg-card); }
+  .backstage-content .nn-more-pop .btn-danger { color: #b5442e; border-top: 1px solid var(--border); border-radius: 0; }
+  body.lp-guide-active .nn-more-btn { display: none; }
+  body.lp-guide-active .nn-more-pop { display: flex; position: static; flex-direction: row; flex-wrap: wrap; box-shadow: none; }
+  .nn-pack-tab.active, .backstage-content .nn-adreel-tabs button.nav-item.active { position: relative; isolation: isolate; border-bottom-color: transparent; color: var(--text); }
+  .nn-pack-tab.active::after, .backstage-content .nn-adreel-tabs button.nav-item.active::after { content: ''; position: absolute; z-index: -1; left: -5px; right: -5px; top: 14px; height: 16px; background: var(--nn-hl); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 18' preserveAspectRatio='none'%3E%3Cpath d='M8 12 C80 5 180 14 292 6' fill='none' stroke='%23000' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 18' preserveAspectRatio='none'%3E%3Cpath d='M8 12 C80 5 180 14 292 6' fill='none' stroke='%23000' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+  /* Entrée active de la nouvelle barre, de jour : carte blanche au lieu de l'aplat sombre. */
+  html:not([data-theme="dark"]) .backstage-sidebar.nn-on .nav-item.active:not(.nav-home-btn), html:not([data-theme="dark"]) .backstage-sidebar.nn-on .nav-item.active:not(.nav-home-btn):hover:not(:disabled) { background: var(--bg); border-color: var(--border); color: #14304a; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -1476,7 +1532,7 @@
     <button class="btn btn-small" id="btnAdminPreviewReset" type="button" data-i18n="adminPreviewReset">Revenir en Admin</button>
   </div>
   <div class="page-top-row">
-    <h1 data-i18n="pageTitle">LayerPitch — Backstage</h1>
+    <h1 class="lp-logo-title"><span class="lp-logo" role="img" aria-label="LayerPitch"></span><span>Backstage</span></h1>
     <div class="global-actions-bar">
       <button class="btn" id="btnPreview" type="button" data-i18n-title="previewHint" data-i18n="previewBtn" title="Ouvre un aperçu en direct de tes modifications non publiées.">Prévisualiser</button>
       <button class="btn btn-primary" id="btnPublish" disabled data-i18n-title="publishDisabledUntilLoadHint" data-i18n="publishBtn" title="Désactivé tant que le chargement initial n'a pas réussi, pour éviter d'écraser les données déjà publiées.">Sauvegarder / publier</button>
@@ -1617,7 +1673,7 @@
       <div class="sidebar-adreel-group">
         <div class="nav-section-label" data-i18n="navSite">AdReel en édition</div>
         <div class="sidebar-adreel-selector">
-          <select id="adReelSelect"></select>
+          <select id="adReelSelect" data-lp-picker="adreel"></select>
           <div class="sidebar-adreel-actions">
             <button class="btn" id="btnAddAdReel" type="button" data-i18n-title="newAdreelTitle" data-i18n="addNew" title="Nouvel AdReel">+ Nouveau</button>
             <button class="btn btn-danger" id="btnDeleteAdReel" type="button" data-i18n-title="deleteAdreelTitle" data-i18n="deleteShort" title="Supprimer cet AdReel">Suppr.</button>
@@ -1735,6 +1791,10 @@
       </a>
       <a class="nav-item" id="navLinkInvitations" href="invitation.html">
         <span class="nav-item-label"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM22 6l-10 7L2 6"/></svg><span data-i18n="navInvitations">Invitations</span></span>
+      </a>
+      <!-- Achats d'un compte sans studio (03/12) ; avec un studio ouvert, c'est « Mes achats » de la rubrique Studio. -->
+      <a class="nav-item" id="navLinkLibrary" href="library.html" hidden>
+        <span class="nav-item-label"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/></svg><span data-i18n="navLibraryLink">Ma bibliothèque</span></span>
       </a>
       <a class="nav-item" id="navLinkAccount" href="mon-compte.html">
         <span class="nav-item-label"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8"/></svg><span data-i18n="navMyAccount">Mon compte</span></span>
@@ -2231,6 +2291,10 @@
                 <label data-i18n="themePlayButtonColorLabel" data-help="playButtonColorAppearance">Couleur des boutons de lecture</label>
                 <input type="color" id="appThemePlayButtonColor">
               </div>
+              <div data-adv>
+                <label data-i18n="themeAccentColorLabel" data-help="accentColorAppearance">Couleur des commandes</label>
+                <input type="color" id="appThemeAccentColor">
+              </div>
             </div>
             <div style="margin-top:14px">
               <label data-i18n="themeFontLabel" data-help="fontAppearance">Police</label>
@@ -2515,22 +2579,22 @@
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1796331278808"></script>
-<script src="layerpitch-i18n.js?v=1796331278808"></script>
-<script src="layerpitch-import-engine.js?v=1796331278808"></script>
-<script src="layerpitch-appearance.js?v=1796331278808"></script>
-<script src="layerpitch-font-picker.js?v=1796331278808"></script>
-<script src="layerpitch-album-shared.js?v=1796331278808"></script>
-<script src="layerpitch-album-editor.js?v=1796331278808"></script>
-<script src="layerpitch-shell.js?v=1796331278808"></script>
-<script src="layerpitch-social-icons.js?v=1796331278808"></script>
-<script src="layerpitch-notify.js?v=1796331278808"></script>
-<script src="layerpitch-image-resize.js?v=1796331278808"></script>
-<script src="layerpitch-version-check.js?v=1796331278808"></script>
-<script src="layerpitch-guide.js?v=1796331278808"></script>
-<script src="layerpitch-lesson-previews.js?v=1796331278808"></script>
-<script src="layerpitch-help.js?v=1796331278808"></script>
-<script src="player.js?v=1796331278808"></script>
+<script src="layerpitch-tuto.js?v=1796372397081"></script>
+<script src="layerpitch-i18n.js?v=1796372397081"></script>
+<script src="layerpitch-import-engine.js?v=1796372397081"></script>
+<script src="layerpitch-appearance.js?v=1796372397081"></script>
+<script src="layerpitch-font-picker.js?v=1796372397081"></script>
+<script src="layerpitch-album-shared.js?v=1796372397081"></script>
+<script src="layerpitch-album-editor.js?v=1796372397081"></script>
+<script src="layerpitch-shell.js?v=1796372397081"></script>
+<script src="layerpitch-social-icons.js?v=1796372397081"></script>
+<script src="layerpitch-notify.js?v=1796372397081"></script>
+<script src="layerpitch-image-resize.js?v=1796372397081"></script>
+<script src="layerpitch-version-check.js?v=1796372397081"></script>
+<script src="layerpitch-guide.js?v=1796372397081"></script>
+<script src="layerpitch-lesson-previews.js?v=1796372397081"></script>
+<script src="layerpitch-help.js?v=1796372397081"></script>
+<script src="player.js?v=1796372397081"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -2954,6 +3018,7 @@ async function loadMyEntitlements() {
   if (window.LayerPitchShell && window.LayerPitchShell.setHelpAllowed) window.LayerPitchShell.setHelpAllowed(!!nf.help_toggle); // bouton « ? » de la barre
   // Les droits arrivent parfois APRÈS l'ouverture de l'onglet Vidéo (11/11, retour de Jules-Antoine : « Atelier » au lieu des projets) :
   // la colonne des projets se remet alors d'accord avec le vrai droit et charge la liste.
+  try { if (typeof enableUniversalMenus === 'function') enableUniversalMenus(); } catch (e) { console.warn(e); }
   try { if (typeof preloadVideoProjectList === 'function' && document.getElementById('videoCols')) preloadVideoProjectList(); } catch (e) { /* onglet Vidéo pas prêt */ }
 }
 // Repère « fonction non ouverte au public » (23/11) : pour un admin, tout élément piloté par un feu vert encore fermé
@@ -2961,6 +3026,7 @@ async function loadMyEntitlements() {
 // Les éléments créés à la volée (cartes, listes) ne sont pas listés ici : ils figurent dans la pastille.
 const ADMIN_ONLY_MARK_TARGETS = {
   new_nav: ['#navSwitchBtn'],
+  universal_menus: ['#adReelSelectButton'],
   video_upload: ['#navItemVideoLibrary', '#navItemMontage'],
   studio_space: ['#accountMenuStudio', '#navSectionStudio', '#navLinkStudioLibrary', '#navLinkStudioTeam', '#navLinkStudioPlan'],
   composer_directory: ['#accountMenuDirectory', '#navLinkDirectory'],
@@ -3047,6 +3113,7 @@ async function renderAdminOnlyPanels(session) {
       ['navSectionStudio', 'navLinkStudioLibrary', 'navLinkStudioTeam', 'navLinkStudioPlan'].forEach(id => {
         const el = document.getElementById(id); if (el) el.hidden = !show;
       });
+      const library = document.getElementById('navLinkLibrary'); if (library) library.hidden = show;
       if (typeof navSyncSpace === 'function') navSyncSpace(); // sélecteur Compositeur / Studio
     });
   }
@@ -3449,6 +3516,7 @@ const APPEARANCE_FIELDS = [
   { key: 'contentColor', label: 'themeContentColorLabel', type: 'color' },
   { key: 'sectionLabelColor', label: 'themeSectionLabelColorLabel', type: 'color' },
   { key: 'playButtonColor', label: 'themePlayButtonColorLabel', type: 'color' },
+  { key: 'accentColor', label: 'themeAccentColorLabel', type: 'color' },
   { key: 'font', label: 'themeFontLabel', type: 'font' },
   { key: 'bgImage', label: 'themeBgImageLabel', type: 'image' },
   { key: 'bgImageOpacity', label: 'themeBgImageOpacityLabel', type: 'opacity' }
@@ -3931,6 +3999,12 @@ function allReferencedR2Keys() {
   const keys = new Set();
   library.forEach(t => trackRemoteFileKeys(t).forEach(k => keys.add(k)));
   sfxLibrary.forEach(sfx => sfxRemoteFileKeys(sfx).forEach(k => keys.add(k)));
+  // Images des AdReels (03/12) : un AdReel créé en reprenant le Header/la Bio/le thème d'un autre partage le même fichier ;
+  // retirer l'image d'un seul ne doit jamais effacer celle encore utilisée par l'autre.
+  adReels.forEach(ar => {
+    const p = ar.profile || {};
+    [p.logo, p.photo, p.theme && p.theme.bgImage].forEach(f => { if (f) keys.add('images/' + f); });
+  });
   return keys;
 }
 function currentCatalog() {
@@ -5809,79 +5883,241 @@ function freshBlocks() {
   ];
 }
 
+/* ---------------- Menu universel : le moteur (ne dépend de rien du Backstage, voir 15a pour le branchement) ---------------- */
+// Menu universel (03/12) : recherche par nom, dossiers repliables, tri alphabétique ou dernière modification.
+// Le même panneau sert à deux choses :
+//   - LayerPitchPicker.attach(host, input, opts) : champ « Ajouter… » (voir buildAddPicker) ;
+//   - <select data-lp-picker="genre"> : le <select> reste là (valeur et événement « change » inchangés), un bouton le remplace
+//     à l'écran. Rien d'autre à écrire pour qu'une nouvelle liste ait la même logique.
+// La page fournit LayerPitchPicker.config = { tr(clé), folders(genre), info(genre, id) -> { folderId, modified } }.
+(function () {
+  const P = window.LayerPitchPicker = { config: null, enabled: false };
+  const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const tr = k => P.config.tr(k);
+  const collapsed = new Set(); // "genre:dossier", le temps de la visite
+
+  const getSort = kind => { try { return localStorage.getItem('lp_menu_sort_' + kind) || ''; } catch (e) { return ''; } };
+  const setSort = (kind, v) => { try { localStorage.setItem('lp_menu_sort_' + kind, v); } catch (e) { /* préférence perdue, sans gravité */ } };
+
+  // Élément jamais enregistré (pas de date) : le plus récent.
+  const when = it => { const t = Date.parse(it.modified || ''); return isNaN(t) ? Number.MAX_SAFE_INTEGER : t; };
+  const byName = (a, b) => String(a).localeCompare(String(b), undefined, { sensitivity: 'base', numeric: true });
+
+  // items : [{ id, title, folderId, modified }] ; rend [{ id, label, items }], hors dossier en dernier (en premier si pinRoot).
+  P.groups = function (items, folders, query, sort, pinRoot) {
+    const q = norm(query);
+    const known = new Set(folders.map(f => f.id));
+    const order = list => sort === 'az' ? list.slice().sort((a, b) => byName(a.title, b.title))
+      : sort === 'recent' ? list.slice().sort((a, b) => when(b) - when(a)) : list;
+    const make = (id, label, list) => {
+      const hit = q && norm(label).includes(q);
+      return { id, label, items: order(list.filter(it => !q || hit || norm(it.title).includes(q))) };
+    };
+    let out = folders.map(f => make(f.id, f.label || tr('untitledFallback'), items.filter(it => it.folderId === f.id))).filter(g => g.items.length);
+    if (sort === 'az') out.sort((a, b) => byName(a.label, b.label));
+    if (sort === 'recent') out.sort((a, b) => Math.max(...b.items.map(when)) - Math.max(...a.items.map(when)));
+    const root = make('', folders.length && !pinRoot ? tr('addPickerNoFolder') : '', items.filter(it => !it.folderId || !known.has(it.folderId)));
+    if (root.items.length) out = pinRoot ? [root, ...out] : [...out, root];
+    return out;
+  };
+
+  // Liste + cases de tri dans `panel`. opts : kind, items(), folders(), query(), onPick(id), selected(), pinRoot.
+  function list(panel, opts) {
+    let visible = [], active = 0;
+    panel.innerHTML = (P.enabled ? `<div class="add-picker-sort">
+      <label><input type="checkbox" data-sort="az">${esc(tr('menuSortAz'))}</label>
+      <label><input type="checkbox" data-sort="recent">${esc(tr('menuSortRecent'))}</label></div>` : '') + '<div class="add-picker-list"></div>';
+    const box = panel.querySelector('.add-picker-list');
+    function highlight() {
+      const rows = box.querySelectorAll('.add-picker-item');
+      rows.forEach((el, i) => el.classList.toggle('active', i === active));
+      if (rows[active] && rows[active].scrollIntoView) rows[active].scrollIntoView({ block: 'nearest' });
+    }
+    function draw() {
+      const sort = P.enabled ? getSort(opts.kind) : '';
+      panel.querySelectorAll('[data-sort]').forEach(c => { c.checked = c.dataset.sort === sort; });
+      const query = opts.query();
+      const groups = P.groups(opts.items(), opts.folders(), query, sort, opts.pinRoot);
+      const selected = opts.selected ? opts.selected() : null;
+      visible = [];
+      box.innerHTML = groups.length ? groups.map(g => {
+        const key = opts.kind + ':' + g.id;
+        const open = !!norm(query) || !g.label || !collapsed.has(key);
+        const head = g.label ? `<div class="add-picker-folder" data-folder-key="${esc(key)}">${P.enabled ? (open ? '▾ ' : '▸ ') : ''}📁 ${esc(g.label)}</div>` : '';
+        return head + (open ? g.items.map(it => {
+          visible.push(it.id);
+          return `<div class="add-picker-item${g.label ? ' in-folder' : ''}${it.id === selected ? ' selected' : ''}" data-pick-id="${esc(it.id)}">${esc(it.title) || esc(tr('untitledFallback'))}</div>`;
+        }).join('') : '');
+      }).join('') : `<div class="add-picker-empty">${esc(tr('addPickerNoMatch'))}</div>`;
+      active = Math.max(0, Math.min(active, visible.length - 1));
+      highlight();
+    }
+    // mousedown (et non click) : sinon la perte de focus du champ ferme la liste avant que le clic n'arrive.
+    panel.addEventListener('mousedown', e => {
+      e.preventDefault();
+      const row = e.target.closest('[data-pick-id]');
+      if (row) return opts.onPick(row.dataset.pickId);
+      const head = e.target.closest('[data-folder-key]');
+      if (head && P.enabled) { const k = head.dataset.folderKey; if (!collapsed.delete(k)) collapsed.add(k); draw(); }
+    });
+    // Les cases : on gère le clic sur le libellé entier ; les deux s'excluent.
+    panel.addEventListener('click', e => {
+      const label = e.target.closest('.add-picker-sort label');
+      if (!label) return;
+      e.preventDefault();
+      const key = label.querySelector('[data-sort]').dataset.sort;
+      setSort(opts.kind, getSort(opts.kind) === key ? '' : key);
+      setTimeout(draw, 0); // après que le navigateur a annulé la coche
+    });
+    return {
+      draw,
+      reset() { active = 0; draw(); },
+      key(e) {
+        if (e.key === 'ArrowDown') { e.preventDefault(); active = Math.min(active + 1, visible.length - 1); highlight(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(active - 1, 0); highlight(); }
+        else if (e.key === 'Enter') { e.preventDefault(); if (visible[active] != null) opts.onPick(visible[active]); }
+      }
+    };
+  }
+
+  P.attach = function (panel, input, opts) {
+    let view = null;
+    const close = () => { panel.hidden = true; };
+    const open = () => {
+      if (!panel.hidden) return;
+      panel.hidden = false;
+      view = list(panel, Object.assign({}, opts, { query: () => input.value, onPick: id => { close(); input.value = ''; opts.onPick(id); } }));
+      view.reset();
+    };
+    input.addEventListener('focus', open);
+    input.addEventListener('click', open);
+    input.addEventListener('input', () => { open(); view.reset(); });
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { if (!panel.hidden) { e.preventDefault(); e.stopPropagation(); close(); } return; }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') open();
+      if (!panel.hidden) view.key(e);
+    });
+    input.addEventListener('blur', close);
+  };
+
+  // ---- Remplacement d'un <select data-lp-picker> ----
+  let closeCurrent = null;
+  function enhance(sel) {
+    if (sel.lpPicker) return;
+    const kind = sel.dataset.lpPicker;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'lp-pick-btn';
+    if (sel.id) btn.id = sel.id + 'Button';
+    sel.after(btn);
+    sel.style.display = 'none';
+    const sync = () => {
+      const o = sel.options[sel.selectedIndex];
+      const text = o ? o.textContent.trim() : '';
+      if (btn.textContent !== text) btn.textContent = text;
+      btn.disabled = sel.disabled;
+    };
+    // Une valeur posée par le code ne déclenche ni « change » ni mutation : on suit l'affectation.
+    const proto = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value');
+    Object.defineProperty(sel, 'value', { configurable: true, get() { return proto.get.call(sel); }, set(v) { proto.set.call(sel, v); sync(); } });
+    new MutationObserver(sync).observe(sel, { childList: true, subtree: true, attributes: true, characterData: true });
+    sel.addEventListener('change', sync);
+    btn.addEventListener('click', () => openSelect(sel, btn, kind));
+    sel.lpPicker = btn;
+    sync();
+  }
+
+  function openSelect(sel, btn, kind) {
+    if (closeCurrent) closeCurrent();
+    const pop = document.createElement('div');
+    pop.className = 'add-picker-panel lp-pick-pop';
+    const input = document.createElement('input');
+    input.type = 'search'; input.className = 'lp-pick-search'; input.autocomplete = 'off';
+    input.placeholder = tr('menuSearch');
+    const inner = document.createElement('div');
+    pop.append(input, inner);
+    // L'option vide (« — Choisir — ») reste en tête, quel que soit le tri.
+    const options = () => Array.from(sel.options);
+    const items = () => options().map(o => {
+      const info = P.config.info(kind, o.value) || {};
+      return { id: o.value, title: o.textContent.trim(), folderId: o.value ? info.folderId : null, modified: o.value ? info.modified : null };
+    });
+    const close = () => {
+      pop.remove(); closeCurrent = null;
+      document.removeEventListener('mousedown', outside, true);
+      window.removeEventListener('resize', close);
+      window.removeEventListener('scroll', onScroll, true);
+    };
+    const outside = e => { if (!pop.contains(e.target) && e.target !== btn) close(); };
+    const onScroll = e => { if (!pop.contains(e.target)) close(); };
+    const current = items().find(i => i.id === sel.value);
+    if (current && current.folderId) collapsed.delete(kind + ':' + current.folderId);
+    const view = list(inner, {
+      kind, items: () => items().filter(i => i.id), folders: () => P.config.folders(kind), query: () => input.value, selected: () => sel.value,
+      onPick: id => {
+        close(); btn.focus();
+        if (sel.value === id) return;
+        sel.value = id;
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+    const empty = options().find(o => !o.value);
+    if (empty) {
+      const row = document.createElement('div');
+      row.className = 'add-picker-item'; row.textContent = empty.textContent.trim();
+      row.addEventListener('mousedown', e => { e.preventDefault(); close(); if (sel.value) { sel.value = ''; sel.dispatchEvent(new Event('change', { bubbles: true })); } });
+      inner.insertBefore(row, inner.querySelector('.add-picker-list'));
+    }
+    input.addEventListener('input', () => view.reset());
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); close(); btn.focus(); return; }
+      view.key(e);
+    });
+    document.body.appendChild(pop);
+    const r = btn.getBoundingClientRect();
+    const width = Math.max(r.width, 300);
+    pop.style.width = width + 'px';
+    pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - width - 8)) + 'px';
+    const below = window.innerHeight - r.bottom - 12;
+    if (below < 260 && r.top > below) { pop.style.bottom = (window.innerHeight - r.top + 4) + 'px'; pop.style.maxHeight = Math.min(420, r.top - 12) + 'px'; }
+    else { pop.style.top = (r.bottom + 4) + 'px'; pop.style.maxHeight = Math.max(160, Math.min(420, below)) + 'px'; }
+    view.reset();
+    document.addEventListener('mousedown', outside, true);
+    window.addEventListener('resize', close);
+    window.addEventListener('scroll', onScroll, true);
+    closeCurrent = close;
+    input.focus();
+  }
+
+  // Appelé par la page quand le feu vert est ouvert : toutes les listes marquées, présentes ou à venir, sont remplacées.
+  P.enable = function () {
+    if (P.enabled) return;
+    P.enabled = true;
+    const scan = () => document.querySelectorAll('select[data-lp-picker]').forEach(enhance);
+    scan();
+    new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+  };
+})();
 /* ---------------- Menu « Ajouter… » avec recherche et dossiers (06/11) ----------------
  * Remplace l'ancienne liste déroulante, devenue ingérable avec beaucoup de morceaux : un champ de recherche qui
  * ouvre une liste rangée par dossier (dans l'ordre des dossiers de la bibliothèque, puis « Sans dossier »).
  * On tape quelques lettres (accents et majuscules ignorés) : seuls les éléments dont le titre OU le nom du dossier
  * correspond restent. Flèches pour choisir, Entrée pour ajouter, Échap pour fermer. Servi aux morceaux (AdReel, Pack)
  * et aux Sfx. items : [{ id, title, folderId }] ; folders : [{ id, label }] ; onPick(id). */
-function addPickerNormalize(s) {
-  return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
-}
 function buildAddPicker(hostEl, items, folders, placeholder, onPick) {
+  const kind = folders === sfxFolders ? 'sfx' : 'track';
   hostEl.classList.add('add-picker');
   hostEl.innerHTML = `
     <input type="search" class="add-picker-input" data-sel-action="add" placeholder="${escapeAttr(placeholder)}" autocomplete="off" spellcheck="false">
     <div class="add-picker-panel" hidden></div>
   `;
-  const input = hostEl.querySelector('.add-picker-input');
-  const panel = hostEl.querySelector('.add-picker-panel');
-  let visible = []; // ids affichés, dans l'ordre, pour le clavier
-  let active = 0;
-
-  function groups(query) {
-    const q = addPickerNormalize(query);
-    const known = new Set(folders.map(f => f.id));
-    const out = [];
-    const push = (label, list) => {
-      const folderHit = q && addPickerNormalize(label).includes(q);
-      const kept = list.filter(it => !q || folderHit || addPickerNormalize(it.title).includes(q));
-      if (kept.length) out.push({ label, items: kept });
-    };
-    folders.forEach(f => push(f.label || tr('untitledFallback'), items.filter(it => it.folderId === f.id)));
-    push(folders.length ? tr('addPickerNoFolder') : '', items.filter(it => !it.folderId || !known.has(it.folderId)));
-    return out;
-  }
-  function draw() {
-    const gs = groups(input.value);
-    visible = [];
-    if (!gs.length) {
-      panel.innerHTML = `<div class="add-picker-empty">${tr('addPickerNoMatch')}</div>`;
-      return;
-    }
-    panel.innerHTML = gs.map(g => `
-      ${g.label ? `<div class="add-picker-folder">📁 ${escapeAttr(g.label)}</div>` : ''}
-      ${g.items.map(it => { visible.push(it.id); return `<div class="add-picker-item${g.label ? ' in-folder' : ''}" data-pick-id="${escapeAttr(it.id)}">${escapeAttr(it.title) || tr('untitledFallback')}</div>`; }).join('')}
-    `).join('');
-    if (active >= visible.length) active = visible.length - 1;
-    if (active < 0) active = 0;
-    highlight();
-  }
-  function highlight() {
-    panel.querySelectorAll('.add-picker-item').forEach((el, i) => el.classList.toggle('active', i === active));
-    const el = panel.querySelectorAll('.add-picker-item')[active];
-    if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
-  }
-  function open() { if (panel.hidden) { panel.hidden = false; active = 0; draw(); } }
-  function close() { panel.hidden = true; }
-  function pick(id) { if (!id) return; close(); input.value = ''; onPick(id); }
-
-  input.addEventListener('focus', open);
-  input.addEventListener('click', open);
-  input.addEventListener('input', () => { panel.hidden = false; active = 0; draw(); });
-  input.addEventListener('keydown', e => {
-    if (e.key === 'ArrowDown') { e.preventDefault(); open(); active = Math.min(active + 1, visible.length - 1); highlight(); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(active - 1, 0); highlight(); }
-    else if (e.key === 'Enter') { e.preventDefault(); if (!panel.hidden) pick(visible[active]); }
-    else if (e.key === 'Escape') { if (!panel.hidden) { e.preventDefault(); e.stopPropagation(); close(); } }
+  window.LayerPitchPicker.attach(hostEl.querySelector('.add-picker-panel'), hostEl.querySelector('.add-picker-input'), {
+    kind,
+    items: () => items.map(it => ({ id: it.id, title: it.title, folderId: it.folderId, modified: contentDates[kind + ':' + it.id] || null })),
+    folders: () => folders,
+    onPick
   });
-  // mousedown (et non click) : sinon la perte de focus du champ ferme la liste avant que le clic n'arrive.
-  panel.addEventListener('mousedown', e => {
-    e.preventDefault();
-    const row = e.target.closest('[data-pick-id]');
-    if (row) pick(row.dataset.pickId);
-  });
-  input.addEventListener('blur', close);
 }
 
 /* ---------------- Sélecteur de morceaux (bibliothèque -> AdReel ou Pack) ---------------- */
@@ -6191,7 +6427,7 @@ document.getElementById('embedCopyBtn').addEventListener('click', async () => {
 });
 function renderAdReelSelect() {
   const sel = document.getElementById('adReelSelect');
-  sel.innerHTML = adReels.map(a => `<option value="${a.id}"${a.id === currentAdReelId ? ' selected' : ''}>${escapeAttr(a.label || a.id)} (${escapeAttr(a.id)})</option>`).join('');
+  sel.innerHTML = adReels.map(a => `<option value="${a.id}"${a.id === currentAdReelId ? ' selected' : ''}>${escapeAttr(a.label || a.id)}${flagOpen('universal_menus') ? '' : ' (' + escapeAttr(a.id) + ')'}</option>`).join('');
   const url = computeAdReelUrl(currentAdReelId);
   const box = document.getElementById('adReelUrlBox');
   box.innerHTML = url
@@ -6530,6 +6766,34 @@ async function deleteAdReel(id) {
 }
 document.getElementById('btnDeleteAdReel').addEventListener('click', () => deleteAdReel(currentAdReelId));
 
+/* ---------------- Menu universel (03/12) : ce que layerpitch-picker.js sait du Backstage ---------------- */
+// Admin seulement jusqu'au feu vert 'universal_menus'. Dates de dernière modification : RPC my_content_dates().
+let contentDates = {};
+async function loadContentDates() {
+  if (!flagOpen('universal_menus')) return;
+  const { data, error } = await window.LayerPitchSupabaseClient.getClient().rpc('my_content_dates');
+  if (error) { console.warn('my_content_dates() en erreur, tri par date indisponible :', error.message || error); return; }
+  contentDates = data || {};
+}
+function menuLists(kind) {
+  if (kind === 'adreel') return { items: adReels, folders: adReelFolders };
+  if (kind === 'track') return { items: library, folders: libraryFolders };
+  if (kind === 'sfx') return { items: sfxLibrary, folders: sfxFolders };
+  return { items: [], folders: [] };
+}
+window.LayerPitchPicker.config = {
+  tr: key => tr(key),
+  folders: kind => menuLists(kind).folders,
+  info: (kind, id) => {
+    const item = menuLists(kind).items.find(x => x.id === id);
+    return { folderId: item ? item.folderId : null, modified: contentDates[kind + ':' + id] || null };
+  }
+};
+function enableUniversalMenus() {
+  if (!flagOpen('universal_menus')) return;
+  window.LayerPitchPicker.enable();
+  loadContentDates();
+}
 /* ---------------- Bibliothèque de morceaux ---------------- */
 // Lecture des noms de fichiers : moteur partagé (layerpitch-import-engine.js, chargé avant ce script ; phase 1 du MCP, 27/10).
 // Il ne se modifie QUE là-bas -- le serveur MCP lira exactement le même fichier.
@@ -9689,7 +9953,7 @@ function renderHybridEditor(host, track, ti) {
         </div>
       </div>
       <label>${tr('hybridSectionTrackLabel')}</label>
-      <select data-hybrid="track">
+      <select data-lp-picker="track" data-hybrid="track">
         <option value="">${tr('hybridPickTrack')}</option>
         ${eligible.map(l => `<option value="${escapeAttr(l.id)}"${l.id === sec.trackId ? ' selected' : ''}>${escapeHtml(l.title || tr('untitledFallback'))}</option>`).join('')}
       </select>
@@ -12105,6 +12369,29 @@ function makeCardShell(block) {
   return { card, body };
 }
 
+// Image du Header (logo) ou de la Bio (photo) avec bouton « Retirer » (03/12, demande de Jules-Antoine : une fois posé, le
+// logo ne s'enlevait plus). Même principe que « Retirer l'image de fond » (32-apparence.js) : bouton visible seulement s'il
+// y a une image (publiée ou choisie) ; le fichier publié n'est effacé du stockage qu'à la prochaine publication, et seulement
+// si plus aucun AdReel ne s'en sert (un AdReel créé en reprenant le Header/la Bio d'un autre partage le même fichier).
+function wireRemovableImageControl(ctrl, getPending, setPending, field, originalNameField) {
+  const removeBtn = ctrl.querySelector('[data-role="removeImage"]');
+  const refresh = () => { removeBtn.hidden = !(getPending() || profile[field]); };
+  wireFileControl(ctrl, 'image/*', getPending, () => profile[field],
+    f => { setPending(f); hasUnsavedEdits = true; refresh(); }, () => profile[originalNameField]);
+  refresh();
+  removeBtn.addEventListener('click', () => {
+    if (profile[field]) queueR2Delete('images/' + profile[field]);
+    profile[field] = null; profile[originalNameField] = null;
+    setPending(null);
+    const input = ctrl.querySelector('[data-role="fileInput"]');
+    if (input) input.value = '';
+    hasUnsavedEdits = true;
+    updateFileStatus(ctrl.querySelector('[data-role="fileStatus"]'), null, null, null);
+    refresh();
+    refreshAllBlockSummaries();
+  });
+}
+
 function buildHeaderCard(block) {
   const { card, body } = makeCardShell(block);
   body.innerHTML = `
@@ -12114,7 +12401,7 @@ function buildHeaderCard(block) {
     <label data-help="headerSubtitle">${tr('headerSubtitleLabel')}</label>
     <input type="text" data-role="subtitle" placeholder="${tr('headerSubtitlePlaceholder')}">
     <label data-help="headerLogo">${tr('logoLabel')}</label>
-    <div data-role="logoCtrl">${fileCtrlHtml(tr('chooseLogo'))}</div>
+    <div data-role="logoCtrl">${fileCtrlHtml(tr('chooseLogo'), `<button type="button" class="btn btn-small btn-danger" data-role="removeImage">${tr('removeLogoBtn')}</button>`)}</div>
     <div class="hint-inline">${tr('headerLogoHint')}</div>
     ${sectionEyebrow(tr('sectionContact'))}
     <label data-help="headerContactEmail">${tr('contactEmailLabel')}</label>
@@ -12138,9 +12425,8 @@ function buildHeaderCard(block) {
   subtitleEl.addEventListener('input', e => { profile.subtitle = e.target.value; hasUnsavedEdits = true; refreshAllBlockSummaries(); });
   emailEl.addEventListener('input', e => { profile.contactEmail = e.target.value; hasUnsavedEdits = true; refreshAllBlockSummaries(); });
   urlEl.addEventListener('input', e => { profile.contactUrl = e.target.value; hasUnsavedEdits = true; });
-  wireFileControl(body.querySelector('[data-role="logoCtrl"]'), 'image/*',
-    () => logoPendingFile, () => profile.logo,
-    f => { logoPendingFile = f; hasUnsavedEdits = true; }, () => profile.logoOriginalName);
+  wireRemovableImageControl(body.querySelector('[data-role="logoCtrl"]'),
+    () => logoPendingFile, f => { logoPendingFile = f; }, 'logo', 'logoOriginalName');
   return card;
 }
 
@@ -12148,7 +12434,7 @@ function buildBioCard(block) {
   const { card, body } = makeCardShell(block);
   body.innerHTML = `
     <label data-help="bioPhoto">${tr('bioPhotoLabel')}</label>
-    <div data-role="photoCtrl">${fileCtrlHtml(tr('choosePhoto'))}</div>
+    <div data-role="photoCtrl">${fileCtrlHtml(tr('choosePhoto'), `<button type="button" class="btn btn-small btn-danger" data-role="removeImage">${tr('removeBioPhotoBtn')}</button>`)}</div>
     <label data-help="bioText">${tr('bioTextLabel')}</label>
     <textarea class="linkable" data-role="bioText" rows="6"></textarea>
     <div class="hint-inline">${tr('linkHintBoth')}</div>
@@ -12156,9 +12442,8 @@ function buildBioCard(block) {
   const bioTextEl = body.querySelector('[data-role="bioText"]');
   bioTextEl.value = profile.bio || '';
   bioTextEl.addEventListener('input', e => { profile.bio = e.target.value; hasUnsavedEdits = true; refreshAllBlockSummaries(); });
-  wireFileControl(body.querySelector('[data-role="photoCtrl"]'), 'image/*',
-    () => photoPendingFile, () => profile.photo,
-    f => { photoPendingFile = f; hasUnsavedEdits = true; }, () => profile.photoOriginalName);
+  wireRemovableImageControl(body.querySelector('[data-role="photoCtrl"]'),
+    () => photoPendingFile, f => { photoPendingFile = f; }, 'photo', 'photoOriginalName');
   return card;
 }
 
@@ -12316,7 +12601,7 @@ function buildPackSelectorWidget(hostEl, selectedIds, onChange, allowExamples) {
     addRow.style.marginTop = '8px';
     if (unselected.length) {
       addRow.innerHTML = `
-        <select data-sel-action="add">
+        <select data-sel-action="add" data-lp-picker="pack">
           <option value="">${tr('addPackOption')}</option>
           ${unselected.map(p => `<option value="${p.id}">${escapeAttr(p.title) || tr('untitledFallback')}</option>`).join('')}
         </select>
@@ -12388,7 +12673,7 @@ function buildCollectionSelectorWidget(hostEl, selectedIds, onChange) {
     addRow.style.marginTop = '8px';
     if (unselected.length) {
       addRow.innerHTML = `
-        <select data-sel-action="add">
+        <select data-sel-action="add" data-lp-picker="collection">
           <option value="">${tr('addCollectionOption')}</option>
           ${unselected.map(c => `<option value="${c.id}">${escapeAttr(c.title) || tr('untitledFallback')}</option>`).join('')}
         </select>
@@ -12675,7 +12960,7 @@ function buildVideoCard(block) {
         <div data-role="libraryWrap" ${source === 'url' ? 'style="display:none"' : ''}>
           <div data-role="montageWrap" ${source === 'montage' ? '' : 'style="display:none"'}>
             <label>${tr('videoMontageSelectLabel')}</label>
-            <select data-role="montageSelect" data-i="${i}">
+            <select data-lp-picker="montage" data-role="montageSelect" data-i="${i}">
               <option value="">${tr('videoMontageSelectPlaceholder')}</option>
               ${choices.map(x => `<option value="${escapeAttr(x.capture.id)}" ${v.montageId === x.capture.id ? 'selected' : ''}>${escapeAttr(x.capture.title || (x.capture.videoFilename || '').replace(/\.[^.]+$/, '') || tr('videoVersioningUntitled'))}</option>`).join('')}
             </select>
@@ -12683,7 +12968,7 @@ function buildVideoCard(block) {
           </div>
           <div data-role="fileWrap" ${source === 'library' ? '' : 'style="display:none"'}>
           <label>${tr('videoLibrarySelectLabel')}</label>
-          <select data-role="librarySelect" data-i="${i}">
+          <select data-lp-picker="video" data-role="librarySelect" data-i="${i}">
             <option value="">${tr('videoLibrarySelectPlaceholder')}</option>
             ${libraryVideos.filter(lv => lv.kind !== 'capture_base' || lv.id === v.libraryVideoId).map(lv => `<option value="${lv.id}" ${v.libraryVideoId === lv.id ? 'selected' : ''}>${escapeAttr(lv.title || lv.originalName || lv.file)}</option>`).join('')}
           </select>
@@ -13060,6 +13345,8 @@ function renderBlockAppearanceFields(host, block) {
 // Starter/Free restent en base (jamais touchées ici), simplement plus montrées/appliquées -- même repli
 // non destructif que le reste du système d'apparence.
 const expandedElementAppearanceIds = new Set();
+// Bornes du curseur « Taille » d'un texte (en %), mêmes valeurs que côté page (src/reel/30-themes-et-apparence.js).
+const ELEMENT_FONT_SIZE_MIN = 50, ELEMENT_FONT_SIZE_MAX = 300;
 function appendElementAppearanceSection(body, block) {
   const registry = ELEMENT_APPEARANCE_REGISTRY[block.type];
   if (!registry || !registry.length) return; // aucun élément personnalisable listé pour ce type de bloc
@@ -13114,10 +13401,14 @@ function renderElementAppearanceFields(host, block, registry) {
     if (entry.type === 'text') {
       const color = has ? ov.color : effectiveThemeValue('contentColor');
       const font = has ? (ov.font || 'default') : effectiveThemeValue('font');
+      // Taille (03/12) : en % de la taille normale de l'élément, pour rester juste sur téléphone (le titre
+      // de l'en-tête suit la largeur de l'écran). Absente = 100 %.
+      const size = has && ov.size ? ov.size : 100;
       control = `
         <div class="row" style="margin-top:6px">
-          <div><label class="hint-inline">${tr('elementColorLabel')}</label><input type="color" data-el-field="color" data-el-key="${entry.key}" value="${color}" ${has ? '' : 'disabled'}></div>
-          <div><label class="hint-inline">${tr('elementFontLabel')}</label><select data-el-field="font" data-el-key="${entry.key}" ${has ? '' : 'disabled'}>${buildFontSelectOptionsHtml(font)}</select></div>
+          <div><label class="hint-inline hint-keep">${tr('elementColorLabel')}</label><input type="color" data-el-field="color" data-el-key="${entry.key}" value="${color}" ${has ? '' : 'disabled'}></div>
+          <div><label class="hint-inline hint-keep">${tr('elementFontLabel')}</label><select data-el-field="font" data-el-key="${entry.key}" ${has ? '' : 'disabled'}>${buildFontSelectOptionsHtml(font)}</select></div>
+          <div><label class="hint-inline hint-keep">${tr('elementSizeLabel')} <span data-role="elSizeValue" data-el-key="${entry.key}">${size} %</span></label><input type="range" min="${ELEMENT_FONT_SIZE_MIN}" max="${ELEMENT_FONT_SIZE_MAX}" step="5" data-el-field="size" data-el-key="${entry.key}" value="${size}" ${has ? '' : 'disabled'}></div>
         </div>
         <div class="hint-inline" data-role="elContrastWarning" data-el-key="${entry.key}"></div>
       `;
@@ -13130,8 +13421,8 @@ function renderElementAppearanceFields(host, block, registry) {
       const unplayed = has ? ov.unplayedColor : mutedVariant(titleColor);
       control = `
         <div class="row" style="margin-top:6px">
-          <div><label class="hint-inline">${tr('elementPlayedColorLabel')}</label><input type="color" data-el-field="playedColor" data-el-key="${entry.key}" value="${played}" ${has ? '' : 'disabled'}></div>
-          <div><label class="hint-inline">${tr('elementUnplayedColorLabel')}</label><input type="color" data-el-field="unplayedColor" data-el-key="${entry.key}" value="${unplayed}" ${has ? '' : 'disabled'}></div>
+          <div><label class="hint-inline hint-keep">${tr('elementPlayedColorLabel')}</label><input type="color" data-el-field="playedColor" data-el-key="${entry.key}" value="${played}" ${has ? '' : 'disabled'}></div>
+          <div><label class="hint-inline hint-keep">${tr('elementUnplayedColorLabel')}</label><input type="color" data-el-field="unplayedColor" data-el-key="${entry.key}" value="${unplayed}" ${has ? '' : 'disabled'}></div>
         </div>
       `;
     }
@@ -13184,6 +13475,18 @@ function renderElementAppearanceFields(host, block, registry) {
       block.elementAppearance = block.elementAppearance || {};
       block.elementAppearance[key] = block.elementAppearance[key] || {};
       block.elementAppearance[key].font = sel.value;
+      hasUnsavedEdits = true;
+    });
+  });
+  host.querySelectorAll('[data-el-field="size"]').forEach(inp => {
+    inp.addEventListener('input', () => {
+      const key = inp.dataset.elKey;
+      const pct = parseInt(inp.value, 10);
+      block.elementAppearance = block.elementAppearance || {};
+      block.elementAppearance[key] = block.elementAppearance[key] || {};
+      if (pct === 100) delete block.elementAppearance[key].size; else block.elementAppearance[key].size = pct;
+      const out = host.querySelector(`[data-role="elSizeValue"][data-el-key="${key}"]`);
+      if (out) out.textContent = pct + ' %';
       hasUnsavedEdits = true;
     });
   });
@@ -13415,7 +13718,7 @@ function renderPacks() {
         </label>
         <div class="hint-inline">${tr('videoTestModeHint')}</div>
         <label data-help="packLinkedAdReel" style="margin-top:14px">${tr('packLinkedAdReelLabel')}</label>
-        <select data-pack-field="linkedAdReelId" data-pi="${pi}">
+        <select data-lp-picker="adreel" data-pack-field="linkedAdReelId" data-pi="${pi}">
           <option value="">${tr('packLinkedAdReelNone')}</option>
           ${adReels.map(a => `<option value="${a.id}"${pack.linkedAdReelId === a.id ? ' selected' : ''}>${escapeAttr(a.label || a.id)}</option>`).join('')}
         </select>
@@ -13846,17 +14149,15 @@ function packRenderFrame(container, entrySelected) {
     <div class="nn-pack-label">${tr('packFrameLabel')}</div>
     <div class="nn-pack-row">
       ${pack ? `<select data-role="packPick">${packs.map((p, n) => `<option value="${escapeAttr(p.id)}"${n === i ? ' selected' : ''}>${escapeHtml(packName(p, n))}</option>`).join('')}</select>` : ''}
+      ${pack ? packBadgesHtml(pack) : ''}
+      ${pack ? `<button class="btn btn-small nn-main" data-action="copy-pack-url" data-pi="${i}" type="button">${tr('copyLink')}</button>` : ''}
       <span data-slot="add"></span>
-      ${pack ? `<button class="btn btn-small btn-danger" data-action="remove-pack" data-pi="${i}" type="button">${tr('deleteShort')}</button>${packBadgesHtml(pack)}` : ''}
+      ${pack ? `<button class="btn btn-small nn-quiet" data-action="preview-pack" data-pi="${i}" type="button" title="${escapeAttr(tr('previewHint'))}">${tr('previewBtn')}</button>
+        ${nnMoreHtml(`<button class="btn btn-small" data-action="share-pack-url" data-pi="${i}" type="button">${tr('shareBtn')}</button><button class="btn btn-small" data-action="embed-pack" data-pi="${i}" type="button">${tr('embedBtn')}</button><button class="btn btn-small btn-danger" data-action="remove-pack" data-pi="${i}" type="button">${tr('deleteShort')}</button>`)}` : ''}
     </div>
     ${pack ? `
-      <div class="nn-pack-linklabel">${tr('packDirectLinkLabel')}</div>
       <div class="nn-pack-row">
         <div id="packUrlBox_${pack.id}" class="nn-pack-url"></div>
-        <button class="btn btn-small" data-action="preview-pack" data-pi="${i}" type="button" title="${escapeAttr(tr('previewHint'))}">${tr('previewBtn')}</button>
-        <button class="btn btn-small" data-action="copy-pack-url" data-pi="${i}" type="button">${tr('copyLink')}</button>
-        <button class="btn btn-small" data-action="share-pack-url" data-pi="${i}" type="button">${tr('shareBtn')}</button>
-        <button class="btn btn-small" data-action="embed-pack" data-pi="${i}" type="button">${tr('embedBtn')}</button>
       </div>` : ''}`;
   container.appendChild(head);
   let skillsSlot = null;
@@ -14296,17 +14597,15 @@ function collRenderFrame(container, entryOf) {
     <div class="nn-pack-label">${tr('collFrameLabel')}</div>
     <div class="nn-pack-row">
       ${coll ? `<select data-role="collPick">${collections.map((c, n) => `<option value="${escapeAttr(c.id)}"${n === i ? ' selected' : ''}>${escapeHtml(collName(c, n))}</option>`).join('')}</select>` : ''}
+      
+      ${coll ? `<button class="btn btn-small nn-main" data-action="copy-collection-url" data-ci="${i}" type="button">${tr('copyLink')}</button>` : ''}
       <span data-slot="add"></span>
-      ${coll ? `<button class="btn btn-small btn-danger" data-action="remove-collection" data-ci="${i}" type="button">${tr('deleteShort')}</button>` : ''}
+      ${coll ? `<button class="btn btn-small nn-quiet" data-action="preview-collection" data-ci="${i}" type="button" title="${escapeAttr(tr('previewHint'))}">${tr('previewBtn')}</button>
+        ${nnMoreHtml(`<button class="btn btn-small" data-action="share-collection-url" data-ci="${i}" type="button">${tr('shareBtn')}</button><button class="btn btn-small" data-action="embed-collection" data-ci="${i}" type="button">${tr('embedBtn')}</button><button class="btn btn-small btn-danger" data-action="remove-collection" data-ci="${i}" type="button">${tr('deleteShort')}</button>`)}` : ''}
     </div>
     ${coll ? `
-      <div class="nn-pack-linklabel">${tr('packDirectLinkLabel')}</div>
       <div class="nn-pack-row">
         <div id="collectionUrlBox_${coll.id}" class="nn-pack-url"></div>
-        <button class="btn btn-small" data-action="preview-collection" data-ci="${i}" type="button" title="${escapeAttr(tr('previewHint'))}">${tr('previewBtn')}</button>
-        <button class="btn btn-small" data-action="copy-collection-url" data-ci="${i}" type="button">${tr('copyLink')}</button>
-        <button class="btn btn-small" data-action="share-collection-url" data-ci="${i}" type="button">${tr('shareBtn')}</button>
-        <button class="btn btn-small" data-action="embed-collection" data-ci="${i}" type="button">${tr('embedBtn')}</button>
       </div>` : ''}`;
   container.appendChild(head);
   if (coll) {
@@ -14355,6 +14654,16 @@ document.getElementById('collectionsContainer').addEventListener('click', e => {
   if (edit) { collShow(collections[parseInt(edit.dataset.ci, 10)].id); renderCollections(); }
 });
 /* ---------------- Apparence : thème général + réglages par bloc ---------------- */
+function backstageAccentFallback(theme) {
+  const t = (theme && theme.titleColor) || '';
+  const m = /^#?([0-9a-f]{6})$/i.exec(t);
+  if (m) {
+    const n = parseInt(m[1], 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    if (max > 40 && (max - min) / max > 0.35) return '#' + m[1];
+  }
+  return '#2f80c0';
+}
 function fillAppearanceFields() {
   if (!profile.theme) profile.theme = Object.assign({}, DEFAULT_THEME);
   document.getElementById('appThemeBgColor').value = profile.theme.bgColor || DEFAULT_THEME.bgColor;
@@ -14362,6 +14671,10 @@ function fillAppearanceFields() {
   document.getElementById('appThemeContentColor').value = profile.theme.contentColor || DEFAULT_THEME.contentColor;
   document.getElementById('appThemeSectionLabelColor').value = profile.theme.sectionLabelColor || DEFAULT_THEME.sectionLabelColor;
   document.getElementById('appThemePlayButtonColor').value = profile.theme.playButtonColor || profile.theme.contentColor || DEFAULT_THEME.playButtonColor;
+  // Couleur des commandes (curseurs, barres de niveau et de lecture, liens, boutons actifs -- 03/12) : tant
+  // qu'elle n'est pas réglée, la page publique prend la couleur des titres si elle est colorée, sinon le bleu
+  // du site (themeDerivedColorVars, player.js) ; la case affiche ce repli pour montrer ce qu'on verra.
+  document.getElementById('appThemeAccentColor').value = profile.theme.accentColor || backstageAccentFallback(profile.theme);
   document.getElementById('appThemeFont').innerHTML = buildFontSelectOptionsHtml(profile.theme.font || DEFAULT_THEME.font);
   renderCustomFontsList();
   fillWaveformStyleField();
@@ -15135,6 +15448,7 @@ document.getElementById('appThemeTitleColor').addEventListener('input', e => han
 document.getElementById('appThemeContentColor').addEventListener('input', e => handleThemeFieldChange('contentColor', e.target.value));
 document.getElementById('appThemeSectionLabelColor').addEventListener('input', e => handleThemeFieldChange('sectionLabelColor', e.target.value));
 document.getElementById('appThemePlayButtonColor').addEventListener('input', e => handleThemeFieldChange('playButtonColor', e.target.value));
+document.getElementById('appThemeAccentColor').addEventListener('input', e => handleThemeFieldChange('accentColor', e.target.value));
 document.getElementById('appThemeFont').addEventListener('change', e => handleThemeFieldChange('font', e.target.value));
 document.getElementById('appThemeBgImageOpacity').addEventListener('input', e => {
   document.getElementById('appThemeBgImageOpacityValue').textContent = Math.round(parseFloat(e.target.value) * 100) + '%';
@@ -15369,24 +15683,22 @@ function albumEntryOf(al) {
 function albumRenderFrame(container) {
   const list = albumsState.albums, i = albumCurrentIndex(), al = i < 0 ? null : list[i];
   const badges = a => (a.contribution ? `<span class="badge">${tr('albumFrameGuest')}</span>` : !a.saved ? `<span class="badge">${tr('albumFrameUnsaved')}</span>` : a.buyable ? `<span class="badge">${tr('albumFrameOnSale')}</span>` : '');
+  const linked = !!(al && !al.contribution && al.saved && al.buyable);
   const head = document.createElement('div');
   head.className = 'nn-pack-head';
   head.innerHTML = `
     <div class="nn-pack-label">${tr('albumFrameLabel')}</div>
     <div class="nn-pack-row">
       ${al ? `<select data-role="albumPick">${list.map((a, n) => `<option value="${escapeAttr(a.id)}"${n === i ? ' selected' : ''}>${escapeHtml(albumName(a, n))}</option>`).join('')}</select>` : ''}
-      <span data-slot="add"></span>
-      ${al && !al.contribution ? `<button class="btn btn-small btn-danger" data-action="remove-album" type="button">${tr('deleteShort')}</button>` : ''}
       ${al ? badges(al) : ''}
+      ${linked ? `<button class="btn btn-small nn-main" data-action="copy-album-url" type="button">${tr('copyLink')}</button>` : ''}
+      <span data-slot="add"></span>
+      ${linked ? `<button class="btn btn-small nn-quiet" data-action="preview-album" type="button">${tr('previewBtn')}</button>` : ''}
+      ${al && !al.contribution ? nnMoreHtml((linked ? `<button class="btn btn-small" data-action="share-album-url" type="button">${tr('shareBtn')}</button>` : '')
+        + `<button class="btn btn-small btn-danger" data-action="remove-album" type="button">${tr('deleteShort')}</button>`) : ''}
     </div>
-    ${al && !al.contribution && al.saved ? (al.buyable ? `
-      <div class="nn-pack-linklabel">${tr('packDirectLinkLabel')}</div>
-      <div class="nn-pack-row">
-        <div class="nn-pack-url"><a href="${escapeAttr(albumPublicUrl(al))}" target="_blank" rel="noopener">${escapeHtml(albumPublicUrl(al))}</a></div>
-        <button class="btn btn-small" data-action="preview-album" type="button">${tr('previewBtn')}</button>
-        <button class="btn btn-small" data-action="copy-album-url" type="button">${tr('copyLink')}</button>
-        <button class="btn btn-small" data-action="share-album-url" type="button">${tr('shareBtn')}</button>
-      </div>` : `<div class="sub nn-pack-linklabel">${tr('albumLinkNeedsSale')}</div>`) : ''}`;
+    ${linked ? `<div class="nn-pack-row"><div class="nn-pack-url"><a href="${escapeAttr(albumPublicUrl(al))}" target="_blank" rel="noopener">${escapeHtml(albumPublicUrl(al))}</a></div></div>`
+      : al && !al.contribution && al.saved ? `<div class="sub nn-pack-linklabel">${tr('albumLinkNeedsSale')}</div>` : ''}`;
   container.appendChild(head);
   if (al) {
     const tabs = document.createElement('div');
@@ -17667,9 +17979,9 @@ function syncMontageFrame() {
     <div class="nn-pack-label">${tr('montageFrameLabel')}</div>
     <div class="nn-pack-row">
       ${cur ? `<select data-role="montagePick">${videoProjects.map(p => `<option value="${escapeAttr(p.id)}"${p.id === cur.id ? ' selected' : ''}>${escapeHtml(videoProjectTitle(p))}</option>`).join('')}</select>` : ''}
-      <button class="btn btn-small" type="button" data-mt="new">${tr('addNew')}</button>
-      ${cur ? `<button class="btn btn-small btn-danger" type="button" data-mt="delete">${tr('deleteShort')}</button>
-      <button class="btn btn-small" type="button" data-mt="reviewLink" data-adv>${tr('montageReviewLink')}</button>` : ''}
+      ${cur ? `<button class="btn btn-small nn-main" type="button" data-mt="reviewLink" data-adv>${tr('montageReviewLink')}</button>` : ''}
+      <button class="btn btn-small nn-quiet" type="button" data-mt="new">${tr('addNew')}</button>
+      ${cur ? nnMoreHtml(`<button class="btn btn-small btn-danger" type="button" data-mt="delete">${tr('deleteShort')}</button>`) : ''}
     </div>`;
   ui.tabs.hidden = !cur;
   const tabs = [['atelier', 'videoViewAtelier'], ['versioning', 'videoViewVersioning'], ['publish', 'videoViewPublish'], ['review', 'videoViewReview'], ['settings', 'videoViewSettings']];
@@ -17691,8 +18003,14 @@ function syncMontageFrame() {
 // vraie publication : publishAll() a déjà uploadé puis vidé tous les pendingXxxFile avant d'appeler
 // buildDataSnapshot() (voir plus bas), ce repli est donc systématiquement un no-op à ce moment-là --
 // jamais de blob: dans les données réellement publiées.
+// Une seule adresse par fichier (04/12) : l'aperçu en direct reconstruit les données toutes les secondes ; une adresse
+// neuve à chaque fois ferait croire à un changement (rechargement sans fin) et garderait chaque fichier en mémoire.
+const pendingPreviewUrls = new WeakMap();
 function pendingPreviewUrl(file) {
-  return file ? URL.createObjectURL(file) : null;
+  if (!file) return null;
+  let url = pendingPreviewUrls.get(file);
+  if (!url) { url = URL.createObjectURL(file); pendingPreviewUrls.set(file, url); }
+  return url;
 }
 // Nom neuf à chaque envoi d'image (01/12) : réutiliser le nom de l'image remplacée faisait resservir l'ancienne par le
 // cache du navigateur et du serveur de médias.
@@ -17893,15 +18211,36 @@ function buildDataSnapshot(effectivePlan, publishedAt) {
 // des pages publiques qui vont chercher l'audio/les images en ligne -- risque jugé trop élevé pour ce
 // chantier).
 const PREVIEW_STORAGE_KEY = 'layerpitch_preview_data';
-function openPreview(relativeUrl) {
+// Aperçu en direct (04/12) : une fois un aperçu ouvert, le Backstage refait les données d'aperçu chaque seconde et ne
+// les redépose que si quelque chose a changé ; la page d'aperçu se recharge alors d'elle-même (public-page.js,
+// wireLivePreview). Date de publication mise à part dans la comparaison (elle change à chaque fois).
+let livePreviewLastJson = null, livePreviewTimer = null;
+function writePreviewSnapshot() {
   saveWorkingPendingIntoCurrent();
+  const snapshot = buildDataSnapshot(currentEffectivePlan, 0);
+  const json = JSON.stringify(snapshot);
+  if (json === livePreviewLastJson) return false;
+  snapshot.publishedAt = Date.now();
+  localStorage.setItem(PREVIEW_STORAGE_KEY, JSON.stringify(snapshot));
+  livePreviewLastJson = json;
+  return true;
+}
+function startLivePreview() {
+  if (livePreviewTimer) return;
+  livePreviewTimer = setInterval(() => {
+    if (document.visibilityState !== 'visible') return; // on règle dans le Backstage : inutile de tourner en arrière-plan
+    try { writePreviewSnapshot(); } catch (e) { /* état intermédiaire pendant une saisie : on réessaie à la seconde suivante */ }
+  }, 1000);
+}
+function openPreview(relativeUrl) {
   try {
-    const snapshot = buildDataSnapshot(currentEffectivePlan, Date.now());
-    localStorage.setItem(PREVIEW_STORAGE_KEY, JSON.stringify(snapshot));
+    livePreviewLastJson = null; // toujours redéposer au clic, même sans changement
+    writePreviewSnapshot();
   } catch (e) {
     log(tr('previewFailedMsg', { message: e.message }), 'err');
     return;
   }
+  startLivePreview();
   // Mode tutoriel : « &tuto » fait afficher, sur la page d'aperçu, la bulle qui ramène au Backstage (layerpitch-preview-tuto.js).
   window.open(isTutoMode() ? relativeUrl + '&tuto' : relativeUrl, '_blank');
 }
@@ -18390,6 +18729,7 @@ async function publishAll() {
     hasUnsavedEdits = false;
     clearDraft(); // tout est publié : le brouillon ne sert plus
     rememberPublishedCatalog();
+    loadContentDates();
     renderLibrary();
     renderSfxLibrary();
     renderSocials();
@@ -19415,7 +19755,7 @@ const LESSONS = [
   // L'annuaire des compositeurs n'existe PAS encore : le texte final le présente comme « à venir ».
   { id: 'adreel-intro', theme: 'pitch', public: true, reload: true, titleKey: 'liTitle', descKey: 'liDesc', steps: [
     { titleKey: 'liWelcomeTitle', textKey: 'liWelcomeText' },
-    { selector: '#adReelSelect', titleKey: 'liMainTitle', textKey: 'liMainText' },
+    { selector: '#adReelSelectButton, #adReelSelect', titleKey: 'liMainTitle', textKey: 'liMainText' },
     { selector: '#btnAddAdReel', titleKey: 'liNewTitle', textKey: 'liNewText' },
     { selector: '#btnToggleCollapseAllBlocks', titleKey: 'liOpenTitle', textKey: 'liOpenText', done: () => !!document.querySelector('.block-editor-body:not(.collapsed)') },
     { selector: '.block-editor-card[data-type="header"]', titleKey: 'liHeaderTitle', textKey: 'liHeaderText' },
@@ -21301,6 +21641,17 @@ function navStore(key, v) { try { if (v === null) localStorage.removeItem(key); 
 function navClosed() { try { const a = JSON.parse(navStored(NAV_CLOSED_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
 function navSvg(name) { return '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + NAV_ICONS[name] + '</svg>'; }
 function navEl(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; }
+// Menu « ••• » des cadres « … en édition » (03/12) : les actions rares y sont rangées. Pendant une visite guidée, il reste déplié
+// (CSS, body.lp-guide-active) pour que ses boutons restent des cibles visibles.
+function nnMoreHtml(inner) {
+  return `<div class="nn-more"><button type="button" class="btn btn-small nn-more-btn" aria-haspopup="true" aria-label="•••">•••</button><div class="nn-more-pop">${inner}</div></div>`;
+}
+document.addEventListener('click', e => {
+  const btn = e.target.closest('.nn-more-btn');
+  document.querySelectorAll('.nn-more.nn-more-open').forEach(m => { if (!m.contains(e.target)) m.classList.remove('nn-more-open'); });
+  if (btn) btn.parentElement.classList.toggle('nn-more-open');
+}, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.nn-more-open').forEach(m => m.classList.remove('nn-more-open')); });
 // Pose le texte traduit et sa clé (applyI18n et « Personnaliser le menu » la relisent).
 function navText(el, key) { el.dataset.i18n = key; el.textContent = tr(key); }
 function navSidebar() { return document.querySelector('.backstage-sidebar'); }
@@ -21396,6 +21747,7 @@ function buildNewNav() {
   navMove(invitations, body('common'));
   const shop = byId('navLinkCatalog');
   navMove(shop, body('common')); navRelabel(shop, 'navShop');
+  navMove(byId('navLinkLibrary'), body('common'));
   [projects, invitations].forEach(el => {
     if (!el) return;
     const count = navEl('<span class="nn-count" hidden></span>');
@@ -21464,6 +21816,24 @@ function buildAdreelPageHead() {
     btn.classList.remove('nav-user-hidden'); // « Personnaliser le menu » ne concerne que la barre
   });
   navMove(nav.querySelector('.sidebar-adreel-group'), head);
+  // Même formule que « Tous les packs » (03/12) : l'onglet et le titre de sa page.
+  navRelabel(tabs.querySelector('[data-tab="manageAdreels"]'), 'adreelAllTab');
+  const title = document.querySelector('.backstage-panel[data-panel="manageAdreels"] > h2');
+  if (title) {
+    const old = title.dataset.i18n;
+    title.dataset.i18n = 'adreelAllTab'; title.textContent = tr('adreelAllTab');
+    newNav.undo.push(() => { title.dataset.i18n = old; title.textContent = tr(old); });
+  }
+  // Un seul bouton plein (« Copier le lien »), « + Nouveau » discret, le reste dans « ••• » (« Suppr. » en dernier).
+  const actions = head.querySelector('.sidebar-adreel-actions'), more = navEl(nnMoreHtml(''));
+  actions.appendChild(more);
+  newNav.undo.push(() => more.remove());
+  const copy = head.querySelector('#btnCopyAdReelUrl'), add = head.querySelector('#btnAddAdReel');
+  ['btnShareAdReelUrl', 'btnEmbedAdReelTracks', 'btnDeleteAdReel'].forEach(id => navMove(head.querySelector('#' + id), more.querySelector('.nn-more-pop')));
+  copy.classList.add('nn-main'); add.classList.add('nn-quiet');
+  newNav.undo.push(() => { copy.classList.remove('nn-main'); add.classList.remove('nn-quiet'); });
+  navMove(copy, actions);
+  actions.insertBefore(copy, add);
   // L'introduction de « Gérer les AdReels » parlait du sélecteur « dans la barre latérale ».
   const sub = document.querySelector('.backstage-panel[data-panel="manageAdreels"] > .sub');
   if (sub) {

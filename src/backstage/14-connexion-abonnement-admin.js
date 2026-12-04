@@ -148,6 +148,7 @@ async function loadMyEntitlements() {
   if (window.LayerPitchShell && window.LayerPitchShell.setHelpAllowed) window.LayerPitchShell.setHelpAllowed(!!nf.help_toggle); // bouton « ? » de la barre
   // Les droits arrivent parfois APRÈS l'ouverture de l'onglet Vidéo (11/11, retour de Jules-Antoine : « Atelier » au lieu des projets) :
   // la colonne des projets se remet alors d'accord avec le vrai droit et charge la liste.
+  try { if (typeof enableUniversalMenus === 'function') enableUniversalMenus(); } catch (e) { console.warn(e); }
   try { if (typeof preloadVideoProjectList === 'function' && document.getElementById('videoCols')) preloadVideoProjectList(); } catch (e) { /* onglet Vidéo pas prêt */ }
 }
 // Repère « fonction non ouverte au public » (23/11) : pour un admin, tout élément piloté par un feu vert encore fermé
@@ -155,6 +156,7 @@ async function loadMyEntitlements() {
 // Les éléments créés à la volée (cartes, listes) ne sont pas listés ici : ils figurent dans la pastille.
 const ADMIN_ONLY_MARK_TARGETS = {
   new_nav: ['#navSwitchBtn'],
+  universal_menus: ['#adReelSelectButton'],
   video_upload: ['#navItemVideoLibrary', '#navItemMontage'],
   studio_space: ['#accountMenuStudio', '#navSectionStudio', '#navLinkStudioLibrary', '#navLinkStudioTeam', '#navLinkStudioPlan'],
   composer_directory: ['#accountMenuDirectory', '#navLinkDirectory'],
@@ -241,6 +243,7 @@ async function renderAdminOnlyPanels(session) {
       ['navSectionStudio', 'navLinkStudioLibrary', 'navLinkStudioTeam', 'navLinkStudioPlan'].forEach(id => {
         const el = document.getElementById(id); if (el) el.hidden = !show;
       });
+      const library = document.getElementById('navLinkLibrary'); if (library) library.hidden = show;
       if (typeof navSyncSpace === 'function') navSyncSpace(); // sélecteur Compositeur / Studio
     });
   }

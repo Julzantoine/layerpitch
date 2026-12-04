@@ -81,6 +81,7 @@ const APPEARANCE_FIELDS = [
   { key: 'contentColor', label: 'themeContentColorLabel', type: 'color' },
   { key: 'sectionLabelColor', label: 'themeSectionLabelColorLabel', type: 'color' },
   { key: 'playButtonColor', label: 'themePlayButtonColorLabel', type: 'color' },
+  { key: 'accentColor', label: 'themeAccentColorLabel', type: 'color' },
   { key: 'font', label: 'themeFontLabel', type: 'font' },
   { key: 'bgImage', label: 'themeBgImageLabel', type: 'image' },
   { key: 'bgImageOpacity', label: 'themeBgImageOpacityLabel', type: 'opacity' }

@@ -65,7 +65,7 @@
   function defaultBg() {
     const cs = getComputedStyle(html);
     const v = (cs.getPropertyValue('--backstage-bg') || cs.getPropertyValue('--bg') || '').trim();
-    return /^#[0-9a-f]{6}$/i.test(v) ? v : '#f7f6f3';
+    return /^#[0-9a-f]{6}$/i.test(v) ? v : '#f2f3f5';
   }
   function getTheme() { return read(KEYS.theme) === 'dark' ? 'dark' : 'light'; }
   // Réglage imposé par une page (apparence d'équipe d'un Projet, 8/10) : { bg, image, opacity, fixed }. Il remplace couleur et image

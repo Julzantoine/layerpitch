@@ -61,17 +61,15 @@ function collRenderFrame(container, entryOf) {
     <div class="nn-pack-label">${tr('collFrameLabel')}</div>
     <div class="nn-pack-row">
       ${coll ? `<select data-role="collPick">${collections.map((c, n) => `<option value="${escapeAttr(c.id)}"${n === i ? ' selected' : ''}>${escapeHtml(collName(c, n))}</option>`).join('')}</select>` : ''}
+      
+      ${coll ? `<button class="btn btn-small nn-main" data-action="copy-collection-url" data-ci="${i}" type="button">${tr('copyLink')}</button>` : ''}
       <span data-slot="add"></span>
-      ${coll ? `<button class="btn btn-small btn-danger" data-action="remove-collection" data-ci="${i}" type="button">${tr('deleteShort')}</button>` : ''}
+      ${coll ? `<button class="btn btn-small nn-quiet" data-action="preview-collection" data-ci="${i}" type="button" title="${escapeAttr(tr('previewHint'))}">${tr('previewBtn')}</button>
+        ${nnMoreHtml(`<button class="btn btn-small" data-action="share-collection-url" data-ci="${i}" type="button">${tr('shareBtn')}</button><button class="btn btn-small" data-action="embed-collection" data-ci="${i}" type="button">${tr('embedBtn')}</button><button class="btn btn-small btn-danger" data-action="remove-collection" data-ci="${i}" type="button">${tr('deleteShort')}</button>`)}` : ''}
     </div>
     ${coll ? `
-      <div class="nn-pack-linklabel">${tr('packDirectLinkLabel')}</div>
       <div class="nn-pack-row">
         <div id="collectionUrlBox_${coll.id}" class="nn-pack-url"></div>
-        <button class="btn btn-small" data-action="preview-collection" data-ci="${i}" type="button" title="${escapeAttr(tr('previewHint'))}">${tr('previewBtn')}</button>
-        <button class="btn btn-small" data-action="copy-collection-url" data-ci="${i}" type="button">${tr('copyLink')}</button>
-        <button class="btn btn-small" data-action="share-collection-url" data-ci="${i}" type="button">${tr('shareBtn')}</button>
-        <button class="btn btn-small" data-action="embed-collection" data-ci="${i}" type="button">${tr('embedBtn')}</button>
       </div>` : ''}`;
   container.appendChild(head);
   if (coll) {

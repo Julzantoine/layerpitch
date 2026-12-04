@@ -24,7 +24,7 @@ function buildCollectionSelectorWidget(hostEl, selectedIds, onChange) {
     addRow.style.marginTop = '8px';
     if (unselected.length) {
       addRow.innerHTML = `
-        <select data-sel-action="add">
+        <select data-sel-action="add" data-lp-picker="collection">
           <option value="">${tr('addCollectionOption')}</option>
           ${unselected.map(c => `<option value="${c.id}">${escapeAttr(c.title) || tr('untitledFallback')}</option>`).join('')}
         </select>
