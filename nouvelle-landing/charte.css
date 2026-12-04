@@ -157,3 +157,6 @@ html:root[data-contrast="high"] .sales>div :is(h3,p){color:var(--text)!important
 html:root[data-contrast="high"] nav .tool[aria-pressed="true"]{background:var(--text)!important;color:var(--bg)!important}
 html:root[data-contrast="high"] body footer{background:var(--bg)!important}
 html:root[data-contrast="high"] body footer a{color:var(--text)!important}
+/* Champ e-mail la nuit : texte et exemple clairs, bord visible (04/12). */
+html[data-theme="night"]:root:not([data-contrast="high"]) body .signup input{background:#1c2023;border:1px solid #6b746d;color:#eef2ee}
+html[data-theme="night"]:root:not([data-contrast="high"]) body .signup input::placeholder{color:#a3ada5;opacity:1}
