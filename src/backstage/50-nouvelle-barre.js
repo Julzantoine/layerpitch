@@ -28,6 +28,17 @@ function navStore(key, v) { try { if (v === null) localStorage.removeItem(key); 
 function navClosed() { try { const a = JSON.parse(navStored(NAV_CLOSED_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
 function navSvg(name) { return '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + NAV_ICONS[name] + '</svg>'; }
 function navEl(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; }
+// Menu « ••• » des cadres « … en édition » (03/12) : les actions rares y sont rangées. Pendant une visite guidée, il reste déplié
+// (CSS, body.lp-guide-active) pour que ses boutons restent des cibles visibles.
+function nnMoreHtml(inner) {
+  return `<div class="nn-more"><button type="button" class="btn btn-small nn-more-btn" aria-haspopup="true" aria-label="•••">•••</button><div class="nn-more-pop">${inner}</div></div>`;
+}
+document.addEventListener('click', e => {
+  const btn = e.target.closest('.nn-more-btn');
+  document.querySelectorAll('.nn-more.nn-more-open').forEach(m => { if (!m.contains(e.target)) m.classList.remove('nn-more-open'); });
+  if (btn) btn.parentElement.classList.toggle('nn-more-open');
+}, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.nn-more-open').forEach(m => m.classList.remove('nn-more-open')); });
 // Pose le texte traduit et sa clé (applyI18n et « Personnaliser le menu » la relisent).
 function navText(el, key) { el.dataset.i18n = key; el.textContent = tr(key); }
 function navSidebar() { return document.querySelector('.backstage-sidebar'); }
@@ -123,6 +134,7 @@ function buildNewNav() {
   navMove(invitations, body('common'));
   const shop = byId('navLinkCatalog');
   navMove(shop, body('common')); navRelabel(shop, 'navShop');
+  navMove(byId('navLinkLibrary'), body('common'));
   [projects, invitations].forEach(el => {
     if (!el) return;
     const count = navEl('<span class="nn-count" hidden></span>');
@@ -191,6 +203,24 @@ function buildAdreelPageHead() {
     btn.classList.remove('nav-user-hidden'); // « Personnaliser le menu » ne concerne que la barre
   });
   navMove(nav.querySelector('.sidebar-adreel-group'), head);
+  // Même formule que « Tous les packs » (03/12) : l'onglet et le titre de sa page.
+  navRelabel(tabs.querySelector('[data-tab="manageAdreels"]'), 'adreelAllTab');
+  const title = document.querySelector('.backstage-panel[data-panel="manageAdreels"] > h2');
+  if (title) {
+    const old = title.dataset.i18n;
+    title.dataset.i18n = 'adreelAllTab'; title.textContent = tr('adreelAllTab');
+    newNav.undo.push(() => { title.dataset.i18n = old; title.textContent = tr(old); });
+  }
+  // Un seul bouton plein (« Copier le lien »), « + Nouveau » discret, le reste dans « ••• » (« Suppr. » en dernier).
+  const actions = head.querySelector('.sidebar-adreel-actions'), more = navEl(nnMoreHtml(''));
+  actions.appendChild(more);
+  newNav.undo.push(() => more.remove());
+  const copy = head.querySelector('#btnCopyAdReelUrl'), add = head.querySelector('#btnAddAdReel');
+  ['btnShareAdReelUrl', 'btnEmbedAdReelTracks', 'btnDeleteAdReel'].forEach(id => navMove(head.querySelector('#' + id), more.querySelector('.nn-more-pop')));
+  copy.classList.add('nn-main'); add.classList.add('nn-quiet');
+  newNav.undo.push(() => { copy.classList.remove('nn-main'); add.classList.remove('nn-quiet'); });
+  navMove(copy, actions);
+  actions.insertBefore(copy, add);
   // L'introduction de « Gérer les AdReels » parlait du sélecteur « dans la barre latérale ».
   const sub = document.querySelector('.backstage-panel[data-panel="manageAdreels"] > .sub');
   if (sub) {

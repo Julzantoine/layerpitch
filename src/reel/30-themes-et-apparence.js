@@ -13,6 +13,21 @@ function resolveThemePreset(presetId) {
   return THEME_PRESETS.find(p => p.id === presetId) || THEME_PRESETS[0];
 }
 const DEFAULT_SEPARATOR = { visible: false, color: '#E2E2E6', thickness: 1 };
+// Couleurs secondaires d'un bloc à fond ou texte propre (03/12) : même calcul que pour toute la page
+// (themeDerivedColorVars, player.js) -- texte atténué, cartes et bordures sur fond sombre, couleur des
+// commandes. Sans ça, la couleur du contenu d'un bloc ne changeait pas la bio (gris fixe).
+function reelApplyBlockColorVars(el, ov) {
+  const core = window.LayerPlayerCore || {};
+  const rootStyle = getComputedStyle(document.documentElement);
+  const bg = ov.bgColor || rootStyle.getPropertyValue('--bg').trim();
+  const text = ov.contentColor || rootStyle.getPropertyValue('--text').trim();
+  if (ov.contentColor) el.style.setProperty('--text', ov.contentColor);
+  if (!core.themeDerivedColorVars) return;
+  const derived = core.themeDerivedColorVars(ov.bgColor ? bg : null, ov.contentColor ? text : (ov.bgColor ? text : null), ov.titleColor || null, ov.accentColor || null);
+  // Sur un bloc dont seule la couleur de fond change, on recalcule cartes et bordures avec le texte de la page.
+  if (ov.bgColor && !ov.contentColor) { delete derived['--text-dim']; delete derived['--text-dimmer']; }
+  Object.keys(derived).forEach(k => el.style.setProperty(k, derived[k]));
+}
 // Applique le réglage d'apparence par bloc (block.appearance), s'il existe, par-dessus le thème général —
 // un bloc sans override n'est jamais touché (transparent, hérite entièrement du thème). Un bloc avec une
 // couleur de fond personnalisée devient visuellement une "carte" (fond + marge intérieure) puisqu'il se
@@ -27,7 +42,7 @@ function applyBlockAppearance(el, block, customFonts) {
     el.style.margin = '12px 0';
   }
   if (ov.titleColor) el.style.setProperty('--text-title', ov.titleColor);
-  if (ov.contentColor) el.style.setProperty('--text', ov.contentColor);
+  if (ov.contentColor || ov.bgColor || ov.titleColor || ov.accentColor) reelApplyBlockColorVars(el, ov);
   if (ov.sectionLabelColor) el.style.setProperty('--section-label-color', ov.sectionLabelColor);
   if (ov.playButtonColor) el.style.setProperty('--play-btn-color', ov.playButtonColor);
   if (ov.font) {
@@ -138,6 +153,32 @@ const ELEMENT_APPEARANCE_REGISTRY = {
 // Applique une surcharge par-élément (texte ou simple) à chaque élément correspondant trouvé DANS le
 // conteneur du bloc -- jamais hors de ce sous-arbre, pour ne jamais déborder sur un autre bloc du même
 // type (ex. deux blocs "Musique" distincts sur la même page, chacun avec son propre réglage).
+// Taille d'un texte (« Personnaliser par élément » → Taille, 03/12) : un pourcentage de la taille normale de
+// l'élément, quelle qu'elle soit dans reel.css/player.css (fixe, ou qui suit la largeur de l'écran comme le titre
+// de l'en-tête). On mesure la taille normale (sans réglage), puis on la multiplie ; recalculé quand la fenêtre
+// change de taille, pour que le titre continue de suivre l'écran.
+const ELEMENT_FONT_SIZE_MIN = 50, ELEMENT_FONT_SIZE_MAX = 300;
+function measureAndScaleFont(el) {
+  const pct = parseFloat(el.dataset.lpFontScale);
+  el.style.fontSize = '';
+  const base = parseFloat(getComputedStyle(el).fontSize);
+  if (base > 0 && pct) el.style.fontSize = (base * pct / 100) + 'px';
+}
+let elementFontScaleResizeWired = false;
+function applyElementFontScale(el, size) {
+  const pct = Math.min(ELEMENT_FONT_SIZE_MAX, Math.max(ELEMENT_FONT_SIZE_MIN, Number(size) || 100));
+  if (pct === 100) return;
+  el.dataset.lpFontScale = String(pct);
+  measureAndScaleFont(el);
+  if (!elementFontScaleResizeWired) {
+    elementFontScaleResizeWired = true;
+    let timer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => document.querySelectorAll('[data-lp-font-scale]').forEach(measureAndScaleFont), 100);
+    });
+  }
+}
 function applyElementAppearanceValue(container, entry, ov, customFonts) {
   const els = container.querySelectorAll(entry.selector);
   if (!els.length) return;
@@ -148,6 +189,7 @@ function applyElementAppearanceValue(container, entry, ov, customFonts) {
         const family = fontCssFamily(ov.font, customFonts);
         if (family) el.style.fontFamily = family;
       }
+      if (ov.size) applyElementFontScale(el, ov.size);
     } else if (entry.type === 'simple' && ov.color) {
       if (entry.simpleKind === 'icon') { el.style.color = ov.color; el.style.borderColor = ov.color; }
       else if (entry.simpleKind === 'frame') { el.style.border = `2px solid ${ov.color}`; if (!el.style.borderRadius) el.style.borderRadius = '8px'; }
