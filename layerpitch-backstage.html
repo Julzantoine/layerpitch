@@ -12,9 +12,9 @@
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
 <script src="https://unpkg.com/wasm-media-encoders@0.7.0/dist/umd/WasmMediaEncoder.min.js" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796422154952">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796470776753">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&display=swap">
-<link rel="stylesheet" href="layerpitch-logo.css?v=1796422154952">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1796470776753">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -2590,22 +2590,22 @@
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1796422154952"></script>
-<script src="layerpitch-i18n.js?v=1796422154952"></script>
-<script src="layerpitch-import-engine.js?v=1796422154952"></script>
-<script src="layerpitch-appearance.js?v=1796422154952"></script>
-<script src="layerpitch-font-picker.js?v=1796422154952"></script>
-<script src="layerpitch-album-shared.js?v=1796422154952"></script>
-<script src="layerpitch-album-editor.js?v=1796422154952"></script>
-<script src="layerpitch-shell.js?v=1796422154952"></script>
-<script src="layerpitch-social-icons.js?v=1796422154952"></script>
-<script src="layerpitch-notify.js?v=1796422154952"></script>
-<script src="layerpitch-image-resize.js?v=1796422154952"></script>
-<script src="layerpitch-version-check.js?v=1796422154952"></script>
-<script src="layerpitch-guide.js?v=1796422154952"></script>
-<script src="layerpitch-lesson-previews.js?v=1796422154952"></script>
-<script src="layerpitch-help.js?v=1796422154952"></script>
-<script src="player.js?v=1796422154952"></script>
+<script src="layerpitch-tuto.js?v=1796470776753"></script>
+<script src="layerpitch-i18n.js?v=1796470776753"></script>
+<script src="layerpitch-import-engine.js?v=1796470776753"></script>
+<script src="layerpitch-appearance.js?v=1796470776753"></script>
+<script src="layerpitch-font-picker.js?v=1796470776753"></script>
+<script src="layerpitch-album-shared.js?v=1796470776753"></script>
+<script src="layerpitch-album-editor.js?v=1796470776753"></script>
+<script src="layerpitch-shell.js?v=1796470776753"></script>
+<script src="layerpitch-social-icons.js?v=1796470776753"></script>
+<script src="layerpitch-notify.js?v=1796470776753"></script>
+<script src="layerpitch-image-resize.js?v=1796470776753"></script>
+<script src="layerpitch-version-check.js?v=1796470776753"></script>
+<script src="layerpitch-guide.js?v=1796470776753"></script>
+<script src="layerpitch-lesson-previews.js?v=1796470776753"></script>
+<script src="layerpitch-help.js?v=1796470776753"></script>
+<script src="player.js?v=1796470776753"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -3045,7 +3045,8 @@ const ADMIN_ONLY_MARK_TARGETS = {
   shop: ['#navLinkCatalog'],
   adreel_socials: ['#btnAddSocialsBlock'],
   adreel_link_preview_block: ['#btnAddLinkPreviewBlock'],
-  bulk_drop: ['#libraryFolderImport', '#sfxLibraryDrop']
+  bulk_drop: ['#libraryFolderImport', '#sfxLibraryDrop'],
+  audio_history: ['.lp-audio-history-btn']
 };
 function renderAdminOnlyMarks(isAdmin) {
   document.querySelectorAll('.lp-admin-only').forEach(el => { el.classList.remove('lp-admin-only'); el.removeAttribute('data-admin-only-flag'); });
@@ -4055,12 +4056,15 @@ async function deleteRemovedCatalogItems() {
   const removed = removedCatalogItems();
   const blocked = [], retired = [], errors = [];
   for (const item of removed) {
+    // Anciennes versions audio : lues AVANT la suppression (leurs lignes partent avec le morceau), effacées avec ses fichiers.
+    const kindOfAudio = item.kind === 'tracks' ? 'track' : item.kind === 'sfx' ? 'sfx' : null;
+    const oldVersions = kindOfAudio ? await audioHistoryKeys(kindOfAudio, item.id) : [];
     const { ok, blocked: isBlocked, retired: isRetired, error } = await item.api()(item.id);
     if (ok && isRetired) {
       retired.push(tr(item.retiredKey, { title: item.title }));
       pendingR2Deletes.delete(item.kind + ':' + item.id); // les fans en ont besoin : ses fichiers restent
     } else if (ok) {
-      (pendingR2Deletes.get(item.kind + ':' + item.id) || []).forEach(r2DeleteFileLogged);
+      [...new Set([...(pendingR2Deletes.get(item.kind + ':' + item.id) || []), ...oldVersions])].forEach(r2DeleteFileLogged);
       pendingR2Deletes.delete(item.kind + ':' + item.id);
     } else if (isBlocked) {
       blocked.push(tr(item.blockedKey, { title: item.title }));
@@ -5793,6 +5797,7 @@ function wireFileControl(root, accept, getPending, getRemote, onSelect, getOrigi
     updateFileStatus(status, f, getRemote(), getOriginalName ? getOriginalName() : null);
   });
   updateFileStatus(status, getPending(), getRemote(), getOriginalName ? getOriginalName() : null);
+  if (accept.indexOf('.wav') >= 0) addAudioHistoryButton(root, getRemote); // historique des versions audio (04/12)
   // Glisser-déposer un fichier directement sur la ligne du bouton (25/09, demande de Jules-Antoine pour
   // l'intro/outro) : même effet qu'un choix via le bouton. Posé ici plutôt qu'au cas par cas, donc valable
   // pour TOUS les sélecteurs de fichier. stopPropagation seulement si le fichier est accepté : un dépôt
@@ -9910,6 +9915,7 @@ function renderHybridBranches(host, track, sec, si, hasOneTimeline, changed) {
       () => b.transition && b.transition.pendingFile, () => b.transition && b.transition.remoteFile,
       f => {
         if (!b.transition) b.transition = { remoteFile: null, originalFileName: null, pendingFile: null, bars: null };
+        if (b.transition.remoteFile) b.transition._replaced = publishedAudioFile(b.transition); // pour l'historique des versions
         b.transition.remoteFile = null; // remplacé : l'ancien fichier reste stocké (01/12)
         b.transition.pendingFile = f;
         changed();
@@ -10018,6 +10024,7 @@ function renderHybridEditor(host, track, ti) {
         () => sec.transition && sec.transition.pendingFile, () => sec.transition && sec.transition.remoteFile,
         f => {
           if (!sec.transition) sec.transition = { remoteFile: null, originalFileName: null, pendingFile: null, bars: null };
+          if (sec.transition.remoteFile) sec.transition._replaced = publishedAudioFile(sec.transition); // pour l'historique des versions
           sec.transition.remoteFile = null; // remplacé : l'ancien fichier reste stocké (01/12)
           sec.transition.pendingFile = f;
           changed();
@@ -17915,6 +17922,181 @@ function sfxRemoteFileKeys(sfx) {
   return (sfx.alternatives || []).filter(a => a.remoteFile).map(a => `audio/sfx-${sfx.id}/${a.remoteFile}`);
 }
 
+/* ---------------- Historique des versions audio (04/12, premier lot : le compositeur seul) ----------------
+ * Cadrage : layerpitch-docs/2026-12-01-historique-versions-audio-cadrage.md. Base : migration 20261205010000.
+ * À la publication, chaque fichier remplacé est noté (record_audio_version) AVANT l'écriture du morceau ; sous chaque fichier publié,
+ * un bouton « Versions » liste les anciennes (écoute, note, rétablir). Rétablir change l'emplacement dans la page : il faut enregistrer.
+ * Admin seulement jusqu'au feu vert 'audio_history'. Une panne de l'historique ne bloque jamais une publication.
+ */
+const AUDIO_HISTORY_SETTINGS = ['duration', 'bars', 'bpm', 'beatsPerBar', 'gain', 'durationUnit', 'durationSeconds', 'durationBeats', 'fadeOutBeat', 'nextInBeat'];
+function audioHistoryRpc(name, args) { return window.LayerPitchSupabaseClient.getClient().rpc(name, args); }
+// Un morceau ou Sfx jamais enregistré en base, ou un exemple préchargé, n'a pas d'historique.
+function audioHistoryApplies(kind, item) {
+  if (!flagOpen('audio_history') || !item || !item.id || isExample(item) || !publishedCatalog) return false;
+  return publishedCatalog[kind === 'sfx' ? 'sfx' : 'tracks'].has(item.id);
+}
+const audioFolder = (kind, id) => `audio/${kind === 'sfx' ? 'sfx-' : ''}${id}/`;
+// Le fichier que la base porte encore pour cet emplacement : avant un retour en arrière ou un retrait non enregistrés (_restoredFrom,
+// _replaced), sinon le fichier en place.
+const publishedAudioFile = obj => obj._restoredFrom || obj.remoteFile || obj._replaced || null;
+async function noteAudioVersion(kind, item, obj, newFile, newName, newSize) {
+  const oldFile = publishedAudioFile(obj);
+  if (!oldFile || oldFile === newFile || !audioHistoryApplies(kind, item)) { delete obj._restoredFrom; delete obj._replaced; return; }
+  try {
+    let oldSize = null;
+    if (!item.protected) {
+      try {
+        const head = await fetch(MEDIA_BASE + audioFolder(kind, item.id) + encodeURIComponent(oldFile), { method: 'HEAD' });
+        if (head.ok) oldSize = Number(head.headers.get('content-length')) || null;
+      } catch (e) { /* taille inconnue : la version est notée quand même */ }
+    }
+    const { data, error } = await audioHistoryRpc('record_audio_version', { p_kind: kind, p_item_id: item.id, p_old_file: oldFile, p_new_file: newFile, p_new_name: newName || null, p_new_size: newSize || null, p_old_size: oldSize });
+    if (error) throw new Error(error.message || String(error));
+    // Versions sorties de l'historique (plus de 10) : effacées en fin de publication ; le serveur garde celles d'un fan.
+    ((data && data.removed) || []).forEach(f => queueR2Delete(audioFolder(kind, item.id) + f));
+    delete obj._restoredFrom; delete obj._replaced;
+  } catch (e) {
+    log(tr('audioHistoryRecordFailed', { title: item.title || item.id, error: e.message }), 'warn');
+  }
+}
+// Retours en arrière en attente (aucun fichier à envoyer) : notés juste avant l'écriture en base.
+async function noteRestoredAudioVersions() {
+  for (const [kind, items, objectsOf] of [['track', library, trackAudioItems], ['sfx', sfxLibrary, s => s.alternatives || []]]) {
+    for (const item of items) {
+      for (const obj of objectsOf(item)) {
+        if (obj._restoredFrom && obj.remoteFile && !obj.pendingFile) await noteAudioVersion(kind, item, obj, obj.remoteFile, obj.originalFileName, null);
+      }
+    }
+  }
+}
+// Fichiers des anciennes versions d'un morceau ou Sfx qu'on va supprimer (ses lignes d'historique partent avec lui).
+async function audioHistoryKeys(kind, id) {
+  if (!flagOpen('audio_history')) return [];
+  try {
+    const { data } = await audioHistoryRpc('list_audio_versions', { p_kind: kind, p_item_id: id });
+    return (data || []).map(v => audioFolder(kind, id) + v.file);
+  } catch (e) { return []; }
+}
+
+/* ---- Fenêtre des versions d'un emplacement ---- */
+// Le morceau ou Sfx affiché autour du bouton, et l'emplacement qui porte ce fichier.
+function audioHistoryContext(el, file) {
+  const isSfx = !!el.closest('#sfxLibraryDetail');
+  const item = isSfx ? sfxLibrary.find(s => s.id === manageSfxSelectedId) : library.find(t => t.id === manageLibrarySelectedId);
+  if (!item) return null;
+  const obj = (isSfx ? item.alternatives || [] : trackAudioItems(item)).find(o => o.remoteFile === file);
+  return obj ? { kind: isSfx ? 'sfx' : 'track', item, obj } : null;
+}
+// Bouton sous un sélecteur de fichier audio publié (appelé par wireFileControl).
+function addAudioHistoryButton(root, getRemote) {
+  const file = getRemote();
+  if (!flagOpen('audio_history') || !file || !/\.ogg$/i.test(file)) return;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'btn btn-small lp-audio-history-btn';
+  btn.textContent = tr('audioHistoryBtn');
+  btn.addEventListener('click', () => {
+    const ctx = audioHistoryContext(btn, getRemote());
+    if (ctx) openAudioHistory(ctx).catch(e => window.LayerPitchNotify.error(tr('audioHistoryError', { error: e.message })));
+  });
+  (root.querySelector('.file-ctrl') || root).appendChild(btn);
+}
+async function audioHistoryCall(name, args) {
+  const { data, error } = await audioHistoryRpc(name, args);
+  if (error) throw new Error(error.message || String(error));
+  return data;
+}
+// Liens d'écoute : adresse publique, ou liens signés pour un morceau protégé.
+async function audioHistoryUrls(ctx) {
+  if (!ctx.item.protected) return file => MEDIA_BASE + audioFolder(ctx.kind, ctx.item.id) + encodeURIComponent(file);
+  const { data, error } = await window.LayerPitchSupabaseClient.getClient()
+    .functions.invoke('track-audio-url', { body: ctx.kind === 'sfx' ? { sfxId: ctx.item.id } : { trackId: ctx.item.id } });
+  if (error) throw new Error(await window.LayerPitchAuth.describeFunctionError(error));
+  return file => (data && data.files && data.files[file]) || '';
+}
+const audioHistorySize = bytes => bytes ? `${(bytes / 1048576).toFixed(1)} Mo` : '';
+const audioHistoryDate = iso => iso ? new Date(iso).toLocaleString(currentLang(), { dateStyle: 'medium', timeStyle: 'short' }) : '';
+function restoreAudioVersion(ctx, version) {
+  const { obj, item } = ctx;
+  if (!obj._restoredFrom && !obj.pendingFile) obj._restoredFrom = obj.remoteFile;
+  obj.remoteFile = version.file;
+  obj.pendingFile = null;
+  obj.originalFileName = version.originalName || null;
+  AUDIO_HISTORY_SETTINGS.forEach(k => { if (version.settings && version.settings[k] != null) obj[k] = version.settings[k]; });
+  if (obj._restoredFrom === obj.remoteFile) delete obj._restoredFrom; // revenu au fichier en ligne : rien à noter
+  delete obj._measure;
+  if (ctx.kind === 'track') {
+    item._normDirty = true; // niveau commun du morceau : à recalculer avec ce fichier
+    if (item.mode === 'static' || item.mode === 'vertical') recomputeTrackDuration(item);
+  }
+  hasUnsavedEdits = true;
+  if (ctx.kind === 'sfx') renderSfxLibrary(); else renderLibrary();
+}
+async function openAudioHistory(ctx) {
+  const all = await audioHistoryCall('list_audio_versions', { p_kind: ctx.kind, p_item_id: ctx.item.id });
+  const usage = await audioHistoryCall('my_audio_history_usage', {});
+  const current = publishedAudioFile(ctx.obj);
+  const lineage = (all.find(v => v.file === current) || {}).lineage;
+  // La version affichée dans l'emplacement n'est pas proposée au retour ; les autres de la même lignée, si.
+  const versions = lineage ? all.filter(v => v.lineage === lineage && v.file !== ctx.obj.remoteFile) : [];
+  const urlOf = versions.length ? await audioHistoryUrls(ctx) : null;
+
+  const overlay = document.createElement('div');
+  overlay.className = 'lp-audio-history';
+  overlay.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px';
+  overlay.innerHTML = `
+    <div role="dialog" aria-modal="true" style="background:var(--surface,#fff);color:inherit;border-radius:8px;max-width:560px;width:100%;max-height:85vh;overflow:auto;padding:18px">
+      <div style="display:flex;justify-content:space-between;gap:12px;align-items:center">
+        <strong>${escapeHtml(tr('audioHistoryTitle'))}</strong>
+        <button type="button" class="btn btn-small" data-ah="close">${escapeHtml(tr('audioHistoryClose'))}</button>
+      </div>
+      <div class="hint-inline">${escapeHtml(ctx.obj.originalFileName || ctx.obj.label || '')}</div>
+      <div data-ah="list">${versions.length ? '' : `<p class="hint-inline">${escapeHtml(tr('audioHistoryEmpty'))}</p>`}</div>
+      <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:14px">
+        <span class="hint-inline">${escapeHtml(tr('audioHistoryUsage', { n: usage.count, size: audioHistorySize(Number(usage.bytes)) || '0 Mo' }))}</span>
+        <button type="button" class="btn btn-small btn-danger" data-ah="clear" ${usage.count ? '' : 'disabled'}>${escapeHtml(tr('audioHistoryClear'))}</button>
+      </div>
+    </div>`;
+  const stopAll = () => overlay.querySelectorAll('audio').forEach(a => a.pause());
+  const close = () => { stopAll(); overlay.remove(); };
+  const list = overlay.querySelector('[data-ah="list"]');
+  versions.forEach(v => {
+    const row = document.createElement('div');
+    row.className = 'list-block';
+    row.style.marginTop = '10px';
+    const when = v.replacedAt ? tr('audioHistoryReplacedOn', { date: audioHistoryDate(v.replacedAt) }) : tr('audioHistoryOnlineNow');
+    row.innerHTML = `
+      <div><strong>${escapeHtml(v.originalName || v.file.replace(/_[0-9a-z]{8,}\.ogg$/, '.ogg'))}</strong></div>
+      <div class="hint-inline">${escapeHtml([when, audioHistorySize(Number(v.sizeBytes))].filter(Boolean).join(' · '))}</div>
+      <audio controls preload="none" src="${escapeAttr(urlOf(v.file))}" style="width:100%;margin:6px 0"></audio>
+      <input type="text" maxlength="200" data-ah="note" value="${escapeAttr(v.note || '')}" placeholder="${escapeAttr(tr('audioHistoryNotePlaceholder'))}">
+      <button type="button" class="btn btn-small" data-ah="restore" style="margin-top:6px">${escapeHtml(tr('audioHistoryRestore'))}</button>`;
+    row.querySelector('audio').addEventListener('play', e => overlay.querySelectorAll('audio').forEach(a => { if (a !== e.target) a.pause(); }));
+    row.querySelector('[data-ah="note"]').addEventListener('change', e => {
+      audioHistoryCall('set_audio_version_note', { p_id: v.id, p_note: e.target.value })
+        .catch(err => window.LayerPitchNotify.error(tr('audioHistoryError', { error: err.message })));
+    });
+    row.querySelector('[data-ah="restore"]').addEventListener('click', () => {
+      restoreAudioVersion(ctx, v);
+      close();
+      window.LayerPitchNotify.info(tr('audioHistoryRestored'));
+    });
+    list.appendChild(row);
+  });
+  overlay.querySelector('[data-ah="close"]').addEventListener('click', close);
+  overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
+  overlay.querySelector('[data-ah="clear"]').addEventListener('click', async () => {
+    stopAll();
+    close();
+    if (!(await window.LayerPitchNotify.confirm(tr('audioHistoryClearConfirm'), { danger: true }))) return;
+    try {
+      const res = await audioHistoryCall('clear_audio_history', {});
+      const used = allReferencedR2Keys();
+      ((res && res.removed) || []).forEach(r => { if (!used.has(r.path)) r2DeleteFileLogged(r.path); });
+    } catch (e) { window.LayerPitchNotify.error(tr('audioHistoryError', { error: e.message })); }
+  });
+  document.body.appendChild(overlay);
+}
 /* ---------------- Page « Montage et versioning » encadrée (nouvelle barre, feu vert « new_nav ») ----------------
  * Même cadre que les Packs : « Projet vidéo en cours » (choix, + Nouveau, Suppr., accès à la relecture), onglets Atelier / Versioning /
  * Relecture client / Réglages, « Tous les projets » à droite ; l'atelier prend la place des deux colonnes de gauche.
@@ -18462,6 +18644,7 @@ async function publishAll() {
         const path = `audio/${track.id}/${fileName}`;
         log(tr('uploadingPath', { path }));
         await r2PutFile(path, bytes, 'audio/ogg');
+        await noteAudioVersion('track', track, layer, fileName, layer.pendingFile.name, bytes.byteLength);
         layer.remoteFile = fileName; layer.originalFileName = layer.pendingFile.name; layer.pendingFile = null; layer._measure = measure;
         log(tr('uploadedPath', { path }), 'ok');
       }
@@ -18473,6 +18656,7 @@ async function publishAll() {
         const path = `audio/${track.id}/${fileName}`;
         log(tr('uploadingPath', { path }));
         await r2PutFile(path, bytes, 'audio/ogg');
+        await noteAudioVersion('track', track, track.intro, fileName, track.intro.pendingFile.name, bytes.byteLength);
         track.intro.remoteFile = fileName; track.intro.originalFileName = track.intro.pendingFile.name; track.intro.pendingFile = null; track.intro._measure = measure;
         log(tr('uploadedPath', { path }), 'ok');
       }
@@ -18484,6 +18668,7 @@ async function publishAll() {
         const path = `audio/${track.id}/${fileName}`;
         log(tr('uploadingPath', { path }));
         await r2PutFile(path, bytes, 'audio/ogg');
+        await noteAudioVersion('track', track, track.outro, fileName, track.outro.pendingFile.name, bytes.byteLength);
         track.outro.remoteFile = fileName; track.outro.originalFileName = track.outro.pendingFile.name; track.outro.pendingFile = null; track.outro._measure = measure;
         log(tr('uploadedPath', { path }), 'ok');
       }
@@ -18499,6 +18684,7 @@ async function publishAll() {
           const path = `audio/${track.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
+          await noteAudioVersion('track', track, alt, fileName, alt.pendingFile.name, bytes.byteLength);
           alt.remoteFile = fileName; alt.originalFileName = alt.pendingFile.name; alt.pendingFile = null; alt._measure = measure;
           log(tr('uploadedPath', { path }), 'ok');
         }
@@ -18515,6 +18701,7 @@ async function publishAll() {
           const path = `audio/${track.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
+          await noteAudioVersion('track', track, opt.transition, fileName, opt.transition.pendingFile.name, bytes.byteLength);
           opt.transition.remoteFile = fileName; opt.transition.originalFileName = opt.transition.pendingFile.name; opt.transition.pendingFile = null; opt.transition._measure = measure;
           log(tr('uploadedPath', { path }), 'ok');
         }
@@ -18528,6 +18715,7 @@ async function publishAll() {
           const path = `audio/${track.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
+          await noteAudioVersion('track', track, section.transition, fileName, section.transition.pendingFile.name, bytes.byteLength);
           section.transition.remoteFile = fileName; section.transition.originalFileName = section.transition.pendingFile.name; section.transition.pendingFile = null; section.transition._measure = measure;
           log(tr('uploadedPath', { path }), 'ok');
         }
@@ -18539,6 +18727,7 @@ async function publishAll() {
           const path = `audio/${track.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
+          await noteAudioVersion('track', track, branch.transition, fileName, branch.transition.pendingFile.name, bytes.byteLength);
           branch.transition.remoteFile = fileName; branch.transition.originalFileName = branch.transition.pendingFile.name; branch.transition.pendingFile = null; branch.transition._measure = measure;
           log(tr('uploadedPath', { path }), 'ok');
         }
@@ -18554,6 +18743,7 @@ async function publishAll() {
             const path = `audio/${track.id}/${fileName}`;
             log(tr('uploadingPath', { path }));
             await r2PutFile(path, bytes, 'audio/ogg');
+            await noteAudioVersion('track', track, alt, fileName, alt.pendingFile.name, bytes.byteLength);
             alt.remoteFile = fileName; alt.originalFileName = alt.pendingFile.name; alt.pendingFile = null; alt._measure = measure;
             log(tr('uploadedPath', { path }), 'ok');
           }
@@ -18571,6 +18761,7 @@ async function publishAll() {
           const path = `audio/${track.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
+          await noteAudioVersion('track', track, loop, fileName, loop.pendingFile.name, bytes.byteLength);
           loop.remoteFile = fileName; loop.originalFileName = loop.pendingFile.name; loop.pendingFile = null; loop._measure = measure;
           log(tr('uploadedPath', { path }), 'ok');
         }
@@ -18584,6 +18775,7 @@ async function publishAll() {
           const transPath = `audio/${track.id}/${transFileName}`;
           log(tr('uploadingPath', { path: transPath }));
           await r2PutFile(transPath, transBytes, 'audio/ogg');
+          await noteAudioVersion('track', track, loop.transition, transFileName, loop.transition.pendingFile.name, transBytes.byteLength);
           loop.transition.remoteFile = transFileName; loop.transition.originalFileName = loop.transition.pendingFile.name; loop.transition.pendingFile = null;
           log(tr('uploadedPath', { path: transPath }), 'ok');
         }
@@ -18608,12 +18800,14 @@ async function publishAll() {
           const path = `audio/sfx-${sfx.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
+          await noteAudioVersion('sfx', sfx, alt, fileName, alt.pendingFile.name, bytes.byteLength);
           alt.remoteFile = fileName; alt.originalFileName = alt.pendingFile.name; alt.pendingFile = null;
           log(tr('uploadedPath', { path }), 'ok');
         }
       }
     }
 
+    await noteRestoredAudioVersions();
     const data = buildDataSnapshot(effectivePlan, buildVersion);
     // Écriture en base : la seule source de vérité du site public. Si une écriture échoue, la publication s'arrête
     // là (l'exception remonte au catch de publishAll()) avec la liste des éléments en échec.

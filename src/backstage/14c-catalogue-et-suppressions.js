@@ -49,12 +49,15 @@ async function deleteRemovedCatalogItems() {
   const removed = removedCatalogItems();
   const blocked = [], retired = [], errors = [];
   for (const item of removed) {
+    // Anciennes versions audio : lues AVANT la suppression (leurs lignes partent avec le morceau), effacées avec ses fichiers.
+    const kindOfAudio = item.kind === 'tracks' ? 'track' : item.kind === 'sfx' ? 'sfx' : null;
+    const oldVersions = kindOfAudio ? await audioHistoryKeys(kindOfAudio, item.id) : [];
     const { ok, blocked: isBlocked, retired: isRetired, error } = await item.api()(item.id);
     if (ok && isRetired) {
       retired.push(tr(item.retiredKey, { title: item.title }));
       pendingR2Deletes.delete(item.kind + ':' + item.id); // les fans en ont besoin : ses fichiers restent
     } else if (ok) {
-      (pendingR2Deletes.get(item.kind + ':' + item.id) || []).forEach(r2DeleteFileLogged);
+      [...new Set([...(pendingR2Deletes.get(item.kind + ':' + item.id) || []), ...oldVersions])].forEach(r2DeleteFileLogged);
       pendingR2Deletes.delete(item.kind + ':' + item.id);
     } else if (isBlocked) {
       blocked.push(tr(item.blockedKey, { title: item.title }));
