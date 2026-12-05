@@ -509,6 +509,41 @@ function renderContactBlockItem(container, profile, onSubmit) {
   });
 }
 
+// Bloc « Carte interactive » (5/12) : { type: 'map', mapId, mapTitle, versions: 'latest' | 'all' }. Rien ne se charge avant le clic.
+// ctx.map = { ownerId, adReelId, secret } (fourni par la page AdReel ; absent ailleurs : le bloc ne s'affiche pas).
+let reelMapScripts = null;
+function renderMapBlockItem(container, block, map) {
+  if (!block.mapId || !map || !map.ownerId) return;
+  const el = section(block.mapTitle || tr('map_view_fallbackTitle'), '');
+  const host = document.createElement('div');
+  host.className = 'reel-map';
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'reel-map-open'; btn.textContent = tr('map_view_explore');
+  host.appendChild(btn);
+  btn.onclick = async () => {
+    btn.disabled = true; btn.textContent = tr('map_view_loading');
+    try {
+      if (!window.LayerPitchMapViewer) {
+        reelMapScripts = reelMapScripts || lpLoadScriptsInOrder(['./projet-carte-audio.js', './projet-carte.js', './layerpitch-map-viewer.js']);
+        await reelMapScripts;
+      }
+      const I18N = window.LAYERPITCH_I18N || {};
+      const mapTr = (key, vars) => {
+        const lang = pageLang === 'en' ? 'en' : 'fr';
+        let s = (I18N[lang] && I18N[lang].projects && I18N[lang].projects[key]) || tr(key);
+        Object.keys(vars || {}).forEach(k => { s = s.split('{' + k + '}').join(vars[k]); });
+        return s;
+      };
+      await window.LayerPitchMapViewer.open(host, { ownerId: map.ownerId, adReelId: map.adReelId, blockId: block.id, secret: map.secret, tr: mapTr, lang: pageLang });
+    } catch (e) {
+      console.warn('carte indisponible', e);
+      reelMapScripts = null; btn.disabled = false; btn.textContent = tr('map_view_explore');
+    }
+  };
+  el.appendChild(host);
+  container.appendChild(el);
+}
+
 function renderVideoBlockItem(container, block) {
   if (!block.videos || block.videos.length === 0) return;
   const makeCard = (v) => {
@@ -696,6 +731,7 @@ function reelRenderBlocks(container, blocks, ctx) {
       case 'text': renderTextBlockItem(container, block); break;
       case 'photo': renderPhotoBlockItem(container, block); break;
       case 'video': renderVideoBlockItem(container, block); break;
+      case 'map': renderMapBlockItem(container, block, ctx.map); break;
       case 'packs': renderPacksBlockItem(container, block, ctx.packsById); break;
       case 'collections': renderCollectionsBlockItem(container, block, ctx.collectionsById); break;
       case 'sfx': renderSfxBlockItem(container, block, ctx.sfxById); break;

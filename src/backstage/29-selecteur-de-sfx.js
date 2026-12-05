@@ -400,7 +400,45 @@ function buildVideoCard(block) {
   return card;
 }
 
-const CARD_BUILDERS = { header: buildHeaderCard, bio: buildBioCard, testimonials: buildTestimonialsCard, tracks: buildTracksCard, text: buildTextCard, photo: buildPhotoCard, video: buildVideoCard, packs: buildPacksBlockCard, collections: buildCollectionsBlockCard, sfx: buildSfxBlockCard, socials: buildSocialsBlockCard, linkpreview: buildLinkPreviewBlockCard, contact: buildContactBlockCard };
+// Bloc « Carte interactive » (5/12) : une carte publiée depuis un Projet, et ce que le visiteur en voit.
+function buildMapBlockCard(block) {
+  const { card, body } = makeCardShell(block);
+  let maps = null, failed = false;
+  function render() {
+    if (!maps) { body.innerHTML = `<div class="hint-inline" style="margin:0">${failed ? tr('mapBlockLoadError') : '…'}</div>`; return; }
+    if (!maps.length && !block.mapId) { body.innerHTML = `<div class="hint-inline" style="margin:0">${tr('mapBlockEmpty')}</div><div class="actions"><a class="btn btn-small" style="text-decoration:none" target="_blank" rel="noopener" href="./projets.html?lang=${currentLang()}">${tr('mapBlockOpenProjects')}</a></div>`; return; }
+    const chosen = maps.find(m => m.mapId === block.mapId), known = !!chosen, all = block.versions === 'all';
+    // La carte ne se modifie que dans son Projet : lien direct, dans un autre onglet pour ne pas perdre les réglages non enregistrés.
+    const edit = chosen ? `<div class="actions" style="margin:8px 0"><a class="btn btn-small" style="text-decoration:none" target="_blank" rel="noopener" href="./projet.html?id=${encodeURIComponent(chosen.projectId)}&tab=map&map=${encodeURIComponent(chosen.mapId)}&lang=${currentLang()}">${tr('mapBlockEdit')}</a></div>` : '';
+    body.innerHTML = `<label>${tr('mapBlockPick')}</label>
+      <select data-role="map"><option value="">${tr('mapBlockNone')}</option>${block.mapId && !known ? `<option value="${escapeAttr(block.mapId)}" selected>${escapeHtml(block.mapTitle || tr('mapBlockUntitled'))}</option>` : ''}${maps.map(m => `<option value="${escapeAttr(m.mapId)}" ${m.mapId === block.mapId ? 'selected' : ''}>${escapeHtml(m.projectTitle + ' — ' + (m.title || tr('mapBlockUntitled')))}</option>`).join('')}</select>${edit}
+      <label>${tr('mapBlockTitle')}</label><input type="text" data-role="title" maxlength="80" value="${escapeAttr(block.mapTitle || '')}">
+      <label>${tr('mapBlockVersions')}</label>
+      <select data-role="versions"><option value="latest">${tr('mapBlockLatest')}</option><option value="all" ${all ? 'selected' : ''}>${tr('mapBlockAll')}</option></select>
+      <div class="hint-inline" style="margin:8px 0 0">${tr(all ? 'mapBlockAllHint' : 'mapBlockPublicHint')}</div>`;
+  }
+  body.addEventListener('change', e => {
+    const role = e.target.dataset.role;
+    if (role === 'map') {
+      block.mapId = e.target.value || null;
+      const m = (maps || []).find(x => x.mapId === block.mapId);
+      if (m) block.mapTitle = m.title || '';
+    } else if (role === 'versions') block.versions = e.target.value === 'all' ? 'all' : 'latest';
+    else if (role === 'title') block.mapTitle = e.target.value;
+    else return;
+    hasUnsavedEdits = true;
+    refreshAllBlockSummaries();
+    render();
+  });
+  render();
+  Promise.resolve()
+    .then(() => window.LayerPitchSupabaseClient.getClient().rpc('list_my_published_maps'))
+    .then(r => { if (r.error) throw r.error; maps = r.data || []; render(); })
+    .catch(e => { console.warn('cartes publiées', e); failed = true; render(); });
+  return card;
+}
+
+const CARD_BUILDERS = { map: buildMapBlockCard, header: buildHeaderCard, bio: buildBioCard, testimonials: buildTestimonialsCard, tracks: buildTracksCard, text: buildTextCard, photo: buildPhotoCard, video: buildVideoCard, packs: buildPacksBlockCard, collections: buildCollectionsBlockCard, sfx: buildSfxBlockCard, socials: buildSocialsBlockCard, linkpreview: buildLinkPreviewBlockCard, contact: buildContactBlockCard };
 
 function renderImgPreview(el, pendingFile, remoteFile) {
   if (pendingFile) el.innerHTML = `<img src="${URL.createObjectURL(pendingFile)}">`;
@@ -850,6 +888,15 @@ document.getElementById('btnAddSfxBlock').addEventListener('click', () => {
   blockCards[b.id] = buildCardForBlock(b);
   hasUnsavedEdits = true;
   trackBackstageEvent('block_add', { blockType: 'sfx' });
+  layoutBlocks();
+});
+document.getElementById('btnAddMapBlock').addEventListener('click', () => {
+  if (!flagOpen('adreel_map')) return;
+  const b = { id: genId(), type: 'map', mapId: null, mapTitle: '', versions: 'latest' };
+  blocks.push(b);
+  blockCards[b.id] = buildCardForBlock(b);
+  hasUnsavedEdits = true;
+  trackBackstageEvent('block_add', { blockType: 'map' });
   layoutBlocks();
 });
 document.getElementById('btnAddSocialsBlock').addEventListener('click', () => {

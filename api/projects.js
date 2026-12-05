@@ -35,6 +35,11 @@
     listMaps: id => rpc('list_project_maps', { p_project_id: id }),
     saveMap: (id, p) => rpc('save_project_map', { p_project_id: id, p }),
     deleteMap: mapId => rpc('delete_project_map', { p_map_id: mapId }),
+    // Cartes dans les AdReels (5/12, migration 20261205010000) : copies datées d'une carte.
+    mapPublications: mapId => rpc('list_map_publications', { p_map_id: mapId }),
+    publishMap: (mapId, label) => rpc('publish_project_map', { p_map_id: mapId, p_label: label || '' }),
+    setMapPublication: (id, label, hidden) => rpc('set_map_publication', { p_publication_id: id, p_label: label, p_hidden: !!hidden }),
+    publishedMaps: () => rpc('list_my_published_maps'),
     // Sections (7/10, migration 20261007030000) : arbre libre ; un objet peut être dans plusieurs sections ; sans section = « Sans section ».
     // list rend { sections: [{ id, parentId, title, position }], links: [{ sectionId, assetId }] }.
     sections: id => rpc('list_project_sections', { p_project_id: id }),

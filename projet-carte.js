@@ -541,6 +541,9 @@
       .lm-wrap.lib-c #lmLibPanel > .lm-collapse, .lm-wrap.insp-c #lmInspPanel > .lm-collapse { flex-direction: column; padding: 10px 0; justify-content: flex-start; align-items: center; }
       .lm-wrap.lib-c #lmLibPanel .lm-vlabel, .lm-wrap.insp-c #lmInspPanel .lm-vlabel { writing-mode: vertical-rl; }
       .lm-side { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; max-height: 640px; overflow: auto; }
+      .lm-viewer > .card:first-child h2, .lm-viewer > .card:first-child .hint, .lm-viewer #lmPick, .lm-viewer .lm-panel, .lm-viewer #lmSettings, .lm-viewer .lm-keys + .lm-sep, .lm-viewer .lm-status, .lm-viewer .lm-toolbar ~ p.hint { display: none; }
+      .lm-viewer .lm-wrap, .lm-viewer .lm-wrap.lib-c, .lm-viewer .lm-wrap.insp-c, .lm-viewer .lm-wrap.lib-c.insp-c { grid-template-columns: minmax(0, 1fr); }
+      .lm-pub { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; } .lm-pub details { flex-basis: 100%; } .lm-pub .lm-pubrow { display: flex; gap: 8px; align-items: center; margin-top: 6px; } .lm-pub .lm-pubrow input[type=text] { flex: 1; max-width: 280px; }
       .lm-toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
       .lm-canvas { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; height: 600px; overflow: hidden; position: relative; touch-action: none; cursor: grab;
         background-image: radial-gradient(var(--border) 1px, transparent 1px); background-size: 24px 24px; }
@@ -642,6 +645,7 @@
   }
   function mount(host, ctx) {
     ensureStyle();
+    host.classList.toggle('lm-viewer', !!ctx.viewer); // visiteur d'un AdReel (5/12) : la balade seule, rien ne se modifie
     host.classList.toggle('lm-fill', !!ctx.fill); // fenêtre détachée : la carte remplit la fenêtre, sans titre ni introduction
     const tr = ctx.tr;
     const ask = ctx.ask || ((m, v) => askText(m, v, { ok: tr('map_ok'), cancel: tr('map_cancel') }));
@@ -715,7 +719,7 @@
       if (r && r.error) { st.dirty = true; setStatus(tr('map_saveError', { message: r.error })); return; }
       if (r && r.id && m.isNew) { const was = m.id; m.id = r.id; m.isNew = false; if (st.current === was) st.current = r.id; }
       setStatus(st.dirty ? tr('map_saving') : tr('map_saved'));
-      if (st.dirty) flush();
+      if (st.dirty) flush(); else renderPublication(); // le repère « modifications non publiées » suit l'enregistrement
     }
 
     // ---- Rendu général
@@ -728,10 +732,43 @@
           ${cur() && ctx.canEdit ? `<button class="btn" id="lmRename" type="button">${esc(tr('map_rename'))}</button>${ctx.downloadFiles ? `<button class="btn" id="lmDownload" type="button" title="${esc(tr('map_downloadHint'))}">⬇ ${esc(tr('map_download'))}</button>` : ''}${ctx.linkSections ? `<button class="btn" data-adv id="lmLinkSec" type="button" title="${esc(tr('map_linkSectionsHint'))}">🗂 ${esc(tr('map_linkSections'))}${ctx.linkedNames && ctx.linkedNames(cur()) ? ' · ' + esc(ctx.linkedNames(cur())) : ''}</button>` : ''}<button class="btn danger" id="lmDelete" type="button">${esc(tr('map_delete'))}</button>` : ''}
           <span class="lm-status">${esc(st.status)}</span>
           <span class="lm-viewbtns">${cur() ? `<button class="btn${st.maximized ? ' primary' : ''}" id="lmMax" type="button" title="${esc(tr(st.maximized ? 'map_fullscreenExitHint' : 'map_fullscreenHint'))}">${st.maximized ? '🗗' : '⛶'} ${esc(tr(st.maximized ? 'map_fullscreenExit' : 'map_fullscreen'))}</button>` : ''}${cur() && ctx.detach ? `<button class="btn" data-adv id="lmDetach" type="button" title="${esc(tr('map_detachHint'))}">⧉ ${esc(tr('map_detach'))}</button>` : ''}${ctx.attach ? `<button class="btn" id="lmAttach" type="button" title="${esc(tr('map_attachHint'))}">↩ ${esc(tr('map_attach'))}</button>` : ''}</span>
-        </div></div>
+        </div>${ctx.publication && cur() && !cur().isNew ? '<div class="lm-pub" id="lmPub"></div>' : ''}</div>
         ${map ? editorHtml(map) : `<div class="card"><div class="empty">${esc(tr('map_none'))}</div></div>`}`;
-      wireHeader();
+      wireHeader(); renderPublication();
       if (map) { if (audio) audio.setMap(map); wireEditor(map); sizeCanvas(); drawCanvas(); renderInspector(); renderLibrary(); renderSettings(); refreshNow(); }
+    }
+    // ---- Publication pour les AdReels (5/12) : copies datées ; ctx.publication = { list, publish, set } (fourni par projet.html).
+    let pubInfo = null, pubSeq = 0;
+    async function renderPublication(reload = true) {
+      const box = host.querySelector('#lmPub'), m = cur(); if (!box || !ctx.publication || !m) return;
+      if (reload || !pubInfo || pubInfo.mapId !== m.id) {
+        const seq = ++pubSeq, r = await ctx.publication.list(m.id);
+        if (seq !== pubSeq) return;
+        pubInfo = r && r.data ? Object.assign({ mapId: m.id }, r.data) : null;
+      }
+      const el = host.querySelector('#lmPub'); if (!el) return;
+      if (!pubInfo || (!pubInfo.canPublish && !pubInfo.publications.length)) { el.innerHTML = ''; return; }
+      const list = pubInfo.publications, date = p => new Date(p.createdAt).toLocaleString(ctx.lang || undefined, { dateStyle: 'medium', timeStyle: 'short' });
+      const state = !list.length ? tr('map_pubNever') : pubInfo.dirty ? tr('map_pubDirty') : tr('map_pubUpToDate', { date: date(list[0]) });
+      const open = !!(el.querySelector('details') && el.querySelector('details').open);
+      el.innerHTML = `<span class="hint" style="margin:0"><b>${esc(tr('map_pubTitle'))}</b> — ${esc(state)}</span>
+        ${pubInfo.canPublish && (!list.length || pubInfo.dirty || list[0].hidden) ? `<button type="button" class="btn primary" id="lmPublish">${esc(tr(list.length ? 'map_pubUpdate' : 'map_pubFirst'))}</button>` : ''}
+        ${list.length ? `<details${open ? ' open' : ''}><summary style="cursor:pointer">${esc(tr('map_pubVersions', { n: list.length }))}</summary>${list.map(p => `<div class="lm-pubrow" data-pub="${esc(p.id)}"><span class="hint" style="margin:0">${esc(date(p))}</span><input type="text" maxlength="80" value="${esc(p.label)}" placeholder="${esc(tr('map_pubName'))}"${pubInfo.canPublish ? '' : ' disabled'}><label style="margin:0"><input type="checkbox"${p.hidden ? ' checked' : ''}${pubInfo.canPublish ? '' : ' disabled'}> ${esc(tr('map_pubHidden'))}</label></div>`).join('')}</details>` : ''}`;
+      const btn = el.querySelector('#lmPublish');
+      if (btn) btn.onclick = async () => {
+        btn.disabled = true; clearTimeout(saveTimer); await flush();
+        const r = await ctx.publication.publish(m.id, '');
+        if (r && r.error) setStatus(tr('map_saveError', { message: r.error }));
+        renderPublication();
+      };
+      el.querySelectorAll('[data-pub]').forEach(row => {
+        const name = row.querySelector('input[type=text]'), hide = row.querySelector('input[type=checkbox]');
+        name.onchange = hide.onchange = async () => {
+          const r = await ctx.publication.set(row.dataset.pub, name.value, hide.checked);
+          if (r && r.error) setStatus(tr('map_saveError', { message: r.error }));
+          renderPublication();
+        };
+      });
     }
     // ---- Plein écran et fenêtre détachée (05/11 : « sur mon ordi, c'est souvent trop petit »)
     // Plein écran : la carte (éditeur entier) passe au premier plan et occupe tout l'écran (API plein écran du navigateur, sinon toute la
@@ -1713,7 +1750,9 @@
 
     render();
     fit();
-    return { flush, state: st, render, audio, setLibraries(libs) { ctx.libraries = libs; renderLibrary(); }, destroy() { clearTimeout(saveTimer); stopWalk(); host.onkeydown = null; host.onkeyup = null; host.classList.remove('lm-fill'); if (audio) audio.stop(0.2);
+    // Visiteur qui change de version (5/12) : se remettre au même élément s'il existe encore.
+    const standAt = pos => { const map = curData(); if (!st.play || !audio || !map || !pos || !targetOf(map, pos)) return; if (hasZones(map)) { const p = pointOf(map, pos); if (p) placeAvatar(p); } else { st.sel = { kind: pos.kind, id: pos.id }; startFromSelection(); } };
+    return { flush, state: st, render, audio, standAt, setLibraries(libs) { ctx.libraries = libs; renderLibrary(); }, destroy() { clearTimeout(saveTimer); stopWalk(); host.onkeydown = null; host.onkeyup = null; host.classList.remove('lm-fill'); if (audio) audio.stop(0.2);
       window.removeEventListener('resize', onResize); document.removeEventListener('fullscreenchange', onFsChange); document.removeEventListener('webkitfullscreenchange', onFsChange);
       if (st.maximized) { st.leavingFs = true; host.classList.remove('lm-max'); if (fsEl() === host && document.exitFullscreen) document.exitFullscreen().catch(() => {}); } } };
   }

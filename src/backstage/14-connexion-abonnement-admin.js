@@ -164,6 +164,7 @@ const ADMIN_ONLY_MARK_TARGETS = {
   shop: ['#navLinkCatalog'],
   adreel_socials: ['#btnAddSocialsBlock'],
   adreel_link_preview_block: ['#btnAddLinkPreviewBlock'],
+  adreel_map: ['#btnAddMapBlock'],
   bulk_drop: ['#libraryFolderImport', '#sfxLibraryDrop']
 };
 function renderAdminOnlyMarks(isAdmin) {
@@ -254,6 +255,9 @@ async function renderAdminOnlyPanels(session) {
   // Bloc invisible « Aperçu du lien » (22/11) : même règle, admin seulement jusqu'au feu vert ; grisé quand l'AdReel en a déjà un.
   const linkPreviewBlockBtn = document.getElementById('btnAddLinkPreviewBlock');
   if (linkPreviewBlockBtn) linkPreviewBlockBtn.hidden = !flagOpen('adreel_link_preview_block');
+  // Bloc « Carte interactive » (5/12) : admin seulement jusqu'au feu vert 'adreel_map'.
+  const mapBlockBtn = document.getElementById('btnAddMapBlock');
+  if (mapBlockBtn) mapBlockBtn.hidden = !flagOpen('adreel_map');
   const folderImportHost = document.getElementById('libraryFolderImport');
   if (folderImportHost) folderImportHost.hidden = !flagOpen('bulk_drop'); // import d'un dossier -> morceau (11/10), même feu vert que les dépôts groupés
   if (typeof refreshPendingImports === 'function') refreshPendingImports(); // imports déposés par un assistant IA (feu vert assistant_import)

@@ -80,6 +80,7 @@ function reelRenderBlocks(container, blocks, ctx) {
       case 'text': renderTextBlockItem(container, block); break;
       case 'photo': renderPhotoBlockItem(container, block); break;
       case 'video': renderVideoBlockItem(container, block); break;
+      case 'map': renderMapBlockItem(container, block, ctx.map); break;
       case 'packs': renderPacksBlockItem(container, block, ctx.packsById); break;
       case 'collections': renderCollectionsBlockItem(container, block, ctx.collectionsById); break;
       case 'sfx': renderSfxBlockItem(container, block, ctx.sfxById); break;
