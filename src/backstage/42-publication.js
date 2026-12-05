@@ -453,6 +453,7 @@ async function publishAll() {
         const path = `audio/${track.id}/${fileName}`;
         log(tr('uploadingPath', { path }));
         await r2PutFile(path, bytes, 'audio/ogg');
+        await noteAudioVersion('track', track, layer, fileName, layer.pendingFile.name, bytes.byteLength);
         layer.remoteFile = fileName; layer.originalFileName = layer.pendingFile.name; layer.pendingFile = null; layer._measure = measure;
         log(tr('uploadedPath', { path }), 'ok');
       }
@@ -464,6 +465,7 @@ async function publishAll() {
         const path = `audio/${track.id}/${fileName}`;
         log(tr('uploadingPath', { path }));
         await r2PutFile(path, bytes, 'audio/ogg');
+        await noteAudioVersion('track', track, track.intro, fileName, track.intro.pendingFile.name, bytes.byteLength);
         track.intro.remoteFile = fileName; track.intro.originalFileName = track.intro.pendingFile.name; track.intro.pendingFile = null; track.intro._measure = measure;
         log(tr('uploadedPath', { path }), 'ok');
       }
@@ -475,6 +477,7 @@ async function publishAll() {
         const path = `audio/${track.id}/${fileName}`;
         log(tr('uploadingPath', { path }));
         await r2PutFile(path, bytes, 'audio/ogg');
+        await noteAudioVersion('track', track, track.outro, fileName, track.outro.pendingFile.name, bytes.byteLength);
         track.outro.remoteFile = fileName; track.outro.originalFileName = track.outro.pendingFile.name; track.outro.pendingFile = null; track.outro._measure = measure;
         log(tr('uploadedPath', { path }), 'ok');
       }
@@ -490,6 +493,7 @@ async function publishAll() {
           const path = `audio/${track.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
+          await noteAudioVersion('track', track, alt, fileName, alt.pendingFile.name, bytes.byteLength);
           alt.remoteFile = fileName; alt.originalFileName = alt.pendingFile.name; alt.pendingFile = null; alt._measure = measure;
           log(tr('uploadedPath', { path }), 'ok');
         }
@@ -506,6 +510,7 @@ async function publishAll() {
           const path = `audio/${track.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
+          await noteAudioVersion('track', track, opt.transition, fileName, opt.transition.pendingFile.name, bytes.byteLength);
           opt.transition.remoteFile = fileName; opt.transition.originalFileName = opt.transition.pendingFile.name; opt.transition.pendingFile = null; opt.transition._measure = measure;
           log(tr('uploadedPath', { path }), 'ok');
         }
@@ -519,6 +524,7 @@ async function publishAll() {
           const path = `audio/${track.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
+          await noteAudioVersion('track', track, section.transition, fileName, section.transition.pendingFile.name, bytes.byteLength);
           section.transition.remoteFile = fileName; section.transition.originalFileName = section.transition.pendingFile.name; section.transition.pendingFile = null; section.transition._measure = measure;
           log(tr('uploadedPath', { path }), 'ok');
         }
@@ -530,6 +536,7 @@ async function publishAll() {
           const path = `audio/${track.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
+          await noteAudioVersion('track', track, branch.transition, fileName, branch.transition.pendingFile.name, bytes.byteLength);
           branch.transition.remoteFile = fileName; branch.transition.originalFileName = branch.transition.pendingFile.name; branch.transition.pendingFile = null; branch.transition._measure = measure;
           log(tr('uploadedPath', { path }), 'ok');
         }
@@ -545,6 +552,7 @@ async function publishAll() {
             const path = `audio/${track.id}/${fileName}`;
             log(tr('uploadingPath', { path }));
             await r2PutFile(path, bytes, 'audio/ogg');
+            await noteAudioVersion('track', track, alt, fileName, alt.pendingFile.name, bytes.byteLength);
             alt.remoteFile = fileName; alt.originalFileName = alt.pendingFile.name; alt.pendingFile = null; alt._measure = measure;
             log(tr('uploadedPath', { path }), 'ok');
           }
@@ -562,6 +570,7 @@ async function publishAll() {
           const path = `audio/${track.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
+          await noteAudioVersion('track', track, loop, fileName, loop.pendingFile.name, bytes.byteLength);
           loop.remoteFile = fileName; loop.originalFileName = loop.pendingFile.name; loop.pendingFile = null; loop._measure = measure;
           log(tr('uploadedPath', { path }), 'ok');
         }
@@ -575,6 +584,7 @@ async function publishAll() {
           const transPath = `audio/${track.id}/${transFileName}`;
           log(tr('uploadingPath', { path: transPath }));
           await r2PutFile(transPath, transBytes, 'audio/ogg');
+          await noteAudioVersion('track', track, loop.transition, transFileName, loop.transition.pendingFile.name, transBytes.byteLength);
           loop.transition.remoteFile = transFileName; loop.transition.originalFileName = loop.transition.pendingFile.name; loop.transition.pendingFile = null;
           log(tr('uploadedPath', { path: transPath }), 'ok');
         }
@@ -599,12 +609,14 @@ async function publishAll() {
           const path = `audio/sfx-${sfx.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
+          await noteAudioVersion('sfx', sfx, alt, fileName, alt.pendingFile.name, bytes.byteLength);
           alt.remoteFile = fileName; alt.originalFileName = alt.pendingFile.name; alt.pendingFile = null;
           log(tr('uploadedPath', { path }), 'ok');
         }
       }
     }
 
+    await noteRestoredAudioVersions();
     const data = buildDataSnapshot(effectivePlan, buildVersion);
     // Écriture en base : la seule source de vérité du site public. Si une écriture échoue, la publication s'arrête
     // là (l'exception remonte au catch de publishAll()) avec la liste des éléments en échec.

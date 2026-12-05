@@ -30,7 +30,7 @@
     profiles.id
     ad_reel_folders.owner_id ad_reels.owner_id ad_reel_contacts.owner_id media_prefix_claims.composer_id media_prefix_claims.studio_id admin_message_reads.composer_id analytics_events.owner_id collections.owner_id composer_handle_aliases.composer_id
     assistant_tokens.composer_id pending_imports.composer_id composer_directory_tags.composer_id composer_videos.owner_id contact_messages.owner_id credit_payouts.composer_id invoices.composer_id packs.owner_id settings.owner_id sfx_folders.owner_id
-    sfx_library.owner_id socials.owner_id track_folders.owner_id tracks.owner_id video_capture_versions.owner_id video_captures.owner_id video_export_history.owner_id
+    audio_file_versions.owner_id sfx_library.owner_id socials.owner_id track_folders.owner_id tracks.owner_id video_capture_versions.owner_id video_captures.owner_id video_export_history.owner_id
     composer_videos.owner_studio_id video_captures.owner_studio_id video_capture_versions.owner_studio_id video_export_history.owner_studio_id
     invoices.studio_id projects.owner_studio_id studio_credit_ledger.studio_id studio_custom_packs.studio_id studio_members.studio_id`.split(/\s+/).filter(Boolean));
   const fks = await q(`select c.conrelid::regclass::text as tbl, a.attname as col from pg_constraint c join pg_attribute a on a.attrelid = c.conrelid and a.attnum = any(c.conkey)

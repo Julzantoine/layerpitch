@@ -165,7 +165,8 @@ const ADMIN_ONLY_MARK_TARGETS = {
   adreel_socials: ['#btnAddSocialsBlock'],
   adreel_link_preview_block: ['#btnAddLinkPreviewBlock'],
   adreel_map: ['#btnAddMapBlock'],
-  bulk_drop: ['#libraryFolderImport', '#sfxLibraryDrop']
+  bulk_drop: ['#libraryFolderImport', '#sfxLibraryDrop'],
+  audio_history: ['.lp-audio-history-btn']
 };
 function renderAdminOnlyMarks(isAdmin) {
   document.querySelectorAll('.lp-admin-only').forEach(el => { el.classList.remove('lp-admin-only'); el.removeAttribute('data-admin-only-flag'); });

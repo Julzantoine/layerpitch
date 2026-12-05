@@ -8,8 +8,8 @@
 <base href="/">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="atelierPageTitle">LayerPitch — Atelier vidéo</title>
-<link rel="stylesheet" href="player.css?v=1796470130182">
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796470130182">
+<link rel="stylesheet" href="player.css?v=1796471930686">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796471930686">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 
@@ -687,21 +687,21 @@ body.lp-ui-simple [data-adv], body.lp-ui-simple .vct-track-group-head { display:
 </dialog>
 
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-i18n.js?v=1796470130182"></script>
-<script src="layerpitch-help.js?v=1796470130182"></script>
-<script src="layerpitch-help-engine.js?v=1796470130182"></script>
-<script src="layerpitch-notify.js?v=1796470130182"></script>
-<script src="layerpitch-image-resize.js?v=1796470130182"></script>
-<script src="layerpitch-version-check.js?v=1796470130182"></script>
-<script src="public-page.js?v=1796470130182"></script>
-<script src="player.js?v=1796470130182"></script>
-<script src="capture-plan.js?v=1796470130182"></script>
-<script src="capture-render.js?v=1796470130182"></script>
-<script src="capture-retarget.js?v=1796470130182"></script>
-<script src="layerpitch-av-sync.js?v=1796470130182"></script>
-<script src="capture-versioning.js?v=1796470130182"></script>
-<script src="layerpitch-guide.js?v=1796470130182"></script>
-<script src="atelier-lecons.js?v=1796470130182"></script>
+<script src="layerpitch-i18n.js?v=1796471930686"></script>
+<script src="layerpitch-help.js?v=1796471930686"></script>
+<script src="layerpitch-help-engine.js?v=1796471930686"></script>
+<script src="layerpitch-notify.js?v=1796471930686"></script>
+<script src="layerpitch-image-resize.js?v=1796471930686"></script>
+<script src="layerpitch-version-check.js?v=1796471930686"></script>
+<script src="public-page.js?v=1796471930686"></script>
+<script src="player.js?v=1796471930686"></script>
+<script src="capture-plan.js?v=1796471930686"></script>
+<script src="capture-render.js?v=1796471930686"></script>
+<script src="capture-retarget.js?v=1796471930686"></script>
+<script src="layerpitch-av-sync.js?v=1796471930686"></script>
+<script src="capture-versioning.js?v=1796471930686"></script>
+<script src="layerpitch-guide.js?v=1796471930686"></script>
+<script src="atelier-lecons.js?v=1796471930686"></script>
 <script>
 const { escapeHtml, linkify, renderTracksBlock, setupContrastToggle, setupNightModeToggle, section } = window.LayerPlayerCore;
 
@@ -3377,10 +3377,21 @@ function openCapturePanel(file, opts) {
     if (!savedCaptureId || versioningLevelForHistory() !== 'saved') { historyEl.hidden = true; return; }
     const { data, error } = await window.LayerPitchSupabaseClient.getClient().rpc('list_video_export_history', withStudio({ p_capture_id: savedCaptureId }));
     if (error || !data || !data.length) { historyEl.hidden = true; historyEl.innerHTML = ''; return; }
+    // Nom de chaque version, le même que dans le menu des versions (sans titre : « Alternative n° », comptée à partir de 2).
+    let versions = [];
+    if (data.some(h => h.versionId)) {
+      const res = await window.LayerPitchSupabaseClient.getClient().rpc('list_video_capture_versions', withStudio({ p_capture_id: savedCaptureId }));
+      versions = res.data || [];
+    }
+    const versionName = id => {
+      const i = versions.findIndex(v => v.id === id);
+      if (i < 0) return tr('captureHistoryVersion');
+      return window.LayerPlayerCore.escapeHtml(versions[i].title || tr('altDefaultName').replace('{n}', String(i + 2)));
+    };
     historyEl.hidden = false;
     historyEl.setAttribute('data-adv', '');
     historyEl.innerHTML = `<div class="video-capture-count">${tr('captureHistoryTitle')}</div>` + data.map(h => `
-      <div class="video-capture-history-row"><span>${new Date(h.createdAt).toLocaleString()}${h.versionId ? ' · ' + tr('captureHistoryVersion') : ' · ' + tr('captureHistoryMontage')}${h.sizeBytes ? ' · ' + (h.sizeBytes / 1048576).toFixed(1) + ' Mo' : ''}</span>
+      <div class="video-capture-history-row"><span>${new Date(h.createdAt).toLocaleString()}${h.versionId ? ' · ' + versionName(h.versionId) : ' · ' + tr('captureHistoryMontage')}${h.sizeBytes ? ' · ' + (h.sizeBytes / 1048576).toFixed(1) + ' Mo' : ''}</span>
         <a class="video-capture-download-btn" href="${h.url}" target="_blank" rel="noopener">${tr('captureHistoryView')}</a>
         <button type="button" class="video-capture-download-btn" data-restore="${h.id}">${tr('captureHistoryRestore')}</button></div>`).join('');
   }

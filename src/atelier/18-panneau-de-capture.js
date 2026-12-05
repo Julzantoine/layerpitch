@@ -355,10 +355,21 @@ function openCapturePanel(file, opts) {
     if (!savedCaptureId || versioningLevelForHistory() !== 'saved') { historyEl.hidden = true; return; }
     const { data, error } = await window.LayerPitchSupabaseClient.getClient().rpc('list_video_export_history', withStudio({ p_capture_id: savedCaptureId }));
     if (error || !data || !data.length) { historyEl.hidden = true; historyEl.innerHTML = ''; return; }
+    // Nom de chaque version, le même que dans le menu des versions (sans titre : « Alternative n° », comptée à partir de 2).
+    let versions = [];
+    if (data.some(h => h.versionId)) {
+      const res = await window.LayerPitchSupabaseClient.getClient().rpc('list_video_capture_versions', withStudio({ p_capture_id: savedCaptureId }));
+      versions = res.data || [];
+    }
+    const versionName = id => {
+      const i = versions.findIndex(v => v.id === id);
+      if (i < 0) return tr('captureHistoryVersion');
+      return window.LayerPlayerCore.escapeHtml(versions[i].title || tr('altDefaultName').replace('{n}', String(i + 2)));
+    };
     historyEl.hidden = false;
     historyEl.setAttribute('data-adv', '');
     historyEl.innerHTML = `<div class="video-capture-count">${tr('captureHistoryTitle')}</div>` + data.map(h => `
-      <div class="video-capture-history-row"><span>${new Date(h.createdAt).toLocaleString()}${h.versionId ? ' · ' + tr('captureHistoryVersion') : ' · ' + tr('captureHistoryMontage')}${h.sizeBytes ? ' · ' + (h.sizeBytes / 1048576).toFixed(1) + ' Mo' : ''}</span>
+      <div class="video-capture-history-row"><span>${new Date(h.createdAt).toLocaleString()}${h.versionId ? ' · ' + versionName(h.versionId) : ' · ' + tr('captureHistoryMontage')}${h.sizeBytes ? ' · ' + (h.sizeBytes / 1048576).toFixed(1) + ' Mo' : ''}</span>
         <a class="video-capture-download-btn" href="${h.url}" target="_blank" rel="noopener">${tr('captureHistoryView')}</a>
         <button type="button" class="video-capture-download-btn" data-restore="${h.id}">${tr('captureHistoryRestore')}</button></div>`).join('');
   }
