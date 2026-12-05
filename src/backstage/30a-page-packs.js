@@ -75,17 +75,15 @@ function packRenderFrame(container, entrySelected) {
     <div class="nn-pack-label">${tr('packFrameLabel')}</div>
     <div class="nn-pack-row">
       ${pack ? `<select data-role="packPick">${packs.map((p, n) => `<option value="${escapeAttr(p.id)}"${n === i ? ' selected' : ''}>${escapeHtml(packName(p, n))}</option>`).join('')}</select>` : ''}
+      ${pack ? packBadgesHtml(pack) : ''}
+      ${pack ? `<button class="btn btn-small nn-main" data-action="copy-pack-url" data-pi="${i}" type="button">${tr('copyLink')}</button>` : ''}
       <span data-slot="add"></span>
-      ${pack ? `<button class="btn btn-small btn-danger" data-action="remove-pack" data-pi="${i}" type="button">${tr('deleteShort')}</button>${packBadgesHtml(pack)}` : ''}
+      ${pack ? `<button class="btn btn-small nn-quiet" data-action="preview-pack" data-pi="${i}" type="button" title="${escapeAttr(tr('previewHint'))}">${tr('previewBtn')}</button>
+        ${nnMoreHtml(`<button class="btn btn-small" data-action="share-pack-url" data-pi="${i}" type="button">${tr('shareBtn')}</button><button class="btn btn-small" data-action="embed-pack" data-pi="${i}" type="button">${tr('embedBtn')}</button><button class="btn btn-small btn-danger" data-action="remove-pack" data-pi="${i}" type="button">${tr('deleteShort')}</button>`)}` : ''}
     </div>
     ${pack ? `
-      <div class="nn-pack-linklabel">${tr('packDirectLinkLabel')}</div>
       <div class="nn-pack-row">
         <div id="packUrlBox_${pack.id}" class="nn-pack-url"></div>
-        <button class="btn btn-small" data-action="preview-pack" data-pi="${i}" type="button" title="${escapeAttr(tr('previewHint'))}">${tr('previewBtn')}</button>
-        <button class="btn btn-small" data-action="copy-pack-url" data-pi="${i}" type="button">${tr('copyLink')}</button>
-        <button class="btn btn-small" data-action="share-pack-url" data-pi="${i}" type="button">${tr('shareBtn')}</button>
-        <button class="btn btn-small" data-action="embed-pack" data-pi="${i}" type="button">${tr('embedBtn')}</button>
       </div>` : ''}`;
   container.appendChild(head);
   let skillsSlot = null;

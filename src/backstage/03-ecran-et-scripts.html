@@ -42,7 +42,7 @@
     <button class="btn btn-small" id="btnAdminPreviewReset" type="button" data-i18n="adminPreviewReset">Revenir en Admin</button>
   </div>
   <div class="page-top-row">
-    <h1 data-i18n="pageTitle">LayerPitch — Backstage</h1>
+    <h1 class="lp-logo-title"><span class="lp-logo" role="img" aria-label="LayerPitch"></span><span>Backstage</span></h1>
     <div class="global-actions-bar">
       <button class="btn" id="btnPreview" type="button" data-i18n-title="previewHint" data-i18n="previewBtn" title="Ouvre un aperçu en direct de tes modifications non publiées.">Prévisualiser</button>
       <button class="btn btn-primary" id="btnPublish" disabled data-i18n-title="publishDisabledUntilLoadHint" data-i18n="publishBtn" title="Désactivé tant que le chargement initial n'a pas réussi, pour éviter d'écraser les données déjà publiées.">Sauvegarder / publier</button>
@@ -183,7 +183,7 @@
       <div class="sidebar-adreel-group">
         <div class="nav-section-label" data-i18n="navSite">AdReel en édition</div>
         <div class="sidebar-adreel-selector">
-          <select id="adReelSelect"></select>
+          <select id="adReelSelect" data-lp-picker="adreel"></select>
           <div class="sidebar-adreel-actions">
             <button class="btn" id="btnAddAdReel" type="button" data-i18n-title="newAdreelTitle" data-i18n="addNew" title="Nouvel AdReel">+ Nouveau</button>
             <button class="btn btn-danger" id="btnDeleteAdReel" type="button" data-i18n-title="deleteAdreelTitle" data-i18n="deleteShort" title="Supprimer cet AdReel">Suppr.</button>
@@ -301,6 +301,10 @@
       </a>
       <a class="nav-item" id="navLinkInvitations" href="invitation.html">
         <span class="nav-item-label"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM22 6l-10 7L2 6"/></svg><span data-i18n="navInvitations">Invitations</span></span>
+      </a>
+      <!-- Achats d'un compte sans studio (03/12) ; avec un studio ouvert, c'est « Mes achats » de la rubrique Studio. -->
+      <a class="nav-item" id="navLinkLibrary" href="library.html" hidden>
+        <span class="nav-item-label"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/></svg><span data-i18n="navLibraryLink">Ma bibliothèque</span></span>
       </a>
       <a class="nav-item" id="navLinkAccount" href="mon-compte.html">
         <span class="nav-item-label"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8"/></svg><span data-i18n="navMyAccount">Mon compte</span></span>
@@ -674,6 +678,7 @@
           <button class="btn btn-small" id="btnAddSfxBlock" data-adv data-i18n="addSfxBlock">+ Bloc Sfx</button>
           <button class="btn btn-small" id="btnAddContactBlock" data-i18n="addContactBlock">+ Bloc contact</button>
           <!-- Admin seulement jusqu'au feu vert 'adreel_socials' (28/09) : affiché par renderAdminOnlyPanels(). -->
+          <button class="btn btn-small" id="btnAddMapBlock" data-i18n="addMapBlock" hidden>+ Carte interactive</button>
           <button class="btn btn-small" id="btnAddSocialsBlock" data-adv data-i18n="addSocialsBlock" hidden>+ Bloc réseaux sociaux</button>
           <button class="btn btn-small" id="btnAddLinkPreviewBlock" data-adv data-i18n="addLinkPreviewBlock" hidden>+ Bloc aperçu du lien</button>
         </div>
@@ -796,6 +801,10 @@
               <div data-adv>
                 <label data-i18n="themePlayButtonColorLabel" data-help="playButtonColorAppearance">Couleur des boutons de lecture</label>
                 <input type="color" id="appThemePlayButtonColor">
+              </div>
+              <div data-adv>
+                <label data-i18n="themeAccentColorLabel" data-help="accentColorAppearance">Couleur des commandes</label>
+                <input type="color" id="appThemeAccentColor">
               </div>
             </div>
             <div style="margin-top:14px">
@@ -1081,20 +1090,20 @@
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1796334456710"></script>
-<script src="layerpitch-i18n.js?v=1796334456710"></script>
-<script src="layerpitch-import-engine.js?v=1796334456710"></script>
-<script src="layerpitch-appearance.js?v=1796334456710"></script>
-<script src="layerpitch-font-picker.js?v=1796334456710"></script>
-<script src="layerpitch-album-shared.js?v=1796334456710"></script>
-<script src="layerpitch-album-editor.js?v=1796334456710"></script>
-<script src="layerpitch-shell.js?v=1796334456710"></script>
-<script src="layerpitch-social-icons.js?v=1796334456710"></script>
-<script src="layerpitch-notify.js?v=1796334456710"></script>
-<script src="layerpitch-image-resize.js?v=1796334456710"></script>
-<script src="layerpitch-version-check.js?v=1796334456710"></script>
-<script src="layerpitch-guide.js?v=1796334456710"></script>
-<script src="layerpitch-lesson-previews.js?v=1796334456710"></script>
-<script src="layerpitch-help.js?v=1796334456710"></script>
-<script src="player.js?v=1796334456710"></script>
+<script src="layerpitch-tuto.js?v=1796489971715"></script>
+<script src="layerpitch-i18n.js?v=1796489971715"></script>
+<script src="layerpitch-import-engine.js?v=1796489971715"></script>
+<script src="layerpitch-appearance.js?v=1796489971715"></script>
+<script src="layerpitch-font-picker.js?v=1796489971715"></script>
+<script src="layerpitch-album-shared.js?v=1796489971715"></script>
+<script src="layerpitch-album-editor.js?v=1796489971715"></script>
+<script src="layerpitch-shell.js?v=1796489971715"></script>
+<script src="layerpitch-social-icons.js?v=1796489971715"></script>
+<script src="layerpitch-notify.js?v=1796489971715"></script>
+<script src="layerpitch-image-resize.js?v=1796489971715"></script>
+<script src="layerpitch-version-check.js?v=1796489971715"></script>
+<script src="layerpitch-guide.js?v=1796489971715"></script>
+<script src="layerpitch-lesson-previews.js?v=1796489971715"></script>
+<script src="layerpitch-help.js?v=1796489971715"></script>
+<script src="player.js?v=1796489971715"></script>
 <script>

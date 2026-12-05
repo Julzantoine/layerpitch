@@ -1000,7 +1000,7 @@ const LESSONS = [
   // L'annuaire des compositeurs n'existe PAS encore : le texte final le présente comme « à venir ».
   { id: 'adreel-intro', theme: 'pitch', public: true, reload: true, titleKey: 'liTitle', descKey: 'liDesc', steps: [
     { titleKey: 'liWelcomeTitle', textKey: 'liWelcomeText' },
-    { selector: '#adReelSelect', titleKey: 'liMainTitle', textKey: 'liMainText' },
+    { selector: '#adReelSelectButton, #adReelSelect', titleKey: 'liMainTitle', textKey: 'liMainText' },
     { selector: '#btnAddAdReel', titleKey: 'liNewTitle', textKey: 'liNewText' },
     { selector: '#btnToggleCollapseAllBlocks', titleKey: 'liOpenTitle', textKey: 'liOpenText', done: () => !!document.querySelector('.block-editor-body:not(.collapsed)') },
     { selector: '.block-editor-card[data-type="header"]', titleKey: 'liHeaderTitle', textKey: 'liHeaderText' },

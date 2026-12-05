@@ -160,12 +160,12 @@
   .lp-header-pop[hidden] { display: none; }
   /* Disposition « Backstage » (28/11, mode Projet) : bandeau sur toute la largeur, puis barre de gauche en bloc et contenu,
      mêmes dimensions et mêmes couleurs que layerpitch-backstage.html (src/backstage/02-styles.css). */
-  :where(html.lp-framed) { --backstage-bg: #f7f6f3; --bg-sidebar: #efeee9; }
+  :where(html.lp-framed) { --backstage-bg: #f2f3f5; --bg-sidebar: #e9ebef; }
   html.lp-framed body.lp-shell-on { background: var(--backstage-bg); }
   .lp-header, .lp-framed .lp-nav { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
   .lp-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; position: sticky; top: 12px; z-index: 900; box-sizing: border-box;
     padding: 8px 12px; border-radius: 12px; box-shadow: 0 1px 3px rgba(20,22,28,.08);
-    background: color-mix(in srgb, var(--backstage-bg, #f7f6f3) 72%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
+    background: color-mix(in srgb, var(--backstage-bg, #f2f3f5) 72%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
   .lp-header-title { font-size: 18px; font-weight: 700; color: var(--text, #24262b); }
   .lp-framed .lp-crumbs, .lp-framed .lp-main .page { max-width: none; }
   @media (min-width: 821px) {
@@ -580,6 +580,8 @@
   function wrap() {
     if (document.querySelector('.lp-shell')) return;
     const style = document.createElement('style'); style.textContent = CSS; document.head.appendChild(style);
+    // Logo commun (layerpitch-logo.css) : barre latérale et bandeau.
+    if (!document.querySelector('link[href^="layerpitch-logo.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'layerpitch-logo.css?v=1'; document.head.appendChild(l); }
     const shell = document.createElement('div'); shell.className = 'lp-shell';
     const nav = document.createElement('nav'); nav.className = 'lp-nav'; nav.setAttribute('aria-label', tr('navLabel'));
     const main = document.createElement('div'); main.className = 'lp-main';
@@ -656,6 +658,8 @@
     // Page « Inviter » (17/11) : saisie d'e-mails + choix de la destination (Projet ou équipe studio) ; même feu vert que les Projets.
     if (ctx.flags.projects) common.push({ id: 'inviter', icon: 'inviter', href: 'inviter.html' });
     common.push({ id: 'invitations', icon: 'invitations', href: 'invitation.html', badge: ctx.invitations });
+    // Sans studio, aucune autre entrée ne mène aux achats (03/12). Même id que « Mes achats » : library.html le déclare actif.
+    if (!ctx.studioId) common.push({ id: 'studio.library', icon: 'purchases', href: 'library.html', label: 'item_library' });
     if (ctx.isAdmin && !(ctx.preview && ctx.preview.hideUnreleased)) common.push({ id: 'albums', icon: 'albums', href: 'mes-albums.html' });
     common.push({ id: 'account', icon: 'account', href: 'mon-compte.html', children: [
       { id: 'account.profile', href: 'mon-compte.html?section=profile' },
@@ -691,6 +695,7 @@
     const common = [
       ...(f.projects ? [{ id: 'projects', icon: 'projects', href: 'projets.html', count: true }] : []),
       { id: 'invitations', icon: 'invitations', href: 'invitation.html', badge: ctx.invitations },
+      ...(ctx.studioId ? [] : [{ id: 'studio.library', icon: 'purchases', href: 'library.html', label: 'item_library' }]),
       ...(f.shop ? [{ id: 'shop', icon: 'catalog', href: 'shop.html', label: 'new_shop' }] : []),
       ...(admin ? [{ id: 'albums', icon: 'albums', href: 'mes-albums.html' }] : []),
     ];
@@ -802,7 +807,7 @@
       if (it.soon) return `<span class="lp-item lp-disabled" aria-disabled="true">${body}</span>`;
       return `<a class="lp-item${sub ? ' lp-sub' : ''}" href="${esc(withLang(it.href))}"${state.active === it.id || (!sub && !it.children && isActive(it.id)) ? ' aria-current="page"' : ''}>${body}</a>`;
     };
-    let html = `<div class="lp-nav-top"><a class="lp-nav-brand" href="${esc(withLang(ctx.composerId ? 'layerpitch-backstage.html' : 'mon-compte.html'))}">LayerPitch</a></div>`;
+    let html = `<div class="lp-nav-top"><a class="lp-nav-brand" href="${esc(withLang(ctx.composerId ? 'layerpitch-backstage.html' : 'mon-compte.html'))}" aria-label="LayerPitch"><span class="lp-logo"></span></a></div>`;
     if (fresh) html += newNavHtml(ctx, link);
     else {
       // Tutoriels (21/11) : lien mis en valeur en haut de la barre, pour les compositeurs comme pour les studios ; la page est publique.
@@ -887,7 +892,7 @@
     shell.classList.add('lp-framed'); document.documentElement.classList.add('lp-framed');
     let bar = shell.querySelector(':scope > .lp-header');
     if (!bar) { bar = document.createElement('header'); bar.className = 'lp-header'; shell.insertBefore(bar, shell.firstChild); }
-    bar.innerHTML = `<div class="lp-header-title">${esc(tr(state.header))}</div>
+    bar.innerHTML = `<div class="lp-header-title lp-logo-title"><span class="lp-logo" role="img" aria-label="LayerPitch"></span><span>${esc(tr(state.header).replace(/^LayerPitch\s*—\s*/, ''))}</span></div>
       <div class="lp-header-actions">
         <span class="lp-bell-host" id="lpBellHost"></span>
         <a class="lp-header-btn" href="${esc(withLang('tutoriels.html'))}">${CAP_ICON}<span>${esc(tr('headerTutorial'))}</span></a>

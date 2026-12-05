@@ -25,7 +25,7 @@ function buildPackSelectorWidget(hostEl, selectedIds, onChange, allowExamples) {
     addRow.style.marginTop = '8px';
     if (unselected.length) {
       addRow.innerHTML = `
-        <select data-sel-action="add">
+        <select data-sel-action="add" data-lp-picker="pack">
           <option value="">${tr('addPackOption')}</option>
           ${unselected.map(p => `<option value="${p.id}">${escapeAttr(p.title) || tr('untitledFallback')}</option>`).join('')}
         </select>

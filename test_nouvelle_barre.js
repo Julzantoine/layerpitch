@@ -63,7 +63,7 @@ myFlags = { new_nav: true, projects: true, video_upload: true }; syncNewNav();
 check('feu vert : nouvelle barre posée, bouton visible', !!document.querySelector('.nn-root') && !sw().hidden);
 check('Ressources = Musiques, Sfx, Vidéos', keys('resources').join() === 'library,sfxLibrary,videoLibrary');
 check('Créations = AdReels (une seule ligne), Packs, Collections, Albums, Montage', keys('creations').join() === 'navItemAdreels,packs,collections,albums,navItemMontage');
-check('Commun = Projets, Invitations (une seule ligne), Boutique', keys('common').join() === 'navLinkProjects,navLinkInvitations,navLinkCatalog');
+check('Commun = Projets, Invitations (une seule ligne), Boutique, Bibliothèque', keys('common').join() === 'navLinkProjects,navLinkInvitations,navLinkCatalog,navLinkLibrary');
 check('Audience = Analytics, Ventes et versements, Réseaux sociaux', keys('audience').join() === 'analytics,navLinkSales,socials');
 check('Ventes mène à la section ventes du compte', document.getElementById('navLinkSales').getAttribute('href') === 'mon-compte.html?section=sales');
 check('en bas : Tutoriels, Faire un retour, Compte', [...document.querySelectorAll('.nn-foot .nav-item')].map(e => e.id).join() === 'navItemTutorials,btnOpenFeedback,navLinkAccount');
@@ -75,6 +75,7 @@ check('le cadre de l’AdReel est en haut de la page, plus dans la barre', !!hea
 check('Contenu, Apparence, Gérer les AdReels en onglets de la page', [...tabs().querySelectorAll('.nav-item')].map(e => e.dataset.tab).join() === 'content,appearance,manageAdreels');
 check('sur le Contenu, l’en-tête est affiché et AdReels allumé', head().classList.contains('nn-open') && tabs().classList.contains('nn-open') && document.getElementById('navItemAdreels').classList.contains('active'));
 tabs().querySelector('[data-tab="manageAdreels"]').click();
+check('l’onglet s’appelle « Tous les AdReels »', tabs().querySelector('[data-tab="manageAdreels"] [data-i18n]').dataset.i18n === 'adreelAllTab');
 check('l’onglet Gérer les AdReels ouvre son panneau', document.querySelector('[data-panel="manageAdreels"]').classList.contains('active') && head().classList.contains('nn-open'));
 switchTab('packs');
 check('sur les Packs, l’en-tête disparaît', !head().classList.contains('nn-open') && !tabs().classList.contains('nn-open') && !document.getElementById('navItemAdreels').classList.contains('active'));

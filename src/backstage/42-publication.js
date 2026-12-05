@@ -4,8 +4,14 @@
 // vraie publication : publishAll() a déjà uploadé puis vidé tous les pendingXxxFile avant d'appeler
 // buildDataSnapshot() (voir plus bas), ce repli est donc systématiquement un no-op à ce moment-là --
 // jamais de blob: dans les données réellement publiées.
+// Une seule adresse par fichier (04/12) : l'aperçu en direct reconstruit les données toutes les secondes ; une adresse
+// neuve à chaque fois ferait croire à un changement (rechargement sans fin) et garderait chaque fichier en mémoire.
+const pendingPreviewUrls = new WeakMap();
 function pendingPreviewUrl(file) {
-  return file ? URL.createObjectURL(file) : null;
+  if (!file) return null;
+  let url = pendingPreviewUrls.get(file);
+  if (!url) { url = URL.createObjectURL(file); pendingPreviewUrls.set(file, url); }
+  return url;
 }
 // Nom neuf à chaque envoi d'image (01/12) : réutiliser le nom de l'image remplacée faisait resservir l'ancienne par le
 // cache du navigateur et du serveur de médias.
@@ -155,6 +161,7 @@ function buildDataSnapshot(effectivePlan, publishedAt) {
         else if (b.type === 'packs') out = { id: b.id, type: 'packs', presentation: b.presentation || '', packIds: b.packIds || [] };
         else if (b.type === 'collections') out = { id: b.id, type: 'collections', presentation: b.presentation || '', collectionIds: b.collectionIds || [] };
         else if (b.type === 'sfx') out = { id: b.id, type: 'sfx', sfxIds: b.sfxIds || [] };
+        else if (b.type === 'map') out = { id: b.id, type: 'map', mapId: b.mapId || null, mapTitle: (b.mapTitle || '').trim(), versions: b.versions === 'all' ? 'all' : 'latest' };
         else if (b.type === 'socials') out = { id: b.id, type: 'socials', socialIds: b.socialIds || [] };
         else if (b.type === 'linkpreview') out = { id: b.id, type: 'linkpreview', title: (b.title || '').trim(), description: (b.description || '').trim(), image: b.image || null, imageOriginalName: b.imageOriginalName || null, autoFit: b.autoFit !== false, fitMode: b.fitMode === 'contain' ? 'contain' : 'fill', fitColor: /^#[0-9a-f]{6}$/i.test(b.fitColor || '') ? b.fitColor : '#ffffff' };
         else out = { id: b.id, type: b.type };
@@ -206,15 +213,36 @@ function buildDataSnapshot(effectivePlan, publishedAt) {
 // des pages publiques qui vont chercher l'audio/les images en ligne -- risque jugé trop élevé pour ce
 // chantier).
 const PREVIEW_STORAGE_KEY = 'layerpitch_preview_data';
-function openPreview(relativeUrl) {
+// Aperçu en direct (04/12) : une fois un aperçu ouvert, le Backstage refait les données d'aperçu chaque seconde et ne
+// les redépose que si quelque chose a changé ; la page d'aperçu se recharge alors d'elle-même (public-page.js,
+// wireLivePreview). Date de publication mise à part dans la comparaison (elle change à chaque fois).
+let livePreviewLastJson = null, livePreviewTimer = null;
+function writePreviewSnapshot() {
   saveWorkingPendingIntoCurrent();
+  const snapshot = buildDataSnapshot(currentEffectivePlan, 0);
+  const json = JSON.stringify(snapshot);
+  if (json === livePreviewLastJson) return false;
+  snapshot.publishedAt = Date.now();
+  localStorage.setItem(PREVIEW_STORAGE_KEY, JSON.stringify(snapshot));
+  livePreviewLastJson = json;
+  return true;
+}
+function startLivePreview() {
+  if (livePreviewTimer) return;
+  livePreviewTimer = setInterval(() => {
+    if (document.visibilityState !== 'visible') return; // on règle dans le Backstage : inutile de tourner en arrière-plan
+    try { writePreviewSnapshot(); } catch (e) { /* état intermédiaire pendant une saisie : on réessaie à la seconde suivante */ }
+  }, 1000);
+}
+function openPreview(relativeUrl) {
   try {
-    const snapshot = buildDataSnapshot(currentEffectivePlan, Date.now());
-    localStorage.setItem(PREVIEW_STORAGE_KEY, JSON.stringify(snapshot));
+    livePreviewLastJson = null; // toujours redéposer au clic, même sans changement
+    writePreviewSnapshot();
   } catch (e) {
     log(tr('previewFailedMsg', { message: e.message }), 'err');
     return;
   }
+  startLivePreview();
   // Mode tutoriel : « &tuto » fait afficher, sur la page d'aperçu, la bulle qui ramène au Backstage (layerpitch-preview-tuto.js).
   window.open(isTutoMode() ? relativeUrl + '&tuto' : relativeUrl, '_blank');
 }
@@ -425,6 +453,7 @@ async function publishAll() {
         const path = `audio/${track.id}/${fileName}`;
         log(tr('uploadingPath', { path }));
         await r2PutFile(path, bytes, 'audio/ogg');
+        await noteAudioVersion('track', track, layer, fileName, layer.pendingFile.name, bytes.byteLength);
         layer.remoteFile = fileName; layer.originalFileName = layer.pendingFile.name; layer.pendingFile = null; layer._measure = measure;
         log(tr('uploadedPath', { path }), 'ok');
       }
@@ -436,6 +465,7 @@ async function publishAll() {
         const path = `audio/${track.id}/${fileName}`;
         log(tr('uploadingPath', { path }));
         await r2PutFile(path, bytes, 'audio/ogg');
+        await noteAudioVersion('track', track, track.intro, fileName, track.intro.pendingFile.name, bytes.byteLength);
         track.intro.remoteFile = fileName; track.intro.originalFileName = track.intro.pendingFile.name; track.intro.pendingFile = null; track.intro._measure = measure;
         log(tr('uploadedPath', { path }), 'ok');
       }
@@ -447,6 +477,7 @@ async function publishAll() {
         const path = `audio/${track.id}/${fileName}`;
         log(tr('uploadingPath', { path }));
         await r2PutFile(path, bytes, 'audio/ogg');
+        await noteAudioVersion('track', track, track.outro, fileName, track.outro.pendingFile.name, bytes.byteLength);
         track.outro.remoteFile = fileName; track.outro.originalFileName = track.outro.pendingFile.name; track.outro.pendingFile = null; track.outro._measure = measure;
         log(tr('uploadedPath', { path }), 'ok');
       }
@@ -462,6 +493,7 @@ async function publishAll() {
           const path = `audio/${track.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
+          await noteAudioVersion('track', track, alt, fileName, alt.pendingFile.name, bytes.byteLength);
           alt.remoteFile = fileName; alt.originalFileName = alt.pendingFile.name; alt.pendingFile = null; alt._measure = measure;
           log(tr('uploadedPath', { path }), 'ok');
         }
@@ -478,6 +510,7 @@ async function publishAll() {
           const path = `audio/${track.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
+          await noteAudioVersion('track', track, opt.transition, fileName, opt.transition.pendingFile.name, bytes.byteLength);
           opt.transition.remoteFile = fileName; opt.transition.originalFileName = opt.transition.pendingFile.name; opt.transition.pendingFile = null; opt.transition._measure = measure;
           log(tr('uploadedPath', { path }), 'ok');
         }
@@ -491,6 +524,7 @@ async function publishAll() {
           const path = `audio/${track.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
+          await noteAudioVersion('track', track, section.transition, fileName, section.transition.pendingFile.name, bytes.byteLength);
           section.transition.remoteFile = fileName; section.transition.originalFileName = section.transition.pendingFile.name; section.transition.pendingFile = null; section.transition._measure = measure;
           log(tr('uploadedPath', { path }), 'ok');
         }
@@ -502,6 +536,7 @@ async function publishAll() {
           const path = `audio/${track.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
+          await noteAudioVersion('track', track, branch.transition, fileName, branch.transition.pendingFile.name, bytes.byteLength);
           branch.transition.remoteFile = fileName; branch.transition.originalFileName = branch.transition.pendingFile.name; branch.transition.pendingFile = null; branch.transition._measure = measure;
           log(tr('uploadedPath', { path }), 'ok');
         }
@@ -517,6 +552,7 @@ async function publishAll() {
             const path = `audio/${track.id}/${fileName}`;
             log(tr('uploadingPath', { path }));
             await r2PutFile(path, bytes, 'audio/ogg');
+            await noteAudioVersion('track', track, alt, fileName, alt.pendingFile.name, bytes.byteLength);
             alt.remoteFile = fileName; alt.originalFileName = alt.pendingFile.name; alt.pendingFile = null; alt._measure = measure;
             log(tr('uploadedPath', { path }), 'ok');
           }
@@ -534,6 +570,7 @@ async function publishAll() {
           const path = `audio/${track.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
+          await noteAudioVersion('track', track, loop, fileName, loop.pendingFile.name, bytes.byteLength);
           loop.remoteFile = fileName; loop.originalFileName = loop.pendingFile.name; loop.pendingFile = null; loop._measure = measure;
           log(tr('uploadedPath', { path }), 'ok');
         }
@@ -547,6 +584,7 @@ async function publishAll() {
           const transPath = `audio/${track.id}/${transFileName}`;
           log(tr('uploadingPath', { path: transPath }));
           await r2PutFile(transPath, transBytes, 'audio/ogg');
+          await noteAudioVersion('track', track, loop.transition, transFileName, loop.transition.pendingFile.name, transBytes.byteLength);
           loop.transition.remoteFile = transFileName; loop.transition.originalFileName = loop.transition.pendingFile.name; loop.transition.pendingFile = null;
           log(tr('uploadedPath', { path: transPath }), 'ok');
         }
@@ -571,12 +609,14 @@ async function publishAll() {
           const path = `audio/sfx-${sfx.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
+          await noteAudioVersion('sfx', sfx, alt, fileName, alt.pendingFile.name, bytes.byteLength);
           alt.remoteFile = fileName; alt.originalFileName = alt.pendingFile.name; alt.pendingFile = null;
           log(tr('uploadedPath', { path }), 'ok');
         }
       }
     }
 
+    await noteRestoredAudioVersions();
     const data = buildDataSnapshot(effectivePlan, buildVersion);
     // Écriture en base : la seule source de vérité du site public. Si une écriture échoue, la publication s'arrête
     // là (l'exception remonte au catch de publishAll()) avec la liste des éléments en échec.
@@ -703,6 +743,7 @@ async function publishAll() {
     hasUnsavedEdits = false;
     clearDraft(); // tout est publié : le brouillon ne sert plus
     rememberPublishedCatalog();
+    loadContentDates();
     renderLibrary();
     renderSfxLibrary();
     renderSocials();

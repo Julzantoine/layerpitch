@@ -6,8 +6,8 @@
 <title data-i18n="pageTitle">LayerPitch — Projet</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796334456710">
-<link rel="stylesheet" href="player.css?v=1796334456710">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796489971715">
+<link rel="stylesheet" href="player.css?v=1796489971715">
 <style>
   :root {
     --bg: #f5f6f8; --bg-card: #ffffff; --border: #e2e2e6;
@@ -283,6 +283,7 @@ body.lp-ui-simple [data-adv] { display: none !important; }
 .lp-adv-hint { margin: 12px 0 4px; font-size: 11px; opacity: .75; }
 .lp-adv-hint .lp-adv-show { background: none; border: 0; padding: 0; margin-left: 4px; font: inherit; color: #2f80c0; cursor: pointer; text-decoration: underline; }
 </style>
+<link rel="stylesheet" href="layerpitch-logo.css?v=1796489971715">
 </head>
 <body>
 <div class="page">
@@ -291,33 +292,33 @@ body.lp-ui-simple [data-adv] { display: none !important; }
 </div>
 <script src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script src="layerpitch-i18n.js?v=1796334456710"></script>
-<script src="layerpitch-notify.js?v=1796334456710"></script>
-<script src="player.js?v=1796334456710"></script>
-<script src="api/supabase-client.js?v=1796334456710"></script>
-<script src="api/auth.js?v=1796334456710"></script>
-<script src="layerpitch-appearance.js?v=1796334456710"></script>
-<script src="layerpitch-font-picker.js?v=1796334456710"></script>
-<script src="layerpitch-help.js?v=1796334456710"></script>
-<script src="layerpitch-help-engine.js?v=1796334456710"></script>
-<script src="layerpitch-shell.js?v=1796334456710"></script>
-<script src="api/tracks.js?v=1796334456710"></script>
-<script src="api/packs.js?v=1796334456710"></script>
-<script src="api/albums.js?v=1796334456710"></script>
-<script src="api/studio.js?v=1796334456710"></script>
-<script src="api/adreels.js?v=1796334456710"></script>
-<script src="api/demo-client.js?v=1796334456710"></script>
-<script src="api/demo-projects.js?v=1796334456710"></script>
-<script src="layerpitch-tuto.js?v=1796334456710"></script>
-<script src="layerpitch-guide.js?v=1796334456710"></script>
-<script src="layerpitch-lesson-previews.js?v=1796334456710"></script>
-<script src="projet-lecons.js?v=1796334456710"></script>
-<script src="projet-demo-en.js?v=1796334456710"></script>
-<script src="layerpitch-video-versions.js?v=1796334456710"></script>
-<script src="api/projects.js?v=1796334456710"></script>
-<script src="api/sfx.js?v=1796334456710"></script>
-<script src="projet-carte-audio.js?v=1796334456710"></script>
-<script src="projet-carte.js?v=1796334456710"></script>
+<script src="layerpitch-i18n.js?v=1796489971715"></script>
+<script src="layerpitch-notify.js?v=1796489971715"></script>
+<script src="player.js?v=1796489971715"></script>
+<script src="api/supabase-client.js?v=1796489971715"></script>
+<script src="api/auth.js?v=1796489971715"></script>
+<script src="layerpitch-appearance.js?v=1796489971715"></script>
+<script src="layerpitch-font-picker.js?v=1796489971715"></script>
+<script src="layerpitch-help.js?v=1796489971715"></script>
+<script src="layerpitch-help-engine.js?v=1796489971715"></script>
+<script src="layerpitch-shell.js?v=1796489971715"></script>
+<script src="api/tracks.js?v=1796489971715"></script>
+<script src="api/packs.js?v=1796489971715"></script>
+<script src="api/albums.js?v=1796489971715"></script>
+<script src="api/studio.js?v=1796489971715"></script>
+<script src="api/adreels.js?v=1796489971715"></script>
+<script src="api/demo-client.js?v=1796489971715"></script>
+<script src="api/demo-projects.js?v=1796489971715"></script>
+<script src="layerpitch-tuto.js?v=1796489971715"></script>
+<script src="layerpitch-guide.js?v=1796489971715"></script>
+<script src="layerpitch-lesson-previews.js?v=1796489971715"></script>
+<script src="projet-lecons.js?v=1796489971715"></script>
+<script src="projet-demo-en.js?v=1796489971715"></script>
+<script src="layerpitch-video-versions.js?v=1796489971715"></script>
+<script src="api/projects.js?v=1796489971715"></script>
+<script src="api/sfx.js?v=1796489971715"></script>
+<script src="projet-carte-audio.js?v=1796489971715"></script>
+<script src="projet-carte.js?v=1796489971715"></script>
 <script>
 const shellTr = k => (window.LayerPitchShell ? window.LayerPitchShell.tr(k) : k); // libellés de la barre commune
 // projet.html — espace de travail d'un Projet (chantier profils et permissions, étape 5, 28/09 ; cadrage du 11/09 et D35-D39).
@@ -382,6 +383,8 @@ const SOLO_MAP = params.get('solo') === 'map' && !DEMO && !TUTO;
 if (SOLO_MAP) { S.tab = 'map'; S.openMapId = params.get('map') || null; document.body.classList.add('solo-map'); }
 // Onglet demandé par l'adresse (?tab=map…) : l'Accueil de l'espace studio y mène directement. Un onglet absent pour ce compte (ex. Tâches fermé) retombe sur le Moodboard.
 if (!SOLO_MAP && ['board', 'tasks', 'map', 'videos', 'images', 'music', 'showcase', 'activity', 'members'].includes(params.get('tab'))) S.tab = params.get('tab');
+// …&tab=map&map=<carte> ouvre directement cette carte (bouton « Modifier la carte » du bloc dans le Backstage).
+if (!SOLO_MAP && S.tab === 'map') S.openMapId = params.get('map') || null;
 
 // Leçons guidées du mode tutoriel (projet-lecons.js) : créées tout de suite, utilisées seulement quand TUTO.
 const TUTO_LESSONS = Object.assign({ started: false }, (TUTO || DEMO) ? window.LayerPitchProjetLessons.init({ lang: pageLang, S, $, demo: DEMO }) : { list: [], start: () => false });
@@ -2309,7 +2312,8 @@ async function renderMap(panel) {
       return { ref: { kind: 'asset', id: r.data.id, title: file.name } };
     },
     linkSections: S.sections ? openMapSectionsDialog : null, linkedNames: S.sections ? (m => m ? S.sections.sections.filter(x => x.mapId === m.id).map(x => x.title).join(', ') : '') : null,
-    maps: r.data || [],
+    maps: r.data || [], lang: pageLang,
+    publication: DEMO ? null : { list: id => PJ.mapPublications(id), publish: (id, label) => PJ.publishMap(id, label), set: (id, label, hidden) => PJ.setMapPublication(id, label, hidden) },
     save: async m => {
       const res = await PJ.saveMap(projectId, { id: m.id, title: m.title, data: m.data });
       if (res.error) return { error: res.error };
@@ -2862,7 +2866,7 @@ if (DEMO) {
   // Les onglets se dessinent après coup (données chargées, images) : on reverrouille à chaque changement.
   let lockTimer = null;
   new MutationObserver(() => { clearTimeout(lockTimer); lockTimer = setTimeout(lockDemo, 30); }).observe(content, { childList: true, subtree: true });
-  document.body.insertAdjacentHTML('afterbegin', `<aside class="demo-shell"><button type="button" class="demo-shell-toggle" id="demoShellToggle" aria-expanded="false" title="${esc(tr('demoShellOpen'))}" aria-label="${esc(tr('demoShellOpen'))}">»</button><div class="demo-shell-body" aria-hidden="true"><b>LayerPitch</b>
+  document.body.insertAdjacentHTML('afterbegin', `<aside class="demo-shell"><button type="button" class="demo-shell-toggle" id="demoShellToggle" aria-expanded="false" title="${esc(tr('demoShellOpen'))}" aria-label="${esc(tr('demoShellOpen'))}">»</button><div class="demo-shell-body" aria-hidden="true"><span class="lp-logo" style="--lp-logo-w:124px"></span>
     <small>${esc(shellTr('sectionComposer'))}</small><span>Backstage</span><span>${esc(tr('demoSales'))}</span>
     <small>${esc(shellTr('sectionStudio'))}</small><span>${esc(tr('demoPurchases'))}</span><span>${esc(tr('demoTeam'))}</span><span>${esc(tr('demoPlan'))}</span>
     <small>${esc(shellTr('sectionCommon'))}</small><span class="on">${esc(shellTr('item_projects'))}</span><span>${esc(tr('demoInvites'))}</span><span>${esc(tr('demoAccount'))}</span></div></aside>`);

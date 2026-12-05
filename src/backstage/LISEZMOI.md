@@ -23,7 +23,9 @@ Les fichiers sont des **tranches de la même page**, collées dans l'ordre de le
 | 14e-editeurs-effets-triggers-curseurs.js | éditeurs d'effets, de triggers et de curseurs |
 | 14f-glisser-deposer-et-dossiers.js | glisser-déposer (dont Alt + glisser), dossiers des listes |
 | 14g-fichiers-et-blocs.js | fichiers (dépôt, état), migration et création des blocs d'AdReel |
+| 14h-menu-universel-moteur.js | menus à recherche, dossiers et tri (`data-lp-picker` sur un `<select>` suffit) |
 | 15-selecteur-de-morceaux.js | sélecteur de morceaux (bibliothèque -> AdReel ou pack) |
+| 15a-menu-universel.js | branchement du menu universel au Backstage (dossiers, dates de modification) |
 | 16-bibliotheque-de-morceaux.js | bibliothèque de morceaux (liste, dossiers) |
 | 17-duree-auto.js | durée automatique des fichiers |
 | 18-timeline-des-boucles.js | timeline des points de boucle, saut dans l'aperçu |

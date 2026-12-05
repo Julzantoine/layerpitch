@@ -239,7 +239,7 @@ function buildVideoCard(block) {
         <div data-role="libraryWrap" ${source === 'url' ? 'style="display:none"' : ''}>
           <div data-role="montageWrap" ${source === 'montage' ? '' : 'style="display:none"'}>
             <label>${tr('videoMontageSelectLabel')}</label>
-            <select data-role="montageSelect" data-i="${i}">
+            <select data-lp-picker="montage" data-role="montageSelect" data-i="${i}">
               <option value="">${tr('videoMontageSelectPlaceholder')}</option>
               ${choices.map(x => `<option value="${escapeAttr(x.capture.id)}" ${v.montageId === x.capture.id ? 'selected' : ''}>${escapeAttr(x.capture.title || (x.capture.videoFilename || '').replace(/\.[^.]+$/, '') || tr('videoVersioningUntitled'))}</option>`).join('')}
             </select>
@@ -247,7 +247,7 @@ function buildVideoCard(block) {
           </div>
           <div data-role="fileWrap" ${source === 'library' ? '' : 'style="display:none"'}>
           <label>${tr('videoLibrarySelectLabel')}</label>
-          <select data-role="librarySelect" data-i="${i}">
+          <select data-lp-picker="video" data-role="librarySelect" data-i="${i}">
             <option value="">${tr('videoLibrarySelectPlaceholder')}</option>
             ${libraryVideos.filter(lv => lv.kind !== 'capture_base' || lv.id === v.libraryVideoId).map(lv => `<option value="${lv.id}" ${v.libraryVideoId === lv.id ? 'selected' : ''}>${escapeAttr(lv.title || lv.originalName || lv.file)}</option>`).join('')}
           </select>
@@ -400,7 +400,45 @@ function buildVideoCard(block) {
   return card;
 }
 
-const CARD_BUILDERS = { header: buildHeaderCard, bio: buildBioCard, testimonials: buildTestimonialsCard, tracks: buildTracksCard, text: buildTextCard, photo: buildPhotoCard, video: buildVideoCard, packs: buildPacksBlockCard, collections: buildCollectionsBlockCard, sfx: buildSfxBlockCard, socials: buildSocialsBlockCard, linkpreview: buildLinkPreviewBlockCard, contact: buildContactBlockCard };
+// Bloc « Carte interactive » (5/12) : une carte publiée depuis un Projet, et ce que le visiteur en voit.
+function buildMapBlockCard(block) {
+  const { card, body } = makeCardShell(block);
+  let maps = null, failed = false;
+  function render() {
+    if (!maps) { body.innerHTML = `<div class="hint-inline" style="margin:0">${failed ? tr('mapBlockLoadError') : '…'}</div>`; return; }
+    if (!maps.length && !block.mapId) { body.innerHTML = `<div class="hint-inline" style="margin:0">${tr('mapBlockEmpty')}</div><div class="actions"><a class="btn btn-small" style="text-decoration:none" target="_blank" rel="noopener" href="./projets.html?lang=${currentLang()}">${tr('mapBlockOpenProjects')}</a></div>`; return; }
+    const chosen = maps.find(m => m.mapId === block.mapId), known = !!chosen, all = block.versions === 'all';
+    // La carte ne se modifie que dans son Projet : lien direct, dans un autre onglet pour ne pas perdre les réglages non enregistrés.
+    const edit = chosen ? `<div class="actions" style="margin:8px 0"><a class="btn btn-small" style="text-decoration:none" target="_blank" rel="noopener" href="./projet.html?id=${encodeURIComponent(chosen.projectId)}&tab=map&map=${encodeURIComponent(chosen.mapId)}&lang=${currentLang()}">${tr('mapBlockEdit')}</a></div>` : '';
+    body.innerHTML = `<label>${tr('mapBlockPick')}</label>
+      <select data-role="map"><option value="">${tr('mapBlockNone')}</option>${block.mapId && !known ? `<option value="${escapeAttr(block.mapId)}" selected>${escapeHtml(block.mapTitle || tr('mapBlockUntitled'))}</option>` : ''}${maps.map(m => `<option value="${escapeAttr(m.mapId)}" ${m.mapId === block.mapId ? 'selected' : ''}>${escapeHtml(m.projectTitle + ' — ' + (m.title || tr('mapBlockUntitled')))}</option>`).join('')}</select>${edit}
+      <label>${tr('mapBlockTitle')}</label><input type="text" data-role="title" maxlength="80" value="${escapeAttr(block.mapTitle || '')}">
+      <label>${tr('mapBlockVersions')}</label>
+      <select data-role="versions"><option value="latest">${tr('mapBlockLatest')}</option><option value="all" ${all ? 'selected' : ''}>${tr('mapBlockAll')}</option></select>
+      <div class="hint-inline" style="margin:8px 0 0">${tr(all ? 'mapBlockAllHint' : 'mapBlockPublicHint')}</div>`;
+  }
+  body.addEventListener('change', e => {
+    const role = e.target.dataset.role;
+    if (role === 'map') {
+      block.mapId = e.target.value || null;
+      const m = (maps || []).find(x => x.mapId === block.mapId);
+      if (m) block.mapTitle = m.title || '';
+    } else if (role === 'versions') block.versions = e.target.value === 'all' ? 'all' : 'latest';
+    else if (role === 'title') block.mapTitle = e.target.value;
+    else return;
+    hasUnsavedEdits = true;
+    refreshAllBlockSummaries();
+    render();
+  });
+  render();
+  Promise.resolve()
+    .then(() => window.LayerPitchSupabaseClient.getClient().rpc('list_my_published_maps'))
+    .then(r => { if (r.error) throw r.error; maps = r.data || []; render(); })
+    .catch(e => { console.warn('cartes publiées', e); failed = true; render(); });
+  return card;
+}
+
+const CARD_BUILDERS = { map: buildMapBlockCard, header: buildHeaderCard, bio: buildBioCard, testimonials: buildTestimonialsCard, tracks: buildTracksCard, text: buildTextCard, photo: buildPhotoCard, video: buildVideoCard, packs: buildPacksBlockCard, collections: buildCollectionsBlockCard, sfx: buildSfxBlockCard, socials: buildSocialsBlockCard, linkpreview: buildLinkPreviewBlockCard, contact: buildContactBlockCard };
 
 function renderImgPreview(el, pendingFile, remoteFile) {
   if (pendingFile) el.innerHTML = `<img src="${URL.createObjectURL(pendingFile)}">`;
@@ -624,6 +662,8 @@ function renderBlockAppearanceFields(host, block) {
 // Starter/Free restent en base (jamais touchées ici), simplement plus montrées/appliquées -- même repli
 // non destructif que le reste du système d'apparence.
 const expandedElementAppearanceIds = new Set();
+// Bornes du curseur « Taille » d'un texte (en %), mêmes valeurs que côté page (src/reel/30-themes-et-apparence.js).
+const ELEMENT_FONT_SIZE_MIN = 50, ELEMENT_FONT_SIZE_MAX = 300;
 function appendElementAppearanceSection(body, block) {
   const registry = ELEMENT_APPEARANCE_REGISTRY[block.type];
   if (!registry || !registry.length) return; // aucun élément personnalisable listé pour ce type de bloc
@@ -678,10 +718,14 @@ function renderElementAppearanceFields(host, block, registry) {
     if (entry.type === 'text') {
       const color = has ? ov.color : effectiveThemeValue('contentColor');
       const font = has ? (ov.font || 'default') : effectiveThemeValue('font');
+      // Taille (03/12) : en % de la taille normale de l'élément, pour rester juste sur téléphone (le titre
+      // de l'en-tête suit la largeur de l'écran). Absente = 100 %.
+      const size = has && ov.size ? ov.size : 100;
       control = `
         <div class="row" style="margin-top:6px">
-          <div><label class="hint-inline">${tr('elementColorLabel')}</label><input type="color" data-el-field="color" data-el-key="${entry.key}" value="${color}" ${has ? '' : 'disabled'}></div>
-          <div><label class="hint-inline">${tr('elementFontLabel')}</label><select data-el-field="font" data-el-key="${entry.key}" ${has ? '' : 'disabled'}>${buildFontSelectOptionsHtml(font)}</select></div>
+          <div><label class="hint-inline hint-keep">${tr('elementColorLabel')}</label><input type="color" data-el-field="color" data-el-key="${entry.key}" value="${color}" ${has ? '' : 'disabled'}></div>
+          <div><label class="hint-inline hint-keep">${tr('elementFontLabel')}</label><select data-el-field="font" data-el-key="${entry.key}" ${has ? '' : 'disabled'}>${buildFontSelectOptionsHtml(font)}</select></div>
+          <div><label class="hint-inline hint-keep">${tr('elementSizeLabel')} <span data-role="elSizeValue" data-el-key="${entry.key}">${size} %</span></label><input type="range" min="${ELEMENT_FONT_SIZE_MIN}" max="${ELEMENT_FONT_SIZE_MAX}" step="5" data-el-field="size" data-el-key="${entry.key}" value="${size}" ${has ? '' : 'disabled'}></div>
         </div>
         <div class="hint-inline" data-role="elContrastWarning" data-el-key="${entry.key}"></div>
       `;
@@ -694,8 +738,8 @@ function renderElementAppearanceFields(host, block, registry) {
       const unplayed = has ? ov.unplayedColor : mutedVariant(titleColor);
       control = `
         <div class="row" style="margin-top:6px">
-          <div><label class="hint-inline">${tr('elementPlayedColorLabel')}</label><input type="color" data-el-field="playedColor" data-el-key="${entry.key}" value="${played}" ${has ? '' : 'disabled'}></div>
-          <div><label class="hint-inline">${tr('elementUnplayedColorLabel')}</label><input type="color" data-el-field="unplayedColor" data-el-key="${entry.key}" value="${unplayed}" ${has ? '' : 'disabled'}></div>
+          <div><label class="hint-inline hint-keep">${tr('elementPlayedColorLabel')}</label><input type="color" data-el-field="playedColor" data-el-key="${entry.key}" value="${played}" ${has ? '' : 'disabled'}></div>
+          <div><label class="hint-inline hint-keep">${tr('elementUnplayedColorLabel')}</label><input type="color" data-el-field="unplayedColor" data-el-key="${entry.key}" value="${unplayed}" ${has ? '' : 'disabled'}></div>
         </div>
       `;
     }
@@ -748,6 +792,18 @@ function renderElementAppearanceFields(host, block, registry) {
       block.elementAppearance = block.elementAppearance || {};
       block.elementAppearance[key] = block.elementAppearance[key] || {};
       block.elementAppearance[key].font = sel.value;
+      hasUnsavedEdits = true;
+    });
+  });
+  host.querySelectorAll('[data-el-field="size"]').forEach(inp => {
+    inp.addEventListener('input', () => {
+      const key = inp.dataset.elKey;
+      const pct = parseInt(inp.value, 10);
+      block.elementAppearance = block.elementAppearance || {};
+      block.elementAppearance[key] = block.elementAppearance[key] || {};
+      if (pct === 100) delete block.elementAppearance[key].size; else block.elementAppearance[key].size = pct;
+      const out = host.querySelector(`[data-role="elSizeValue"][data-el-key="${key}"]`);
+      if (out) out.textContent = pct + ' %';
       hasUnsavedEdits = true;
     });
   });
@@ -832,6 +888,15 @@ document.getElementById('btnAddSfxBlock').addEventListener('click', () => {
   blockCards[b.id] = buildCardForBlock(b);
   hasUnsavedEdits = true;
   trackBackstageEvent('block_add', { blockType: 'sfx' });
+  layoutBlocks();
+});
+document.getElementById('btnAddMapBlock').addEventListener('click', () => {
+  if (!flagOpen('adreel_map')) return;
+  const b = { id: genId(), type: 'map', mapId: null, mapTitle: '', versions: 'latest' };
+  blocks.push(b);
+  blockCards[b.id] = buildCardForBlock(b);
+  hasUnsavedEdits = true;
+  trackBackstageEvent('block_add', { blockType: 'map' });
   layoutBlocks();
 });
 document.getElementById('btnAddSocialsBlock').addEventListener('click', () => {

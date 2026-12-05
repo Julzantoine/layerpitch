@@ -36,6 +36,7 @@ function wireFileControl(root, accept, getPending, getRemote, onSelect, getOrigi
     updateFileStatus(status, f, getRemote(), getOriginalName ? getOriginalName() : null);
   });
   updateFileStatus(status, getPending(), getRemote(), getOriginalName ? getOriginalName() : null);
+  if (accept.indexOf('.wav') >= 0) addAudioHistoryButton(root, getRemote); // historique des versions audio (04/12)
   // Glisser-déposer un fichier directement sur la ligne du bouton (25/09, demande de Jules-Antoine pour
   // l'intro/outro) : même effet qu'un choix via le bouton. Posé ici plutôt qu'au cas par cas, donc valable
   // pour TOUS les sélecteurs de fichier. stopPropagation seulement si le fichier est accepté : un dépôt
