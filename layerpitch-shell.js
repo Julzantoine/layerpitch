@@ -13,6 +13,7 @@
 // Utilisation (après supabase-js, layerpitch-i18n.js, api/supabase-client.js, api/auth.js) :
 //   LayerPitchShell.mount({ active: 'studio.team', crumbs: [{ label, href }, { label }] });
 //   LayerPitchShell.mount({ active, crumbs, bare: true })  // page plein écran (lecteur) : ni marge ni fil d'Ariane
+//   LayerPitchShell.mount({ active, crumbs, header: 'headerProject' }) // bandeau « LayerPitch — … » façon Backstage (28/11)
 //   LayerPitchShell.update({ active, crumbs })        // changement d'onglet sans rechargement
 //   LayerPitchShell.onNavigate(url => true|false)     // la page gère elle-même un lien de la barre (même page)
 (function () {
@@ -50,6 +51,14 @@
     account: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8"/>',
     appearance: '<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
     tutorials: '<circle cx="12" cy="12" r="9"/><path d="m10 8.5 5 3.5-5 3.5z"/>',
+    music: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+    sfx: '<path d="M3 10v4M7 6v12M11 3v18M15 8v8M19 11v2"/>',
+    adreels: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="m10 9 5 3-5 3z"/>',
+    montage: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M8 5v14M15 10v9"/>',
+    analytics: '<path d="M4 20V11M12 20V4M20 20v-7"/>',
+    socials: '<path d="M8.1 7.4l7.6-2M8.4 15.7l7.3 3M8 11.5h8"/><circle cx="6" cy="6" r="2.3"/><circle cx="6" cy="12" r="2.3"/><circle cx="18" cy="18" r="2.3"/>',
+    feedback: '<path d="M4 5.5h16a1 1 0 0 1 1 1V15a1 1 0 0 1-1 1H9.5l-4 4V16H4a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1z"/>',
+    swap: '<path d="M7 7h13l-3-3M17 17H4l3 3"/>',
     pricing: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8zM7 7h.01"/>',
   };
   const icon = k => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k] || ''}</svg>`;
@@ -136,6 +145,80 @@
   .lp-bell-item-text.expanded { display: block; -webkit-line-clamp: unset; overflow: visible; }
   .lp-bell-item-time { font-size: 11px; color: var(--text-dimmer, #9a9ea6); margin-top: 4px; }
   .lp-bell-empty { padding: 18px 14px; font-size: 13px; color: var(--text-dim, #5f636b); text-align: center; }
+  .lp-header-actions { display: flex; gap: 8px; align-items: center; }
+  .lp-header-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 27px; min-width: 32px; padding: 0 9px; box-sizing: border-box; border-radius: 4px;
+    border: 1px solid var(--border, #d0d0d5); background: var(--bg-card, #fff); color: var(--text-dim, #5f636b); font: inherit; font-size: 12px; text-decoration: none; cursor: pointer; }
+  .lp-header .lp-bell { height: 27px; border-radius: 4px; }
+  .lp-header-btn svg { width: 14px; height: 14px; }
+  .lp-header-btn:hover, .lp-header-btn[aria-expanded="true"] { color: var(--accent, #2f80c0); border-color: var(--accent, #2f80c0); }
+  .lp-header-menu { position: relative; }
+  .lp-header-pop { position: absolute; right: 0; top: 40px; min-width: 190px; padding: 6px; background: var(--bg-card, #fff); border: 1px solid var(--border, #e2e2e6);
+    border-radius: 12px; box-shadow: 0 12px 32px rgba(20, 22, 30, .16); z-index: 1200; }
+  .lp-header-pop a, .lp-header-pop button { display: block; width: 100%; padding: 8px 10px; box-sizing: border-box; border: 0; border-radius: 7px; background: transparent; text-align: left;
+    font: inherit; font-size: 13px; color: var(--text, #24262b); text-decoration: none; cursor: pointer; }
+  .lp-header-pop a:hover, .lp-header-pop button:hover { background: rgba(47, 128, 192, .08); }
+  .lp-header-pop[hidden] { display: none; }
+  /* Disposition « Backstage » (28/11, mode Projet) : bandeau sur toute la largeur, puis barre de gauche en bloc et contenu,
+     mêmes dimensions et mêmes couleurs que layerpitch-backstage.html (src/backstage/02-styles.css). */
+  :where(html.lp-framed) { --backstage-bg: #f2f3f5; --bg-sidebar: #e9ebef; }
+  html.lp-framed body.lp-shell-on { background: var(--backstage-bg); }
+  .lp-header, .lp-framed .lp-nav { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+  .lp-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; position: sticky; top: 12px; z-index: 900; box-sizing: border-box;
+    padding: 8px 12px; border-radius: 12px; box-shadow: 0 1px 3px rgba(20,22,28,.08);
+    background: color-mix(in srgb, var(--backstage-bg, #f2f3f5) 72%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
+  .lp-header-title { font-size: 18px; font-weight: 700; color: var(--text, #24262b); }
+  .lp-framed .lp-crumbs, .lp-framed .lp-main .page { max-width: none; }
+  @media (min-width: 821px) {
+    .lp-shell.lp-framed { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; align-content: start; gap: 20px 28px;
+      width: min(1400px, 92vw); margin: 0 auto; padding: 28px 0 0; }
+    .lp-framed .lp-header { grid-column: 1 / -1; }
+    .lp-framed .lp-nav { width: 196px; flex: none; align-self: start; top: 84px; height: auto; max-height: calc(100vh - 104px); border: 0; border-radius: 10px; padding: 16px 14px; scrollbar-width: thin; }
+    .lp-framed .lp-main { padding: 0 0 80px; }
+    .lp-framed .lp-nav-brand { display: none; }
+    .lp-framed .lp-nav-top { justify-content: flex-end; margin: -6px -4px 8px 0; }
+    .lp-framed .lp-nav-section { margin: 20px 0 8px; font-size: 10px; letter-spacing: .08em; }
+    .lp-framed .lp-nav a.lp-item, .lp-framed .lp-ap-btn { border: 1px solid var(--border, #e2e2e6); border-radius: 6px; margin-bottom: 6px; padding: 9px 10px; font-size: 13px; box-sizing: border-box; }
+    .lp-framed .lp-nav a.lp-item:hover { background: var(--bg-card, #fff); }
+    .lp-framed .lp-nav a.lp-item[aria-current="page"] { background: #24262b; border-color: #262521; color: #fff; box-shadow: none; }
+    .lp-framed .lp-nav a.lp-item.lp-highlight { background: var(--accent-soft, #e6eef8); border-color: var(--accent, #2f80c0); box-shadow: none; margin-bottom: 8px; }
+    .lp-framed .lp-nav a.lp-sub { border: 0; padding: 5px 10px 5px 35px; font-size: 12.5px; }
+    .lp-framed .lp-nav a.lp-sub[aria-current="page"] { background: transparent; color: var(--text, #24262b); }
+    .lp-framed .lp-ap-pop { left: calc(4vw + 208px); }
+    html.lp-sidebar-collapsed .lp-framed .lp-nav { width: 48px; padding: 12px 6px; }
+    html.lp-sidebar-collapsed .lp-framed .lp-nav-top { justify-content: center; margin: 0 0 10px; flex-direction: column; align-items: center; }
+    html.lp-sidebar-collapsed .lp-framed .lp-nav a.lp-item { padding: 8px 0; }
+  }
+  /* Nouvelle barre (feu vert new_nav) */
+  .lp-space { display: flex; gap: 2px; padding: 2px; margin: 0 0 10px; border: 1px solid var(--border, #e2e2e6); border-radius: 8px; }
+  .lp-space-tab { flex: 1; text-align: center; padding: 5px 4px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--text-dim, #5f636b); text-decoration: none; }
+  .lp-space-tab[aria-current="true"] { background: var(--accent, #2f80c0); color: #fff; }
+  .lp-group { margin-top: 14px; }
+  .lp-group-row { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }
+  .lp-group-title { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 2px 8px; border: 0; background: none; font: inherit; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--text-dimmer, #9a9ea6); cursor: pointer; text-align: left; }
+  .lp-group-title:hover { color: var(--text, #24262b); }
+  .lp-chevron { margin-left: auto; width: 6px; height: 6px; flex: 0 0 auto; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translate(-1px, -1px); }
+  .lp-closed .lp-chevron { transform: rotate(-45deg); }
+  .lp-closed .lp-group-body { display: none; }
+  .lp-group-dot { display: none; width: 7px; height: 7px; border-radius: 50%; background: var(--accent, #2f80c0); }
+  .lp-closed .lp-group-dot { display: inline-block; }
+  .lp-group-info { display: none; width: 22px; height: 22px; padding: 0; border: 1px solid var(--border, #e2e2e6); border-radius: 50%; background: none; color: var(--text-dimmer, #9a9ea6); font: inherit; font-size: 11px; cursor: pointer; }
+  @media (hover: none), (max-width: 820px) { .lp-group-info { display: inline-block; } }
+  .lp-group-help { margin: 0 8px 6px; font-size: 11.5px; line-height: 1.4; color: var(--text-dim, #5f636b); }
+  .lp-group-help[hidden] { display: none; }
+  .lp-nav span.lp-item.lp-disabled { display: flex; align-items: center; gap: 9px; padding: 7px 10px; font-size: 13.5px; color: var(--text-dimmer, #9a9ea6); cursor: default; }
+  .lp-soon { margin-left: auto; font-size: 10px; border: 1px solid var(--border, #e2e2e6); border-radius: 999px; padding: 0 6px; }
+  .lp-foot-links { margin-top: 18px; padding-top: 10px; border-top: 1px solid var(--border, #e2e2e6); }
+  .lp-nav-switch { font-size: 12px; color: var(--text-dim, #5f636b); }
+  .lp-nav.lp-nav-new a.lp-item { padding-top: 6px; padding-bottom: 6px; }
+  .lp-framed .lp-nav.lp-nav-new a.lp-item, .lp-framed .lp-nav.lp-nav-new span.lp-item { border: 0; margin-bottom: 1px; padding: 6px 8px; font-size: 13px; }
+  html[data-theme="dark"] .lp-framed .lp-nav.lp-nav-new a.lp-item[aria-current="page"] { background: var(--accent, #2f80c0); }
+  @media (min-width: 821px) {
+    html.lp-sidebar-collapsed .lp-space, html.lp-sidebar-collapsed .lp-group-row, html.lp-sidebar-collapsed .lp-group-help,
+    html.lp-sidebar-collapsed .lp-soon, html.lp-sidebar-collapsed .lp-nav span.lp-item > span { display: none; }
+    html.lp-sidebar-collapsed .lp-closed .lp-group-body { display: block; }
+    html.lp-sidebar-collapsed .lp-nav span.lp-item { justify-content: center; padding: 9px 0; }
+    html.lp-sidebar-collapsed .lp-group { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border, #e2e2e6); }
+  }
   .lp-shell.lp-bare .lp-main { padding: 0; }
   .lp-shell.lp-bare .lp-crumbs { display: none; }
   @media (max-width: 820px) {
@@ -144,6 +227,8 @@
     .lp-shell.lp-open .lp-nav { transform: none; }
     .lp-main { padding: 14px 16px 50px; }
     .lp-menu-btn { display: inline-block; }
+    .lp-shell.lp-framed { flex-direction: column; }
+    .lp-framed .lp-header { position: static; margin: 14px 16px 0; }
   }`;
 
   // Barre repliée (28/09, demande de Jules-Antoine) : un seul réglage pour toutes les pages, Backstage compris. La classe
@@ -495,6 +580,8 @@
   function wrap() {
     if (document.querySelector('.lp-shell')) return;
     const style = document.createElement('style'); style.textContent = CSS; document.head.appendChild(style);
+    // Logo commun (layerpitch-logo.css) : barre latérale et bandeau.
+    if (!document.querySelector('link[href^="layerpitch-logo.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'layerpitch-logo.css?v=1'; document.head.appendChild(l); }
     const shell = document.createElement('div'); shell.className = 'lp-shell';
     const nav = document.createElement('nav'); nav.className = 'lp-nav'; nav.setAttribute('aria-label', tr('navLabel'));
     const main = document.createElement('div'); main.className = 'lp-main';
@@ -516,7 +603,7 @@
     const shell = document.querySelector('.lp-shell'); if (!shell) return;
     const main = shell.querySelector('.lp-main');
     [...main.childNodes].forEach(n => { if (!n.classList || !n.classList.contains('lp-crumbs')) document.body.insertBefore(n, shell); });
-    shell.remove(); document.body.classList.remove('lp-shell-on');
+    shell.remove(); document.body.classList.remove('lp-shell-on'); document.documentElement.classList.remove('lp-framed');
   }
 
   async function loadContext() {
@@ -571,6 +658,8 @@
     // Page « Inviter » (17/11) : saisie d'e-mails + choix de la destination (Projet ou équipe studio) ; même feu vert que les Projets.
     if (ctx.flags.projects) common.push({ id: 'inviter', icon: 'inviter', href: 'inviter.html' });
     common.push({ id: 'invitations', icon: 'invitations', href: 'invitation.html', badge: ctx.invitations });
+    // Sans studio, aucune autre entrée ne mène aux achats (03/12). Même id que « Mes achats » : library.html le déclare actif.
+    if (!ctx.studioId) common.push({ id: 'studio.library', icon: 'purchases', href: 'library.html', label: 'item_library' });
     if (ctx.isAdmin && !(ctx.preview && ctx.preview.hideUnreleased)) common.push({ id: 'albums', icon: 'albums', href: 'mes-albums.html' });
     common.push({ id: 'account', icon: 'account', href: 'mon-compte.html', children: [
       { id: 'account.profile', href: 'mon-compte.html?section=profile' },
@@ -582,29 +671,166 @@
     return sections;
   }
 
+  // ---- Nouvelle barre « Ressources / Créations » (étape 3, feu vert « new_nav ») ----
+  // La même barre que celle du Backstage (src/backstage/50-nouvelle-barre.js), sur toutes les autres pages, avec un sélecteur
+  // Compositeur / Studio quand le compte a les deux. Mêmes réglages mémorisés (ancienne / nouvelle barre, sections repliées).
+  const NAV_CHOICE_KEY = 'layerpitch_nav_choice', NAV_CLOSED_KEY = 'layerpitch_nav_closed', NAV_SPACE_KEY = 'layerpitch_nav_space';
+  const stored = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const store = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* stockage indisponible */ } };
+  const closedSections = () => { try { const a = JSON.parse(stored(NAV_CLOSED_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+  const isDemo = () => { const q = new URLSearchParams(location.search); return q.has('tuto') || q.has('demo'); };
+  const useNewNav = ctx => !!ctx.flags.new_nav && !isDemo() && stored(NAV_CHOICE_KEY) !== 'old';
+  const hasBothSpaces = ctx => !!(ctx.composerId && ctx.studioId && ctx.flags.studio_space);
+  // L'espace affiché : celui de la page quand elle en a un (studio.*), sinon le dernier choisi (Projets, Boutique, Compte…).
+  function currentSpace(ctx) {
+    if ((state.active || '').startsWith('studio.')) { store(NAV_SPACE_KEY, 'studio'); return 'studio'; }
+    if (!ctx.studioId) return 'composer';
+    if (!ctx.composerId) return 'studio';
+    return stored(NAV_SPACE_KEY) === 'studio' && ctx.flags.studio_space ? 'studio' : 'composer';
+  }
+  function newItems(ctx, space) {
+    const f = ctx.flags;
+    const bk = (tab, extra) => 'layerpitch-backstage.html?tab=' + tab + (extra || '');
+    const admin = ctx.isAdmin && !(ctx.preview && ctx.preview.hideUnreleased);
+    const common = [
+      ...(f.projects ? [{ id: 'projects', icon: 'projects', href: 'projets.html', count: true }] : []),
+      { id: 'invitations', icon: 'invitations', href: 'invitation.html', badge: ctx.invitations },
+      ...(ctx.studioId ? [] : [{ id: 'studio.library', icon: 'purchases', href: 'library.html', label: 'item_library' }]),
+      ...(f.shop ? [{ id: 'shop', icon: 'catalog', href: 'shop.html', label: 'new_shop' }] : []),
+      ...(admin ? [{ id: 'albums', icon: 'albums', href: 'mes-albums.html' }] : []),
+    ];
+    if (space === 'studio') {
+      const full = !!f.studio_space;
+      return {
+        home: full && f.studio_home ? { id: 'studio.home', icon: 'home', href: 'studio.html?tab=home' } : null,
+        sections: [
+          { key: 'resources', title: 'navSecResources', help: 'new_helpStudioResources', items: [
+            { id: 'studio.library', icon: 'purchases', href: full ? 'studio.html?tab=library' : 'library.html', label: 'new_purchases' },
+            ...(full ? [{ id: 'studio.video', icon: 'video', href: 'studio.html?tab=video', label: 'new_videos' }] : []),
+          ] },
+          { key: 'creations', title: 'navSecCreations', help: 'navHelpCreations', items: full ? [
+            { id: 'studio.custom', icon: 'custom', href: 'studio.html?tab=custom' },
+            ...(f.sell_albums ? [{ id: 'studio.albums', icon: 'albums', href: 'studio.html?tab=albums' }] : []),
+          ] : [] },
+          { key: 'common', title: 'navCommon', help: 'navHelpCommon', items: common },
+          { key: 'management', title: 'new_management', help: 'new_helpManagement', items: [
+            { id: 'account.sales', icon: 'sales', href: 'mon-compte.html?section=sales', label: 'new_sales' },
+            ...(full ? [{ id: 'studio.team', icon: 'team', href: 'studio.html?tab=team' }, { id: 'studio.plan', icon: 'plan', href: 'studio.html?tab=plan' }] : []),
+          ] },
+        ],
+      };
+    }
+    const mine = !!ctx.composerId;
+    return {
+      home: mine && f.home_dashboard ? { id: 'composer.home', icon: 'home', href: bk('home'), label: 'item_studio.home' } : null,
+      sections: [
+        { key: 'resources', title: 'navSecResources', help: 'navHelpResources', items: mine ? [
+          { id: 'composer.music', icon: 'music', href: bk('library'), label: 'new_music' },
+          { id: 'composer.sfx', icon: 'sfx', href: bk('sfxLibrary'), label: 'new_sfx' },
+          { id: 'composer.videos', icon: 'video', href: bk('videoLibrary'), label: 'new_videos', soon: !f.video_upload },
+        ] : [] },
+        { key: 'creations', title: 'navSecCreations', help: 'navHelpCreations', items: mine ? [
+          { id: 'backstage', icon: 'adreels', href: bk('content'), label: 'new_adreels' },
+          { id: 'composer.packs', icon: 'custom', href: bk('packs'), label: 'new_packs' },
+          { id: 'composer.collections', icon: 'catalog', href: bk('collections'), label: 'new_collections' },
+          ...(f.sell_albums ? [{ id: 'composer.albums', icon: 'albums', href: bk('albums'), label: 'item_studio.albums' }] : []),
+          { id: 'composer.montage', icon: 'montage', href: bk('videoLibrary', '&sub=capture'), label: 'new_montage', soon: !f.video_upload },
+        ] : [] },
+        { key: 'common', title: 'navCommon', help: 'navHelpCommon', items: common },
+        { key: 'audience', title: 'navSecAudience', help: 'navHelpAudience', items: mine ? [
+          { id: 'composer.analytics', icon: 'analytics', href: bk('analytics'), label: 'new_analytics' },
+          { id: 'account.sales', icon: 'sales', href: 'mon-compte.html?section=sales', label: 'new_sales' },
+          { id: 'composer.socials', icon: 'socials', href: bk('socials'), label: 'new_socials' },
+        ] : [] },
+      ],
+    };
+  }
+  // Titres de section : mêmes textes que le Backstage (zone « backstage » du dictionnaire) ; le reste est dans « shell ».
+  const sectionText = key => (key.startsWith('new_') ? tr(key) : i18nOf('backstage', key));
+  function newNavHtml(ctx, link) {
+    const space = currentSpace(ctx), menu = newItems(ctx, space), closed = closedSections();
+    let html = '';
+    if (hasBothSpaces(ctx)) {
+      const tab = (key, href, label) => `<a class="lp-space-tab" data-space="${key}" href="${esc(withLang(href))}"${space === key ? ' aria-current="true"' : ''}>${esc(label)}</a>`;
+      html += `<div class="lp-space" role="group" aria-label="${esc(tr('new_spaceLabel'))}">${tab('composer', 'layerpitch-backstage.html', tr('sectionComposer'))}${tab('studio', ctx.flags.studio_home ? 'studio.html?tab=home' : 'studio.html?tab=library', tr('sectionStudio'))}</div>`;
+    }
+    if (menu.home) html += link(menu.home, false);
+    for (const s of menu.sections) {
+      if (!s.items.length) continue;
+      const shut = closed.includes(s.key) && !s.items.some(i => i.id === state.active);
+      const pending = s.items.some(i => i.badge || (i.count && projectsNews()));
+      html += `<div class="lp-group${shut ? ' lp-closed' : ''}" data-section="${s.key}">
+        <div class="lp-group-row"><button type="button" class="lp-group-title" aria-expanded="${!shut}" data-tip="${esc(sectionText(s.help))}"><span>${esc(sectionText(s.title))}</span>${pending ? '<span class="lp-group-dot"></span>' : ''}<span class="lp-chevron" aria-hidden="true"></span></button>
+        <button type="button" class="lp-group-info" aria-label="${esc(sectionText(s.help))}">?</button></div>
+        <p class="lp-group-help" hidden>${esc(sectionText(s.help))}</p>
+        <div class="lp-group-body">${s.items.map(it => link(it, false) + (it.children && state.active && state.active.startsWith(it.id) ? it.children.map(c => link(c, true)).join('') : '')).join('')}</div></div>`;
+    }
+    // En bas : Tutoriels, Faire un retour (formulaire du Backstage), Compte, Tarifs.
+    const foot = [{ id: 'tutorials', icon: 'tutorials', href: 'tutoriels.html' },
+      ...(ctx.composerId ? [{ id: 'feedback', icon: 'feedback', href: 'layerpitch-backstage.html?feedback=1', label: 'new_feedback' }] : []),
+      { id: 'account', icon: 'account', href: 'mon-compte.html', label: 'new_account', children: [
+        { id: 'account.profile', href: 'mon-compte.html?section=profile' }, { id: 'account.subscription', href: 'mon-compte.html?section=subscription' },
+        { id: 'account.billing', href: 'mon-compte.html?section=billing' }, { id: 'account.documents', href: 'mon-compte.html?section=documents' }] },
+      { id: 'pricing', icon: 'pricing', href: 'tarifs.html' }];
+    html += '<div class="lp-foot-links">';
+    for (const it of foot) {
+      html += link(it, false);
+      if (it.children && (state.active || '').startsWith(it.id + '.') && state.active !== 'account.sales') html += it.children.map(c => link(c, true)).join('');
+    }
+    return html + '</div>';
+  }
+  const projectsNews = () => inbox.items.filter(it => it.kind === 'project' && it.unread).length;
+  function wireNewNav(nav) {
+    nav.querySelectorAll('.lp-group').forEach(g => {
+      const key = g.dataset.section, title = g.querySelector('.lp-group-title');
+      // Bulle d'aide au survol, masquée quand l'aide contextuelle est éteinte ; au doigt, le « ? » montre la phrase.
+      title.addEventListener('mouseenter', () => { if (helpIsOff()) title.removeAttribute('title'); else title.title = title.dataset.tip; });
+      title.addEventListener('click', () => {
+        const shut = !g.classList.contains('lp-closed');
+        g.classList.toggle('lp-closed', shut); title.setAttribute('aria-expanded', String(!shut));
+        store(NAV_CLOSED_KEY, JSON.stringify(closedSections().filter(k => k !== key).concat(shut ? [key] : [])));
+      });
+      g.querySelector('.lp-group-info').addEventListener('click', () => { const p = g.querySelector('.lp-group-help'); p.hidden = !p.hidden; });
+    });
+    nav.querySelectorAll('.lp-space-tab').forEach(a => a.addEventListener('click', () => store(NAV_SPACE_KEY, a.dataset.space)));
+  }
+
   function renderNav() {
     const nav = document.querySelector('.lp-nav'); if (!nav || !state.ctx) return;
     const ctx = state.ctx;
+    const fresh = useNewNav(ctx);
+    nav.classList.toggle('lp-nav-new', fresh);
     const isActive = id => state.active === id || (state.active || '').startsWith(id + '.');
-    const link = (it, sub) => `<a class="lp-item${sub ? ' lp-sub' : ''}" href="${esc(withLang(it.href))}"${state.active === it.id || (!sub && !it.children && isActive(it.id)) ? ' aria-current="page"' : ''}>
-        ${sub ? '' : icon(it.icon)}<span>${esc(tr(it.label || 'item_' + it.id))}</span>${it.badge ? `<span class="lp-badge">${esc(it.badge)}</span>` : ''}</a>`;
-    let html = `<div class="lp-nav-top"><a class="lp-nav-brand" href="${esc(withLang(ctx.composerId ? 'layerpitch-backstage.html' : 'mon-compte.html'))}">LayerPitch</a></div>`;
-    // Tutoriels (21/11) : lien mis en valeur en haut de la barre, pour les compositeurs comme pour les studios ; la page est publique.
-    html += `<a class="lp-item lp-highlight" href="${esc(withLang('tutoriels.html'))}">${icon('tutorials')}<span>${esc(tr('item_tutorials'))}</span></a>`;
-    for (const s of items(ctx)) {
-      html += `<div class="lp-nav-section">${esc(tr(s.label))}</div>`;
-      for (const it of s.items) {
-        html += link(it, false);
-        if (it.children && isActive(it.id)) html += it.children.map(c => link(c, true)).join('');
+    const link = (it, sub) => {
+      const badge = it.badge || (it.count && fresh ? projectsNews() : 0);
+      const body = `${sub ? '' : icon(it.icon)}<span>${esc(tr(it.label || 'item_' + it.id))}</span>${it.soon ? `<span class="lp-soon">${esc(tr('new_soon'))}</span>` : ''}${badge ? `<span class="lp-badge">${esc(badge > 9 ? '9+' : badge)}</span>` : ''}`;
+      if (it.soon) return `<span class="lp-item lp-disabled" aria-disabled="true">${body}</span>`;
+      return `<a class="lp-item${sub ? ' lp-sub' : ''}" href="${esc(withLang(it.href))}"${state.active === it.id || (!sub && !it.children && isActive(it.id)) ? ' aria-current="page"' : ''}>${body}</a>`;
+    };
+    let html = `<div class="lp-nav-top"><a class="lp-nav-brand" href="${esc(withLang(ctx.composerId ? 'layerpitch-backstage.html' : 'mon-compte.html'))}" aria-label="LayerPitch"><span class="lp-logo"></span></a></div>`;
+    if (fresh) html += newNavHtml(ctx, link);
+    else {
+      // Tutoriels (21/11) : lien mis en valeur en haut de la barre, pour les compositeurs comme pour les studios ; la page est publique.
+      html += `<a class="lp-item lp-highlight" href="${esc(withLang('tutoriels.html'))}">${icon('tutorials')}<span>${esc(tr('item_tutorials'))}</span></a>`;
+      for (const s of items(ctx)) {
+        html += `<div class="lp-nav-section">${esc(tr(s.label))}</div>`;
+        for (const it of s.items) {
+          html += link(it, false);
+          if (it.children && isActive(it.id)) html += it.children.map(c => link(c, true)).join('');
+        }
       }
+      html += `<a class="lp-item" href="${esc(withLang('tarifs.html'))}" style="margin-top:6px"${state.active === 'pricing' ? ' aria-current="page"' : ''}>${icon('pricing')}<span>${esc(tr('item_pricing'))}</span></a>`;
     }
-    html += `<a class="lp-item" href="${esc(withLang('tarifs.html'))}" style="margin-top:6px"${state.active === 'pricing' ? ' aria-current="page"' : ''}>${icon('pricing')}<span>${esc(tr('item_pricing'))}</span></a>`;
     if (ctx.isAdmin) html += previewHtml(ctx.preview || {});
     if (window.LayerPitchAppearance) html += `<button type="button" class="lp-ap-btn" id="lpApBtn" title="${esc(tr('appearance'))}">${icon('appearance')}<span>${esc(tr('appearance'))}</span></button>`;
+    if (ctx.flags.new_nav && !isDemo()) html += `<button type="button" class="lp-ap-btn lp-nav-switch" id="lpNavSwitch" title="${esc(i18nOf('backstage', 'navSwitchTitle'))}">${icon('swap')}<span>${esc(i18nOf('backstage', fresh ? 'navOldBar' : 'navNewBar'))}</span></button>`;
     html += `<div class="lp-nav-foot"><button type="button" id="lpSignOut">${esc(tr('signOut'))}</button></div>`;
     nav.innerHTML = html;
     nav.querySelector('.lp-nav-top').appendChild(collapseButton());
     mountHelpButton(hb => nav.querySelector('.lp-nav-top').insertBefore(hb, nav.querySelector('.lp-collapse-btn')), state.ctx);
+    if (fresh) wireNewNav(nav);
+    const swap = nav.querySelector('#lpNavSwitch');
+    if (swap) swap.onclick = () => { store(NAV_CHOICE_KEY, stored(NAV_CHOICE_KEY) === 'old' ? null : 'old'); renderNav(); };
     nav.querySelectorAll('a.lp-item').forEach(a => a.addEventListener('click', e => {
       const url = new URL(a.href);
       if (state.navHandler && url.pathname === location.pathname && state.navHandler(url) === true) {
@@ -657,6 +883,38 @@
     return parts.length ? tr('previewBanner', { what: parts.join(' · ') }) : '';
   }
 
+  // Bandeau « LayerPitch — Projet » (28/11) : même en-tête que le Backstage (titre à gauche ; cloche, Tutoriel et réglages à
+  // droite), identique sur toutes les pages qui le demandent. Posé au-dessus du fil d'Ariane ; la cloche y loge.
+  const GEAR_ICON = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/><path d="M19.4 13.6c.06-.53.06-1.07 0-1.6l1.9-1.3-1.5-2.6-2.2.7a7.4 7.4 0 0 0-1.4-.8L15.8 5.8h-3l-.4 2.2a7.4 7.4 0 0 0-1.4.8l-2.2-.7-1.5 2.6 1.9 1.3c-.06.53-.06 1.07 0 1.6l-1.9 1.3 1.5 2.6 2.2-.7c.43.34.9.62 1.4.8l.4 2.2h3l.4-2.2c.5-.18.97-.46 1.4-.8l2.2.7 1.5-2.6-1.9-1.3z"/></svg>';
+  const CAP_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5v4.2c0 1.2 2.5 2.8 5.5 2.8s5.5-1.6 5.5-2.8v-4.2"/><path d="M21.5 9.5v5"/></svg>';
+  function renderHeader() {
+    const shell = document.querySelector('.lp-shell'); if (!shell || !state.header || state.bare) return;
+    shell.classList.add('lp-framed'); document.documentElement.classList.add('lp-framed');
+    let bar = shell.querySelector(':scope > .lp-header');
+    if (!bar) { bar = document.createElement('header'); bar.className = 'lp-header'; shell.insertBefore(bar, shell.firstChild); }
+    bar.innerHTML = `<div class="lp-header-title lp-logo-title"><span class="lp-logo" role="img" aria-label="LayerPitch"></span><span>${esc(tr(state.header).replace(/^LayerPitch\s*—\s*/, ''))}</span></div>
+      <div class="lp-header-actions">
+        <span class="lp-bell-host" id="lpBellHost"></span>
+        <a class="lp-header-btn" href="${esc(withLang('tutoriels.html'))}">${CAP_ICON}<span>${esc(tr('headerTutorial'))}</span></a>
+        <div class="lp-header-menu">
+          <button type="button" class="lp-header-btn" id="lpGear" aria-haspopup="true" aria-expanded="false" title="${esc(tr('headerSettings'))}" aria-label="${esc(tr('headerSettings'))}">${GEAR_ICON}</button>
+          <div class="lp-header-pop" id="lpGearPop" hidden>
+            <a href="${esc(withLang('mon-compte.html'))}">${esc(tr('item_account'))}</a>
+            <button type="button" id="lpGearSignOut">${esc(tr('signOut'))}</button>
+          </div>
+        </div>
+      </div>`;
+    const gear = bar.querySelector('#lpGear');
+    gear.onclick = () => { const pop = bar.querySelector('#lpGearPop'); pop.hidden = !pop.hidden; gear.setAttribute('aria-expanded', String(!pop.hidden)); };
+    bar.querySelector('#lpGearSignOut').onclick = async () => { await window.LayerPitchAuth.signOut(); location.href = withLang('mon-compte.html'); };
+  }
+  function closeGear() {
+    const pop = document.getElementById('lpGearPop'); if (!pop || pop.hidden) return;
+    pop.hidden = true; document.getElementById('lpGear').setAttribute('aria-expanded', 'false');
+  }
+  document.addEventListener('click', e => { if (!e.target.closest || !e.target.closest('.lp-header-menu')) closeGear(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeGear(); });
+
   function renderCrumbs() {
     const bar = document.querySelector('.lp-crumbs'); if (!bar) return;
     // Un lien (ou la flèche de retour) qui ramènerait sur la page affichée n'est pas proposé : il ne ferait rien.
@@ -671,7 +929,7 @@
       + (back ? `<a class="lp-back" href="${esc(withLang(back))}" aria-label="${esc(tr('back'))}">←</a>` : '')
       + c.map((x, i) => (i ? '<span class="lp-crumb-sep">›</span>' : '') + (x.href && i < c.length - 1 ? `<a href="${esc(withLang(x.href))}">${esc(x.label)}</a>` : `<span>${esc(x.label)}</span>`)).join('')
       + (state.ctx && state.ctx.isAdmin && previewLabel(state.ctx.preview) ? `<span class="lp-preview-banner">${esc(previewLabel(state.ctx.preview))}</span>` : '')
-      + (state.bare ? '' : '<span class="lp-bell-host" id="lpBellHost"></span>');
+      + (state.bare || state.header ? '' : '<span class="lp-bell-host" id="lpBellHost"></span>');
     bar.querySelector('#lpMenuBtn').onclick = () => document.querySelector('.lp-shell').classList.toggle('lp-open');
     // Page plein écran (lecteur) : pas de fil d'Ariane sur ordinateur, la cloche flotte en haut à droite.
     if (state.bare && state.ctx && !document.getElementById('lpBellHost')) {
@@ -698,15 +956,16 @@
     }
   }
 
-  async function mount({ active, crumbs, bare } = {}) {
-    state.active = active || null; state.crumbs = crumbs || []; state.bare = !!bare;
-    if (hasStoredSession()) { wrap(); renderCrumbs(); }
+  async function mount({ active, crumbs, bare, header } = {}) {
+    state.active = active || null; state.crumbs = crumbs || []; state.bare = !!bare; state.header = header || null;
+    if (hasStoredSession()) { wrap(); renderHeader(); renderCrumbs(); }
     const { session } = await window.LayerPitchAuth.getSession();
     if (!session) { unwrap(); return null; }
     wrap();
+    renderHeader();
     state.ctx = await loadContext();
     renderNav(); renderCrumbs();
-    onInbox(renderBell); startInbox();
+    onInbox(renderBell); onInbox(() => { if (state.ctx && useNewNav(state.ctx)) renderNav(); }); startInbox();
     return state.ctx;
   }
   function update({ active, crumbs } = {}) {
@@ -721,6 +980,7 @@
   // paramètre), on est renvoyé sur la dernière page vue. Une seule fois par onglet : naviguer ensuite reste libre.
   // Le Backstage retient son onglet à part (lp_backstage_tab, relu par restoreBackstageTab).
   const LAST_KEY = 'lp_last_page', RESUME_FLAG = 'lp_resume_done';
+  const ARRIVAL_SEARCH = location.search; // adresse d'arrivée : le Backstage retire ensuite ?tab= de la barre d'adresse
   const RESUMABLE = ['layerpitch-backstage.html', 'mon-compte.html', 'studio.html', 'projets.html', 'projet.html', 'mes-albums.html', 'annuaire.html', 'library.html', 'atelier.html', 'shop.html'];
   const ENTRY_PAGES = ['layerpitch-backstage.html', 'mon-compte.html'];
   const SKIP_PARAMS = ['tuto', 'demo', 'subscribed', 'portal', 'code', 'token', 'access_token', 'error'];
@@ -728,7 +988,7 @@
     try {
       if (!session || !session.user) return;
       const file = location.pathname.split('/').pop() || 'index.html';
-      const params = new URLSearchParams(location.search);
+      const params = new URLSearchParams(ARRIVAL_SEARCH);
       if (SKIP_PARAMS.some(k => params.has(k))) return;
       let done = false; try { done = !!sessionStorage.getItem(RESUME_FLAG); } catch (e) { /* stockage indisponible */ }
       let last = null; try { last = JSON.parse(localStorage.getItem(LAST_KEY) || 'null'); } catch (e) { last = null; }
@@ -739,7 +999,15 @@
       if (file === 'layerpitch-backstage.html' && plainEntry && window.LayerPitchAuth.getMyLandingSpace) {
         window.LayerPitchAuth.getMyLandingSpace().then(sp => { if (sp === 'studio') location.replace('studio.html?tab=home' + (params.get('lang') ? '&lang=' + params.get('lang') : '')); }).catch(() => {});
       }
-      if (!done && plainEntry && last && last.user === session.user.id && lastFile && lastFile !== file && RESUMABLE.includes(lastFile)) {
+      // Clic volontaire depuis une page d'espace (ex. « Mon compte » du Backstage, ouvert dans un nouvel onglet, donc sans le
+      // repère « déjà fait ») : ce n'est pas une arrivée, on reste sur la page demandée (28/11).
+      let fromApp = false;
+      try {
+        const ref = document.referrer ? new URL(document.referrer) : null;
+        const refFile = ref ? ref.pathname.split('/').pop() : '';
+        fromApp = !!ref && ref.origin === location.origin && refFile !== file && RESUMABLE.includes(refFile);
+      } catch (e) { /* provenance illisible */ }
+      if (!done && !fromApp && plainEntry && last && last.user === session.user.id && lastFile && lastFile !== file && RESUMABLE.includes(lastFile)) {
         location.replace(last.url);
         return;
       }

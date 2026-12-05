@@ -124,14 +124,14 @@ function renderSfxLibrary() {
         f => {
           alt.pendingFile = f;
           hasUnsavedEdits = true;
-          if (!alt.label || !alt.label.trim()) { alt.label = titleFromFilename(f.name); renderSfxLibrary(); }
+          if (!alt.label || !alt.label.trim()) { alt.label = titleFromFilenameStrippingHints(f.name); renderSfxLibrary(); }
         }, () => alt.originalFileName);
       altsHost.appendChild(row);
     });
     // Glisser-déposer l'ensemble des variations RR d'un coup — même mécanisme que les groupes
     // vertical-random et les emplacements séquentiels (wireBatchDrop), une alternative créée par fichier.
     const addSfxVariations = files => {
-      files.forEach(f => sfx.alternatives.push({ label: titleFromFilename(f.name), remoteFile: null, pendingFile: f }));
+      files.forEach(f => sfx.alternatives.push({ label: titleFromFilenameStrippingHints(f.name), remoteFile: null, pendingFile: f }));
       hasUnsavedEdits = true;
       renderSfxLibrary();
     };

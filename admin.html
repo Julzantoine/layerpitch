@@ -13,8 +13,8 @@
     --border: #e2e2e6;
     --accent: #2f80c0;
     --accent-soft: #e6eef8;
-    --backstage-bg: #f7f6f3;
-    --bg-sidebar: #efeee9;
+    --backstage-bg: #f2f3f5;
+    --bg-sidebar: #e9ebef;
     --text: #24262b;
   }
   * { box-sizing: border-box; }
@@ -84,9 +84,11 @@
   @media (max-width: 1100px) { .access-cols { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 760px) { .admin-layout { grid-template-columns: minmax(0, 1fr); } .admin-nav { position: static; flex-direction: row; flex-wrap: wrap; } }
 </style>
+<link rel="stylesheet" href="layerpitch-logo.css?v=1796487726616">
 </head>
 <body>
 <div class="page">
+  <span class="lp-logo lp-logo-above" role="img" aria-label="LayerPitch"></span>
   <h1 data-i18n="pageTitle">Panneau admin</h1>
   <p class="subtitle" data-i18n="subtitle">Réservé aux comptes admin.</p>
 
@@ -118,6 +120,7 @@
         <button type="button" data-section="access">Accès et invitations</button>
         <button type="button" data-section="accounts">Comptes</button>
         <button type="button" data-section="announce">Annonces</button>
+        <button type="button" data-section="landing">Accueil</button>
         <button type="button" data-section="tutorial">Tutoriel</button>
         <button type="button" data-section="flags">Feux verts</button>
         <button type="button" data-section="tools">Outils</button>
@@ -302,6 +305,23 @@
          Liste seulement : ajouter un site = décision manuelle (Edge Function link-preview + project_link_has_preview). -->
         </section>
 
+        <section data-section="landing" hidden>
+          <div class="card" id="panelLandingStats">
+            <h2 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span>Page d'accueil</span>
+              <select id="landingPeriod" style="font-size:12px;padding:4px 6px;">
+                <option value="7">7 derniers jours</option>
+                <option value="30" selected>30 derniers jours</option>
+                <option value="0">Depuis le début</option>
+              </select>
+            </h2>
+            <p class="subtitle" style="margin:0 0 12px;font-size:12px;">www.layerpitch.com. Chaque chiffre compte des visites (un identifiant tiré au hasard pour la durée d'un onglet), pas des personnes. Vos propres visites sont comptées aussi. Conservation : 13 mois.</p>
+            <div id="landingLoading">Chargement…</div>
+            <div id="landingBody" style="display:none;"></div>
+            <div id="landingMsg" class="msg err"></div>
+          </div>
+        </section>
+
         <section data-section="tutorial" hidden>
           <div class="card" id="panelTutorialStats">
             <h2 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
@@ -358,15 +378,15 @@
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
-<script src="api/supabase-client.js?v=1795365330104"></script>
-<script src="api/auth.js?v=1795365330104"></script>
-<script src="layerpitch-admin-report.js?v=1795365330104"></script>
-<script src="api/admin.js?v=1795365330104"></script>
-<script src="api/access-requests.js?v=1795365330104"></script>
-<script src="api/invites.js?v=1795365330104"></script>
-<script src="layerpitch-i18n.js?v=1795365330104"></script>
-<script src="layerpitch-notify.js?v=1795365330104"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+<script src="api/supabase-client.js?v=1796487726616"></script>
+<script src="api/auth.js?v=1796487726616"></script>
+<script src="layerpitch-admin-report.js?v=1796487726616"></script>
+<script src="api/admin.js?v=1796487726616"></script>
+<script src="api/access-requests.js?v=1796487726616"></script>
+<script src="api/invites.js?v=1796487726616"></script>
+<script src="layerpitch-i18n.js?v=1796487726616"></script>
+<script src="layerpitch-notify.js?v=1796487726616"></script>
 <script>
 // i18n minimal (zone "admin" + repli "shared") — même patron que layerpitch-backstage.html.
 function currentLang() { return localStorage.getItem('layerpitch_lang') || 'fr'; }
@@ -420,6 +440,7 @@ async function render(session) {
   loadStats();
   loadGrowthSeries();
   loadTutorialStats();
+  loadLandingStats();
   loadAccounts();
   loadAdminMsgHistory();
   loadAdminNativeMsgs();
@@ -853,6 +874,45 @@ async function loadTutorialStats() {
     + (samples.length ? '<h3 style="font-size:13px;margin:16px 0 6px">Morceaux d\'exemple utilisés</h3><p class="tuto-nums">' + samples.map(s => `${escapeHtml(s.lesson)} : ${s.uses}`).join(' · ') + '</p>' : '');
 }
 document.getElementById('tutorialPeriod').addEventListener('change', loadTutorialStats);
+
+// ---- Tableau « Accueil » (02/12, migration 20261202010000) : entonnoir de la page d'accueil, clics, provenance ----
+const LANDING_STYLE = '<style>.lp-row{display:grid;grid-template-columns:minmax(120px,220px) 1fr 90px;gap:8px;align-items:center;font-size:12px;margin:3px 0}.lp-bar{height:12px;background:var(--accent);border-radius:3px;opacity:.85}.lp-num{text-align:right;color:var(--text-dim)}.lp-h{font-size:13px;margin:16px 0 6px}.lp-table{width:100%;font-size:12px}</style>';
+const LANDING_SECTIONS = { '1-importer': 'Importer', '2-pitcher': 'Pitcher', '3-travailler': 'Travailler ensemble', '4-vendre': 'Vendre', '5-fin': 'Bas de page' };
+const LANDING_TARGETS = { 'chap-1': 'Importer', 'chap-2': 'Pitcher', 'chap-3': 'Travailler ensemble', 'chap-4': 'Vendre', 'vendre': 'Packs et OST' };
+async function loadLandingStats() {
+  const loading = document.getElementById('landingLoading');
+  const body = document.getElementById('landingBody');
+  const msg = document.getElementById('landingMsg');
+  if (!loading) return;
+  loading.style.display = 'block'; body.style.display = 'none'; msg.textContent = '';
+  const { stats, error } = await window.LayerPitchAdmin.getLandingStats(Number(document.getElementById('landingPeriod').value));
+  loading.style.display = 'none';
+  if (error || !stats) { msg.textContent = 'Erreur : ' + (error || ''); return; }
+  body.style.display = 'block';
+  const visits = stats.visits || 0, events = stats.events || [], series = stats.series || [];
+  if (!visits) { body.innerHTML = '<p class="subtitle">Aucune visite sur cette période.</p>'; return; }
+  const count = (name, target) => events.filter(e => e.name === name && (target === undefined || e.target === target)).reduce((n, e) => n + e.visits, 0);
+  const row = (label, n) => `<div class="lp-row"><span>${escapeHtml(label)}</span><div><div class="lp-bar" style="width:${Math.min(100, Math.round((n / visits) * 100))}%"></div></div><span class="lp-num">${n} · ${Math.round((n / visits) * 100)} %</span></div>`;
+  const days = series.map(d => d.day);
+  const tile = (label, key) => renderGrowthTile(label, series.map(d => d[key] || 0), days);
+  const funnel = row('Arrivée sur la page', visits) + row('Son de la démo activé', count('demo_sound'))
+    + Object.entries(LANDING_SECTIONS).map(([k, label]) => row('Descendu jusqu’à : ' + label, count('read', k))).join('')
+    + row('Inscription à la bêta', stats.signups || 0);
+  const clicks = [['Changement de couche : 1', count('demo_layer', '1')], ['Changement de couche : 2', count('demo_layer', '2')], ['Changement de couche : 3', count('demo_layer', '3')],
+    ['« Allez voir par vous-même »', count('demo_link')], ['Lien vers les tutoriels', count('tutorials_click')]]
+    .concat(events.filter(e => e.name === 'path_click').map(e => ['Ligne du parcours : ' + (LANDING_TARGETS[e.target] || e.target), e.visits]))
+    .concat(events.filter(e => e.name === 'rail_click').map(e => ['Colonne de côté : ' + (LANDING_TARGETS[e.target] || (e.target || '').replace('etape-', 'étape ')), e.visits]))
+    .map(([label, n]) => row(label, n)).join('');
+  const sources = (stats.sources || []).map(s => `<tr><td>${s.origin ? escapeHtml(s.origin) : '(sans étiquette)'}</td><td>${s.visits}</td><td>${s.signups}</td></tr>`).join('');
+  const split = (obj, names) => Object.entries(obj || {}).map(([k, n]) => `${escapeHtml(names[k] || 'inconnu')} : ${n}`).join(' · ');
+  body.innerHTML = LANDING_STYLE
+    + '<div class="growth-grid" style="margin-bottom:8px">' + tile('Visites', 'visits') + tile('Inscriptions', 'signups') + '</div>'
+    + '<h3 class="lp-h">Jusqu’où vont les visites</h3>' + funnel
+    + '<h3 class="lp-h">Clics</h3>' + clicks
+    + '<h3 class="lp-h">Provenance (étiquettes des liens)</h3><table class="lp-table"><thead><tr><th>Étiquette</th><th>Visites</th><th>Inscriptions</th></tr></thead><tbody>' + sources + '</tbody></table>'
+    + '<h3 class="lp-h">Langue et appareil</h3><p class="tuto-nums">' + split(stats.langs, { fr: 'Français', en: 'Anglais' }) + '<br>' + split(stats.devices, { desktop: 'Ordinateur', mobile: 'Téléphone' }) + '</p>';
+}
+document.getElementById('landingPeriod').addEventListener('change', loadLandingStats);
 
 // ---- Comptes / suspension ----
 async function loadAccounts(search) {

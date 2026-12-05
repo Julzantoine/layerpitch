@@ -49,7 +49,8 @@ function sectionTourRunExample(kind) {
   if (kind === 'library') { if (ex.folderId) collapsedLibraryFolderIds.delete(ex.folderId); manageLibrarySelectedId = ex.id; renderLibrary(); showSelected('#libraryMaster'); }
   else if (kind === 'sfx') { if (ex.folderId) collapsedSfxFolderIds.delete(ex.folderId); manageSfxSelectedId = ex.id; renderSfxLibrary(); showSelected('#sfxLibraryMaster'); }
   else if (kind === 'pack') {
-    collapsedPackIds.delete(ex.id); renderPacks();
+    collapsedPackIds.delete(ex.id); packShow(ex.id); renderPacks();
+    if (packsFramed()) return;
     const idx = packs.findIndex(p => p.id === ex.id);
     const el = document.querySelectorAll('#packsContainer > .list-block')[idx];
     if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start', behavior: 'smooth' });

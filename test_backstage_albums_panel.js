@@ -30,8 +30,8 @@ vm.createContext(i18nSandbox);
 vm.runInContext(fs.readFileSync(path.join(__dirname, 'layerpitch-i18n.js'), 'utf-8'), i18nSandbox);
 const I18N = i18nSandbox.window.LAYERPITCH_I18N;
 
-async function scenario({ testEnabled, saveResult, claimResult, contributions }) {
-  const dom = new JSDOM(`<div id="albumsContainer"></div><button id="btnAddAlbum"></button><div id="albumsLibraryContainer"></div>`, { runScripts: 'outside-only' });
+async function scenario({ testEnabled, saveResult, claimResult, contributions, framed }) {
+  const dom = new JSDOM(`<div class="backstage-panel"><div id="albumsContainer"></div><button id="btnAddAlbum"></button><div id="albumsLibraryBlock"><div id="albumsLibraryContainer"></div></div></div>`, { runScripts: 'outside-only' });
   const w = dom.window;
   const calls = { upsert: [], claim: [] };
   let purchases = [];
@@ -44,6 +44,7 @@ async function scenario({ testEnabled, saveResult, claimResult, contributions })
     listMyPurchases: async () => ({ purchases, error: null }),
     getPlatformFlags: async () => ({ flags: { testPurchasesEnabled: testEnabled }, error: null }),
     upsertAlbum: async p => { calls.upsert.push(p); return saveResult(p); },
+    deleteAlbum: async id => { (calls.del = calls.del || []).push(id); return { ok: true, result: calls.delResult || 'deleted' }; },
     getAlbumRights: async () => ({ rights: rightsState(), error: null }),
     setAlbumRights: async (id, decl, holders, ack) => { calls.setRights = { id, decl, holders, ack }; if (decl === 'shared' && !ack) return { rights: null, error: 'avertissement' };
       rights.declaration = decl; rights.holders = holders.map((h, i) => ({ id: 'h' + i, email: h.email, shareBps: h.shareBps, status: 'pending' }));
@@ -66,6 +67,7 @@ async function scenario({ testEnabled, saveResult, claimResult, contributions })
   w.wireFileControl = (root, accept, getPending, getRemote, onSelect) => { calls.coverSelect[[...root.ownerDocument.querySelectorAll('.list-block')].indexOf(root.closest('.list-block'))] = onSelect; };
   w.MEDIA_BASE = 'https://media.layerpitch.com/';
   w.extOf = n => (/\.([a-z0-9]+)$/i.exec(n || '') || [0, 'jpg'])[1].toLowerCase();
+  w.freshImageName = (base, file) => `${base}-neuf.${w.extOf(file.name)}`; // le vrai (42-publication.js) horodate
   w.imageContentType = e => 'image/' + e;
   w.r2PutFile = async (key, bytes, type) => { calls.put.push({ key, type, n: bytes.length }); };
   w.URL.createObjectURL = () => 'blob:cover'; w.URL.revokeObjectURL = () => {};
@@ -83,7 +85,10 @@ async function scenario({ testEnabled, saveResult, claimResult, contributions })
   w.eval(fs.readFileSync(path.join(__dirname, 'layerpitch-album-shared.js'), 'utf-8'));
   w.eval(fs.readFileSync(path.join(__dirname, 'layerpitch-album-editor.js'), 'utf-8'));
   w.activePreviewIds = new Set();
-  dom.window.eval(block + '\nwindow.__t = { albumsState, loadAlbums, renderAlbums };');
+  if (framed) w.newNav = {};
+  
+  const page = framed ? fs.readFileSync(path.join(__dirname, 'src/backstage/33a-page-albums.js'), 'utf-8') : 'function albumsFramed() { return false; } function albumRestoreStatic() {} function albumShow() {} function albumEntryOf() { return null; }';
+  dom.window.eval('function nnMoreHtml(h) { return \'<div class="nn-more">\' + h + \'</div>\'; }\n' + page + '\n' + block + '\nwindow.__t = { albumsState, loadAlbums, renderAlbums };');
   return { w, doc: w.document, calls, t: w.__t };
 }
 const change = (w, el) => el.dispatchEvent(new w.Event('change', { bubbles: true }));
@@ -180,9 +185,9 @@ const click = (el) => el.dispatchEvent(new (el.ownerDocument.defaultView.MouseEv
   check('pochette choisie : aperçu local affiché', s.doc.querySelector('#albumsContainer img').getAttribute('src') === 'blob:cover');
   click(s.doc.querySelector('[data-ae-save]')); await tick(); await tick(); await tick();
   const up = s.calls.upsert[s.calls.upsert.length - 1];
-  check('pochette envoyée dans le dossier du compositeur, images/<id compositeur>/album-<id>.png', s.calls.put.length === 1 && s.calls.put[0].key === 'images/comp-1/album-alb_old.png' && s.calls.put[0].type === 'image/png' && s.calls.put[0].n === 3);
-  check('pochette enregistrée avec l\'album (nom de fichier + nom d\'origine)', up.illustration === 'comp-1/album-alb_old.png' && up.illustrationOriginalName === 'Ma pochette.PNG');
-  check('après enregistrement : image servie depuis le stockage', s.doc.querySelector('#albumsContainer img').getAttribute('src') === 'https://media.layerpitch.com/images/comp-1/album-alb_old.png');
+  check('pochette envoyée dans le dossier du compositeur, images/<id compositeur>/album-<id>-<horodatage>.png', s.calls.put.length === 1 && s.calls.put[0].key === 'images/comp-1/album-alb_old-neuf.png' && s.calls.put[0].type === 'image/png' && s.calls.put[0].n === 3);
+  check('pochette enregistrée avec l\'album (nom de fichier + nom d\'origine)', up.illustration === 'comp-1/album-alb_old-neuf.png' && up.illustrationOriginalName === 'Ma pochette.PNG');
+  check('après enregistrement : image servie depuis le stockage', s.doc.querySelector('#albumsContainer img').getAttribute('src') === 'https://media.layerpitch.com/images/comp-1/album-alb_old-neuf.png');
   click(s.doc.querySelector('[data-ae-save]')); await tick(); await tick();
   check('enregistrement suivant : pas de nouvel envoi, pochette non écrasée', s.calls.put.length === 1 && !('illustration' in s.calls.upsert[s.calls.upsert.length - 1]));
 
@@ -250,6 +255,38 @@ const click = (el) => el.dispatchEvent(new (el.ownerDocument.defaultView.MouseEv
   check('enregistrer : seulement MES morceaux envoyés (t2 puis t1)', JSON.stringify(s.calls.contribSave) === JSON.stringify([{ id: 'alb_studio', ids: ['t2', 't1'] }]) && !s.calls.upsert.length);
   click(s.doc.querySelector('#albumsContainer [data-ae-contrib-leave]')); await tick(); await tick();
   check('quitter l\'album : l\'invité sort, la carte disparaît, l\'autre reste', s.calls.left === 'alb_studio' && s.doc.querySelectorAll('#albumsContainer .list-block').length === 1);
+
+  // ---- Nouvelle barre : page Albums encadrée (feu vert new_nav) ----
+  s = await scenario({ testEnabled: true, saveResult: () => ({ ok: true }), claimResult: () => ({ ok: true }), framed: true,
+    contributions: [{ albumId: 'alb_studio', title: 'OST du studio', buyable: true, studioEmail: 'studio@x.test', tracks: [{ trackId: 't2', title: 'Combat', hasOfficial: true, duration: 42 }] }] });
+  await s.t.loadAlbums(); await tick();
+  const box = () => s.doc.getElementById('albumsContainer');
+  const tabNames = () => [...box().querySelectorAll('.nn-pack-tab')].map(b => b.dataset.entry || 'all').join(',');
+  check('cadre : « Album en édition », choix, + Nouveau dans le cadre', !!box().querySelector('.nn-pack-head [data-role="albumPick"]') && !!box().querySelector('.nn-pack-head #btnAddAlbum') && s.doc.querySelector('.backstage-panel').classList.contains('nn-framed'));
+  check('cadre : cinq rubriques + Tous les albums', tabNames() === 'presentation,tracks,listen,rights,sell,all');
+  check('cadre : un seul album, ouvert sur Morceaux (déjà enregistré)', box().querySelectorAll('.list-block').length === 1 && !!box().querySelector('[data-ae-trk]') && !box().querySelector('[data-ae-field="title"]') && !box().querySelector('[data-ae-field="priceInput"]'));
+  check('lien public : album en vente -> adresse /album/<id>, Aperçu / Copier / Partager', !!box().querySelector('.nn-pack-url a[href="https://beta.layerpitch.com/album/alb_old"]') && !!box().querySelector('[data-action="preview-album"]') && !!box().querySelector('[data-action="copy-album-url"]') && !!box().querySelector('[data-action="share-album-url"]'));
+  click(box().querySelector('[data-entry="sell"]'));
+  check('Vente : prix présent, morceaux absents', !!box().querySelector('[data-ae-field="priceInput"]') && !box().querySelector('[data-ae-trk]') && !!box().querySelector('[data-ae-save]'));
+  click(box().querySelector('[data-entry="presentation"]'));
+  check('Présentation : titre présent, prix absent', !!box().querySelector('[data-ae-field="title"]') && !box().querySelector('[data-ae-field="priceInput"]'));
+  click(box().querySelector('[data-action="album-view-all"]'));
+  check('Tous les albums : 2 lignes, « Albums obtenus » dans la liste, pas d\'éditeur', box().querySelectorAll('.nn-pack-line').length === 2 && !!box().querySelector('#albumsLibraryBlock') && !box().querySelector('[data-ae-field]'));
+  click(box().querySelectorAll('[data-action="edit-album"]')[1]);
+  check('album invité : une seule vue (ses morceaux), seulement « Tous les albums » en onglet, badge Invité', tabNames() === 'all' && !!box().querySelector('[data-ae-contrib-save]') && /Invité/.test(box().querySelector('.nn-pack-head').textContent));
+  click(s.doc.getElementById('btnAddAlbum'));
+  check('+ Nouveau : le nouvel album s\'ouvre sur Présentation, badge Pas enregistré', !!box().querySelector('[data-ae-field="title"]') && /Pas enregistré/.test(box().querySelector('.nn-pack-head').textContent));
+  check('lien public : album pas enregistré -> pas de lien', !box().querySelector('.nn-pack-url') && !box().querySelector('[data-action="preview-album"]'));
+
+  // Suppr. : brouillon (aucun appel en base), puis album enregistré (supprimé), puis album déjà obtenu (archivé)
+  check('Suppr. dans le cadre (album à moi seulement)', !!box().querySelector('[data-action="remove-album"]'));
+  click(box().querySelector('[data-action="remove-album"]')); await tick(); await tick();
+  check('brouillon : retiré tout de suite, sans appel en base', !s.calls.del && !albumsIds().includes('new'));
+  function albumsIds() { return [...box().querySelectorAll('[data-role="albumPick"] option')].map(o => o.value); }
+  check('un autre album (le mien enregistré) s\'affiche ensuite', box().querySelectorAll('.list-block').length === 1 && !!box().querySelector('[data-action="remove-album"]'));
+  click(box().querySelector('[data-action="remove-album"]')); await tick(); await tick();
+  check('enregistré : la base est appelée, l\'album disparaît de la liste', JSON.stringify(s.calls.del) === '["alb_old"]' && !albumsIds().includes('alb_old'));
+  check('il ne reste que l\'album d\'invité (pas de Suppr.)', !box().querySelector('[data-action="remove-album"]') && albumsIds().length === 1);
 
   console.log(failures ? `\n${failures} ÉCHEC(S)` : '\nALL CHECKS PASSED');
   process.exit(failures ? 1 : 0);

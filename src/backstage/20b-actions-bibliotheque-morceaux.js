@@ -749,6 +749,9 @@ document.getElementById('libraryContainer').addEventListener('input', e => {
     else if (e.target.dataset.sectionField === 'bpm') section.bpm = parseFloat(e.target.value) || 120;
     else if (e.target.dataset.sectionField === 'beatsPerBar') section.beatsPerBar = parseInt(e.target.value, 10) || 4;
     else if (e.target.dataset.sectionField === 'maxLoops') section.maxLoops = e.target.value === '' ? null : parseInt(e.target.value, 10);
+    else if (e.target.dataset.sectionField === 'freeLayers') {
+      if (section.freeLayers !== e.target.checked) { section.freeLayers = e.target.checked; renderLibrary(); }
+    }
     else if (e.target.dataset.sectionField === 'referencesSectionId') {
       const isReferencedByOthers = library[ti].sections.some(s2 => s2.referencesSectionId === section.id);
       if (isReferencedByOthers) { renderLibrary(); return; } // garde-fou : une section-source ne peut pas devenir elle-même un duplicata
@@ -770,6 +773,15 @@ document.getElementById('libraryContainer').addEventListener('input', e => {
     const alt = library[ti].sections[si].pools[pi].alternatives[ai];
     if (e.target.dataset.poolAltField === 'label') alt.label = e.target.value;
     else if (e.target.dataset.poolAltField === 'volumeDb') alt.volumeDb = Math.min(Math.max(parseFloat(e.target.value) || 0, -24), 12);
+    else if (e.target.dataset.poolAltField === 'silenceMode') {
+      const mode = e.target.value === 'range' ? 'range' : 'fixed';
+      if (((alt.silence && alt.silence.mode) || 'fixed') !== mode) { alt.silence = { ...(alt.silence || {}), mode }; renderLibrary(); }
+    }
+    else if (e.target.dataset.poolAltField === 'silenceMin' || e.target.dataset.poolAltField === 'silenceMax') {
+      const v = parseFloat(String(e.target.value).replace(',', '.'));
+      const key = e.target.dataset.poolAltField === 'silenceMin' ? 'min' : 'max';
+      alt.silence = { mode: 'fixed', ...(alt.silence || {}), [key]: v > 0 ? v : null };
+    }
   } else if (e.target.dataset.roleSelect) {
     // Reclassification d'un bloc du mode séquentiel entre intro / segment / outro (utilisé après le
     // dépôt groupé, dont le rôle deviné par nom de fichier peut avoir besoin d'être corrigé).

@@ -89,13 +89,24 @@ window.addEventListener('message', e => {
 let atelierHostAnswered = false;
 // Sections du projet (09/11) : dans le Backstage, la colonne du milieu (Atelier / Versioning / Relecture client) dit quelle partie de l'atelier montrer.
 // Sans message (atelier seul, tutoriel, studio) : tout est affiché, comme avant. Classes sur <body> : atelier-view-atelier / -versioning / -review.
-function setAtelierView(view) {
-  ['atelier', 'versioning', 'review'].forEach(n => document.body.classList.toggle('atelier-view-' + n, n === view));
+// Nouvelle barre (03/12) : les onglets du cadre « Projet vidéo en cours » dirigent toute la vue (message avec « tabs »). La barre d'étapes et
+// la croix disparaissent (classe atelier-tabs), « Publier » est un onglet, et sans vidéo les autres onglets le disent au lieu de montrer l'accueil.
+function atelierAskView(view) { atelierTell('gotoView', { view }); }
+function setAtelierView(view, tabs) {
+  // Pendant une prise, le bouton Arrêter doit rester sous la main : on reste sur l'atelier.
+  if (tabs && view !== 'atelier' && videoCaptureState) { atelierAskView('atelier'); return; }
+  document.body.classList.toggle('atelier-tabs', !!tabs);
+  ['atelier', 'versioning', 'publish', 'review'].forEach(n => document.body.classList.toggle('atelier-view-' + n, n === view));
   if (typeof window.__lpRerenderVersioning === 'function') window.__lpRerenderVersioning(); // la relecture s'ouvre d'elle-même dans sa section
+  window.dispatchEvent(new Event('resize')); // la frise réapparaît : son calage se remet à jour
 }
 window.addEventListener('message', e => {
   if (e.origin !== location.origin || !e.data || e.data.source !== 'lp-backstage' || e.data.type !== 'atelierView') return;
-  setAtelierView(e.data.view);
+  setAtelierView(e.data.view, !!e.data.tabs);
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-atelier-goto]');
+  if (b) atelierAskView(b.dataset.atelierGoto);
 });
 // Les zones bas / droite se commandent depuis le Backstage (groupe d'icônes unique au-dessus du contenu) : il écrit le choix dans le
 // stockage du navigateur (même site) puis nous prévient.
@@ -277,6 +288,7 @@ function openCapturePanel(file, opts) {
     </div>
     <div class="video-capture-bar video-step-publier">
       <input type="checkbox" id="videoCaptureCreditCheckbox" checked hidden>
+      <button type="button" class="video-capture-download-btn atelier-full-only" data-atelier-goto="atelier">${tr('atelierBackToMontage')}</button>
       <button type="button" class="video-capture-download-btn" data-help="atelier_export" id="videoCaptureExportBtn" disabled>${tr('captureExportMenuBtn')}</button>
       <button type="button" class="video-capture-download-btn" data-help="atelier_addToLibrary" id="videoCaptureAddToLibraryBtn" hidden>${tr('captureAddToLibraryBtn')}</button>
       <button type="button" class="video-capture-download-btn" data-help="atelier_updateEverywhere" id="videoCaptureUpdateEverywhereBtn" title="${tr('captureUpdateEverywhereHelp')}">${tr('captureUpdateEverywhereBtn')}</button>
@@ -289,6 +301,8 @@ function openCapturePanel(file, opts) {
       <select class="video-capture-load-select" data-help="atelier_loadSelect" id="videoCaptureLoadSelect" disabled><option value="">${tr('captureLoadOptionDefault')}</option></select>
       <button type="button" class="video-capture-download-btn" id="videoCaptureLoadBtn" disabled>${tr('captureLoadBtn')}</button>
       <span class="video-capture-count" id="videoCaptureSaveStatus"></span>
+      <button type="button" class="video-capture-download-btn atelier-tabs-only" id="atelierChangeVideoBtn">${tr('atelierChangeVideoBtn')}</button>
+      <span class="video-capture-count" id="videoCapturePictureStatus" role="status" hidden></span>
     </div>
     <div class="video-capture-timeline video-step-montage" data-help="atelier_timeline" id="videoCaptureTimeline"></div>
     <div class="video-capture-versioning video-step-publier" id="videoCaptureVersioning" hidden></div>
@@ -303,6 +317,7 @@ function openCapturePanel(file, opts) {
     const goStep = (step) => {
       if (step === 'video') { document.getElementById('videoCaptureCloseBtn').click(); return; } // revient au choix de la vidéo (confirme si rien n'est publié)
       if (videoCaptureState) return; // pendant une prise, le bouton Arrêter doit rester sous la main
+      if (document.body.classList.contains('atelier-tabs')) { atelierAskView(step === 'publier' ? 'publish' : 'atelier'); return; }
       panel.dataset.step = step;
       stepBtns.forEach(b => {
         const on = b.dataset.step === step;
@@ -340,10 +355,21 @@ function openCapturePanel(file, opts) {
     if (!savedCaptureId || versioningLevelForHistory() !== 'saved') { historyEl.hidden = true; return; }
     const { data, error } = await window.LayerPitchSupabaseClient.getClient().rpc('list_video_export_history', withStudio({ p_capture_id: savedCaptureId }));
     if (error || !data || !data.length) { historyEl.hidden = true; historyEl.innerHTML = ''; return; }
+    // Nom de chaque version, le même que dans le menu des versions (sans titre : « Alternative n° », comptée à partir de 2).
+    let versions = [];
+    if (data.some(h => h.versionId)) {
+      const res = await window.LayerPitchSupabaseClient.getClient().rpc('list_video_capture_versions', withStudio({ p_capture_id: savedCaptureId }));
+      versions = res.data || [];
+    }
+    const versionName = id => {
+      const i = versions.findIndex(v => v.id === id);
+      if (i < 0) return tr('captureHistoryVersion');
+      return window.LayerPlayerCore.escapeHtml(versions[i].title || tr('altDefaultName').replace('{n}', String(i + 2)));
+    };
     historyEl.hidden = false;
     historyEl.setAttribute('data-adv', '');
     historyEl.innerHTML = `<div class="video-capture-count">${tr('captureHistoryTitle')}</div>` + data.map(h => `
-      <div class="video-capture-history-row"><span>${new Date(h.createdAt).toLocaleString()}${h.versionId ? ' · ' + tr('captureHistoryVersion') : ' · ' + tr('captureHistoryMontage')}${h.sizeBytes ? ' · ' + (h.sizeBytes / 1048576).toFixed(1) + ' Mo' : ''}</span>
+      <div class="video-capture-history-row"><span>${new Date(h.createdAt).toLocaleString()}${h.versionId ? ' · ' + versionName(h.versionId) : ' · ' + tr('captureHistoryMontage')}${h.sizeBytes ? ' · ' + (h.sizeBytes / 1048576).toFixed(1) + ' Mo' : ''}</span>
         <a class="video-capture-download-btn" href="${h.url}" target="_blank" rel="noopener">${tr('captureHistoryView')}</a>
         <button type="button" class="video-capture-download-btn" data-restore="${h.id}">${tr('captureHistoryRestore')}</button></div>`).join('');
   }
@@ -706,7 +732,9 @@ function openCapturePanel(file, opts) {
       // Sauvegarder créera une ligne distincte plutôt que de mettre à jour l'ancienne. Une passe ADDITIVE,
       // elle, continue de construire la MÊME prise -- currentCaptureId (et son titre) sont conservés, un
       // Sauvegarder après coup met à jour la même ligne.
-      if (!additive) {
+      // Étape 0 de la page unique (03/12, admin avec la barre d'étapes) : « Remplacer » remplace vraiment la prise du montage ouvert,
+      // sans créer un second projet du même nom ; Cmd/Ctrl + Z revient à l'ancienne prise. Les autres gardent la règle ci-dessus.
+      if (!additive && !stepsV2) {
         currentCaptureId = null;
         savedCaptureId = null;
         lastSavedKey = null; lastPublishedKey = null; // nouvelle prise : ni enregistrée ni publiée
@@ -796,7 +824,6 @@ function openCapturePanel(file, opts) {
       <label class="atelier-export-opt"><input type="radio" name="atelierExportMode" value="audio" checked> ${esc(tr('captureExportAudioBtn'))}</label>
       <label class="atelier-export-opt"><input type="radio" name="atelierExportMode" value="copy"> ${esc(tr('captureExportCopyBtn'))}</label>
       <label class="atelier-export-opt" data-adv title="${esc(tr('captureCreditHelp'))}"><input type="checkbox" id="atelierExportCredit"> ${esc(tr('captureCreditLabel'))}</label>
-      <label class="atelier-export-opt" data-adv title="${esc(tr('captureKeepOldHelp'))}"><input type="checkbox" id="atelierExportKeepOld"> ${esc(tr('captureKeepOldLabel'))}</label>
       <div class="video-test-dialog-actions">
         <button type="button" class="video-test-btn-secondary" value="cancel">${esc(tr('cancel'))}</button>
         <button type="submit" class="video-test-btn-primary" value="go">${esc(tr('captureExportGoBtn'))}</button>
@@ -819,20 +846,56 @@ function openCapturePanel(file, opts) {
     return { events: mat.events, laneOverrides: v.events ? (v.laneOverrides || {}) : baseState().laneOverrides, laneLayout: v.events ? normLayout(v.laneLayout) : baseState().laneLayout, name: v.title || key };
   }
   exportDialog.querySelector('[value="cancel"]').addEventListener('click', () => exportDialog.close('cancel'));
-  exportBtn.addEventListener('click', () => {
+  function openExportDialog() {
     exportDialog.querySelector('#atelierExportCredit').checked = creditCheckbox.checked;
-    exportDialog.querySelector('#atelierExportKeepOld').checked = keepOldCheckbox.checked;
     const alts = altList();
     exportAltBox.hidden = alts.length === 0;
     exportAltBox.innerHTML = alts.length ? `<div class="video-test-dialog-title">${esc(tr('altExportWhich'))}</div>`
       + [{ id: '', label: origName() }].concat(alts.map((v, i) => ({ id: v.id, label: altName(v, i) })))
           .map(o => `<label class="atelier-export-opt"><input type="checkbox" data-alt-export="${esc(o.id)}" ${o.id === (activeAltId || '') ? 'checked' : ''}> ${esc(o.label)}</label>`).join('') : '';
     exportDialog.showModal();
+  }
+  // Un seul bouton « Publier ou télécharger… » (03/12, demande de Jules-Antoine, à la manière d'Audacity) : la différence entre les deux
+  // gestes s'explique au moment de choisir. Sans enregistrement (palier), il n'y a rien à publier : le bouton reste « Exporter… ».
+  const finishDialog = document.createElement('dialog');
+  finishDialog.className = 'video-test-dialog atelier-finish-dialog';
+  finishDialog.innerHTML = `<div class="video-test-form">
+      <div class="video-test-dialog-title">${esc(tr('captureFinishTitle'))}</div>
+      <div class="atelier-finish-cols">
+        <div class="atelier-finish-col" data-finish="publish">
+          <strong>${esc(tr('captureFinishPublishTitle'))}</strong>
+          <p>${esc(tr('captureFinishPublishText'))}</p>
+          <label class="atelier-export-opt" data-adv title="${esc(tr('captureCreditHelp'))}"><input type="checkbox" id="atelierPublishCredit"> ${esc(tr('captureCreditLabel'))}</label>
+          <label class="atelier-export-opt" data-adv title="${esc(tr('captureKeepOldHelp'))}"><input type="checkbox" id="atelierExportKeepOld"> ${esc(tr('captureKeepOldLabel'))}</label>
+        </div>
+        <div class="atelier-finish-col">
+          <strong>${esc(tr('captureFinishDownloadTitle'))}</strong>
+          <p>${esc(tr('captureFinishDownloadText'))}</p>
+          <button type="button" class="video-test-btn-secondary" value="download">${esc(tr('captureFinishDownloadBtn'))}</button>
+        </div>
+      </div>
+      <div class="video-test-dialog-actions"><button type="button" class="video-test-btn-secondary" value="cancel">${esc(tr('cancel'))}</button></div>
+    </div>`;
+  panel.appendChild(finishDialog);
+  updateEverywhereBtn.className = 'video-test-btn-primary';
+  finishDialog.querySelector('[data-finish="publish"]').appendChild(updateEverywhereBtn);
+  updateEverywhereBtn.addEventListener('click', () => { // avant la publication elle-même (branchée plus bas) : reprend les deux cases
+    creditCheckbox.checked = finishDialog.querySelector('#atelierPublishCredit').checked;
+    keepOldCheckbox.checked = finishDialog.querySelector('#atelierExportKeepOld').checked;
+    finishDialog.close();
+  });
+  finishDialog.querySelector('[value="cancel"]').addEventListener('click', () => finishDialog.close());
+  finishDialog.querySelector('[value="download"]').addEventListener('click', () => { finishDialog.close(); openExportDialog(); });
+  if (captureCanSave && packId) exportBtn.textContent = tr('captureFinishBtn');
+  exportBtn.addEventListener('click', () => {
+    if (!captureCanSave || !packId) { openExportDialog(); return; }
+    finishDialog.querySelector('#atelierPublishCredit').checked = creditCheckbox.checked;
+    finishDialog.querySelector('#atelierExportKeepOld').checked = keepOldCheckbox.checked;
+    finishDialog.showModal();
   });
   exportDialog.addEventListener('close', () => {
     if (exportDialog.returnValue !== 'go') return;
     creditCheckbox.checked = exportDialog.querySelector('#atelierExportCredit').checked;
-    keepOldCheckbox.checked = exportDialog.querySelector('#atelierExportKeepOld').checked;
     const keys = [...exportAltBox.querySelectorAll('[data-alt-export]')].filter(c => c.checked).map(c => c.dataset.altExport);
     runExport(exportDialog.querySelector('input[name="atelierExportMode"]:checked').value, keys.length ? keys : null);
   });
@@ -866,16 +929,59 @@ function openCapturePanel(file, opts) {
   // montage est affiché (AdReels, espace Projet), la nouvelle vidéo et la nouvelle étiquette apparaissent, sans rien republier.
   // Vidéo muette une fois + un son par version (21/10, migration 20261021040000) : la première publication d'un montage range sa vidéo
   // muette (l'image d'origine sans son) ; ensuite, chaque export n'est plus qu'un fichier son (+ étiquettes), joué sur cette image.
-  async function ensureMontageBase(onStatus) {
+  // Un seul envoi à la fois par montage : une publication lancée pendant l'envoi automatique (plus bas) attend le même.
+  const basePending = new Map();
+  function ensureMontageBase(onStatus, replace) {
+    const captureId = savedCaptureId;
+    if (basePending.has(captureId)) { onStatus(tr('captureMakingSilentVideo')); return basePending.get(captureId); }
+    const montageTitle = titleInput.value || file.name;
+    const run = (async () => {
+      const client = window.LayerPitchSupabaseClient.getClient();
+      const cur = await client.rpc('video_capture_base', withStudio({ p_capture_id: captureId }));
+      if (!replace && !cur.error && cur.data) return cur.data;
+      onStatus(tr('captureMakingSilentVideo'));
+      const blob = await makeSilentVideo(file, onStatus);
+      const id = await saveExportToVideoLibrary(blob, packId, montageTitle + ' — ' + tr('captureSilentVideoSuffix'), videoEl.duration || null, 'capture_base', onStatus);
+      const { error } = await client.rpc('set_video_capture_base', withStudio({ p_capture_id: captureId, p_video_id: id }));
+      if (error) throw error;
+      return id;
+    })().finally(() => basePending.delete(captureId));
+    basePending.set(captureId, run);
+    return run;
+  }
+  // Image du montage gardée en ligne DÈS le choix de la vidéo (01/12, retour de Jules-Antoine : un projet jamais publié n'avait aucune
+  // image, il fallait retrouver le fichier sur son disque). Envoi en arrière-plan de la même copie sans le son que la publication.
+  // Jamais sur un montage déjà publié. Admin seulement, comme la relecture depuis la bibliothèque.
+  const mayKeepPicture = !!window.__lpCaptureIsAdmin && captureCanSave && !!packId && !(typeof atelierParams !== 'undefined' && atelierParams.has('tuto'));
+  const pictureStatus = document.getElementById('videoCapturePictureStatus');
+  const setPictureStatus = text => { pictureStatus.hidden = !text; pictureStatus.textContent = text; };
+  const warnLeave = e => { e.preventDefault(); e.returnValue = ''; };
+  async function keepMontagePicture(capture, published) {
+    if (!mayKeepPicture || published) return;
+    const sameVideo = capture.videoFilename === file.name;
+    // Autre nom de fichier : seulement si la vidéo a été choisie pour CE montage (pas un autre montage pris dans la liste).
+    if (!sameVideo && capture.id !== opts.montageId) return;
     const client = window.LayerPitchSupabaseClient.getClient();
-    const cur = await client.rpc('video_capture_base', withStudio({ p_capture_id: savedCaptureId }));
-    if (!cur.error && cur.data) return cur.data;
-    onStatus(tr('captureMakingSilentVideo'));
-    const blob = await makeSilentVideo(file, onStatus);
-    const id = await saveExportToVideoLibrary(blob, packId, (titleInput.value || file.name) + ' — ' + tr('captureSilentVideoSuffix'), videoEl.duration || null, 'capture_base', onStatus);
-    const { error } = await client.rpc('set_video_capture_base', withStudio({ p_capture_id: savedCaptureId, p_video_id: id }));
-    if (error) throw error;
-    return id;
+    try {
+      const cur = await client.rpc('video_capture_base', withStudio({ p_capture_id: capture.id }));
+      if (cur.error || (cur.data && sameVideo) || savedCaptureId !== capture.id) return;
+      if (!sameVideo) { // le montage retient la vidéo choisie
+        const st = baseState();
+        await saveVideoCapture(packId, capture.id, st.title, file.name, st.events, st.laneOverrides, st.collapsedGroups, st.markers, st.laneLayout);
+      }
+      if (opts.fromLibrary) { // déjà en ligne : on oublie seulement l'image de la vidéo précédente
+        if (cur.data) await client.rpc('set_video_capture_base', withStudio({ p_capture_id: capture.id, p_video_id: null }));
+        return;
+      }
+      window.addEventListener('beforeunload', warnLeave);
+      await ensureMontageBase(msg => setPictureStatus(msg), !!cur.data);
+      setPictureStatus(tr('capturePictureKept'));
+    } catch (e) {
+      console.error(e);
+      setPictureStatus(tr('capturePictureFailed').replace('{error}', e.message));
+    } finally {
+      window.removeEventListener('beforeunload', warnLeave);
+    }
   }
   async function publishMontageSound(events, title) {
     const onStatus = (msg) => { exportStatus.textContent = msg; };
@@ -927,7 +1033,10 @@ function openCapturePanel(file, opts) {
         lastSavedKey = key;
         setSaveState('saved', tr(hostPublishes ? 'captureSavedAutoHost' : 'captureSavedAutoStudio'));
         refreshLoadOptions();
-        if (savedCaptureId !== currentCaptureId) { savedCaptureId = currentCaptureId; if (versioning) versioning.refresh(); renderExportHistory(); refreshCoverRow(); }
+        if (savedCaptureId !== currentCaptureId) {
+          savedCaptureId = currentCaptureId; if (versioning) versioning.refresh(); renderExportHistory(); refreshCoverRow();
+          keepMontagePicture({ id: savedCaptureId, videoFilename: file.name }, false); // en arrière-plan
+        }
       } catch (e) {
         console.error(e);
         setSaveState('error', tr('captureSaveFailed').replace('{error}', e.message));
@@ -1011,7 +1120,7 @@ function openCapturePanel(file, opts) {
       setExportButtonsDisabled(lastEvents.length === 0);
     }
   };
-  window.__lpAtelierBusy = () => !!videoCaptureState; // prise en cours : l'atelier ne se recharge pas
+  window.__lpAtelierBusy = () => !!videoCaptureState || basePending.size > 0; // prise ou envoi de l'image en cours : l'atelier ne se recharge pas
   window.__lpFlushAutosave = async () => { clearTimeout(autosaveTimer); await saveCaptureNow(); }; // avant un rechargement (pack republié)
   window.__lpDisposeMontage = () => {
     disposed = true;
@@ -1034,12 +1143,18 @@ function openCapturePanel(file, opts) {
     timelineMarkers = Array.isArray(capture.markers) ? capture.markers.map(m => Object.assign({}, m)) : []; // copie : la frise les modifie sur place
     laneLayout = normLayout(capture.laneLayout);
     titleInput.value = capture.title || defaultMontageName;
-    // Prise tout juste chargée : rien à enregistrer. Déjà publiée (elle a une image de montage) : rien à publier tant qu'on ne la retouche pas.
+    // Prise tout juste chargée : rien à enregistrer. Déjà publiée (elle a une vidéo exportée) : rien à publier tant qu'on ne la retouche pas.
+    // (Avant le 01/12 on regardait son image : elle existe désormais dès le choix de la vidéo, publiée ou non.)
     lastSavedKey = captureStateKey();
     lastPublishedKey = null;
+    setPictureStatus('');
     { const loadedId = capture.id, loadedSound = soundKey();
-      window.LayerPitchSupabaseClient.getClient().rpc('video_capture_base', withStudio({ p_capture_id: loadedId }))
-        .then(r => { if (!r.error && r.data && currentCaptureId === loadedId && lastPublishedKey === null) lastPublishedKey = loadedSound; }).catch(() => {}); }
+      listVideoCaptures(packId).then(list => {
+        const row = list.find(c => c.id === loadedId);
+        if (!row || currentCaptureId !== loadedId) return;
+        if (row.lastExportVideoId && lastPublishedKey === null) lastPublishedKey = loadedSound;
+        keepMontagePicture(capture, !!row.lastExportVideoId);
+      }).catch(e => console.warn('LayerPitch — état du montage :', e)); }
     setSaveState('', '');
     countEl.textContent = captureCountText(lastEvents);
     memoMarkers();
@@ -1362,6 +1477,12 @@ function openCapturePanel(file, opts) {
       if (versioning) setTimeout(() => versioningHost.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
     }).catch(e => { console.error(e); saveStatus.textContent = tr('captureLoadFailed').replace('{error}', e.message); });
   }
+  // « Changer de vidéo » (nouvelle barre) : le montage reste ouvert tant qu'aucune autre vidéo n'est choisie ; elle rouvre CE montage.
+  document.getElementById('atelierChangeVideoBtn').addEventListener('click', async () => {
+    if (videoCaptureState) return;
+    try { if (window.__lpFlushAutosave) await window.__lpFlushAutosave(); } catch (e) { window.LayerPitchNotify.error(tr('atelierRefreshSaveFailed')); return; }
+    openVideoCaptureDialog(savedCaptureId || atelierParams.get('montage') || undefined, { pick: true });
+  });
   document.getElementById('videoCaptureCloseBtn').addEventListener('click', async () => {
     // Panneau détaché (06/11) : la croix du panneau fait comme la croix de la fenêtre -- le lecteur se raccroche à la page, il ne se perd jamais.
     if (capturePanelDetachedWindow && !capturePanelDetachedWindow.closed) { capturePanelDetachedWindow.close(); return; }

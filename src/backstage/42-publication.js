@@ -4,9 +4,22 @@
 // vraie publication : publishAll() a déjà uploadé puis vidé tous les pendingXxxFile avant d'appeler
 // buildDataSnapshot() (voir plus bas), ce repli est donc systématiquement un no-op à ce moment-là --
 // jamais de blob: dans les données réellement publiées.
+// Une seule adresse par fichier (04/12) : l'aperçu en direct reconstruit les données toutes les secondes ; une adresse
+// neuve à chaque fois ferait croire à un changement (rechargement sans fin) et garderait chaque fichier en mémoire.
+const pendingPreviewUrls = new WeakMap();
 function pendingPreviewUrl(file) {
-  return file ? URL.createObjectURL(file) : null;
+  if (!file) return null;
+  let url = pendingPreviewUrls.get(file);
+  if (!url) { url = URL.createObjectURL(file); pendingPreviewUrls.set(file, url); }
+  return url;
 }
+// Nom neuf à chaque envoi d'image (01/12) : réutiliser le nom de l'image remplacée faisait resservir l'ancienne par le
+// cache du navigateur et du serveur de médias.
+function freshImageName(base, file) { return `${base}-${Date.now().toString(36)}.${extOf(file.name)}`; }
+// Nom neuf à chaque envoi audio (01/12) : remplacer un fichier ne doit jamais écraser l'ancien, qui peut servir à la version d'un
+// fan (et à l'historique des versions audio, à construire). Il reste stocké : rien n'est effacé au remplacement. Le « _ » (jamais
+// produit par slug()) sépare le suffixe technique, que updateFileStatus() retire à l'affichage.
+function freshAudioName(stem) { return `${stem}_${Date.now().toString(36)}.ogg`; }
 // Assemblage de l'objet au format data.json/Postgres à partir de l'état en mémoire (extrait de
 // publishAll() le 7 septembre pour être réutilisable par la prévisualisation -- lecture pure, aucun
 // effet de bord, aucun appel réseau. Images d'AdReel tout juste choisies mais pas encore publiées :
@@ -93,6 +106,7 @@ function buildDataSnapshot(effectivePlan, publishedAt) {
       })) : (t.sections || []).map(sec => ({
         id: sec.id, label: sec.label || '',
         referencesSectionId: sec.referencesSectionId || null,
+        freeLayers: !!sec.freeLayers,
         bpm: sec.bpm || 120, beatsPerBar: sec.beatsPerBar || 4,
         startTrackBeat: sec.startTrackBeat || 0,
         loopInBeat: sec.loopInBeat || 0, loopOutBeat: sec.loopOutBeat || (sec.beatsPerBar || 4) * 4,
@@ -101,7 +115,7 @@ function buildDataSnapshot(effectivePlan, publishedAt) {
         pools: sec.referencesSectionId ? [] : (sec.pools || []).map(p => ({
           id: p.id, label: p.label || '', avoidImmediateRepeat: p.avoidImmediateRepeat !== false,
           referencesPoolId: p.referencesPoolId || null,
-          alternatives: p.referencesPoolId ? [] : (p.alternatives || []).map(a => ({ label: a.label || '', file: a.remoteFile || null, localUrl: a.remoteFile ? null : pendingPreviewUrl(a.pendingFile), originalFileName: a.originalFileName || null, gain: a.gain || 1, volumeDb: a.volumeDb || 0 })),
+          alternatives: p.referencesPoolId ? [] : (p.alternatives || []).map(a => ({ label: a.label || '', file: a.remoteFile || null, localUrl: a.remoteFile ? null : pendingPreviewUrl(a.pendingFile), originalFileName: a.originalFileName || null, gain: a.gain || 1, volumeDb: a.volumeDb || 0, silence: a.silence || null })),
           fx: p.fx || null
         }))
       })),
@@ -133,7 +147,7 @@ function buildDataSnapshot(effectivePlan, publishedAt) {
     seqMapTheme: window.LayerPlayerCore.SEQ_MAP_THEMES.includes(seqMapTheme) ? seqMapTheme : 'light',
     embedAllowed: cleanEmbedAllowed(),
     sharePreview: { title: (sharePreview.title || '').trim(), description: (sharePreview.description || '').trim(), image: sharePreview.image || null, imageOriginalName: sharePreview.imageOriginalName || null, autoFit: sharePreview.autoFit !== false, fitMode: sharePreview.fitMode === 'contain' ? 'contain' : 'fill', fitColor: /^#[0-9a-f]{6}$/i.test(sharePreview.fitColor || '') ? sharePreview.fitColor : '#ffffff' },
-    collections: collections.map(c => ({ id: c.id, title: c.title, illustration: c.illustration || null, illustrationOriginalName: c.illustrationOriginalName || null, presentationFr: c.presentationFr || '', presentationEn: c.presentationEn || '', bgColor: c.bgColor || '#f6f5f3', textColor: c.textColor || '#262521', font: c.font || 'default', presetId: c.presetId || null, separator: c.separator || null, effectivePlan, buyable: !!c.buyable, buyUrl: c.buyUrl || '', freeDownloadEnabled: !!c.freeDownloadEnabled, packIds: c.packIds || [] })),
+    collections: collections.map(c => ({ id: c.id, title: c.title, illustration: pendingPreviewUrl(c.pendingIllustration) || c.illustration || null, illustrationOriginalName: c.illustrationOriginalName || null, presentationFr: c.presentationFr || '', presentationEn: c.presentationEn || '', bgColor: c.bgColor || '#f6f5f3', textColor: c.textColor || '#262521', font: c.font || 'default', presetId: c.presetId || null, separator: c.separator || null, effectivePlan, buyable: !!c.buyable, buyUrl: c.buyUrl || '', freeDownloadEnabled: !!c.freeDownloadEnabled, packIds: c.packIds || [] })),
     customFonts: customFonts.filter(f => f.remoteFile).map(f => ({ id: f.id, name: f.name || '', file: f.remoteFile, originalFileName: f.originalFileName || null })),
     adReels: adReels.map(ar => ({
       id: ar.id,
@@ -142,12 +156,14 @@ function buildDataSnapshot(effectivePlan, publishedAt) {
       blocks: ar.blocks.map(b => {
         let out;
         if (b.type === 'text') out = { id: b.id, type: 'text', title: b.title || '', content: b.content || '', align: b.align || 'left' };
-        else if (b.type === 'photo') out = { id: b.id, type: 'photo', align: b.align || 'left', caption: b.caption || '', images: b.images.filter(i => i.file || i.pendingFile).map(i => ({ file: i.file || pendingPreviewUrl(i.pendingFile), originalFileName: i.originalFileName || null })) };
-        else if (b.type === 'video') out = { id: b.id, type: 'video', videos: b.videos.map(v => ({ title: v.title || '', url: v.url || '', comment: v.comment || '', thumbnail: v.thumbnail || pendingPreviewUrl(v.pendingThumbnail) || null, thumbnailOriginalName: v.thumbnailOriginalName || null, source: v.source === 'library' ? 'library' : 'url', libraryVideoId: v.libraryVideoId || null, ...videoMontageFields(v) })) };
+        else if (b.type === 'photo') out = { id: b.id, type: 'photo', align: b.align || 'left', caption: b.caption || '', images: b.images.filter(i => i.file || i.pendingFile).map(i => ({ file: pendingPreviewUrl(i.pendingFile) || i.file, originalFileName: i.originalFileName || null })) };
+        else if (b.type === 'video') out = { id: b.id, type: 'video', videos: b.videos.map(v => ({ title: v.title || '', url: v.url || '', comment: v.comment || '', thumbnail: pendingPreviewUrl(v.pendingThumbnail) || v.thumbnail || null, thumbnailOriginalName: v.thumbnailOriginalName || null, source: v.source === 'library' ? 'library' : 'url', libraryVideoId: v.libraryVideoId || null, ...videoMontageFields(v) })) };
         else if (b.type === 'packs') out = { id: b.id, type: 'packs', presentation: b.presentation || '', packIds: b.packIds || [] };
         else if (b.type === 'collections') out = { id: b.id, type: 'collections', presentation: b.presentation || '', collectionIds: b.collectionIds || [] };
         else if (b.type === 'sfx') out = { id: b.id, type: 'sfx', sfxIds: b.sfxIds || [] };
+        else if (b.type === 'map') out = { id: b.id, type: 'map', mapId: b.mapId || null, mapTitle: (b.mapTitle || '').trim(), versions: b.versions === 'all' ? 'all' : 'latest' };
         else if (b.type === 'socials') out = { id: b.id, type: 'socials', socialIds: b.socialIds || [] };
+        else if (b.type === 'linkpreview') out = { id: b.id, type: 'linkpreview', title: (b.title || '').trim(), description: (b.description || '').trim(), image: b.image || null, imageOriginalName: b.imageOriginalName || null, autoFit: b.autoFit !== false, fitMode: b.fitMode === 'contain' ? 'contain' : 'fill', fitColor: /^#[0-9a-f]{6}$/i.test(b.fitColor || '') ? b.fitColor : '#ffffff' };
         else out = { id: b.id, type: b.type };
         // Champ commun à tous les types de bloc, sans exception (décision : réglages par bloc partout) —
         // ajouté une seule fois ici plutôt que dupliqué dans chacune des branches ci-dessus. Image de
@@ -156,7 +172,7 @@ function buildDataSnapshot(effectivePlan, publishedAt) {
         if (b.appearance && Object.keys(b.appearance).length) out.appearance = Object.assign({}, b.appearance);
         if (b._pending_bgImage) {
           if (!out.appearance) out.appearance = {};
-          out.appearance.bgImage = out.appearance.bgImage || pendingPreviewUrl(b._pending_bgImage);
+          out.appearance.bgImage = pendingPreviewUrl(b._pending_bgImage) || out.appearance.bgImage;
         }
         // Réglage par élément (Chantier Apparence, palier Pro, 05/09) : toujours écrit tel quel, même si
         // le compositeur n'est plus Pro au moment de PUBLIER -- le gating à l'application se fait côté
@@ -169,14 +185,14 @@ function buildDataSnapshot(effectivePlan, publishedAt) {
         // Admin seulement : palier de publication forcé pour CET AdReel (vérifier son rendu public sous un
         // autre palier). Sans override : le palier passé en paramètre (réel à la publication, affiché à l'aperçu).
         effectivePlan: (currentUserIsAdmin && ar.profile && ar.profile.adminTierOverride) || effectivePlan,
-        logo: ar.profile.logo || pendingPreviewUrl(ar.logoPendingFile),
-        photo: ar.profile.photo || pendingPreviewUrl(ar.photoPendingFile),
+        logo: pendingPreviewUrl(ar.logoPendingFile) || ar.profile.logo,
+        photo: pendingPreviewUrl(ar.photoPendingFile) || ar.profile.photo,
         theme: ar.profile.theme
-          ? Object.assign({}, ar.profile.theme, { bgImage: ar.profile.theme.bgImage || pendingPreviewUrl(ar.themeBgImagePendingFile) })
+          ? Object.assign({}, ar.profile.theme, { bgImage: pendingPreviewUrl(ar.themeBgImagePendingFile) || ar.profile.theme.bgImage })
           : ar.profile.theme
       }),
       testimonials: ar.testimonials.map(tm => {
-        const out = Object.assign({}, tm, { avatar: tm.avatar || pendingPreviewUrl(tm.avatarPendingFile) });
+        const out = Object.assign({}, tm, { avatar: pendingPreviewUrl(tm.avatarPendingFile) || tm.avatar });
         delete out.avatarPendingFile;
         return out;
       }),
@@ -197,15 +213,36 @@ function buildDataSnapshot(effectivePlan, publishedAt) {
 // des pages publiques qui vont chercher l'audio/les images en ligne -- risque jugé trop élevé pour ce
 // chantier).
 const PREVIEW_STORAGE_KEY = 'layerpitch_preview_data';
-function openPreview(relativeUrl) {
+// Aperçu en direct (04/12) : une fois un aperçu ouvert, le Backstage refait les données d'aperçu chaque seconde et ne
+// les redépose que si quelque chose a changé ; la page d'aperçu se recharge alors d'elle-même (public-page.js,
+// wireLivePreview). Date de publication mise à part dans la comparaison (elle change à chaque fois).
+let livePreviewLastJson = null, livePreviewTimer = null;
+function writePreviewSnapshot() {
   saveWorkingPendingIntoCurrent();
+  const snapshot = buildDataSnapshot(currentEffectivePlan, 0);
+  const json = JSON.stringify(snapshot);
+  if (json === livePreviewLastJson) return false;
+  snapshot.publishedAt = Date.now();
+  localStorage.setItem(PREVIEW_STORAGE_KEY, JSON.stringify(snapshot));
+  livePreviewLastJson = json;
+  return true;
+}
+function startLivePreview() {
+  if (livePreviewTimer) return;
+  livePreviewTimer = setInterval(() => {
+    if (document.visibilityState !== 'visible') return; // on règle dans le Backstage : inutile de tourner en arrière-plan
+    try { writePreviewSnapshot(); } catch (e) { /* état intermédiaire pendant une saisie : on réessaie à la seconde suivante */ }
+  }, 1000);
+}
+function openPreview(relativeUrl) {
   try {
-    const snapshot = buildDataSnapshot(currentEffectivePlan, Date.now());
-    localStorage.setItem(PREVIEW_STORAGE_KEY, JSON.stringify(snapshot));
+    livePreviewLastJson = null; // toujours redéposer au clic, même sans changement
+    writePreviewSnapshot();
   } catch (e) {
     log(tr('previewFailedMsg', { message: e.message }), 'err');
     return;
   }
+  startLivePreview();
   // Mode tutoriel : « &tuto » fait afficher, sur la page d'aperçu, la bulle qui ramène au Backstage (layerpitch-preview-tuto.js).
   window.open(isTutoMode() ? relativeUrl + '&tuto' : relativeUrl, '_blank');
 }
@@ -263,7 +300,7 @@ async function publishAll() {
         try { toSend = await sharePreviewFit(sharePreviewPendingFile, sharePreview.fitMode, sharePreview.fitColor); } catch (e) { log(tr('sharePreviewFitFailed', { error: e && e.message ? e.message : String(e) }), 'warn'); toSend = sharePreviewPendingFile; }
       }
       const bytes = new Uint8Array(await toSend.arrayBuffer());
-      const fileName = `${myComposerId}/share-preview.${extOf(toSend.name)}`;
+      const fileName = `${myComposerId}/share-preview-${Date.now().toString(36)}.${extOf(toSend.name)}`; // nom neuf à chaque envoi (même raison que pour le bloc « Aperçu du lien »)
       await r2PutFile(`images/${fileName}`, bytes, imageContentType(extOf(fileName)));
       sharePreview.image = fileName; sharePreview.imageOriginalName = sharePreviewPendingFile.name; sharePreviewPendingFile = null;
       log(tr('uploadedImageGeneric', { file: fileName }), 'ok');
@@ -272,7 +309,7 @@ async function publishAll() {
       if (ar.logoPendingFile) {
         log(tr('uploadingLogo', { id: ar.id }));
         const bytes = new Uint8Array(await ar.logoPendingFile.arrayBuffer());
-        const fileName = `${myComposerId}/logo-${ar.id}.${extOf(ar.logoPendingFile.name)}`;
+        const fileName = freshImageName(`${myComposerId}/logo-${ar.id}`, ar.logoPendingFile);
         await r2PutFile(`images/${fileName}`, bytes, imageContentType(extOf(fileName)));
         ar.profile.logo = fileName; ar.profile.logoOriginalName = ar.logoPendingFile.name; ar.logoPendingFile = null;
         log(tr('uploadedImageGeneric', { file: fileName }), 'ok');
@@ -280,7 +317,7 @@ async function publishAll() {
       if (ar.photoPendingFile) {
         log(tr('uploadingBioPhoto', { id: ar.id }));
         const bytes = new Uint8Array(await ar.photoPendingFile.arrayBuffer());
-        const fileName = `${myComposerId}/photo-${ar.id}.${extOf(ar.photoPendingFile.name)}`;
+        const fileName = freshImageName(`${myComposerId}/photo-${ar.id}`, ar.photoPendingFile);
         await r2PutFile(`images/${fileName}`, bytes, imageContentType(extOf(fileName)));
         ar.profile.photo = fileName; ar.profile.photoOriginalName = ar.photoPendingFile.name; ar.photoPendingFile = null;
         log(tr('uploadedImageGeneric', { file: fileName }), 'ok');
@@ -288,7 +325,7 @@ async function publishAll() {
       if (ar.themeBgImagePendingFile) {
         log(tr('uploadingThemeBgImage', { id: ar.id }));
         const bytes = new Uint8Array(await ar.themeBgImagePendingFile.arrayBuffer());
-        const fileName = `${myComposerId}/theme-bg-${ar.id}.${extOf(ar.themeBgImagePendingFile.name)}`;
+        const fileName = freshImageName(`${myComposerId}/theme-bg-${ar.id}`, ar.themeBgImagePendingFile);
         await r2PutFile(`images/${fileName}`, bytes, imageContentType(extOf(fileName)));
         if (!ar.profile.theme) ar.profile.theme = Object.assign({}, DEFAULT_THEME);
         ar.profile.theme.bgImage = fileName; ar.profile.theme.bgImageOriginalName = ar.themeBgImagePendingFile.name; ar.themeBgImagePendingFile = null;
@@ -299,7 +336,7 @@ async function publishAll() {
         if (!tm.avatarPendingFile) continue;
         log(tr('uploadingTestimonialAvatar', { id: ar.id, n: i + 1 }));
         const bytes = new Uint8Array(await tm.avatarPendingFile.arrayBuffer());
-        const fileName = `${myComposerId}/${ar.id}-testimonial-avatar-${i}.${extOf(tm.avatarPendingFile.name)}`;
+        const fileName = freshImageName(`${myComposerId}/${ar.id}-testimonial-avatar-${i}`, tm.avatarPendingFile);
         await r2PutFile(`images/${fileName}`, bytes, imageContentType(extOf(fileName)));
         tm.avatar = fileName; tm.avatarOriginalName = tm.avatarPendingFile.name; tm.avatarPendingFile = null;
         log(tr('uploadedImageGeneric', { file: fileName }), 'ok');
@@ -311,11 +348,23 @@ async function publishAll() {
             if (!img.pendingFile) continue;
             log(tr('uploadingBlockPhoto', { id: b.id, n: i + 1 }));
             const bytes = new Uint8Array(await img.pendingFile.arrayBuffer());
-            const fileName = `${myComposerId}/${b.id}-${i}.${extOf(img.pendingFile.name)}`;
+            const fileName = freshImageName(`${myComposerId}/${b.id}-${i}`, img.pendingFile);
             await r2PutFile(`images/${fileName}`, bytes, imageContentType(extOf(fileName)));
             img.file = fileName; img.originalFileName = img.pendingFile.name; img.pendingFile = null;
             log(tr('uploadedImageGeneric', { file: fileName }), 'ok');
           }
+        }
+        // Image du bloc invisible « Aperçu du lien » : images/<son id>/<id du bloc>-share.<ext>, ajustée au format 1200 × 630 si la case est cochée.
+        if (b.type === 'linkpreview' && b.pendingFile) {
+          let toSend = b.pendingFile;
+          if (b.autoFit !== false) {
+            try { toSend = await sharePreviewFit(b.pendingFile, b.fitMode, b.fitColor); } catch (e) { log(tr('sharePreviewFitFailed', { error: e && e.message ? e.message : String(e) }), 'warn'); toSend = b.pendingFile; }
+          }
+          const bytes = new Uint8Array(await toSend.arrayBuffer());
+          const fileName = `${myComposerId}/${b.id}-share-${Date.now().toString(36)}.${extOf(toSend.name)}`; // nom neuf à chaque envoi : sinon l'ancien nom (mis en file d'effacement au retrait) efface aussi le nouveau fichier, et le navigateur garde l'ancienne image en mémoire
+          await r2PutFile(`images/${fileName}`, bytes, imageContentType(extOf(fileName)));
+          b.image = fileName; b.imageOriginalName = b.pendingFile.name; b.pendingFile = null;
+          log(tr('uploadedImageGeneric', { file: fileName }), 'ok');
         }
         if (b.type === 'video') {
           for (let i = 0; i < b.videos.length; i++) {
@@ -323,7 +372,7 @@ async function publishAll() {
             if (!v.pendingThumbnail) continue;
             log(tr('uploadingThumbnail', { id: b.id, n: i + 1 }));
             const bytes = new Uint8Array(await v.pendingThumbnail.arrayBuffer());
-            const fileName = `${myComposerId}/${b.id}-thumb-${i}.${extOf(v.pendingThumbnail.name)}`;
+            const fileName = freshImageName(`${myComposerId}/${b.id}-thumb-${i}`, v.pendingThumbnail);
             await r2PutFile(`images/${fileName}`, bytes, imageContentType(extOf(fileName)));
             v.thumbnail = fileName; v.thumbnailOriginalName = v.pendingThumbnail.name; v.pendingThumbnail = null;
             log(tr('uploadedImageGeneric', { file: fileName }), 'ok');
@@ -335,7 +384,7 @@ async function publishAll() {
         if (b._pending_bgImage) {
           log(tr('uploadingBlockBgImage', { id: b.id }));
           const bytes = new Uint8Array(await b._pending_bgImage.arrayBuffer());
-          const fileName = `${myComposerId}/${b.id}-bg.${extOf(b._pending_bgImage.name)}`;
+          const fileName = freshImageName(`${myComposerId}/${b.id}-bg`, b._pending_bgImage);
           await r2PutFile(`images/${fileName}`, bytes, imageContentType(extOf(fileName)));
           if (!b.appearance) b.appearance = {};
           b.appearance.bgImage = fileName; b._pending_bgImage = null;
@@ -347,7 +396,7 @@ async function publishAll() {
       if (!pack.pendingIllustration) continue;
       log(tr('uploadingPackIllustration', { title: pack.title }));
       const bytes = new Uint8Array(await pack.pendingIllustration.arrayBuffer());
-      const fileName = `${myComposerId}/pack-${pack.id}.${extOf(pack.pendingIllustration.name)}`;
+      const fileName = freshImageName(`${myComposerId}/pack-${pack.id}`, pack.pendingIllustration);
       await r2PutFile(`images/${fileName}`, bytes, imageContentType(extOf(fileName)));
       pack.illustration = fileName; pack.illustrationOriginalName = pack.pendingIllustration.name; pack.pendingIllustration = null;
       log(tr('uploadedImageGeneric', { file: fileName }), 'ok');
@@ -356,7 +405,7 @@ async function publishAll() {
       if (!pack.pendingWatermark) continue;
       log(tr('uploadingPackWatermark', { title: pack.title }));
       const bytes = new Uint8Array(await pack.pendingWatermark.arrayBuffer());
-      const fileName = `${myComposerId}/pack-watermark-${pack.id}.${extOf(pack.pendingWatermark.name)}`;
+      const fileName = freshImageName(`${myComposerId}/pack-watermark-${pack.id}`, pack.pendingWatermark);
       await r2PutFile(`images/${fileName}`, bytes, imageContentType(extOf(fileName)));
       pack.watermark = fileName; pack.watermarkOriginalName = pack.pendingWatermark.name; pack.pendingWatermark = null;
       log(tr('uploadedImageGeneric', { file: fileName }), 'ok');
@@ -365,7 +414,7 @@ async function publishAll() {
       if (!coll.pendingIllustration) continue;
       log(tr('uploadingCollectionIllustration', { title: coll.title }));
       const bytes = new Uint8Array(await coll.pendingIllustration.arrayBuffer());
-      const fileName = `${myComposerId}/collection-${coll.id}.${extOf(coll.pendingIllustration.name)}`;
+      const fileName = freshImageName(`${myComposerId}/collection-${coll.id}`, coll.pendingIllustration);
       await r2PutFile(`images/${fileName}`, bytes, imageContentType(extOf(fileName)));
       coll.illustration = fileName; coll.illustrationOriginalName = coll.pendingIllustration.name; coll.pendingIllustration = null;
       log(tr('uploadedImageGeneric', { file: fileName }), 'ok');
@@ -400,10 +449,11 @@ async function publishAll() {
         // de ce correctif limitée au Vertical, décision du 20/08).
         if (isStatic || track.mode === 'vertical') { layer.duration = duration; recomputeTrackDuration(track); }
         else { track.duration = Math.max(track.duration, duration); }
-        const fileName = `${li}-${slug(layer.label || 'piste')}.ogg`;
+        const fileName = freshAudioName(`${li}-${slug(layer.label || 'piste')}`);
         const path = `audio/${track.id}/${fileName}`;
         log(tr('uploadingPath', { path }));
         await r2PutFile(path, bytes, 'audio/ogg');
+        await noteAudioVersion('track', track, layer, fileName, layer.pendingFile.name, bytes.byteLength);
         layer.remoteFile = fileName; layer.originalFileName = layer.pendingFile.name; layer.pendingFile = null; layer._measure = measure;
         log(tr('uploadedPath', { path }), 'ok');
       }
@@ -411,10 +461,11 @@ async function publishAll() {
         log(tr('convertingGeneric', { title: track.title, label: track.intro.label || 'Intro' }));
         const { bytes, duration, measure } = await wavFileToOgg(track.intro.pendingFile);
         track.duration = Math.max(track.duration, duration);
-        const fileName = `intro-${slug(track.intro.label || 'intro')}.ogg`;
+        const fileName = freshAudioName(`intro-${slug(track.intro.label || 'intro')}`);
         const path = `audio/${track.id}/${fileName}`;
         log(tr('uploadingPath', { path }));
         await r2PutFile(path, bytes, 'audio/ogg');
+        await noteAudioVersion('track', track, track.intro, fileName, track.intro.pendingFile.name, bytes.byteLength);
         track.intro.remoteFile = fileName; track.intro.originalFileName = track.intro.pendingFile.name; track.intro.pendingFile = null; track.intro._measure = measure;
         log(tr('uploadedPath', { path }), 'ok');
       }
@@ -422,10 +473,11 @@ async function publishAll() {
         log(tr('convertingGeneric', { title: track.title, label: track.outro.label || 'Outro' }));
         const { bytes, duration, measure } = await wavFileToOgg(track.outro.pendingFile);
         track.duration = Math.max(track.duration, duration);
-        const fileName = `outro-${slug(track.outro.label || 'outro')}.ogg`;
+        const fileName = freshAudioName(`outro-${slug(track.outro.label || 'outro')}`);
         const path = `audio/${track.id}/${fileName}`;
         log(tr('uploadingPath', { path }));
         await r2PutFile(path, bytes, 'audio/ogg');
+        await noteAudioVersion('track', track, track.outro, fileName, track.outro.pendingFile.name, bytes.byteLength);
         track.outro.remoteFile = fileName; track.outro.originalFileName = track.outro.pendingFile.name; track.outro.pendingFile = null; track.outro._measure = measure;
         log(tr('uploadedPath', { path }), 'ok');
       }
@@ -437,10 +489,11 @@ async function publishAll() {
           log(tr('convertingGeneric', { title: track.title, label: tr('slotAltLabel', { si: si + 1, label: alt.label || tr('altFallbackShort') }) }));
           const { bytes, duration, measure } = await wavFileToOgg(alt.pendingFile);
           track.duration = Math.max(track.duration, duration);
-          const fileName = `slot${si}-${ai}-${slug(alt.label || 'alt')}.ogg`;
+          const fileName = freshAudioName(`slot${si}-${ai}-${slug(alt.label || 'alt')}`);
           const path = `audio/${track.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
+          await noteAudioVersion('track', track, alt, fileName, alt.pendingFile.name, bytes.byteLength);
           alt.remoteFile = fileName; alt.originalFileName = alt.pendingFile.name; alt.pendingFile = null; alt._measure = measure;
           log(tr('uploadedPath', { path }), 'ok');
         }
@@ -453,10 +506,11 @@ async function publishAll() {
           log(tr('convertingGeneric', { title: track.title, label: opt.transition.label || tr('transitionFallbackShort') }));
           const { bytes, duration, measure } = await wavFileToOgg(opt.transition.pendingFile);
           track.duration = Math.max(track.duration, duration);
-          const fileName = `slot${si}-branch${oi}-transition-${slug(opt.transition.label || 'transition')}.ogg`;
+          const fileName = freshAudioName(`slot${si}-branch${oi}-transition-${slug(opt.transition.label || 'transition')}`);
           const path = `audio/${track.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
+          await noteAudioVersion('track', track, opt.transition, fileName, opt.transition.pendingFile.name, bytes.byteLength);
           opt.transition.remoteFile = fileName; opt.transition.originalFileName = opt.transition.pendingFile.name; opt.transition.pendingFile = null; opt.transition._measure = measure;
           log(tr('uploadedPath', { path }), 'ok');
         }
@@ -466,10 +520,11 @@ async function publishAll() {
         if (section.transition && section.transition.pendingFile) { // séquentiel hybride : fichier de transition vers la section suivante
           log(tr('convertingGeneric', { title: track.title, label: tr('transitionFallbackShort') }));
           const { bytes, measure } = await wavFileToOgg(section.transition.pendingFile);
-          const fileName = `section-${section.id}-transition.ogg`;
+          const fileName = freshAudioName(`section-${section.id}-transition`);
           const path = `audio/${track.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
+          await noteAudioVersion('track', track, section.transition, fileName, section.transition.pendingFile.name, bytes.byteLength);
           section.transition.remoteFile = fileName; section.transition.originalFileName = section.transition.pendingFile.name; section.transition.pendingFile = null; section.transition._measure = measure;
           log(tr('uploadedPath', { path }), 'ok');
         }
@@ -477,10 +532,11 @@ async function publishAll() {
           if (!branch.transition || !branch.transition.pendingFile) continue;
           log(tr('convertingGeneric', { title: track.title, label: tr('transitionFallbackShort') }));
           const { bytes, measure } = await wavFileToOgg(branch.transition.pendingFile);
-          const fileName = `section-${section.id}-branch-${branch.id}-transition.ogg`;
+          const fileName = freshAudioName(`section-${section.id}-branch-${branch.id}-transition`);
           const path = `audio/${track.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
+          await noteAudioVersion('track', track, branch.transition, fileName, branch.transition.pendingFile.name, bytes.byteLength);
           branch.transition.remoteFile = fileName; branch.transition.originalFileName = branch.transition.pendingFile.name; branch.transition.pendingFile = null; branch.transition._measure = measure;
           log(tr('uploadedPath', { path }), 'ok');
         }
@@ -492,10 +548,11 @@ async function publishAll() {
             log(tr('convertingGeneric', { title: track.title, label: tr('vrsPoolAltLabel', { si: sci + 1, pool: pool.label || tr('untitledFallback'), label: alt.label || tr('altFallbackShort') }) }));
             const { bytes, duration, measure } = await wavFileToOgg(alt.pendingFile);
             track.duration = Math.max(track.duration, duration);
-            const fileName = `section${sci}-pool${pi}-${ai}-${slug(alt.label || 'alt')}.ogg`;
+            const fileName = freshAudioName(`section${sci}-pool${pi}-${ai}-${slug(alt.label || 'alt')}`);
             const path = `audio/${track.id}/${fileName}`;
             log(tr('uploadingPath', { path }));
             await r2PutFile(path, bytes, 'audio/ogg');
+            await noteAudioVersion('track', track, alt, fileName, alt.pendingFile.name, bytes.byteLength);
             alt.remoteFile = fileName; alt.originalFileName = alt.pendingFile.name; alt.pendingFile = null; alt._measure = measure;
             log(tr('uploadedPath', { path }), 'ok');
           }
@@ -509,10 +566,11 @@ async function publishAll() {
           // Durée stockée par boucle (24/08, même correctif que ci-dessus pour les couches du mode
           // Vertical) -- ce point de publication polluait encore track.duration à l'ancienne jusqu'ici.
           loop.duration = duration;
-          const fileName = `loop${li}-${slug(loop.label || 'boucle')}.ogg`;
+          const fileName = freshAudioName(`loop${li}-${slug(loop.label || 'boucle')}`);
           const path = `audio/${track.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
+          await noteAudioVersion('track', track, loop, fileName, loop.pendingFile.name, bytes.byteLength);
           loop.remoteFile = fileName; loop.originalFileName = loop.pendingFile.name; loop.pendingFile = null; loop._measure = measure;
           log(tr('uploadedPath', { path }), 'ok');
         }
@@ -522,10 +580,11 @@ async function publishAll() {
         if (loop.transition && loop.transition.pendingFile) {
           log(tr('convertingGeneric', { title: track.title, label: loop.transition.label || tr('transitionFallbackShort') }));
           const { bytes: transBytes } = await wavFileToOgg(loop.transition.pendingFile);
-          const transFileName = `loop${li}-transition-${slug(loop.transition.label || 'transition')}.ogg`;
+          const transFileName = freshAudioName(`loop${li}-transition-${slug(loop.transition.label || 'transition')}`);
           const transPath = `audio/${track.id}/${transFileName}`;
           log(tr('uploadingPath', { path: transPath }));
           await r2PutFile(transPath, transBytes, 'audio/ogg');
+          await noteAudioVersion('track', track, loop.transition, transFileName, loop.transition.pendingFile.name, transBytes.byteLength);
           loop.transition.remoteFile = transFileName; loop.transition.originalFileName = loop.transition.pendingFile.name; loop.transition.pendingFile = null;
           log(tr('uploadedPath', { path: transPath }), 'ok');
         }
@@ -546,16 +605,18 @@ async function publishAll() {
         if (alt.pendingFile) {
           log(tr('convertingSfxAlt', { title: sfx.title, label: alt.label || tr('sfxAltFallbackShort', { n: ai + 1 }) }));
           const { bytes } = await wavFileToOgg(alt.pendingFile);
-          const fileName = `${ai}-${slug(alt.label || 'variation')}.ogg`;
+          const fileName = freshAudioName(`${ai}-${slug(alt.label || 'variation')}`);
           const path = `audio/sfx-${sfx.id}/${fileName}`;
           log(tr('uploadingPath', { path }));
           await r2PutFile(path, bytes, 'audio/ogg');
+          await noteAudioVersion('sfx', sfx, alt, fileName, alt.pendingFile.name, bytes.byteLength);
           alt.remoteFile = fileName; alt.originalFileName = alt.pendingFile.name; alt.pendingFile = null;
           log(tr('uploadedPath', { path }), 'ok');
         }
       }
     }
 
+    await noteRestoredAudioVersions();
     const data = buildDataSnapshot(effectivePlan, buildVersion);
     // Écriture en base : la seule source de vérité du site public. Si une écriture échoue, la publication s'arrête
     // là (l'exception remonte au catch de publishAll()) avec la liste des éléments en échec.
@@ -682,6 +743,7 @@ async function publishAll() {
     hasUnsavedEdits = false;
     clearDraft(); // tout est publié : le brouillon ne sert plus
     rememberPublishedCatalog();
+    loadContentDates();
     renderLibrary();
     renderSfxLibrary();
     renderSocials();
