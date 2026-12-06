@@ -706,12 +706,15 @@ function fxSlidersEditorHtml(track, ti) {
   }
   // Décision du 24/09 : plus de cible par section -- une liaison agit sur TOUT le morceau, ou sur un Sfx attaché. Une
   // ancienne cible précise (déjà enregistrée) reste listée pour ne rien perdre.
-  const voiceChoices = [{ value: 'track', label: tr('fxTargetWholeTrackLegacy') }];
+  // 27/11 (demande de Jules-Antoine, chantier Wwise) : le choix d'une voix précise revient, pour un fondu entre deux couches
+  // avec un seul curseur. ADMIN SEULEMENT ; à l'ouverture, reste dans le mode « avancé » (le bloc est déjà en data-adv).
+  const voiceTargets = !!currentUserIsAdmin;
+  const voiceChoices = [{ value: 'track', label: tr(voiceTargets ? 'fxTargetAllVoices' : 'fxTargetWholeTrackLegacy') }];
   const legacyChoices = fxTriggerTargetChoices(track);
   // Sfx attachés au morceau (boutons Sfx) : cibles possibles pour les paramètres de spatialisation.
   const sfxChoices = (track.sfxIds || []).map(id => (typeof sfxLibrary !== 'undefined' ? sfxLibrary : []).find(x => x.id === id)).filter(Boolean)
     .map(x => ({ value: 'sfx:' + x.id, label: tr('fxSliderTargetSfx', { title: x.title || x.id }) }));
-  const choices = voiceChoices.concat(sfxChoices);
+  const choices = voiceChoices.concat(voiceTargets ? legacyChoices : [], sfxChoices);
   const paramsAll = window.LayerPlayerCore.FX_SLIDER_PARAMS;
   const paramsFor = b => Object.keys(paramsAll).filter(pk => (paramsAll[pk].kind === 'sfx') === !!(b.target && b.target.type === 'sfx'));
   const triggers = (track.fxTriggers || []).filter(d => d && d.id);

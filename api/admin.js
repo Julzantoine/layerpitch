@@ -44,6 +44,13 @@
     return { stats: data, error: null };
   }
 
+  // Tableau « Accueil » (02/12, admin_landing_stats) : mesures de la page d'accueil. p_days : 7, 30 ou 0 (tout).
+  async function getLandingStats(days) {
+    const { data, error } = await getClient().rpc('admin_landing_stats', { p_days: days == null ? 30 : days });
+    if (error) return { stats: null, error: error.message };
+    return { stats: data, error: null };
+  }
+
   async function listAccounts(search) {
     const { data, error } = await getClient().rpc('admin_list_accounts', { p_search: search || null });
     if (error) return { accounts: null, error: error.message };
@@ -157,5 +164,5 @@
     return { report: data || [], error: null };
   }
 
-  window.LayerPitchAdmin = { getAdReelsReport, getStats, getOnboardingProfileStats, getGrowthSeries, getTutorialStats, listAccounts, listAdminMessages, sendAdminMessage, deleteAdminMessage, updateAdminMessage, listNativeMessages, updateNativeMessage, deleteNativeMessage };
+  window.LayerPitchAdmin = { getAdReelsReport, getStats, getOnboardingProfileStats, getGrowthSeries, getTutorialStats, getLandingStats, listAccounts, listAdminMessages, sendAdminMessage, deleteAdminMessage, updateAdminMessage, listNativeMessages, updateNativeMessage, deleteNativeMessage };
 })();

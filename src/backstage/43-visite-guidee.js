@@ -52,7 +52,9 @@ function lessonsAccessOpen() { return flagOpen('in_app_lessons'); }
 // Pour débloquer un thème (par exemple « pitch », quand les leçons AdReel seront refaites) : l'ajouter à cette liste.
 const LESSON_THEMES_OPEN = ['engine', 'pitch']; // 'preprod' (leçons Projet sur « Dernier Étage ») refermé le 19/11 le temps que Jules-Antoine les vérifie ; accord Protocol Interactive reçu
 // `adminOnly` (sur une leçon) : réservée aux admins même dans un thème ouvert, le temps que sa fonction ait son feu vert (leçon « hybrid »).
-function lessonOpenToMe(lesson) { return !lesson || ((LESSON_THEMES_OPEN.includes(lesson.theme) && !lesson.adminOnly) || (isTutoMode() ? tutoFullAccess : currentUserIsAdmin)); }
+// Leçons ouvertes une par une alors que leur thème reste fermé (03/12 : la balade dans la carte, liée depuis la page Tutoriels du site).
+const LESSONS_OPEN_ALONE = ['pj-map-walk'];
+function lessonOpenToMe(lesson) { return !lesson || (((LESSON_THEMES_OPEN.includes(lesson.theme) || LESSONS_OPEN_ALONE.includes(lesson.id)) && !lesson.adminOnly) || (isTutoMode() ? tutoFullAccess : currentUserIsAdmin)); }
 function lessonPlayable(lesson) { return lessonOpenToMe(lesson) && (!isTutoMode() || tutoFullAccess || lessonIsPublic(lesson)); }
 // URL de chaque fichier d'exemple (nom de fichier -> URL), à renseigner quand les fichiers seront en ligne (stockage
 // des médias, avec CORS ouvert à l'origine du Backstage). Tant qu'un nom manque, le bouton « Utiliser » n'apparaît pas.
@@ -998,7 +1000,7 @@ const LESSONS = [
   // L'annuaire des compositeurs n'existe PAS encore : le texte final le présente comme « à venir ».
   { id: 'adreel-intro', theme: 'pitch', public: true, reload: true, titleKey: 'liTitle', descKey: 'liDesc', steps: [
     { titleKey: 'liWelcomeTitle', textKey: 'liWelcomeText' },
-    { selector: '#adReelSelect', titleKey: 'liMainTitle', textKey: 'liMainText' },
+    { selector: '#adReelSelectButton, #adReelSelect', titleKey: 'liMainTitle', textKey: 'liMainText' },
     { selector: '#btnAddAdReel', titleKey: 'liNewTitle', textKey: 'liNewText' },
     { selector: '#btnToggleCollapseAllBlocks', titleKey: 'liOpenTitle', textKey: 'liOpenText', done: () => !!document.querySelector('.block-editor-body:not(.collapsed)') },
     { selector: '.block-editor-card[data-type="header"]', titleKey: 'liHeaderTitle', textKey: 'liHeaderText' },
@@ -1264,7 +1266,7 @@ const LESSONS = [
     { titleKey: 'lvWelcomeTitle', textKey: 'lvWelcomeText' },
     { selector: '.nav-item[data-tab="videoLibrary"]', titleKey: 'lvVideoTabTitle', textKey: 'lvVideoTabText',
       done: () => !!document.querySelector('.backstage-panel[data-panel="videoLibrary"].active') },
-    { selector: '#panelVideoLibrary [data-video-subtab="capture"]:not([hidden])', titleKey: 'lvAtelierTabTitle', textKey: 'lvAtelierTabText',
+    { selector: '#videoAtelierSoloItem', enter: () => showVideoAtelierEntry(), titleKey: 'lvAtelierTabTitle', textKey: 'lvAtelierTabText',
       done: () => !!document.querySelector('#panelVideoLibrary .video-subpanel[data-video-subpanel="capture"].active') },
     // La suite se passe DANS l'atelier (ses propres bulles) ; cette étape avance seule quand l'atelier a fini sa partie.
     // 05/11 : l'atelier en plein écran avant de commencer (dans le cadre, il était trop petit et les cibles sortaient de l'écran).
@@ -1280,9 +1282,9 @@ const LESSONS = [
     { selector: '.nav-item[data-tab="content"]', titleKey: 'lvAdreelTitle', textKey: 'lvAdreelText', done: () => !!document.querySelector('.nav-item[data-tab="content"].active') },
     { selector: '#btnAddVideoBlock', titleKey: 'laAddVideoTitle', textKey: 'laAddVideoText', clickDone: true, done: () => blocks.some(b => b.type === 'video') },
     { selector: '.block-editor-card[data-type="video"] [data-role="addBtn"]', titleKey: 'laVideoItemTitle', textKey: 'laVideoItemText', clickDone: true, done: () => blocks.some(b => b.type === 'video' && (b.videos || []).length >= 1) },
-    { selector: '.block-editor-card[data-type="video"] [data-role="sourceRadio"][value="library"]', titleKey: 'laVideoSourceTitle', textKey: 'laVideoSourceText',
-      done: () => lessonAdreelVideo() && lessonAdreelVideo().source === 'library' },
-    { selector: '.block-editor-card[data-type="video"] [data-role="librarySelect"]', titleKey: 'lvBlockPickTitle', textKey: 'lvBlockPickText',
+    { selector: '.block-editor-card[data-type="video"] [data-role="sourceRadio"][value="montage"]', titleKey: 'lvBlockSourceTitle', textKey: 'lvBlockSourceText',
+      done: () => !!document.querySelector('.block-editor-card[data-type="video"] [data-role="sourceRadio"][value="montage"]:checked') },
+    { selector: '.block-editor-card[data-type="video"] [data-role="montageSelect"]', titleKey: 'lvBlockPickTitle', textKey: 'lvBlockPickText',
       done: () => !!(lessonAdreelVideo() && lessonAdreelVideo().montageId) },
     { selector: '.block-editor-card[data-type="video"] [data-role="versionSelect"]', titleKey: 'lvBlockVersionTitle', textKey: 'lvBlockVersionText' },
     { selector: '.block-editor-card[data-type="video"] [data-role="versionShown"]', titleKey: 'lvBlockMenuTitle', textKey: 'lvBlockMenuText' },
@@ -1296,7 +1298,7 @@ const LESSONS = [
     { titleKey: 'lvpWelcomeTitle', textKey: 'lvpWelcomeText' },
     { selector: '.nav-item[data-tab="videoLibrary"]', titleKey: 'lvVideoTabTitle', textKey: 'lvVideoTabText',
       done: () => !!document.querySelector('.backstage-panel[data-panel="videoLibrary"].active') },
-    { selector: '#panelVideoLibrary [data-video-subtab="capture"]:not([hidden])', titleKey: 'lvAtelierTabTitle', textKey: 'lvAtelierTabText',
+    { selector: '#videoAtelierSoloItem', enter: () => showVideoAtelierEntry(), titleKey: 'lvAtelierTabTitle', textKey: 'lvAtelierTabText',
       done: () => !!document.querySelector('#panelVideoLibrary .video-subpanel[data-video-subpanel="capture"].active') },
     { selector: '#videoAtelierFullBtn', titleKey: 'lvFullTitle', textKey: 'lvFullText', done: () => document.body.classList.contains('video-atelier-full') },
     { selector: '#videoAtelierFrame', titleKey: 'lvpInAtelierTitle', textKey: 'lvpInAtelierText', done: () => atelierLessonFinished },
@@ -1349,7 +1351,7 @@ function nextLessonOf(lessonId) {
   return { lesson: next, n: num ? num[1] : j + 1 };
 }
 const GUIDE = window.LayerPitchGuide.create({
-  tr,
+  tr: guideTr, // textes « …Nav » avec la nouvelle barre (51-visites-nouvelle-barre.js)
   nextLesson: nextLessonOf,
   startLesson: id => startLesson(id),
   // Choix de fin de visite : dans le vrai compte, la leçon s'ouvre dans une nouvelle fenêtre (compte fictif), comme depuis le menu « Tutoriel ».
@@ -1415,7 +1417,7 @@ const GUIDE = window.LayerPitchGuide.create({
 // `guide` (état de la bulle en cours, ou null) reste lisible partout dans ce fichier comme avant.
 Object.defineProperty(window, 'guide', { get: () => GUIDE.state(), configurable: true });
 const guideStepTarget = GUIDE.stepTarget, guideStepIsDone = GUIDE.stepIsDone, guideGo = GUIDE.go, finishGuide = GUIDE.finish, renderGuideStep = GUIDE.render, guideTick = GUIDE.tick;
-function openGuide(kind, steps, lessonId) { GUIDE.open(kind, steps, lessonId); }
+function openGuide(kind, steps, lessonId) { GUIDE.open(kind, navAdaptSteps(kind, steps, lessonId), lessonId); }
 function closeBackstageTour() { GUIDE.close(); }
 // Fin de la visite, dans le mode tutoriel comme dans le vrai compte (27/10, demande de Jules-Antoine) : double choix, enchaîner sur la première leçon du moteur audio
 // ou sur celle de « Pitcher et vendre ». Chaque choix n'apparaît que si sa leçon est jouable ici.
@@ -1431,7 +1433,7 @@ function startBackstageTour() {
   // Questions de profil (4/11) : leur présence en fin de visite dépend des réponses déjà enregistrées, lues une fois.
   if (profileQuizOpen() && myOnboardingProfile === undefined && !tourProfileWaited) { tourProfileWaited = true; loadMyOnboardingProfile().then(startBackstageTour); return; }
   // Seules les zones réellement présentes à l'écran sont visitées (onglets réservés aux admins, bouton « Tutoriel » encore fermé, menu replié sur téléphone…).
-  const steps = TOUR_STEPS.filter(s => s.home ? homeOpen() && (!s.selector || document.querySelector(s.selector)) : (!s.selector || (tourTargetVisible(document.querySelector(s.selector)) && !(s.hideIf && s.hideIf()))));
+  const steps = navTourVisible(newNav ? navTourSteps() : TOUR_STEPS); // nouvelle barre : son propre ordre
   const choice = tourFinalStep(); // questions de profil / tes essentiels, ou le double choix d'avant (46-questions-de-profil.js)
   openGuide('tour', choice ? steps.concat(choice) : steps);
 }
@@ -1452,7 +1454,7 @@ function showDirectoryBackdrop() {
 function resetLessonView(lesson) {
   if (!lesson || lesson.theme !== 'pitch' || !isTutoMode()) return;
   try {
-    const pub = document.getElementById('btnPublish'); if (pub) pub.disabled = false; // rien n'est réel en tutoriel : « Sauvegarder / publier » reste cliquable
+    if (document.getElementById('btnPublish')) enablePublishButton(); // rien n'est réel en tutoriel : « Sauvegarder / publier » reste cliquable
     if (typeof switchTab === 'function') switchTab('content');
     const start = lesson.startAdReel || 'main';
     if (typeof switchAdReel === 'function' && typeof adReels !== 'undefined' && currentAdReelId !== start && adReels.some(a => a.id === start)) switchAdReel(start);

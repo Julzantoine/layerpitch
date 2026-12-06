@@ -19,6 +19,13 @@ function reelApplyTheme(theme, separator, container, opts) {
   const tier = opts.tier;
   document.documentElement.style.setProperty('--bg', theme.bgColor);
   document.documentElement.style.setProperty('--text', theme.contentColor);
+  // Couleurs secondaires tirées du thème (03/12, voir themeDerivedColorVars dans player.js) : posées ici aussi
+  // pour les vitrines de Projet, qui n'ont pas les cases nuit/contraste (applyVisualModes refait le même calcul).
+  const deriveColors = (window.LayerPlayerCore || {}).themeDerivedColorVars;
+  if (deriveColors) {
+    const derived = deriveColors(theme.bgColor, theme.contentColor, theme.titleColor, theme.accentColor);
+    Object.keys(derived).forEach(k => document.documentElement.style.setProperty(k, derived[k]));
+  }
   document.documentElement.style.setProperty('--text-title', theme.titleColor);
   // Couleur des petits titres de bloc (MUSIQUE, À PROPOS, TÉMOIGNAGES...) -- réglage ajouté le 7
   // septembre, absent -> repli sur --accent (comportement inchangé pour tout AdReel publié avant ce
@@ -40,6 +47,13 @@ function reelApplyTheme(theme, separator, container, opts) {
   const usedFontValues = new Set([theme.font].filter(Boolean));
   if (tier !== 'free') {
     (opts.blocks || []).forEach(b => { if (b.appearance && b.appearance.font) usedFontValues.add(b.appearance.font); });
+  }
+  // Polices choisies dans « Personnaliser par élément » (palier Pro) : à charger elles aussi, sinon une
+  // police posée seulement sur un titre restait introuvable sur la page publique (03/12).
+  if (tier === 'pro') {
+    (opts.blocks || []).forEach(b => {
+      Object.values(b.elementAppearance || {}).forEach(v => { if (v && v.font) usedFontValues.add(v.font); });
+    });
   }
   injectFontAssets(usedFontValues, opts.customFonts);
   document.documentElement.style.setProperty('--font-body', fontCssFamily(theme.font, opts.customFonts) || "'Inter', sans-serif");
@@ -66,6 +80,7 @@ function reelRenderBlocks(container, blocks, ctx) {
       case 'text': renderTextBlockItem(container, block); break;
       case 'photo': renderPhotoBlockItem(container, block); break;
       case 'video': renderVideoBlockItem(container, block); break;
+      case 'map': renderMapBlockItem(container, block, ctx.map); break;
       case 'packs': renderPacksBlockItem(container, block, ctx.packsById); break;
       case 'collections': renderCollectionsBlockItem(container, block, ctx.collectionsById); break;
       case 'sfx': renderSfxBlockItem(container, block, ctx.sfxById); break;

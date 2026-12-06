@@ -12,7 +12,7 @@ function check(label, cond) { console.log((cond ? 'OK  ' : 'FAIL') + ' - ' + lab
   w.eval(`myFlags = { in_app_lessons: true }; currentUserIsAdmin = false; localStorage.removeItem(LESSONS_DONE_STORAGE); renderTutorialMenu();`);
   // `adminOnly` (leçon « hybrid », 02/11) : grisée pour un bêta-testeur, comme une leçon d'un thème fermé.
   const engine = w.eval(`LESSONS.filter(l => LESSON_THEMES_OPEN.includes(l.theme) && !l.soon && !l.adminOnly).map(l => l.id)`);
-  const others = w.eval(`LESSONS.filter(l => !(LESSON_THEMES_OPEN.includes(l.theme) && !l.soon && !l.adminOnly)).map(l => l.id)`);
+  const others = w.eval(`LESSONS.filter(l => !(LESSON_THEMES_OPEN.includes(l.theme) && !l.soon && !l.adminOnly) && !LESSONS_OPEN_ALONE.includes(l.id)).map(l => l.id)`);
   const badge = () => doc.getElementById('tutorialMenuBadge');
   const lessonBtn = id => doc.querySelector('#tutorialMenuList [data-tutorial="' + id + '"]');
 
@@ -21,6 +21,8 @@ function check(label, cond) { console.log((cond ? 'OK  ' : 'FAIL') + ' - ' + lab
   check('bêta-testeur : chaque leçon du moteur audio est ouverte, avec sa pastille', engine.every(id => !lessonBtn(id).disabled && !!lessonBtn(id).querySelector('.tutorial-todo-dot')));
   check('bêta-testeur : les autres leçons (AdReel, préproduction) sont grisées, « bientôt », sans pastille', others.length > 0 && others.every(id => lessonBtn(id).disabled && !lessonBtn(id).querySelector('.tutorial-todo-dot') && /bientôt/.test(lessonBtn(id).textContent)));
   check('bêta-testeur : aucune de ces leçons n’est jouable', others.every(id => w.eval(`lessonPlayable(LESSONS.find(l => l.id === '${id}'))`) === false) && engine.every(id => w.eval(`lessonPlayable(LESSONS.find(l => l.id === '${id}'))`) === true));
+
+  check('leçon ouverte seule (balade dans la carte) : jouable alors que son thème reste fermé', w.eval(`lessonPlayable(LESSONS.find(l => l.id === 'pj-map-walk'))`) === true && !lessonBtn('pj-map-walk').disabled && lessonBtn('pj-map-music').disabled);
 
   const sectionBadge = th => doc.querySelector('#tutorialMenuList [data-fold-theme="' + th + '"] .tutorial-section-badge');
   const engineTheme = w.eval(`LESSONS.find(l => l.id === '${engine[0]}').theme`);

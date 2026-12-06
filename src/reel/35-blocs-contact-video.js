@@ -4,7 +4,9 @@ const LAYERPITCH_ANON_KEY = 'sb_publishable_bpjR1M-no9BaxD6QjwcNlQ_og_IgcRb';
 // onSubmit (facultatif, vitrines de Projet, 28/09) : la page fournit elle-même l'envoi ({ name, email, message } ->
 // { ok, error }) ; sans lui, comportement de l'AdReel (relais submit-contact-message vers l'e-mail du compositeur).
 function renderContactBlockItem(container, profile, onSubmit) {
-  const hasContactEmail = profile && profile.contactEmail && profile.contactEmail.trim();
+  // hasContact : drapeau public posé par la base (l'adresse elle-même est privée depuis le 18/11, audit sécurité I1) ;
+  // contactEmail : aperçu du Backstage et faux serveur du tutoriel, qui ont encore l'adresse sous la main.
+  const hasContactEmail = profile && (profile.hasContact === true || (profile.contactEmail && String(profile.contactEmail).trim()));
   if (!hasContactEmail && !onSubmit) return; // pas configuré côté backstage : ce bloc ne s'affiche simplement pas
   const el = section(tr('contactSection'), '');
   el.innerHTML += `
@@ -30,6 +32,8 @@ function renderContactBlockItem(container, profile, onSubmit) {
     statusEl.className = 'contact-form-status';
     try {
       const adReelId = (window.__lpTrackContext && window.__lpTrackContext.id) || 'main';
+      // Le même identifiant d'AdReel (« main ») existe chez chaque compositeur : on précise lequel.
+      const ownerId = (window.__lpTrackContext && window.__lpTrackContext.ownerId) || null;
       const formData = new FormData(form);
       if (onSubmit) {
         const r = await onSubmit({ name: formData.get('name'), email: formData.get('email'), message: formData.get('message') });
@@ -42,6 +46,7 @@ function renderContactBlockItem(container, profile, onSubmit) {
         headers: { 'Content-Type': 'application/json', apikey: LAYERPITCH_ANON_KEY, Authorization: `Bearer ${LAYERPITCH_ANON_KEY}` },
         body: JSON.stringify({
           adReelId,
+          ownerId,
           name: formData.get('name'),
           email: formData.get('email'),
           message: formData.get('message'),
@@ -62,6 +67,41 @@ function renderContactBlockItem(container, profile, onSubmit) {
       submitBtn.disabled = false;
     }
   });
+}
+
+// Bloc « Carte interactive » (5/12) : { type: 'map', mapId, mapTitle, versions: 'latest' | 'all' }. Rien ne se charge avant le clic.
+// ctx.map = { ownerId, adReelId, secret } (fourni par la page AdReel ; absent ailleurs : le bloc ne s'affiche pas).
+let reelMapScripts = null;
+function renderMapBlockItem(container, block, map) {
+  if (!block.mapId || !map || !map.ownerId) return;
+  const el = section(block.mapTitle || tr('map_view_fallbackTitle'), '');
+  const host = document.createElement('div');
+  host.className = 'reel-map';
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'reel-map-open'; btn.textContent = tr('map_view_explore');
+  host.appendChild(btn);
+  btn.onclick = async () => {
+    btn.disabled = true; btn.textContent = tr('map_view_loading');
+    try {
+      if (!window.LayerPitchMapViewer) {
+        reelMapScripts = reelMapScripts || lpLoadScriptsInOrder(['./projet-carte-audio.js', './projet-carte.js', './layerpitch-map-viewer.js']);
+        await reelMapScripts;
+      }
+      const I18N = window.LAYERPITCH_I18N || {};
+      const mapTr = (key, vars) => {
+        const lang = pageLang === 'en' ? 'en' : 'fr';
+        let s = (I18N[lang] && I18N[lang].projects && I18N[lang].projects[key]) || tr(key);
+        Object.keys(vars || {}).forEach(k => { s = s.split('{' + k + '}').join(vars[k]); });
+        return s;
+      };
+      await window.LayerPitchMapViewer.open(host, { ownerId: map.ownerId, adReelId: map.adReelId, blockId: block.id, secret: map.secret, tr: mapTr, lang: pageLang });
+    } catch (e) {
+      console.warn('carte indisponible', e);
+      reelMapScripts = null; btn.disabled = false; btn.textContent = tr('map_view_explore');
+    }
+  };
+  el.appendChild(host);
+  container.appendChild(el);
 }
 
 function renderVideoBlockItem(container, block) {

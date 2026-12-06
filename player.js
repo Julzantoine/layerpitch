@@ -67,6 +67,52 @@ function captureMark(name, detail) {
     document.dispatchEvent(new CustomEvent('layerpitch-capture-mark', { detail: { name, detail: d } }));
   } catch (e) { /* jamais bloquant */ }
 }
+// Écoute réellement entendue (statistiques, 03/12) : « arrivé à la fin » ne se déduisait que d'un clic sur « Aller à la fin ».
+// Chaque lecture (playId) envoie ses secondes de lecture par tranches ('track_listen') : toutes les 15 s, puis à la pause,
+// à l'arrêt, à la fin et à la fermeture de la page. Le serveur additionne. durationSec n'est fourni que pour un morceau qui a
+// une vraie durée (statique) : sans lui, pas de « écouté jusqu'au bout ». Jamais envoyé à Umami ni à la capture vidéo.
+const lpListenMeters = new Set();
+function createListenMeter(trackId, durationSec) {
+  let playId = null, since = null, timer = null, carry = 0;
+  const now = () => performance.now() / 1000;
+  function flush() {
+    if (since == null) return;
+    const t = now();
+    carry += Math.max(0, t - since);
+    since = t;
+    const seconds = Math.round(carry * 10) / 10;
+    if (seconds < 1) return;
+    carry = 0;
+    try {
+      const c = window.__lpTrackContext || {};
+      if (!window.LayerPitchAnalytics || !c.sessionId || !(c.type === 'adreel' || c.type === 'pack' || c.type === 'collection')) return;
+      const detail = { trackId, playId, seconds };
+      const d = typeof durationSec === 'function' ? durationSec() : null;
+      if (d > 0) detail.durationSec = Math.round(d * 10) / 10;
+      window.LayerPitchAnalytics.logAnalyticsEvent(c.type, c.id, c.sessionId, 'track_listen', detail, lpDeviceType(), c.ownerId || null);
+    } catch (e) { /* jamais bloquant */ }
+  }
+  const meter = {
+    newPlay() { meter.stop(); playId = Math.random().toString(36).slice(2, 10); carry = 0; return playId; },
+    start() {
+      if (since != null) return;
+      if (!playId) meter.newPlay();
+      since = now();
+      timer = setInterval(flush, 15000);
+      lpListenMeters.add(flush);
+    },
+    stop() {
+      if (since == null) return;
+      flush();
+      since = null;
+      clearInterval(timer);
+      lpListenMeters.delete(flush);
+    },
+  };
+  return meter;
+}
+if (typeof window !== 'undefined') window.addEventListener('pagehide', () => lpListenMeters.forEach(flush => flush()));
+
 // captureExtra : détails utiles à la seule capture vidéo (jamais envoyés aux statistiques).
 function trackPublicEvent(name, detail, captureExtra) {
   // Section d'un séquentiel hybride : les statistiques comptent le morceau d'origine.
@@ -178,7 +224,7 @@ function ensureJSZipLoaded() {
   if (!jsZipLoadPromise) {
     jsZipLoadPromise = new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
+      s.src = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js'; s.integrity = 'sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG'; s.crossOrigin = 'anonymous';
       s.onload = resolve;
       s.onerror = () => reject(new Error('JSZip introuvable (bloqué ou hors ligne)'));
       document.head.appendChild(s);
@@ -1311,7 +1357,7 @@ function buildTrackRow(track, packsForTrack, globalNoAiCertified, suppressIndivi
     const rowH = n <= 4 ? 34 : Math.round(34 - (Math.min(n, 7) - 4) * (14 / 3));
     const rows = Array.from({ length: n }, (_, i) => {
       const label = escapeHtml((track.layers[i] && track.layers[i].label) || t('layerFallback', { n: i + 1 }));
-      return `<button type="button" class="vert-layer-btn${i === 0 ? ' active' : ''}" data-level="${i}"><canvas class="vert-wave-bg" data-role="vertWaveBg-${i}"></canvas><canvas class="vert-wave-fg" data-role="vertWaveFg-${i}"></canvas><span class="vert-wave-label"><span class="intensity-chip-num">${i + 1}</span>${label}</span></button>`;
+      return `<button type="button" class="vert-layer-btn${i === 0 ? ' active' : ''}" data-level="${i}"><canvas class="vert-wave-bg" data-role="vertWaveBg-${i}"></canvas><canvas class="vert-wave-fg" data-role="vertWaveFg-${i}"></canvas><span class="vert-wave-head" aria-hidden="true"></span><span class="vert-wave-label"><span class="intensity-chip-num">${i + 1}</span>${label}</span></button>`;
     }).join('');
     intensityBlockHtml = `
       <div class="track-intensity-block">
@@ -3077,6 +3123,8 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
   const isStatic = track.mode === 'static';
   const isVerticalRandom = track.mode === 'vertical-random';
   const isSequential = track.mode === 'sequential';
+  // Secondes réellement écoutées (statistiques) ; la durée n'est lue qu'à l'envoi (trackPitchRatio connu d'ici là).
+  const listenMeter = createListenMeter(String(track.id), () => (isStatic ? track.duration / trackPitchRatio : null));
   const isEmbrVert = track.mode === 'embranchement-vertical';
   const supported = PLAYABLE_MODES.includes(track.mode);
   // Pitch "vitesse" (chantier 2, 22/09) — réglage de MORCEAU ENTIER, jamais par couche/boucle/emplacement/
@@ -5265,7 +5313,12 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     if (head) head.style.left = pct + '%';
     if (waveformFg) waveformFg.style.clipPath = `inset(0 ${Math.max(0, 100 - pct)}% 0 0)`;
     // Mode vertical additif : toutes les lignes (une par couche) avancent en même temps.
-    vertLayerRows.forEach(btn => { const f = btn.querySelector('.vert-wave-fg'); if (f) f.style.clipPath = `inset(0 ${Math.max(0, 100 - pct)}% 0 0)`; });
+    // Tête de lecture (03/12) : un trait fin à la position courante, lisible même quand la couleur « jouée » et
+    // la couleur « à jouer » de la forme d'onde sont proches (deux rouges sur le thème Cramoisi...).
+    vertLayerRows.forEach(btn => {
+      const f = btn.querySelector('.vert-wave-fg'); if (f) f.style.clipPath = `inset(0 ${Math.max(0, 100 - pct)}% 0 0)`;
+      const h = btn.querySelector('.vert-wave-head'); if (h) h.style.left = Math.min(100, Math.max(0, pct)) + '%';
+    });
     timeCurrent.textContent = formatTime(elapsed);
   }
   // Repères de boucle sur la forme d'onde (moteur quantifié) : entrée, sortie et queue du fichier, placés en % de sa durée
@@ -5314,7 +5367,8 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
   }
   function tick() {
     if (!playing || isSequential || isEmbrVert) return;
-    const elapsed = computeElapsed();
+    const free = isVerticalRandom && vrFree && vrFree.secIdx === vrCurrentSectionOriginalIndex;
+    const elapsed = free ? freeElapsed() : computeElapsed();
     updateTailHeads();
     if (isDraggingSeek) { rafId = requestAnimationFrame(tick); return; } // laisse la position glissée visible, ne pas l'écraser
     updateProgressAt(elapsed);
@@ -5327,7 +5381,9 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
         fillEl.style.width = Math.round(v * 100) + '%';
       });
     }
-    if (isVerticalRandom) {
+    if (free) {
+      paintFreeProgress(); // couches libres : chaque forme d'onde avance à son propre rythme
+    } else if (isVerticalRandom) {
       // Toutes les voix d'une même section redémarrent ensemble à chaque cycle (même scheduler partagé) :
       // une seule fraction de progression suffit à synchroniser le recouvrement de toutes les waveforms —
       // recalculée sur le tempo/timeline de la section EN COURS, plus un cycle unique pour tout le morceau.
@@ -5346,6 +5402,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
   function setStoppedUI() {
     updateTailHeads(); // plus rien ne joue : la deuxième tête disparaît
     pauseTake(); // pause, arrêt ou fin naturelle : le temps d'écoute de la prise s'arrête là
+    listenMeter.stop();
     if (!lpManualStop && lpEndedCb) { const cb = lpEndedCb; lpEndedCb = null; try { cb(); } catch (e) { console.warn('fin de morceau :', e); } } // fin naturelle seulement
     playIcon.innerHTML = PLAY_SVG;
     if (statusEl) statusEl.textContent = t('pausedStatus');
@@ -6453,6 +6510,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
   let vrSchedulerTimer = null;
   let vrCurrentSectionOriginalIndex = -1; // pour savoir quand la section affichée doit changer (rebuild du graphe)
   let vrPendingCut = false;
+  let vrLeftFreeAtEnd = false, vrFreeEndTimer = null;
   function emitVROutcome(name, at, detail) {
     const cut = vrPendingCut; vrPendingCut = false;
     const rate = trackPitchRatio; // appelé à la programmation du cycle : vitesse de ses sources (pour l'export)
@@ -6536,12 +6594,137 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     if (scheduledGens.length > 12) scheduledGens = scheduledGens.filter(g => g.ctxStartTime >= cutoff);
     return timing;
   }
+  /* ---- Couches libres (rubato), 30/11, chantier Wwise -- section.freeLayers : chaque pool a sa PROPRE horloge.
+     Il tire un fichier, le joue en entier, et en retire un autre quand CELUI-LÀ se termine, sans attendre les autres
+     pools (un drone de 3 min sous des guitares de 30 s). Ni tempo ni repères de boucle ni nombre de boucles : la
+     section dure jusqu'à "Section suivante", "Aller vers la fin" ou Stop. Tirage silencieux (variation sans fichier) :
+     un silence de la durée moyenne des fichiers de ce pool. ---- */
+  let vrFree = null; // { secIdx, pools: [{ nextAt, current: { idx, at, offset, dur, ratio } | null }] }
+  const VR_FREE_LOOKAHEAD_SEC = 2;
+  const VR_FREE_FADE_SEC = 2; // sortie d'une section libre (section suivante, fin) : rien ne tombe "à la mesure"
+  function vrSectionIsFree(secIdx) { const s = resolveVRSection(track, secIdx); return !!(s && s.freeLayers); }
+  // Durée d'une variation vide : celle réglée sur elle (précise, ou tirée entre deux valeurs à chaque passage) ;
+  // sans réglage, la durée moyenne des fichiers du pool.
+  function vrFreeSilenceSec(alt, bufs) {
+    const set = (alt && alt.silence) || {};
+    const num = v => (Number(v) > 0 ? Number(v) : null);
+    const min = num(set.min), max = set.mode === 'range' ? num(set.max) : null;
+    if (min != null && max != null) return Math.max(0.1, Math.min(min, max) + Math.random() * Math.abs(max - min));
+    if (min != null || max != null) return Math.max(0.1, min != null ? min : max); // une seule borne remplie
+    const durs = bufs.filter(Boolean).map(b => b.duration);
+    return durs.length ? durs.reduce((a, b) => a + b, 0) / durs.length : 1;
+  }
+  // forced : { idx, offset } pour reprendre un fichier précis là où il en était (pause, retour d'onglet).
+  function scheduleFreeVoice(poolIdx, at, forced) {
+    const secIdx = vrFree.secIdx;
+    const pool = (resolveVRSection(track, secIdx).pools || [])[poolIdx];
+    const bufs = (sectionBuffers[secIdx] && sectionBuffers[secIdx][poolIdx]) || [];
+    const state = vrFree.pools[poolIdx];
+    if (!bufs.some(Boolean)) { state.nextAt = Infinity; scheduleVoiceGraphUpdate(at, [{ pi: poolIdx, label: '—', silent: true, buf: null }], secIdx); return; }
+    const idx = forced ? forced.idx : pickPoolAlternativeIndex(secIdx, poolIdx);
+    const buf = bufs[idx] || null;
+    const alt = (pool.alternatives || [])[idx];
+    // reprise : un silence garde la durée déjà tirée, on n'en retire pas une autre
+    const dur = buf ? buf.duration : ((forced && forced.dur) || vrFreeSilenceSec(alt, bufs));
+    const offset = Math.max(0, Math.min((forced && forced.offset) || 0, dur - 0.05));
+    const label = buf ? ((alt && alt.label) ? alt.label : t('altFallback', { n: idx + 1 })) : t('silenceLabel');
+    if (buf) {
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      applyTrackPitchRate(src, at);
+      const g = ctx.createGain();
+      const key = 'pool-' + poolIdx;
+      const base = effGain(alt);
+      g.gain.setValueAtTime(base * voiceGain(key), at);
+      const fxChain = buildTargetFxChain('pool:' + secIdx + ':' + poolIdx, pool.fx, src, at);
+      if (fxChain) { src.connect(fxChain.input); fxChain.output.connect(g); } else { src.connect(g); }
+      g.connect(trackMasterGain);
+      const entry = { src, gain: g, voiceKey: key, baseGain: base };
+      src.onended = () => {
+        if (fxChainHasLeakyNode(fxChain)) disconnectLeakyFxNodes(fxChain);
+        const i = activeGenSources.indexOf(entry);
+        if (i >= 0) activeGenSources.splice(i, 1); // une section libre peut tourner des heures : on ne garde que ce qui sonne
+      };
+      journalVoice(src, g, fxChain);
+      src.start(at, offset);
+      activeGenSources.push(entry);
+    }
+    const playInfo = { idx, at, offset, dur, ratio: buf ? trackPitchRatio : 1 }; // un silence réglé en secondes ne suit pas la vitesse
+    state.nextAt = at + (dur - offset) / playInfo.ratio;
+    // "current" ne change qu'au moment où ce tirage devient audible (la pause doit reprendre ce qu'on ENTEND).
+    if (at <= ctx.currentTime + 0.1) state.current = playInfo;
+    else voiceGraphTimeouts.push(setTimeout(() => { state.current = playInfo; }, Math.max(0, (at - ctx.currentTime) * 1000)));
+    scheduleVoiceGraphUpdate(at, [{ pi: poolIdx, label, silent: !buf, buf }], secIdx);
+  }
+  // resume : [{ idx, offset } | null] par pool (reprise après pause) ; sinon tout est retiré au sort.
+  function startFreeSection(at, secIdx, resume) {
+    const pools = resolveVRSection(track, secIdx).pools || [];
+    vrFree = { secIdx, pools: pools.map(() => ({ nextAt: at, current: null })) };
+    const hidden = [];
+    for (let pi = pools.length; pi < vrMaxPoolCount; pi++) hidden.push({ pi, label: '—', silent: true, buf: null });
+    scheduleVoiceGraphUpdate(at, hidden, secIdx);
+    pools.forEach((pool, pi) => scheduleFreeVoice(pi, at, resume && resume[pi]));
+  }
+  // Appelé par le planificateur tant qu'une section libre est en cours.
+  function freeSectionTick() {
+    vrFree.pools.forEach((state, pi) => {
+      if (state.nextAt < ctx.currentTime - 0.5) state.nextAt = ctx.currentTime;
+      while (state.nextAt < ctx.currentTime + VR_FREE_LOOKAHEAD_SEC) scheduleFreeVoice(pi, state.nextAt, null);
+    });
+  }
+  function freeResumeState() {
+    return vrFree.pools.map(state => {
+      const c = state.current;
+      if (!c) return null;
+      const offset = c.offset + Math.max(0, ctx.currentTime - c.at) * c.ratio;
+      return offset < c.dur - 0.05 ? { idx: c.idx, offset, dur: c.dur } : null;
+    });
+  }
+  // Position affichée par la barre principale : celle du fichier le plus long en cours.
+  function freeElapsed() {
+    let best = null;
+    vrFree.pools.forEach(({ current }) => { if (current && (!best || current.dur > best.dur)) best = current; });
+    return best ? Math.min(best.dur, best.offset + Math.max(0, ctx.currentTime - best.at) * best.ratio) : 0;
+  }
+  function paintFreeProgress() {
+    vrFree.pools.forEach(({ current: c }, pi) => {
+      const fg = voiceWavePools[pi] && voiceWavePools[pi].fg;
+      if (!c || !fg) return;
+      const frac = Math.min(1, Math.max(0, (c.offset + (ctx.currentTime - c.at) * c.ratio) / c.dur));
+      fg.style.clipPath = `inset(0 ${(1 - frac) * 100}% 0 0)`;
+    });
+  }
+  // Quitte la section libre en cours : les voix s'éteignent en fondu, rien d'autre n'est reprogrammé.
+  function fadeOutFreeSection(at) {
+    activeGenSources.forEach(({ src, gain }) => {
+      try {
+        gain.gain.cancelScheduledValues(at);
+        gain.gain.setValueAtTime(gain.gain.value, at);
+        gain.gain.linearRampToValueAtTime(0, at + VR_FREE_FADE_SEC);
+        src.stop(at + VR_FREE_FADE_SEC);
+      } catch (e) {}
+    });
+    voiceGraphTimeouts.forEach(id => clearTimeout(id));
+    voiceGraphTimeouts = [];
+    vrFree = null;
+  }
+  // "Section suivante" / "Aller vers la fin" pendant une section libre : tout de suite, il n'y a pas de fin de cycle
+  // à attendre. Après "Aller vers la fin" sans outro, le fondu EST la fin.
+  function leaveFreeSection() {
+    const now = startSoon();
+    fadeOutFreeSection(now);
+    vrNextStartCtxTime = now;
+    sectionSchedulerTick();
+  }
   function sectionSchedulerTick() {
+    if (vrFree) { freeSectionTick(); return; }
     const lookahead = 1.0;
     while (vrNextStartCtxTime < ctx.currentTime + lookahead) {
       const next = sectionScheduler.decideNext();
       if (!next) {
         clearInterval(vrSchedulerTimer); vrSchedulerTimer = null;
+        // Fin demandée depuis une section libre, sans outro : le fondu de sortie vient d'être programmé, on arrête après lui.
+        if (vrLeftFreeAtEnd) { vrLeftFreeAtEnd = false; vrFreeEndTimer = setTimeout(finishVR, VR_FREE_FADE_SEC * 1000 + 50); return; }
         armVRFinalEnd();
         if (chainHooks) chainHooks.onFinalBoundary(vrNextStartCtxTime);
         return;
@@ -6601,6 +6784,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
       }
       // next.type === 'section'
       const origIdx = playableSectionOriginalIndex[next.index];
+      if (vrSectionIsFree(origIdx)) { startFreeSection(vrNextStartCtxTime, origIdx, null); return; } // plus de décision tant qu'on y reste
       const timing = scheduleSectionGeneration(vrNextStartCtxTime, origIdx, next.isFirstEverForThisSection);
       vrNextStartCtxTime += (next.isFirstEverForThisSection ? (timing.loopOutSec - timing.startTrackSec) : timing.cycleLength) / trackPitchRatio;
     }
@@ -6615,6 +6799,10 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     marker.onended = () => {
       if (previousOnEnded) previousOnEnded();
       if (finalGenerationMarkerSrc !== marker) return;
+      finishVR();
+    };
+  }
+  function finishVR() {
       activeGenSources = [];
       playing = false;
       playingTrackIds.delete(track.id); releaseWakeLockIfIdle();
@@ -6624,9 +6812,11 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
       if (goToEndBtn) { goToEndBtn.disabled = true; goToEndBtn.textContent = t('goToEndBtn'); }
       if (goToNextSectionBtn) goToNextSectionBtn.disabled = true;
       if (activeTrackId === track.id) activeTrackId = null;
-    };
   }
   function stopVerticalRandom() {
+    vrFree = null;
+    vrLeftFreeAtEnd = false;
+    if (vrFreeEndTimer) { clearTimeout(vrFreeEndTimer); vrFreeEndTimer = null; }
     markVoicesStop(); // repère de capture : tout ce qui sonnait pour ce morceau s'arrête (sauf fondu déjà annoncé)
     finalGenerationMarkerSrc = null;
     if (vrSchedulerTimer) { clearInterval(vrSchedulerTimer); vrSchedulerTimer = null; }
@@ -6650,7 +6840,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     // (rebrassé si "randomiser" est coché), intro rejouée si présente. Une reprise continue la chaîne là
     // où elle en était — même convention que playSequential(isContinuation) pour le séquentiel.
     if (!isContinuation || !sectionScheduler) {
-      vrPlayableSectionRefs = playableSectionOriginalIndex.map(origIdx => ({ maxLoops: resolveVRSection(track, origIdx).maxLoops }));
+      vrPlayableSectionRefs = playableSectionOriginalIndex.map(origIdx => ({ maxLoops: vrSectionIsFree(origIdx) ? null : resolveVRSection(track, origIdx).maxLoops }));
       sectionScheduler = createSectionPlaybackScheduler(
         vrPlayableSectionRefs,
         {
@@ -6673,6 +6863,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
   function seekVerticalRandom(fraction) {
     if (!playing || vrCurrentSectionOriginalIndex < 0) return;
     const origIdx = vrCurrentSectionOriginalIndex;
+    if (vrSectionIsFree(origIdx)) return; // plusieurs horloges : pas de position unique où se placer
     const section = resolveVRSection(track, origIdx);
     const timing = sectionTiming(section);
     const offset = timing.loopInSec + fraction * timing.cycleLength;
@@ -6715,6 +6906,8 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     } else if (isVerticalRandom) {
       if (vrCurrentSectionOriginalIndex < 0) { pausedResume = null; return; }
       const origIdx = vrCurrentSectionOriginalIndex;
+      // Couches libres : chaque pool reprendra SON fichier là où il en était.
+      if (vrFree && vrFree.secIdx === origIdx) { pausedResume = { kind: 'verticalRandom', origIdx, frac: 0, free: freeResumeState() }; return; }
       const section = resolveVRSection(track, origIdx);
       const timing = sectionTiming(section);
       const elapsed = currentPlaybackOffset();
@@ -6769,7 +6962,12 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
       const declaredSection = (track.sections || [])[r.origIdx];
       if (sectionCurrentEl) sectionCurrentEl.textContent = (declaredSection && declaredSection.label) || t('sectionFallback', { n: r.origIdx + 1 });
       vrBlockEls.forEach((el, i) => { if (el) el.classList.toggle('active', i === r.origIdx); });
-      seekVerticalRandom(r.frac);
+      if (r.free) {
+        startFreeSection(startSoon(), r.origIdx, r.free);
+        vrSchedulerTimer = setInterval(sectionSchedulerTick, 200);
+      } else {
+        seekVerticalRandom(r.frac);
+      }
     }
     return true;
   }
@@ -6912,7 +7110,11 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     // l'annoncer, pour que la capture parte de la bonne intensité.
     if (!isContinuation && !pausedResume && fxStructureSlider && track.mode === 'vertical') level = fxZoneOfValue(fxStructureSlider.def);
     // Capture vidéo : niveau d'intensité de départ (le visiteur a pu le choisir avant d'appuyer sur Lecture).
-    if (!isContinuation) trackPublicEvent('track_play', { trackId: track.id, mode: track.mode }, { level });
+    // Les sections d'un séquentiel hybride ('~') sont mesurées par le morceau d'origine (34-sequentiel-hybride.js).
+    const isHybridSection = String(track.id).includes('~');
+    const playId = (!isContinuation && !isHybridSection) ? listenMeter.newPlay() : undefined;
+    if (!isContinuation) trackPublicEvent('track_play', { trackId: track.id, mode: track.mode, playId }, { level });
+    if (!isHybridSection) listenMeter.start();
     if (!isContinuation && !pausedResume) resetFxTriggers();
     // Prise (Figer) : un vrai démarrage en ouvre une nouvelle ; une reprise, un saut ou un retour de veille continue la
     // même (le journal note ce qui est réellement rejoué, quel que soit le chemin pris par le moteur).
@@ -6958,6 +7160,11 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     voiceGraphTimeouts.forEach(id => clearTimeout(id));
     voiceGraphTimeouts = [];
     const now = startSoon(); // toutes les voix sur un même instant, juste après (voir startSoon)
+    if (vrSectionIsFree(origIdx)) { // couches libres : tous les pools retirent un fichier maintenant
+      startFreeSection(now, origIdx, null);
+      vrSchedulerTimer = setInterval(sectionSchedulerTick, 200);
+      return;
+    }
     vrPendingCut = true;
     const timing = scheduleSectionGeneration(now, origIdx, false);
     vrNextStartCtxTime = now + timing.cycleLength / trackPitchRatio;
@@ -7007,6 +7214,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
         sectionScheduler.requestGoToEnd();
         goToEndBtn.disabled = true;
         goToEndBtn.textContent = layerHasSource(track.outro) ? t('endingWithOutro') : t('endingLastSegment');
+        if (vrFree) { vrLeftFreeAtEnd = !outroBuffer; leaveFreeSection(); }
       } else {
         if (goToEndRequested) return;
         goToEndRequested = true;
@@ -7021,6 +7229,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
       if (!playing || !sectionScheduler) return;
       sectionScheduler.requestGoToNextSection();
       trackPublicEvent('go_to_next_section_click', { trackId: track.id });
+      if (vrFree) leaveFreeSection();
     });
   }
 
@@ -7081,6 +7290,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
       return;
     }
     if (isVerticalRandom) {
+      if (vrFree) return; // couches libres : le planificateur rattrape seul, relancer couperait les fichiers en cours
       if (vrCurrentSectionOriginalIndex >= 0) {
         const section = resolveVRSection(track, vrCurrentSectionOriginalIndex);
         const timing = sectionTiming(section);
@@ -7286,7 +7496,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
       return Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     }
     block.addEventListener('pointerdown', (e) => {
-      if (vrCurrentSectionOriginalIndex !== i) return;
+      if (vrCurrentSectionOriginalIndex !== i || vrSectionIsFree(i)) return;
       vrIsDraggingSeek = true;
       try { block.setPointerCapture(e.pointerId); } catch (err) {}
       if (vrBlockFillEls[i]) vrBlockFillEls[i].style.width = (fractionFromEvent(e) * 100) + '%';
@@ -7440,6 +7650,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
   // section touchée n'est pas (encore) jouable, la mutation est alors simplement un no-op silencieux.
   vrSectionLoopSelectEls.forEach((sel, origIdx) => {
     if (!sel) return;
+    if (vrSectionIsFree(origIdx)) { sel.disabled = true; sel.value = ''; return; } // couches libres : pas de nombre de boucles
     sel.addEventListener('change', () => {
       const value = sel.value === '' ? null : parseInt(sel.value, 10);
       const j = playableSectionOriginalIndex.indexOf(origIdx);
@@ -7987,6 +8198,7 @@ function initHybridPlayer(track, wrapper, elementColors) {
     return i + 1 < sections.length ? i + 1 : -1;
   }
   function setPlayUI() {
+    if (playing) listenMeter.start(); else listenMeter.stop();
     playIcon.innerHTML = playing ? HYBRID_PAUSE_SVG : HYBRID_PLAY_SVG;
     stopBtn.style.display = (playing || paused) ? '' : 'none';
     statusEl.textContent = t(playing ? 'playingStatus' : paused ? 'pausedStatus' : 'readyStatus');
@@ -8065,6 +8277,7 @@ function initHybridPlayer(track, wrapper, elementColors) {
     resumeAudioContext();
     setDetailsExpanded(details, true);
   }
+  const listenMeter = createListenMeter(String(track.id));
   function play() {
     startChain();
     if (paused) {
@@ -8079,7 +8292,7 @@ function initHybridPlayer(track, wrapper, elementColors) {
       queuedAt = null;
       chosen = null;
       cur = 0;
-      trackPublicEvent('track_play', { trackId: track.id, mode: track.mode });
+      trackPublicEvent('track_play', { trackId: track.id, mode: track.mode, playId: listenMeter.newPlay() });
       startSection(0, startSoon());
       show(0);
     }
@@ -8232,7 +8445,68 @@ const NIGHT_MODE_VARS = {
   '--text-dim': '#9a9aa0', '--text-dimmer': '#707078', '--border': '#3a3a40'
 };
 const VISUAL_MODE_VAR_KEYS = ['--bg', '--bg-card', '--text', '--text-title', '--text-dim', '--text-dimmer', '--border', '--accent', '--accent-soft'];
-function applyVisualModes(customBg, customText, customTitleColor) {
+// ---- Couleurs secondaires tirées du thème (03/12) ----------------------------------------------------
+// Le thème ne réglait que fond / titres / contenu ; tout le reste (texte atténué de la bio et des blocs
+// texte, fond des cartes de couches, boutons S/M, bordures, curseurs de volume, barres de niveau, barre de
+// lecture, liens « Pack »...) restait sur les valeurs fixes de la feuille de style, pensées pour un fond
+// clair et la couleur bleue du site : illisible ou « pas raccord » sur un thème sombre comme Cramoisi.
+// Ici, un seul calcul pour tout le monde (AdReel, Pack, Collection, réglage par bloc) :
+//  - texte atténué : couleur du contenu en partie transparente (suit la couleur, s'adapte au fond) ;
+//  - fond sombre seulement : cartes et bordures tirées du fond et du contenu (sur fond clair, on garde le
+//    blanc et le gris clair d'origine, rien ne change pour les thèmes clairs) ;
+//  - couleur des commandes : réglage « Couleur des commandes » s'il existe, sinon la couleur des titres si
+//    elle est vraiment colorée (Cramoisi, Ambre, Néon...), sinon le bleu du site (thèmes neutres).
+function themeHexToRgb(hex) {
+  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(hex || '').trim());
+  if (!m) return null;
+  const full = m[1].length === 3 ? m[1].split('').map(c => c + c).join('') : m[1];
+  const n = parseInt(full, 16);
+  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+}
+function themeIsDark(hex) {
+  const c = themeHexToRgb(hex);
+  if (!c) return false;
+  const lin = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  return (0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b)) < 0.2;
+}
+function themeIsColorful(hex) {
+  const c = themeHexToRgb(hex);
+  if (!c) return false;
+  const max = Math.max(c.r, c.g, c.b), min = Math.min(c.r, c.g, c.b);
+  return max > 40 && (max - min) / max > 0.35;
+}
+// Couleurs calculées ici en valeurs simples (#rrggbb / rgba), jamais en color-mix() : les formes d'onde
+// sont dessinées dans des <canvas> qui relisent ces variables, et un canvas ignore color-mix() (tout
+// finissait dessiné de la même couleur, la progression devenait invisible).
+function themeMixHex(a, b, weightA) {
+  const ca = themeHexToRgb(a), cb = themeHexToRgb(b);
+  if (!ca || !cb) return null;
+  const m = k => Math.round(ca[k] * weightA + cb[k] * (1 - weightA)).toString(16).padStart(2, '0');
+  return '#' + m('r') + m('g') + m('b');
+}
+function themeAlpha(hex, alpha) {
+  const c = themeHexToRgb(hex);
+  return c ? 'rgba(' + c.r + ', ' + c.g + ', ' + c.b + ', ' + alpha + ')' : null;
+}
+function themeDerivedColorVars(bg, text, title, accent) {
+  const vars = {};
+  const put = (k, v) => { if (v) vars[k] = v; };
+  if (text) {
+    put('--text-dim', themeAlpha(text, 0.7));
+    put('--text-dimmer', themeAlpha(text, 0.45));
+  }
+  if (bg && text && themeIsDark(bg)) {
+    put('--bg-card', themeMixHex(bg, text, 0.88));
+    put('--border', themeMixHex(bg, text, 0.72));
+  }
+  const acc = themeHexToRgb(accent) ? accent : (themeIsColorful(title) ? title : null);
+  if (acc) {
+    put('--accent', acc);
+    put('--accent-soft', themeMixHex(acc, bg || '#ffffff', 0.2));
+  }
+  return vars;
+}
+function applyVisualModes(customBg, customText, customTitleColor, customAccent) {
   const root = document.documentElement;
   const contrastToggle = document.getElementById('contrastToggle');
   const nightToggle = document.getElementById('nightModeToggle');
@@ -8241,6 +8515,8 @@ function applyVisualModes(customBg, customText, customTitleColor) {
   VISUAL_MODE_VAR_KEYS.forEach(key => root.style.removeProperty(key));
   if (customBg) root.style.setProperty('--bg', customBg);
   if (customText) root.style.setProperty('--text', customText);
+  const derived = themeDerivedColorVars(customBg, customText, customTitleColor, customAccent);
+  Object.keys(derived).forEach(key => root.style.setProperty(key, derived[key]));
   if (customTitleColor) root.style.setProperty('--text-title', customTitleColor);
   if (nightOn) Object.keys(NIGHT_MODE_VARS).forEach(key => root.style.setProperty(key, NIGHT_MODE_VARS[key]));
   if (contrastOn) {
@@ -8251,15 +8527,15 @@ function applyVisualModes(customBg, customText, customTitleColor) {
   document.body.classList.toggle('high-contrast', contrastOn);
   document.dispatchEvent(new CustomEvent('layerpitch-contrast-changed'));
 }
-function setupContrastToggle(toggleId, customBg, customText, customTitleColor) {
+function setupContrastToggle(toggleId, customBg, customText, customTitleColor, customAccent) {
   const toggle = document.getElementById(toggleId);
   if (!toggle) return;
   let saved = false;
   try { saved = localStorage.getItem('layerpitch-high-contrast') === '1'; } catch (e) {}
   toggle.checked = saved;
-  applyVisualModes(customBg, customText, customTitleColor);
+  applyVisualModes(customBg, customText, customTitleColor, customAccent);
   toggle.addEventListener('change', () => {
-    applyVisualModes(customBg, customText, customTitleColor);
+    applyVisualModes(customBg, customText, customTitleColor, customAccent);
     try { localStorage.setItem('layerpitch-high-contrast', toggle.checked ? '1' : '0'); } catch (e) {}
   });
 }
@@ -8268,15 +8544,15 @@ function setupContrastToggle(toggleId, customBg, customText, customTitleColor) {
 // telle quelle, mais partage applyVisualModes() pour que les deux restent lisibles ensemble. Disponible
 // sur tout AdReel/Pack/Collection publié quel que soit le palier du compositeur -- un contrôle du
 // confort d'affichage du visiteur, pas une personnalisation du compositeur.
-function setupNightModeToggle(toggleId, customBg, customText, customTitleColor) {
+function setupNightModeToggle(toggleId, customBg, customText, customTitleColor, customAccent) {
   const toggle = document.getElementById(toggleId);
   if (!toggle) return;
   let saved = false;
   try { saved = localStorage.getItem('layerpitch-night-mode') === '1'; } catch (e) {}
   toggle.checked = saved;
-  applyVisualModes(customBg, customText, customTitleColor);
+  applyVisualModes(customBg, customText, customTitleColor, customAccent);
   toggle.addEventListener('change', () => {
-    applyVisualModes(customBg, customText, customTitleColor);
+    applyVisualModes(customBg, customText, customTitleColor, customAccent);
     try { localStorage.setItem('layerpitch-night-mode', toggle.checked ? '1' : '0'); } catch (e) {}
   });
 }
@@ -8629,6 +8905,7 @@ window.LayerPlayerCore = {
   applyListenerYaw,
   setupContrastToggle,
   setupNightModeToggle,
+  themeDerivedColorVars,
   getModeLabel,
   setLang,
   setSfxLibrary,

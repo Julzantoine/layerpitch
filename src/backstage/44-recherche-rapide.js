@@ -41,11 +41,13 @@ function quickSearchItems() {
   } }));
   packs.forEach((p, i) => items.push({ kind: 'pack', label: p.title || tr('packFallback', { n: i + 1 }), run: () => {
     openTab('packs');
+    if (packsFramed()) { packShow(p.id); renderPacks(); return; }
     if (collapsedPackIds.has(p.id)) { collapsedPackIds.delete(p.id); renderPacks(); }
     quickSearchScrollTo('packsContainer', i);
   } }));
   collections.forEach((c, i) => items.push({ kind: 'collection', label: c.title || tr('collectionFallback', { n: i + 1 }), run: () => {
     openTab('collections');
+    if (collectionsFramed()) { collShow(c.id); renderCollections(); return; }
     if (collapsedCollectionIds.has(c.id)) { collapsedCollectionIds.delete(c.id); renderCollections(); }
     quickSearchScrollTo('collectionsContainer', i);
   } }));
@@ -54,6 +56,7 @@ function quickSearchItems() {
   if (albumsState.loaded && albumsNav && !albumsNav.hidden) {
     albumsState.albums.forEach((al, i) => items.push({ kind: 'album', label: al.title || tr('quickSearchUntitled'), run: () => {
       openTab('albums');
+      if (albumsFramed()) { albumShow(al.id); renderAlbums(); return; }
       quickSearchScrollTo('albumsContainer', i);
     } }));
   }

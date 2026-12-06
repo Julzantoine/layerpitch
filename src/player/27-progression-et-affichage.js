@@ -32,7 +32,12 @@
     if (head) head.style.left = pct + '%';
     if (waveformFg) waveformFg.style.clipPath = `inset(0 ${Math.max(0, 100 - pct)}% 0 0)`;
     // Mode vertical additif : toutes les lignes (une par couche) avancent en même temps.
-    vertLayerRows.forEach(btn => { const f = btn.querySelector('.vert-wave-fg'); if (f) f.style.clipPath = `inset(0 ${Math.max(0, 100 - pct)}% 0 0)`; });
+    // Tête de lecture (03/12) : un trait fin à la position courante, lisible même quand la couleur « jouée » et
+    // la couleur « à jouer » de la forme d'onde sont proches (deux rouges sur le thème Cramoisi...).
+    vertLayerRows.forEach(btn => {
+      const f = btn.querySelector('.vert-wave-fg'); if (f) f.style.clipPath = `inset(0 ${Math.max(0, 100 - pct)}% 0 0)`;
+      const h = btn.querySelector('.vert-wave-head'); if (h) h.style.left = Math.min(100, Math.max(0, pct)) + '%';
+    });
     timeCurrent.textContent = formatTime(elapsed);
   }
   // Repères de boucle sur la forme d'onde (moteur quantifié) : entrée, sortie et queue du fichier, placés en % de sa durée
@@ -81,7 +86,8 @@
   }
   function tick() {
     if (!playing || isSequential || isEmbrVert) return;
-    const elapsed = computeElapsed();
+    const free = isVerticalRandom && vrFree && vrFree.secIdx === vrCurrentSectionOriginalIndex;
+    const elapsed = free ? freeElapsed() : computeElapsed();
     updateTailHeads();
     if (isDraggingSeek) { rafId = requestAnimationFrame(tick); return; } // laisse la position glissée visible, ne pas l'écraser
     updateProgressAt(elapsed);
@@ -94,7 +100,9 @@
         fillEl.style.width = Math.round(v * 100) + '%';
       });
     }
-    if (isVerticalRandom) {
+    if (free) {
+      paintFreeProgress(); // couches libres : chaque forme d'onde avance à son propre rythme
+    } else if (isVerticalRandom) {
       // Toutes les voix d'une même section redémarrent ensemble à chaque cycle (même scheduler partagé) :
       // une seule fraction de progression suffit à synchroniser le recouvrement de toutes les waveforms —
       // recalculée sur le tempo/timeline de la section EN COURS, plus un cycle unique pour tout le morceau.
@@ -113,6 +121,7 @@
   function setStoppedUI() {
     updateTailHeads(); // plus rien ne joue : la deuxième tête disparaît
     pauseTake(); // pause, arrêt ou fin naturelle : le temps d'écoute de la prise s'arrête là
+    listenMeter.stop();
     if (!lpManualStop && lpEndedCb) { const cb = lpEndedCb; lpEndedCb = null; try { cb(); } catch (e) { console.warn('fin de morceau :', e); } } // fin naturelle seulement
     playIcon.innerHTML = PLAY_SVG;
     if (statusEl) statusEl.textContent = t('pausedStatus');

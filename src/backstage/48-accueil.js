@@ -76,13 +76,13 @@ let homeArrivalDone = false;
 let homeAppearanceHost = null;
 // « Personnaliser le menu » : la personne masque les entrées de la barre latérale dont elle ne se sert pas (prefs.menu_hidden).
 // Jamais masquables : Accueil, Contenu, Apparence. Une entrée déjà cachée par un feu vert n'est pas proposée.
-const HOME_MENU_KEEP = ['home', 'content', 'appearance'];
+const HOME_MENU_KEEP = ['home', 'content', 'appearance', 'navItemAdreels']; // AdReels (nouvelle barre) mène au cadre de l'AdReel : jamais masquable
 function homeMenuEntries() {
   return [...document.querySelectorAll('.backstage-sidebar a.nav-item, .backstage-sidebar button.nav-item')].map(el => {
     const key = el.dataset.tab || el.id;
     const label = (el.querySelector('[data-i18n]') || el).textContent.trim();
     return { el, key, label, flagHidden: el.hidden && !el.classList.contains('nav-user-hidden') };
-  }).filter(e => e.key && !HOME_MENU_KEEP.includes(e.key) && e.label && !e.el.classList.contains('nav-feedback-btn') && !e.el.classList.contains('nav-tuto-link') && !e.flagHidden);
+  }).filter(e => e.key && !HOME_MENU_KEEP.includes(e.key) && e.label && !e.el.classList.contains('nav-feedback-btn') && !e.el.classList.contains('nav-tuto-link') && !e.flagHidden && !e.el.closest('.nav-parked'));
 }
 function applyHomeMenu() {
   const hidden = homeOpen() ? ((homePrefs && homePrefs.menu_hidden) || []) : [];

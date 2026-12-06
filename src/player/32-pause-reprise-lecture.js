@@ -15,6 +15,8 @@
     } else if (isVerticalRandom) {
       if (vrCurrentSectionOriginalIndex < 0) { pausedResume = null; return; }
       const origIdx = vrCurrentSectionOriginalIndex;
+      // Couches libres : chaque pool reprendra SON fichier là où il en était.
+      if (vrFree && vrFree.secIdx === origIdx) { pausedResume = { kind: 'verticalRandom', origIdx, frac: 0, free: freeResumeState() }; return; }
       const section = resolveVRSection(track, origIdx);
       const timing = sectionTiming(section);
       const elapsed = currentPlaybackOffset();
@@ -69,7 +71,12 @@
       const declaredSection = (track.sections || [])[r.origIdx];
       if (sectionCurrentEl) sectionCurrentEl.textContent = (declaredSection && declaredSection.label) || t('sectionFallback', { n: r.origIdx + 1 });
       vrBlockEls.forEach((el, i) => { if (el) el.classList.toggle('active', i === r.origIdx); });
-      seekVerticalRandom(r.frac);
+      if (r.free) {
+        startFreeSection(startSoon(), r.origIdx, r.free);
+        vrSchedulerTimer = setInterval(sectionSchedulerTick, 200);
+      } else {
+        seekVerticalRandom(r.frac);
+      }
     }
     return true;
   }
@@ -212,7 +219,11 @@
     // l'annoncer, pour que la capture parte de la bonne intensité.
     if (!isContinuation && !pausedResume && fxStructureSlider && track.mode === 'vertical') level = fxZoneOfValue(fxStructureSlider.def);
     // Capture vidéo : niveau d'intensité de départ (le visiteur a pu le choisir avant d'appuyer sur Lecture).
-    if (!isContinuation) trackPublicEvent('track_play', { trackId: track.id, mode: track.mode }, { level });
+    // Les sections d'un séquentiel hybride ('~') sont mesurées par le morceau d'origine (34-sequentiel-hybride.js).
+    const isHybridSection = String(track.id).includes('~');
+    const playId = (!isContinuation && !isHybridSection) ? listenMeter.newPlay() : undefined;
+    if (!isContinuation) trackPublicEvent('track_play', { trackId: track.id, mode: track.mode, playId }, { level });
+    if (!isHybridSection) listenMeter.start();
     if (!isContinuation && !pausedResume) resetFxTriggers();
     // Prise (Figer) : un vrai démarrage en ouvre une nouvelle ; une reprise, un saut ou un retour de veille continue la
     // même (le journal note ce qui est réellement rejoué, quel que soit le chemin pris par le moteur).
@@ -258,6 +269,11 @@
     voiceGraphTimeouts.forEach(id => clearTimeout(id));
     voiceGraphTimeouts = [];
     const now = startSoon(); // toutes les voix sur un même instant, juste après (voir startSoon)
+    if (vrSectionIsFree(origIdx)) { // couches libres : tous les pools retirent un fichier maintenant
+      startFreeSection(now, origIdx, null);
+      vrSchedulerTimer = setInterval(sectionSchedulerTick, 200);
+      return;
+    }
     vrPendingCut = true;
     const timing = scheduleSectionGeneration(now, origIdx, false);
     vrNextStartCtxTime = now + timing.cycleLength / trackPitchRatio;
@@ -307,6 +323,7 @@
         sectionScheduler.requestGoToEnd();
         goToEndBtn.disabled = true;
         goToEndBtn.textContent = layerHasSource(track.outro) ? t('endingWithOutro') : t('endingLastSegment');
+        if (vrFree) { vrLeftFreeAtEnd = !outroBuffer; leaveFreeSection(); }
       } else {
         if (goToEndRequested) return;
         goToEndRequested = true;
@@ -321,6 +338,7 @@
       if (!playing || !sectionScheduler) return;
       sectionScheduler.requestGoToNextSection();
       trackPublicEvent('go_to_next_section_click', { trackId: track.id });
+      if (vrFree) leaveFreeSection();
     });
   }
 
@@ -381,6 +399,7 @@
       return;
     }
     if (isVerticalRandom) {
+      if (vrFree) return; // couches libres : le planificateur rattrape seul, relancer couperait les fichiers en cours
       if (vrCurrentSectionOriginalIndex >= 0) {
         const section = resolveVRSection(track, vrCurrentSectionOriginalIndex);
         const timing = sectionTiming(section);
@@ -586,7 +605,7 @@
       return Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     }
     block.addEventListener('pointerdown', (e) => {
-      if (vrCurrentSectionOriginalIndex !== i) return;
+      if (vrCurrentSectionOriginalIndex !== i || vrSectionIsFree(i)) return;
       vrIsDraggingSeek = true;
       try { block.setPointerCapture(e.pointerId); } catch (err) {}
       if (vrBlockFillEls[i]) vrBlockFillEls[i].style.width = (fractionFromEvent(e) * 100) + '%';
@@ -740,6 +759,7 @@
   // section touchée n'est pas (encore) jouable, la mutation est alors simplement un no-op silencieux.
   vrSectionLoopSelectEls.forEach((sel, origIdx) => {
     if (!sel) return;
+    if (vrSectionIsFree(origIdx)) { sel.disabled = true; sel.value = ''; return; } // couches libres : pas de nombre de boucles
     sel.addEventListener('change', () => {
       const value = sel.value === '' ? null : parseInt(sel.value, 10);
       const j = playableSectionOriginalIndex.indexOf(origIdx);

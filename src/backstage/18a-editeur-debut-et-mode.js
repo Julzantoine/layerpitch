@@ -1,3 +1,22 @@
+// Couches libres (30/11) : durée d'une variation VIDE (silence), précise ou tirée entre deux valeurs. Admin, mode « avancé ».
+function silenceDurationHtml(alt, ti, si, pi, ai) {
+  const set = alt.silence || {};
+  const range = set.mode === 'range';
+  const ids = `data-ti="${ti}" data-si="${si}" data-pi="${pi}" data-ai="${ai}"`;
+  const field = (key, label, value) => `<div><label>${label}</label><input type="text" inputmode="decimal" data-pool-alt-field="${key}" ${ids} value="${value != null ? value : ''}" style="max-width:100px"></div>`;
+  return `<div data-adv data-role="silenceDuration" style="margin-top:8px">
+    <label>${tr('silenceDurationLabel')}</label>
+    <div class="row">
+      <div><select data-pool-alt-field="silenceMode" ${ids}>
+        <option value="fixed"${range ? '' : ' selected'}>${tr('silenceModeFixed')}</option>
+        <option value="range"${range ? ' selected' : ''}>${tr('silenceModeRange')}</option>
+      </select></div>
+      ${range ? field('silenceMin', tr('silenceMinLabel'), set.min) + field('silenceMax', tr('silenceMaxLabel'), set.max) : field('silenceMin', '', set.min)}
+    </div>
+    <div class="hint-inline">${tr('silenceDurationHint')}</div>
+  </div>`;
+}
+
 function renderLibrary() {
   // Stoppe proprement tout aperçu audio en cours avant de reconstruire le DOM (sinon le son continuerait "orphelin").
   activePreviewIds.forEach(id => document.dispatchEvent(new CustomEvent('stop-track', { detail: id })));
