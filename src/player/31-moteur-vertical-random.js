@@ -336,6 +336,7 @@
     vrBlockFillEls.forEach(el => { if (el) el.style.width = '0%'; });
     vrCurrentSectionOriginalIndex = -1;
   }
+  // Un ordonnanceur de sections neuf (vrai démarrage, ou remise en place d'un état noté par la relecture client).
   function playVerticalRandom(isContinuation) {
     stopVerticalRandom();
     // Un vrai démarrage (pas une reprise après pause/veille) repart de zéro : nouvel ordre de sections
