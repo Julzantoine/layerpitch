@@ -1,0 +1,93 @@
+// Sfx liés à un événement (06/12) : « Low life » lance un battement de cœur en boucle, la potion de soin coupe l'événement (et donc le
+// battement). Règles pures (mêmes fonctions pour le lecteur et l'export), plan d'export (coupure par un Sfx, plages de boucle) et
+// éditeur du Backstage (cases, sauvegarde, admin seulement).
+const { JSDOM } = require('jsdom');
+const fs = require('fs');
+const path = require('path');
+const { loadBackstage } = require('./scripts/test-harness.js');
+
+(async () => {
+  let failures = 0;
+  const check = (label, cond) => { console.log((cond ? 'OK  ' : 'FAIL') + ' - ' + label); if (!cond) failures++; };
+  const near = (a, b) => Math.abs(a - b) < 1e-6;
+
+  // ---- règles pures + plan d'export ----
+  const read = f => fs.readFileSync(path.join(__dirname, f), 'utf-8').replace(/<\/script/gi, '<\\/script');
+  const html = `<!DOCTYPE html><html><body><script>${read('layerpitch-i18n.js')}</script><script>${read('player.js')}</script>
+    <script>${read('capture-render.js')}</script><script>${read('capture-plan.js')}</script></body></html>`;
+  const dom = new JSDOM(html, { url: 'http://localhost/t.html', runScripts: 'dangerously', pretendToBeVisual: true, beforeParse(win) {
+    function P(v) { return { value: v, setValueAtTime() {}, linearRampToValueAtTime() {}, cancelScheduledValues() {}, setTargetAtTime() {} }; }
+    function Ctx() { this.destination = {}; this.sampleRate = 44100; this.currentTime = 0; }
+    Ctx.prototype.createGain = () => ({ gain: P(1), connect() {} });
+    Ctx.prototype.resume = () => Promise.resolve();
+    win.AudioContext = Ctx; win.ResizeObserver = function () { return { observe() {}, disconnect() {} }; };
+  } });
+  await new Promise(r => setTimeout(r, 50));
+  const W = dom.window, C = W.LayerPlayerCore, R = W.LayerCaptureRender, CP = W.LayerCapturePlan;
+
+  const lowLife = { id: 'LL', label: 'LowLife', target: { type: 'track' }, fx: { highcut: { frequency: 1500, slope: 24 } }, visible: true, fadeSec: 1,
+    relations: { loopsSfx: ['hb'], cutBySfx: ['potion'] } };
+  const other = { id: 'O', label: 'Autre', target: { type: 'track' }, fx: {}, visible: true };
+  check('triggerLoopedSfxIds lit les Sfx en boucle', JSON.stringify(C.triggerLoopedSfxIds(lowLife)) === '["hb"]' && C.triggerLoopedSfxIds(other).length === 0 && C.triggerLoopedSfxIds(null).length === 0);
+  check('triggersCutBySfx : la potion coupe LowLife, pas l\'autre ; un autre Sfx ne coupe rien', JSON.stringify(C.triggersCutBySfx([lowLife, other], 'potion')) === '["LL"]' && C.triggersCutBySfx([lowLife, other], 'sword').length === 0);
+  check('les relations survivent au développement en étapes', C.triggerLoopedSfxIds(C.expandTriggerSteps([Object.assign({}, lowLife, { targets: [{ type: 'track' }, { type: 'layer', li: 0 }] })])[0]).length === 1);
+
+  // Plages : activé à 2 s, coupé à 9 s ; réactivé à 12 s, jamais coupé (fin 20 s) ; arrêt du morceau à 15 s.
+  const changes = [{ t: 2, triggerId: 'LL', active: true }, { t: 9, triggerId: 'LL', active: false }, { t: 12, triggerId: 'LL', active: true }];
+  const spans = C.sfxLoopSpans([lowLife], changes, 20, []);
+  check('deux plages : 2→9 s et 12→20 s, fondu de sortie = celui de l\'événement (1 s)', spans.length === 2 && near(spans[0].start, 2) && near(spans[0].stop, 9) && near(spans[1].start, 12) && near(spans[1].stop, 20) && spans[0].fadeOutSec === 1);
+  const cut = C.sfxLoopSpans([lowLife], changes, 20, [15]);
+  check('l\'arrêt du morceau coupe la boucle encore ouverte (12→15 s)', cut.length === 2 && near(cut[1].stop, 15));
+  check('un événement sans Sfx en boucle ne produit aucune plage', C.sfxLoopSpans([other], [{ t: 1, triggerId: 'O', active: true }], 10, []).length === 0);
+  check('fondu de sortie par défaut 0,25 s', C.sfxLoopFadeOutSec({}) === 0.25 && C.sfxLoopFadeOutSec({ fadeOutSec: 3 }) === 3);
+
+  // Export : la potion jouée à 7 s coupe LowLife (activé à 2 s par le visiteur), le battement s'arrête à 7 s.
+  const track = { id: 'dc', mode: 'vertical', base: 'https://m/dc/', duration: 8, layers: [{ file: 'a.ogg' }], fxTriggers: [lowLife], fxSliders: [] };
+  const sfxs = { hb: { id: 'hb', base: 'https://m/hb/', alternatives: [{ file: 'hb.ogg' }] }, potion: { id: 'potion', base: 'https://m/p/', alternatives: [{ file: 'p.ogg' }] } };
+  const findTrack = id => (id === 'dc' ? track : null), findSfx = id => sfxs[id];
+  const events = [
+    { t: 0, name: 'track_play', detail: { trackId: 'dc' } },
+    { t: 2, name: 'fx_trigger', detail: { trackId: 'dc', triggerId: 'LL', active: true } },
+    { t: 7, name: 'stinger_play', detail: { trackId: 'dc', sfxId: 'potion', variationIndex: 0, fileDuration: 1 } }
+  ];
+  const { plan } = CP.buildPlan(CP.materialize(events, findTrack), { findTrack, findSfx });
+  const ll = plan.triggerChanges.filter(c => c.triggerId === 'LL');
+  check('plan : LowLife s\'active à 2 s puis est coupé à 7 s par la potion', ll.length === 2 && ll[0].active === true && near(ll[0].t, 2) && ll[1].active === false && near(ll[1].t, 7));
+  check('plan : une boucle de battement 2→7 s avec son fichier et son fondu', plan.sfxLoops.length === 1 && near(plan.sfxLoops[0].t, 2) && near(plan.sfxLoops[0].stop, 7) && /hb\.ogg$/.test(plan.sfxLoops[0].url) && plan.sfxLoops[0].fadeOutSec === 1);
+  check('plan : la potion reste un Sfx ordinaire (une fois, à 7 s)', plan.sfxHits.length === 1 && plan.sfxHits[0].t === 7);
+  // Sans la relation : rien ne change pour les morceaux existants.
+  const plain = Object.assign({}, track, { fxTriggers: [Object.assign({}, lowLife, { relations: null })] });
+  const fT2 = id => (id === 'dc' ? plain : null);
+  const p2 = CP.buildPlan(CP.materialize(events, fT2), { findTrack: fT2, findSfx }).plan;
+  check('plan : sans relation, la potion ne coupe rien (LowLife dure jusqu\'à la fin de la capture, 9 s) et aucune boucle', p2.sfxLoops.length === 0 && p2.triggerChanges.filter(c => c.triggerId === 'LL').every(c => c.active || near(c.t, 9)));
+
+  // ---- éditeur du Backstage ----
+  const bs = await loadBackstage({ scripts: ['layerpitch-i18n.js', 'layerpitch-notify.js', 'layerpitch-help.js', 'player.js'] });
+  const w = bs.window, doc = w.document, ev = c => w.eval(c);
+  const settle = () => new Promise(r => setTimeout(r, 30));
+  const data = { library: [{ id: 'dc', title: 'DC', mode: 'vertical', base: 'https://m/dc/', layers: [{ label: 'A', file: 'a.ogg' }], sfxIds: ['hb', 'potion'],
+    fxTriggers: [{ id: 'LL', label: 'LowLife', target: { type: 'track' }, fx: {}, visible: true }] }],
+    packs: [], collections: [], socials: [], adReels: [], customFonts: [],
+    sfxLibrary: [{ id: 'hb', title: 'Heartbeat', rrMode: 'random', alternatives: [{ label: 'a', file: 'a.ogg' }] }, { id: 'potion', title: 'Health Potion', rrMode: 'random', alternatives: [{ label: 'a', file: 'a.ogg' }] }] };
+  w.fetchSiteData = async () => JSON.parse(JSON.stringify(data));
+  ev("currentUserIsAdmin = true; myFlags = new Proxy({}, { get: () => true }); myEntitlements = new Proxy({}, { get: () => ({ allowed: true, level: 'saved', amount: null }) });");
+  await ev('loadData(true)'); await settle();
+  ev("fxTriggersSectionOpen.add('c:LL')");
+  const rel = () => ev('library[0].fxTriggers[0].relations');
+  const boxes = k => [...doc.querySelectorAll('[data-field="fxRelSfx"][data-rel-kind="' + k + '"]')];
+  check('éditeur : une ligne par Sfx attaché, avec les deux cases', boxes('loopsSfx').length === 2 && boxes('cutBySfx').length === 2);
+  const tick = (el, on) => { el.checked = on; el.dispatchEvent(new w.Event('change', { bubbles: true })); el.dispatchEvent(new w.Event('input', { bubbles: true })); };
+  tick(boxes('loopsSfx')[0], true); await settle();
+  check('cocher « Joue en boucle » enregistre le Sfx dans les relations', JSON.stringify(rel().loopsSfx) === '["hb"]');
+  tick(boxes('cutBySfx')[1], true); await settle();
+  check('cocher « Coupé par ce Sfx » enregistre la potion', JSON.stringify(rel().cutBySfx) === '["potion"]');
+  check('la sauvegarde garde les deux champs (fxRelationsClean)', JSON.stringify(ev('fxRelationsClean(library[0].fxTriggers[0].relations)')) === '{"loopsSfx":["hb"],"cutBySfx":["potion"]}');
+  tick(boxes('loopsSfx')[0], false); await settle();
+  check('décocher retire le Sfx', rel().loopsSfx === undefined);
+  ev('currentUserIsAdmin = false; renderLibrary()'); await settle();
+  check('non admin : la section n\'apparaît pas', boxes('loopsSfx').length === 0);
+
+  if (failures) { console.log('\n' + failures + ' échec(s)'); process.exit(1); }
+  console.log('\nTout est vert.');
+  process.exit(0);
+})().catch(e => { console.error(e); process.exit(1); });

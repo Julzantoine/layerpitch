@@ -380,6 +380,8 @@ function fxRelationsClean(rel) {
   if (rel.cuts && rel.cuts.length) out.cuts = rel.cuts.slice();
   if (rel.requires && rel.requires.length) out.requires = rel.requires.slice();
   if (+rel.autoOffSec > 0) out.autoOffSec = +rel.autoOffSec;
+  if (rel.loopsSfx && rel.loopsSfx.length) out.loopsSfx = rel.loopsSfx.slice(); // Sfx joués en boucle tant que l'événement est actif (06/12)
+  if (rel.cutBySfx && rel.cutBySfx.length) out.cutBySfx = rel.cutBySfx.slice(); // Sfx qui coupent l'événement quand ils jouent (06/12)
   return Object.keys(out).length ? out : null;
 }
 // Cascade (6/10) : les étapes d'un trigger, présentées en escalier sous ses propres effets.
@@ -525,7 +527,29 @@ function fxRelationsEditorHtml(triggers, i, trg, attrs) {
       <div style="font-weight:600;font-size:0.85em">${tr('fxRelTitle')}</div>
       <div class="hint-inline">${tr('fxRelHint')}</div>
       ${rows || `<div class="hint-inline">${tr('fxRelNoOthers')}</div>`}
+      ${fxRelSfxHtml(trg, attrs)}
     </div>`;
+}
+// Sfx du morceau liés à l'événement (06/12) : « joue en boucle tant que l'événement est actif » et « est coupé quand ce Sfx joue ».
+// ADMIN SEULEMENT jusqu'au feu vert (règle des nouveautés).
+function fxRelSfxHtml(trg, attrs) {
+  if (!currentUserIsAdmin) return '';
+  const ti = +/data-ti="(\d+)"/.exec(attrs)[1];
+  const track = library[ti];
+  const lib = typeof sfxLibrary !== 'undefined' ? sfxLibrary : [];
+  const sfxList = ((track && track.sfxIds) || []).map(id => lib.find(x => x.id === id)).filter(Boolean);
+  const rel = trg.relations || {};
+  const rows = sfxList.map(x => {
+    const a = `data-field="fxRelSfx" ${attrs} data-rel-sfx="${escapeAttr(x.id)}"`;
+    return `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:4px;font-size:12px">
+      <span style="min-width:110px;font-weight:600">${escapeAttr(x.title) || x.id}</span>
+      <label style="display:flex;align-items:center;gap:4px;margin:0"><input type="checkbox" ${a} data-rel-kind="loopsSfx" ${(rel.loopsSfx || []).indexOf(x.id) >= 0 ? 'checked' : ''} style="width:auto;margin:0"> ${tr('fxRelSfxLoops')}</label>
+      <label style="display:flex;align-items:center;gap:4px;margin:0"><input type="checkbox" ${a} data-rel-kind="cutBySfx" ${(rel.cutBySfx || []).indexOf(x.id) >= 0 ? 'checked' : ''} style="width:auto;margin:0"> ${tr('fxRelSfxCutBy')}</label>
+    </div>`;
+  }).join('');
+  return `<div style="margin-top:10px;font-weight:600;font-size:0.85em">${tr('fxRelSfxTitle')}</div>
+    <div class="hint-inline">${tr('fxRelSfxHint')}</div>
+    ${rows || `<div class="hint-inline">${tr('fxRelSfxNone')}</div>`}`;
 }
 // Volet « Effets » d'un trigger : ouvert par défaut, repliable ; l'état (par identifiant de trigger) survit aux
 // reconstructions de la liste, le temps que la page reste ouverte.

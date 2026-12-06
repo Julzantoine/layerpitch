@@ -697,7 +697,11 @@
     Object.keys(windows.embr).forEach(id => { const t = findTrack(id); if (t) derived.push(...Rn.deriveBranchChanges(t, 'embr', windows.embr[id])); });
     Object.keys(windows.seq).forEach(id => { const t = findTrack(id); if (t) derived.push(...Rn.deriveBranchChanges(t, 'seq', windows.seq[id])); });
     trackIds.forEach(id => { const t = findTrack(id); if (t && (t.fxSliders || []).length) derived.push(...Rn.deriveSliderTriggerChanges(t, plan.sliderKeys)); });
-    plan.triggerChanges = Rn.resolveTriggerChanges(Rn.fxSegmentsToChanges(events), derived, findTrack);
+    const stingers = events.filter(e => e.name === 'stinger_play' && e.detail.trackId).map(e => ({ t: e.t, trackId: e.detail.trackId, sfxId: e.detail.sfxId }));
+    plan.triggerChanges = Rn.resolveTriggerChanges(Rn.fxSegmentsToChanges(events), derived, findTrack, stingers);
+    // Sfx en boucle liés à des événements (06/12) : se coupent aussi quand le morceau s'arrête.
+    plan.sfxLoops = Rn.buildSfxLoops(plan.triggerChanges, findTrack, findSfx, total,
+      id => events.filter(e => e.name === 'voices_stop' && e.detail.trackId === id && !e.detail.scope).map(e => e.t));
     return { plan, windows };
   }
 

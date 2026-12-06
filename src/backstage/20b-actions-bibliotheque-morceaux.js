@@ -560,6 +560,16 @@ document.getElementById('libraryContainer').addEventListener('input', e => {
         }
       }
     }
+    else if (field === 'fxRelSfx') {
+      const trg = (library[ti].fxTriggers || [])[parseInt(e.target.dataset.tri, 10)];
+      const sfxId = e.target.dataset.relSfx, kind = e.target.dataset.relKind;
+      if (trg && sfxId && (kind === 'loopsSfx' || kind === 'cutBySfx')) {
+        const rel = trg.relations = trg.relations || {};
+        rel[kind] = (rel[kind] || []).filter(x => x !== sfxId);
+        if (e.target.checked) rel[kind].push(sfxId);
+        if (!rel[kind].length) delete rel[kind];
+      }
+    }
     else if (field === 'fxAction') {
       const owner = e.target.dataset.fxOwner;
       const obj = owner === 'loop' ? library[ti].loops[li] : library[ti].segmentSlots[parseInt(e.target.dataset.si, 10)].nextOptions[parseInt(e.target.dataset.bi, 10)];

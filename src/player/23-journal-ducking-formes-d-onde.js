@@ -22,8 +22,8 @@
   function journalVoice(src, g, chain) {
     if (take && take.pausedAt == null && src && src.__lpInfo) take.voices.push({ src, g, chain });
   }
-  function journalSfxVoice(src, spatialVoice) {
-    if (take && take.pausedAt == null && src && src.__lpInfo) take.sfx.push({ src, voice: spatialVoice || null });
+  function journalSfxVoice(src, spatialVoice, g) {
+    if (take && take.pausedAt == null && src && src.__lpInfo) take.sfx.push({ src, voice: spatialVoice || null, g: g || null });
   }
   trackTakeReaders[track.id] = () => {
     const J = take;
@@ -54,9 +54,10 @@
       fx: chain && chain.__lpMeta ? chain.__lpMeta : null,
       fxLog: chain && chain.__lpFxLog ? chain.__lpFxLog.map(([c, fx, r]) => [tt(c), fx, r]) : []
     }));
-    const sfx = J.sfx.filter(started).map(({ src, voice }) => {
+    const sfx = J.sfx.filter(started).map(({ src, voice, g }) => {
       const sp = voice && voice.__lpSpatial;
-      return Object.assign(base(src), { spatial: sp ? { sp: sp.sp, stepIndex: sp.stepIndex, calls: sp.calls.map(c => [tt(c[0])].concat(c.slice(1))) } : null });
+      // gain : le fondu d'une boucle d'événement (06/12) ; absent pour un Sfx joué une fois.
+      return Object.assign(base(src), { gain: g && g.gain.__lpLog ? param(g.gain.__lpLog) : null, spatial: sp ? { sp: sp.sp, stepIndex: sp.stepIndex, calls: sp.calls.map(c => [tt(c[0])].concat(c.slice(1))) } : null });
     });
     const masterLog = trackMasterGain.gain.__lpLog;
     const all = voices.concat(sfx);

@@ -2866,6 +2866,51 @@ function createTriggerRuleEngine(defs, hooks) {
     }
   };
 }
+// ---- Sfx liés à un événement (06/12, demande de Jules-Antoine : battement de cœur de « Low life ») ----
+// Deux réglages, rangés dans trigger.relations (ils suivent donc les mêmes copies et sauvegardes que « Active aussi ») :
+//   loopsSfx : [sfxId]  -- ces Sfx du morceau jouent EN BOUCLE tant que l'événement est actif, et s'arrêtent (en fondu) avec lui ;
+//   cutBySfx : [sfxId]  -- quand l'un de ces Sfx est joué, l'événement est coupé (« la potion de soin arrête Low life »).
+// Fonctions PURES : le lecteur les utilise en direct, l'export vidéo avec le temps simulé (mêmes règles des deux côtés).
+function triggerLoopedSfxIds(d) {
+  const l = d && d.relations && d.relations.loopsSfx;
+  return Array.isArray(l) ? l.filter(Boolean) : [];
+}
+// Identifiants des événements que ce Sfx coupe quand il est joué.
+function triggersCutBySfx(defs, sfxId) {
+  return (defs || []).filter(d => d && d.id && d.relations && Array.isArray(d.relations.cutBySfx) && d.relations.cutBySfx.indexOf(sfxId) >= 0).map(d => d.id);
+}
+// Plages pendant lesquelles chaque Sfx en boucle sonne : changes = [{t, triggerId, active}] d'UN morceau (résultat des règles),
+// defs = ses événements (déjà développés), endT = fin du rendu, stopTimes = instants où le morceau s'arrête (la boucle s'y coupe).
+// Renvoie [{ sfxId, triggerId, start, stop, fadeOutSec }].
+function sfxLoopSpans(defs, changes, endT, stopTimes) {
+  const byId = new Map();
+  (defs || []).forEach(d => { if (d && d.id) byId.set(d.id, d); });
+  const open = new Map(), spans = [];
+  const close = (key, at) => {
+    const o = open.get(key); if (!o) return;
+    open.delete(key);
+    spans.push({ sfxId: o.sfxId, triggerId: o.triggerId, start: o.start, stop: at, fadeOutSec: o.fadeOutSec });
+  };
+  (changes || []).slice().sort((a, b) => a.t - b.t).forEach(c => {
+    const d = byId.get(c.triggerId);
+    triggerLoopedSfxIds(d).forEach(sfxId => {
+      const key = c.triggerId + '|' + sfxId;
+      if (c.active) { if (!open.has(key)) open.set(key, { sfxId, triggerId: c.triggerId, start: c.t, fadeOutSec: sfxLoopFadeOutSec(d) }); }
+      else close(key, c.t);
+    });
+  });
+  [...open.keys()].forEach(k => close(k, endT));
+  const stops = (stopTimes || []).slice().sort((a, b) => a - b);
+  return spans.map(s => {
+    const st = stops.find(x => x > s.start);
+    return st != null && st < s.stop ? Object.assign({}, s, { stop: st }) : s;
+  }).filter(s => s.stop > s.start);
+}
+// Durée du fondu de sortie d'une boucle : celle de l'événement (retour à la normale), à défaut son fondu d'entrée, à défaut 0,25 s.
+function sfxLoopFadeOutSec(d) {
+  const v = d && d.fadeOutSec != null ? d.fadeOutSec : (d && d.fadeSec != null ? d.fadeSec : 0.25);
+  return v > 0 ? Math.min(v, 10) : 0.05;
+}
 // Rejoue une suite de demandes datées [{t, id, active, source}] avec un temps SIMULÉ (aucune horloge réelle) et
 // renvoie tous les changements d'état résultants [{t, id, active}], cascades temporisées et coupures automatiques
 // comprises. Utilisé par l'export de l'outil vidéo (capture-render.js).
@@ -3322,6 +3367,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     if (active && i < 0) fxActiveTriggerIds.push(id);
     else if (!active && i >= 0) fxActiveTriggerIds.splice(i, 1);
     else return;
+    syncSfxLoopsFor(id, active); // Sfx en boucle liés à l'événement (relations.loopsSfx)
     const chains = fxChainsFor(fxTriggerTargetKey.get(id));
     // Fondu d'ENTRÉE (fadeSec) et fondu de SORTIE, au retour à la normale (fadeOutSec ; vide = même durée que l'entrée) --
     // demande de Jules-Antoine (24/09).
@@ -3603,8 +3649,8 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
   function journalVoice(src, g, chain) {
     if (take && take.pausedAt == null && src && src.__lpInfo) take.voices.push({ src, g, chain });
   }
-  function journalSfxVoice(src, spatialVoice) {
-    if (take && take.pausedAt == null && src && src.__lpInfo) take.sfx.push({ src, voice: spatialVoice || null });
+  function journalSfxVoice(src, spatialVoice, g) {
+    if (take && take.pausedAt == null && src && src.__lpInfo) take.sfx.push({ src, voice: spatialVoice || null, g: g || null });
   }
   trackTakeReaders[track.id] = () => {
     const J = take;
@@ -3635,9 +3681,10 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
       fx: chain && chain.__lpMeta ? chain.__lpMeta : null,
       fxLog: chain && chain.__lpFxLog ? chain.__lpFxLog.map(([c, fx, r]) => [tt(c), fx, r]) : []
     }));
-    const sfx = J.sfx.filter(started).map(({ src, voice }) => {
+    const sfx = J.sfx.filter(started).map(({ src, voice, g }) => {
       const sp = voice && voice.__lpSpatial;
-      return Object.assign(base(src), { spatial: sp ? { sp: sp.sp, stepIndex: sp.stepIndex, calls: sp.calls.map(c => [tt(c[0])].concat(c.slice(1))) } : null });
+      // gain : le fondu d'une boucle d'événement (06/12) ; absent pour un Sfx joué une fois.
+      return Object.assign(base(src), { gain: g && g.gain.__lpLog ? param(g.gain.__lpLog) : null, spatial: sp ? { sp: sp.sp, stepIndex: sp.stepIndex, calls: sp.calls.map(c => [tt(c[0])].concat(c.slice(1))) } : null });
     });
     const masterLog = trackMasterGain.gain.__lpLog;
     const all = voices.concat(sfx);
@@ -5319,6 +5366,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
   function killStingers() {
     activeStingerSources.forEach(s => { try { s.stop(); } catch(e){} });
     activeStingerSources = [];
+    stopSfxLoops(0.05); // un autre morceau démarre : les boucles d'événement de celui-ci se taisent aussi
   }
   trackCollapsers[track.id] = () => { setDetailsExpanded(details, false); updateStingerAvailability(); };
   trackStingerKillers[track.id] = killStingers;
@@ -7072,6 +7120,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
   }
   function stopAllSources(keepPosition) {
     cancelFadeOut(); // pause ou arrêt pendant un fondu : coupe ce qui reste
+    stopSfxLoops(0.08); // les Sfx en boucle d'un événement se taisent avec le morceau
     lpManualStop = true; // arrêt demandé : pas une fin naturelle (voir setStoppedUI)
     if (chainCutTimer) { clearTimeout(chainCutTimer); chainCutTimer = null; }
     chainGens = []; chainEmbrMarker = null;
@@ -7104,6 +7153,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     setStoppedUI();
   }
   function naturalEnd() {
+    stopSfxLoops(0.1);
     playing = false;
     playingTrackIds.delete(track.id); releaseWakeLockIfIdle();
     trackMasterGain.gain.cancelScheduledValues(ctx.currentTime);
@@ -7164,6 +7214,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     } else {
       playSimple();
     }
+    resumeSfxLoops(); // reprise / saut : les événements encore actifs relancent leurs Sfx en boucle (à froid, rien n'est actif)
     playIcon.innerHTML = PAUSE_SVG;
     if (statusEl) statusEl.textContent = t('playingStatus');
     updateStopBtn();
@@ -7605,23 +7656,79 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     });
   });
 
+  // Tirage round robin : aléatoire sans rejouer deux fois de suite la même variation, ou avance
+  // séquentielle bouclée — selon le réglage propre à ce Sfx (même logique que le bloc de contenu Sfx).
+  function pickSfxVariation(sfx, bufs) {
+    const n = bufs.length;
+    let idx;
+    if (n <= 1) idx = 0;
+    else if (sfx.rrMode === 'sequential') {
+      idx = ((sfxLastIndexById[sfx.id] != null ? sfxLastIndexById[sfx.id] : -1) + 1) % n;
+    } else {
+      do { idx = Math.floor(Math.random() * n); } while (idx === sfxLastIndexById[sfx.id]);
+    }
+    sfxLastIndexById[sfx.id] = idx;
+    return idx;
+  }
+  /* ---- Sfx en boucle liés à un événement (06/12) ----
+     trigger.relations.loopsSfx : tant que l'événement est actif, ces Sfx tournent en boucle ; ils s'arrêtent en fondu avec lui, et
+     aussi à l'arrêt / la pause du morceau (la reprise les relance si l'événement est toujours actif). Pas de repère de capture :
+     l'export vidéo les redéduit des activations de l'événement (voir LayerCaptureRender.buildSfxLoops), comme les effets. */
+  const sfxLoops = new Map(); // « idÉvénement|idSfx » -> { src, g }
+  function startSfxLoop(triggerId, sfxId) {
+    const key = triggerId + '|' + sfxId;
+    if (sfxLoops.has(key)) return;
+    const sfx = SFX_LIBRARY_BY_ID[sfxId];
+    const bufs = sfx && sfxBuffersById[sfx.id];
+    if (!sfx || !bufs || !bufs.some(Boolean)) return;
+    const buf = bufs[pickSfxVariation(sfx, bufs)] || bufs.find(Boolean);
+    if (!buf) return;
+    resumeAudioContext();
+    const startAt = ctx.currentTime + SFX_START_LEAD_SEC;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true; src.loopStart = 0; src.loopEnd = buf.duration; // explicite : le journal de prise relit ces valeurs
+    // Sans spatialisation : un gain propre à la boucle, pour la couper en fondu (les Sfx spatialisés passent par leur voix et
+    // s'arrêtent net, en un instant très court).
+    let g = null, voice = null;
+    if (sfx.spatial && sfx.spatial.enabled) voice = connectSfxSource(src, sfx, fxSfxOverrideFor(sfx.id), startAt);
+    else { g = ctx.createGain(); g.gain.value = 1; src.connect(g); g.connect(ctx.destination); }
+    journalSfxVoice(src, voice, g);
+    src.start(startAt);
+    sfxLoops.set(key, { src, g });
+  }
+  function stopSfxLoop(key, fadeSec) {
+    const L = sfxLoops.get(key);
+    if (!L) return;
+    sfxLoops.delete(key);
+    const now = ctx.currentTime, f = fadeSec > 0 ? fadeSec : 0.05;
+    try {
+      if (L.g) { L.g.gain.cancelScheduledValues(now); L.g.gain.setValueAtTime(L.g.gain.value, now); L.g.gain.linearRampToValueAtTime(0, now + f); }
+      L.src.stop(L.g ? now + f + 0.02 : now + 0.03);
+    } catch (e) { /* source déjà arrêtée */ }
+  }
+  function stopSfxLoops(fadeSec) { [...sfxLoops.keys()].forEach(k => stopSfxLoop(k, fadeSec)); }
+  // Appelée à chaque changement d'état d'un événement (voir applyFxTriggerState).
+  function syncSfxLoopsFor(triggerId, active) {
+    const d = fxTriggerDefs.get(triggerId);
+    triggerLoopedSfxIds(d).forEach(sfxId => {
+      if (active) { if (playing) startSfxLoop(triggerId, sfxId); }
+      else stopSfxLoop(triggerId + '|' + sfxId, sfxLoopFadeOutSec(d));
+    });
+  }
+  // Reprise après une pause (ou un saut) : les événements encore actifs relancent leurs boucles.
+  function resumeSfxLoops() { fxRules.activeList().forEach(id => syncSfxLoopsFor(id, true)); }
+  // Un Sfx qui coupe un événement (« la potion de soin arrête Low life ») : passe par les règles, comme une bascule du compositeur.
+  function cutEventsForSfx(sfxId) {
+    triggersCutBySfx([...fxTriggerDefs.values()], sfxId).forEach(id => { if (fxRules.isActive(id)) setFxTrigger(id, false, null, 'composer'); });
+  }
   stingerBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       if (btn.disabled) return;
       const sfx = SFX_LIBRARY_BY_ID[btn.dataset.sfxId];
       const bufs = sfx && sfxBuffersById[sfx.id];
       if (!sfx || !bufs || !bufs.length) return;
-      // Tirage round robin : aléatoire sans rejouer deux fois de suite la même variation, ou avance
-      // séquentielle bouclée — selon le réglage propre à ce Sfx (même logique que le bloc de contenu Sfx).
-      const n = bufs.length;
-      let idx;
-      if (n <= 1) idx = 0;
-      else if (sfx.rrMode === 'sequential') {
-        idx = ((sfxLastIndexById[sfx.id] != null ? sfxLastIndexById[sfx.id] : -1) + 1) % n;
-      } else {
-        do { idx = Math.floor(Math.random() * n); } while (idx === sfxLastIndexById[sfx.id]);
-      }
-      sfxLastIndexById[sfx.id] = idx;
+      const idx = pickSfxVariation(sfx, bufs);
       const buf = bufs[idx];
       if (!buf) return;
       resumeAudioContext();
@@ -7651,6 +7758,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
       trackPublicEvent('stinger_play', Object.assign({ trackId: track.id, sfxId: sfx.id, variationIndex: idx },
         spatialVoice && spatialVoice.stepIndex != null ? { spatialStep: spatialVoice.stepIndex } : {}),
         Object.assign({ fileDuration: buf.duration, at: startAt }, spatialVoice && spatialVoice.__spUsed ? { spatial: spatialVoice.__spUsed } : {}));
+      cutEventsForSfx(sfx.id); // après la capture du Sfx : l'export rejoue la même coupure à cet instant
     });
   });
 
@@ -8910,6 +9018,10 @@ window.LayerPlayerCore = {
   triggerTargets,
   fxEffectChipsHtml,
   simulateTriggerRules,
+  triggerLoopedSfxIds,
+  triggersCutBySfx,
+  sfxLoopSpans,
+  sfxLoopFadeOutSec,
   FX_SLIDER_PARAMS,
   fxSlidersValid,
   fxStructureZones,

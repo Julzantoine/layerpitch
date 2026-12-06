@@ -21,6 +21,7 @@
   function killStingers() {
     activeStingerSources.forEach(s => { try { s.stop(); } catch(e){} });
     activeStingerSources = [];
+    stopSfxLoops(0.05); // un autre morceau démarre : les boucles d'événement de celui-ci se taisent aussi
   }
   trackCollapsers[track.id] = () => { setDetailsExpanded(details, false); updateStingerAvailability(); };
   trackStingerKillers[track.id] = killStingers;
