@@ -38,6 +38,11 @@ for (const f of files) {
     const integ = (m[3].match(new RegExp(m[1] + "\\.integrity = '([^']+)'")) || [])[1];
     record(f, m[2], integ);
   }
+  // Chargement par un chargeur local : loadScript('https://…', 'sha384-…') (relecture.html) -- l'empreinte est le 2e argument.
+  for (const m of s.matchAll(/loadScript\(\s*'(https:\/\/[^']+)'\s*(?:,\s*'([^']+)')?/g)) {
+    if (!CDN.test(m[1])) continue;
+    record(f + ' (loadScript)', m[1], m[2]);
+  }
   // Listes d'adresses chargées par un chargeur commun (public-page.js, src/backstage/13-suivi-d-usage.js) : l'adresse doit
   // figurer dans la table d'empreintes du chargeur.
   for (const m of s.matchAll(/^\s*'(https:\/\/[^']+)',\s*$/gm)) {

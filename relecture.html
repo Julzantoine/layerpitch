@@ -517,13 +517,13 @@ function assetUrl(file) {
   if (v && !/^https?:/.test(file)) u.searchParams.set('v', v[1]);
   return u.href;
 }
-function loadScript(src) {
-  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error(src)); document.head.appendChild(s); });
+function loadScript(src, integrity) {
+  return new Promise((res, rej) => { const s = document.createElement('script'); if (integrity) { s.integrity = integrity; s.crossOrigin = 'anonymous'; } s.src = src; s.onload = res; s.onerror = () => rej(new Error(src)); document.head.appendChild(s); });
 }
 async function loadPlayer() {
   if (window.LayerPlayerCore) return;
   const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = assetUrl('player.css'); document.head.appendChild(css);
-  await loadScript('https://unpkg.com/@wasm-audio-decoders/ogg-vorbis/dist/ogg-vorbis-decoder.min.js').catch(() => null); // OGG sur Safari
+  await loadScript('https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js', 'sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi').catch(() => null); // OGG sur Safari
   for (const f of ['player.js', 'api/tracks.js', 'api/sfx.js']) await loadScript(assetUrl(f));
 }
 const liveState = () => (row && row.lpReview ? row.lpReview.state() : { t: 0 });
