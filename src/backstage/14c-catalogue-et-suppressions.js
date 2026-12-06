@@ -1,9 +1,26 @@
 function queueR2Delete(key) { pendingOrphanR2Keys.add(key); }
 function queueTrackFileDelete(track, obj) { if (obj && obj.remoteFile) queueR2Delete(`audio/${track.id}/${obj.remoteFile}`); }
+// Images et polices aussi (audit robustesse I1, 23/11) : une image remplacée part dans la file des orphelins, mais une copie
+// d'AdReel ou de bloc (Alt + glisser, « Dupliquer ») garde le même nom de fichier que l'original -- elle n'est effacée
+// que si plus rien ne la cite. Parcours générique (tout texte de la forme « <id du compositeur>/<fichier> ») plutôt
+// qu'une liste de champs : un nouveau champ d'image est couvert sans y penser.
+const MEDIA_NAME_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[^/]+$/i;
+function collectMediaNames(v, keys, seen) {
+  if (typeof v === 'string') { if (MEDIA_NAME_RE.test(v)) { keys.add('images/' + v); keys.add('fonts/' + v); } return; }
+  if (!v || typeof v !== 'object' || seen.has(v)) return;
+  if (typeof Blob !== 'undefined' && v instanceof Blob) return;
+  if (typeof Node !== 'undefined' && v instanceof Node) return;
+  seen.add(v);
+  if (Array.isArray(v)) { v.forEach(x => collectMediaNames(x, keys, seen)); return; }
+  if (Object.getPrototypeOf(v) !== Object.prototype) return;
+  Object.keys(v).forEach(k => collectMediaNames(v[k], keys, seen));
+}
 function allReferencedR2Keys() {
   const keys = new Set();
   library.forEach(t => trackRemoteFileKeys(t).forEach(k => keys.add(k)));
   sfxLibrary.forEach(sfx => sfxRemoteFileKeys(sfx).forEach(k => keys.add(k)));
+  const seen = new Set();
+  [adReels, packs, collections, customFonts, sharePreview].forEach(v => collectMediaNames(v, keys, seen));
   return keys;
 }
 function currentCatalog() {
@@ -14,13 +31,18 @@ function currentCatalog() {
     adReels: byId(adReels, a => a.label),
     tracks: byId(library, t => t.title),
     sfx: byId(sfxLibrary, s => s.title),
+    // Dossiers (audit robustesse I2, 23/11) : jamais supprimés par CATALOG_DELETE_KINDS (sync_my_folders s'en charge), mais
+    // retenus pour qu'un brouillon repris sache si un dossier absent a été retiré ici ou créé ailleurs.
+    libraryFolders: byId(libraryFolders, f => f.label),
+    sfxFolders: byId(sfxFolders, f => f.label),
+    adReelFolders: byId(adReelFolders, f => f.label),
   };
 }
 function rememberPublishedCatalog() { publishedCatalog = currentCatalog(); }
 // Ordre : d'abord ce qui référence (collections -> packs -> AdReels), puis ce qui est référencé (morceaux, Sfx).
 const CATALOG_DELETE_KINDS = [
   { kind: 'collections', api: () => window.LayerPitchCollections.deleteCollection },
-  { kind: 'packs', api: () => window.LayerPitchPacks.deletePack, blockedKey: 'deleteBlockedPack' },
+  { kind: 'packs', api: () => window.LayerPitchPacks.deletePack, blockedKey: 'deleteBlockedPack', blockedKeys: { montages: 'deleteBlockedPackMontages' } },
   { kind: 'adReels', api: () => window.LayerPitchAdReels.deleteAdReel },
   { kind: 'tracks', api: () => window.LayerPitchTracks.deleteTrack, blockedKey: 'deleteBlockedTrack', retiredKey: 'deleteRetiredTrack' },
   { kind: 'sfx', api: () => window.LayerPitchSfx.deleteSfx, retiredKey: 'deleteRetiredSfx' },
@@ -43,7 +65,7 @@ async function deleteRemovedCatalogItems() {
   const removed = removedCatalogItems();
   const blocked = [], retired = [], errors = [];
   for (const item of removed) {
-    const { ok, blocked: isBlocked, retired: isRetired, error } = await item.api()(item.id);
+    const { ok, blocked: isBlocked, blockedReason, detail, retired: isRetired, error } = await item.api()(item.id);
     if (ok && isRetired) {
       retired.push(tr(item.retiredKey, { title: item.title }));
       pendingR2Deletes.delete(item.kind + ':' + item.id); // les fans en ont besoin : ses fichiers restent
@@ -51,7 +73,9 @@ async function deleteRemovedCatalogItems() {
       (pendingR2Deletes.get(item.kind + ':' + item.id) || []).forEach(r2DeleteFileLogged);
       pendingR2Deletes.delete(item.kind + ':' + item.id);
     } else if (isBlocked) {
-      blocked.push(tr(item.blockedKey, { title: item.title }));
+      // Raison précise quand la base la donne (B2, 23/11 : pack utilisé par un projet vidéo -> on cite le projet).
+      const key = (blockedReason && item.blockedKeys && item.blockedKeys[blockedReason]) || item.blockedKey;
+      blocked.push(tr(key, { title: item.title, detail: detail || '' }));
       pendingR2Deletes.delete(item.kind + ':' + item.id); // l'élément reste en ligne : ses fichiers aussi
     } else {
       errors.push(`${item.title} : ${error}`);

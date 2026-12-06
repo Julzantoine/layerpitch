@@ -75,6 +75,8 @@ const path = require('path');
     .find(b => ev('packs')[parseInt(b.dataset.pi, 10)].id === 'p-free');
   check('bouton de suppression du pack présent', !!removeFree);
   click(removeFree);
+  await settle();
+  check('suppression du pack confirmée dans la fenêtre LayerPitch (avec le nombre d\'AdReels et de collections)', confirmCalls === 2);
   check('pack retiré de la collection', ev(`collections[0].packIds.join()`) === 'p-sold');
   check('pack retiré du bloc "packs" de l\'AdReel', ev(`adReels[0].blocks.find(b => b.id === 'blk').packIds.length`) === 0);
 
