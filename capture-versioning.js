@@ -530,7 +530,7 @@
       top.forEach(c => {
         const replies = review.comments.filter(r => r.parentId === c.id);
         html += `<div class="vcv-rcm${c.resolved ? ' vcv-rcm-done' : ''}" data-cid="${esc(c.id)}">
-          <div class="vcv-rcm-meta"><button type="button" class="vcv-rcm-t" data-act="rvSeek" title="${esc(tr('versioningReviewSeek'))}">${esc(fmtT(c.t))}</button>
+          <div class="vcv-rcm-meta"><button type="button" class="vcv-rcm-t" data-act="rvSeek" title="${esc(tr('versioningReviewSeek'))}">${esc(fmtT(c.t) + (c.tEnd != null ? ' – ' + fmtT(c.tEnd) : ''))}</button>
             <span class="vcv-rcm-who">${esc(c.author)}</span><span class="vcv-rcm-ver">${esc(reviewVersionTitle(c.versionKey))}</span>${c.resolved ? `<span>✓ ${esc(tr('versioningReviewDone'))}</span>` : ''}</div>
           <div class="vcv-rcm-body">${esc(c.body)}</div>
           ${replies.map(r => `<div class="vcv-rcm-reply"><span class="vcv-rcm-who">${esc(r.author)}${r.fromOwner ? ' ✎' : ''}</span> ${esc(r.body)}</div>`).join('')}

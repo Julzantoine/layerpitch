@@ -30,7 +30,7 @@ const path = require('path');
         if (name === 'get_video_review') return { data: secretOk(args) ? JSON.parse(JSON.stringify(state.data)) : null, error: null };
         if (name === 'add_video_review_comment') {
           if (!secretOk(args)) return { data: { ok: false, error: 'invalid' }, error: null };
-          state.data.comments.push({ id: 'n' + state.data.comments.length, versionKey: args.p_version_key, parentId: args.p_parent_id, t: args.p_t, author: args.p_author, fromOwner: false, body: args.p_body, resolved: false, createdAt: new Date().toISOString() });
+          state.data.comments.push({ id: 'n' + state.data.comments.length, versionKey: args.p_version_key, parentId: args.p_parent_id, t: args.p_t, tEnd: args.p_t_end, author: args.p_author, fromOwner: false, body: args.p_body, resolved: false, createdAt: new Date().toISOString() });
           return { data: { ok: true }, error: null };
         }
         if (name === 'set_video_review_decision') {
@@ -62,8 +62,8 @@ const path = require('path');
   check('version A : statut « À relire » affiché', doc.getElementById('status').textContent.includes('À relire'));
   check('version A : boutons Valider / Demander des modifs', doc.querySelectorAll('#decision [data-d]').length === 2);
   check('version A : la remarque de Camille est listée à son instant', doc.getElementById('list').textContent.includes('Drone trop fort') && doc.querySelector('.cm .t').textContent === '0:12');
-  check('version A : un marqueur sous la vidéo', doc.querySelectorAll('#strip .dot').length === 1);
-  doc.querySelector('#strip .dot').click(); await tick();
+  check('version A : un marqueur sous la vidéo', doc.querySelectorAll('#pins button').length === 1);
+  doc.querySelector('#pins button').click(); await tick();
   check('clic sur le marqueur : la vidéo saute à l\'instant', Math.abs(doc.getElementById('vid').currentTime - 12.5) < 0.01);
 
   // Commenter sans prénom
@@ -75,14 +75,39 @@ const path = require('path');
   doc.getElementById('atBtn').click(); await tick(3);
   const add = state.calls.find(c => c[0] === 'add_video_review_comment');
   check('commentaire envoyé : nom + clé, version, instant, prénom, texte', add && add[1].p_slug === state.slug && add[1].p_secret === state.secret && add[1].p_version_key === 'verA' && add[1].p_t === 20 && add[1].p_author === 'Léa' && add[1].p_body === 'Plus de basses ici' && add[1].p_parent_id === null);
-  check('le nouveau commentaire apparaît dans la liste et sur la bande', doc.querySelectorAll('.cm').length === 2 && doc.querySelectorAll('#strip .dot').length === 2);
+  check('le nouveau commentaire apparaît dans la liste et sur la bande', doc.querySelectorAll('.cm').length === 2 && doc.querySelectorAll('#pins button').length === 2);
   check('le champ de texte est vidé', doc.getElementById('cmText').value === '');
+
+  // Instant figé, passage, filtres
+  const txt = doc.getElementById('cmText'), vid = doc.getElementById('vid');
+  vid.currentTime = 30; txt.dispatchEvent(new W.Event('focus'));
+  vid.currentTime = 41;
+  txt.value = 'Passage trop chargé'; txt.dispatchEvent(new W.Event('input'));
+  check('dès qu\'on écrit, l\'instant reste figé', doc.getElementById('whenChip').textContent === '0:30');
+  doc.querySelector('[data-w="end"]').click();
+  check('fin de passage ajoutée', doc.getElementById('whenChip').textContent === '0:30 – 0:41');
+  doc.getElementById('atBtn').click(); await tick(3);
+  const ranged = state.calls.filter(c => c[0] === 'add_video_review_comment').pop();
+  check('le passage est envoyé (début et fin)', ranged[1].p_t === 30 && ranged[1].p_t_end === 41);
+  check('sans passage, aucune fin envoyée (marche avant la migration)', !('p_t_end' in add[1]));
+  check('une pastille à l\'initiale de l\'auteur par remarque, dans l\'ordre de la vidéo', [...doc.querySelectorAll('#pins button')].map(b => b.textContent).join() === 'C,L,L');
+  check('une seule barre de lecture : pas de commandes natives sous la vidéo', !doc.getElementById('vid').hasAttribute('controls') && !!doc.getElementById('playBtn'));
+  state.data.comments.find(c => c.id === 'c1').resolved = true;
+  await W.eval('(async()=>{ data = await load(); renderAll(); })()'); await tick(2);
+  check('« À traiter » cache les remarques traitées', !doc.querySelector('.cm[data-id="c1"]'));
+  doc.querySelector('[data-f="all"]').click();
+  check('« Toutes » les remontre', !!doc.querySelector('.cm[data-id="c1"]'));
+  state.data.comments = state.data.comments.filter(c => c.body !== 'Passage trop chargé');
+  state.data.comments.find(c => c.id === 'c1').resolved = false;
+  await W.eval('(async()=>{ data = await load(); renderAll(); })()'); await tick(2);
+
+  check('les champs de réponse restent fermés après un rafraîchissement', [...doc.querySelectorAll('.rform')].every(f => f.hidden));
 
   // Réponse
   doc.querySelector('[data-reply="c1"]').click();
   doc.querySelector('textarea[data-for="c1"]').value = 'Je suis d\'accord';
   doc.querySelector('[data-send="c1"]').click(); await tick(3);
-  const rep = state.calls.filter(c => c[0] === 'add_video_review_comment')[1];
+  const rep = state.calls.filter(c => c[0] === 'add_video_review_comment').pop();
   check('réponse envoyée avec le commentaire parent', rep && rep[1].p_parent_id === 'c1' && rep[1].p_body === 'Je suis d\'accord');
   check('la réponse apparaît sous le commentaire', doc.querySelector('.cm[data-id="c1"] .reply') && doc.querySelector('.cm[data-id="c1"] .reply').textContent.includes('Léa'));
 

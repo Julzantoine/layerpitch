@@ -82,6 +82,14 @@
   const st = (await q(`select review_status, review_status_by from public.video_capture_versions where id = 'verA'`))[0];
   check('« Demander des modifs » : le statut change tout seul, avec le prénom', st.review_status === 'changes_requested' && st.review_status_by === 'Camille');
 
+  // --- Passage (début → fin) ---
+  const RANGE = `select public.add_video_review_comment('traversee-v2', $1, 'verA', $2, 'Camille', 'Passage chargé', null, $3) as r`;
+  check('fin avant le début refusée', await fails(RANGE, [S, 20, 15]));
+  const rg = (await q(RANGE, [S, 20, 27.5]))[0].r;
+  const seen = (await q(`select public.get_video_review('traversee-v2', $1) as r`, [S]))[0].r.comments;
+  check('un passage revient avec son début et sa fin ; un instant simple sans fin', Number(seen.find(c => c.id === rg.id).tEnd) === 27.5 && seen.find(c => c.id === first.id).tEnd === null);
+  await db.query(`delete from public.video_review_comments where id = $1`, [rg.id]);
+
   // --- Frein : 10 secrets faux par 10 minutes ---
   const fl = (await q(`select count(*)::int as n from public.video_review_access_failures where capture_id = 'cap1'`))[0].n;
   check('les essais ratés sont comptés', fl >= 3);
