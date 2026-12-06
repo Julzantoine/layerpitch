@@ -54,10 +54,16 @@
 
   // Suppression réelle en base (25/09, voir 20260925020000_delete_my_catalog_items.sql) -- appelée par publishAll()
   // pour chaque élément présent en base au chargement mais retiré depuis dans le Backstage. Idempotente côté
-  // serveur. blocked = true : refus volontaire (élément déjà acheté), pas une panne -- rien n'a été effacé.
+  // serveur. blocked = true : refus volontaire, pas une panne -- rien n'a été effacé. Deux raisons : pack déjà acheté
+  // ('blocked_sold'), ou pack utilisé par un projet vidéo ('blocked_montages', audit robustesse B2, 23/11 : sa suppression
+  // emportait les montages, leurs versions, l'historique d'export, les liens de relecture et les commentaires des clients).
+  // detail : titres des projets vidéo concernés, renvoyés par la base.
   async function deletePack(id) {
     const { error } = await getClient().rpc('delete_my_pack', { p_id: id });
-    if (error) return { ok: false, blocked: error.hint === 'blocked_sold', error: error.message };
+    if (error) {
+      const blockedReason = error.hint === 'blocked_sold' ? 'sold' : error.hint === 'blocked_montages' ? 'montages' : null;
+      return { ok: false, blocked: !!blockedReason, blockedReason, detail: error.details || '', error: error.message };
+    }
     return { ok: true, blocked: false, error: null };
   }
 

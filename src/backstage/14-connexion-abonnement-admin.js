@@ -166,7 +166,8 @@ const ADMIN_ONLY_MARK_TARGETS = {
   adreel_link_preview_block: ['#btnAddLinkPreviewBlock'],
   adreel_map: ['#btnAddMapBlock'],
   bulk_drop: ['#libraryFolderImport', '#sfxLibraryDrop'],
-  audio_history: ['.lp-audio-history-btn']
+  audio_history: ['.lp-audio-history-btn'],
+  sends_tracking: ['#navItemSends', '#btnSendAdReel']
 };
 function renderAdminOnlyMarks(isAdmin) {
   document.querySelectorAll('.lp-admin-only').forEach(el => { el.classList.remove('lp-admin-only'); el.removeAttribute('data-admin-only-flag'); });
@@ -256,6 +257,9 @@ async function renderAdminOnlyPanels(session) {
   // Bloc invisible « Aperçu du lien » (22/11) : même règle, admin seulement jusqu'au feu vert ; grisé quand l'AdReel en a déjà un.
   const linkPreviewBlockBtn = document.getElementById('btnAddLinkPreviewBlock');
   if (linkPreviewBlockBtn) linkPreviewBlockBtn.hidden = !flagOpen('adreel_link_preview_block');
+  // Suivi des envois (23/11) : bouton « Envoyer à… » et onglet Envois, admin seulement jusqu'au feu vert (50-envois.js).
+  const sendsOn = flagOpen('sends_tracking');
+  ['navItemSends', 'btnSendAdReel'].forEach(id => { const el = document.getElementById(id); if (el) el.hidden = !sendsOn; });
   // Bloc « Carte interactive » (5/12) : admin seulement jusqu'au feu vert 'adreel_map'.
   const mapBlockBtn = document.getElementById('btnAddMapBlock');
   if (mapBlockBtn) mapBlockBtn.hidden = !flagOpen('adreel_map');

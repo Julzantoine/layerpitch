@@ -288,6 +288,17 @@ async function publishAll() {
     // avant les écritures en base -- un seul message clair si la session manque ou a expiré.
     const { composerId: myComposerId, error: composerError } = await window.LayerPitchAuth.ensureMyComposerProfile();
     if (composerError) throw new Error('Aucune session active — connecte-toi avant de publier (' + composerError + ').');
+    // Onglet périmé (audit robustesse B1, 23/11) : un 2e onglet (ou un autre appareil) a enregistré le catalogue depuis le
+    // chargement de celui-ci. Publier ici réécrirait tout avec une copie ancienne -- et supprimerait ce qui a été créé
+    // ailleurs. Vérifié AVANT tout envoi de fichier : rien ne part.
+    const { settings: liveSettings, error: liveSettingsError } = await window.LayerPitchSettings.getSettings(myComposerId);
+    if (liveSettingsError) throw new Error(tr('publishStaleCheckFailed', { error: liveSettingsError }));
+    const livePublishedAt = liveSettings && liveSettings.publishedAt != null ? liveSettings.publishedAt : null;
+    if (String(livePublishedAt) !== String(loadedPublishedAt)) {
+      log(tr('publishStaleTab'), 'err');
+      window.LayerPitchNotify.error(tr('publishStaleTab'));
+      return;
+    }
     // Toutes les images vont dans le dossier du compositeur, images/<son id>/ (27/09) : l'id d'un AdReel n'est unique
     // que par compositeur ('main' pour tous), un nom à plat (images/photo-main.jpg) était partagé entre comptes -- la
     // photo de bio d'un bêta-testeur a ainsi remplacé celle d'un autre. Seul ce dossier est accepté par
@@ -428,6 +439,7 @@ async function publishAll() {
       const ext = extOf(font.pendingFile.name);
       const fileName = `${myComposerId}/${font.id}.${ext}`;
       await r2PutFile(`fonts/${fileName}`, bytes, { woff2: 'font/woff2', woff: 'font/woff', ttf: 'font/ttf', otf: 'font/otf' }[ext] || 'application/octet-stream');
+      if (font.remoteFile && font.remoteFile !== fileName) queueR2Delete('fonts/' + font.remoteFile);
       font.remoteFile = fileName; font.originalFileName = font.pendingFile.name; font.pendingFile = null;
       log(tr('uploadedFontGeneric', { file: fileName }), 'ok');
     }
@@ -732,6 +744,10 @@ async function publishAll() {
     if (!settingsRes.ok) {
       throw new Error('Écriture Postgres échouée pour les réglages — publication arrêtée :\n' + settingsRes.error);
     }
+    // La date en base est désormais celle de CETTE publication : la suivante, depuis cet onglet, passe le contrôle « onglet
+    // périmé » du début (B1). Mise à jour tout de suite, même si la suite (réseaux sociaux) échoue.
+    loadedPublishedAt = data.publishedAt;
+    if (typeof announceBackstagePublished === 'function') announceBackstagePublished(data.publishedAt);
     const socialsRes = await window.LayerPitchSettings.upsertSocials({ socials: data.socials });
     if (!socialsRes.ok) {
       throw new Error('Écriture Postgres échouée pour les réseaux sociaux — publication arrêtée :\n' + socialsRes.error);

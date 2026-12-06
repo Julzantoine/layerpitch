@@ -69,6 +69,9 @@ function draftState() {
     library, libraryFolders, sfxLibrary, sfxFolders, socials, packs, collections, customFonts, adReels, adReelFolders,
     currentAdReelId, implementationSkills, noAiCertifiedGlobal, waveformStyle, seqMapTheme, embedAllowed, sharePreview, sharePreviewPendingFile,
     pendingR2Deletes, pendingOrphanR2Keys,
+    // Catalogue en base au moment du brouillon (audit robustesse I2, 23/11) : à la reprise, seul un élément présent ICI et
+    // retiré dans le brouillon compte comme supprimé ; un élément absent d'ici a été créé ailleurs et il est gardé.
+    publishedCatalog,
   };
 }
 async function saveDraftNow() {
@@ -86,7 +89,7 @@ async function saveDraftNow() {
       files.forEach((blob, id) => { if (!known.has(prefix + id)) st.put(blob, prefix + id); });
       known.forEach(k => { if (typeof k === 'string' && k.startsWith(prefix) && !files.has(k.slice(prefix.length))) st.delete(k); });
     });
-    await draftTx('drafts', 'readwrite', st => st.put({ v: 1, savedAt: Date.now(), baselinePublishedAt: loadedPublishedAt, state: json }, loadedComposerId));
+    await draftTx('drafts', 'readwrite', st => st.put({ v: 2, savedAt: Date.now(), baselinePublishedAt: loadedPublishedAt, state: json }, loadedComposerId));
     draftLastJson = json;
   } catch (e) {
     if (!draftDisabled) log(tr('draftSaveFailed', { error: e && e.message ? e.message : String(e) }), 'warn');
@@ -127,14 +130,63 @@ async function offerDraftRestore() {
       req.onsuccess = () => { const c = req.result; if (!c) return; if (typeof c.key === 'string' && c.key.startsWith(prefix)) filesById.set(c.key.slice(prefix.length), c.value); c.continue(); };
       return req;
     });
-    applyDraftState(draftDecode(JSON.parse(draft.state), filesById));
+    // Catalogue tel qu'il est en base maintenant (tout juste chargé), mis de côté avant que le brouillon ne le remplace.
+    const live = { tracks: library, sfx: sfxLibrary, packs, collections, adReels, libraryFolders, sfxFolders, adReelFolders };
+    const d = draftDecode(JSON.parse(draft.state), filesById);
+    applyDraftState(d);
+    const kept = reintegrateItemsCreatedElsewhere(live, d.publishedCatalog || null);
     draftLastJson = draft.state;
     log(tr('draftRestored', { date: when }), 'ok');
+    if (kept.length) {
+      const msg = tr('draftKeptCreatedElsewhere', { n: kept.length, list: kept.join('\n') });
+      log(msg, 'info');
+      window.LayerPitchNotify.info(msg);
+    }
   } catch (e) {
     log(tr('draftSaveFailed', { error: e && e.message ? e.message : String(e) }), 'warn');
   } finally {
     draftDecisionPending = false;
   }
+}
+// Reprise d'un brouillon (audit robustesse I2, 23/11) : avant, le brouillon remplaçait tout le catalogue, et tout ce qui avait
+// été créé ailleurs depuis (autre onglet, autre appareil, assistant IA) était SUPPRIMÉ en base à l'enregistrement suivant --
+// absent du brouillon, donc vu comme « retiré ici ». Désormais : un élément en base (live) mais absent du brouillon n'est
+// considéré comme supprimé que s'il était déjà dans le catalogue du brouillon (baseline) ; sinon il a été créé ailleurs et il
+// est réintégré tel qu'il est en base. Brouillon ancien (sans catalogue) : rien n'est considéré comme supprimé.
+// Renvoie les libellés des éléments réintégrés.
+function reintegrateItemsCreatedElsewhere(live, baseline) {
+  const current = { tracks: library, sfx: sfxLibrary, packs, collections, adReels, libraryFolders, sfxFolders, adReelFolders };
+  const labelOf = { tracks: x => x.title, sfx: x => x.title, packs: x => x.title, collections: x => x.title, adReels: x => x.label };
+  const kept = [];
+  let added = 0;
+  Object.keys(current).forEach(kind => {
+    const have = new Set(current[kind].map(x => x.id));
+    (live[kind] || []).forEach(item => {
+      if (!item || have.has(item.id)) return;
+      if (baseline && baseline[kind] && baseline[kind].has(item.id)) return; // retiré volontairement dans le brouillon
+      current[kind].push(item);
+      have.add(item.id);
+      added++;
+      if (labelOf[kind]) kept.push('• ' + (labelOf[kind](item) || item.id));
+    });
+  });
+  // Un élément réintégré range parfois dans un dossier que le brouillon n'a plus : ce dossier revient aussi, sinon la base
+  // refuserait l'élément (dossier introuvable).
+  [['tracks', 'libraryFolders'], ['sfx', 'sfxFolders'], ['adReels', 'adReelFolders']].forEach(([kind, fk]) => {
+    const folderIds = new Set(current[fk].map(f => f.id));
+    current[kind].forEach(item => {
+      if (!item.folderId || folderIds.has(item.folderId)) return;
+      const f = (live[fk] || []).find(x => x.id === item.folderId);
+      if (f) { current[fk].push(f); folderIds.add(f.id); added++; } else item.folderId = null;
+    });
+  });
+  if (added) {
+    packs.forEach(p => collapsedPackIds.add(p.id));
+    collections.forEach(c => collapsedCollectionIds.add(c.id));
+    adReels.forEach(a => (a.blocks || []).forEach(b => collapsedBlockIds.add(b.id)));
+    renderLibrary(); renderSfxLibrary(); renderPacks(); renderCollections(); renderAdReelSelect(); renderManageAdreels(); rebuildAllCards();
+  }
+  return kept;
 }
 function applyDraftState(d) {
   library = d.library || []; libraryFolders = d.libraryFolders || []; sfxLibrary = d.sfxLibrary || []; sfxFolders = d.sfxFolders || [];
@@ -159,6 +211,39 @@ function applyDraftState(d) {
 if (typeof indexedDB !== 'undefined') {
   setInterval(() => { if (hasUnsavedEdits) saveDraftNow(); }, DRAFT_SAVE_EVERY_MS);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && hasUnsavedEdits) saveDraftNow(); });
+}
+
+// Backstage ouvert dans deux onglets (audit robustesse B1, 23/11) : chaque onglet annonce sa présence ; s'il en trouve un autre,
+// un avertissement le dit tout de suite. Après un enregistrement, les autres onglets sont prévenus qu'ils sont périmés (le
+// contrôle de publishAll() les bloquerait de toute façon). Même navigateur seulement ; un autre appareil est couvert par ce
+// contrôle-là. Jamais en mode tutoriel (rien n'y est enregistré).
+let backstageChannel = null;
+let backstageOtherTabWarned = false;
+const backstageTabId = Math.random().toString(36).slice(2) + Date.now().toString(36);
+function warnBackstageOtherTab() {
+  if (backstageOtherTabWarned) return;
+  backstageOtherTabWarned = true;
+  log(tr('backstageOpenElsewhere'), 'warn');
+  window.LayerPitchNotify.error(tr('backstageOpenElsewhere'));
+}
+function announceBackstagePublished(publishedAt) {
+  if (backstageChannel) { try { backstageChannel.postMessage({ type: 'published', from: backstageTabId, composerId: loadedComposerId, publishedAt }); } catch (e) { /* tant pis */ } }
+}
+if (typeof BroadcastChannel !== 'undefined' && !isTutoMode()) {
+  try {
+    backstageChannel = new BroadcastChannel('layerpitch-backstage');
+    backstageChannel.onmessage = ev => {
+      const m = ev && ev.data;
+      if (!m || m.from === backstageTabId) return;
+      if (m.type === 'hello') { warnBackstageOtherTab(); backstageChannel.postMessage({ type: 'here', from: backstageTabId }); }
+      else if (m.type === 'here') warnBackstageOtherTab();
+      else if (m.type === 'published' && (!m.composerId || !loadedComposerId || m.composerId === loadedComposerId) && String(m.publishedAt) !== String(loadedPublishedAt)) {
+        log(tr('publishStaleTab'), 'warn');
+        window.LayerPitchNotify.error(tr('publishStaleTab'));
+      }
+    };
+    backstageChannel.postMessage({ type: 'hello', from: backstageTabId });
+  } catch (e) { backstageChannel = null; }
 }
 
 document.getElementById('btnPublish').addEventListener('click', publishAll);

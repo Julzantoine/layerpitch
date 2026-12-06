@@ -64,7 +64,7 @@ check('feu vert : nouvelle barre posée, bouton visible', !!document.querySelect
 check('Ressources = Musiques, Sfx, Vidéos', keys('resources').join() === 'library,sfxLibrary,videoLibrary');
 check('Créations = AdReels (une seule ligne), Packs, Collections, Albums, Montage', keys('creations').join() === 'navItemAdreels,packs,collections,albums,navItemMontage');
 check('Commun = Projets, Invitations (une seule ligne), Boutique, Bibliothèque', keys('common').join() === 'navLinkProjects,navLinkInvitations,navLinkCatalog,navLinkLibrary');
-check('Audience = Analytics, Ventes et versements, Réseaux sociaux', keys('audience').join() === 'analytics,navLinkSales,socials');
+check('Audience = Analytics, Envois, Ventes et versements, Réseaux sociaux', keys('audience').join() === 'analytics,sends,navLinkSales,socials');
 check('Ventes mène à la section ventes du compte', document.getElementById('navLinkSales').getAttribute('href') === 'mon-compte.html?section=sales');
 check('en bas : Tutoriels, Faire un retour, Compte', [...document.querySelectorAll('.nn-foot .nav-item')].map(e => e.id).join() === 'navItemTutorials,btnOpenFeedback,navLinkAccount');
 check('libellés de la nouvelle barre', document.querySelector('[data-tab="library"]').textContent.trim() === 'Musiques');

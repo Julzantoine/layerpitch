@@ -416,14 +416,17 @@ document.getElementById('packsContainer').addEventListener('click', async e => {
   }
   const btn = e.target.closest('[data-action="remove-pack"]');
   if (!btn) return;
-  let pi = parseInt(btn.dataset.pi, 10);
-  const removedId = packs[pi].id;
-  // Page encadrée : « Suppr. » est à côté du menu de choix, on confirme avant de retirer.
-  if (packsFramed()) {
-    const ok = await window.LayerPitchNotify.confirm(tr('packDeleteConfirm', { title: packName(packs[pi], pi) }), { okLabel: tr('deleteBtn'), danger: true });
-    pi = packs.findIndex(p => p.id === removedId);
-    if (!ok || pi < 0) return;
-  }
+  // Confirmation (audit robustesse B2, 23/11) : le pack disparaît aussi des AdReels et des collections qui l'affichent -- on dit
+  // combien. Un pack utilisé par un projet vidéo n'est jamais supprimé en base (refus à l'enregistrement, le projet est gardé).
+  const pk = packs[parseInt(btn.dataset.pi, 10)];
+  if (!pk) return;
+  const nAdReels = adReels.filter(ar => (ar.blocks || []).some(b => b.type === 'packs' && (b.packIds || []).includes(pk.id))).length;
+  const nCollections = collections.filter(c => (c.packIds || []).includes(pk.id)).length;
+  const packTitle = pk.title || tr('defaultPackTitle');
+  if (!(await window.LayerPitchNotify.confirm(tr('deletePackConfirm', { title: packTitle, adreels: nAdReels, collections: nCollections }), { danger: true }))) return;
+  const pi = packs.indexOf(pk);
+  if (pi < 0) return; // données rechargées pendant la question : ce pack n'est plus là
+  const removedId = pk.id;
   packs.splice(pi, 1);
   // Même nettoyage que pour un Sfx retiré : sans ça, une collection ou un bloc "packs" garderait l'id d'un pack
   // désormais supprimé en base, et upsert_collection échouerait à la publication suivante.
