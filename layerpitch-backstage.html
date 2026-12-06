@@ -12,9 +12,9 @@
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
 <script src="https://unpkg.com/wasm-media-encoders@0.7.0/dist/umd/WasmMediaEncoder.min.js" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796592992435">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796594698048">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&display=swap">
-<link rel="stylesheet" href="layerpitch-logo.css?v=1796592992435">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1796594698048">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -2727,23 +2727,23 @@
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1796592992435"></script>
-<script src="layerpitch-i18n.js?v=1796592992435"></script>
-<script src="layerpitch-import-engine.js?v=1796592992435"></script>
-<script src="layerpitch-appearance.js?v=1796592992435"></script>
-<script src="layerpitch-font-picker.js?v=1796592992435"></script>
-<script src="layerpitch-album-shared.js?v=1796592992435"></script>
-<script src="layerpitch-album-editor.js?v=1796592992435"></script>
-<script src="layerpitch-shell.js?v=1796592992435"></script>
-<script src="layerpitch-social-icons.js?v=1796592992435"></script>
-<script src="layerpitch-notify.js?v=1796592992435"></script>
-<script src="layerpitch-image-resize.js?v=1796592992435"></script>
-<script src="layerpitch-version-check.js?v=1796592992435"></script>
-<script src="layerpitch-guide.js?v=1796592992435"></script>
-<script src="layerpitch-lesson-previews.js?v=1796592992435"></script>
-<script src="layerpitch-help.js?v=1796592992435"></script>
-<script src="player.js?v=1796592992435"></script>
-<script src="layerpitch-review-state.js?v=1796592992435"></script>
+<script src="layerpitch-tuto.js?v=1796594698048"></script>
+<script src="layerpitch-i18n.js?v=1796594698048"></script>
+<script src="layerpitch-import-engine.js?v=1796594698048"></script>
+<script src="layerpitch-appearance.js?v=1796594698048"></script>
+<script src="layerpitch-font-picker.js?v=1796594698048"></script>
+<script src="layerpitch-album-shared.js?v=1796594698048"></script>
+<script src="layerpitch-album-editor.js?v=1796594698048"></script>
+<script src="layerpitch-shell.js?v=1796594698048"></script>
+<script src="layerpitch-social-icons.js?v=1796594698048"></script>
+<script src="layerpitch-notify.js?v=1796594698048"></script>
+<script src="layerpitch-image-resize.js?v=1796594698048"></script>
+<script src="layerpitch-version-check.js?v=1796594698048"></script>
+<script src="layerpitch-guide.js?v=1796594698048"></script>
+<script src="layerpitch-lesson-previews.js?v=1796594698048"></script>
+<script src="layerpitch-help.js?v=1796594698048"></script>
+<script src="player.js?v=1796594698048"></script>
+<script src="layerpitch-review-state.js?v=1796594698048"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -4154,10 +4154,27 @@ const pendingOrphanR2Keys = new Set();
 })();
 function queueR2Delete(key) { pendingOrphanR2Keys.add(key); }
 function queueTrackFileDelete(track, obj) { if (obj && obj.remoteFile) queueR2Delete(`audio/${track.id}/${obj.remoteFile}`); }
+// Images et polices aussi (audit robustesse I1, 23/11) : une image remplacée part dans la file des orphelins, mais une copie
+// d'AdReel ou de bloc (Alt + glisser, « Dupliquer ») garde le même nom de fichier que l'original -- elle n'est effacée
+// que si plus rien ne la cite. Parcours générique (tout texte de la forme « <id du compositeur>/<fichier> ») plutôt
+// qu'une liste de champs : un nouveau champ d'image est couvert sans y penser.
+const MEDIA_NAME_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[^/]+$/i;
+function collectMediaNames(v, keys, seen) {
+  if (typeof v === 'string') { if (MEDIA_NAME_RE.test(v)) { keys.add('images/' + v); keys.add('fonts/' + v); } return; }
+  if (!v || typeof v !== 'object' || seen.has(v)) return;
+  if (typeof Blob !== 'undefined' && v instanceof Blob) return;
+  if (typeof Node !== 'undefined' && v instanceof Node) return;
+  seen.add(v);
+  if (Array.isArray(v)) { v.forEach(x => collectMediaNames(x, keys, seen)); return; }
+  if (Object.getPrototypeOf(v) !== Object.prototype) return;
+  Object.keys(v).forEach(k => collectMediaNames(v[k], keys, seen));
+}
 function allReferencedR2Keys() {
   const keys = new Set();
   library.forEach(t => trackRemoteFileKeys(t).forEach(k => keys.add(k)));
   sfxLibrary.forEach(sfx => sfxRemoteFileKeys(sfx).forEach(k => keys.add(k)));
+  const seen = new Set();
+  [adReels, packs, collections, customFonts, sharePreview].forEach(v => collectMediaNames(v, keys, seen));
   // Images des AdReels (03/12) : un AdReel créé en reprenant le Header/la Bio/le thème d'un autre partage le même fichier ;
   // retirer l'image d'un seul ne doit jamais effacer celle encore utilisée par l'autre.
   adReels.forEach(ar => {
@@ -4174,13 +4191,18 @@ function currentCatalog() {
     adReels: byId(adReels, a => a.label),
     tracks: byId(library, t => t.title),
     sfx: byId(sfxLibrary, s => s.title),
+    // Dossiers (audit robustesse I2, 23/11) : jamais supprimés par CATALOG_DELETE_KINDS (sync_my_folders s'en charge), mais
+    // retenus pour qu'un brouillon repris sache si un dossier absent a été retiré ici ou créé ailleurs.
+    libraryFolders: byId(libraryFolders, f => f.label),
+    sfxFolders: byId(sfxFolders, f => f.label),
+    adReelFolders: byId(adReelFolders, f => f.label),
   };
 }
 function rememberPublishedCatalog() { publishedCatalog = currentCatalog(); }
 // Ordre : d'abord ce qui référence (collections -> packs -> AdReels), puis ce qui est référencé (morceaux, Sfx).
 const CATALOG_DELETE_KINDS = [
   { kind: 'collections', api: () => window.LayerPitchCollections.deleteCollection },
-  { kind: 'packs', api: () => window.LayerPitchPacks.deletePack, blockedKey: 'deleteBlockedPack' },
+  { kind: 'packs', api: () => window.LayerPitchPacks.deletePack, blockedKey: 'deleteBlockedPack', blockedKeys: { montages: 'deleteBlockedPackMontages' } },
   { kind: 'adReels', api: () => window.LayerPitchAdReels.deleteAdReel },
   { kind: 'tracks', api: () => window.LayerPitchTracks.deleteTrack, blockedKey: 'deleteBlockedTrack', retiredKey: 'deleteRetiredTrack' },
   { kind: 'sfx', api: () => window.LayerPitchSfx.deleteSfx, retiredKey: 'deleteRetiredSfx' },
@@ -4206,7 +4228,7 @@ async function deleteRemovedCatalogItems() {
     // Anciennes versions audio : lues AVANT la suppression (leurs lignes partent avec le morceau), effacées avec ses fichiers.
     const kindOfAudio = item.kind === 'tracks' ? 'track' : item.kind === 'sfx' ? 'sfx' : null;
     const oldVersions = kindOfAudio ? await audioHistoryKeys(kindOfAudio, item.id) : [];
-    const { ok, blocked: isBlocked, retired: isRetired, error } = await item.api()(item.id);
+    const { ok, blocked: isBlocked, blockedReason, detail, retired: isRetired, error } = await item.api()(item.id);
     if (ok && isRetired) {
       retired.push(tr(item.retiredKey, { title: item.title }));
       pendingR2Deletes.delete(item.kind + ':' + item.id); // les fans en ont besoin : ses fichiers restent
@@ -4214,7 +4236,9 @@ async function deleteRemovedCatalogItems() {
       [...new Set([...(pendingR2Deletes.get(item.kind + ':' + item.id) || []), ...oldVersions])].forEach(r2DeleteFileLogged);
       pendingR2Deletes.delete(item.kind + ':' + item.id);
     } else if (isBlocked) {
-      blocked.push(tr(item.blockedKey, { title: item.title }));
+      // Raison précise quand la base la donne (B2, 23/11 : pack utilisé par un projet vidéo -> on cite le projet).
+      const key = (blockedReason && item.blockedKeys && item.blockedKeys[blockedReason]) || item.blockedKey;
+      blocked.push(tr(key, { title: item.title, detail: detail || '' }));
       pendingR2Deletes.delete(item.kind + ':' + item.id); // l'élément reste en ligne : ses fichiers aussi
     } else {
       errors.push(`${item.title} : ${error}`);
@@ -14305,14 +14329,17 @@ document.getElementById('packsContainer').addEventListener('click', async e => {
   }
   const btn = e.target.closest('[data-action="remove-pack"]');
   if (!btn) return;
-  let pi = parseInt(btn.dataset.pi, 10);
-  const removedId = packs[pi].id;
-  // Page encadrée : « Suppr. » est à côté du menu de choix, on confirme avant de retirer.
-  if (packsFramed()) {
-    const ok = await window.LayerPitchNotify.confirm(tr('packDeleteConfirm', { title: packName(packs[pi], pi) }), { okLabel: tr('deleteBtn'), danger: true });
-    pi = packs.findIndex(p => p.id === removedId);
-    if (!ok || pi < 0) return;
-  }
+  // Confirmation (audit robustesse B2, 23/11) : le pack disparaît aussi des AdReels et des collections qui l'affichent -- on dit
+  // combien. Un pack utilisé par un projet vidéo n'est jamais supprimé en base (refus à l'enregistrement, le projet est gardé).
+  const pk = packs[parseInt(btn.dataset.pi, 10)];
+  if (!pk) return;
+  const nAdReels = adReels.filter(ar => (ar.blocks || []).some(b => b.type === 'packs' && (b.packIds || []).includes(pk.id))).length;
+  const nCollections = collections.filter(c => (c.packIds || []).includes(pk.id)).length;
+  const packTitle = pk.title || tr('defaultPackTitle');
+  if (!(await window.LayerPitchNotify.confirm(tr('deletePackConfirm', { title: packTitle, adreels: nAdReels, collections: nCollections }), { danger: true }))) return;
+  const pi = packs.indexOf(pk);
+  if (pi < 0) return; // données rechargées pendant la question : ce pack n'est plus là
+  const removedId = pk.id;
   packs.splice(pi, 1);
   // Même nettoyage que pour un Sfx retiré : sans ça, une collection ou un bloc "packs" garderait l'id d'un pack
   // désormais supprimé en base, et upsert_collection échouerait à la publication suivante.
@@ -17023,6 +17050,9 @@ function draftState() {
     library, libraryFolders, sfxLibrary, sfxFolders, socials, packs, collections, customFonts, adReels, adReelFolders,
     currentAdReelId, implementationSkills, noAiCertifiedGlobal, waveformStyle, seqMapTheme, embedAllowed, sharePreview, sharePreviewPendingFile,
     pendingR2Deletes, pendingOrphanR2Keys,
+    // Catalogue en base au moment du brouillon (audit robustesse I2, 23/11) : à la reprise, seul un élément présent ICI et
+    // retiré dans le brouillon compte comme supprimé ; un élément absent d'ici a été créé ailleurs et il est gardé.
+    publishedCatalog,
   };
 }
 async function saveDraftNow() {
@@ -17040,7 +17070,7 @@ async function saveDraftNow() {
       files.forEach((blob, id) => { if (!known.has(prefix + id)) st.put(blob, prefix + id); });
       known.forEach(k => { if (typeof k === 'string' && k.startsWith(prefix) && !files.has(k.slice(prefix.length))) st.delete(k); });
     });
-    await draftTx('drafts', 'readwrite', st => st.put({ v: 1, savedAt: Date.now(), baselinePublishedAt: loadedPublishedAt, state: json }, loadedComposerId));
+    await draftTx('drafts', 'readwrite', st => st.put({ v: 2, savedAt: Date.now(), baselinePublishedAt: loadedPublishedAt, state: json }, loadedComposerId));
     draftLastJson = json;
   } catch (e) {
     if (!draftDisabled) log(tr('draftSaveFailed', { error: e && e.message ? e.message : String(e) }), 'warn');
@@ -17081,14 +17111,63 @@ async function offerDraftRestore() {
       req.onsuccess = () => { const c = req.result; if (!c) return; if (typeof c.key === 'string' && c.key.startsWith(prefix)) filesById.set(c.key.slice(prefix.length), c.value); c.continue(); };
       return req;
     });
-    applyDraftState(draftDecode(JSON.parse(draft.state), filesById));
+    // Catalogue tel qu'il est en base maintenant (tout juste chargé), mis de côté avant que le brouillon ne le remplace.
+    const live = { tracks: library, sfx: sfxLibrary, packs, collections, adReels, libraryFolders, sfxFolders, adReelFolders };
+    const d = draftDecode(JSON.parse(draft.state), filesById);
+    applyDraftState(d);
+    const kept = reintegrateItemsCreatedElsewhere(live, d.publishedCatalog || null);
     draftLastJson = draft.state;
     log(tr('draftRestored', { date: when }), 'ok');
+    if (kept.length) {
+      const msg = tr('draftKeptCreatedElsewhere', { n: kept.length, list: kept.join('\n') });
+      log(msg, 'info');
+      window.LayerPitchNotify.info(msg);
+    }
   } catch (e) {
     log(tr('draftSaveFailed', { error: e && e.message ? e.message : String(e) }), 'warn');
   } finally {
     draftDecisionPending = false;
   }
+}
+// Reprise d'un brouillon (audit robustesse I2, 23/11) : avant, le brouillon remplaçait tout le catalogue, et tout ce qui avait
+// été créé ailleurs depuis (autre onglet, autre appareil, assistant IA) était SUPPRIMÉ en base à l'enregistrement suivant --
+// absent du brouillon, donc vu comme « retiré ici ». Désormais : un élément en base (live) mais absent du brouillon n'est
+// considéré comme supprimé que s'il était déjà dans le catalogue du brouillon (baseline) ; sinon il a été créé ailleurs et il
+// est réintégré tel qu'il est en base. Brouillon ancien (sans catalogue) : rien n'est considéré comme supprimé.
+// Renvoie les libellés des éléments réintégrés.
+function reintegrateItemsCreatedElsewhere(live, baseline) {
+  const current = { tracks: library, sfx: sfxLibrary, packs, collections, adReels, libraryFolders, sfxFolders, adReelFolders };
+  const labelOf = { tracks: x => x.title, sfx: x => x.title, packs: x => x.title, collections: x => x.title, adReels: x => x.label };
+  const kept = [];
+  let added = 0;
+  Object.keys(current).forEach(kind => {
+    const have = new Set(current[kind].map(x => x.id));
+    (live[kind] || []).forEach(item => {
+      if (!item || have.has(item.id)) return;
+      if (baseline && baseline[kind] && baseline[kind].has(item.id)) return; // retiré volontairement dans le brouillon
+      current[kind].push(item);
+      have.add(item.id);
+      added++;
+      if (labelOf[kind]) kept.push('• ' + (labelOf[kind](item) || item.id));
+    });
+  });
+  // Un élément réintégré range parfois dans un dossier que le brouillon n'a plus : ce dossier revient aussi, sinon la base
+  // refuserait l'élément (dossier introuvable).
+  [['tracks', 'libraryFolders'], ['sfx', 'sfxFolders'], ['adReels', 'adReelFolders']].forEach(([kind, fk]) => {
+    const folderIds = new Set(current[fk].map(f => f.id));
+    current[kind].forEach(item => {
+      if (!item.folderId || folderIds.has(item.folderId)) return;
+      const f = (live[fk] || []).find(x => x.id === item.folderId);
+      if (f) { current[fk].push(f); folderIds.add(f.id); added++; } else item.folderId = null;
+    });
+  });
+  if (added) {
+    packs.forEach(p => collapsedPackIds.add(p.id));
+    collections.forEach(c => collapsedCollectionIds.add(c.id));
+    adReels.forEach(a => (a.blocks || []).forEach(b => collapsedBlockIds.add(b.id)));
+    renderLibrary(); renderSfxLibrary(); renderPacks(); renderCollections(); renderAdReelSelect(); renderManageAdreels(); rebuildAllCards();
+  }
+  return kept;
 }
 function applyDraftState(d) {
   library = d.library || []; libraryFolders = d.libraryFolders || []; sfxLibrary = d.sfxLibrary || []; sfxFolders = d.sfxFolders || [];
@@ -17113,6 +17192,39 @@ function applyDraftState(d) {
 if (typeof indexedDB !== 'undefined') {
   setInterval(() => { if (hasUnsavedEdits) saveDraftNow(); }, DRAFT_SAVE_EVERY_MS);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && hasUnsavedEdits) saveDraftNow(); });
+}
+
+// Backstage ouvert dans deux onglets (audit robustesse B1, 23/11) : chaque onglet annonce sa présence ; s'il en trouve un autre,
+// un avertissement le dit tout de suite. Après un enregistrement, les autres onglets sont prévenus qu'ils sont périmés (le
+// contrôle de publishAll() les bloquerait de toute façon). Même navigateur seulement ; un autre appareil est couvert par ce
+// contrôle-là. Jamais en mode tutoriel (rien n'y est enregistré).
+let backstageChannel = null;
+let backstageOtherTabWarned = false;
+const backstageTabId = Math.random().toString(36).slice(2) + Date.now().toString(36);
+function warnBackstageOtherTab() {
+  if (backstageOtherTabWarned) return;
+  backstageOtherTabWarned = true;
+  log(tr('backstageOpenElsewhere'), 'warn');
+  window.LayerPitchNotify.error(tr('backstageOpenElsewhere'));
+}
+function announceBackstagePublished(publishedAt) {
+  if (backstageChannel) { try { backstageChannel.postMessage({ type: 'published', from: backstageTabId, composerId: loadedComposerId, publishedAt }); } catch (e) { /* tant pis */ } }
+}
+if (typeof BroadcastChannel !== 'undefined' && !isTutoMode()) {
+  try {
+    backstageChannel = new BroadcastChannel('layerpitch-backstage');
+    backstageChannel.onmessage = ev => {
+      const m = ev && ev.data;
+      if (!m || m.from === backstageTabId) return;
+      if (m.type === 'hello') { warnBackstageOtherTab(); backstageChannel.postMessage({ type: 'here', from: backstageTabId }); }
+      else if (m.type === 'here') warnBackstageOtherTab();
+      else if (m.type === 'published' && (!m.composerId || !loadedComposerId || m.composerId === loadedComposerId) && String(m.publishedAt) !== String(loadedPublishedAt)) {
+        log(tr('publishStaleTab'), 'warn');
+        window.LayerPitchNotify.error(tr('publishStaleTab'));
+      }
+    };
+    backstageChannel.postMessage({ type: 'hello', from: backstageTabId });
+  } catch (e) { backstageChannel = null; }
 }
 
 document.getElementById('btnPublish').addEventListener('click', publishAll);
@@ -18958,6 +19070,17 @@ async function publishAll() {
     // avant les écritures en base -- un seul message clair si la session manque ou a expiré.
     const { composerId: myComposerId, error: composerError } = await window.LayerPitchAuth.ensureMyComposerProfile();
     if (composerError) throw new Error('Aucune session active — connecte-toi avant de publier (' + composerError + ').');
+    // Onglet périmé (audit robustesse B1, 23/11) : un 2e onglet (ou un autre appareil) a enregistré le catalogue depuis le
+    // chargement de celui-ci. Publier ici réécrirait tout avec une copie ancienne -- et supprimerait ce qui a été créé
+    // ailleurs. Vérifié AVANT tout envoi de fichier : rien ne part.
+    const { settings: liveSettings, error: liveSettingsError } = await window.LayerPitchSettings.getSettings(myComposerId);
+    if (liveSettingsError) throw new Error(tr('publishStaleCheckFailed', { error: liveSettingsError }));
+    const livePublishedAt = liveSettings && liveSettings.publishedAt != null ? liveSettings.publishedAt : null;
+    if (String(livePublishedAt) !== String(loadedPublishedAt)) {
+      log(tr('publishStaleTab'), 'err');
+      window.LayerPitchNotify.error(tr('publishStaleTab'));
+      return;
+    }
     // Toutes les images vont dans le dossier du compositeur, images/<son id>/ (27/09) : l'id d'un AdReel n'est unique
     // que par compositeur ('main' pour tous), un nom à plat (images/photo-main.jpg) était partagé entre comptes -- la
     // photo de bio d'un bêta-testeur a ainsi remplacé celle d'un autre. Seul ce dossier est accepté par
@@ -19098,6 +19221,7 @@ async function publishAll() {
       const ext = extOf(font.pendingFile.name);
       const fileName = `${myComposerId}/${font.id}.${ext}`;
       await r2PutFile(`fonts/${fileName}`, bytes, { woff2: 'font/woff2', woff: 'font/woff', ttf: 'font/ttf', otf: 'font/otf' }[ext] || 'application/octet-stream');
+      if (font.remoteFile && font.remoteFile !== fileName) queueR2Delete('fonts/' + font.remoteFile);
       font.remoteFile = fileName; font.originalFileName = font.pendingFile.name; font.pendingFile = null;
       log(tr('uploadedFontGeneric', { file: fileName }), 'ok');
     }
@@ -19402,6 +19526,10 @@ async function publishAll() {
     if (!settingsRes.ok) {
       throw new Error('Écriture Postgres échouée pour les réglages — publication arrêtée :\n' + settingsRes.error);
     }
+    // La date en base est désormais celle de CETTE publication : la suivante, depuis cet onglet, passe le contrôle « onglet
+    // périmé » du début (B1). Mise à jour tout de suite, même si la suite (réseaux sociaux) échoue.
+    loadedPublishedAt = data.publishedAt;
+    if (typeof announceBackstagePublished === 'function') announceBackstagePublished(data.publishedAt);
     const socialsRes = await window.LayerPitchSettings.upsertSocials({ socials: data.socials });
     if (!socialsRes.ok) {
       throw new Error('Écriture Postgres échouée pour les réseaux sociaux — publication arrêtée :\n' + socialsRes.error);
