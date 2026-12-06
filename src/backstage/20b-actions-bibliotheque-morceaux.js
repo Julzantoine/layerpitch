@@ -139,6 +139,10 @@ document.getElementById('libraryContainer').addEventListener('click', async e =>
     });
     return;
   }
+  if (btn.dataset.action === 'track-review') { // relecture client (23/11) : panneau des liens et commentaires
+    trackReviewToggle(ti, btn.closest('.list-block'));
+    return;
+  }
   if (btn.dataset.action === 'preview-track') {
     togglePreview(ti, btn.closest('.list-block'));
     trackBackstageEvent('preview_play', {});
@@ -159,9 +163,11 @@ document.getElementById('libraryContainer').addEventListener('click', async e =>
     // Fichiers R2 effacés seulement après la suppression en base, à la publication (voir pendingR2Deletes).
     pendingR2Deletes.set('tracks:' + removedId, trackRemoteFileKeys(library[ti]));
     library.splice(ti, 1);
-    adReels.forEach(a => { a.trackIds = a.trackIds.filter(id => id !== removedId); });
-    packs.forEach(p => { p.trackIds = (p.trackIds || []).filter(id => id !== removedId); });
-    library.forEach(l => { if (l.mode === 'hybrid-sequential') l.sections = (l.sections || []).filter(sec => sec.trackId !== removedId); });
+    // Retrait SUR PLACE (removeInPlace) : `trackIds`, la liste affichée de l'AdReel ouvert, est la même
+    // liste que `ar.trackIds` ; en créer une nouvelle séparait l'écran de la sauvegarde.
+    adReels.forEach(a => removeInPlace(a.trackIds, id => id === removedId));
+    packs.forEach(p => removeInPlace(p.trackIds, id => id === removedId));
+    library.forEach(l => { if (l.mode === 'hybrid-sequential') removeInPlace(l.sections, sec => sec.trackId === removedId); });
     trackBackstageEvent('track_delete', {});
   }
   else if (btn.dataset.action === 'add-fx-trigger') {
@@ -558,6 +564,16 @@ document.getElementById('libraryContainer').addEventListener('input', e => {
         }
       }
     }
+    else if (field === 'fxRelSfx') {
+      const trg = (library[ti].fxTriggers || [])[parseInt(e.target.dataset.tri, 10)];
+      const sfxId = e.target.dataset.relSfx, kind = e.target.dataset.relKind;
+      if (trg && sfxId && (kind === 'loopsSfx' || kind === 'cutBySfx')) {
+        const rel = trg.relations = trg.relations || {};
+        rel[kind] = (rel[kind] || []).filter(x => x !== sfxId);
+        if (e.target.checked) rel[kind].push(sfxId);
+        if (!rel[kind].length) delete rel[kind];
+      }
+    }
     else if (field === 'fxAction') {
       const owner = e.target.dataset.fxOwner;
       const obj = owner === 'loop' ? library[ti].loops[li] : library[ti].segmentSlots[parseInt(e.target.dataset.si, 10)].nextOptions[parseInt(e.target.dataset.bi, 10)];
@@ -747,6 +763,9 @@ document.getElementById('libraryContainer').addEventListener('input', e => {
     else if (e.target.dataset.sectionField === 'bpm') section.bpm = parseFloat(e.target.value) || 120;
     else if (e.target.dataset.sectionField === 'beatsPerBar') section.beatsPerBar = parseInt(e.target.value, 10) || 4;
     else if (e.target.dataset.sectionField === 'maxLoops') section.maxLoops = e.target.value === '' ? null : parseInt(e.target.value, 10);
+    else if (e.target.dataset.sectionField === 'freeLayers') {
+      if (section.freeLayers !== e.target.checked) { section.freeLayers = e.target.checked; renderLibrary(); }
+    }
     else if (e.target.dataset.sectionField === 'referencesSectionId') {
       const isReferencedByOthers = library[ti].sections.some(s2 => s2.referencesSectionId === section.id);
       if (isReferencedByOthers) { renderLibrary(); return; } // garde-fou : une section-source ne peut pas devenir elle-même un duplicata
@@ -768,6 +787,19 @@ document.getElementById('libraryContainer').addEventListener('input', e => {
     const alt = library[ti].sections[si].pools[pi].alternatives[ai];
     if (e.target.dataset.poolAltField === 'label') alt.label = e.target.value;
     else if (e.target.dataset.poolAltField === 'volumeDb') alt.volumeDb = Math.min(Math.max(parseFloat(e.target.value) || 0, -24), 12);
+    else if (e.target.dataset.poolAltField === 'weight') {
+      const w = Math.round(parseFloat(e.target.value));
+      alt.weight = w > 0 ? Math.min(w, 100) : null; // vide = 50 (défaut)
+    }
+    else if (e.target.dataset.poolAltField === 'silenceMode') {
+      const mode = e.target.value === 'range' ? 'range' : 'fixed';
+      if (((alt.silence && alt.silence.mode) || 'fixed') !== mode) { alt.silence = { ...(alt.silence || {}), mode }; renderLibrary(); }
+    }
+    else if (e.target.dataset.poolAltField === 'silenceMin' || e.target.dataset.poolAltField === 'silenceMax') {
+      const v = parseFloat(String(e.target.value).replace(',', '.'));
+      const key = e.target.dataset.poolAltField === 'silenceMin' ? 'min' : 'max';
+      alt.silence = { mode: 'fixed', ...(alt.silence || {}), [key]: v > 0 ? v : null };
+    }
   } else if (e.target.dataset.roleSelect) {
     // Reclassification d'un bloc du mode séquentiel entre intro / segment / outro (utilisé après le
     // dépôt groupé, dont le rôle deviné par nom de fichier peut avoir besoin d'être corrigé).

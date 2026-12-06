@@ -1,4 +1,14 @@
 /* ---------------- Apparence : thème général + réglages par bloc ---------------- */
+function backstageAccentFallback(theme) {
+  const t = (theme && theme.titleColor) || '';
+  const m = /^#?([0-9a-f]{6})$/i.exec(t);
+  if (m) {
+    const n = parseInt(m[1], 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    if (max > 40 && (max - min) / max > 0.35) return '#' + m[1];
+  }
+  return '#2f80c0';
+}
 function fillAppearanceFields() {
   if (!profile.theme) profile.theme = Object.assign({}, DEFAULT_THEME);
   document.getElementById('appThemeBgColor').value = profile.theme.bgColor || DEFAULT_THEME.bgColor;
@@ -6,6 +16,10 @@ function fillAppearanceFields() {
   document.getElementById('appThemeContentColor').value = profile.theme.contentColor || DEFAULT_THEME.contentColor;
   document.getElementById('appThemeSectionLabelColor').value = profile.theme.sectionLabelColor || DEFAULT_THEME.sectionLabelColor;
   document.getElementById('appThemePlayButtonColor').value = profile.theme.playButtonColor || profile.theme.contentColor || DEFAULT_THEME.playButtonColor;
+  // Couleur des commandes (curseurs, barres de niveau et de lecture, liens, boutons actifs -- 03/12) : tant
+  // qu'elle n'est pas réglée, la page publique prend la couleur des titres si elle est colorée, sinon le bleu
+  // du site (themeDerivedColorVars, player.js) ; la case affiche ce repli pour montrer ce qu'on verra.
+  document.getElementById('appThemeAccentColor').value = profile.theme.accentColor || backstageAccentFallback(profile.theme);
   document.getElementById('appThemeFont').innerHTML = buildFontSelectOptionsHtml(profile.theme.font || DEFAULT_THEME.font);
   renderCustomFontsList();
   fillWaveformStyleField();

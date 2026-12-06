@@ -53,6 +53,7 @@ function albumEditorConfig(al) {
     // Version officielle automatique : admin seulement (nouvelles fonctions, feu vert pas encore donné) ; dans le tutoriel, pour un admin seulement
     // (tutoFullAccess) : la leçon « Créer un album » est publique, ses étapes « Générer automatiquement » sont sautées pour les autres.
     features: { rights: true, autoTake: albumAutoTakeOpen() },
+    view: al => (albumsFramed() && !al.contribution ? albumEntryOf(al) : null), // nouvelle barre : une rubrique à la fois (33a-page-albums.js)
     save: async p => { await loadPostgresReadScripts(); return A().upsertAlbum(p); },
     uploadCover: async a => {
       // Mode tutoriel : envoi simulé, rien n'est envoyé au stockage (la pochette choisie reste visible dans l'éditeur, enregistrée ou non).
@@ -60,7 +61,7 @@ function albumEditorConfig(al) {
       await loadPostgresReadScripts();
       const { composerId, error } = await window.LayerPitchAuth.ensureMyComposerProfile();
       if (error || !composerId) throw new Error(error || 'aucun profil compositeur');
-      const fileName = `${composerId}/album-${a.id}.${extOf(a.pendingCover.name)}`;
+      const fileName = freshImageName(`${composerId}/album-${a.id}`, a.pendingCover);
       await r2PutFile(`images/${fileName}`, new Uint8Array(await a.pendingCover.arrayBuffer()), imageContentType(extOf(fileName)));
       return { illustration: fileName, illustrationOriginalName: a.pendingCover.name };
     },
@@ -83,13 +84,18 @@ function albumEditorConfig(al) {
 
 function renderAlbums() {
   const box = document.getElementById('albumsContainer');
+  const framed = albumsFramed(); // nouvelle barre : cadre et onglets, un seul album à la fois
+  albumRestoreStatic();
   albumsState.editors.forEach(ed => ed.destroy());
   albumsState.editors = [];
   box.innerHTML = '';
-  if (!albumsState.albums.length) { box.innerHTML = `<div class="sub">${tr('albumsEmpty')}</div>`; return; }
-  albumsState.albums.forEach(al => {
+  const panel = box.closest('.backstage-panel'); if (panel) panel.classList.toggle('nn-framed', framed);
+  const shown = framed ? albumRenderFrame(box) : -1;
+  if (!framed && !albumsState.albums.length) { box.innerHTML = `<div class="sub">${tr('albumsEmpty')}</div>`; return; }
+  albumsState.albums.forEach((al, ai) => {
+    if (framed && ai !== shown) return;
     const el = document.createElement('div');
-    el.className = 'list-block';
+    el.className = framed ? 'list-block nn-pack-block' : 'list-block';
     el.innerHTML = '<div class="list-block-body"></div>';
     box.appendChild(el);
     const ed = window.LayerPitchAlbumEditor.create({ host: el.firstChild, album: al, cfg: albumEditorConfig(al) });
@@ -152,7 +158,9 @@ async function claimTestAlbum(al) {
 }
 
 document.getElementById('btnAddAlbum').addEventListener('click', () => {
-  albumsState.albums.push(window.LayerPitchAlbumEditor.newAlbum());
+  const added = window.LayerPitchAlbumEditor.newAlbum();
+  albumsState.albums.push(added);
+  albumShow(added.id);
   renderAlbums();
 });
 
@@ -232,6 +240,13 @@ function analyticsKpi(label, value) {
 }
 function analyticsLockedBadge() { return `<span class="an-lock" title="${escapeHtml(tr('analyticsProLocked'))}">🔒 Pro</span>`; }
 function analyticsPct(part, total) { return total > 0 ? Math.round(100 * part / total) + ' %' : '—'; }
+function analyticsDuration(sec) { if (sec == null) return '—'; const s = Math.round(sec); return s < 60 ? s + ' s' : Math.floor(s / 60) + ' min ' + String(s % 60).padStart(2, '0'); }
+// Contact et réseaux sociaux (03/12) : admin seulement tant que Jules-Antoine n'a pas donné le feu vert.
+function analyticsActionKpis(totals, isPro) {
+  if (!(typeof currentUserIsAdmin !== 'undefined' && currentUserIsAdmin)) return [];
+  const v = n => (!isPro ? analyticsLockedBadge() : (n == null ? '—' : n));
+  return [analyticsKpi(tr('analyticsKpiContacts'), v(totals.contacts)), analyticsKpi(tr('analyticsKpiSocial'), v(totals.socialClicks))];
+}
 
 function renderAnalyticsView() {
   const overviewEl = document.getElementById('analyticsOverview');
@@ -256,7 +271,7 @@ function renderAnalyticsView() {
     analyticsKpi(tr('analyticsKpiPlays'), isFree ? analyticsBlur('347') : (isPro ? o.totals.plays : analyticsLockedBadge())),
     analyticsKpi(tr('analyticsKpiMobile'), isFree ? analyticsBlur('64 %') : (o.totals.mobileShare == null ? '—' : o.totals.mobileShare + ' %')),
     analyticsKpi(tr('analyticsKpiItems'), isFree ? analyticsBlur('5') : o.totals.items),
-  ].join('');
+  ].concat(isFree ? [] : analyticsActionKpis(o.totals, isPro)).join('');
   const teaserBanner = isFree ? `<div class="an-teaser-banner"><span>🔒 ${escapeHtml(tr('analyticsFreeBanner'))}</span> <a class="btn btn-small" href="mon-compte.html" target="_blank" rel="noopener">${escapeHtml(tr('analyticsUpgradeCta'))}</a></div>` : '';
   const chartVisits = `<div class="an-card"><div class="an-card-title">${escapeHtml(tr('analyticsChartVisits'))}</div>${analyticsBuildChart(o.series.visits || [], o.buckets, o.bucket, { blur: isFree })}</div>`;
   const chartPlays = `<div class="an-card"><div class="an-card-title">${escapeHtml(tr('analyticsChartPlays'))}</div>${isPro
@@ -320,7 +335,7 @@ function renderAnalyticsEntity() {
     analyticsKpi(tr('analyticsKpiVisits'), t.visits),
     analyticsKpi(tr('analyticsKpiPlays'), isPro ? t.plays : analyticsLockedBadge()),
     analyticsKpi(tr('analyticsKpiMobile'), analyticsPct(t.mobile, known)),
-  ].join('');
+  ].concat(analyticsActionKpis(t, isPro)).join('');
   const devices = `<div class="an-devices">
       <span>${escapeHtml(tr('analyticsDeviceMobile'))} <strong>${t.mobile}</strong></span>
       <span>${escapeHtml(tr('analyticsDeviceDesktop'))} <strong>${t.desktop}</strong></span>
@@ -328,9 +343,10 @@ function renderAnalyticsEntity() {
     </div>`;
   let proBlocks;
   if (isPro) {
+    const showAvg = typeof currentUserIsAdmin !== 'undefined' && currentUserIsAdmin;
     const trackRows = (e.tracks || []).map(k => `<tr>
         <td>${escapeHtml(k.title)}</td><td>${k.plays}</td>
-        <td>${analyticsPct(k.reachedEnd, k.plays)}</td><td>${analyticsPct(k.skipped, k.plays)}</td></tr>`).join('');
+        ${showAvg ? `<td>${analyticsDuration(k.avgSeconds)}</td>` : ''}<td>${analyticsPct(k.reachedEnd, k.completable)}</td><td>${analyticsPct(k.skipped, k.completable)}</td></tr>`).join('');
     const ix = (e.interactions || []).map(i => {
       const key = 'analyticsIx_' + i.name;
       const label = tr(key) === key ? i.name : tr(key);
@@ -338,7 +354,7 @@ function renderAnalyticsEntity() {
     }).join('');
     proBlocks = `
       <div class="an-card"><div class="an-card-title">${escapeHtml(tr('analyticsTracksTitle'))} <span class="hint">${escapeHtml(tr('analyticsTracksNote'))}</span></div>
-        ${trackRows ? `<table class="an-table"><thead><tr><th>${escapeHtml(tr('analyticsTracksTitle'))}</th><th>${escapeHtml(tr('analyticsColPlays'))}</th><th>${escapeHtml(tr('analyticsTrackColEnd'))}</th><th>${escapeHtml(tr('analyticsTrackColSkipped'))}</th></tr></thead><tbody>${trackRows}</tbody></table>` : `<div class="hint">${escapeHtml(tr('analyticsNoTracks'))}</div>`}
+        ${trackRows ? `<table class="an-table"><thead><tr><th>${escapeHtml(tr('analyticsTracksTitle'))}</th><th>${escapeHtml(tr('analyticsColPlays'))}</th>${showAvg ? `<th>${escapeHtml(tr('analyticsTrackColAvg'))}</th>` : ''}<th>${escapeHtml(tr('analyticsTrackColEnd'))}</th><th>${escapeHtml(tr('analyticsTrackColSkipped'))}</th></tr></thead><tbody>${trackRows}</tbody></table>` : `<div class="hint">${escapeHtml(tr('analyticsNoTracks'))}</div>`}
       </div>
       <div class="an-card" data-adv><div class="an-card-title">${escapeHtml(tr('analyticsInteractionsTitle'))}</div>
         ${ix ? `<ul class="an-ix">${ix}</ul>` : `<div class="hint">${escapeHtml(tr('analyticsNoInteractionsShort'))}</div>`}
@@ -492,7 +508,7 @@ function renderAnalyticsSessionCard(s) {
     const interactions = s.interactions || [];
     const trackItems = tracks.map(t => {
       const cls = t.skipped ? 'analytics-track-skipped' : (t.reachedEnd ? 'analytics-track-reached' : '');
-      const stateLabel = t.reachedEnd ? tr('analyticsTrackReachedEnd') : (t.skipped ? tr('analyticsTrackSkipped') : tr('analyticsTrackPartial'));
+      const stateLabel = t.seconds == null ? tr('analyticsTrackNotMeasured') : (t.reachedEnd ? tr('analyticsTrackReachedEnd') : (t.skipped ? tr('analyticsTrackSkipped') : tr('analyticsTrackPartial'))) + ' (' + analyticsDuration(t.seconds) + ')';
       return `<li class="${cls}">${escapeHtml(analyticsTrackName(t.trackId))} — ${escapeHtml(stateLabel)}</li>`;
     }).join('');
     const interactionItems = interactions.map(i => `<li>${escapeHtml(analyticsInteractionLabel(i))}</li>`).join('');
@@ -564,6 +580,7 @@ document.getElementById('appThemeTitleColor').addEventListener('input', e => han
 document.getElementById('appThemeContentColor').addEventListener('input', e => handleThemeFieldChange('contentColor', e.target.value));
 document.getElementById('appThemeSectionLabelColor').addEventListener('input', e => handleThemeFieldChange('sectionLabelColor', e.target.value));
 document.getElementById('appThemePlayButtonColor').addEventListener('input', e => handleThemeFieldChange('playButtonColor', e.target.value));
+document.getElementById('appThemeAccentColor').addEventListener('input', e => handleThemeFieldChange('accentColor', e.target.value));
 document.getElementById('appThemeFont').addEventListener('change', e => handleThemeFieldChange('font', e.target.value));
 document.getElementById('appThemeBgImageOpacity').addEventListener('input', e => {
   document.getElementById('appThemeBgImageOpacityValue').textContent = Math.round(parseFloat(e.target.value) * 100) + '%';

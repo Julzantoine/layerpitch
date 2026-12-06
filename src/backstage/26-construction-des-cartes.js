@@ -32,6 +32,29 @@ function makeCardShell(block) {
   return { card, body };
 }
 
+// Image du Header (logo) ou de la Bio (photo) avec bouton « Retirer » (03/12, demande de Jules-Antoine : une fois posé, le
+// logo ne s'enlevait plus). Même principe que « Retirer l'image de fond » (32-apparence.js) : bouton visible seulement s'il
+// y a une image (publiée ou choisie) ; le fichier publié n'est effacé du stockage qu'à la prochaine publication, et seulement
+// si plus aucun AdReel ne s'en sert (un AdReel créé en reprenant le Header/la Bio d'un autre partage le même fichier).
+function wireRemovableImageControl(ctrl, getPending, setPending, field, originalNameField) {
+  const removeBtn = ctrl.querySelector('[data-role="removeImage"]');
+  const refresh = () => { removeBtn.hidden = !(getPending() || profile[field]); };
+  wireFileControl(ctrl, 'image/*', getPending, () => profile[field],
+    f => { setPending(f); hasUnsavedEdits = true; refresh(); }, () => profile[originalNameField]);
+  refresh();
+  removeBtn.addEventListener('click', () => {
+    if (profile[field]) queueR2Delete('images/' + profile[field]);
+    profile[field] = null; profile[originalNameField] = null;
+    setPending(null);
+    const input = ctrl.querySelector('[data-role="fileInput"]');
+    if (input) input.value = '';
+    hasUnsavedEdits = true;
+    updateFileStatus(ctrl.querySelector('[data-role="fileStatus"]'), null, null, null);
+    refresh();
+    refreshAllBlockSummaries();
+  });
+}
+
 function buildHeaderCard(block) {
   const { card, body } = makeCardShell(block);
   body.innerHTML = `
@@ -41,7 +64,7 @@ function buildHeaderCard(block) {
     <label data-help="headerSubtitle">${tr('headerSubtitleLabel')}</label>
     <input type="text" data-role="subtitle" placeholder="${tr('headerSubtitlePlaceholder')}">
     <label data-help="headerLogo">${tr('logoLabel')}</label>
-    <div data-role="logoCtrl">${fileCtrlHtml(tr('chooseLogo'))}</div>
+    <div data-role="logoCtrl">${fileCtrlHtml(tr('chooseLogo'), `<button type="button" class="btn btn-small btn-danger" data-role="removeImage">${tr('removeLogoBtn')}</button>`)}</div>
     <div class="hint-inline">${tr('headerLogoHint')}</div>
     ${sectionEyebrow(tr('sectionContact'))}
     <label data-help="headerContactEmail">${tr('contactEmailLabel')}</label>
@@ -65,9 +88,8 @@ function buildHeaderCard(block) {
   subtitleEl.addEventListener('input', e => { profile.subtitle = e.target.value; hasUnsavedEdits = true; refreshAllBlockSummaries(); });
   emailEl.addEventListener('input', e => { profile.contactEmail = e.target.value; hasUnsavedEdits = true; refreshAllBlockSummaries(); });
   urlEl.addEventListener('input', e => { profile.contactUrl = e.target.value; hasUnsavedEdits = true; });
-  wireFileControl(body.querySelector('[data-role="logoCtrl"]'), 'image/*',
-    () => logoPendingFile, () => profile.logo,
-    f => { logoPendingFile = f; hasUnsavedEdits = true; }, () => profile.logoOriginalName);
+  wireRemovableImageControl(body.querySelector('[data-role="logoCtrl"]'),
+    () => logoPendingFile, f => { logoPendingFile = f; }, 'logo', 'logoOriginalName');
   return card;
 }
 
@@ -75,7 +97,7 @@ function buildBioCard(block) {
   const { card, body } = makeCardShell(block);
   body.innerHTML = `
     <label data-help="bioPhoto">${tr('bioPhotoLabel')}</label>
-    <div data-role="photoCtrl">${fileCtrlHtml(tr('choosePhoto'))}</div>
+    <div data-role="photoCtrl">${fileCtrlHtml(tr('choosePhoto'), `<button type="button" class="btn btn-small btn-danger" data-role="removeImage">${tr('removeBioPhotoBtn')}</button>`)}</div>
     <label data-help="bioText">${tr('bioTextLabel')}</label>
     <textarea class="linkable" data-role="bioText" rows="6"></textarea>
     <div class="hint-inline">${tr('linkHintBoth')}</div>
@@ -83,9 +105,8 @@ function buildBioCard(block) {
   const bioTextEl = body.querySelector('[data-role="bioText"]');
   bioTextEl.value = profile.bio || '';
   bioTextEl.addEventListener('input', e => { profile.bio = e.target.value; hasUnsavedEdits = true; refreshAllBlockSummaries(); });
-  wireFileControl(body.querySelector('[data-role="photoCtrl"]'), 'image/*',
-    () => photoPendingFile, () => profile.photo,
-    f => { photoPendingFile = f; hasUnsavedEdits = true; }, () => profile.photoOriginalName);
+  wireRemovableImageControl(body.querySelector('[data-role="photoCtrl"]'),
+    () => photoPendingFile, f => { photoPendingFile = f; }, 'photo', 'photoOriginalName');
   return card;
 }
 

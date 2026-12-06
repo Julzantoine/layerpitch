@@ -44,6 +44,8 @@ function blockSummaryText(block) {
       return trCount((block.collectionIds || []).length, 'blockSummaryCollectionSingular', 'blockSummaryCollections');
     case 'sfx':
       return trCount((block.sfxIds || []).length, 'blockSummarySfxSingular', 'blockSummarySfx');
+    case 'map':
+      return block.mapId ? truncateSummary(block.mapTitle || tr('mapBlockUntitled')) : tr('blockSummaryEmpty');
     case 'socials': {
       const n = socialsShownInBlock(block).length;
       return n ? trCount(n, 'blockSummarySocialsSingular', 'blockSummarySocials') : tr('blockSummarySocialsNone');

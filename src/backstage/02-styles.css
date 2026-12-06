@@ -13,8 +13,8 @@
     --accent-soft: #e6eef8; /* teinte claire de --accent, même principe que index.html/pack.html -- utilisée pour la surbrillance du nœud courant de la carte des chemins (03/09) */
     --seq-map-success: #2f8f5b;
     --seq-map-choice: #b8862e;
-    --backstage-bg: #f7f6f3;
-    --bg-sidebar: #efeee9;
+    --backstage-bg: #f2f3f5;
+    --bg-sidebar: #e9ebef;
     --text: #24262b;
   }
   /* Thème nuit, couleur de fond et filigrane : layerpitch-appearance.js (29/09), commun à toutes les pages d'espace. */
@@ -315,6 +315,25 @@
   .video-zones .video-fold-btn[aria-pressed="true"]#videoAtelierFullBtn { color: #2f80c0; }
   .video-fold-btn[aria-pressed="true"] { border-color: #2f80c0; color: #2f80c0; }
   .video-project-bar { display: none !important; }
+  /* Montage encadré (nouvelle barre) : l'atelier prend la place des deux colonnes ; « Vidéos » garde la bibliothèque. */
+  #panelVideoLibrary.nn-montage .video-col-list, #panelVideoLibrary.nn-montage .video-col-nav,
+  #panelVideoLibrary.nn-videos .video-col-nav, #panelVideoLibrary.nn-videos [data-fold-key="projects"],
+  #panelVideoLibrary.nn-montage #videoZone2, #panelVideoLibrary.nn-montage #videoZone3,
+  #panelVideoLibrary.nn-videos #videoZone2, #panelVideoLibrary.nn-videos #videoZone3 { display: none; }
+  #panelVideoLibrary.nn-videos .video-col-list { display: block; }
+  /* « Vidéos » (04/12, retour de Jules-Antoine : trop de place perdue) : zone de dépôt en haut, vignettes en grille dessous.
+     Le titre de section et « + Importer une vidéo » doublaient la zone de dépôt : masqués ici. */
+  #panelVideoLibrary.nn-videos .video-cols { flex-direction: column; align-items: stretch; }
+  #panelVideoLibrary.nn-videos .video-col-main { order: -1; flex: none; width: 100%; }
+  #panelVideoLibrary.nn-videos .video-col-list { flex: none; width: 100%; padding: 0; border: 0; background: none; }
+  #panelVideoLibrary.nn-videos .video-col-sechead, #panelVideoLibrary.nn-videos .video-col-item[data-video-subtab="library"] { display: none; }
+  #panelVideoLibrary.nn-videos [data-fold-key="library"] .video-col-secbody { display: block; }
+  #panelVideoLibrary.nn-videos .video-library-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  #panelVideoLibrary.nn-videos .video-library-item { align-content: flex-start; }
+  #panelVideoLibrary.nn-videos .video-library-empty { grid-column: 1 / -1; }
+  #panelVideoLibrary.nn-montage .video-cols { margin-top: 0; }
+  #panelVideoLibrary .nn-montage-head[hidden], #panelVideoLibrary .nn-montage-tabs[hidden], #panelVideoLibrary .nn-montage-all[hidden] { display: none; }
+  #panelVideoLibrary.nn-montage-list .video-cols { height: 0; overflow: hidden; visibility: hidden; } /* « Tous les projets » : l'atelier reste chargé */
   .video-project-settings[hidden] { display: none; }
   .video-project-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
   .video-subpanel.view-settings .video-atelier-frame { height: 0; min-height: 0; margin: 0; border: 0; visibility: hidden; }
@@ -372,6 +391,9 @@
   .nav-item.nav-tuto-link:hover:not(:disabled) { background: var(--accent-soft); filter: brightness(1.08); }
   .nav-item:hover:not(:disabled) { background: var(--bg); }
   .nav-item.active { background: #24262b; color: #fff; }
+  /* Survol de l'entrée active (03/12) : sans cela le fond clair du survol passait sous le texte blanc, qui disparaissait. */
+  .nav-item.active:not(.nav-home-btn):hover:not(:disabled) { background: #24262b; }
+  .nav-item.nav-home-btn.active:hover:not(:disabled) { background: var(--accent); }
   .nav-item:disabled { color: var(--text-dimmer); cursor: default; }
   .nav-item-label { display: flex; align-items: center; gap: 9px; flex: 1; min-width: 0; }
   /* Items de la section "Compte" encadrés individuellement (19/08, retour visuel) -- scopé à ce groupe
@@ -429,6 +451,104 @@
   html.lp-sidebar-collapsed .backstage-sidebar .content-appearance-toggle { flex-direction: column; margin-top: 0; gap: 4px; }
   html.lp-sidebar-collapsed .backstage-sidebar .content-appearance-toggle .nav-item { padding: 7px 0; }
   html.lp-sidebar-collapsed .nav-icon-collapsed-only { display: block; }
+  }
+  /* ---- Nouvelle barre « Ressources / Créations » (01/12, feu vert new_nav) ----
+     Mêmes entrées que l'ancienne, rangées en sections repliables et sans cadre autour de chacune (50-nouvelle-barre.js).
+     Tout est sous .nn-on : l'ancienne barre n'est pas touchée. */
+  .nav-switch { display: flex; align-items: center; gap: 7px; width: 100%; margin-top: 12px; padding: 6px 10px; border: 0; border-radius: 6px; background: none; color: var(--text-dim); font: inherit; font-size: 11.5px; cursor: pointer; text-align: left; }
+  .nav-switch[hidden] { display: none; }
+  .nav-switch:hover { color: var(--accent); background: var(--bg); }
+  .backstage-sidebar.nn-on { width: 200px; }
+  .backstage-sidebar.nn-on > .nav-section-label, .backstage-sidebar.nn-on > .nav-account-group { display: none; }
+  .nn-root { display: flex; flex-direction: column; }
+  .nn-on .nn-root .nav-item { padding: 6px 8px; margin-bottom: 1px; }
+  .nn-on .nn-root .nav-home-btn { padding-top: 9px; padding-bottom: 9px; margin-bottom: 2px; }
+  .nn-space { display: flex; gap: 2px; padding: 2px; margin: 0 0 8px; border: 1px solid var(--border); border-radius: 8px; }
+  .nn-space[hidden] { display: none; }
+  .nn-space-tab { flex: 1; text-align: center; padding: 5px 4px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--text-dim); text-decoration: none; }
+  .nn-space-tab[aria-current="true"] { background: var(--accent); color: #fff; }
+  html.lp-sidebar-collapsed .backstage-sidebar .nn-space { display: none; }
+  .nn-section { margin-top: 14px; }
+  .nn-section:not(:has(.nn-body > .nav-item:not([hidden]):not(.nav-user-hidden))):not([data-nav-section="creations"]) { display: none; }
+  .nn-title-row { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }
+  .nn-title { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 2px 8px; border: 0; background: none; font: inherit; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-dimmer); cursor: pointer; text-align: left; }
+  .nn-title:hover { color: var(--text); }
+  .nn-title[data-help], .nn-info[data-help] { cursor: pointer; border-bottom: 0; }
+  .nn-info[data-help] { border-bottom: 1px solid var(--border); }
+  .nn-chevron { margin-left: auto; width: 6px; height: 6px; flex: 0 0 auto; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translate(-1px, -1px); }
+  .nn-closed .nn-chevron { transform: rotate(-45deg); }
+  .nn-closed .nn-body { display: none; }
+  .nn-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex: 0 0 auto; display: none; }
+  .nn-closed .nn-dot:not([hidden]) { display: inline-block; }
+  .nn-info { display: none; width: 22px; height: 22px; flex: 0 0 auto; padding: 0; border: 1px solid var(--border); border-radius: 50%; background: none; color: var(--text-dimmer); font: inherit; font-size: 11px; cursor: pointer; }
+  body.lp-help-off .nn-info { display: none !important; }
+  @media (hover: none), (max-width: 720px) { .nn-info { display: inline-block; } }
+  .nn-count { margin-left: auto; min-width: 17px; padding: 1px 5px; box-sizing: border-box; border-radius: 999px; background: var(--accent); color: #fff; font-size: 10px; font-weight: 700; text-align: center; }
+  .nn-count[hidden] { display: none; }
+  /* Nuit : l'entrée active en gris très foncé disparaissait dans la barre ; bleu ici. */
+  html[data-theme="dark"] .nn-on .nn-root .nav-item.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .nn-title { letter-spacing: 0.04em !important; }
+  .nn-on .nn-root .nav-feedback-btn { margin: 0 0 1px; padding: 6px 8px; border: 0; background: none; color: var(--text); font-size: 13px; }
+  /* Page « AdReels » (étape 2) : en haut de la page, l'AdReel en édition puis ses trois vues en onglets soulignés, réunis dans un seul
+     cadre sobre qui les sépare du bandeau et du contenu (retour du 02/12). Les onglets restent visibles quand on défile : ils portent le
+     bas du cadre, et leur filet du haut le referme quand ils sont collés. Ces deux blocs n'existent qu'avec la nouvelle barre. */
+  .nn-adreel-head, .nn-adreel-tabs { display: none; }
+  .nn-adreel-head.nn-open, body.lp-guide-active .nn-adreel-head { display: block; }
+  .nn-adreel-tabs.nn-open, body.lp-guide-active .nn-adreel-tabs { display: flex; }
+  .nn-adreel-head { margin-top: 14px; padding: 14px 16px 12px; border: 1px solid var(--border); border-bottom: 0; border-radius: 12px 12px 0 0; background: var(--bg-card); }
+  .nn-adreel-head .sidebar-adreel-group { border: 0; background: none; padding: 0; margin: 0; }
+  .nn-adreel-head .content-appearance-toggle { display: none; }
+  .nn-adreel-head .sidebar-adreel-selector { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; }
+  .nn-adreel-head .sidebar-adreel-selector select { flex: 0 1 320px; width: auto; min-width: 0; margin: 0; font-size: 15px; font-weight: 600; padding: 7px 10px; }
+  .nn-adreel-head .sidebar-adreel-actions { margin: 0; }
+  .nn-adreel-head .sidebar-adreel-actions .btn { flex: 0 0 auto; padding: 5px 12px; font-size: 12px; }
+  .nn-adreel-head .sidebar-adreel-selector .hint { flex: 0 0 100%; margin: 2px 0 0 !important; font-size: 11px !important; }
+  .nn-adreel-head #adReelUrlBox { min-width: 0; margin: 0 8px 0 0 !important; font-size: 12px !important; }
+  .nn-adreel-head #adReelLinkButtons { margin: 0 !important; }
+  .nn-adreel-head #adReelLinkButtons .btn { flex: 0 0 auto !important; white-space: nowrap; }
+  .nn-adreel-tabs { flex-wrap: wrap; gap: 0 22px; position: sticky; top: 62px; z-index: 300; margin-bottom: 20px; padding: 0 16px; border: 1px solid var(--border); border-radius: 0 0 12px 12px; background: var(--bg-card); box-shadow: 0 1px 3px rgba(20,22,28,.08); }
+  .backstage-content .nn-adreel-tabs button.nav-item { width: auto; flex: 0 0 auto; margin: 0 0 -1px; padding: 10px 2px 9px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--text-dim); font-size: 14px; }
+  .backstage-content .nn-adreel-tabs button.nav-item:hover { color: var(--text); }
+  .backstage-content .nn-adreel-tabs button.nav-item.active { background: none; color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+  /* La vue « tous les éléments » (Gérer les AdReels, Tous les packs…) suit les autres onglets, séparée par un fin filet (03/12). */
+  .backstage-content .nn-adreel-tabs button[data-tab="manageAdreels"] { position: relative; font-size: 13px; }
+  .nn-adreel-tabs button[data-tab="manageAdreels"]::before, .nn-pack-tab-all::before { content: ""; position: absolute; left: -11px; top: 11px; bottom: 10px; width: 1px; background: var(--border); }
+  .nn-adreel-tabs button[data-tab="manageAdreels"] .nav-icon { display: none; }
+  /* Page « Packs » (02/12) : même cadre que la page AdReels, un seul pack à la fois (30a-page-packs.js). */
+  .backstage-panel.nn-framed > h2, .backstage-panel.nn-framed > .sub, .backstage-panel.nn-framed > .actions { display: none; }
+  .nn-pack-head { padding: 14px 16px 12px; border: 1px solid var(--border); border-bottom: 0; border-radius: 12px 12px 0 0; background: var(--bg-card); }
+  .nn-pack-head:has(+ .nn-pack-all) { border-bottom: 1px solid var(--border); border-radius: 12px; margin-bottom: 20px; } /* aucun pack : cadre sans onglets */
+  .nn-pack-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-dimmer); margin-bottom: 6px; }
+  .nn-pack-linklabel { margin: 8px 0 4px; font-size: 11px; color: var(--text-dimmer); }
+  .nn-pack-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+  .nn-pack-row select { flex: 0 1 320px; width: auto; min-width: 0; margin: 0; font-size: 15px; font-weight: 600; padding: 7px 10px; }
+  .nn-pack-row .btn { flex: 0 0 auto; margin: 0; white-space: nowrap; }
+  .nn-pack-url { min-width: 0; margin-right: 8px; font-size: 12px; overflow-wrap: anywhere; }
+  .nn-pack-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 0 22px; position: sticky; top: 62px; z-index: 300; margin-bottom: 20px; padding: 0 16px; border: 1px solid var(--border); border-radius: 0 0 12px 12px; background: var(--bg-card); box-shadow: 0 1px 3px rgba(20,22,28,.08); }
+  .nn-pack-tab { margin: 0 0 -1px; padding: 10px 2px 9px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--text-dim); font: inherit; font-size: 14px; cursor: pointer; }
+  .nn-pack-tab:hover { color: var(--text); }
+  .nn-pack-tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+  .nn-pack-tab-all { position: relative; font-size: 13px; }
+  .nn-pack-tabs .lp-adv-hint { margin: 0; padding: 0; font-size: 11px; }
+  .backstage-content .list-block.nn-pack-block { border: 0; background: none; padding: 0; }
+  .nn-pack-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--border); }
+  .nn-pack-line:first-of-type { border-top: 0; }
+  .nn-pack-line-title { padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-align: left; }
+  .nn-pack-line-title:hover { color: var(--accent); }
+  .nn-pack-line-count { flex: 1; min-width: 0; font-size: 12px; color: var(--text-dimmer); }
+  .nn-pack-empty { padding: 10px 0; color: var(--text-dim); }
+  .nn-foot { margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .nn-on .nn-root .nav-tuto-link { background: none; border: 0; color: var(--text); font-weight: 400; margin-bottom: 1px; }
+  /* Pendant la visite guidée ou une leçon, tout est déplié : elles désignent des entrées qui peuvent être rangées. */
+  @media (min-width: 721px) {
+    html.lp-sidebar-collapsed .backstage-sidebar.nn-on { width: 48px; }
+    html.lp-sidebar-collapsed .nn-on .nn-title-row { height: 1px; margin: 0 2px 8px; background: var(--border); overflow: hidden; }
+    html.lp-sidebar-collapsed .nn-on .nn-closed .nn-body { display: block; }
+    html.lp-sidebar-collapsed .nn-on .nn-root .nav-item { padding: 8px 0; justify-content: center; position: relative; }
+    html.lp-sidebar-collapsed .nn-on .nn-count { position: absolute; top: 0; right: 0; min-width: 7px; width: 7px; height: 7px; padding: 0; font-size: 0; }
+    html.lp-sidebar-collapsed .nn-on .nn-foot .nav-item-label > span { display: none; }
+    html.lp-sidebar-collapsed .backstage-sidebar .nav-switch { justify-content: center; padding: 8px 0; }
+    html.lp-sidebar-collapsed .backstage-sidebar .nav-switch span { display: none; }
   }
   .phone-menu-fab { display: none; }
   .backstage-panel { display: none; }
@@ -826,6 +946,7 @@
   .vert-wave-fg { clip-path: inset(0 100% 0 0); opacity: 0.35; }
   .vert-layer-btn.active .vert-wave-fg { opacity: 1; }
   .vert-layer-btn:not(.active) .vert-wave-bg { opacity: 0.55; }
+  .vert-wave-head { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; margin-left: -1px; background: var(--text); opacity: 0.85; pointer-events: none; z-index: 1; } /* tête de lecture (03/12) */
   .vert-wave-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.03em; z-index: 1; padding: 0 8px; pointer-events: none; }
   .vert-layer-rows.is-slider-driven .vert-layer-btn { cursor: default; }
   .intensity-picker.is-slider-driven .embr-wave-btn { cursor: default; }
@@ -867,7 +988,7 @@
     display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; padding: 0; color: var(--play-btn-color, var(--text-dim));
   }
   .play-btn:hover { border-color: var(--accent); color: var(--accent); }
-  .play-btn svg { width: 12px; height: 12px; }
+  .play-btn svg { width: 12px; height: 12px; fill: currentColor; }
   .play-btn svg.loading-icon { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; animation: layerpitch-spin 0.8s linear infinite; transform-origin: center; }
   .play-btn svg.error-icon { fill: none; stroke: currentColor; stroke-width: 2; }
   @keyframes layerpitch-spin { to { transform: rotate(360deg); } }
@@ -1104,11 +1225,23 @@
        (Compte, Studio, Commun…) descendent sous le contenu ; le bouton « Menu » (en bas à droite) y ramène, un clic sur une entrée remonte au contenu. */
     .backstage-sidebar { display: contents; }
     .backstage-sidebar > .lp-collapse-btn-own { display: none; }
-    .backstage-sidebar > .sidebar-adreel-group { order: 1; background: var(--bg-sidebar, #efeee9); padding: 12px; border-radius: 10px; margin-bottom: 0; }
+    .backstage-sidebar > .sidebar-adreel-group { order: 1; background: var(--bg-sidebar, #e9ebef); padding: 12px; border-radius: 10px; margin-bottom: 0; }
     .backstage-content { order: 2; }
     .backstage-sidebar > :not(.sidebar-adreel-group):not(.lp-collapse-btn-own) { order: 3; }
     .nav-account-group { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .nav-account-group .nav-item { margin-bottom: 0; min-width: 0; }
+    .backstage-sidebar.nn-on > .nav-account-group { display: none; }
+    .backstage-sidebar.nn-on > .nn-root { background: var(--bg-sidebar, #e9ebef); padding: 10px; border-radius: 10px; }
+    .backstage-sidebar.nn-on > .nav-switch { order: 3; }
+    .nn-on .nn-root .nav-item { padding: 10px 8px; }
+    .nn-adreel-head { margin-top: 0; padding: 12px 12px 10px; }
+    .nn-adreel-tabs { top: 0; gap: 0 18px; padding: 0 12px; }
+    .nn-adreel-tabs button[data-tab="manageAdreels"]::before, .nn-pack-tab-all::before { left: -9px; }
+    .nn-adreel-head .sidebar-adreel-selector select { flex: 1 1 100%; }
+    .nn-pack-head { padding: 12px 12px 10px; }
+    .nn-pack-tabs { top: 0; gap: 0 16px; padding: 0 12px; }
+    .nn-pack-tabs .nn-pack-tab-all::before { left: -8px; }
+    .nn-pack-row select { flex: 1 1 100%; }
     .phone-menu-fab { display: inline-flex; position: fixed; right: 14px; bottom: 14px; z-index: 450; padding: 10px 16px; border-radius: 999px; box-shadow: 0 4px 14px rgba(20,22,28,0.25); background: #24262b; color: #fff; border: none; font-size: 13px; }
     .backstage-content { width: 100%; }
     .backstage-content input[type="text"], .backstage-content input[type="email"], .backstage-content input[type="number"], .backstage-content select, .backstage-content textarea { max-width: 100%; box-sizing: border-box; }
@@ -1167,6 +1300,16 @@
   .add-picker-item.in-folder { padding-left: 26px; }
   .add-picker-item.active { background: var(--accent-soft); color: var(--accent); }
   .add-picker-empty { padding: 8px 12px; color: var(--text-dimmer); }
+  /* Menu universel (03/12, layerpitch-picker.js) */
+  .add-picker-sort { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 4px 12px 8px; border-bottom: 1px solid var(--border); font-size: 12px; color: var(--text-dim); }
+  .add-picker-sort label { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: normal; cursor: pointer; }
+  .add-picker-sort input { width: auto; margin: 0; }
+  .add-picker-folder { cursor: pointer; }
+  .add-picker-item.selected { font-weight: 600; }
+  .add-picker-item.selected::after { content: ' ✓'; color: var(--accent); }
+  .lp-pick-btn { width: 100%; text-align: left; padding: 7px 26px 7px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 9px center; color: var(--text); font: inherit; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; cursor: pointer; }
+  .lp-pick-pop { position: fixed; right: auto; z-index: 10000; display: flex; flex-direction: column; overflow-y: auto; }
+  .lp-pick-search { margin: 4px 8px; width: calc(100% - 16px); flex: 0 0 auto; }
 
   /* ---- Accueil (13/11, feu vert home_dashboard) : 48-accueil.js ---- */
   #homePanel { max-width: 1100px; }
@@ -1340,3 +1483,71 @@
   .send-link-row input { flex: 1; min-width: 0; font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
   .send-modal .hint { margin-top: 10px; }
   @media (max-width: 640px) { .sends-row { grid-template-columns: 1fr; } .sends-row-actions { justify-content: flex-start; } }
+
+/* Relecture client d'un morceau (23/11) : panneau léger sous l'aperçu, hiérarchie par espace et graisse, peu de cadres. */
+.tr-panel { margin: 10px 0 4px; padding: 10px 2px; border-top: 1px solid var(--border, #e2e2e6); }
+.tr-title { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+.tr-link { padding: 8px 0; border-bottom: 1px solid var(--border, #e2e2e6); }
+.tr-link.tr-off { opacity: .6; }
+.tr-link-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.tr-label { flex: 1 1 180px; max-width: 260px; }
+.tr-meta { font-size: 12px; color: var(--text-dim, #888); }
+.tr-address { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+.tr-address code { font-size: 12px; overflow-wrap: anywhere; }
+.tr-once { color: #2f80c0; }
+.tr-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.tr-new { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+.tr-group { margin-top: 8px; }
+.tr-group-title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; color: var(--text-dim, #888); }
+.tr-comment { padding: 8px 0; border-bottom: 1px solid var(--border, #e2e2e6); }
+.tr-comment.tr-resolved { opacity: .6; }
+.tr-comment-meta { font-size: 13px; }
+.tr-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.tr-chip { font-size: 11px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border, #e2e2e6); color: var(--text-dim, #888); }
+.tr-body { margin-top: 3px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tr-reply { margin: 4px 0 0 12px; padding-left: 8px; border-left: 2px solid var(--border, #e2e2e6); font-size: 13px; }
+
+/* Repère « admin seulement » (23/11) : fonctions dont le feu vert n'est pas encore ouvert au public */
+.lp-admin-only { outline: 1.5px dashed #8a5cc0; outline-offset: 2px; position: relative; }
+.lp-admin-only::after { content: 'ADMIN'; position: absolute; top: -7px; right: -4px; font-size: 8px; font-weight: 700; letter-spacing: .04em; background: #8a5cc0; color: #fff; padding: 1px 4px; border-radius: 6px; pointer-events: none; line-height: 1.2; }
+.admin-only-pill { position: fixed; left: 12px; bottom: 12px; z-index: 900; font-size: 12px; }
+.admin-only-pill-btn { background: #8a5cc0; color: #fff; border: 0; border-radius: 14px; padding: 5px 11px; cursor: pointer; font-size: 12px; }
+.admin-only-pill-list { position: absolute; bottom: 34px; left: 0; background: var(--panel-bg, #fff); color: var(--text, #222); border: 1px solid #8a5cc0; border-radius: 8px; padding: 8px 12px; max-height: 50vh; overflow: auto; min-width: 200px; box-shadow: 0 4px 16px rgba(0,0,0,.2); }
+.admin-only-pill-list ul { margin: 6px 0 0; padding-left: 16px; }
+  /* Cadre « … en édition » (03/12) : couches décalées de la vitrine et surligneur du logo sur l'onglet choisi, communs aux AdReels,
+     packs, collections, albums et projets vidéo. Couleurs en variables : d'autres thèmes que le bleu sont prévus. */
+  :root { --nn-layer1: #55c7e0; --nn-layer2: #2f80c0; --nn-hl: #8fe0f0; }
+  html[data-theme="dark"] { --nn-hl: #1f6178; }
+  .nn-adreel-head, .nn-pack-head, .nn-adreel-tabs, .nn-pack-tabs { background: var(--bg); }
+  .nn-adreel-head, .nn-pack-head { position: relative; }
+  .nn-adreel-head::after, .nn-pack-head::after, .nn-adreel-head::before, .nn-pack-head::before { content: ''; position: absolute; width: 3px; bottom: -14px; pointer-events: none; }
+  .nn-adreel-head::after, .nn-pack-head::after { left: calc(100% + 1px); top: 8px; background: var(--nn-layer1); }
+  .nn-adreel-head::before, .nn-pack-head::before { left: calc(100% + 4px); top: 11px; background: var(--nn-layer2); }
+  .nn-adreel-tabs, .nn-pack-tabs { border-top: 0; box-shadow: 3px 3px 0 var(--nn-layer1), 6px 6px 0 var(--nn-layer2); }
+  .nn-pack-head:has(+ .nn-pack-all) { box-shadow: 3px 3px 0 var(--nn-layer1), 6px 6px 0 var(--nn-layer2); }
+  .nn-pack-head:has(+ .nn-pack-all)::before, .nn-pack-head:has(+ .nn-pack-all)::after { display: none; }
+  .nn-adreel-head:has(.nn-more-open), .nn-pack-head:has(.nn-more-open) { z-index: 350; }
+  .nn-pack-label, .nn-adreel-head .nav-section-label { color: var(--text-dimmer); }
+  .nn-adreel-head .sidebar-adreel-selector .hint, .nn-adreel-head .lp-badge-hidden { display: none; }
+  .nn-pack-row select, .nn-adreel-head .sidebar-adreel-selector select { flex: 0 1 auto; width: auto; max-width: 100%; margin: 0 auto 0 0; padding: 2px 4px 2px 0; border: 0; background-color: transparent; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; cursor: pointer; }
+  .nn-montage-head .nn-pack-row select { font-size: 18px; } /* la liste déroulée reprend cette taille : 28px était énorme */
+  .nn-adreel-head .sidebar-adreel-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
+  .nn-adreel-head .sidebar-adreel-selector select { margin-right: 0; }
+  /* Menu universel : son bouton remplace le sélecteur, même gros titre. */
+  .nn-adreel-head .sidebar-adreel-selector .lp-pick-btn { flex: 0 1 auto; width: auto; max-width: 100%; margin: 0; padding: 2px 24px 2px 0; border: 0; background-color: transparent; background-position: right 2px center; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; text-overflow: ellipsis; cursor: pointer; }
+  .nn-adreel-head #adReelUrlBox { flex: 0 0 100%; order: 5; margin: 0 !important; }
+  .nn-adreel-head #adReelLinkButtons { display: none !important; }
+  .backstage-content .nn-pack-head .btn.nn-main, .backstage-content .nn-adreel-head .btn.nn-main { background: var(--accent); border-color: var(--accent); color: #fff; font-size: 12px; padding: 7px 14px; }
+  .backstage-content .nn-pack-head .btn.nn-quiet, .backstage-content .nn-adreel-head .btn.nn-quiet, .backstage-content .nn-pack-head [data-slot="add"] .btn { background: none; border-color: transparent; color: var(--accent); }
+  .nn-more { position: relative; }
+  .nn-more-pop { display: none; position: absolute; right: 0; top: calc(100% + 6px); z-index: 400; min-width: 190px; flex-direction: column; padding: 6px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 10px 28px rgba(20,30,50,.16); }
+  .nn-more-open .nn-more-pop { display: flex; }
+  .backstage-content .nn-more-pop .btn { width: 100%; margin: 0; padding: 7px 10px !important; border: 0; background: none; text-align: left; font-size: 12px; }
+  .backstage-content .nn-more-pop .btn:hover:not(:disabled) { background: var(--bg-card); }
+  .backstage-content .nn-more-pop .btn-danger { color: #b5442e; border-top: 1px solid var(--border); border-radius: 0; }
+  body.lp-guide-active .nn-more-btn { display: none; }
+  body.lp-guide-active .nn-more-pop { display: flex; position: static; flex-direction: row; flex-wrap: wrap; box-shadow: none; }
+  .nn-pack-tab.active, .backstage-content .nn-adreel-tabs button.nav-item.active { position: relative; isolation: isolate; border-bottom-color: transparent; color: var(--text); }
+  .nn-pack-tab.active::after, .backstage-content .nn-adreel-tabs button.nav-item.active::after { content: ''; position: absolute; z-index: -1; left: -5px; right: -5px; top: 14px; height: 16px; background: var(--nn-hl); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 18' preserveAspectRatio='none'%3E%3Cpath d='M8 12 C80 5 180 14 292 6' fill='none' stroke='%23000' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 18' preserveAspectRatio='none'%3E%3Cpath d='M8 12 C80 5 180 14 292 6' fill='none' stroke='%23000' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+  /* Entrée active de la nouvelle barre, de jour : carte blanche au lieu de l'aplat sombre. */
+  html:not([data-theme="dark"]) .backstage-sidebar.nn-on .nav-item.active:not(.nav-home-btn), html:not([data-theme="dark"]) .backstage-sidebar.nn-on .nav-item.active:not(.nav-home-btn):hover:not(:disabled) { background: var(--bg); border-color: var(--border); color: #14304a; font-weight: 600; }

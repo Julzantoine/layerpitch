@@ -7,6 +7,7 @@
   let vrSchedulerTimer = null;
   let vrCurrentSectionOriginalIndex = -1; // pour savoir quand la section affichée doit changer (rebuild du graphe)
   let vrPendingCut = false;
+  let vrLeftFreeAtEnd = false, vrFreeEndTimer = null;
   function emitVROutcome(name, at, detail) {
     const cut = vrPendingCut; vrPendingCut = false;
     const rate = trackPitchRatio; // appelé à la programmation du cycle : vitesse de ses sources (pour l'export)
@@ -90,12 +91,142 @@
     if (scheduledGens.length > 12) scheduledGens = scheduledGens.filter(g => g.ctxStartTime >= cutoff);
     return timing;
   }
+  /* ---- Couches libres (rubato), 30/11, chantier Wwise -- section.freeLayers : chaque pool a sa PROPRE horloge.
+     Il tire un fichier, le joue en entier, et en retire un autre quand CELUI-LÀ se termine, sans attendre les autres
+     pools (un drone de 3 min sous des guitares de 30 s). Ni tempo ni repères de boucle ni nombre de boucles : la
+     section dure jusqu'à "Section suivante", "Aller vers la fin" ou Stop. Tirage silencieux (variation sans fichier) :
+     un silence de la durée moyenne des fichiers de ce pool. ---- */
+  let vrFree = null; // { secIdx, pools: [{ nextAt, current: { idx, at, offset, dur, ratio } | null }] }
+  const VR_FREE_LOOKAHEAD_SEC = 2;
+  const VR_FREE_FADE_SEC = 2; // sortie d'une section libre (section suivante, fin) : rien ne tombe "à la mesure"
+  function vrSectionIsFree(secIdx) { const s = resolveVRSection(track, secIdx); return !!(s && s.freeLayers); }
+  // Durée d'une variation vide : celle réglée sur elle (précise, ou tirée entre deux valeurs à chaque passage) ;
+  // sans réglage, la durée moyenne des fichiers du pool.
+  function vrFreeSilenceSec(alt, bufs) {
+    const set = (alt && alt.silence) || {};
+    const num = v => (Number(v) > 0 ? Number(v) : null);
+    const min = num(set.min), max = set.mode === 'range' ? num(set.max) : null;
+    if (min != null && max != null) return Math.max(0.1, Math.min(min, max) + Math.random() * Math.abs(max - min));
+    if (min != null || max != null) return Math.max(0.1, min != null ? min : max); // une seule borne remplie
+    const durs = bufs.filter(Boolean).map(b => b.duration);
+    return durs.length ? durs.reduce((a, b) => a + b, 0) / durs.length : 1;
+  }
+  // forced : { idx, offset } pour reprendre un fichier précis là où il en était (pause, retour d'onglet).
+  function scheduleFreeVoice(poolIdx, at, forced) {
+    const secIdx = vrFree.secIdx;
+    const pool = (resolveVRSection(track, secIdx).pools || [])[poolIdx];
+    const bufs = (sectionBuffers[secIdx] && sectionBuffers[secIdx][poolIdx]) || [];
+    const state = vrFree.pools[poolIdx];
+    if (!bufs.some(Boolean)) { state.nextAt = Infinity; scheduleVoiceGraphUpdate(at, [{ pi: poolIdx, label: '—', silent: true, buf: null }], secIdx); return; }
+    const idx = forced ? forced.idx : pickPoolAlternativeIndex(secIdx, poolIdx);
+    const buf = bufs[idx] || null;
+    const alt = (pool.alternatives || [])[idx];
+    // reprise : un silence garde la durée déjà tirée, on n'en retire pas une autre
+    const dur = buf ? buf.duration : ((forced && forced.dur) || vrFreeSilenceSec(alt, bufs));
+    const offset = Math.max(0, Math.min((forced && forced.offset) || 0, dur - 0.05));
+    const label = buf ? ((alt && alt.label) ? alt.label : t('altFallback', { n: idx + 1 })) : t('silenceLabel');
+    if (buf) {
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      applyTrackPitchRate(src, at);
+      const g = ctx.createGain();
+      const key = 'pool-' + poolIdx;
+      const base = effGain(alt);
+      g.gain.setValueAtTime(base * voiceGain(key), at);
+      const fxChain = buildTargetFxChain('pool:' + secIdx + ':' + poolIdx, pool.fx, src, at);
+      if (fxChain) { src.connect(fxChain.input); fxChain.output.connect(g); } else { src.connect(g); }
+      g.connect(trackMasterGain);
+      const entry = { src, gain: g, voiceKey: key, baseGain: base };
+      src.onended = () => {
+        if (fxChainHasLeakyNode(fxChain)) disconnectLeakyFxNodes(fxChain);
+        const i = activeGenSources.indexOf(entry);
+        if (i >= 0) activeGenSources.splice(i, 1); // une section libre peut tourner des heures : on ne garde que ce qui sonne
+      };
+      journalVoice(src, g, fxChain);
+      src.start(at, offset);
+      activeGenSources.push(entry);
+    }
+    const playInfo = { idx, at, offset, dur, ratio: buf ? trackPitchRatio : 1 }; // un silence réglé en secondes ne suit pas la vitesse
+    state.nextAt = at + (dur - offset) / playInfo.ratio;
+    // "current" ne change qu'au moment où ce tirage devient audible (la pause doit reprendre ce qu'on ENTEND).
+    if (at <= ctx.currentTime + 0.1) state.current = playInfo;
+    else voiceGraphTimeouts.push(setTimeout(() => { state.current = playInfo; }, Math.max(0, (at - ctx.currentTime) * 1000)));
+    scheduleVoiceGraphUpdate(at, [{ pi: poolIdx, label, silent: !buf, buf }], secIdx);
+  }
+  // resume : [{ idx, offset } | null] par pool (reprise après pause) ; sinon tout est retiré au sort.
+  function startFreeSection(at, secIdx, resume) {
+    const pools = resolveVRSection(track, secIdx).pools || [];
+    vrFree = { secIdx, pools: pools.map(() => ({ nextAt: at, current: null })) };
+    const hidden = [];
+    for (let pi = pools.length; pi < vrMaxPoolCount; pi++) hidden.push({ pi, label: '—', silent: true, buf: null });
+    scheduleVoiceGraphUpdate(at, hidden, secIdx);
+    pools.forEach((pool, pi) => scheduleFreeVoice(pi, at, resume && resume[pi]));
+  }
+  // Appelé par le planificateur tant qu'une section libre est en cours.
+  function freeSectionTick() {
+    vrFree.pools.forEach((state, pi) => {
+      if (state.nextAt < ctx.currentTime - 0.5) state.nextAt = ctx.currentTime;
+      while (state.nextAt < ctx.currentTime + VR_FREE_LOOKAHEAD_SEC) scheduleFreeVoice(pi, state.nextAt, null);
+    });
+  }
+  function freeResumeState() {
+    return vrFree.pools.map(state => {
+      const c = state.current;
+      if (!c) return null;
+      const offset = c.offset + Math.max(0, ctx.currentTime - c.at) * c.ratio;
+      return offset < c.dur - 0.05 ? { idx: c.idx, offset, dur: c.dur } : null;
+    });
+  }
+  // Position affichée par la barre principale : celle du fichier le plus long en cours.
+  function freeElapsed() {
+    let best = null;
+    vrFree.pools.forEach(({ current }) => { if (current && (!best || current.dur > best.dur)) best = current; });
+    return best ? Math.min(best.dur, best.offset + Math.max(0, ctx.currentTime - best.at) * best.ratio) : 0;
+  }
+  function paintFreeProgress() {
+    vrFree.pools.forEach(({ current: c }, pi) => {
+      const fg = voiceWavePools[pi] && voiceWavePools[pi].fg;
+      if (!c || !fg) return;
+      const frac = Math.min(1, Math.max(0, (c.offset + (ctx.currentTime - c.at) * c.ratio) / c.dur));
+      fg.style.clipPath = `inset(0 ${(1 - frac) * 100}% 0 0)`;
+    });
+  }
+  // Quitte la section libre en cours : les voix s'éteignent en fondu, rien d'autre n'est reprogrammé.
+  function fadeOutFreeSection(at) {
+    activeGenSources.forEach(({ src, gain }) => {
+      try {
+        gain.gain.cancelScheduledValues(at);
+        gain.gain.setValueAtTime(gain.gain.value, at);
+        gain.gain.linearRampToValueAtTime(0, at + VR_FREE_FADE_SEC);
+        src.stop(at + VR_FREE_FADE_SEC);
+      } catch (e) {}
+    });
+    voiceGraphTimeouts.forEach(id => clearTimeout(id));
+    voiceGraphTimeouts = [];
+    vrFree = null;
+  }
+  // "Section suivante" / "Aller vers la fin" pendant une section libre : tout de suite, il n'y a pas de fin de cycle
+  // à attendre. Après "Aller vers la fin" sans outro, le fondu EST la fin.
+  function leaveFreeSection() {
+    const now = startSoon();
+    fadeOutFreeSection(now);
+    vrNextStartCtxTime = now;
+    sectionSchedulerTick();
+  }
   function sectionSchedulerTick() {
+    if (vrFree) { freeSectionTick(); return; }
     const lookahead = 1.0;
     while (vrNextStartCtxTime < ctx.currentTime + lookahead) {
       const next = sectionScheduler.decideNext();
       if (!next) {
         clearInterval(vrSchedulerTimer); vrSchedulerTimer = null;
+        // Fin demandée depuis une section libre, sans outro : le fondu de sortie vient d'être programmé, on arrête après lui.
+        if (vrLeftFreeAtEnd) {
+          vrLeftFreeAtEnd = false;
+          vrFreeEndTimer = setTimeout(finishVR, VR_FREE_FADE_SEC * 1000 + 50);
+          if (chainHooks) chainHooks.onFinalBoundary(vrNextStartCtxTime); // hybride : la suivante démarre sous le fondu
+          return;
+        }
         armVRFinalEnd();
         if (chainHooks) chainHooks.onFinalBoundary(vrNextStartCtxTime);
         return;
@@ -155,6 +286,7 @@
       }
       // next.type === 'section'
       const origIdx = playableSectionOriginalIndex[next.index];
+      if (vrSectionIsFree(origIdx)) { startFreeSection(vrNextStartCtxTime, origIdx, null); return; } // plus de décision tant qu'on y reste
       const timing = scheduleSectionGeneration(vrNextStartCtxTime, origIdx, next.isFirstEverForThisSection);
       vrNextStartCtxTime += (next.isFirstEverForThisSection ? (timing.loopOutSec - timing.startTrackSec) : timing.cycleLength) / trackPitchRatio;
     }
@@ -169,6 +301,10 @@
     marker.onended = () => {
       if (previousOnEnded) previousOnEnded();
       if (finalGenerationMarkerSrc !== marker) return;
+      finishVR();
+    };
+  }
+  function finishVR() {
       activeGenSources = [];
       playing = false;
       playingTrackIds.delete(track.id); releaseWakeLockIfIdle();
@@ -178,9 +314,11 @@
       if (goToEndBtn) { goToEndBtn.disabled = true; goToEndBtn.textContent = t('goToEndBtn'); }
       if (goToNextSectionBtn) goToNextSectionBtn.disabled = true;
       if (activeTrackId === track.id) activeTrackId = null;
-    };
   }
   function stopVerticalRandom() {
+    vrFree = null;
+    vrLeftFreeAtEnd = false;
+    if (vrFreeEndTimer) { clearTimeout(vrFreeEndTimer); vrFreeEndTimer = null; }
     markVoicesStop(); // repère de capture : tout ce qui sonnait pour ce morceau s'arrête (sauf fondu déjà annoncé)
     finalGenerationMarkerSrc = null;
     if (vrSchedulerTimer) { clearInterval(vrSchedulerTimer); vrSchedulerTimer = null; }
@@ -198,23 +336,25 @@
     vrBlockFillEls.forEach(el => { if (el) el.style.width = '0%'; });
     vrCurrentSectionOriginalIndex = -1;
   }
+  // Un ordonnanceur de sections neuf (vrai démarrage, ou remise en place d'un état noté par la relecture client).
+  function vrMakeScheduler(hasIntro) {
+    vrPlayableSectionRefs = playableSectionOriginalIndex.map(origIdx => ({ maxLoops: vrSectionIsFree(origIdx) ? null : resolveVRSection(track, origIdx).maxLoops }));
+    return createSectionPlaybackScheduler(
+      vrPlayableSectionRefs,
+      {
+        randomize: !!track.randomizeSections, hasIntro, hasOutro: !!outroBuffer,
+        // Getter plutôt qu'une valeur figée à la création : le sélecteur visiteur mute track.maxChainLoops
+        // directement (voir plus bas), donc chaque cycle voit la valeur à jour sans recréer le scheduler.
+        get maxChainLoops() { return track.maxChainLoops || null; }
+      }
+    );
+  }
   function playVerticalRandom(isContinuation) {
     stopVerticalRandom();
     // Un vrai démarrage (pas une reprise après pause/veille) repart de zéro : nouvel ordre de sections
     // (rebrassé si "randomiser" est coché), intro rejouée si présente. Une reprise continue la chaîne là
     // où elle en était — même convention que playSequential(isContinuation) pour le séquentiel.
-    if (!isContinuation || !sectionScheduler) {
-      vrPlayableSectionRefs = playableSectionOriginalIndex.map(origIdx => ({ maxLoops: resolveVRSection(track, origIdx).maxLoops }));
-      sectionScheduler = createSectionPlaybackScheduler(
-        vrPlayableSectionRefs,
-        {
-          randomize: !!track.randomizeSections, hasIntro: !!introBuffer && !chainSkipIntro, hasOutro: !!outroBuffer,
-          // Getter plutôt qu'une valeur figée à la création : le sélecteur visiteur mute track.maxChainLoops
-          // directement (voir plus bas), donc chaque cycle voit la valeur à jour sans recréer le scheduler.
-          get maxChainLoops() { return track.maxChainLoops || null; }
-        }
-      );
-    }
+    if (!isContinuation || !sectionScheduler) sectionScheduler = vrMakeScheduler(!!introBuffer && !chainSkipIntro);
     vrNextStartCtxTime = engineStartTime(); // toutes les voix du premier cycle sur un même instant (voir startSoon)
     sectionSchedulerTick();
     vrSchedulerTimer = setInterval(sectionSchedulerTick, 200);
@@ -227,6 +367,7 @@
   function seekVerticalRandom(fraction) {
     if (!playing || vrCurrentSectionOriginalIndex < 0) return;
     const origIdx = vrCurrentSectionOriginalIndex;
+    if (vrSectionIsFree(origIdx)) return; // plusieurs horloges : pas de position unique où se placer
     const section = resolveVRSection(track, origIdx);
     const timing = sectionTiming(section);
     const offset = timing.loopInSec + fraction * timing.cycleLength;

@@ -71,6 +71,52 @@ function captureMark(name, detail) {
     document.dispatchEvent(new CustomEvent('layerpitch-capture-mark', { detail: { name, detail: d } }));
   } catch (e) { /* jamais bloquant */ }
 }
+// Écoute réellement entendue (statistiques, 03/12) : « arrivé à la fin » ne se déduisait que d'un clic sur « Aller à la fin ».
+// Chaque lecture (playId) envoie ses secondes de lecture par tranches ('track_listen') : toutes les 15 s, puis à la pause,
+// à l'arrêt, à la fin et à la fermeture de la page. Le serveur additionne. durationSec n'est fourni que pour un morceau qui a
+// une vraie durée (statique) : sans lui, pas de « écouté jusqu'au bout ». Jamais envoyé à Umami ni à la capture vidéo.
+const lpListenMeters = new Set();
+function createListenMeter(trackId, durationSec) {
+  let playId = null, since = null, timer = null, carry = 0;
+  const now = () => performance.now() / 1000;
+  function flush() {
+    if (since == null) return;
+    const t = now();
+    carry += Math.max(0, t - since);
+    since = t;
+    const seconds = Math.round(carry * 10) / 10;
+    if (seconds < 1) return;
+    carry = 0;
+    try {
+      const c = window.__lpTrackContext || {};
+      if (!window.LayerPitchAnalytics || !c.sessionId || !(c.type === 'adreel' || c.type === 'pack' || c.type === 'collection')) return;
+      const detail = { trackId, playId, seconds };
+      const d = typeof durationSec === 'function' ? durationSec() : null;
+      if (d > 0) detail.durationSec = Math.round(d * 10) / 10;
+      window.LayerPitchAnalytics.logAnalyticsEvent(c.type, c.id, c.sessionId, 'track_listen', detail, lpDeviceType(), c.ownerId || null);
+    } catch (e) { /* jamais bloquant */ }
+  }
+  const meter = {
+    newPlay() { meter.stop(); playId = Math.random().toString(36).slice(2, 10); carry = 0; return playId; },
+    start() {
+      if (since != null) return;
+      if (!playId) meter.newPlay();
+      since = now();
+      timer = setInterval(flush, 15000);
+      lpListenMeters.add(flush);
+    },
+    stop() {
+      if (since == null) return;
+      flush();
+      since = null;
+      clearInterval(timer);
+      lpListenMeters.delete(flush);
+    },
+  };
+  return meter;
+}
+if (typeof window !== 'undefined') window.addEventListener('pagehide', () => lpListenMeters.forEach(flush => flush()));
+
 // captureExtra : détails utiles à la seule capture vidéo (jamais envoyés aux statistiques).
 function trackPublicEvent(name, detail, captureExtra) {
   // Section d'un séquentiel hybride : les statistiques comptent le morceau d'origine.
@@ -182,7 +228,7 @@ function ensureJSZipLoaded() {
   if (!jsZipLoadPromise) {
     jsZipLoadPromise = new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
+      s.src = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js'; s.integrity = 'sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG'; s.crossOrigin = 'anonymous';
       s.onload = resolve;
       s.onerror = () => reject(new Error('JSZip introuvable (bloqué ou hors ligne)'));
       document.head.appendChild(s);
@@ -362,6 +408,10 @@ async function signedAudioFor(trackId) {
       // AdReel privé (6/10) : les secrets déjà ouverts sur cet ordinateur prouvent le droit d'écoute des morceaux protégés qu'ils contiennent.
       const proofs = window.LpPrivateAccess.proofs();
       if (proofs.length) body.proofs = proofs;
+      // Relecture client (23/11) : la page relecture.html pose { slug, secret } du lien ouvert ; il ne vaut que pour le morceau relu
+      // (et les sections d'un hybride, leurs Sfx) — vérifié côté serveur (can_hear_track_by_review / can_hear_sfx_by_review).
+      const rp = window.LpReviewProof;
+      if (rp && typeof rp.slug === 'string' && typeof rp.secret === 'string' && rp.slug && rp.secret) body.review = { slug: rp.slug, secret: rp.secret };
       const { data, error } = await sb.getClient().functions.invoke('track-audio-url', { body });
       if (error || !data || !data.ok || data.protected === false || !data.files) {
         _signedAudio.set(trackId, { none: true, until: Date.now() + 60000 }); // pas d'accès (ou pas protégé) : on ne redemande pas à chaque fichier
@@ -647,6 +697,11 @@ let activeTrackId = null;
 const DUCK_ATTACK_SEC = 0.08;
 const DUCK_RELEASE_SEC = 1.2;
 const DUCK_LEVEL = 0.7;
+// Niveau du morceau pendant un Sfx (06/12) : réglage propre au Sfx (sfx.duckLevel, 0,1 à 1) ; vide = DUCK_LEVEL comme avant.
+function sfxDuckLevel(sfx) {
+  const v = sfx && sfx.duckLevel != null && sfx.duckLevel !== '' ? +sfx.duckLevel : NaN;
+  return Number.isFinite(v) ? Math.min(1, Math.max(0.1, v)) : DUCK_LEVEL;
+}
 const INTENSITY_RAMP_SEC = 1.4; // changement d'intensité (mode vertical)
 const VOICE_RAMP_SEC = 0.15; // muet / solo / volume d'une voix
 // Départ d'un moteur (lecture, reprise, saut, nouveau tirage) : TOUTES ses voix sont programmées sur un même instant, un
@@ -1077,6 +1132,26 @@ function vrSectionIsPlayable(track, idx) {
 //   { type: 'intro' }
 //   { type: 'section', index, isFirstEverForThisSection }
 //   { type: 'outro' }
+/* ---- Tirage d'une variation de pool, avec poids (30/11, chantier Wwise) ----
+   alternative.weight : de 1 à 100, 50 si vide (comme Wwise). skip : variation à écarter (anti-répétition immédiate),
+   ou undefined. Sans aucun poids réglé, le tirage reste exactement celui d'avant (mêmes appels au hasard : les prises
+   automatiques à graine fixe ne changent pas). */
+function pickPoolIndex(alternatives, n, skip, rand) {
+  const R = rand || Math.random;
+  const alts = alternatives || [];
+  const weightOf = i => { const w = alts[i] && Number(alts[i].weight); return w > 0 ? Math.min(100, w) : 50; };
+  const avoid = n > 1 && skip !== undefined;
+  if (!alts.some(a => a && Number(a.weight) > 0)) {
+    let idx = Math.floor(R() * n);
+    if (avoid) while (idx === skip) idx = Math.floor(R() * n);
+    return idx;
+  }
+  const candidates = [];
+  for (let i = 0; i < n; i++) if (!(avoid && i === skip)) candidates.push(i);
+  let x = R() * candidates.reduce((sum, i) => sum + weightOf(i), 0);
+  for (const i of candidates) { x -= weightOf(i); if (x < 0) return i; }
+  return candidates[candidates.length - 1];
+}
 function createSectionPlaybackScheduler(playableSections, options) {
   const randomize = !!(options && options.randomize);
   const hasIntro = !!(options && options.hasIntro);
@@ -1315,7 +1390,7 @@ function buildTrackRow(track, packsForTrack, globalNoAiCertified, suppressIndivi
     const rowH = n <= 4 ? 34 : Math.round(34 - (Math.min(n, 7) - 4) * (14 / 3));
     const rows = Array.from({ length: n }, (_, i) => {
       const label = escapeHtml((track.layers[i] && track.layers[i].label) || t('layerFallback', { n: i + 1 }));
-      return `<button type="button" class="vert-layer-btn${i === 0 ? ' active' : ''}" data-level="${i}"><canvas class="vert-wave-bg" data-role="vertWaveBg-${i}"></canvas><canvas class="vert-wave-fg" data-role="vertWaveFg-${i}"></canvas><span class="vert-wave-label"><span class="intensity-chip-num">${i + 1}</span>${label}</span></button>`;
+      return `<button type="button" class="vert-layer-btn${i === 0 ? ' active' : ''}" data-level="${i}"><canvas class="vert-wave-bg" data-role="vertWaveBg-${i}"></canvas><canvas class="vert-wave-fg" data-role="vertWaveFg-${i}"></canvas><span class="vert-wave-head" aria-hidden="true"></span><span class="vert-wave-label"><span class="intensity-chip-num">${i + 1}</span>${label}</span></button>`;
     }).join('');
     intensityBlockHtml = `
       <div class="track-intensity-block">
@@ -2804,6 +2879,51 @@ function createTriggerRuleEngine(defs, hooks) {
     }
   };
 }
+// ---- Sfx liés à un événement (06/12, demande de Jules-Antoine : battement de cœur de « Low life ») ----
+// Deux réglages, rangés dans trigger.relations (ils suivent donc les mêmes copies et sauvegardes que « Active aussi ») :
+//   loopsSfx : [sfxId]  -- ces Sfx du morceau jouent EN BOUCLE tant que l'événement est actif, et s'arrêtent (en fondu) avec lui ;
+//   cutBySfx : [sfxId]  -- quand l'un de ces Sfx est joué, l'événement est coupé (« la potion de soin arrête Low life »).
+// Fonctions PURES : le lecteur les utilise en direct, l'export vidéo avec le temps simulé (mêmes règles des deux côtés).
+function triggerLoopedSfxIds(d) {
+  const l = d && d.relations && d.relations.loopsSfx;
+  return Array.isArray(l) ? l.filter(Boolean) : [];
+}
+// Identifiants des événements que ce Sfx coupe quand il est joué.
+function triggersCutBySfx(defs, sfxId) {
+  return (defs || []).filter(d => d && d.id && d.relations && Array.isArray(d.relations.cutBySfx) && d.relations.cutBySfx.indexOf(sfxId) >= 0).map(d => d.id);
+}
+// Plages pendant lesquelles chaque Sfx en boucle sonne : changes = [{t, triggerId, active}] d'UN morceau (résultat des règles),
+// defs = ses événements (déjà développés), endT = fin du rendu, stopTimes = instants où le morceau s'arrête (la boucle s'y coupe).
+// Renvoie [{ sfxId, triggerId, start, stop, fadeOutSec }].
+function sfxLoopSpans(defs, changes, endT, stopTimes) {
+  const byId = new Map();
+  (defs || []).forEach(d => { if (d && d.id) byId.set(d.id, d); });
+  const open = new Map(), spans = [];
+  const close = (key, at) => {
+    const o = open.get(key); if (!o) return;
+    open.delete(key);
+    spans.push({ sfxId: o.sfxId, triggerId: o.triggerId, start: o.start, stop: at, fadeOutSec: o.fadeOutSec });
+  };
+  (changes || []).slice().sort((a, b) => a.t - b.t).forEach(c => {
+    const d = byId.get(c.triggerId);
+    triggerLoopedSfxIds(d).forEach(sfxId => {
+      const key = c.triggerId + '|' + sfxId;
+      if (c.active) { if (!open.has(key)) open.set(key, { sfxId, triggerId: c.triggerId, start: c.t, fadeOutSec: sfxLoopFadeOutSec(d) }); }
+      else close(key, c.t);
+    });
+  });
+  [...open.keys()].forEach(k => close(k, endT));
+  const stops = (stopTimes || []).slice().sort((a, b) => a - b);
+  return spans.map(s => {
+    const st = stops.find(x => x > s.start);
+    return st != null && st < s.stop ? Object.assign({}, s, { stop: st }) : s;
+  }).filter(s => s.stop > s.start);
+}
+// Durée du fondu de sortie d'une boucle : celle de l'événement (retour à la normale), à défaut son fondu d'entrée, à défaut 0,25 s.
+function sfxLoopFadeOutSec(d) {
+  const v = d && d.fadeOutSec != null ? d.fadeOutSec : (d && d.fadeSec != null ? d.fadeSec : 0.25);
+  return v > 0 ? Math.min(v, 10) : 0.05;
+}
 // Rejoue une suite de demandes datées [{t, id, active, source}] avec un temps SIMULÉ (aucune horloge réelle) et
 // renvoie tous les changements d'état résultants [{t, id, active}], cascades temporisées et coupures automatiques
 // comprises. Utilisé par l'export de l'outil vidéo (capture-render.js).
@@ -3081,6 +3201,8 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
   const isStatic = track.mode === 'static';
   const isVerticalRandom = track.mode === 'vertical-random';
   const isSequential = track.mode === 'sequential';
+  // Secondes réellement écoutées (statistiques) ; la durée n'est lue qu'à l'envoi (trackPitchRatio connu d'ici là).
+  const listenMeter = createListenMeter(String(track.id), () => (isStatic ? track.duration / trackPitchRatio : null));
   const isEmbrVert = track.mode === 'embranchement-vertical';
   const supported = PLAYABLE_MODES.includes(track.mode);
   // Pitch "vitesse" (chantier 2, 22/09) — réglage de MORCEAU ENTIER, jamais par couche/boucle/emplacement/
@@ -3258,6 +3380,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     if (active && i < 0) fxActiveTriggerIds.push(id);
     else if (!active && i >= 0) fxActiveTriggerIds.splice(i, 1);
     else return;
+    syncSfxLoopsFor(id, active); // Sfx en boucle liés à l'événement (relations.loopsSfx)
     const chains = fxChainsFor(fxTriggerTargetKey.get(id));
     // Fondu d'ENTRÉE (fadeSec) et fondu de SORTIE, au retour à la normale (fadeOutSec ; vide = même durée que l'entrée) --
     // demande de Jules-Antoine (24/09).
@@ -3539,8 +3662,8 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
   function journalVoice(src, g, chain) {
     if (take && take.pausedAt == null && src && src.__lpInfo) take.voices.push({ src, g, chain });
   }
-  function journalSfxVoice(src, spatialVoice) {
-    if (take && take.pausedAt == null && src && src.__lpInfo) take.sfx.push({ src, voice: spatialVoice || null });
+  function journalSfxVoice(src, spatialVoice, g) {
+    if (take && take.pausedAt == null && src && src.__lpInfo) take.sfx.push({ src, voice: spatialVoice || null, g: g || null });
   }
   trackTakeReaders[track.id] = () => {
     const J = take;
@@ -3571,9 +3694,10 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
       fx: chain && chain.__lpMeta ? chain.__lpMeta : null,
       fxLog: chain && chain.__lpFxLog ? chain.__lpFxLog.map(([c, fx, r]) => [tt(c), fx, r]) : []
     }));
-    const sfx = J.sfx.filter(started).map(({ src, voice }) => {
+    const sfx = J.sfx.filter(started).map(({ src, voice, g }) => {
       const sp = voice && voice.__lpSpatial;
-      return Object.assign(base(src), { spatial: sp ? { sp: sp.sp, stepIndex: sp.stepIndex, calls: sp.calls.map(c => [tt(c[0])].concat(c.slice(1))) } : null });
+      // gain : le fondu d'une boucle d'événement (06/12) ; absent pour un Sfx joué une fois.
+      return Object.assign(base(src), { gain: g && g.gain.__lpLog ? param(g.gain.__lpLog) : null, spatial: sp ? { sp: sp.sp, stepIndex: sp.stepIndex, calls: sp.calls.map(c => [tt(c[0])].concat(c.slice(1))) } : null });
     });
     const masterLog = trackMasterGain.gain.__lpLog;
     const all = voices.concat(sfx);
@@ -3597,14 +3721,15 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
   // Baisse plafonnée à 30% (DUCK_LEVEL = 0.7) : la descente reste rapide et nette, mais la remontée
   // démarre dès la moitié du Sfx et s'étale sur une rampe longue — quitte à se terminer après la fin du
   // Sfx lui-même, plutôt que la remontée courte et collée à la toute fin d'avant.
-  function duckMainTrack(sfxDurationSec, atTime) {
+  function duckMainTrack(sfxDurationSec, atTime, level) {
+    const lvl = level != null ? level : DUCK_LEVEL;
     if (lpFadeOutTimer) return; // le morceau s'éteint (fondu à l'arrêt) : le duck le ferait remonter
     const now = atTime != null ? atTime : ctx.currentTime;
     trackMasterGain.gain.cancelScheduledValues(now);
     trackMasterGain.gain.setValueAtTime(trackMasterGain.gain.value, now);
-    trackMasterGain.gain.linearRampToValueAtTime(DUCK_LEVEL, now + DUCK_ATTACK_SEC);
+    trackMasterGain.gain.linearRampToValueAtTime(lvl, now + DUCK_ATTACK_SEC);
     const restoreAt = now + Math.max(DUCK_ATTACK_SEC, sfxDurationSec / 2);
-    trackMasterGain.gain.setValueAtTime(DUCK_LEVEL, restoreAt);
+    trackMasterGain.gain.setValueAtTime(lvl, restoreAt);
     trackMasterGain.gain.linearRampToValueAtTime(1, restoreAt + DUCK_RELEASE_SEC);
   }
 
@@ -3909,10 +4034,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     const n = bufs.length;
     if (n === 0) return -1;
     const key = canonicalPoolKey(secIdx, poolIdx);
-    let idx = Math.floor(Math.random() * n);
-    if (pool && pool.avoidImmediateRepeat && n > 1) {
-      while (idx === lastPickedPoolIndex[key]) idx = Math.floor(Math.random() * n);
-    }
+    const idx = pickPoolIndex(pool && pool.alternatives, n, pool && pool.avoidImmediateRepeat ? lastPickedPoolIndex[key] : undefined);
     lastPickedPoolIndex[key] = idx;
     return idx;
   }
@@ -5258,6 +5380,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
   function killStingers() {
     activeStingerSources.forEach(s => { try { s.stop(); } catch(e){} });
     activeStingerSources = [];
+    stopSfxLoops(0.05); // un autre morceau démarre : les boucles d'événement de celui-ci se taisent aussi
   }
   trackCollapsers[track.id] = () => { setDetailsExpanded(details, false); updateStingerAvailability(); };
   trackStingerKillers[track.id] = killStingers;
@@ -5269,7 +5392,12 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     if (head) head.style.left = pct + '%';
     if (waveformFg) waveformFg.style.clipPath = `inset(0 ${Math.max(0, 100 - pct)}% 0 0)`;
     // Mode vertical additif : toutes les lignes (une par couche) avancent en même temps.
-    vertLayerRows.forEach(btn => { const f = btn.querySelector('.vert-wave-fg'); if (f) f.style.clipPath = `inset(0 ${Math.max(0, 100 - pct)}% 0 0)`; });
+    // Tête de lecture (03/12) : un trait fin à la position courante, lisible même quand la couleur « jouée » et
+    // la couleur « à jouer » de la forme d'onde sont proches (deux rouges sur le thème Cramoisi...).
+    vertLayerRows.forEach(btn => {
+      const f = btn.querySelector('.vert-wave-fg'); if (f) f.style.clipPath = `inset(0 ${Math.max(0, 100 - pct)}% 0 0)`;
+      const h = btn.querySelector('.vert-wave-head'); if (h) h.style.left = Math.min(100, Math.max(0, pct)) + '%';
+    });
     timeCurrent.textContent = formatTime(elapsed);
   }
   // Repères de boucle sur la forme d'onde (moteur quantifié) : entrée, sortie et queue du fichier, placés en % de sa durée
@@ -5318,7 +5446,8 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
   }
   function tick() {
     if (!playing || isSequential || isEmbrVert) return;
-    const elapsed = computeElapsed();
+    const free = isVerticalRandom && vrFree && vrFree.secIdx === vrCurrentSectionOriginalIndex;
+    const elapsed = free ? freeElapsed() : computeElapsed();
     updateTailHeads();
     if (isDraggingSeek) { rafId = requestAnimationFrame(tick); return; } // laisse la position glissée visible, ne pas l'écraser
     updateProgressAt(elapsed);
@@ -5331,7 +5460,9 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
         fillEl.style.width = Math.round(v * 100) + '%';
       });
     }
-    if (isVerticalRandom) {
+    if (free) {
+      paintFreeProgress(); // couches libres : chaque forme d'onde avance à son propre rythme
+    } else if (isVerticalRandom) {
       // Toutes les voix d'une même section redémarrent ensemble à chaque cycle (même scheduler partagé) :
       // une seule fraction de progression suffit à synchroniser le recouvrement de toutes les waveforms —
       // recalculée sur le tempo/timeline de la section EN COURS, plus un cycle unique pour tout le morceau.
@@ -5350,6 +5481,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
   function setStoppedUI() {
     updateTailHeads(); // plus rien ne joue : la deuxième tête disparaît
     pauseTake(); // pause, arrêt ou fin naturelle : le temps d'écoute de la prise s'arrête là
+    listenMeter.stop();
     if (!lpManualStop && lpEndedCb) { const cb = lpEndedCb; lpEndedCb = null; try { cb(); } catch (e) { console.warn('fin de morceau :', e); } } // fin naturelle seulement
     playIcon.innerHTML = PLAY_SVG;
     if (statusEl) statusEl.textContent = t('pausedStatus');
@@ -5597,7 +5729,12 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     chainFinishRequested = true;
     if (!playing) return;
     if (isSequential) goToEndRequested = true;
-    else if (isVerticalRandom) { if (sectionScheduler) sectionScheduler.requestGoToEnd(); }
+    else if (isVerticalRandom) {
+      if (!sectionScheduler) return;
+      sectionScheduler.requestGoToEnd();
+      // Couches libres : aucune fin de cycle à attendre, la section ne finirait jamais seule -- on la quitte tout de suite.
+      if (vrFree) { vrLeftFreeAtEnd = !outroBuffer; leaveFreeSection(); }
+    }
     else if (!useQuantizedLoop && !isEmbrVert) armChainEndSimple();
   }
   // Coupe la section à cet instant, avec un fondu. La suivante démarre au début du fondu.
@@ -6457,6 +6594,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
   let vrSchedulerTimer = null;
   let vrCurrentSectionOriginalIndex = -1; // pour savoir quand la section affichée doit changer (rebuild du graphe)
   let vrPendingCut = false;
+  let vrLeftFreeAtEnd = false, vrFreeEndTimer = null;
   function emitVROutcome(name, at, detail) {
     const cut = vrPendingCut; vrPendingCut = false;
     const rate = trackPitchRatio; // appelé à la programmation du cycle : vitesse de ses sources (pour l'export)
@@ -6540,12 +6678,142 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     if (scheduledGens.length > 12) scheduledGens = scheduledGens.filter(g => g.ctxStartTime >= cutoff);
     return timing;
   }
+  /* ---- Couches libres (rubato), 30/11, chantier Wwise -- section.freeLayers : chaque pool a sa PROPRE horloge.
+     Il tire un fichier, le joue en entier, et en retire un autre quand CELUI-LÀ se termine, sans attendre les autres
+     pools (un drone de 3 min sous des guitares de 30 s). Ni tempo ni repères de boucle ni nombre de boucles : la
+     section dure jusqu'à "Section suivante", "Aller vers la fin" ou Stop. Tirage silencieux (variation sans fichier) :
+     un silence de la durée moyenne des fichiers de ce pool. ---- */
+  let vrFree = null; // { secIdx, pools: [{ nextAt, current: { idx, at, offset, dur, ratio } | null }] }
+  const VR_FREE_LOOKAHEAD_SEC = 2;
+  const VR_FREE_FADE_SEC = 2; // sortie d'une section libre (section suivante, fin) : rien ne tombe "à la mesure"
+  function vrSectionIsFree(secIdx) { const s = resolveVRSection(track, secIdx); return !!(s && s.freeLayers); }
+  // Durée d'une variation vide : celle réglée sur elle (précise, ou tirée entre deux valeurs à chaque passage) ;
+  // sans réglage, la durée moyenne des fichiers du pool.
+  function vrFreeSilenceSec(alt, bufs) {
+    const set = (alt && alt.silence) || {};
+    const num = v => (Number(v) > 0 ? Number(v) : null);
+    const min = num(set.min), max = set.mode === 'range' ? num(set.max) : null;
+    if (min != null && max != null) return Math.max(0.1, Math.min(min, max) + Math.random() * Math.abs(max - min));
+    if (min != null || max != null) return Math.max(0.1, min != null ? min : max); // une seule borne remplie
+    const durs = bufs.filter(Boolean).map(b => b.duration);
+    return durs.length ? durs.reduce((a, b) => a + b, 0) / durs.length : 1;
+  }
+  // forced : { idx, offset } pour reprendre un fichier précis là où il en était (pause, retour d'onglet).
+  function scheduleFreeVoice(poolIdx, at, forced) {
+    const secIdx = vrFree.secIdx;
+    const pool = (resolveVRSection(track, secIdx).pools || [])[poolIdx];
+    const bufs = (sectionBuffers[secIdx] && sectionBuffers[secIdx][poolIdx]) || [];
+    const state = vrFree.pools[poolIdx];
+    if (!bufs.some(Boolean)) { state.nextAt = Infinity; scheduleVoiceGraphUpdate(at, [{ pi: poolIdx, label: '—', silent: true, buf: null }], secIdx); return; }
+    const idx = forced ? forced.idx : pickPoolAlternativeIndex(secIdx, poolIdx);
+    const buf = bufs[idx] || null;
+    const alt = (pool.alternatives || [])[idx];
+    // reprise : un silence garde la durée déjà tirée, on n'en retire pas une autre
+    const dur = buf ? buf.duration : ((forced && forced.dur) || vrFreeSilenceSec(alt, bufs));
+    const offset = Math.max(0, Math.min((forced && forced.offset) || 0, dur - 0.05));
+    const label = buf ? ((alt && alt.label) ? alt.label : t('altFallback', { n: idx + 1 })) : t('silenceLabel');
+    if (buf) {
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      applyTrackPitchRate(src, at);
+      const g = ctx.createGain();
+      const key = 'pool-' + poolIdx;
+      const base = effGain(alt);
+      g.gain.setValueAtTime(base * voiceGain(key), at);
+      const fxChain = buildTargetFxChain('pool:' + secIdx + ':' + poolIdx, pool.fx, src, at);
+      if (fxChain) { src.connect(fxChain.input); fxChain.output.connect(g); } else { src.connect(g); }
+      g.connect(trackMasterGain);
+      const entry = { src, gain: g, voiceKey: key, baseGain: base };
+      src.onended = () => {
+        if (fxChainHasLeakyNode(fxChain)) disconnectLeakyFxNodes(fxChain);
+        const i = activeGenSources.indexOf(entry);
+        if (i >= 0) activeGenSources.splice(i, 1); // une section libre peut tourner des heures : on ne garde que ce qui sonne
+      };
+      journalVoice(src, g, fxChain);
+      src.start(at, offset);
+      activeGenSources.push(entry);
+    }
+    const playInfo = { idx, at, offset, dur, ratio: buf ? trackPitchRatio : 1 }; // un silence réglé en secondes ne suit pas la vitesse
+    state.nextAt = at + (dur - offset) / playInfo.ratio;
+    // "current" ne change qu'au moment où ce tirage devient audible (la pause doit reprendre ce qu'on ENTEND).
+    if (at <= ctx.currentTime + 0.1) state.current = playInfo;
+    else voiceGraphTimeouts.push(setTimeout(() => { state.current = playInfo; }, Math.max(0, (at - ctx.currentTime) * 1000)));
+    scheduleVoiceGraphUpdate(at, [{ pi: poolIdx, label, silent: !buf, buf }], secIdx);
+  }
+  // resume : [{ idx, offset } | null] par pool (reprise après pause) ; sinon tout est retiré au sort.
+  function startFreeSection(at, secIdx, resume) {
+    const pools = resolveVRSection(track, secIdx).pools || [];
+    vrFree = { secIdx, pools: pools.map(() => ({ nextAt: at, current: null })) };
+    const hidden = [];
+    for (let pi = pools.length; pi < vrMaxPoolCount; pi++) hidden.push({ pi, label: '—', silent: true, buf: null });
+    scheduleVoiceGraphUpdate(at, hidden, secIdx);
+    pools.forEach((pool, pi) => scheduleFreeVoice(pi, at, resume && resume[pi]));
+  }
+  // Appelé par le planificateur tant qu'une section libre est en cours.
+  function freeSectionTick() {
+    vrFree.pools.forEach((state, pi) => {
+      if (state.nextAt < ctx.currentTime - 0.5) state.nextAt = ctx.currentTime;
+      while (state.nextAt < ctx.currentTime + VR_FREE_LOOKAHEAD_SEC) scheduleFreeVoice(pi, state.nextAt, null);
+    });
+  }
+  function freeResumeState() {
+    return vrFree.pools.map(state => {
+      const c = state.current;
+      if (!c) return null;
+      const offset = c.offset + Math.max(0, ctx.currentTime - c.at) * c.ratio;
+      return offset < c.dur - 0.05 ? { idx: c.idx, offset, dur: c.dur } : null;
+    });
+  }
+  // Position affichée par la barre principale : celle du fichier le plus long en cours.
+  function freeElapsed() {
+    let best = null;
+    vrFree.pools.forEach(({ current }) => { if (current && (!best || current.dur > best.dur)) best = current; });
+    return best ? Math.min(best.dur, best.offset + Math.max(0, ctx.currentTime - best.at) * best.ratio) : 0;
+  }
+  function paintFreeProgress() {
+    vrFree.pools.forEach(({ current: c }, pi) => {
+      const fg = voiceWavePools[pi] && voiceWavePools[pi].fg;
+      if (!c || !fg) return;
+      const frac = Math.min(1, Math.max(0, (c.offset + (ctx.currentTime - c.at) * c.ratio) / c.dur));
+      fg.style.clipPath = `inset(0 ${(1 - frac) * 100}% 0 0)`;
+    });
+  }
+  // Quitte la section libre en cours : les voix s'éteignent en fondu, rien d'autre n'est reprogrammé.
+  function fadeOutFreeSection(at) {
+    activeGenSources.forEach(({ src, gain }) => {
+      try {
+        gain.gain.cancelScheduledValues(at);
+        gain.gain.setValueAtTime(gain.gain.value, at);
+        gain.gain.linearRampToValueAtTime(0, at + VR_FREE_FADE_SEC);
+        src.stop(at + VR_FREE_FADE_SEC);
+      } catch (e) {}
+    });
+    voiceGraphTimeouts.forEach(id => clearTimeout(id));
+    voiceGraphTimeouts = [];
+    vrFree = null;
+  }
+  // "Section suivante" / "Aller vers la fin" pendant une section libre : tout de suite, il n'y a pas de fin de cycle
+  // à attendre. Après "Aller vers la fin" sans outro, le fondu EST la fin.
+  function leaveFreeSection() {
+    const now = startSoon();
+    fadeOutFreeSection(now);
+    vrNextStartCtxTime = now;
+    sectionSchedulerTick();
+  }
   function sectionSchedulerTick() {
+    if (vrFree) { freeSectionTick(); return; }
     const lookahead = 1.0;
     while (vrNextStartCtxTime < ctx.currentTime + lookahead) {
       const next = sectionScheduler.decideNext();
       if (!next) {
         clearInterval(vrSchedulerTimer); vrSchedulerTimer = null;
+        // Fin demandée depuis une section libre, sans outro : le fondu de sortie vient d'être programmé, on arrête après lui.
+        if (vrLeftFreeAtEnd) {
+          vrLeftFreeAtEnd = false;
+          vrFreeEndTimer = setTimeout(finishVR, VR_FREE_FADE_SEC * 1000 + 50);
+          if (chainHooks) chainHooks.onFinalBoundary(vrNextStartCtxTime); // hybride : la suivante démarre sous le fondu
+          return;
+        }
         armVRFinalEnd();
         if (chainHooks) chainHooks.onFinalBoundary(vrNextStartCtxTime);
         return;
@@ -6605,6 +6873,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
       }
       // next.type === 'section'
       const origIdx = playableSectionOriginalIndex[next.index];
+      if (vrSectionIsFree(origIdx)) { startFreeSection(vrNextStartCtxTime, origIdx, null); return; } // plus de décision tant qu'on y reste
       const timing = scheduleSectionGeneration(vrNextStartCtxTime, origIdx, next.isFirstEverForThisSection);
       vrNextStartCtxTime += (next.isFirstEverForThisSection ? (timing.loopOutSec - timing.startTrackSec) : timing.cycleLength) / trackPitchRatio;
     }
@@ -6619,6 +6888,10 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     marker.onended = () => {
       if (previousOnEnded) previousOnEnded();
       if (finalGenerationMarkerSrc !== marker) return;
+      finishVR();
+    };
+  }
+  function finishVR() {
       activeGenSources = [];
       playing = false;
       playingTrackIds.delete(track.id); releaseWakeLockIfIdle();
@@ -6628,9 +6901,11 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
       if (goToEndBtn) { goToEndBtn.disabled = true; goToEndBtn.textContent = t('goToEndBtn'); }
       if (goToNextSectionBtn) goToNextSectionBtn.disabled = true;
       if (activeTrackId === track.id) activeTrackId = null;
-    };
   }
   function stopVerticalRandom() {
+    vrFree = null;
+    vrLeftFreeAtEnd = false;
+    if (vrFreeEndTimer) { clearTimeout(vrFreeEndTimer); vrFreeEndTimer = null; }
     markVoicesStop(); // repère de capture : tout ce qui sonnait pour ce morceau s'arrête (sauf fondu déjà annoncé)
     finalGenerationMarkerSrc = null;
     if (vrSchedulerTimer) { clearInterval(vrSchedulerTimer); vrSchedulerTimer = null; }
@@ -6648,23 +6923,25 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     vrBlockFillEls.forEach(el => { if (el) el.style.width = '0%'; });
     vrCurrentSectionOriginalIndex = -1;
   }
+  // Un ordonnanceur de sections neuf (vrai démarrage, ou remise en place d'un état noté par la relecture client).
+  function vrMakeScheduler(hasIntro) {
+    vrPlayableSectionRefs = playableSectionOriginalIndex.map(origIdx => ({ maxLoops: vrSectionIsFree(origIdx) ? null : resolveVRSection(track, origIdx).maxLoops }));
+    return createSectionPlaybackScheduler(
+      vrPlayableSectionRefs,
+      {
+        randomize: !!track.randomizeSections, hasIntro, hasOutro: !!outroBuffer,
+        // Getter plutôt qu'une valeur figée à la création : le sélecteur visiteur mute track.maxChainLoops
+        // directement (voir plus bas), donc chaque cycle voit la valeur à jour sans recréer le scheduler.
+        get maxChainLoops() { return track.maxChainLoops || null; }
+      }
+    );
+  }
   function playVerticalRandom(isContinuation) {
     stopVerticalRandom();
     // Un vrai démarrage (pas une reprise après pause/veille) repart de zéro : nouvel ordre de sections
     // (rebrassé si "randomiser" est coché), intro rejouée si présente. Une reprise continue la chaîne là
     // où elle en était — même convention que playSequential(isContinuation) pour le séquentiel.
-    if (!isContinuation || !sectionScheduler) {
-      vrPlayableSectionRefs = playableSectionOriginalIndex.map(origIdx => ({ maxLoops: resolveVRSection(track, origIdx).maxLoops }));
-      sectionScheduler = createSectionPlaybackScheduler(
-        vrPlayableSectionRefs,
-        {
-          randomize: !!track.randomizeSections, hasIntro: !!introBuffer && !chainSkipIntro, hasOutro: !!outroBuffer,
-          // Getter plutôt qu'une valeur figée à la création : le sélecteur visiteur mute track.maxChainLoops
-          // directement (voir plus bas), donc chaque cycle voit la valeur à jour sans recréer le scheduler.
-          get maxChainLoops() { return track.maxChainLoops || null; }
-        }
-      );
-    }
+    if (!isContinuation || !sectionScheduler) sectionScheduler = vrMakeScheduler(!!introBuffer && !chainSkipIntro);
     vrNextStartCtxTime = engineStartTime(); // toutes les voix du premier cycle sur un même instant (voir startSoon)
     sectionSchedulerTick();
     vrSchedulerTimer = setInterval(sectionSchedulerTick, 200);
@@ -6677,6 +6954,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
   function seekVerticalRandom(fraction) {
     if (!playing || vrCurrentSectionOriginalIndex < 0) return;
     const origIdx = vrCurrentSectionOriginalIndex;
+    if (vrSectionIsFree(origIdx)) return; // plusieurs horloges : pas de position unique où se placer
     const section = resolveVRSection(track, origIdx);
     const timing = sectionTiming(section);
     const offset = timing.loopInSec + fraction * timing.cycleLength;
@@ -6719,6 +6997,8 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     } else if (isVerticalRandom) {
       if (vrCurrentSectionOriginalIndex < 0) { pausedResume = null; return; }
       const origIdx = vrCurrentSectionOriginalIndex;
+      // Couches libres : chaque pool reprendra SON fichier là où il en était.
+      if (vrFree && vrFree.secIdx === origIdx) { pausedResume = { kind: 'verticalRandom', origIdx, frac: 0, free: freeResumeState() }; return; }
       const section = resolveVRSection(track, origIdx);
       const timing = sectionTiming(section);
       const elapsed = currentPlaybackOffset();
@@ -6773,7 +7053,12 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
       const declaredSection = (track.sections || [])[r.origIdx];
       if (sectionCurrentEl) sectionCurrentEl.textContent = (declaredSection && declaredSection.label) || t('sectionFallback', { n: r.origIdx + 1 });
       vrBlockEls.forEach((el, i) => { if (el) el.classList.toggle('active', i === r.origIdx); });
-      seekVerticalRandom(r.frac);
+      if (r.free) {
+        startFreeSection(startSoon(), r.origIdx, r.free);
+        vrSchedulerTimer = setInterval(sectionSchedulerTick, 200);
+      } else {
+        seekVerticalRandom(r.frac);
+      }
     }
     return true;
   }
@@ -6851,6 +7136,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
   }
   function stopAllSources(keepPosition) {
     cancelFadeOut(); // pause ou arrêt pendant un fondu : coupe ce qui reste
+    stopSfxLoops(0.08); // les Sfx en boucle d'un événement se taisent avec le morceau
     lpManualStop = true; // arrêt demandé : pas une fin naturelle (voir setStoppedUI)
     if (chainCutTimer) { clearTimeout(chainCutTimer); chainCutTimer = null; }
     chainGens = []; chainEmbrMarker = null;
@@ -6883,6 +7169,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     setStoppedUI();
   }
   function naturalEnd() {
+    stopSfxLoops(0.1);
     playing = false;
     playingTrackIds.delete(track.id); releaseWakeLockIfIdle();
     trackMasterGain.gain.cancelScheduledValues(ctx.currentTime);
@@ -6916,7 +7203,11 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     // l'annoncer, pour que la capture parte de la bonne intensité.
     if (!isContinuation && !pausedResume && fxStructureSlider && track.mode === 'vertical') level = fxZoneOfValue(fxStructureSlider.def);
     // Capture vidéo : niveau d'intensité de départ (le visiteur a pu le choisir avant d'appuyer sur Lecture).
-    if (!isContinuation) trackPublicEvent('track_play', { trackId: track.id, mode: track.mode }, { level });
+    // Les sections d'un séquentiel hybride ('~') sont mesurées par le morceau d'origine (34-sequentiel-hybride.js).
+    const isHybridSection = String(track.id).includes('~');
+    const playId = (!isContinuation && !isHybridSection) ? listenMeter.newPlay() : undefined;
+    if (!isContinuation) trackPublicEvent('track_play', { trackId: track.id, mode: track.mode, playId }, { level });
+    if (!isHybridSection) listenMeter.start();
     if (!isContinuation && !pausedResume) resetFxTriggers();
     // Prise (Figer) : un vrai démarrage en ouvre une nouvelle ; une reprise, un saut ou un retour de veille continue la
     // même (le journal note ce qui est réellement rejoué, quel que soit le chemin pris par le moteur).
@@ -6939,6 +7230,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     } else {
       playSimple();
     }
+    resumeSfxLoops(); // reprise / saut : les événements encore actifs relancent leurs Sfx en boucle (à froid, rien n'est actif)
     playIcon.innerHTML = PAUSE_SVG;
     if (statusEl) statusEl.textContent = t('playingStatus');
     updateStopBtn();
@@ -6962,6 +7254,11 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     voiceGraphTimeouts.forEach(id => clearTimeout(id));
     voiceGraphTimeouts = [];
     const now = startSoon(); // toutes les voix sur un même instant, juste après (voir startSoon)
+    if (vrSectionIsFree(origIdx)) { // couches libres : tous les pools retirent un fichier maintenant
+      startFreeSection(now, origIdx, null);
+      vrSchedulerTimer = setInterval(sectionSchedulerTick, 200);
+      return;
+    }
     vrPendingCut = true;
     const timing = scheduleSectionGeneration(now, origIdx, false);
     vrNextStartCtxTime = now + timing.cycleLength / trackPitchRatio;
@@ -7011,6 +7308,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
         sectionScheduler.requestGoToEnd();
         goToEndBtn.disabled = true;
         goToEndBtn.textContent = layerHasSource(track.outro) ? t('endingWithOutro') : t('endingLastSegment');
+        if (vrFree) { vrLeftFreeAtEnd = !outroBuffer; leaveFreeSection(); }
       } else {
         if (goToEndRequested) return;
         goToEndRequested = true;
@@ -7025,6 +7323,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
       if (!playing || !sectionScheduler) return;
       sectionScheduler.requestGoToNextSection();
       trackPublicEvent('go_to_next_section_click', { trackId: track.id });
+      if (vrFree) leaveFreeSection();
     });
   }
 
@@ -7085,6 +7384,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
       return;
     }
     if (isVerticalRandom) {
+      if (vrFree) return; // couches libres : le planificateur rattrape seul, relancer couperait les fichiers en cours
       if (vrCurrentSectionOriginalIndex >= 0) {
         const section = resolveVRSection(track, vrCurrentSectionOriginalIndex);
         const timing = sectionTiming(section);
@@ -7178,7 +7478,8 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
       finishAt(mode, points, fadeSec) {
         chainFinishRequested = true;
         if (!playing) return;
-        const target = mode === 'beat' || mode === 'bar' || mode === 'point' ? chainNextExitSec(mode, points) : null;
+        // Couches libres : ni grille ni points de transition, la sortie passe par la fin demandée (fondu de la section libre).
+        const target = !vrFree && (mode === 'beat' || mode === 'bar' || mode === 'point') ? chainNextExitSec(mode, points) : null;
         if (target != null) chainCutAt(target, fadeSec);
         else chainRequestEnd();
       },
@@ -7245,6 +7546,160 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     };
   }
 
+  // ---- Relecture client (23/11, migration 20261123010000) : l'état entendu au moment d'un commentaire, et sa remise en place ----
+  // wrapper.lpReview.state() : objet JSON court (enregistré avec le commentaire) — instant `t` (secondes, dans le fichier, le bloc ou le
+  // cycle en cours), `where` (boucle, section ou emplacement entendu), position propre au mode (seq / embr / vr / pos), intensité,
+  // voix coupées / en solo / volumes, événements actifs, curseurs. Les noms sont ceux du compositeur, pour un affichage sans le lecteur.
+  // wrapper.lpReview.apply(état) : attend le chargement, puis rejoue le morceau DANS cet état, en passant par la reprise exacte après
+  // pause (resumeFromPause) : même bloc / boucle / section, même position, mêmes réglages. Ce qui ne peut pas être remis (un tirage au
+  // sort déjà passé, la suite de la chaîne) repart normalement à partir de là.
+  {
+    const r2 = x => Math.round((Number(x) || 0) * 100) / 100;
+    const r4 = x => Math.round((Number(x) || 0) * 10000) / 10000;
+    const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+    const voiceLabel = key => {
+      const m = /^layer-(\d+)$/.exec(key);
+      if (m) { const l = (track.layers || [])[+m[1]]; return (l && l.label) || t('layerFallback', { n: +m[1] + 1 }); }
+      const el = wrapper.querySelector(`[data-role="voiceCurrent-${String(key).replace(/^pool-/, '')}"]`);
+      return (el && el.textContent.trim()) || key;
+    };
+    function lpReviewState() {
+      const st = { v: 1, mode: track.mode, t: 0, where: '', playing: !!playing };
+      if (isSequential) {
+        let k = null;
+        if (playing && currentSeqBlockInfo) {
+          const b = currentSeqBlockInfo;
+          k = { kind: b.kind, buffer: b.buffer, gain: b.gain, totalSec: b.totalSec, terminal: b.terminal, slotIdx: b.slotIdx,
+            offsetSec: Math.max(0, Math.min(b.totalSec - 0.05, ctx.currentTime - b.virtualZero)), label: seqCurrentEl ? seqCurrentEl.textContent : '' };
+        } else if (!playing && pausedResume && pausedResume.kind === 'sequential') {
+          const r = pausedResume;
+          k = { kind: r.blockKind, buffer: r.buffer, gain: r.gain, totalSec: r.totalSec, terminal: r.terminal, slotIdx: r.slotIdx, offsetSec: r.offsetSec, label: r.label };
+        }
+        if (k) {
+          // Une transition se remet au début de l'emplacement qu'elle rejoint.
+          const inTransition = k.kind === 'transition';
+          const slotIdx = inTransition ? (currentTransitionEdge ? currentTransitionEdge.to : -1) : (k.slotIdx != null ? k.slotIdx : -1);
+          const alts = slotIdx >= 0 ? (slotBuffers[slotIdx] || []) : [];
+          st.seq = { kind: inTransition ? 'segment' : k.kind, slotIdx, altIdx: Math.max(0, alts.indexOf(k.buffer)),
+            offsetSec: inTransition ? 0 : r2(k.offsetSec), totalSec: inTransition ? null : r2(k.totalSec), gain: inTransition ? null : r4(k.gain) };
+          st.t = st.seq.offsetSec;
+          st.where = String(k.label || '').trim();
+        }
+      } else if (isEmbrVert) {
+        const idx = playing ? (embrActiveLoopIdx >= 0 ? embrActiveLoopIdx : embrReferenceIdx)
+          : (pausedResume && pausedResume.kind === 'embrVert' ? pausedResume.embrLoopIdx : -1);
+        if (idx >= 0) {
+          const dur = embrWaveDurationSec();
+          const pos = playing ? embrFilePosSec(embrNominalAt(ctx.currentTime)) : null;
+          st.embr = { loopIdx: idx, frac: pos != null && dur > 0 ? r4(pos / dur) : null };
+          st.t = pos != null ? r2(pos) : 0;
+          const l = (track.loops || [])[idx];
+          st.where = (l && l.label) || t('loopFallback', { n: idx + 1 });
+        }
+      } else if (isVerticalRandom) {
+        let origIdx = -1, frac = 0;
+        if (playing && vrCurrentSectionOriginalIndex >= 0) {
+          origIdx = vrCurrentSectionOriginalIndex;
+          const timing = sectionTiming(resolveVRSection(track, origIdx));
+          frac = timing.cycleLength > 0 ? clamp((currentPlaybackOffset() - timing.loopInSec) / timing.cycleLength, 0, 1) : 0;
+        } else if (!playing && pausedResume && pausedResume.kind === 'verticalRandom') {
+          origIdx = pausedResume.origIdx; frac = pausedResume.frac;
+        }
+        if (origIdx >= 0) {
+          const timing = sectionTiming(resolveVRSection(track, origIdx));
+          st.vr = { origIdx, frac: r4(frac) };
+          st.t = r2(timing.loopInSec + frac * timing.cycleLength);
+          const s = (track.sections || [])[origIdx];
+          st.where = (s && s.label) || t('sectionFallback', { n: origIdx + 1 });
+        }
+      } else {
+        st.pos = r2(playing ? computeElapsed() : offsetAt);
+        st.t = st.pos;
+      }
+      if (track.mode === 'vertical' && profiles.length > 1) { st.level = level; st.levelCount = profiles.length; }
+      const keys = new Set([...mutedVoices, ...soloedVoices, ...layerVolumes.keys()]);
+      if (mutedVoices.size) st.muted = [...mutedVoices];
+      if (soloedVoices.size) st.soloed = [...soloedVoices];
+      const vols = {}; layerVolumes.forEach((v, k) => { if (Math.abs(v - 1) > 0.005) vols[k] = r2(v); });
+      if (Object.keys(vols).length) st.volumes = vols;
+      if (keys.size) { st.voiceLabels = {}; keys.forEach(k => { st.voiceLabels[k] = String(voiceLabel(k)).slice(0, 60); }); }
+      if (fxActiveTriggerIds.length) st.triggers = fxActiveTriggerIds.slice(0, 20).map(id => ({ id, label: String(((fxTriggerDefs.get(id) || {}).label) || '').slice(0, 60) }));
+      if (fxSliders.length) st.sliders = fxSliders.slice(0, 20).map(sl => ({ id: sl.id, label: String(sl.label || '').slice(0, 60), value: r4(fxSliderValueOf(sl.id)), def: r4(sl.def) }));
+      return st;
+    }
+    function lpReviewWaitReady() {
+      if (ready) return Promise.resolve(true);
+      return new Promise(res => {
+        let waited = 0;
+        const timer = setInterval(() => { waited += 100; if (ready || waited > 120000) { clearInterval(timer); res(!!ready); } }, 100);
+      });
+    }
+    async function lpReviewApply(st) {
+      if (!st || typeof st !== 'object' || st.mode !== track.mode) return false;
+      if (!(await lpReviewWaitReady())) return false;
+      if (playing) stopAllSources(false);
+      pausedResume = null;
+      // Voix : coupées, en solo, volumes.
+      mutedVoices.clear(); soloedVoices.clear(); layerVolumes.clear();
+      (Array.isArray(st.muted) ? st.muted : []).forEach(k => mutedVoices.add(String(k)));
+      (Array.isArray(st.soloed) ? st.soloed : []).forEach(k => soloedVoices.add(String(k)));
+      Object.entries(st.volumes && typeof st.volumes === 'object' ? st.volumes : {}).forEach(([k, v]) => { if (Number.isFinite(+v)) layerVolumes.set(k, clamp(+v, 0, 1.5)); });
+      wrapper.querySelectorAll('[data-voice-action]').forEach(btn => btn.classList.toggle('active', (btn.dataset.voiceAction === 'solo' ? soloedVoices : mutedVoices).has(btn.dataset.voiceKey)));
+      wrapper.querySelectorAll('.voice-volume-slider').forEach(sl => {
+        const k = sl.dataset.voiceKey, v = layerVolumes.has(k) ? layerVolumes.get(k) : 1;
+        sl.value = v;
+        const valueEl = wrapper.querySelector(`[data-role="volumeValue-${k}"]`);
+        if (valueEl) valueEl.textContent = Math.round(v * 100) + '%';
+      });
+      // Position propre au mode, rejouée par la reprise exacte après pause.
+      let after = null;
+      if (isSequential && st.seq) {
+        const s = st.seq, slots = track.segmentSlots || [];
+        let kind = s.kind, buffer = null, terminal = false;
+        if (kind === 'intro') buffer = introBuffer;
+        else if (kind === 'outro') { buffer = outroBuffer; terminal = true; }
+        else { kind = 'segment'; const alts = slotBuffers[s.slotIdx] || []; buffer = alts[s.altIdx] || alts.find(Boolean) || null; }
+        if (buffer) {
+          // La chaîne repart comme si ce bloc venait d'être choisi : la suite s'enchaîne ensuite normalement.
+          chainState = { cyclesCompleted: 0, capReached: false };
+          seqVisitedSlotIds = new Set(); seqMapFrontierIdx = -1; seqRoundPlayedIds = new Set(); seqRoundLastIdx = -1;
+          if (kind === 'segment') { currentSlotIndex = s.slotIdx; currentSlotRepeatsPlayed = 0; pickNextSegmentSlot(); }
+          else currentSlotIndex = (track.randomizeSections && slots.length) ? advanceChainIndex(-1, slots.length, chainState, track.maxChainLoops, true) : 0;
+          const total = Number(s.totalSec) > 0 ? +s.totalSec : buffer.duration;
+          pausedResume = { kind: 'sequential', blockKind: kind, buffer, gain: Number.isFinite(+s.gain) && s.gain != null ? +s.gain : 1, totalSec: total, terminal,
+            slotIdx: kind === 'segment' ? s.slotIdx : -1, offsetSec: clamp(Number(s.offsetSec) || 0, 0, Math.max(0, total - 0.05)),
+            label: String(st.where || ''), descHtml: trackDescEl ? trackDescEl.innerHTML : '', goToEndRequested: false, pendingNextSegmentId: null };
+        }
+      } else if (isEmbrVert && st.embr && embrLoopBuffers[st.embr.loopIdx]) {
+        pausedResume = { kind: 'embrVert', embrLoopIdx: st.embr.loopIdx };
+        if (Number.isFinite(st.embr.frac)) { const frac = st.embr.frac; after = () => seekEmbrVertical(frac); }
+      } else if (isVerticalRandom && st.vr) {
+        const origIdx = Number(st.vr.origIdx), pIdx = playableSectionOriginalIndex.indexOf(origIdx);
+        if (pIdx >= 0) {
+          // Ordonnanceur placé sur cette section (sans l'intro), pour que la suite vienne après elle.
+          sectionScheduler = vrMakeScheduler(false);
+          for (let i = 0; i < playableSectionOriginalIndex.length * 4 + 2; i++) { const n = sectionScheduler.decideNext(); if (!n || (n.type === 'section' && n.index === pIdx)) break; }
+          pausedResume = { kind: 'verticalRandom', origIdx, frac: clamp(Number(st.vr.frac) || 0, 0, 0.999) };
+        }
+      } else if (!isSequential && !isEmbrVert && !isVerticalRandom && Number.isFinite(Number(st.pos))) {
+        offsetAt = clamp(Number(st.pos), 0, progressMaxSec());
+        if (useQuantizedLoop && loops) offsetAt = clampSeekToLoopExit(offsetAt, { loopOutSec });
+      }
+      if (track.mode === 'vertical' && Number.isInteger(st.level) && profiles.length > 1) level = clamp(st.level, 0, profiles.length - 1);
+      resumeAudioContext();
+      playThisTrack(false, false);
+      if (after) after();
+      // Événements et curseurs par-dessus l'état de départ ; l'intensité ensuite (un curseur de structure la règle aussi).
+      resetFxTriggers();
+      (Array.isArray(st.triggers) ? st.triggers : []).forEach(x => { const id = x && typeof x === 'object' ? x.id : x; if (fxTriggerDefs.has(id)) setFxTrigger(id, true, 0.05, 'composer'); });
+      (Array.isArray(st.sliders) ? st.sliders : []).forEach(x => { if (x && fxSliders.some(s => s.id === x.id) && Number.isFinite(Number(x.value))) setFxSlider(x.id, clamp(Number(x.value), 0, 1), false); });
+      if (track.mode === 'vertical' && Number.isInteger(st.level) && !fxStructureSlider && profiles.length > 1) applyIntensityLevel(level, true);
+      refreshVoiceGains();
+      return true;
+    }
+    wrapper.lpReview = { state: lpReviewState, apply: lpReviewApply };
+  }
+
   // Vertical-random (fusionné le 30/07) : pas de recherche par glissement — avec plusieurs sections
   // potentiellement enchaînées dans un ordre mélangé, "une position dans le temps" n'a plus de sens
   // unique à faire glisser vers. La barre reste un indicateur visuel de progression dans la section en
@@ -7290,7 +7745,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
       return Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     }
     block.addEventListener('pointerdown', (e) => {
-      if (vrCurrentSectionOriginalIndex !== i) return;
+      if (vrCurrentSectionOriginalIndex !== i || vrSectionIsFree(i)) return;
       vrIsDraggingSeek = true;
       try { block.setPointerCapture(e.pointerId); } catch (err) {}
       if (vrBlockFillEls[i]) vrBlockFillEls[i].style.width = (fractionFromEvent(e) * 100) + '%';
@@ -7371,23 +7826,79 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     });
   });
 
+  // Tirage round robin : aléatoire sans rejouer deux fois de suite la même variation, ou avance
+  // séquentielle bouclée — selon le réglage propre à ce Sfx (même logique que le bloc de contenu Sfx).
+  function pickSfxVariation(sfx, bufs) {
+    const n = bufs.length;
+    let idx;
+    if (n <= 1) idx = 0;
+    else if (sfx.rrMode === 'sequential') {
+      idx = ((sfxLastIndexById[sfx.id] != null ? sfxLastIndexById[sfx.id] : -1) + 1) % n;
+    } else {
+      do { idx = Math.floor(Math.random() * n); } while (idx === sfxLastIndexById[sfx.id]);
+    }
+    sfxLastIndexById[sfx.id] = idx;
+    return idx;
+  }
+  /* ---- Sfx en boucle liés à un événement (06/12) ----
+     trigger.relations.loopsSfx : tant que l'événement est actif, ces Sfx tournent en boucle ; ils s'arrêtent en fondu avec lui, et
+     aussi à l'arrêt / la pause du morceau (la reprise les relance si l'événement est toujours actif). Pas de repère de capture :
+     l'export vidéo les redéduit des activations de l'événement (voir LayerCaptureRender.buildSfxLoops), comme les effets. */
+  const sfxLoops = new Map(); // « idÉvénement|idSfx » -> { src, g }
+  function startSfxLoop(triggerId, sfxId) {
+    const key = triggerId + '|' + sfxId;
+    if (sfxLoops.has(key)) return;
+    const sfx = SFX_LIBRARY_BY_ID[sfxId];
+    const bufs = sfx && sfxBuffersById[sfx.id];
+    if (!sfx || !bufs || !bufs.some(Boolean)) return;
+    const buf = bufs[pickSfxVariation(sfx, bufs)] || bufs.find(Boolean);
+    if (!buf) return;
+    resumeAudioContext();
+    const startAt = ctx.currentTime + SFX_START_LEAD_SEC;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true; src.loopStart = 0; src.loopEnd = buf.duration; // explicite : le journal de prise relit ces valeurs
+    // Sans spatialisation : un gain propre à la boucle, pour la couper en fondu (les Sfx spatialisés passent par leur voix et
+    // s'arrêtent net, en un instant très court).
+    let g = null, voice = null;
+    if (sfx.spatial && sfx.spatial.enabled) voice = connectSfxSource(src, sfx, fxSfxOverrideFor(sfx.id), startAt);
+    else { g = ctx.createGain(); g.gain.value = 1; src.connect(g); g.connect(ctx.destination); }
+    journalSfxVoice(src, voice, g);
+    src.start(startAt);
+    sfxLoops.set(key, { src, g });
+  }
+  function stopSfxLoop(key, fadeSec) {
+    const L = sfxLoops.get(key);
+    if (!L) return;
+    sfxLoops.delete(key);
+    const now = ctx.currentTime, f = fadeSec > 0 ? fadeSec : 0.05;
+    try {
+      if (L.g) { L.g.gain.cancelScheduledValues(now); L.g.gain.setValueAtTime(L.g.gain.value, now); L.g.gain.linearRampToValueAtTime(0, now + f); }
+      L.src.stop(L.g ? now + f + 0.02 : now + 0.03);
+    } catch (e) { /* source déjà arrêtée */ }
+  }
+  function stopSfxLoops(fadeSec) { [...sfxLoops.keys()].forEach(k => stopSfxLoop(k, fadeSec)); }
+  // Appelée à chaque changement d'état d'un événement (voir applyFxTriggerState).
+  function syncSfxLoopsFor(triggerId, active) {
+    const d = fxTriggerDefs.get(triggerId);
+    triggerLoopedSfxIds(d).forEach(sfxId => {
+      if (active) { if (playing) startSfxLoop(triggerId, sfxId); }
+      else stopSfxLoop(triggerId + '|' + sfxId, sfxLoopFadeOutSec(d));
+    });
+  }
+  // Reprise après une pause (ou un saut) : les événements encore actifs relancent leurs boucles.
+  function resumeSfxLoops() { fxRules.activeList().forEach(id => syncSfxLoopsFor(id, true)); }
+  // Un Sfx qui coupe un événement (« la potion de soin arrête Low life ») : passe par les règles, comme une bascule du compositeur.
+  function cutEventsForSfx(sfxId) {
+    triggersCutBySfx([...fxTriggerDefs.values()], sfxId).forEach(id => { if (fxRules.isActive(id)) setFxTrigger(id, false, null, 'composer'); });
+  }
   stingerBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       if (btn.disabled) return;
       const sfx = SFX_LIBRARY_BY_ID[btn.dataset.sfxId];
       const bufs = sfx && sfxBuffersById[sfx.id];
       if (!sfx || !bufs || !bufs.length) return;
-      // Tirage round robin : aléatoire sans rejouer deux fois de suite la même variation, ou avance
-      // séquentielle bouclée — selon le réglage propre à ce Sfx (même logique que le bloc de contenu Sfx).
-      const n = bufs.length;
-      let idx;
-      if (n <= 1) idx = 0;
-      else if (sfx.rrMode === 'sequential') {
-        idx = ((sfxLastIndexById[sfx.id] != null ? sfxLastIndexById[sfx.id] : -1) + 1) % n;
-      } else {
-        do { idx = Math.floor(Math.random() * n); } while (idx === sfxLastIndexById[sfx.id]);
-      }
-      sfxLastIndexById[sfx.id] = idx;
+      const idx = pickSfxVariation(sfx, bufs);
       const buf = bufs[idx];
       if (!buf) return;
       resumeAudioContext();
@@ -7395,7 +7906,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
       // ne dit pas quand tombe ce « dès que possible » (2 à 20 ms plus tard selon sa charge), si bien qu'aucun
       // enregistrement (outil vidéo, Figer) ne pouvait caler le Sfx exactement sur la musique. Inaudible à l'appui.
       const startAt = ctx.currentTime + SFX_START_LEAD_SEC;
-      if (sfx.duckMainTrack) duckMainTrack(buf.duration, startAt);
+      if (sfx.duckMainTrack) duckMainTrack(buf.duration, startAt, sfxDuckLevel(sfx));
       const src = ctx.createBufferSource();
       src.buffer = buf;
       // Curseurs liés à la position / reverb de ce Sfx : le son démarre à la position actuelle du curseur, puis suit ses
@@ -7417,6 +7928,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
       trackPublicEvent('stinger_play', Object.assign({ trackId: track.id, sfxId: sfx.id, variationIndex: idx },
         spatialVoice && spatialVoice.stepIndex != null ? { spatialStep: spatialVoice.stepIndex } : {}),
         Object.assign({ fileDuration: buf.duration, at: startAt }, spatialVoice && spatialVoice.__spUsed ? { spatial: spatialVoice.__spUsed } : {}));
+      cutEventsForSfx(sfx.id); // après la capture du Sfx : l'export rejoue la même coupure à cet instant
     });
   });
 
@@ -7444,6 +7956,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
   // section touchée n'est pas (encore) jouable, la mutation est alors simplement un no-op silencieux.
   vrSectionLoopSelectEls.forEach((sel, origIdx) => {
     if (!sel) return;
+    if (vrSectionIsFree(origIdx)) { sel.disabled = true; sel.value = ''; return; } // couches libres : pas de nombre de boucles
     sel.addEventListener('change', () => {
       const value = sel.value === '' ? null : parseInt(sel.value, 10);
       const j = playableSectionOriginalIndex.indexOf(origIdx);
@@ -7991,6 +8504,7 @@ function initHybridPlayer(track, wrapper, elementColors) {
     return i + 1 < sections.length ? i + 1 : -1;
   }
   function setPlayUI() {
+    if (playing) listenMeter.start(); else listenMeter.stop();
     playIcon.innerHTML = playing ? HYBRID_PAUSE_SVG : HYBRID_PLAY_SVG;
     stopBtn.style.display = (playing || paused) ? '' : 'none';
     statusEl.textContent = t(playing ? 'playingStatus' : paused ? 'pausedStatus' : 'readyStatus');
@@ -8069,6 +8583,7 @@ function initHybridPlayer(track, wrapper, elementColors) {
     resumeAudioContext();
     setDetailsExpanded(details, true);
   }
+  const listenMeter = createListenMeter(String(track.id));
   function play() {
     startChain();
     if (paused) {
@@ -8083,7 +8598,7 @@ function initHybridPlayer(track, wrapper, elementColors) {
       queuedAt = null;
       chosen = null;
       cur = 0;
-      trackPublicEvent('track_play', { trackId: track.id, mode: track.mode });
+      trackPublicEvent('track_play', { trackId: track.id, mode: track.mode, playId: listenMeter.newPlay() });
       startSection(0, startSoon());
       show(0);
     }
@@ -8200,6 +8715,23 @@ function initHybridPlayer(track, wrapper, elementColors) {
     layerCount: () => 0, layerKind: () => 'layers', layerLabels: () => null, layerAuto: () => 0, intensityLevel: () => 0, setIntensity() {},
     sequenceCount: () => 0, sequenceLabels: () => null, sequenceCurrent: () => -1, sequenceReachable: () => [], sequencePending: () => -1, goToSequence: () => false,
   };
+  // Relecture client (23/11) : la section entendue et l'état de son lecteur sont notés ; la remise en place se limite à relancer le
+  // morceau depuis le début (le chef d'orchestre ne sait pas encore démarrer au milieu d'une section).
+  wrapper.lpReview = {
+    state() {
+      const sec = sections[cur], p = players[cur];
+      const child = p && p.row.lpReview ? p.row.lpReview.state() : null;
+      const label = sec ? String(sec.label || (sec.track && sec.track.title) || '').trim() : '';
+      return { v: 1, mode: track.mode, t: child ? child.t : 0, where: [label, child && child.where].filter(Boolean).join(' · '), playing,
+        hybrid: { sectionIdx: cur, child } };
+    },
+    async apply(st) {
+      if (!st || st.mode !== track.mode) return false;
+      if (playing) stopAll();
+      play();
+      return true;
+    },
+  };
 }
 /* ---------------- Init ---------------- */
 
@@ -8236,7 +8768,68 @@ const NIGHT_MODE_VARS = {
   '--text-dim': '#9a9aa0', '--text-dimmer': '#707078', '--border': '#3a3a40'
 };
 const VISUAL_MODE_VAR_KEYS = ['--bg', '--bg-card', '--text', '--text-title', '--text-dim', '--text-dimmer', '--border', '--accent', '--accent-soft'];
-function applyVisualModes(customBg, customText, customTitleColor) {
+// ---- Couleurs secondaires tirées du thème (03/12) ----------------------------------------------------
+// Le thème ne réglait que fond / titres / contenu ; tout le reste (texte atténué de la bio et des blocs
+// texte, fond des cartes de couches, boutons S/M, bordures, curseurs de volume, barres de niveau, barre de
+// lecture, liens « Pack »...) restait sur les valeurs fixes de la feuille de style, pensées pour un fond
+// clair et la couleur bleue du site : illisible ou « pas raccord » sur un thème sombre comme Cramoisi.
+// Ici, un seul calcul pour tout le monde (AdReel, Pack, Collection, réglage par bloc) :
+//  - texte atténué : couleur du contenu en partie transparente (suit la couleur, s'adapte au fond) ;
+//  - fond sombre seulement : cartes et bordures tirées du fond et du contenu (sur fond clair, on garde le
+//    blanc et le gris clair d'origine, rien ne change pour les thèmes clairs) ;
+//  - couleur des commandes : réglage « Couleur des commandes » s'il existe, sinon la couleur des titres si
+//    elle est vraiment colorée (Cramoisi, Ambre, Néon...), sinon le bleu du site (thèmes neutres).
+function themeHexToRgb(hex) {
+  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(hex || '').trim());
+  if (!m) return null;
+  const full = m[1].length === 3 ? m[1].split('').map(c => c + c).join('') : m[1];
+  const n = parseInt(full, 16);
+  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+}
+function themeIsDark(hex) {
+  const c = themeHexToRgb(hex);
+  if (!c) return false;
+  const lin = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  return (0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b)) < 0.2;
+}
+function themeIsColorful(hex) {
+  const c = themeHexToRgb(hex);
+  if (!c) return false;
+  const max = Math.max(c.r, c.g, c.b), min = Math.min(c.r, c.g, c.b);
+  return max > 40 && (max - min) / max > 0.35;
+}
+// Couleurs calculées ici en valeurs simples (#rrggbb / rgba), jamais en color-mix() : les formes d'onde
+// sont dessinées dans des <canvas> qui relisent ces variables, et un canvas ignore color-mix() (tout
+// finissait dessiné de la même couleur, la progression devenait invisible).
+function themeMixHex(a, b, weightA) {
+  const ca = themeHexToRgb(a), cb = themeHexToRgb(b);
+  if (!ca || !cb) return null;
+  const m = k => Math.round(ca[k] * weightA + cb[k] * (1 - weightA)).toString(16).padStart(2, '0');
+  return '#' + m('r') + m('g') + m('b');
+}
+function themeAlpha(hex, alpha) {
+  const c = themeHexToRgb(hex);
+  return c ? 'rgba(' + c.r + ', ' + c.g + ', ' + c.b + ', ' + alpha + ')' : null;
+}
+function themeDerivedColorVars(bg, text, title, accent) {
+  const vars = {};
+  const put = (k, v) => { if (v) vars[k] = v; };
+  if (text) {
+    put('--text-dim', themeAlpha(text, 0.7));
+    put('--text-dimmer', themeAlpha(text, 0.45));
+  }
+  if (bg && text && themeIsDark(bg)) {
+    put('--bg-card', themeMixHex(bg, text, 0.88));
+    put('--border', themeMixHex(bg, text, 0.72));
+  }
+  const acc = themeHexToRgb(accent) ? accent : (themeIsColorful(title) ? title : null);
+  if (acc) {
+    put('--accent', acc);
+    put('--accent-soft', themeMixHex(acc, bg || '#ffffff', 0.2));
+  }
+  return vars;
+}
+function applyVisualModes(customBg, customText, customTitleColor, customAccent) {
   const root = document.documentElement;
   const contrastToggle = document.getElementById('contrastToggle');
   const nightToggle = document.getElementById('nightModeToggle');
@@ -8245,6 +8838,8 @@ function applyVisualModes(customBg, customText, customTitleColor) {
   VISUAL_MODE_VAR_KEYS.forEach(key => root.style.removeProperty(key));
   if (customBg) root.style.setProperty('--bg', customBg);
   if (customText) root.style.setProperty('--text', customText);
+  const derived = themeDerivedColorVars(customBg, customText, customTitleColor, customAccent);
+  Object.keys(derived).forEach(key => root.style.setProperty(key, derived[key]));
   if (customTitleColor) root.style.setProperty('--text-title', customTitleColor);
   if (nightOn) Object.keys(NIGHT_MODE_VARS).forEach(key => root.style.setProperty(key, NIGHT_MODE_VARS[key]));
   if (contrastOn) {
@@ -8255,15 +8850,15 @@ function applyVisualModes(customBg, customText, customTitleColor) {
   document.body.classList.toggle('high-contrast', contrastOn);
   document.dispatchEvent(new CustomEvent('layerpitch-contrast-changed'));
 }
-function setupContrastToggle(toggleId, customBg, customText, customTitleColor) {
+function setupContrastToggle(toggleId, customBg, customText, customTitleColor, customAccent) {
   const toggle = document.getElementById(toggleId);
   if (!toggle) return;
   let saved = false;
   try { saved = localStorage.getItem('layerpitch-high-contrast') === '1'; } catch (e) {}
   toggle.checked = saved;
-  applyVisualModes(customBg, customText, customTitleColor);
+  applyVisualModes(customBg, customText, customTitleColor, customAccent);
   toggle.addEventListener('change', () => {
-    applyVisualModes(customBg, customText, customTitleColor);
+    applyVisualModes(customBg, customText, customTitleColor, customAccent);
     try { localStorage.setItem('layerpitch-high-contrast', toggle.checked ? '1' : '0'); } catch (e) {}
   });
 }
@@ -8272,15 +8867,15 @@ function setupContrastToggle(toggleId, customBg, customText, customTitleColor) {
 // telle quelle, mais partage applyVisualModes() pour que les deux restent lisibles ensemble. Disponible
 // sur tout AdReel/Pack/Collection publié quel que soit le palier du compositeur -- un contrôle du
 // confort d'affichage du visiteur, pas une personnalisation du compositeur.
-function setupNightModeToggle(toggleId, customBg, customText, customTitleColor) {
+function setupNightModeToggle(toggleId, customBg, customText, customTitleColor, customAccent) {
   const toggle = document.getElementById(toggleId);
   if (!toggle) return;
   let saved = false;
   try { saved = localStorage.getItem('layerpitch-night-mode') === '1'; } catch (e) {}
   toggle.checked = saved;
-  applyVisualModes(customBg, customText, customTitleColor);
+  applyVisualModes(customBg, customText, customTitleColor, customAccent);
   toggle.addEventListener('change', () => {
-    applyVisualModes(customBg, customText, customTitleColor);
+    applyVisualModes(customBg, customText, customTitleColor, customAccent);
     try { localStorage.setItem('layerpitch-night-mode', toggle.checked ? '1' : '0'); } catch (e) {}
   });
 }
@@ -8610,6 +9205,11 @@ window.LayerPlayerCore = {
   triggerTargets,
   fxEffectChipsHtml,
   simulateTriggerRules,
+  sfxDuckLevel,
+  triggerLoopedSfxIds,
+  triggersCutBySfx,
+  sfxLoopSpans,
+  sfxLoopFadeOutSec,
   FX_SLIDER_PARAMS,
   fxSlidersValid,
   fxStructureZones,
@@ -8633,6 +9233,7 @@ window.LayerPlayerCore = {
   applyListenerYaw,
   setupContrastToggle,
   setupNightModeToggle,
+  themeDerivedColorVars,
   getModeLabel,
   setLang,
   setSfxLibrary,
@@ -8641,6 +9242,7 @@ window.LayerPlayerCore = {
   fetchAudio,
   fetchAudioBytes,
   createSectionPlaybackScheduler,
+  pickPoolIndex,
   PLAYABLE_MODES,
   WAVEFORM_STYLES,
   setWaveformStyle,

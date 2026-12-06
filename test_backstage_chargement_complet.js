@@ -20,6 +20,7 @@ const { loadBackstage } = require('./scripts/test-harness.js');
   btn.disabled = false;
   await ev('loadData(true)');
   check('lecture en panne : publication bloquée', btn.disabled === true);
+  check('lecture en panne : l\'infobulle explique le blocage', btn.title.length > 0);
   check('lecture en panne : erreur affichée', logText().includes('panne simulée'));
 
   doc.getElementById('log').textContent = '';
@@ -35,6 +36,9 @@ const { loadBackstage } = require('./scripts/test-harness.js');
   check('catalogue non vide : aucune erreur', !/not defined|is not a function|Cannot read/.test(logText()));
   check('catalogue non vide : chargement terminé', ev('dataLoadOk') === true);
   check('catalogue non vide : publication active', btn.disabled === false);
+  // Pendant un enregistrement le bouton est grisé : il ne doit plus parler du chargement, même après un changement de langue.
+  ev('applyI18n()');
+  check('chargement réussi : plus d\'infobulle de blocage', !btn.hasAttribute('title'));
 
   console.log(failures ? `\n${failures} échec(s)` : '\nTout est OK');
   process.exit(failures ? 1 : 0);

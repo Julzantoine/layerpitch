@@ -51,8 +51,8 @@ async function init() {
     document.documentElement.style.setProperty('--separator-color', separator.color);
     document.documentElement.style.setProperty('--separator-width', separator.thickness + 'px');
     container.classList.toggle('show-separators', !!separator.visible);
-    setupContrastToggle('contrastToggle', theme.bgColor, theme.contentColor);
-    setupNightModeToggle('nightModeToggle', theme.bgColor, theme.contentColor);
+    setupContrastToggle('contrastToggle', theme.bgColor, theme.contentColor, theme.titleColor);
+    setupNightModeToggle('nightModeToggle', theme.bgColor, theme.contentColor, theme.titleColor);
     if (pack.watermark) {
       const watermarkEl = document.createElement('div');
       watermarkEl.className = 'pack-watermark';

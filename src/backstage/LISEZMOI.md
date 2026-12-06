@@ -23,7 +23,9 @@ Les fichiers sont des **tranches de la même page**, collées dans l'ordre de le
 | 14e-editeurs-effets-triggers-curseurs.js | éditeurs d'effets, de triggers et de curseurs |
 | 14f-glisser-deposer-et-dossiers.js | glisser-déposer (dont Alt + glisser), dossiers des listes |
 | 14g-fichiers-et-blocs.js | fichiers (dépôt, état), migration et création des blocs d'AdReel |
+| 14h-menu-universel-moteur.js | menus à recherche, dossiers et tri (`data-lp-picker` sur un `<select>` suffit) |
 | 15-selecteur-de-morceaux.js | sélecteur de morceaux (bibliothèque -> AdReel ou pack) |
+| 15a-menu-universel.js | branchement du menu universel au Backstage (dossiers, dates de modification) |
 | 16-bibliotheque-de-morceaux.js | bibliothèque de morceaux (liste, dossiers) |
 | 17-duree-auto.js | durée automatique des fichiers |
 | 18-timeline-des-boucles.js | timeline des points de boucle, saut dans l'aperçu |
@@ -49,6 +51,10 @@ Les fichiers sont des **tranches de la même page**, collées dans l'ordre de le
 | 28-selecteur-de-collections.js | sélecteur de collections |
 | 29-selecteur-de-sfx.js | sélecteur de Sfx (bloc « Sfx ») et suite des blocs |
 | 30-packs.js | onglet Packs |
+| 41a-page-montage.js | nouvelle barre : cadre « Projet vidéo en cours » et onglets de la page Montage (disposition seulement) |
+| 33a-page-albums.js | nouvelle barre : page Albums encadrée (cadre, onglets par rubrique de l'éditeur d'albums commun) |
+| 31a-page-collections.js | nouvelle barre : page Collections encadrée (même cadre que les Packs) |
+| 30a-page-packs.js | nouvelle barre : page Packs encadrée (cadre « Pack en édition », onglets, « Tous les packs ») |
 | 31-collections.js | onglet Collections |
 | 32-apparence.js | apparence : thème général, réglages par bloc, partage, adresse de l'AdReel |
 | 33-onglet-albums.js | onglet Albums (vente d'Adaptive OST, version du compositeur) |
@@ -65,6 +71,8 @@ Les fichiers sont des **tranches de la même page**, collées dans l'ordre de le
 | 44-recherche-rapide.js | Cmd+P / Ctrl+P : recherche rapide (onglets, morceaux, Sfx, AdReels, packs, collections, albums), feu vert quick_search |
 | 45-exemples.js | exemples préchargés (4/11) : ajout au chargement, étiquette « Exemple », garde-fous (fichiers, protection, copie, pages publiques), « Retirer les exemples » |
 | 46-questions-de-profil.js | questions de profil en fin de visite (4/11), « Tes essentiels » en tête du menu Tutoriel, bouton « autre voie » |
+| 50-nouvelle-barre.js | nouvelle barre latérale « Ressources / Créations » (01/12, feu vert new_nav) : déplace les entrées existantes en sections repliables, retour à l'ancienne barre ; en-tête de la page AdReels (étape 2) |
+| 51-visites-nouvelle-barre.js | visites guidées et leçons adaptées à la nouvelle barre (textes « …Nav », onglets des pages encadrées, visite générale dans son ordre) |
 | 50-envois.js | suivi des envois : « Envoyer à… » (lien par destinataire), onglet Envois, liste à relancer (23/11) |
 | 90-fin.html | fin du script principal, petit script de fin, fermeture de la page |
 
