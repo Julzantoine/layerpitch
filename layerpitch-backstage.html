@@ -12,9 +12,9 @@
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
 <script src="https://unpkg.com/wasm-media-encoders@0.7.0/dist/umd/WasmMediaEncoder.min.js" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796493251327">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796571782805">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&display=swap">
-<link rel="stylesheet" href="layerpitch-logo.css?v=1796493251327">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1796571782805">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -2591,22 +2591,22 @@
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1796493251327"></script>
-<script src="layerpitch-i18n.js?v=1796493251327"></script>
-<script src="layerpitch-import-engine.js?v=1796493251327"></script>
-<script src="layerpitch-appearance.js?v=1796493251327"></script>
-<script src="layerpitch-font-picker.js?v=1796493251327"></script>
-<script src="layerpitch-album-shared.js?v=1796493251327"></script>
-<script src="layerpitch-album-editor.js?v=1796493251327"></script>
-<script src="layerpitch-shell.js?v=1796493251327"></script>
-<script src="layerpitch-social-icons.js?v=1796493251327"></script>
-<script src="layerpitch-notify.js?v=1796493251327"></script>
-<script src="layerpitch-image-resize.js?v=1796493251327"></script>
-<script src="layerpitch-version-check.js?v=1796493251327"></script>
-<script src="layerpitch-guide.js?v=1796493251327"></script>
-<script src="layerpitch-lesson-previews.js?v=1796493251327"></script>
-<script src="layerpitch-help.js?v=1796493251327"></script>
-<script src="player.js?v=1796493251327"></script>
+<script src="layerpitch-tuto.js?v=1796571782805"></script>
+<script src="layerpitch-i18n.js?v=1796571782805"></script>
+<script src="layerpitch-import-engine.js?v=1796571782805"></script>
+<script src="layerpitch-appearance.js?v=1796571782805"></script>
+<script src="layerpitch-font-picker.js?v=1796571782805"></script>
+<script src="layerpitch-album-shared.js?v=1796571782805"></script>
+<script src="layerpitch-album-editor.js?v=1796571782805"></script>
+<script src="layerpitch-shell.js?v=1796571782805"></script>
+<script src="layerpitch-social-icons.js?v=1796571782805"></script>
+<script src="layerpitch-notify.js?v=1796571782805"></script>
+<script src="layerpitch-image-resize.js?v=1796571782805"></script>
+<script src="layerpitch-version-check.js?v=1796571782805"></script>
+<script src="layerpitch-guide.js?v=1796571782805"></script>
+<script src="layerpitch-lesson-previews.js?v=1796571782805"></script>
+<script src="layerpitch-help.js?v=1796571782805"></script>
+<script src="player.js?v=1796571782805"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -7285,9 +7285,9 @@ function buildPreviewTrack(track) {
   // Pour les alternatives d'un groupe : un slot vide reste un choix possible du tirage (silence),
   // il ne doit JAMAIS être filtré du pool — sinon la taille du pool et les probabilités changent.
   const mapAlternative = (item) => {
-    if (item && item.pendingFile) return { label: item.label || '', localFile: item.pendingFile, volumeDb: item.volumeDb || 0 };
-    if (item && item.remoteFile) return { label: item.label || '', file: item.remoteFile, gain: item.gain || 1, volumeDb: item.volumeDb || 0 };
-    return { label: (item && item.label) || '', file: null, silence: (item && item.silence) || null };
+    if (item && item.pendingFile) return { label: item.label || '', localFile: item.pendingFile, volumeDb: item.volumeDb || 0, weight: item.weight || null };
+    if (item && item.remoteFile) return { label: item.label || '', file: item.remoteFile, gain: item.gain || 1, volumeDb: item.volumeDb || 0, weight: item.weight || null };
+    return { label: (item && item.label) || '', file: null, silence: (item && item.silence) || null, weight: (item && item.weight) || null };
   };
   // Comme mapItem, mais conserve le nombre de mesures (intro/segments du mode séquentiel) ET le texte de
   // présentation optionnel (descriptionFr/descriptionEn, affiché pendant que l'élément est audible, voir
@@ -8880,6 +8880,7 @@ function renderLibrary() {
                 <label style="margin-top:8px">${tr('labelFieldLabel')}</label><input type="text" placeholder="${tr('altLabelPlaceholder')}" data-pool-alt-field="label" data-ti="${ti}" data-si="${sci}" data-pi="${pi}" data-ai="${ai}" value="${escapeAttr(alt.label)}">
                 <label style="margin-top:8px" data-adv>${tr('altVolumeLabel')}</label><input data-adv type="number" step="0.5" min="-24" max="12" data-pool-alt-field="volumeDb" data-ti="${ti}" data-si="${sci}" data-pi="${pi}" data-ai="${ai}" value="${alt.volumeDb || 0}" style="max-width:120px">
                 <div class="hint-inline" data-adv>${tr('altVolumeHint')}</div>
+                ${currentUserIsAdmin ? `<div data-adv><label style="margin-top:8px">${tr('altWeightLabel')} · ${tr('fxAdminOnlyHint')}</label><input type="number" step="1" min="1" max="100" placeholder="50" data-pool-alt-field="weight" data-ti="${ti}" data-si="${sci}" data-pi="${pi}" data-ai="${ai}" value="${alt.weight || ''}" style="max-width:120px"><div class="hint-inline">${tr('altWeightHint')}</div></div>` : ''}
                 ${currentUserIsAdmin && section.freeLayers && !alt.pendingFile && !alt.remoteFile ? silenceDurationHtml(alt, ti, sci, pi, ai) : ''}
               `;
               const altCtrlHost = altRow.querySelector('[data-role="poolAltFileCtrl"]');
@@ -11502,6 +11503,10 @@ document.getElementById('libraryContainer').addEventListener('input', e => {
     const alt = library[ti].sections[si].pools[pi].alternatives[ai];
     if (e.target.dataset.poolAltField === 'label') alt.label = e.target.value;
     else if (e.target.dataset.poolAltField === 'volumeDb') alt.volumeDb = Math.min(Math.max(parseFloat(e.target.value) || 0, -24), 12);
+    else if (e.target.dataset.poolAltField === 'weight') {
+      const w = Math.round(parseFloat(e.target.value));
+      alt.weight = w > 0 ? Math.min(w, 100) : null; // vide = 50 (défaut)
+    }
     else if (e.target.dataset.poolAltField === 'silenceMode') {
       const mode = e.target.value === 'range' ? 'range' : 'fixed';
       if (((alt.silence && alt.silence.mode) || 'fixed') !== mode) { alt.silence = { ...(alt.silence || {}), mode }; renderLibrary(); }
@@ -11836,7 +11841,8 @@ function describeVerticalRandom(track) {
     const pools = (sec.pools || []).filter(p => (p.alternatives || []).some(a => a.remoteFile || a.pendingFile));
     const poolDescs = pools.map(p => {
       const alts = (p.alternatives || []).filter(a => a.remoteFile || a.pendingFile);
-      return `${p.label || 'sans nom'} (${alts.length} variante(s)${p.avoidImmediateRepeat ? ', anti-répétition immédiate' : ''})`;
+      const weights = alts.some(a => a.weight) ? `, poids ${alts.map(a => a.weight || 50).join('/')}` : '';
+      return `${p.label || 'sans nom'} (${alts.length} variante(s)${weights}${p.avoidImmediateRepeat ? ', anti-répétition immédiate' : ''})`;
     });
     if (sec.freeLayers) {
       lines.push(`  ${sci + 1}. "${secLabel}" (couches libres, sans tempo commun) : ${pools.length} pool(s) indépendant(s), chacun retire une variante quand son fichier se termine — ${poolDescs.join(', ')}.`);
@@ -11971,7 +11977,7 @@ function buildTrackSheetJson(track) {
         timing: sec.freeLayers ? null : { bpm: sec.bpm || 120, beatsPerBar: sec.beatsPerBar || 4, loopInBeat: sec.loopInBeat || 0, loopOutBeat: sec.loopOutBeat || 16, defaultMaxLoops: sec.maxLoops || null },
         pools: (sec.pools || []).map(p => ({
           label: p.label || '', avoidImmediateRepeat: !!p.avoidImmediateRepeat,
-          alternatives: (p.alternatives || []).filter(a => a.label || a.remoteFile || a.pendingFile).map(a => ({ label: a.label || '' }))
+          alternatives: (p.alternatives || []).filter(a => a.label || a.remoteFile || a.pendingFile).map(a => ({ label: a.label || '', ...(a.weight ? { weight: a.weight } : {}) }))
         }))
       };
     });
@@ -16270,7 +16276,7 @@ async function loadData(silent) {
           pools: (sec.pools || []).map(p => ({
             id: p.id || genId(), label: p.label || '', avoidImmediateRepeat: p.avoidImmediateRepeat !== false,
             referencesPoolId: p.referencesPoolId || null,
-            alternatives: (p.alternatives || []).map(a => ({ label: a.label || '', remoteFile: a.file || null, originalFileName: a.originalFileName || null, pendingFile: null, gain: a.gain || 1, volumeDb: a.volumeDb || 0, silence: a.silence || null })),
+            alternatives: (p.alternatives || []).map(a => ({ label: a.label || '', remoteFile: a.file || null, originalFileName: a.originalFileName || null, pendingFile: null, gain: a.gain || 1, volumeDb: a.volumeDb || 0, silence: a.silence || null, weight: a.weight || null })),
             fx: p.fx || null
           }))
         }));
@@ -18374,7 +18380,7 @@ function buildDataSnapshot(effectivePlan, publishedAt) {
         pools: sec.referencesSectionId ? [] : (sec.pools || []).map(p => ({
           id: p.id, label: p.label || '', avoidImmediateRepeat: p.avoidImmediateRepeat !== false,
           referencesPoolId: p.referencesPoolId || null,
-          alternatives: p.referencesPoolId ? [] : (p.alternatives || []).map(a => ({ label: a.label || '', file: a.remoteFile || null, localUrl: a.remoteFile ? null : pendingPreviewUrl(a.pendingFile), originalFileName: a.originalFileName || null, gain: a.gain || 1, volumeDb: a.volumeDb || 0, silence: a.silence || null })),
+          alternatives: p.referencesPoolId ? [] : (p.alternatives || []).map(a => ({ label: a.label || '', file: a.remoteFile || null, localUrl: a.remoteFile ? null : pendingPreviewUrl(a.pendingFile), originalFileName: a.originalFileName || null, gain: a.gain || 1, volumeDb: a.volumeDb || 0, silence: a.silence || null, weight: a.weight || null })),
           fx: p.fx || null
         }))
       })),
@@ -20379,7 +20385,7 @@ function nextLessonOf(lessonId) {
   return { lesson: next, n: num ? num[1] : j + 1 };
 }
 const GUIDE = window.LayerPitchGuide.create({
-  tr,
+  tr: guideTr, // textes « …Nav » avec la nouvelle barre (51-visites-nouvelle-barre.js)
   nextLesson: nextLessonOf,
   startLesson: id => startLesson(id),
   // Choix de fin de visite : dans le vrai compte, la leçon s'ouvre dans une nouvelle fenêtre (compte fictif), comme depuis le menu « Tutoriel ».
@@ -20445,7 +20451,7 @@ const GUIDE = window.LayerPitchGuide.create({
 // `guide` (état de la bulle en cours, ou null) reste lisible partout dans ce fichier comme avant.
 Object.defineProperty(window, 'guide', { get: () => GUIDE.state(), configurable: true });
 const guideStepTarget = GUIDE.stepTarget, guideStepIsDone = GUIDE.stepIsDone, guideGo = GUIDE.go, finishGuide = GUIDE.finish, renderGuideStep = GUIDE.render, guideTick = GUIDE.tick;
-function openGuide(kind, steps, lessonId) { GUIDE.open(kind, steps, lessonId); }
+function openGuide(kind, steps, lessonId) { GUIDE.open(kind, navAdaptSteps(kind, steps, lessonId), lessonId); }
 function closeBackstageTour() { GUIDE.close(); }
 // Fin de la visite, dans le mode tutoriel comme dans le vrai compte (27/10, demande de Jules-Antoine) : double choix, enchaîner sur la première leçon du moteur audio
 // ou sur celle de « Pitcher et vendre ». Chaque choix n'apparaît que si sa leçon est jouable ici.
@@ -20461,7 +20467,7 @@ function startBackstageTour() {
   // Questions de profil (4/11) : leur présence en fin de visite dépend des réponses déjà enregistrées, lues une fois.
   if (profileQuizOpen() && myOnboardingProfile === undefined && !tourProfileWaited) { tourProfileWaited = true; loadMyOnboardingProfile().then(startBackstageTour); return; }
   // Seules les zones réellement présentes à l'écran sont visitées (onglets réservés aux admins, bouton « Tutoriel » encore fermé, menu replié sur téléphone…).
-  const steps = TOUR_STEPS.filter(s => s.home ? homeOpen() && (!s.selector || document.querySelector(s.selector)) : (!s.selector || (tourTargetVisible(document.querySelector(s.selector)) && !(s.hideIf && s.hideIf()))));
+  const steps = navTourVisible(newNav ? navTourSteps() : TOUR_STEPS); // nouvelle barre : son propre ordre
   const choice = tourFinalStep(); // questions de profil / tes essentiels, ou le double choix d'avant (46-questions-de-profil.js)
   openGuide('tour', choice ? steps.concat(choice) : steps);
 }
@@ -20697,6 +20703,8 @@ var SECTION_TOURS = {
   packs: { key: 'stPacks', lesson: 'pack', example: 'pack', zones: [['#btnAddPack', 'Add'], ['#packsContainer', 'List']] },
   analytics: { key: 'stAnalytics', lesson: 'tracking', zones: [['#analyticsPresets', 'Period']] },
 };
+// Nouvelle barre : « Montage et versioning » a son entrée (mais le même onglet que « Vidéos »), donc sa propre mini-visite.
+const MONTAGE_TOUR = { key: 'stMontage', lesson: 'versioning', zones: [['.nn-montage-head', 'Project'], ['.nn-montage-tabs', 'Tabs']] };
 var sectionTourOpen = false; // vrai pendant une mini-visite : la fermeture ne vaut pas « visite générale faite » (voir onTourDone)
 function sectionToursOpen() { return !isTutoMode() && flagOpen('section_tours'); }
 function sectionToursSeen() {
@@ -20745,7 +20753,7 @@ function sectionTourExampleRow(listSelector) {
   return folder ? folder.closest('.org-folder-header') : null;
 }
 function sectionTourSteps(tab) {
-  const def = SECTION_TOURS[tab];
+  const def = tab === 'montage' ? MONTAGE_TOUR : SECTION_TOURS[tab];
   if (!def) return null;
   const usable = el => !!el && tourTargetVisible(el) && !el.classList.contains('is-disabled'); // une zone grisée (feu vert fermé) ne se montre pas
   const steps = [{ titleKey: def.key + 'Title', textKey: def.key + 'Text' }];
@@ -20768,16 +20776,18 @@ function sectionTourSteps(tab) {
   return steps;
 }
 function maybeOfferSectionTour(tab) {
-  if (!SECTION_TOURS || !SECTION_TOURS[tab] || !sectionToursOpen() || guide || sectionToursSeen().includes(tab)) return;
+  if (!SECTION_TOURS || !SECTION_TOURS[tab] || !sectionToursOpen() || guide || (tab !== 'videoLibrary' && sectionToursSeen().includes(tab))) return;
   // Laisse l'onglet se dessiner (listes, boutons) avant de viser ses zones ; si la personne est déjà repartie ailleurs, on n'ouvre rien.
   setTimeout(() => {
     const active = document.querySelector('.backstage-panel.active');
-    if (guide || !active || active.dataset.panel !== tab || sectionToursSeen().includes(tab)) return;
-    const steps = sectionTourSteps(tab);
+    if (guide || !active || active.dataset.panel !== tab) return;
+    const key = tab === 'videoLibrary' && newNav && document.querySelector('#panelVideoLibrary .video-subpanel[data-video-subpanel="capture"].active') ? 'montage' : tab;
+    if (sectionToursSeen().includes(key)) return;
+    const steps = sectionTourSteps(key);
     if (!steps) return;
-    sectionTourMarkSeen(tab);
+    sectionTourMarkSeen(key);
     sectionTourOpen = true;
-    openGuide('tour', steps, 'section:' + tab);
+    openGuide('tour', steps, 'section:' + key);
   }, 700);
 }
 /* ---------------- Recherche rapide Cmd+P / Ctrl+P (27/10) ----------------
@@ -21355,6 +21365,7 @@ function switchEssentialsPath(path) {
 const HOME_PREFS_LOCAL = 'lp_home_prefs_v1'; // repli (navigateur) : mêmes clés que profiles.home_prefs
 const HOME_ON_HINT = 'lp_home_on'; // « l'Accueil est ouvert pour moi » : choisit le bon onglet dès le chargement, avant que les feux verts soient connus
 const HOME_NEWS = [ // Nouveautés : { date: 'AAAA-MM-JJ', fr: { title, text }, en: { title, text }, tab? } — CHAQUE entrée est validée par Jules-Antoine avant d'être ajoutée
+  { date: "2026-11-23", fr: { title: "Aperçu du lien", text: "Choisis le titre, la description et l'image qui s'affichent quand quelqu'un colle le lien d'un de tes AdReels (messageries, mail, réseaux)." }, en: { title: "Link preview", text: "Choose the title, description and image shown when someone pastes the link to one of your AdReels (messaging apps, email, social media)." } },
   { date: "2026-11-19", fr: { title: "Versioning vidéo", text: "Rejoue un même montage avec d'autres morceaux ou Sfx, écoute chaque version sur la vidéo et fais-la relire par ton client." }, en: { title: "Video versioning", text: "Replay the same edit with other tracks or Sfx, listen to each version on the video and have your client review it." } },
   { date: "2026-11-19", fr: { title: "Mode simple ou avancé", text: "Garde un Backstage épuré : les options avancées sont masquées (« N options avancées masquées ») et un interrupteur dans l'Accueil les réaffiche." }, en: { title: "Simple or advanced mode", text: "Keep the Backstage clean: advanced options are hidden (\"N advanced options hidden\") and a switch on the Home page brings them back." } },
   { date: "2026-11-19", fr: { title: "Visites de section", text: "À la première ouverture d'une section (Contenu, Apparence, Bibliothèque, Sfx, Packs, Analytics), une bulle te propose une courte visite guidée." }, en: { title: "Section tours", text: "The first time you open a section (Content, Appearance, Library, Sfx, Packs, Analytics), a bubble offers a short guided tour." } },
@@ -21895,6 +21906,8 @@ var NAV_CHOICE_KEY = 'layerpitch_nav_choice'; // 'old' = la personne est revenue
 var NAV_CLOSED_KEY = 'layerpitch_nav_closed'; // sections repliées : ['resources', …]
 var newNav = null;                            // état quand la nouvelle barre est posée : { undo: [], sections: {}, head, tabs }
 var navAllowed = false;
+// Tutoriel public (?tuto, compte fictif) : suit la barre de ce navigateur. À passer à true le jour où « new_nav » est ouvert à tous.
+var NEW_NAV_IN_TUTO = false;
 var navInboxWired = false, navInboxItems = [];
 var NAV_ADREEL_TABS = ['content', 'appearance', 'manageAdreels'];
 var NAV_SECTIONS = [
@@ -22224,10 +22237,110 @@ function applyNavChoice() {
     const info = e.target.closest('.nn-info');
     if (info && window.lpShowHelp) window.lpShowHelp(info);
   });
-  navAllowed = !isTutoMode() && navStored(NAV_HINT_KEY) === '1';
+  navAllowed = navStored(NAV_HINT_KEY) === '1' || (isTutoMode() && NEW_NAV_IN_TUTO);
   applyNavChoice();
   Promise.resolve().then(() => { try { openFromAddress(); } catch (e) { console.error('openFromAddress', e); } });
 })();
+/* ---------------- Visites guidées et leçons avec la nouvelle barre (03/12, feu vert « new_nav ») ----------------
+ * La nouvelle barre et les pages encadrées déplacent des entrées, en renomment, et n'affichent qu'une rubrique à la fois. Les leçons et visites
+ * écrites pour l'ancienne barre ne changent pas : elles sont ADAPTÉES à l'ouverture, seulement quand la nouvelle barre est posée.
+ * - texte : la clé suffixée « Nav », si elle existe, remplace la clé d'origine ;
+ * - étapes : section de la barre dépliée, onglets des pages encadrées ouverts par un geste demandé, étapes sans objet retirées ;
+ * - visite générale : son propre parcours, dans l'ordre de la nouvelle barre.
+ * « function » partout : 43-visite-guidee.js les appelle avant que ce fichier soit lu. */
+function guideTr(key, vars) {
+  const nav = typeof newNav !== 'undefined' && newNav && key + 'Nav';
+  return nav && tr(nav) !== nav ? tr(nav, vars) : tr(key, vars);
+}
+
+// Cible dans une section repliée de la barre : on la déplie (sans enregistrer, le choix de la personne reste).
+function navRevealStep(step) {
+  const enter = step.enter;
+  return Object.assign({}, step, { enter: c => {
+    if (enter) enter(c);
+    if (!newNav || !step.selector) return;
+    const el = typeof step.selector === 'function' ? step.selector() : document.querySelector(step.selector);
+    const sec = el && el.closest && el.closest('.nn-section');
+    if (sec) navSetSectionOpen(sec.dataset.navSection, true);
+  } });
+}
+
+// Album : rubrique où se trouve chaque cible de la leçon (les onglets d'ALBUM_TABS).
+const NAV_ALBUM_TARGETS = [
+  [/data-ae-field="(title|presentationFr)"|data-ae-cover/, 'presentation'],
+  [/data-ae-addtrack|data-ae-trk|data-ae-record|data-ae-auto|data-role="auto|lpvt|data-tl/, 'tracks'],
+  [/data-ae-listen|data-ae-free/, 'listen'],
+  [/data-ae-rights/, 'rights'],
+  [/data-ae-field="priceInput"|data-ae-buyable/, 'sell'],
+];
+const NAV_ALBUM_TAB_KEYS = { presentation: 'Pres', tracks: 'Tracks', listen: 'Listen', rights: 'Rights', sell: 'Sell' };
+function navAlbumTabSteps(steps) {
+  const out = [];
+  let current = 'presentation'; // un album neuf s'ouvre sur la Présentation
+  steps.forEach(step => {
+    const src = String(step.selector || '');
+    const hit = NAV_ALBUM_TARGETS.find(([re]) => re.test(src));
+    // L'enregistrement est présent sur toutes les rubriques : il ne change pas d'onglet.
+    if (hit && src.includes('#albumsContainer') && hit[1] !== current) {
+      const tab = hit[1];
+      current = tab;
+      out.push({ selector: '#albumsContainer [data-action="select-album-entry"][data-entry="' + tab + '"]',
+        titleKey: 'lnAlb' + NAV_ALBUM_TAB_KEYS[tab] + 'Title', textKey: 'lnAlb' + NAV_ALBUM_TAB_KEYS[tab] + 'Text', skip: step.skip,
+        done: () => !!document.querySelector('#albumsContainer [data-action="select-album-entry"][data-entry="' + tab + '"].active') });
+    }
+    out.push(step);
+  });
+  return out;
+}
+
+// Vidéo : dans la nouvelle barre, « Montage et versioning » ouvre directement l'atelier (une étape au lieu de deux).
+const NAV_MONTAGE_LESSONS = ['versioning', 'versioning-pas'];
+function navLessonSteps(steps, lessonId) {
+  let out = steps;
+  if (NAV_MONTAGE_LESSONS.includes(lessonId)) {
+    out = out.filter(s => s.selector !== '#videoAtelierSoloItem').map(s => s.selector !== '.nav-item[data-tab="videoLibrary"]' ? s
+      : { selector: '#navItemMontage', titleKey: 'lnMontageTitle', textKey: 'lnMontageText', done: () => !!document.querySelector('#panelVideoLibrary .video-subpanel[data-video-subpanel="capture"].active') });
+  }
+  // « Packs » encadrée : le lien et le code d'intégration sont en haut de la page, plus dans « Diffusion ».
+  if (lessonId === 'embed') out = out.filter(s => s.titleKey !== 'leDistTitle');
+  if (lessonId === 'album') out = navAlbumTabSteps(out);
+  return out;
+}
+
+function navAdaptSteps(kind, steps, lessonId) {
+  if (!newNav) return steps;
+  return (kind === 'lesson' ? navLessonSteps(steps, lessonId) : steps).map(navRevealStep);
+}
+
+// Visite générale, dans l'ordre de la nouvelle barre. Les étapes communes avec l'ancienne sont reprises telles quelles (mêmes textes).
+function navTourSteps() {
+  const old = key => TOUR_STEPS.find(s => s.titleKey === key);
+  const sec = (key, name) => ({ selector: '.nn-section[data-nav-section="' + key + '"]', titleKey: 'tourSec' + name + 'Title', textKey: 'tourSec' + name + 'Text', enter: () => navSetSectionOpen(key, true) });
+  const onAdreel = step => Object.assign({}, step, { enter: () => openTab('content') });
+  return [
+    ...TOUR_STEPS.filter(s => s.titleKey === 'tourWelcomeTitle' || s.home),
+    sec('resources', 'Resources'),
+    old('tourLibraryTitle'), old('tourSfxTitle'),
+    Object.assign({}, old('tourVideoTitle'), { selector: '#navItemVideoLibrary' }),
+    sec('creations', 'Creations'),
+    { selector: '#navItemAdreels', titleKey: 'tourAdreelsNavTitle', textKey: 'tourAdreelsNavText' },
+    onAdreel(old('tourAdreelTitle')), onAdreel(old('tourContentTitle')), onAdreel(old('tourAppearanceTitle')), onAdreel(old('tourManageTitle')),
+    old('tourPacksTitle'), old('tourCollectionsTitle'), old('tourAlbumsTitle'),
+    { selector: '#navItemMontage', titleKey: 'tourMontageTitle', textKey: 'tourMontageText', hideIf: () => document.getElementById('navItemMontage').disabled },
+    sec('common', 'Common'),
+    sec('audience', 'Audience'),
+    old('tourPreviewTitle'), old('tourPublishTitle'), old('tourTutorialTitle'), old('tourAccountTitle'),
+  ];
+}
+// Zones présentes à l'écran PENDANT la visite : sections dépliées, en-tête et onglets AdReels montrés (le CSS les affiche pendant une bulle).
+function navTourVisible(steps) {
+  if (newNav) Object.keys(newNav.sections).forEach(k => navSetSectionOpen(k, true));
+  const had = document.body.classList.contains('lp-guide-active');
+  document.body.classList.add('lp-guide-active');
+  const kept = steps.filter(s => s.home ? homeOpen() && (!s.selector || document.querySelector(s.selector)) : (!s.selector || (tourTargetVisible(document.querySelector(s.selector)) && !(s.hideIf && s.hideIf()))));
+  if (!had) document.body.classList.remove('lp-guide-active');
+  return kept;
+}
 </script>
 <script type="text/javascript">
   // Bandeau de consentement cookies (Microsoft Clarity uniquement -- 17 septembre). RGPD/CNIL,

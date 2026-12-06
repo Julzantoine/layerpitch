@@ -493,7 +493,8 @@
       finishAt(mode, points, fadeSec) {
         chainFinishRequested = true;
         if (!playing) return;
-        const target = mode === 'beat' || mode === 'bar' || mode === 'point' ? chainNextExitSec(mode, points) : null;
+        // Couches libres : ni grille ni points de transition, la sortie passe par la fin demandée (fondu de la section libre).
+        const target = !vrFree && (mode === 'beat' || mode === 'bar' || mode === 'point') ? chainNextExitSec(mode, points) : null;
         if (target != null) chainCutAt(target, fadeSec);
         else chainRequestEnd();
       },

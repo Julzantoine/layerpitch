@@ -773,6 +773,10 @@ document.getElementById('libraryContainer').addEventListener('input', e => {
     const alt = library[ti].sections[si].pools[pi].alternatives[ai];
     if (e.target.dataset.poolAltField === 'label') alt.label = e.target.value;
     else if (e.target.dataset.poolAltField === 'volumeDb') alt.volumeDb = Math.min(Math.max(parseFloat(e.target.value) || 0, -24), 12);
+    else if (e.target.dataset.poolAltField === 'weight') {
+      const w = Math.round(parseFloat(e.target.value));
+      alt.weight = w > 0 ? Math.min(w, 100) : null; // vide = 50 (défaut)
+    }
     else if (e.target.dataset.poolAltField === 'silenceMode') {
       const mode = e.target.value === 'range' ? 'range' : 'fixed';
       if (((alt.silence && alt.silence.mode) || 'fixed') !== mode) { alt.silence = { ...(alt.silence || {}), mode }; renderLibrary(); }

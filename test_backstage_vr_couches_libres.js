@@ -43,6 +43,15 @@ const { loadBackstage } = require('./scripts/test-harness.js');
   type(field('silenceMax'), '8');
   check('l\'aperçu reçoit les durées (virgule acceptée)', window.eval('JSON.stringify(buildPreviewTrack(library[0]).sections[0].pools[0].alternatives[0].silence)') === '{"mode":"range","min":2.5,"max":8}');
 
+  // Poids par variation (30/11)
+  check('admin : champ « Poids » proposé, vide par défaut', !!field('weight') && field('weight').value === '');
+  type(field('weight'), '250');
+  check('poids borné à 100 et repris dans l\'aperçu', window.eval('buildPreviewTrack(library[0]).sections[0].pools[0].alternatives[0].weight') === 100);
+  type(field('weight'), '');
+  check('poids effacé : retour au défaut', window.eval('buildPreviewTrack(library[0]).sections[0].pools[0].alternatives[0].weight') === null);
+  window.eval("currentUserIsAdmin = false; renderLibrary();");
+  check('non-admin : pas de champ « Poids »', !field('weight'));
+
   window.close();
   if (failures) { console.log(failures + ' échec(s)'); process.exit(1); }
   console.log('Tout est bon.');

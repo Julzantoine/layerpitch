@@ -352,6 +352,38 @@ const read = f => fs.readFileSync(path.join(__dirname, f), 'utf-8');
   check('sans retour libre : aucune section jouée proposée', !rn.querySelector('.hybrid-branch-btn') && !rn.querySelector('.seq-map-node.selectable'));
   click(rn.querySelector('[data-role="stopBtn"]'));
 
+  // ---- Section en couches libres (30/11) : elle ne finit jamais seule, un passage ou une fin demandés la quittent tout de suite ----
+  const freeTrack = (id, n, extra) => ({ ...base, id, title: id, mode: 'vertical-random', layers: [], sections: [{ id: 'f1', label: 'f', freeLayers: true, pools: [{ id: id + 'p', label: 'P', alternatives: [{ label: 'a', localFile: file(n + '.wav', 3) }] }] }], ...extra });
+  const freeCase = async (label, extra, button) => {
+    starts.length = 0;
+    const key = label.replace(/\W/g, '');
+    const r = mount([
+      { id: 'a', label: 'A', maxLoops: 0, track: freeTrack('fr' + key, 'fr' + key, extra) },
+      { id: 'b', label: 'B', maxLoops: 0, track: stat('frb' + key, 'frb' + key, true, 0.5) },
+    ]);
+    await waitUntil(() => !rolePlay(r).disabled, 2000);
+    click(rolePlay(r));
+    await sleep(500);
+    click(button(r));
+    return r;
+  };
+  const nextButton = r => r.querySelector('[data-role="hybridNext"]');
+  const f1 = await freeCase('suite', null, nextButton);
+  check('couches libres : « Section suivante » passe à la suivante sans attendre la fin des fichiers', await waitUntil(() => firstStart('frbsuite.wav'), 1500));
+  check('couches libres : l\'affichage suit', await waitUntil(() => shown(f1) === 1, 2000));
+  click(f1.querySelector('[data-role="stopBtn"]'));
+  const f2 = await freeCase('outro', { outro: { label: 'o', localFile: file('frendfile.wav', 0.6) } }, nextButton);
+  check('couches libres : l\'outro est jouée', await waitUntil(() => firstStart('frendfile.wav'), 1500));
+  check('couches libres : la section suivante démarre après l\'outro', await waitUntil(() => firstStart('frboutro.wav'), 2000) && nearly(firstStart('frboutro.wav').when, firstStart('frendfile.wav').when + 0.6));
+  click(f2.querySelector('[data-role="stopBtn"]'));
+  starts.length = 0;
+  const f3 = mount([{ id: 'a', label: 'A', maxLoops: 0, track: freeTrack('frfin', 'frfin') }]);
+  await waitUntil(() => !rolePlay(f3).disabled, 2000);
+  click(rolePlay(f3));
+  await sleep(500);
+  click(nextButton(f3));
+  check('couches libres en dernière position : « Aller vers la fin » arrête le morceau après le fondu', await waitUntil(() => rolePlay(f3).querySelector('svg').innerHTML.includes('M8 5v14l11-7z'), 3500));
+
   console.log('\n' + (failures === 0 ? 'ALL CHECKS PASSED' : failures + ' CHECK(S) FAILED'));
   process.exit(failures === 0 ? 0 : 1);
 })().catch(e => { console.error('TEST THREW:', e); process.exit(1); });

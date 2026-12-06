@@ -458,9 +458,9 @@ function buildPreviewTrack(track) {
   // Pour les alternatives d'un groupe : un slot vide reste un choix possible du tirage (silence),
   // il ne doit JAMAIS être filtré du pool — sinon la taille du pool et les probabilités changent.
   const mapAlternative = (item) => {
-    if (item && item.pendingFile) return { label: item.label || '', localFile: item.pendingFile, volumeDb: item.volumeDb || 0 };
-    if (item && item.remoteFile) return { label: item.label || '', file: item.remoteFile, gain: item.gain || 1, volumeDb: item.volumeDb || 0 };
-    return { label: (item && item.label) || '', file: null, silence: (item && item.silence) || null };
+    if (item && item.pendingFile) return { label: item.label || '', localFile: item.pendingFile, volumeDb: item.volumeDb || 0, weight: item.weight || null };
+    if (item && item.remoteFile) return { label: item.label || '', file: item.remoteFile, gain: item.gain || 1, volumeDb: item.volumeDb || 0, weight: item.weight || null };
+    return { label: (item && item.label) || '', file: null, silence: (item && item.silence) || null, weight: (item && item.weight) || null };
   };
   // Comme mapItem, mais conserve le nombre de mesures (intro/segments du mode séquentiel) ET le texte de
   // présentation optionnel (descriptionFr/descriptionEn, affiché pendant que l'élément est audible, voir

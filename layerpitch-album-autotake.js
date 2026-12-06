@@ -357,9 +357,8 @@
         const picks = (section.pools || []).map((pool, poolIndex) => {
           const alts = pool.alternatives || [];
           if (!alts.length) return { poolIndex, altIndex: -1 };
-          let idx = Math.floor(R() * alts.length);
           const key = cur + ':' + poolIndex;
-          if (pool.avoidImmediateRepeat && alts.length > 1) while (idx === lastPick[key]) idx = Math.floor(R() * alts.length);
+          const idx = C().pickPoolIndex(alts, alts.length, pool.avoidImmediateRepeat ? lastPick[key] : undefined, R);
           lastPick[key] = idx;
           return { poolIndex, altIndex: idx };
         });
