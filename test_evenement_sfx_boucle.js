@@ -61,6 +61,14 @@ const { loadBackstage } = require('./scripts/test-harness.js');
   const p2 = CP.buildPlan(CP.materialize(events, fT2), { findTrack: fT2, findSfx }).plan;
   check('plan : sans relation, la potion ne coupe rien (LowLife dure jusqu\'à la fin de la capture, 9 s) et aucune boucle', p2.sfxLoops.length === 0 && p2.triggerChanges.filter(c => c.triggerId === 'LL').every(c => c.active || near(c.t, 9)));
 
+  // ---- intensité du ducking par Sfx ----
+  check('ducking : défaut 0,7 (30 %), réglage du Sfx pris tel quel, borné à 0,1–1', C.sfxDuckLevel({}) === 0.7 && C.sfxDuckLevel(null) === 0.7 && C.sfxDuckLevel({ duckLevel: 0.4 }) === 0.4 && C.sfxDuckLevel({ duckLevel: 0 }) === 0.1 && C.sfxDuckLevel({ duckLevel: 5 }) === 1);
+  const sfxD = { id: 'dk', base: 'https://m/dk/', alternatives: [{ file: 'd.ogg' }], duckMainTrack: true, duckLevel: 0.4 };
+  const sfxD0 = { id: 'dk0', base: 'https://m/dk/', alternatives: [{ file: 'd.ogg' }], duckMainTrack: true };
+  const fS = id => ({ dk: sfxD, dk0: sfxD0 })[id];
+  const pd = CP.buildPlan(CP.materialize([{ t: 0, name: 'track_play', detail: { trackId: 'dc' } }, { t: 1, name: 'stinger_play', detail: { trackId: 'dc', sfxId: 'dk', variationIndex: 0, fileDuration: 1 } }, { t: 3, name: 'stinger_play', detail: { trackId: 'dc', sfxId: 'dk0', variationIndex: 0, fileDuration: 1 } }], findTrack), { findTrack, findSfx: fS }).plan;
+  check('plan : chaque baisse porte le niveau de son Sfx (0,4 puis défaut 0,7)', pd.duckHits.length === 2 && pd.duckHits[0].level === 0.4 && pd.duckHits[1].level === 0.7);
+
   // ---- éditeur du Backstage ----
   const bs = await loadBackstage({ scripts: ['layerpitch-i18n.js', 'layerpitch-notify.js', 'layerpitch-help.js', 'player.js'] });
   const w = bs.window, doc = w.document, ev = c => w.eval(c);
@@ -68,7 +76,7 @@ const { loadBackstage } = require('./scripts/test-harness.js');
   const data = { library: [{ id: 'dc', title: 'DC', mode: 'vertical', base: 'https://m/dc/', layers: [{ label: 'A', file: 'a.ogg' }], sfxIds: ['hb', 'potion'],
     fxTriggers: [{ id: 'LL', label: 'LowLife', target: { type: 'track' }, fx: {}, visible: true }] }],
     packs: [], collections: [], socials: [], adReels: [], customFonts: [],
-    sfxLibrary: [{ id: 'hb', title: 'Heartbeat', rrMode: 'random', alternatives: [{ label: 'a', file: 'a.ogg' }] }, { id: 'potion', title: 'Health Potion', rrMode: 'random', alternatives: [{ label: 'a', file: 'a.ogg' }] }] };
+    sfxLibrary: [{ id: 'hb', title: 'Heartbeat', rrMode: 'random', duckMainTrack: true, duckLevel: 0.5, alternatives: [{ label: 'a', file: 'a.ogg' }] }, { id: 'potion', title: 'Health Potion', rrMode: 'random', alternatives: [{ label: 'a', file: 'a.ogg' }] }] };
   w.fetchSiteData = async () => JSON.parse(JSON.stringify(data));
   ev("currentUserIsAdmin = true; myFlags = new Proxy({}, { get: () => true }); myEntitlements = new Proxy({}, { get: () => ({ allowed: true, level: 'saved', amount: null }) });");
   await ev('loadData(true)'); await settle();
@@ -83,6 +91,14 @@ const { loadBackstage } = require('./scripts/test-harness.js');
   check('cocher « Coupé par ce Sfx » enregistre la potion', JSON.stringify(rel().cutBySfx) === '["potion"]');
   check('la sauvegarde garde les deux champs (fxRelationsClean)', JSON.stringify(ev('fxRelationsClean(library[0].fxTriggers[0].relations)')) === '{"loopsSfx":["hb"],"cutBySfx":["potion"]}');
   tick(boxes('loopsSfx')[0], false); await settle();
+  check('la bibliothèque Sfx charge le niveau de ducking', ev('sfxLibrary[0].duckLevel') === 0.5 && ev('sfxLibrary[1].duckLevel') === null);
+  ev("manageSfxSelectedId = 'hb'; sfxSelectedEntry.set('hb', 'behavior'); uiSimpleActive = () => false; renderSfxLibrary()"); await settle();
+  const depth = doc.querySelector('[data-sfx-field="duckDepth"]');
+  check('fiche Sfx : « Baisse du morceau » affiche 50 % pour un niveau de 0,5', !!depth && depth.value === '50');
+  depth.value = '60'; depth.dispatchEvent(new w.Event('input', { bubbles: true })); await settle();
+  check('fiche Sfx : 60 % de baisse = niveau 0,4', Math.abs(ev('sfxLibrary[0].duckLevel') - 0.4) < 1e-9);
+  depth.value = ''; depth.dispatchEvent(new w.Event('input', { bubbles: true })); await settle();
+  check('fiche Sfx : champ vidé = valeur par défaut (niveau vide)', ev('sfxLibrary[0].duckLevel') === null);
   check('décocher retire le Sfx', rel().loopsSfx === undefined);
   ev('currentUserIsAdmin = false; renderLibrary()'); await settle();
   check('non admin : la section n\'apparaît pas', boxes('loopsSfx').length === 0);

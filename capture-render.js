@@ -181,7 +181,8 @@
       const dur = d.fileDuration != null ? d.fileDuration : (await getBuf(d.url)).duration;
       duckCmds = duckCmds.filter(c => c.t <= d.t);
       const restoreAt = d.t + Math.max(RP.duckAttack, dur / 2);
-      duckCmds.push({ t: d.t, target: RP.duckLevel, ramp: RP.duckAttack }, { t: restoreAt, target: RP.duckLevel, ramp: 0 }, { t: restoreAt, target: 1, ramp: RP.duckRelease });
+      const lvl = d.level != null ? d.level : RP.duckLevel;
+      duckCmds.push({ t: d.t, target: lvl, ramp: RP.duckAttack }, { t: restoreAt, target: lvl, ramp: 0 }, { t: restoreAt, target: 1, ramp: RP.duckRelease });
     }
     replayParam(musicBus.gain, window.LayerCapturePlan.automation(1, duckCmds, 0));
 

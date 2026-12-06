@@ -770,7 +770,7 @@
       // ne dit pas quand tombe ce « dès que possible » (2 à 20 ms plus tard selon sa charge), si bien qu'aucun
       // enregistrement (outil vidéo, Figer) ne pouvait caler le Sfx exactement sur la musique. Inaudible à l'appui.
       const startAt = ctx.currentTime + SFX_START_LEAD_SEC;
-      if (sfx.duckMainTrack) duckMainTrack(buf.duration, startAt);
+      if (sfx.duckMainTrack) duckMainTrack(buf.duration, startAt, sfxDuckLevel(sfx));
       const src = ctx.createBufferSource();
       src.buffer = buf;
       // Curseurs liés à la position / reverb de ce Sfx : le son démarre à la position actuelle du curseur, puis suit ses

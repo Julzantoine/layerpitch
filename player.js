@@ -689,6 +689,11 @@ let activeTrackId = null;
 const DUCK_ATTACK_SEC = 0.08;
 const DUCK_RELEASE_SEC = 1.2;
 const DUCK_LEVEL = 0.7;
+// Niveau du morceau pendant un Sfx (06/12) : réglage propre au Sfx (sfx.duckLevel, 0,1 à 1) ; vide = DUCK_LEVEL comme avant.
+function sfxDuckLevel(sfx) {
+  const v = sfx && sfx.duckLevel != null && sfx.duckLevel !== '' ? +sfx.duckLevel : NaN;
+  return Number.isFinite(v) ? Math.min(1, Math.max(0.1, v)) : DUCK_LEVEL;
+}
 const INTENSITY_RAMP_SEC = 1.4; // changement d'intensité (mode vertical)
 const VOICE_RAMP_SEC = 0.15; // muet / solo / volume d'une voix
 // Départ d'un moteur (lecture, reprise, saut, nouveau tirage) : TOUTES ses voix sont programmées sur un même instant, un
@@ -3708,14 +3713,15 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
   // Baisse plafonnée à 30% (DUCK_LEVEL = 0.7) : la descente reste rapide et nette, mais la remontée
   // démarre dès la moitié du Sfx et s'étale sur une rampe longue — quitte à se terminer après la fin du
   // Sfx lui-même, plutôt que la remontée courte et collée à la toute fin d'avant.
-  function duckMainTrack(sfxDurationSec, atTime) {
+  function duckMainTrack(sfxDurationSec, atTime, level) {
+    const lvl = level != null ? level : DUCK_LEVEL;
     if (lpFadeOutTimer) return; // le morceau s'éteint (fondu à l'arrêt) : le duck le ferait remonter
     const now = atTime != null ? atTime : ctx.currentTime;
     trackMasterGain.gain.cancelScheduledValues(now);
     trackMasterGain.gain.setValueAtTime(trackMasterGain.gain.value, now);
-    trackMasterGain.gain.linearRampToValueAtTime(DUCK_LEVEL, now + DUCK_ATTACK_SEC);
+    trackMasterGain.gain.linearRampToValueAtTime(lvl, now + DUCK_ATTACK_SEC);
     const restoreAt = now + Math.max(DUCK_ATTACK_SEC, sfxDurationSec / 2);
-    trackMasterGain.gain.setValueAtTime(DUCK_LEVEL, restoreAt);
+    trackMasterGain.gain.setValueAtTime(lvl, restoreAt);
     trackMasterGain.gain.linearRampToValueAtTime(1, restoreAt + DUCK_RELEASE_SEC);
   }
 
@@ -7736,7 +7742,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
       // ne dit pas quand tombe ce « dès que possible » (2 à 20 ms plus tard selon sa charge), si bien qu'aucun
       // enregistrement (outil vidéo, Figer) ne pouvait caler le Sfx exactement sur la musique. Inaudible à l'appui.
       const startAt = ctx.currentTime + SFX_START_LEAD_SEC;
-      if (sfx.duckMainTrack) duckMainTrack(buf.duration, startAt);
+      if (sfx.duckMainTrack) duckMainTrack(buf.duration, startAt, sfxDuckLevel(sfx));
       const src = ctx.createBufferSource();
       src.buffer = buf;
       // Curseurs liés à la position / reverb de ce Sfx : le son démarre à la position actuelle du curseur, puis suit ses
@@ -9018,6 +9024,7 @@ window.LayerPlayerCore = {
   triggerTargets,
   fxEffectChipsHtml,
   simulateTriggerRules,
+  sfxDuckLevel,
   triggerLoopedSfxIds,
   triggersCutBySfx,
   sfxLoopSpans,

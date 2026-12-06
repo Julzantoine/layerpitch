@@ -678,7 +678,7 @@
       sfxHits.push({ t: s.t, url: sfxUrl, sfx, track: findTrack(s.detail.trackId), durationOverride: s.detail.durationOverride || null,
         stepIndex: s.detail.spatialStep, spatial: s.detail.spatial || null });
       const duck = s.detail.duck !== undefined ? s.detail.duck : !!(sfx && sfx.duckMainTrack);
-      if (duck) master.push({ t: s.t, fileDuration: s.detail.fileDuration || null, url: sfxUrl });
+      if (duck) master.push({ t: s.t, fileDuration: s.detail.fileDuration || null, url: sfxUrl, level: sfx ? C().sfxDuckLevel(sfx) : undefined });
     });
 
     applyStopFades(voices, events);

@@ -214,6 +214,7 @@ async function loadData(silent) {
       tag: s.tag || '',
       rrMode: s.rrMode === 'sequential' ? 'sequential' : 'random',
       duckMainTrack: !!s.duckMainTrack,
+      duckLevel: s.duckLevel != null ? +s.duckLevel : null, // niveau du morceau pendant le Sfx (vide = 0,7)
       spatial: s.spatial || null,
       base: s.base || '', // dossier des fichiers (tutos : tuto/SFX/, exemples : celui de la source) -- lu par previewMediaBase()
       alternatives: (s.alternatives || []).map(a => ({ label: a.label || '', remoteFile: a.file, originalFileName: a.originalFileName || null, pendingFile: null })),

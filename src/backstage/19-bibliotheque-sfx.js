@@ -86,6 +86,10 @@ function renderSfxLibrary() {
             <input type="checkbox" data-sfx-field="duckMainTrack" data-si="${si}" ${sfx.duckMainTrack ? 'checked' : ''} style="width:auto;margin:0;">
             <span style="font-size:12px;color:var(--text-dimmer);">${tr('sfxDuckLabel')}</span>
           </label>
+          ${sfx.duckMainTrack ? `<label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--text-dimmer)" data-help="sfxDuck">
+            ${tr('sfxDuckDepthLabel')}
+            <input type="number" min="0" max="90" step="5" placeholder="30" data-sfx-field="duckDepth" data-si="${si}" value="${sfx.duckLevel != null ? Math.round((1 - sfx.duckLevel) * 100) : ''}" style="width:72px"> %
+          </label>` : ''}
         </div>
       </div>
     `;
