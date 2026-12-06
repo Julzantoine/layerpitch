@@ -121,6 +121,12 @@ document.getElementById('sfxLibraryContainer').addEventListener('input', e => {
   if (field) {
     const si = parseInt(e.target.dataset.si, 10);
     const sfx = sfxLibrary[si];
+    if (field === 'duckDepth') { // « Baisse du morceau (%) » -> niveau du gain maître ; vide = valeur par défaut (30 %)
+      const pct = parseFloat(e.target.value);
+      sfx.duckLevel = Number.isFinite(pct) ? Math.min(1, Math.max(0.1, Math.round((1 - pct / 100) * 1000) / 1000)) : null;
+      hasUnsavedEdits = true;
+      return;
+    }
     const value = (e.target.type === 'checkbox') ? e.target.checked : e.target.value;
     sfx[field] = value;
     hasUnsavedEdits = true;

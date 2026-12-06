@@ -22,8 +22,8 @@
   function journalVoice(src, g, chain) {
     if (take && take.pausedAt == null && src && src.__lpInfo) take.voices.push({ src, g, chain });
   }
-  function journalSfxVoice(src, spatialVoice) {
-    if (take && take.pausedAt == null && src && src.__lpInfo) take.sfx.push({ src, voice: spatialVoice || null });
+  function journalSfxVoice(src, spatialVoice, g) {
+    if (take && take.pausedAt == null && src && src.__lpInfo) take.sfx.push({ src, voice: spatialVoice || null, g: g || null });
   }
   trackTakeReaders[track.id] = () => {
     const J = take;
@@ -54,9 +54,10 @@
       fx: chain && chain.__lpMeta ? chain.__lpMeta : null,
       fxLog: chain && chain.__lpFxLog ? chain.__lpFxLog.map(([c, fx, r]) => [tt(c), fx, r]) : []
     }));
-    const sfx = J.sfx.filter(started).map(({ src, voice }) => {
+    const sfx = J.sfx.filter(started).map(({ src, voice, g }) => {
       const sp = voice && voice.__lpSpatial;
-      return Object.assign(base(src), { spatial: sp ? { sp: sp.sp, stepIndex: sp.stepIndex, calls: sp.calls.map(c => [tt(c[0])].concat(c.slice(1))) } : null });
+      // gain : le fondu d'une boucle d'événement (06/12) ; absent pour un Sfx joué une fois.
+      return Object.assign(base(src), { gain: g && g.gain.__lpLog ? param(g.gain.__lpLog) : null, spatial: sp ? { sp: sp.sp, stepIndex: sp.stepIndex, calls: sp.calls.map(c => [tt(c[0])].concat(c.slice(1))) } : null });
     });
     const masterLog = trackMasterGain.gain.__lpLog;
     const all = voices.concat(sfx);
@@ -80,14 +81,15 @@
   // Baisse plafonnée à 30% (DUCK_LEVEL = 0.7) : la descente reste rapide et nette, mais la remontée
   // démarre dès la moitié du Sfx et s'étale sur une rampe longue — quitte à se terminer après la fin du
   // Sfx lui-même, plutôt que la remontée courte et collée à la toute fin d'avant.
-  function duckMainTrack(sfxDurationSec, atTime) {
+  function duckMainTrack(sfxDurationSec, atTime, level) {
+    const lvl = level != null ? level : DUCK_LEVEL;
     if (lpFadeOutTimer) return; // le morceau s'éteint (fondu à l'arrêt) : le duck le ferait remonter
     const now = atTime != null ? atTime : ctx.currentTime;
     trackMasterGain.gain.cancelScheduledValues(now);
     trackMasterGain.gain.setValueAtTime(trackMasterGain.gain.value, now);
-    trackMasterGain.gain.linearRampToValueAtTime(DUCK_LEVEL, now + DUCK_ATTACK_SEC);
+    trackMasterGain.gain.linearRampToValueAtTime(lvl, now + DUCK_ATTACK_SEC);
     const restoreAt = now + Math.max(DUCK_ATTACK_SEC, sfxDurationSec / 2);
-    trackMasterGain.gain.setValueAtTime(DUCK_LEVEL, restoreAt);
+    trackMasterGain.gain.setValueAtTime(lvl, restoreAt);
     trackMasterGain.gain.linearRampToValueAtTime(1, restoreAt + DUCK_RELEASE_SEC);
   }
 

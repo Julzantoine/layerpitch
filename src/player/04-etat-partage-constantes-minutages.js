@@ -11,6 +11,11 @@ let activeTrackId = null;
 const DUCK_ATTACK_SEC = 0.08;
 const DUCK_RELEASE_SEC = 1.2;
 const DUCK_LEVEL = 0.7;
+// Niveau du morceau pendant un Sfx (06/12) : réglage propre au Sfx (sfx.duckLevel, 0,1 à 1) ; vide = DUCK_LEVEL comme avant.
+function sfxDuckLevel(sfx) {
+  const v = sfx && sfx.duckLevel != null && sfx.duckLevel !== '' ? +sfx.duckLevel : NaN;
+  return Number.isFinite(v) ? Math.min(1, Math.max(0.1, v)) : DUCK_LEVEL;
+}
 const INTENSITY_RAMP_SEC = 1.4; // changement d'intensité (mode vertical)
 const VOICE_RAMP_SEC = 0.15; // muet / solo / volume d'une voix
 // Départ d'un moteur (lecture, reprise, saut, nouveau tirage) : TOUTES ses voix sont programmées sur un même instant, un

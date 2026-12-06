@@ -17,7 +17,7 @@
       id: row.id, folderId: row.folder_id, title: row.title, protected: !!row.protected, exampleSourceId: row.example_source_id || null,
       descriptionFr: row.description_fr, descriptionEn: row.description_en,
       tag: row.tag || '',
-      rrMode: row.rr_mode, duckMainTrack: row.duck_main_track, base: row.base,
+      rrMode: row.rr_mode, duckMainTrack: row.duck_main_track, duckLevel: row.duck_level != null ? +row.duck_level : null, base: row.base,
       alternatives: row.alternatives,
       spatial: row.spatial || null,
     };

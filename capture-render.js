@@ -95,20 +95,49 @@
   // application des règles entre triggers (cascades temporisées, exclusions, conditions, coupures automatiques), avec
   // les mêmes règles que le lecteur (LayerPlayerCore.simulateTriggerRules). À instant égal, l'embranchement passe
   // avant le visiteur (il peut remplir une condition « Nécessite »). Un morceau sans trigger valide : tel quel.
-  function resolveTriggerChanges(visitorChanges, derivedChanges, findTrack) {
+  // stingerHits (06/12) : les Sfx joués [{t, trackId, sfxId}] -- un Sfx qui coupe un événement (relations.cutBySfx) devient, à cet
+  // instant, une coupure du compositeur, comme dans le lecteur.
+  function resolveTriggerChanges(visitorChanges, derivedChanges, findTrack, stingerHits) {
     const C = core();
     const byTrack = {};
     (visitorChanges || []).forEach(c => (byTrack[c.trackId] = byTrack[c.trackId] || []).push({ t: c.t, id: c.triggerId, active: c.active, source: 'visitor' }));
     (derivedChanges || []).forEach(c => (byTrack[c.trackId] = byTrack[c.trackId] || []).push({ t: c.t, id: c.triggerId, active: c.active, source: 'composer' }));
     const out = [];
+    const defsOf = trackId => { const track = findTrack(trackId); return track ? core().expandTriggerSteps(track.fxTriggers).filter(d => d && d.id && d.fx && C.fxTargetKeyFromTarget(d.target)) : []; };
+    (stingerHits || []).forEach(h => {
+      if (!byTrack[h.trackId]) return; // aucun événement n'a bougé sur ce morceau : rien à couper
+      C.triggersCutBySfx(defsOf(h.trackId), h.sfxId).forEach(id => byTrack[h.trackId].push({ t: h.t, id, active: false, source: 'composer' }));
+    });
     Object.keys(byTrack).forEach(trackId => {
       const track = findTrack(trackId);
-      const defs = track ? core().expandTriggerSteps(track.fxTriggers).filter(d => d && d.id && d.fx && C.fxTargetKeyFromTarget(d.target)) : [];
+      const defs = defsOf(trackId);
       const reqs = byTrack[trackId].sort((a, b) => (a.t - b.t) || ((a.source === 'composer' ? 0 : 1) - (b.source === 'composer' ? 0 : 1)));
       if (!defs.length) { reqs.forEach(r => out.push({ t: r.t, trackId, triggerId: r.id, active: r.active })); return; }
       C.simulateTriggerRules(defs, reqs).forEach(c => out.push({ t: c.t, trackId, triggerId: c.id, active: c.active }));
     });
     return out;
+  }
+
+  // Sfx en boucle liés à des événements (06/12) : à partir des changements d'état RÉELS (après règles), une plage par boucle --
+  // { t, stop, url, sfx, track, fadeOutSec }. stopTimes(trackId) : instants où le morceau s'arrête (la boucle s'y coupe).
+  function buildSfxLoops(triggerChanges, findTrack, findSfx, total, stopTimes) {
+    const C = core(), out = [];
+    const byTrack = {};
+    (triggerChanges || []).forEach(c => (byTrack[c.trackId] = byTrack[c.trackId] || []).push(c));
+    Object.keys(byTrack).forEach(trackId => {
+      const track = findTrack(trackId);
+      if (!track) return;
+      const defs = C.expandTriggerSteps(track.fxTriggers).filter(d => d && d.id);
+      if (!defs.some(d => C.triggerLoopedSfxIds(d).length)) return;
+      C.sfxLoopSpans(defs, byTrack[trackId], total, stopTimes ? stopTimes(trackId) : []).forEach(sp => {
+        const sfx = findSfx(sp.sfxId);
+        const alt = sfx && (sfx.alternatives || []).filter(a => a.file || a.localFile || a.localUrl)[0];
+        if (!alt || !alt.file) return;
+        out.push({ t: sp.start, stop: sp.stop, fadeOutSec: sp.fadeOutSec, sfx, track,
+          url: sfx.base + encodeURIComponent(alt.file) + (sfx.publishedAt ? '?v=' + encodeURIComponent(sfx.publishedAt) : '') });
+      });
+    });
+    return out.sort((a, b) => a.t - b.t);
   }
 
   // Rendu d'une capture de l'outil vidéo. Entrée : le plan de LayerCapturePlan.buildPlan --
@@ -152,7 +181,8 @@
       const dur = d.fileDuration != null ? d.fileDuration : (await getBuf(d.url)).duration;
       duckCmds = duckCmds.filter(c => c.t <= d.t);
       const restoreAt = d.t + Math.max(RP.duckAttack, dur / 2);
-      duckCmds.push({ t: d.t, target: RP.duckLevel, ramp: RP.duckAttack }, { t: restoreAt, target: RP.duckLevel, ramp: 0 }, { t: restoreAt, target: 1, ramp: RP.duckRelease });
+      const lvl = d.level != null ? d.level : RP.duckLevel;
+      duckCmds.push({ t: d.t, target: lvl, ramp: RP.duckAttack }, { t: restoreAt, target: lvl, ramp: 0 }, { t: restoreAt, target: 1, ramp: RP.duckRelease });
     }
     replayParam(musicBus.gain, window.LayerCapturePlan.automation(1, duckCmds, 0));
 
@@ -295,6 +325,26 @@
       src.start(hit.t);
       if (hit.durationOverride) src.stop(hit.t + hit.durationOverride);
     }
+    // Sfx en boucle d'un événement : tournent de l'activation à la coupure, avec le même fondu de sortie que le lecteur.
+    for (const lp of (plan.sfxLoops || [])) {
+      const buf = await getBuf(lp.url);
+      const src = oc.createBufferSource();
+      src.buffer = buf; src.loop = true; src.loopStart = 0; src.loopEnd = buf.duration;
+      const sp = lp.sfx && lp.sfx.spatial;
+      if (sp && sp.enabled) {
+        const voice = C.buildSpatialVoice(oc, sp, { duration: buf.duration, stepKey: lp.sfx, startTime: lp.t });
+        src.connect(voice.input);
+        src.start(lp.t); src.stop(Math.max(lp.t, lp.stop));
+      } else {
+        const g = oc.createGain();
+        const f = Math.min(lp.fadeOutSec || 0.05, Math.max(0, lp.stop - lp.t));
+        g.gain.setValueAtTime(1, lp.t);
+        g.gain.setValueAtTime(1, Math.max(lp.t, lp.stop - f));
+        g.gain.linearRampToValueAtTime(0, lp.stop);
+        src.connect(g); g.connect(sfxBus);
+        src.start(lp.t); src.stop(lp.stop + 0.02);
+      }
+    }
     return await oc.startRendering();
   }
 
@@ -414,7 +464,8 @@
           else if (cl[1] === 'rev') voice.setReverbDb(cl[2], cl[3], t);
           else if (cl[1] === 'bin') voice.setBinaural(cl[2]); // pas de version programmée : l'état final l'emporte
         });
-      } else src.connect(out);
+      } else if (s.gain) { const g = c.createGain(); replayParam(g.gain, s.gain, now0, t0); src.connect(g); g.connect(out); } // fondu d'une boucle d'événement
+      else src.connect(out);
       startSource(src, s, pl);
     }
     return { sources, out, end };
@@ -568,5 +619,5 @@
     return new Uint8Array([0x49, 0x44, 0x33, 3, 0, 0, (n >> 21) & 0x7F, (n >> 14) & 0x7F, (n >> 7) & 0x7F, n & 0x7F, ...frames]);
   }
 
-  window.LayerCaptureRender = { render, renderTake, playTake, encodeWav, encodeMp3, fxSegmentsToChanges, deriveBranchChanges, deriveSliderTriggerChanges, resolveTriggerChanges, SR };
+  window.LayerCaptureRender = { render, renderTake, playTake, encodeWav, encodeMp3, fxSegmentsToChanges, deriveBranchChanges, deriveSliderTriggerChanges, resolveTriggerChanges, buildSfxLoops, SR };
 })();

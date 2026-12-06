@@ -126,7 +126,7 @@ function buildDataSnapshot(effectivePlan, publishedAt) {
     sfxLibrary: sfxLibrary.map(s => ({
       id: s.id, title: s.title || '', descriptionFr: s.descriptionFr || '', descriptionEn: s.descriptionEn || '', tag: s.tag || '',
       rrMode: s.rrMode === 'sequential' ? 'sequential' : 'random',
-      duckMainTrack: !!s.duckMainTrack, base: s.base || '',
+      duckMainTrack: !!s.duckMainTrack, duckLevel: s.duckLevel != null && s.duckLevel !== '' ? +s.duckLevel : null, base: s.base || '',
       spatial: s.spatial || null,
       alternatives: (s.alternatives || []).filter(a => a.remoteFile || a.pendingFile).map(a => ({ label: a.label || '', file: a.remoteFile || null, localUrl: a.remoteFile ? null : pendingPreviewUrl(a.pendingFile), originalFileName: a.originalFileName || null })),
       folderId: s.folderId || null

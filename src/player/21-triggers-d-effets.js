@@ -140,6 +140,7 @@
     if (active && i < 0) fxActiveTriggerIds.push(id);
     else if (!active && i >= 0) fxActiveTriggerIds.splice(i, 1);
     else return;
+    syncSfxLoopsFor(id, active); // Sfx en boucle liés à l'événement (relations.loopsSfx)
     const chains = fxChainsFor(fxTriggerTargetKey.get(id));
     // Fondu d'ENTRÉE (fadeSec) et fondu de SORTIE, au retour à la normale (fadeOutSec ; vide = même durée que l'entrée) --
     // demande de Jules-Antoine (24/09).
