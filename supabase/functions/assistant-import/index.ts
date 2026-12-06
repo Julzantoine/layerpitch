@@ -13,7 +13,7 @@
 //   - Limites : 60 appels/min par jeton, 20 imports/jour par compte, 20 mauvais jetons/10 min par adresse IP.
 // Déploiement : npx supabase functions deploy assistant-import --no-verify-jwt
 import { AwsClient } from 'npm:aws4fetch@1.0.20';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.0';
 import { MAX_BODY_BYTES, PROGRAM_MIN_VERSION, compareVersions, dbErrorMessage, isUuid, isWavHeader, parseBearer, sha256Hex } from '../_shared/assistant-import-core.ts';
 
 const json = (body: unknown, status = 200, extra: Record<string, string> = {}) =>

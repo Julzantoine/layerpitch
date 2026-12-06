@@ -4,7 +4,7 @@
 // --no-verify-jwt : supabase functions deploy purge-assistant-imports --no-verify-jwt
 // Comme la porte, n'utilise la clé de service que pour des fonctions SQL (.rpc), jamais .from().
 import { AwsClient } from 'npm:aws4fetch@1.0.20';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.0';
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 const LIMIT = 500;
