@@ -240,3 +240,14 @@ body.high-contrast .contrast-toggle { color: var(--text); font-weight: 600; }
 .audio-file { margin: 10px 0; }
 .audio-file-title { font-size: 13px; color: var(--text-dim); margin-bottom: 4px; }
 .audio-file audio { width: 100%; }
+
+/* Carte interactive (5/12) : la carte reprend les couleurs de l'AdReel. */
+.reel-map { --accent: var(--play-btn-color, #2f80c0); --bg-card: var(--card-bg, var(--bg)); --accent-soft: transparent; --text-dim: var(--text); --text-dimmer: var(--text); --font-mono: monospace; --border: var(--separator-color, #8886); --seq-map-choice: #b8862e; --seq-map-success: #3c9a5f; }
+.reel-map .reel-map-open, .reel-map .btn { font: inherit; font-size: 13px; padding: 7px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-card); color: var(--text); cursor: pointer; }
+.reel-map .reel-map-open { display: block; width: 100%; padding: 40px 12px; font-size: 16px; }
+.reel-map .btn.primary { border-color: var(--accent); font-weight: 700; }
+.reel-map .card { margin: 0; } .reel-map .hint { font-size: 12px; opacity: .8; }
+.reel-map .bar { display: flex; flex-wrap: wrap; gap: 6px; }
+.reel-map .reel-map-bar { margin-bottom: 8px; } .reel-map select { font: inherit; padding: 5px 8px; }
+.reel-map .lm-viewer { background: var(--bg); }
+.reel-map .lm-canvas { height: min(60vh, 520px); }

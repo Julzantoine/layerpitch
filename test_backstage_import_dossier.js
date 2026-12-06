@@ -62,7 +62,7 @@ const { loadBackstage } = require('./scripts/test-harness.js');
 
   // ---- Question en langage clair : alternatives, niveaux, étapes ou boucles ? ----
   window.openFolderImportDialog({ name: 'Perc', files: ['Perc #1.wav', 'Perc #2.wav', 'Perc #3.wav'].map(F), ignored: [] });
-  check('question claire : 4 réponses possibles, aucune cochée', qa('[data-fi-radio]').length === 4 && qa('[data-fi-radio]').every(r => !r.checked));
+  check('question claire : 5 réponses possibles (plusieurs fichiers), aucune cochée', qa('[data-fi-radio]').length === 5 && qa('[data-fi-radio]').every(r => !r.checked));
   const radioLevels = q('[data-fi-radio="vertical"]'); radioLevels.checked = true; change(radioLevels, 'vertical');
   check('« niveaux d\'intensité » règle la structure et active « Continuer »', q('[data-fi="mode"]').value === 'vertical' && q('[data-fi-btn="go"]').disabled === false);
   const radioRandom = q('[data-fi-radio="vertical-random"]'); radioRandom.checked = true; change(radioRandom, 'vertical-random');
@@ -71,6 +71,18 @@ const { loadBackstage } = require('./scripts/test-harness.js');
   window.openFolderImportDialog({ name: 'Menu / Test Layering Vertical Random', files: menu, ignored: [] });
   check('nom du dossier explicite : pas de question, structure présélectionnée', qa('[data-fi-radio]').length === 0 && q('[data-fi="mode"]').value === 'vertical-random');
   click(q('[data-fi-btn="cancel"]'));
+
+  // ---- Plusieurs morceaux statiques d'un coup (un par fichier) ----
+  const nBatch = lib().length;
+  window.openFolderImportDialog({ name: '', files: ['Foret_120bpm_8M.wav', 'Grotte.wav', 'Village.wav'].map(F), ignored: [] });
+  check('plusieurs fichiers : option « 3 morceaux statiques » proposée', q('[data-fi="mode"] option[value="static-batch"]').textContent.includes('3 morceaux'));
+  const radioSep = q('[data-fi-radio="static-batch"]'); radioSep.checked = true; change(radioSep, 'static-batch');
+  check('morceaux indépendants : champ titre masqué', q('[data-fi-wrap="title"]').hidden === true);
+  click(q('[data-fi-btn="go"]'));
+  const made = lib().slice(nBatch);
+  check('3 morceaux statiques créés, une piste chacun', made.length === 3 && made.every(t => t.mode === 'static' && t.layers.length === 1 && t.layers[0].pendingFile));
+  check('titres lus dans les noms, tempo et mesures aussi', made.map(t => t.title).join('|') === 'Foret|Grotte|Village' && made[0].bpm === 120 && made[0].loopOutBeat === 32);
+  check('fenêtre refermée, premier morceau sélectionné', !q('.vrs-batch-overlay') && window.eval('manageLibrarySelectedId') === made[0].id);
 
   // ---- Vertical (une couche par fichier) ----
   const before = lib().length;

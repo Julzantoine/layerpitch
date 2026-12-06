@@ -1,4 +1,12 @@
 /* ---------------- Chargement (auto + manuel) ---------------- */
+// L'infobulle « bloqué tant que le chargement n'a pas réussi » est retirée dès qu'il a réussi : sinon elle
+// réapparaît à chaque enregistrement, quand le bouton est grisé pour une autre raison.
+function enablePublishButton() {
+  const btn = document.getElementById('btnPublish');
+  btn.disabled = false;
+  btn.removeAttribute('title');
+  btn.removeAttribute('data-i18n-title'); // sinon un changement de langue la remettrait
+}
 async function loadData(silent) {
   if (!silent) log(tr('loadingDataMsg'));
   try {
@@ -25,7 +33,7 @@ async function loadData(silent) {
       rememberPublishedCatalog();
       dataLoadOk = true; // absence légitime de data.json (premier lancement) -- pas un échec, publier est sûr
       syncBackstageWelcome();
-      document.getElementById('btnPublish').disabled = false;
+      enablePublishButton();
       return;
     }
 
@@ -56,6 +64,7 @@ async function loadData(silent) {
         sections = t.sections.map(sec => ({
           id: sec.id || genId(), label: sec.label || '',
           referencesSectionId: sec.referencesSectionId || null,
+          freeLayers: !!sec.freeLayers,
           bpm: sec.bpm || 120, beatsPerBar: sec.beatsPerBar || 4,
           startTrackBeat: sec.startTrackBeat || 0,
           loopInBeat: sec.loopInBeat || 0,
@@ -67,7 +76,7 @@ async function loadData(silent) {
           pools: (sec.pools || []).map(p => ({
             id: p.id || genId(), label: p.label || '', avoidImmediateRepeat: p.avoidImmediateRepeat !== false,
             referencesPoolId: p.referencesPoolId || null,
-            alternatives: (p.alternatives || []).map(a => ({ label: a.label || '', remoteFile: a.file || null, originalFileName: a.originalFileName || null, pendingFile: null, gain: a.gain || 1, volumeDb: a.volumeDb || 0 })),
+            alternatives: (p.alternatives || []).map(a => ({ label: a.label || '', remoteFile: a.file || null, originalFileName: a.originalFileName || null, pendingFile: null, gain: a.gain || 1, volumeDb: a.volumeDb || 0, silence: a.silence || null, weight: a.weight || null })),
             fx: p.fx || null
           }))
         }));
@@ -205,6 +214,7 @@ async function loadData(silent) {
       tag: s.tag || '',
       rrMode: s.rrMode === 'sequential' ? 'sequential' : 'random',
       duckMainTrack: !!s.duckMainTrack,
+      duckLevel: s.duckLevel != null ? +s.duckLevel : null, // niveau du morceau pendant le Sfx (vide = 0,7)
       spatial: s.spatial || null,
       base: s.base || '', // dossier des fichiers (tutos : tuto/SFX/, exemples : celui de la source) -- lu par previewMediaBase()
       alternatives: (s.alternatives || []).map(a => ({ label: a.label || '', remoteFile: a.file, originalFileName: a.originalFileName || null, pendingFile: null })),
@@ -306,7 +316,7 @@ async function loadData(silent) {
     rememberPublishedCatalog();
     dataLoadOk = true;
     syncBackstageWelcome();
-    document.getElementById('btnPublish').disabled = false;
+    enablePublishButton();
     log(tr('loadedSummary', { adreels: adReels.length, packs: packs.length, tracks: library.length }), 'ok');
   } catch (err) {
     log(tr('errorPrefix', { message: err.message }), 'err');

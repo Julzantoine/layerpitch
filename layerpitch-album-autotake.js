@@ -357,9 +357,8 @@
         const picks = (section.pools || []).map((pool, poolIndex) => {
           const alts = pool.alternatives || [];
           if (!alts.length) return { poolIndex, altIndex: -1 };
-          let idx = Math.floor(R() * alts.length);
           const key = cur + ':' + poolIndex;
-          if (pool.avoidImmediateRepeat && alts.length > 1) while (idx === lastPick[key]) idx = Math.floor(R() * alts.length);
+          const idx = C().pickPoolIndex(alts, alts.length, pool.avoidImmediateRepeat ? lastPick[key] : undefined, R);
           lastPick[key] = idx;
           return { poolIndex, altIndex: idx };
         });
@@ -511,7 +510,8 @@
       const dur = d.fileDuration != null ? d.fileDuration : (await measure(d.url));
       cmds = cmds.filter(c => c.t <= d.t);
       const restoreAt = d.t + Math.max(RP.duckAttack, dur / 2);
-      cmds.push({ t: d.t, target: RP.duckLevel, ramp: RP.duckAttack }, { t: restoreAt, target: RP.duckLevel, ramp: 0 }, { t: restoreAt, target: 1, ramp: RP.duckRelease });
+      const lvl = d.level != null ? d.level : RP.duckLevel;
+      cmds.push({ t: d.t, target: lvl, ramp: RP.duckAttack }, { t: restoreAt, target: lvl, ramp: 0 }, { t: restoreAt, target: 1, ramp: RP.duckRelease });
     }
     const duration = naturalEnd;
     if (opts.fade && opts.fade.sec > 0) {

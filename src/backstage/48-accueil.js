@@ -7,6 +7,7 @@
 const HOME_PREFS_LOCAL = 'lp_home_prefs_v1'; // repli (navigateur) : mêmes clés que profiles.home_prefs
 const HOME_ON_HINT = 'lp_home_on'; // « l'Accueil est ouvert pour moi » : choisit le bon onglet dès le chargement, avant que les feux verts soient connus
 const HOME_NEWS = [ // Nouveautés : { date: 'AAAA-MM-JJ', fr: { title, text }, en: { title, text }, tab? } — CHAQUE entrée est validée par Jules-Antoine avant d'être ajoutée
+  { date: "2026-11-23", fr: { title: "Aperçu du lien", text: "Choisis le titre, la description et l'image qui s'affichent quand quelqu'un colle le lien d'un de tes AdReels (messageries, mail, réseaux)." }, en: { title: "Link preview", text: "Choose the title, description and image shown when someone pastes the link to one of your AdReels (messaging apps, email, social media)." } },
   { date: "2026-11-19", fr: { title: "Versioning vidéo", text: "Rejoue un même montage avec d'autres morceaux ou Sfx, écoute chaque version sur la vidéo et fais-la relire par ton client." }, en: { title: "Video versioning", text: "Replay the same edit with other tracks or Sfx, listen to each version on the video and have your client review it." } },
   { date: "2026-11-19", fr: { title: "Mode simple ou avancé", text: "Garde un Backstage épuré : les options avancées sont masquées (« N options avancées masquées ») et un interrupteur dans l'Accueil les réaffiche." }, en: { title: "Simple or advanced mode", text: "Keep the Backstage clean: advanced options are hidden (\"N advanced options hidden\") and a switch on the Home page brings them back." } },
   { date: "2026-11-19", fr: { title: "Visites de section", text: "À la première ouverture d'une section (Contenu, Apparence, Bibliothèque, Sfx, Packs, Analytics), une bulle te propose une courte visite guidée." }, en: { title: "Section tours", text: "The first time you open a section (Content, Appearance, Library, Sfx, Packs, Analytics), a bubble offers a short guided tour." } },
@@ -75,13 +76,13 @@ let homeArrivalDone = false;
 let homeAppearanceHost = null;
 // « Personnaliser le menu » : la personne masque les entrées de la barre latérale dont elle ne se sert pas (prefs.menu_hidden).
 // Jamais masquables : Accueil, Contenu, Apparence. Une entrée déjà cachée par un feu vert n'est pas proposée.
-const HOME_MENU_KEEP = ['home', 'content', 'appearance'];
+const HOME_MENU_KEEP = ['home', 'content', 'appearance', 'navItemAdreels']; // AdReels (nouvelle barre) mène au cadre de l'AdReel : jamais masquable
 function homeMenuEntries() {
   return [...document.querySelectorAll('.backstage-sidebar a.nav-item, .backstage-sidebar button.nav-item')].map(el => {
     const key = el.dataset.tab || el.id;
     const label = (el.querySelector('[data-i18n]') || el).textContent.trim();
     return { el, key, label, flagHidden: el.hidden && !el.classList.contains('nav-user-hidden') };
-  }).filter(e => e.key && !HOME_MENU_KEEP.includes(e.key) && e.label && !e.el.classList.contains('nav-feedback-btn') && !e.el.classList.contains('nav-tuto-link') && !e.flagHidden);
+  }).filter(e => e.key && !HOME_MENU_KEEP.includes(e.key) && e.label && !e.el.classList.contains('nav-feedback-btn') && !e.el.classList.contains('nav-tuto-link') && !e.flagHidden && !e.el.closest('.nav-parked'));
 }
 function applyHomeMenu() {
   const hidden = homeOpen() ? ((homePrefs && homePrefs.menu_hidden) || []) : [];

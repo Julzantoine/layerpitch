@@ -184,8 +184,8 @@
             f => {
               loop.pendingFile = f;
               hasUnsavedEdits = true;
-              if (!loop.label || !loop.label.trim()) loop.label = titleFromFilename(f.name);
-              if (!track.title || !track.title.trim() || track.title === tr('defaultTrackTitle')) track.title = titleFromFilename(f.name);
+              if (!loop.label || !loop.label.trim()) loop.label = titleFromFilenameStrippingHints(f.name);
+              if (!track.title || !track.title.trim() || track.title === tr('defaultTrackTitle')) track.title = titleFromFilenameStrippingHints(f.name);
               renderLibrary();
               // Durée stockée par boucle, pas accumulée sur track.duration (24/08, même correctif que le
               // mode Vertical de la semaine dernière) -- nécessaire ici pour construire la règle de points
@@ -202,7 +202,7 @@
                   loop.transition.pendingFile = f;
                   loop.transition.duration = null; // nouveau fichier : la frise de la transition relit sa durée
                   hasUnsavedEdits = true;
-                  if (!loop.transition.label || !loop.transition.label.trim()) loop.transition.label = titleFromFilename(f.name);
+                  if (!loop.transition.label || !loop.transition.label.trim()) loop.transition.label = titleFromFilenameStrippingHints(f.name);
                   renderLibrary();
                 }, () => loop.transition.originalFileName);
             }
@@ -236,7 +236,7 @@
             const res = addFilesToEmbranchementLoops(track, files);
             hasUnsavedEdits = true;
             const first = files.find(f => !isTransitionFile(f.name)) || files[0];
-            if ((!track.title || !track.title.trim() || track.title === tr('defaultTrackTitle')) && first) track.title = titleFromFilename(first.name);
+            if ((!track.title || !track.title.trim() || track.title === tr('defaultTrackTitle')) && first) track.title = titleFromFilenameStrippingHints(first.name);
             renderLibrary();
             res.added.forEach(a => probeAudioDuration(a.file).then(dur => { a.loop.duration = dur; renderLibrary(); }));
             [...res.added.filter(a => a.transition).map(a => ({ loop: a.loop, file: a.transition })), ...res.attached].forEach(a =>
@@ -250,17 +250,17 @@
             const fileBars = flagOpen('bulk_drop') ? parseAudioFilenameHints(f.name).bars : null;
             const emptyLoop = emptyLoops[idx];
             if (emptyLoop) {
-              emptyLoop.label = titleFromFilename(f.name);
+              emptyLoop.label = titleFromFilenameStrippingHints(f.name);
               emptyLoop.pendingFile = f;
               if (fileBars) emptyLoop.bars = fileBars;
               return emptyLoop;
             }
-            const newLoop = { id: genId(), label: flagOpen('bulk_drop') ? titleFromFilenameStrippingHints(f.name) : titleFromFilename(f.name), bars: fileBars || 8, isInitial: track.loops.length === 0 && idx === 0, remoteFile: null, pendingFile: f, switchQuantize: 'immediate', autoReturnEnabled: false, autoReturnValue: 4, autoReturnUnit: 'bars', detourMode: 'once', endLoopButtonLabel: '', isDetour: false, cutStyle: 'fade', customCutFadeSec: null, transition: null };
+            const newLoop = { id: genId(), label: titleFromFilenameStrippingHints(f.name), bars: fileBars || 8, isInitial: track.loops.length === 0 && idx === 0, remoteFile: null, pendingFile: f, switchQuantize: 'immediate', autoReturnEnabled: false, autoReturnValue: 4, autoReturnUnit: 'bars', detourMode: 'once', endLoopButtonLabel: '', isDetour: false, cutStyle: 'fade', customCutFadeSec: null, transition: null };
             track.loops.push(newLoop);
             return newLoop;
           });
           hasUnsavedEdits = true;
-          if ((!track.title || !track.title.trim() || track.title === tr('defaultTrackTitle')) && files[0]) track.title = titleFromFilename(files[0].name);
+          if ((!track.title || !track.title.trim() || track.title === tr('defaultTrackTitle')) && files[0]) track.title = titleFromFilenameStrippingHints(files[0].name);
           renderLibrary();
           // Durée par boucle (24/08, même correctif que ci-dessus) -- chaque fichier déposé alimente la
           // duration de SA PROPRE boucle, pas un agrégat au niveau du morceau.
@@ -291,7 +291,7 @@
               layer.pendingFile = f;
               hasUnsavedEdits = true;
               if (li === 0 && (!track.title || !track.title.trim() || track.title === tr('defaultTrackTitle'))) {
-                track.title = titleFromFilename(f.name);
+                track.title = titleFromFilenameStrippingHints(f.name);
                 renderLibrary();
               }
               probeAudioDuration(f).then(dur => { layer.duration = dur; recomputeTrackDuration(track); renderLibrary(); });
@@ -305,14 +305,14 @@
           const emptyLayers = track.layers.filter(l => !l.pendingFile && !l.remoteFile);
           const touchedLayers = files.map((f, idx) => {
             const target = emptyLayers[idx];
-            const layerLabel = flagOpen('bulk_drop') ? titleFromFilenameStrippingHints(f.name) : titleFromFilename(f.name);
+            const layerLabel = titleFromFilenameStrippingHints(f.name);
             if (target) { target.pendingFile = f; target.label = layerLabel; return target; }
             const newLayer = { id: genId(), label: layerLabel, remoteFile: null, pendingFile: f };
             track.layers.push(newLayer);
             return newLayer;
           });
           hasUnsavedEdits = true;
-          if ((!track.title || !track.title.trim() || track.title === tr('defaultTrackTitle')) && files[0]) track.title = titleFromFilename(files[0].name);
+          if ((!track.title || !track.title.trim() || track.title === tr('defaultTrackTitle')) && files[0]) track.title = titleFromFilenameStrippingHints(files[0].name);
           renderLibrary();
           touchedLayers.forEach((layer, i) => {
             probeAudioDuration(files[i]).then(dur => { layer.duration = dur; recomputeTrackDuration(track); renderLibrary(); });

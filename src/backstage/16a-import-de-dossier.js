@@ -145,6 +145,44 @@ function openRoleGridDialog(opts) {
 }
 if (typeof window !== 'undefined') window.openRoleGridDialog = openRoleGridDialog;
 
+// Fiche de réglages dictée à l'assistant (28/11), déjà vérifiée par checkRecipe : posée sur un morceau à couches additives.
+function applyVerticalRecipe(track, layerFiles, recipe) {
+  const names = new Map((recipe.layers || []).map(l => [l.file, l.name]));
+  track.layers.forEach((l, i) => { const n = names.get(recipeFileKey(layerFiles[i].name)); if (n) l.label = n; });
+  if (recipe.bpm) track.bpm = recipe.bpm;
+  if (recipe.beatsPerBar || recipe.bpm) track.beatsPerBar = recipe.beatsPerBar || 4;
+  if (recipe.loopEngine === 'simple') track.loopEngine = 'simple';
+  else if (recipe.loopEngine === 'quantized' || recipe.loopEndBar) {
+    track.loopEngine = 'quantized';
+    track.startTrackBeat = 0;
+    if (recipe.introBars) track.loopInBeat = recipe.introBars * track.beatsPerBar;
+    if (recipe.loopEndBar) track.loopOutBeat = recipe.loopEndBar * track.beatsPerBar; // absente : fin du fichier
+    track.maxLoops = typeof recipe.loopCount === 'number' ? recipe.loopCount : null;
+  }
+  if (recipe.normalizeVolume !== undefined) track.normalizeVolume = recipe.normalizeVolume;
+  if (recipe.description) track.description = recipe.description;
+  if (recipe.tags) track.tags = recipe.tags.join(', ');
+  if (recipe.note) track.implementationNote = recipe.note;
+  if (recipe.control === 'slider' && track.layers.length >= 2) {
+    if (!fxOpen('rtpc')) { window.LayerPitchNotify.error(tr('importRecipeSliderClosed')); return; }
+    // Une couche écartée dans la fenêtre change le nombre de zones : les limites dictées ne valent plus, découpage égal.
+    const points = (recipe.sliderPoints || []).length === track.layers.length - 1 ? recipe.sliderPoints.map(v => v / 100) : [];
+    track.fxSliders = [{ id: genId(), label: recipe.sliderLabel || tr('importRecipeSliderName'), defaultValue: recipe.sliderStart !== undefined ? recipe.sliderStart / 100 : 1,
+      smoothSec: 0.15, visible: true, bindings: [], thresholds: [], intensity: { bounds: points } }];
+  }
+}
+// Ce que la fenêtre de confirmation montre de la fiche, pour que le compositeur le voie AVANT de créer le morceau.
+function recipeSummaryHtml(recipe) {
+  const bits = [];
+  if (recipe.control) bits.push(tr(recipe.control === 'slider' ? 'importRecipeSlider' : 'importRecipeButtons'));
+  if (recipe.loopEngine) bits.push(tr(recipe.loopEngine === 'simple' ? 'importRecipeSimple' : 'importRecipeQuantized'));
+  if (recipe.bpm) bits.push(recipe.bpm + ' BPM');
+  if (recipe.loopEndBar) bits.push(tr('importRecipeLoop', { from: (recipe.introBars || 0) + 1, to: recipe.loopEndBar }));
+  if (typeof recipe.loopCount === 'number') bits.push(tr('importRecipeCount', { n: recipe.loopCount }));
+  if (recipe.normalizeVolume) bits.push(tr('importRecipeNormalize'));
+  if (recipe.tags) bits.push(recipe.tags.join(', '));
+  return bits.length ? '<br><strong>' + tr('importRecipeIntro') + '</strong> ' + escapeHtml(bits.join(' · ')) : '';
+}
 // Vertical : une couche par fichier. Rien n'est supposé : chaque fichier est une couche, sauf ceux que le compositeur écarte.
 // Morceau statique : l'unique fichier devient la piste ; titre, tempo et mesures lus dans son nom comme au choix d'un fichier.
 function importFolderAsStatic(title, files) {
@@ -156,19 +194,52 @@ function importFolderAsStatic(title, files) {
   registerImportedTrack(track, 1);
   probeImportedDurations(track, [[layer, f]]);
 }
-function importFolderAsVertical(title, files) {
+// Plusieurs morceaux statiques d'un coup (01/12, demande de Jules-Antoine) : un morceau par fichier, titre / tempo / mesures lus
+// dans chaque nom. Les durées sont décodées l'une après l'autre : un gros lot n'ouvre pas des dizaines d'AudioContext à la fois.
+function importFilesAsStaticTracks(files) {
+  const pairs = files.map(f => {
+    const track = newFolderImportTrack(titleFromFilenameStrippingHints(f.name), 'static');
+    const layer = { id: genId(), label: track.title, remoteFile: null, pendingFile: f };
+    track.layers.push(layer);
+    applyStaticFileNameHints(track, f);
+    library.push(track);
+    return { track, layer, f };
+  });
+  manageLibrarySelectedId = pairs[0].track.id;
+  hasUnsavedEdits = true;
+  trackBackstageEvent('track_add', { via: 'folder_import', mode: 'static', count: files.length, batch: true });
+  renderLibrary();
+  if (blockTracksRefresh) blockTracksRefresh(); packTracksRefreshers.forEach(fn => fn());
+  window.LayerPitchNotify.info(tr('importStaticBatchDone', { n: files.length }));
+  const done = activeFolderImport; activeFolderImport = null;
+  if (done) done();
+  (async () => {
+    for (const { track, layer, f } of pairs) {
+      layer.duration = await probeAudioDuration(f);
+      recomputeTrackDuration(track);
+      renderLibrary();
+    }
+  })();
+}
+function importFolderAsVertical(title, files, recipe) {
+  if (recipe && recipe.layers) { // ordre dicté des couches
+    const rank = new Map(recipe.layers.map((l, i) => [l.file, i]));
+    files = files.slice().sort((a, b) => rank.get(recipeFileKey(a.name)) - rank.get(recipeFileKey(b.name)));
+  }
   openRoleGridDialog({
     title: tr('importFolderGroupedTitle', { title }), files, requiredRole: 'layer',
-    summary: tr('importFolderVerticalSummary', { files: files.length }),
+    summary: tr('importFolderVerticalSummary', { files: files.length }) + (recipe ? recipeSummaryHtml(recipe) : ''),
     roles: [{ value: 'layer', label: tr('importFolderRoleLayer') }, { value: 'skip', label: tr('vrsBatchSkipOption') }],
     defaultRole: () => 'layer',
     onConfirm: st => {
       const chosen = files.filter((f, i) => st.roles[i] === 'layer');
       const track = newFolderImportTrack(title, 'vertical');
       chosen.forEach(f => track.layers.push({ id: genId(), label: titleFromFilenameStrippingHints(f.name), remoteFile: null, pendingFile: f }));
+      if (recipe) applyVerticalRecipe(track, chosen, recipe);
       registerImportedTrack(track, chosen.length);
       probeImportedDurations(track, track.layers.map((l, i) => [l, chosen[i]]));
-      offerTrackTempoFromFilenames(track, chosen, true);
+      // Boucle dictée : rien à proposer ; moteur simple ou intro dictée : le tempo seul (les mesures des noms ne l'écrasent pas).
+      if (!(recipe && recipe.loopEndBar)) offerTrackTempoFromFilenames(track, chosen, !(recipe && (recipe.loopEngine === 'simple' || recipe.introBars)));
     }
   });
 }
@@ -363,7 +434,7 @@ function openFolderImportDialog(folder) {
   if (preset) { guess.mode = preset; guess.why = 'assistant'; }
   activeFolderImport = folder.onRegistered || null; // un import manuel ultérieur n'efface jamais une zone d'attente
   const noClue = !preset && guess.why !== 'name';
-  const state = { mode: noClue ? '' : guess.mode, title: folder.name || titleFromFilename(files[0].name) };
+  const state = { mode: noClue ? '' : guess.mode, title: folder.name || titleFromFilenameStrippingHints(files[0].name) };
   const overlay = document.createElement('div');
   overlay.className = 'vrs-batch-overlay';
   const modal = document.createElement('div');
@@ -371,16 +442,16 @@ function openFolderImportDialog(folder) {
   overlay.appendChild(modal);
   document.body.appendChild(overlay);
   const close = () => overlay.remove();
-  const optionLabel = { static: 'modeOptionStatic', 'vertical-random': 'modeOptionVerticalRandom', vertical: 'modeOptionVertical', sequential: 'modeOptionSequential', 'embranchement-vertical': 'modeOptionEmbranchementVertical' };
+  const optionLabel = { 'static-batch': 'importStaticBatchOption', static: 'modeOptionStatic', 'vertical-random': 'modeOptionVerticalRandom', vertical: 'modeOptionVertical', sequential: 'modeOptionSequential', 'embranchement-vertical': 'modeOptionEmbranchementVertical' };
   const ignored = folder.ignored || [];
   modal.innerHTML = `
     <h3>${tr('importFolderTitle')}</h3>
     <div class="hint-inline">${tr('importFolderSummary', { files: files.length, folder: escapeHtml(folder.name || '…') })}</div>
     <div class="vrs-batch-body">
-      <label>${tr('importFolderTitleLabel')}</label>
-      <input type="text" data-fi="title" value="${escapeAttr(state.title)}">
+      <div data-fi-wrap="title"><label>${tr('importFolderTitleLabel')}</label>
+      <input type="text" data-fi="title" value="${escapeAttr(state.title)}"></div>
       <label style="margin-top:12px">${tr('importFolderStructureLabel')}</label>
-      <select data-fi="mode">${noClue ? `<option value="" selected>${tr('importFolderChoosePlaceholder')}</option>` : ''}${(files.length === 1 ? ['static', ...FOLDER_IMPORT_MODES] : FOLDER_IMPORT_MODES).map(m => `<option value="${m}"${m === state.mode ? ' selected' : ''}>${tr(optionLabel[m])}</option>`).join('')}</select>
+      <select data-fi="mode">${noClue ? `<option value="" selected>${tr('importFolderChoosePlaceholder')}</option>` : ''}${[files.length === 1 ? 'static' : 'static-batch', ...FOLDER_IMPORT_MODES].map(m => `<option value="${m}"${m === state.mode ? ' selected' : ''}>${tr(optionLabel[m], { n: files.length })}</option>`).join('')}</select>
       <div class="hint-inline">${!noClue ? tr('importFolderGuess', { why: tr(preset ? 'importFolderWhy_assistant' : 'importFolderWhy_name') })
         : (guess.why === 'default' ? tr('importFolderNoClue')
         : (guess.why === 'transitionsUnclear' ? tr('importFolderNoClueTransition')
@@ -389,7 +460,7 @@ function openFolderImportDialog(folder) {
       ${noClue ? `
         <div class="vrs-batch-group" style="margin-top:12px">
           <div class="vrs-batch-group-head"><strong>${tr('importFolderWhatAreTheyTitle')}</strong></div>
-          ${[['vertical-random', 'importFolderWhatRandom'], ['vertical', 'importFolderWhatLevels'], ['sequential', 'importFolderWhatSteps'], ['embranchement-vertical', 'importFolderWhatLoops']].map(([m, k]) => `
+          ${[...(files.length > 1 ? [['static-batch', 'importFolderWhatSeparate']] : []), ['vertical-random', 'importFolderWhatRandom'], ['vertical', 'importFolderWhatLevels'], ['sequential', 'importFolderWhatSteps'], ['embranchement-vertical', 'importFolderWhatLoops']].map(([m, k]) => `
             <label class="vrs-batch-check"><input type="radio" name="fiWhat" data-fi-radio="${m}" style="width:auto;margin:0"><span>${tr(k)}</span></label>`).join('')}
         </div>` : ''}
       ${ignored.length ? `<div class="hint-inline" style="color:#b45309;margin-top:10px">${tr('importFolderIgnored', { list: escapeHtml(ignored.map(s => `${s.name} (${s.count})`).join(', ')) })}</div>` : ''}
@@ -399,18 +470,22 @@ function openFolderImportDialog(folder) {
       <button class="btn btn-small" type="button" data-fi-btn="cancel">${tr('cancel')}</button>
       <button class="btn btn-small btn-primary" type="button" data-fi-btn="go"${noClue ? ' disabled' : ''}>${tr('importFolderContinue')}</button>
     </div>`;
+  const syncTitle = () => { modal.querySelector('[data-fi-wrap="title"]').hidden = state.mode === 'static-batch'; }; // chaque morceau prend le nom de son fichier
+  syncTitle();
   modal.addEventListener('input', e => { if (e.target.dataset.fi === 'title') state.title = e.target.value; });
   modal.addEventListener('change', e => {
     if (e.target.dataset.fiRadio) { // réponse en langage clair : règle la structure (et la liste ci-dessus)
       state.mode = e.target.dataset.fiRadio;
       modal.querySelector('[data-fi="mode"]').value = state.mode;
       modal.querySelector('[data-fi-btn="go"]').disabled = false;
+      syncTitle();
       return;
     }
     if (e.target.dataset.fi !== 'mode') return;
     state.mode = e.target.value;
     modal.querySelectorAll('[data-fi-radio]').forEach(r => { r.checked = r.dataset.fiRadio === state.mode; });
     modal.querySelector('[data-fi-btn="go"]').disabled = !state.mode;
+    syncTitle();
   });
   modal.addEventListener('click', e => {
     const b = e.target.closest('[data-fi-btn]');
@@ -420,16 +495,19 @@ function openFolderImportDialog(folder) {
       state.mode = guess.mode;
       modal.querySelector('[data-fi="mode"]').value = guess.mode;
       modal.querySelector('[data-fi-btn="go"]').disabled = false;
+      syncTitle();
       return;
     }
     if (!state.mode) return; // rien choisi : on ne devine pas à sa place
     close();
     const title = (state.title || '').trim() || tr('defaultTrackTitle');
-    if (state.mode === 'static') importFolderAsStatic(title, files);
+    if (state.mode === 'static-batch') importFilesAsStaticTracks(files);
+    else if (state.mode === 'static') importFolderAsStatic(title, files);
     else if (state.mode === 'vertical-random') importFolderAsVerticalRandom(title, files);
     else if (state.mode === 'sequential') importFolderAsSequential(title, files);
     else if (state.mode === 'embranchement-vertical') importFolderAsEmbranchement(title, files);
-    else importFolderAsVertical(title, files);
+    // La fiche ne vaut que pour la structure pour laquelle elle a été écrite : changée à l'écran, elle est laissée de côté.
+    else importFolderAsVertical(title, files, state.mode === folder.presetMode ? folder.recipe : null);
   });
   overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
 }

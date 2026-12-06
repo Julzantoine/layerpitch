@@ -42,7 +42,7 @@
     <button class="btn btn-small" id="btnAdminPreviewReset" type="button" data-i18n="adminPreviewReset">Revenir en Admin</button>
   </div>
   <div class="page-top-row">
-    <h1 data-i18n="pageTitle">LayerPitch — Backstage</h1>
+    <h1 class="lp-logo-title"><span class="lp-logo" role="img" aria-label="LayerPitch"></span><span>Backstage</span></h1>
     <div class="global-actions-bar">
       <button class="btn" id="btnPreview" type="button" data-i18n-title="previewHint" data-i18n="previewBtn" title="Ouvre un aperçu en direct de tes modifications non publiées.">Prévisualiser</button>
       <button class="btn btn-primary" id="btnPublish" disabled data-i18n-title="publishDisabledUntilLoadHint" data-i18n="publishBtn" title="Désactivé tant que le chargement initial n'a pas réussi, pour éviter d'écraser les données déjà publiées.">Sauvegarder / publier</button>
@@ -92,6 +92,12 @@
               </select>
             </label>
           </div>
+          <!-- Mode démo (01/12, admin seulement) : ouvre dans un autre onglet le Backstage du tutoriel (?tuto, faux serveur local) :
+               compte fictif, rien n'est enregistré. Sert à filmer sans toucher au vrai compte. -->
+          <a class="account-menu-item" id="accountMenuDemo" href="layerpitch-backstage.html?tuto" target="_blank" rel="noopener" hidden>
+            <span class="account-menu-item-label"><svg class="account-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="13" rx="1.5"/><path d="M10 8.5l5 2.5-5 2.5z"/><path d="M8 21h8"/></svg><span data-i18n="accountMenuDemo">Mode démo (rien n'est enregistré)</span></span>
+            <svg class="account-menu-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5h5v5"/><path d="M19 5l-8 8"/><path d="M17 14v4.5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H10"/></svg>
+          </a>
           <div class="account-menu-sep"></div>
           <a class="account-menu-item" href="mon-compte.html" target="_blank" rel="noopener">
             <span class="account-menu-item-label"><svg class="account-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.2 18.2a6.5 6.5 0 0 1 11.6 0"/></svg><span data-i18n="accountMenuMyAccount">Mon compte</span></span>
@@ -177,7 +183,7 @@
       <div class="sidebar-adreel-group">
         <div class="nav-section-label" data-i18n="navSite">AdReel en édition</div>
         <div class="sidebar-adreel-selector">
-          <select id="adReelSelect"></select>
+          <select id="adReelSelect" data-lp-picker="adreel"></select>
           <div class="sidebar-adreel-actions">
             <button class="btn" id="btnAddAdReel" type="button" data-i18n-title="newAdreelTitle" data-i18n="addNew" title="Nouvel AdReel">+ Nouveau</button>
             <button class="btn btn-danger" id="btnDeleteAdReel" type="button" data-i18n-title="deleteAdreelTitle" data-i18n="deleteShort" title="Supprimer cet AdReel">Suppr.</button>
@@ -296,6 +302,10 @@
       <a class="nav-item" id="navLinkInvitations" href="invitation.html">
         <span class="nav-item-label"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM22 6l-10 7L2 6"/></svg><span data-i18n="navInvitations">Invitations</span></span>
       </a>
+      <!-- Achats d'un compte sans studio (03/12) ; avec un studio ouvert, c'est « Mes achats » de la rubrique Studio. -->
+      <a class="nav-item" id="navLinkLibrary" href="library.html" hidden>
+        <span class="nav-item-label"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/></svg><span data-i18n="navLibraryLink">Ma bibliothèque</span></span>
+      </a>
       <a class="nav-item" id="navLinkAccount" href="mon-compte.html">
         <span class="nav-item-label"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8"/></svg><span data-i18n="navMyAccount">Mon compte</span></span>
       </a>
@@ -305,6 +315,11 @@
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16a1 1 0 0 1 1 1V15a1 1 0 0 1-1 1H9.5l-4 4V16H4a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1z"/></svg>
           <span data-i18n="feedbackNavLabel">Faire un retour sur la version</span>
         </span>
+      </button>
+      <!-- Nouvelle barre (01/12, feu vert « new_nav ») : va-et-vient entre l'ancienne et la nouvelle (50-nouvelle-barre.js). -->
+      <button class="nav-switch" id="navSwitchBtn" type="button" hidden data-i18n-title="navSwitchTitle">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13l-3-3M17 17H4l3 3"/></svg>
+        <span data-i18n="navNewBar">Essayer la nouvelle barre</span>
       </button>
     </nav>
 
@@ -350,7 +365,7 @@
             <div style="display:flex;gap:10px;align-items:stretch;margin-bottom:14px">
               <button class="btn btn-small" id="btnImportFolder" type="button" data-i18n="importFolderBtn">Importer un dossier…</button>
               <input type="file" id="importFolderInput" webkitdirectory multiple hidden>
-              <div data-role="libraryFolderDrop" id="libraryFolderDrop" style="flex:1" data-i18n="importFolderDropHint">…ou dépose ici un dossier de fichiers audio</div>
+              <div data-role="libraryFolderDrop" id="libraryFolderDrop" style="flex:1" data-i18n="importFolderDropHint">…ou dépose ici un dossier ou des fichiers audio</div>
             </div>
           </div>
           <div class="seq-two-col">
@@ -520,7 +535,7 @@
         <div id="albumsContainer"></div>
         <div class="actions" style="margin-bottom:20px"><button class="btn btn-small" id="btnAddAlbum" data-i18n="addAlbum">+ Album</button></div>
 
-        <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--border)">
+        <div id="albumsLibraryBlock" style="margin-top:24px;padding-top:20px;border-top:1px solid var(--border)">
           <h3 style="margin:0 0 6px;font-size:14px" data-i18n="albumsLibraryTitle">Albums obtenus</h3>
           <div class="sub" data-i18n="albumsLibrarySub">Les albums que ton compte a obtenus.</div>
           <div id="albumsLibraryContainer"></div>
@@ -663,6 +678,7 @@
           <button class="btn btn-small" id="btnAddSfxBlock" data-adv data-i18n="addSfxBlock">+ Bloc Sfx</button>
           <button class="btn btn-small" id="btnAddContactBlock" data-i18n="addContactBlock">+ Bloc contact</button>
           <!-- Admin seulement jusqu'au feu vert 'adreel_socials' (28/09) : affiché par renderAdminOnlyPanels(). -->
+          <button class="btn btn-small" id="btnAddMapBlock" data-i18n="addMapBlock" hidden>+ Carte interactive</button>
           <button class="btn btn-small" id="btnAddSocialsBlock" data-adv data-i18n="addSocialsBlock" hidden>+ Bloc réseaux sociaux</button>
           <button class="btn btn-small" id="btnAddLinkPreviewBlock" data-adv data-i18n="addLinkPreviewBlock" hidden>+ Bloc aperçu du lien</button>
         </div>
@@ -785,6 +801,10 @@
               <div data-adv>
                 <label data-i18n="themePlayButtonColorLabel" data-help="playButtonColorAppearance">Couleur des boutons de lecture</label>
                 <input type="color" id="appThemePlayButtonColor">
+              </div>
+              <div data-adv>
+                <label data-i18n="themeAccentColorLabel" data-help="accentColorAppearance">Couleur des commandes</label>
+                <input type="color" id="appThemeAccentColor">
               </div>
             </div>
             <div style="margin-top:14px">
@@ -1070,19 +1090,20 @@
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1795463603134"></script>
-<script src="layerpitch-i18n.js?v=1795463603134"></script>
-<script src="layerpitch-import-engine.js?v=1795463603134"></script>
-<script src="layerpitch-appearance.js?v=1795463603134"></script>
-<script src="layerpitch-font-picker.js?v=1795463603134"></script>
-<script src="layerpitch-album-shared.js?v=1795463603134"></script>
-<script src="layerpitch-album-editor.js?v=1795463603134"></script>
-<script src="layerpitch-shell.js?v=1795463603134"></script>
-<script src="layerpitch-social-icons.js?v=1795463603134"></script>
-<script src="layerpitch-notify.js?v=1795463603134"></script>
-<script src="layerpitch-guide.js?v=1795463603134"></script>
-<script src="layerpitch-lesson-previews.js?v=1795463603134"></script>
-<script src="layerpitch-help.js?v=1795463603134"></script>
-<script src="player.js?v=1795463603134"></script>
-<script src="layerpitch-review-state.js?v=1795463603134"></script>
+<script src="layerpitch-tuto.js?v=1796582906099"></script>
+<script src="layerpitch-i18n.js?v=1796582906099"></script>
+<script src="layerpitch-import-engine.js?v=1796582906099"></script>
+<script src="layerpitch-appearance.js?v=1796582906099"></script>
+<script src="layerpitch-font-picker.js?v=1796582906099"></script>
+<script src="layerpitch-album-shared.js?v=1796582906099"></script>
+<script src="layerpitch-album-editor.js?v=1796582906099"></script>
+<script src="layerpitch-shell.js?v=1796582906099"></script>
+<script src="layerpitch-social-icons.js?v=1796582906099"></script>
+<script src="layerpitch-notify.js?v=1796582906099"></script>
+<script src="layerpitch-image-resize.js?v=1796582906099"></script>
+<script src="layerpitch-version-check.js?v=1796582906099"></script>
+<script src="layerpitch-guide.js?v=1796582906099"></script>
+<script src="layerpitch-lesson-previews.js?v=1796582906099"></script>
+<script src="layerpitch-help.js?v=1796582906099"></script>
+<script src="player.js?v=1796582906099"></script>
 <script>

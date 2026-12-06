@@ -58,8 +58,13 @@ function describeVerticalRandom(track) {
     const pools = (sec.pools || []).filter(p => (p.alternatives || []).some(a => a.remoteFile || a.pendingFile));
     const poolDescs = pools.map(p => {
       const alts = (p.alternatives || []).filter(a => a.remoteFile || a.pendingFile);
-      return `${p.label || 'sans nom'} (${alts.length} variante(s)${p.avoidImmediateRepeat ? ', anti-répétition immédiate' : ''})`;
+      const weights = alts.some(a => a.weight) ? `, poids ${alts.map(a => a.weight || 50).join('/')}` : '';
+      return `${p.label || 'sans nom'} (${alts.length} variante(s)${weights}${p.avoidImmediateRepeat ? ', anti-répétition immédiate' : ''})`;
     });
+    if (sec.freeLayers) {
+      lines.push(`  ${sci + 1}. "${secLabel}" (couches libres, sans tempo commun) : ${pools.length} pool(s) indépendant(s), chacun retire une variante quand son fichier se termine — ${poolDescs.join(', ')}.`);
+      return;
+    }
     const bpm = sec.bpm || 120, bpb = sec.beatsPerBar || 4;
     lines.push(`  ${sci + 1}. "${secLabel}" (${bpm} BPM, ${bpb} temps/mesure, boucle entre le temps ${sec.loopInBeat || 0} et le temps ${sec.loopOutBeat || 16}) : ${pools.length} pool(s) simultané(s) — ${poolDescs.join(', ')}.`);
   });
@@ -185,10 +190,11 @@ function buildTrackSheetJson(track) {
       }
       return {
         ...base,
-        timing: { bpm: sec.bpm || 120, beatsPerBar: sec.beatsPerBar || 4, loopInBeat: sec.loopInBeat || 0, loopOutBeat: sec.loopOutBeat || 16, defaultMaxLoops: sec.maxLoops || null },
+        ...(sec.freeLayers ? { freeLayers: true } : {}),
+        timing: sec.freeLayers ? null : { bpm: sec.bpm || 120, beatsPerBar: sec.beatsPerBar || 4, loopInBeat: sec.loopInBeat || 0, loopOutBeat: sec.loopOutBeat || 16, defaultMaxLoops: sec.maxLoops || null },
         pools: (sec.pools || []).map(p => ({
           label: p.label || '', avoidImmediateRepeat: !!p.avoidImmediateRepeat,
-          alternatives: (p.alternatives || []).filter(a => a.label || a.remoteFile || a.pendingFile).map(a => ({ label: a.label || '' }))
+          alternatives: (p.alternatives || []).filter(a => a.label || a.remoteFile || a.pendingFile).map(a => ({ label: a.label || '', ...(a.weight ? { weight: a.weight } : {}) }))
         }))
       };
     });
