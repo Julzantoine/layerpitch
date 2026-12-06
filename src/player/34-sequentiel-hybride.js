@@ -197,6 +197,7 @@ function initHybridPlayer(track, wrapper, elementColors) {
     return i + 1 < sections.length ? i + 1 : -1;
   }
   function setPlayUI() {
+    if (playing) listenMeter.start(); else listenMeter.stop();
     playIcon.innerHTML = playing ? HYBRID_PAUSE_SVG : HYBRID_PLAY_SVG;
     stopBtn.style.display = (playing || paused) ? '' : 'none';
     statusEl.textContent = t(playing ? 'playingStatus' : paused ? 'pausedStatus' : 'readyStatus');
@@ -275,6 +276,7 @@ function initHybridPlayer(track, wrapper, elementColors) {
     resumeAudioContext();
     setDetailsExpanded(details, true);
   }
+  const listenMeter = createListenMeter(String(track.id));
   function play() {
     startChain();
     if (paused) {
@@ -289,7 +291,7 @@ function initHybridPlayer(track, wrapper, elementColors) {
       queuedAt = null;
       chosen = null;
       cur = 0;
-      trackPublicEvent('track_play', { trackId: track.id, mode: track.mode });
+      trackPublicEvent('track_play', { trackId: track.id, mode: track.mode, playId: listenMeter.newPlay() });
       startSection(0, startSoon());
       show(0);
     }
@@ -405,5 +407,22 @@ function initHybridPlayer(track, wrapper, elementColors) {
     canRefreshPool: () => false, refreshPool: () => false,
     layerCount: () => 0, layerKind: () => 'layers', layerLabels: () => null, layerAuto: () => 0, intensityLevel: () => 0, setIntensity() {},
     sequenceCount: () => 0, sequenceLabels: () => null, sequenceCurrent: () => -1, sequenceReachable: () => [], sequencePending: () => -1, goToSequence: () => false,
+  };
+  // Relecture client (23/11) : la section entendue et l'état de son lecteur sont notés ; la remise en place se limite à relancer le
+  // morceau depuis le début (le chef d'orchestre ne sait pas encore démarrer au milieu d'une section).
+  wrapper.lpReview = {
+    state() {
+      const sec = sections[cur], p = players[cur];
+      const child = p && p.row.lpReview ? p.row.lpReview.state() : null;
+      const label = sec ? String(sec.label || (sec.track && sec.track.title) || '').trim() : '';
+      return { v: 1, mode: track.mode, t: child ? child.t : 0, where: [label, child && child.where].filter(Boolean).join(' · '), playing,
+        hybrid: { sectionIdx: cur, child } };
+    },
+    async apply(st) {
+      if (!st || st.mode !== track.mode) return false;
+      if (playing) stopAll();
+      play();
+      return true;
+    },
   };
 }

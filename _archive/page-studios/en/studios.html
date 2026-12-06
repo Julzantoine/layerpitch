@@ -1,25 +1,26 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="../affichage.js?v=1796592909587"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- Aperçu des liens (LinkedIn, WhatsApp...) : titre et description de la page ; image provisoire = la carte des chemins (à valider). -->
-<link rel="canonical" href="https://www.layerpitch.com/en/composers">
-<link rel="alternate" hreflang="fr" href="https://www.layerpitch.com/compositeurs">
-<link rel="alternate" hreflang="en" href="https://www.layerpitch.com/en/composers">
+<link rel="canonical" href="https://www.layerpitch.com/en/studios">
+<link rel="alternate" hreflang="fr" href="https://www.layerpitch.com/studios">
+<link rel="alternate" hreflang="en" href="https://www.layerpitch.com/en/studios">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="LayerPitch">
 <meta property="og:locale" content="en_GB">
-<meta property="og:url" content="https://www.layerpitch.com/en/composers">
-<meta property="og:title" content="LayerPitch — Composers &amp; sound designers">
-<meta property="og:description" content="An MP3 tells how your music sounds. LayerPitch shows how it works. Build an AdReel: your music system, playable live by the studio reading you.">
+<meta property="og:url" content="https://www.layerpitch.com/en/studios">
+<meta property="og:title" content="LayerPitch — Studios: music that immerses, work that flows">
+<meta property="og:description" content="LayerPitch is the space where your studio and your composers work on the music together: listen to the proposals, test them in your levels and validate everything before implementation.">
 <meta property="og:image" content="https://www.layerpitch.com/assets/og-carte-en.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="LayerPitch — Composers &amp; sound designers">
-<meta name="twitter:description" content="An MP3 tells how your music sounds. LayerPitch shows how it works. Build an AdReel: your music system, playable live by the studio reading you.">
+<meta name="twitter:title" content="LayerPitch — Studios: music that immerses, work that flows">
+<meta name="twitter:description" content="LayerPitch is the space where your studio and your composers work on the music together: listen to the proposals, test them in your levels and validate everything before implementation.">
 <meta name="twitter:image" content="https://www.layerpitch.com/assets/og-carte-en.png">
-<title>LayerPitch — Composers &amp; sound designers</title>
-<meta name="description" content="An MP3 tells how your music sounds. LayerPitch shows how it works. Build an AdReel: your music system, playable live by the studio reading you.">
+<title>LayerPitch — Studios: music that immerses, work that flows</title>
+<meta name="description" content="LayerPitch is the space where your studio and your composers work on the music together: listen to the proposals, test them in your levels and validate everything before implementation.">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
   :root {
@@ -72,7 +73,10 @@
   .nav-lang { font-family: var(--font-mono); font-size: 12px; color: var(--text-dimmer); }
   .nav-lang a { color: var(--text-dim); }
   .nav-lang a.active { color: var(--text); font-weight: 600; }
-  /* Studio/Fan nav placeholder (7 septembre) -- see landing.html for the full rationale. */
+  /* Branchement Studio/Fan (7 septembre) : réserve la place dans la nav pour les deux futures
+     landings dédiées (chantier "bascule bêta fermée -> lancement public", architecture actée le
+     même jour -- Compositeurs reste à la racine, Studio/Fan en pages sœurs). Grisé/non cliquable
+     tant que leur contenu n'est pas construit -- pas de lien vers une page vide. */
   .nav-links { display: flex; flex-wrap: wrap; gap: 2px 4px; flex: 1; margin-left: 20px; }
   .nav-links a { color: var(--text-dim); font-size: 13px; padding: 4px 8px; border-radius: 6px; }
   .nav-links a:hover { color: var(--accent); }
@@ -86,14 +90,14 @@
   }
   .hero h1 { font-size: clamp(30px, 6vw, 48px); font-weight: 700; font-style: italic; line-height: 1.22; position: relative; }
   .hero .sub { font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.04em; color: var(--text-dim); margin-top: 20px; position: relative; }
-  .hero .promise { font-family: var(--font-title); font-size: clamp(19px, 3.2vw, 28px); font-weight: 600; line-height: 1.3; color: var(--accent-dark); max-width: 30ch; margin: 36px auto 0; position: relative; }
-  .hero .lead { max-width: 560px; margin: 20px auto 0; color: var(--text-dim); font-size: 14.5px; position: relative; }
+  .hero .promise { font-family: var(--font-title); font-size: clamp(19px, 3.2vw, 28px); font-weight: 600; line-height: 1.3; color: var(--accent-dark); max-width: 30ch; margin: 28px auto 0; position: relative; }
 
-  /* ---- Path map (compact reproduction, in HTML/SVG rather than an image, of the backstage's
-       actual path map for the branching-sequential mode): Intro played -> Exploration in
-       progress -> 3 branches waiting on a choice -> convergence. Sub-branches deliberately
-       omitted to stay legible at landing-hero size -- full diagram supplied by Jules-Antoine
-       Sept 6, screenshot of the real backstage feature. ---- */
+  /* ---- Carte des chemins (remplace l'ancienne forme d'onde) -- reproduction compacte, en
+       HTML/SVG plutôt qu'une image, de la carte des chemins du backstage (mode séquentiel à
+       embranchement) : Intro joué -> Exploration en cours -> 3 embranchements en attente de choix
+       -> convergence. Sous-embranchements (Ambiance calme/intense, Intensité lvl1/2) volontairement
+       omis pour rester lisible à la taille d'un hero de landing page -- schéma complet fourni par
+       Jules-Antoine le 6 septembre, capture d'écran du backstage réel. ---- */
   .path-map {
     position: relative; margin: 32px auto 0; max-width: 620px; background: var(--bg-dark);
     border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 20px 18px 14px;
@@ -109,8 +113,6 @@
   .demo { text-align: center; padding: 16px 0 56px; }
   .demo p { max-width: 560px; margin: 0 auto 32px; color: var(--text-dim); font-size: 14.5px; }
   .demo .eyebrow { justify-content: center; }
-  .demo p.demo-more { margin: 34px auto 0; max-width: none; font-size: 13.5px; color: var(--text-dim); }
-  .demo-more span { display: block; margin-bottom: 12px; }
 
   /* ---- Social proof ---- */
   .proof { padding: 12px 0 60px; }
@@ -190,15 +192,8 @@
 
   footer { text-align: center; padding: 26px 24px 34px; font-family: var(--font-mono); font-size: 11px; color: var(--text-dimmer); background: var(--bg-dark); }
   footer, .cta-band { color: var(--text-on-dark-dim); }
-  /* Fenêtre proposée juste après l'envoi du formulaire (30/10) : faire le tutoriel public sans attendre l'invitation. */
-  .tuto-popup { border: 0; border-radius: 14px; padding: 28px; width: min(440px, calc(100vw - 32px)); background: var(--bg-card); color: var(--text); box-shadow: var(--shadow-card); text-align: left; }
-  .tuto-popup::backdrop { background: rgba(32,30,27,0.6); }
-  .tuto-popup h3 { font-family: var(--font-title); font-size: 21px; line-height: 1.25; margin: 0 0 10px; }
-  .tuto-popup p { font-size: 15px; line-height: 1.55; color: var(--text-dim); margin: 0 0 20px; }
-  .tuto-popup-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
-  .tuto-popup-later { background: none; border: 0; padding: 10px 12px; font: inherit; font-size: 14px; color: var(--text-dim); cursor: pointer; }
-  .tuto-popup-later:hover { color: var(--text); }
-  .cta-msg.ok a { color: inherit; }
+
+
 </style>
 </head>
 <body>
@@ -206,32 +201,26 @@
 <nav class="nav">
   <span class="nav-logo"><a href="./" style="color:inherit">LayerPitch</a></span>
   <div class="nav-links">
-    <a href="./about">About</a>
-    <a href="./composers" style="color:var(--accent)">Composers &amp; sound designers</a>
-    <a href="./studios">Studios</a>
+    <a href="./">Composers &amp; sound designers</a>
+    <a href="./studios" style="color:var(--accent)">Studios</a>
     <span class="nav-disabled" aria-disabled="true" title="Bientôt" style="color:var(--text-dimmer);cursor:default;opacity:.75;font-size:13px;padding:6px 10px">Audio catalog</span>
     <span class="nav-disabled" aria-disabled="true" title="Bientôt" style="color:var(--text-dimmer);cursor:default;opacity:.75;font-size:13px;padding:6px 10px">Pricing</span>
     <a href="./faq">FAQ</a>
   </div>
   <div class="nav-right">
-    <span class="nav-lang"><a href="../compositeurs">FR</a> / <a class="active" href="#">EN</a></span>
+    <span class="nav-lang"><a href="../studios">FR</a> / <a class="active" href="#">EN</a></span>
     <a class="nav-tuto" href="https://beta.layerpitch.com/tutoriels.html?lang=en" target="_blank" rel="noopener">Tutorials</a>
     <a class="nav-account" href="https://beta.layerpitch.com/bienvenue.html?lang=en">Log in</a>
   </div>
 </nav>
 
 <header class="hero wrap">
-  <h1>MP3 vs LayerPitch:<br>wooden sword vs full gear.</h1>
-  <div class="sub">Composers, sound designers: to level up in the game, you need to be geared up.</div>
-  <p class="promise">Let people hear your adaptive music react to the game: no integration, no middleware.</p>
-  <p class="lead">From pitch to OST, LayerPitch supports your adaptive music. Present it with an AdReel (Adaptive Reel), test it on the studio's gameplay, work together on the moodboard and the music map, then sell your assets and interactive OSTs.</p>
+  <h1>Music that immerses,<br>work that flows.</h1>
+  <p class="promise">Hear the music react in your levels before you implement it.</p>
+  <div class="sub">LayerPitch is the space where your studio and your composers work on the music together. With a suite of tools designed to smooth the workflow, listen to the musical proposals, play with them, test them in your levels and validate everything before implementation. You already have plenty to do… Save time.</div>
   <section class="demo">
-    <p>And since a picture is worth a thousand words, here's a demo AdReel: adjust the intensity, mute layers and explore the branches, just as a studio receiving your pitch would.</p>
-    <!-- Access behavior actually verified 09/06 (private window): this page loads with no account.
-         Cloudflare Access was removed from layerpitch-backstage.html on 09/07
-         (docs/infrastructure.md, Partie C) -- only admin.html still sits behind that wall. -->
-    <a class="btn btn-primary" href="https://beta.layerpitch.com/?adreel=demo-trusted-people&amp;lang=en" target="_blank" rel="noopener" onclick="window.umami && window.umami.track('landing_demo_click')">Try an AdReel yourself →</a>
-    <p class="demo-more"><span>And when a studio gets back to you?</span><a class="btn btn-secondary" href="https://beta.layerpitch.com/projet.html?demo&amp;lang=en" target="_blank" rel="noopener" onclick="window.umami && window.umami.track('landing_composer_projet_demo_click')">Explore a demo project →</a></p>
+    <p>And since a picture is worth a thousand words, here's a read-only demo project: browse the Moodboard, the videos, the music and the showcase the way your team would. No account needed.</p>
+    <a class="btn btn-primary" href="https://beta.layerpitch.com/projet.html?demo&lang=en" target="_blank" rel="noopener" onclick="window.umami && window.umami.track('landing_studio_demo_click')">Try a project yourself →</a>
   </section>
   <div class="path-map" aria-hidden="true">
     <div class="path-map-title">Path map — branching sequential mode</div>
@@ -287,79 +276,39 @@
 
 <section class="block wrap">
   <span class="eyebrow">Our approach</span>
-  <p>As video game composers, our job is to bring creative solutions to music and sound design problems, and to make the relationship between studios and sound smoother. During pitching or preproduction, linear music forces the studio to imagine what it would sound like once implemented, with the risk that it doesn't work and the whole proposal, implementation, test cycle has to start over, with all the time that wastes. With LayerPitch, that's all in the past. The system is built to make collaboration between composer and studio smoother, throughout the whole process.<br><br>No more successive builds, no more “Explo#1.8_LayerOne_Final_FINAL_more reverb#2”… LayerPitch holds the music and the video in all their states, versioning has never been easier and collaboration never so smooth…<br><br><strong>With LayerPitch, drop a simple link and explore all the music and all the videos in every form, automatically kept up to date.</strong></p>
+  <p>Every exchange about music or SFX costs time: you describe, propose, implement, test, start over. With LayerPitch, the studio and the composer or sound designer work in the same space, with tools designed to validate earlier, and so spend less.<br><br>No more successive builds, no more “Explo#1.8_LayerOne_Final_FINAL_more reverb#2”… The audio player holds the music in all its states, and versioning has never been easier.<br><br><strong>Drop a link and explore all the music and all the videos in every form, automatically kept up to date.</strong></p>
 </section>
 
 <section class="block wrap">
-  <span class="eyebrow">Present and test</span>
+  <span class="eyebrow">What changes</span>
   <ul class="features">
     <li tabindex="0">
-      <span class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 18V8M9 18V4M14 18v-9M19 18v-6"/></svg></span>
-      <span><strong>5 adaptive playback modes</strong><span class="desc">Loopable static, vertical layering, randomized layering, branching sequential, random sequential.</span></span>
-    </li>
-    <li tabindex="0">
-      <span class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8.5a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/><path d="M12 3v3M12 18v3M4.5 12h3M16.5 12h3"/></svg></span>
-      <span><strong>Live control</strong><span class="desc">The studio that receives your AdReel plays with the music, adjusting intensity, muting layers, exploring the branches themselves. It's simple, visual, and fascinating.</span></span>
-    </li>
-    <li tabindex="0">
-      <span class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 0 1 4-4h4a4 4 0 0 1 0 8h-1"/><path d="M15 12a4 4 0 0 1-4 4H7a4 4 0 0 1 0-8h1"/></svg></span>
-      <span><strong>Just a link</strong><span class="desc">No installation. It opens like a web page.</span></span>
-    </li>
-    <li tabindex="0">
-      <span class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.4 5.5L20 10l-4.4 3.6L17 19l-5-3.2L7 19l1.4-5.4L4 10l5.6-1.5z"/></svg></span>
-      <span><strong>Fully customizable</strong><span class="desc">Every AdReel can be styled entirely to your image, or to the studio you're targeting.</span></span>
-    </li>
-    <li tabindex="0">
-      <span class="feature-icon alt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></span>
-      <span><strong>Spatialized Sfx</strong><span class="desc">Stingers you can trigger over the music, to help players picture the game's sound world.</span></span>
-    </li>
-    <li tabindex="0">
-      <span class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span>
-      <span><strong>Follow-up on every send</strong><span class="desc">Who opened it, which layers were tested, for how long. Reach out at the right time, while it's still fresh.</span></span>
-    </li>
-  </ul>
-</section>
-
-<section class="block wrap">
-  <span class="eyebrow">Work with the studio</span>
-  <ul class="features">
-    <li tabindex="0">
-      <span class="feature-icon alt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></span>
-      <span><strong>Shared moodboard</strong><span class="desc">Gather references, images, videos, notes and tracks to set the sound direction before composing.</span></span>
+      <span class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
+      <span><strong>A shared Moodboard</strong><span class="desc">Gather references, images, videos, notes and tracks, and build the sound direction with your composer or sound designer before production. A clear line from the start means fewer revisions later.</span></span>
     </li>
     <li tabindex="0">
       <span class="feature-icon alt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span>
-      <span><strong>Interactive music map</strong><span class="desc">In a few clicks, build your level, drop music into each element and walk around it. The player's musical journey has never been so simple to design.</span></span>
+      <span><strong>An interactive music map</strong><span class="desc">In a few clicks, build your level, drop music into each element and take a walk through it. The player's musical journey has never been this easy to design.</span></span>
     </li>
     <li tabindex="0">
-      <span class="feature-icon alt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
-      <span><strong>Chat and timestamped comments</strong><span class="desc">Talk and comment directly on the music, at the exact moment.</span></span>
-    </li>
-    <li tabindex="0">
-      <span class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg></span>
+      <span class="feature-icon alt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h8"/></svg></span>
       <span><strong>Showcases</strong><span class="desc">Create as many showcases as you want for your game. Customize them for each publisher or type of audience. Add interactive music, but also videos, artwork and, of course… your Steam link!</span></span>
     </li>
     <li tabindex="0">
-      <span class="feature-icon alt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></span>
-      <span><strong>Video versioning</strong><span class="desc">In a few clicks, send your client several different pieces of music over a gameplay video.</span></span>
+      <span class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5"/><path d="M17 11a3 3 0 1 0 0-6M21 19c0-2-1.5-3.6-4-4.5"/></svg></span>
+      <span><strong>Collaborators, in one place</strong><span class="desc">Invite composers, sound designers and team members into the Project: discussion, notes on tracks and videos, centralized files. No more hunting for the latest version.</span></span>
     </li>
     <li tabindex="0">
-      <span class="feature-icon alt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>
-      <span><strong>Composers directory</strong><span class="desc">Studios find you and listen in one click.</span></span>
-    </li>
-  </ul>
-</section>
-
-<section class="block wrap">
-  <span class="eyebrow">Sell</span>
-  <ul class="features">
-    <li tabindex="0">
-      <span class="feature-icon alt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1"/></svg></span>
-      <span><strong>Audio asset sales</strong><span class="desc">For smaller budgets… Offer your music and sfx packs with a listening page you can share with a simple link.</span></span>
+      <span class="feature-icon alt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg></span>
+      <span><strong>Test without shipping a build</strong><span class="desc">Video versioning lets you quickly try which music, triggers and SFX work on the level you just built. No more sharing a build for every test.</span></span>
     </li>
     <li tabindex="0">
-      <span class="feature-icon alt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg></span>
-      <span><strong>Interactive OST sales</strong><span class="desc">The real original soundtracks of your games, in their interactive version. Once the game is out, showcase its music and sell it as an album.</span></span>
+      <span class="feature-icon alt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11L21 7H6"/></svg></span>
+      <span><strong>No budget? Buy the music for your game</strong><span class="desc">Buy packs of audio assets and interactive music, and talk directly with the composer.</span></span>
+    </li>
+    <li tabindex="0">
+      <span class="feature-icon alt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3v3"/></svg></span>
+      <span><strong>Make the most of your OST</strong><span class="desc">Did you work with a composer on an original OST? Showcase it and sell it in its adaptive form.</span></span>
     </li>
   </ul>
 </section>
@@ -371,17 +320,11 @@
       <span class="feature-icon alt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v14M3 14l4 4 4-4M17 20V6M13 10l4-4 4 4"/></svg></span>
       <span><strong>Wwise / FMOD project import and export</strong></span>
     </li>
-    <li>
-      <span class="feature-icon alt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg></span>
-      <span><strong>Plug an AI into the platform</strong></span>
-    </li>
   </ul>
 </section>
 
 <section class="block wrap">
   <div class="backstory">
-    <!-- TODO: swap in Jules-Antoine's real photo (assets/jules-photo.jpg or similar) -- gray
-         placeholder until the file is provided. -->
     <img class="backstory-photo" src="../assets/jules-photo.jpg" alt="Jules, LayerPitch founder">
     <div class="backstory-text">
       <p>Hi, I'm Jules and I'm a composer.</p>
@@ -393,18 +336,11 @@
 
 <div class="cta-band">
   <section class="cta wrap">
-    <h2>LayerPitch is currently in closed beta, with composers already pitching their first AdReels.</h2>
-    <!-- Sends to the submit-access-request Edge Function (supabase/functions/submit-access-request,
-         insert + confirmation email) -- same table as bienvenue.html's access request, visible in
-         the backstage admin panel next to "Inviter un testeur". -->
-    <form class="cta-form" id="waitlistForm">
-      <input type="email" name="email" placeholder="you@email.com" required>
-      <textarea name="message" maxlength="500" rows="8" placeholder="Hi, thanks for your interest in LayerPitch… To join the beta all you need is your email, but I'd love to know a bit more about who's landing here 🙂 Feel free to tell me a bit about what you do, etc. Your invite will arrive within the day (heads up, it's only valid for 24h). Once you're in, have fun, push the app around, and send me your feedback! — Jules-Antoine"></textarea>
-      <input type="hidden" name="intent" id="intentField" value="beta">
-      <div class="cta-buttons">
-        <button type="submit" class="btn btn-primary" data-intent="beta">I want to join the beta</button>
-        <button type="submit" class="btn btn-on-dark" data-intent="waitlist">Just keep me posted</button>
-      </div>
+    <h2>LayerPitch is in closed beta, and studios and game developers are welcome on invitation.</h2>
+    <form class="cta-form" id="studioForm">
+      <input type="email" name="email" placeholder="you@studio.com" required>
+      <textarea name="message" maxlength="450" rows="8" placeholder="Hi, thanks for your interest in LayerPitch… To request an invitation all you need is your email, but I'd love to know a bit more about the studios landing here 🙂 Feel free to tell me about your studio, your game in progress and what you're looking for in sound. Once you're in, have fun, push the app around, and send me your feedback! — Jules-Antoine"></textarea>
+      <div class="cta-buttons"><button type="submit" class="btn btn-primary">Request an invitation</button></div>
       <p class="cta-legal">By sending this form you agree that LayerPitch uses your address to reply to you. Details in the <a href="./privacy">privacy policy</a>.</p>
       <div class="cta-msg" id="ctaMsg"></div>
     </form>
@@ -412,15 +348,6 @@
   </section>
   <footer>LayerPitch, a suite of tools built around adaptive music for composers and video game development studios · <a href="./legal">Legal notice</a> · <a href="./privacy">Privacy</a></footer>
 </div>
-
-<dialog class="tuto-popup" id="tutoPopup" aria-labelledby="tutoPopupTitle">
-  <h3 id="tutoPopupTitle"></h3>
-  <p>In the meantime, you can already try LayerPitch: the interactive tutorial guides you step by step, with no account and with sample tracks.</p>
-  <div class="tuto-popup-actions">
-    <button type="button" class="tuto-popup-later" id="tutoPopupLater">Later</button>
-    <a class="btn btn-primary" id="tutoPopupGo" href="https://beta.layerpitch.com/layerpitch-backstage.html?tuto&amp;lang=en" target="_blank" rel="noopener">Try the tutorial</a>
-  </div>
-</dialog>
 
 <script defer src="https://cloud.umami.is/script.js" data-website-id="2dd3435c-f5c8-45c0-ab07-3b0e9fa09d2f"></script>
 <script>
@@ -437,22 +364,11 @@
     return out;
   }
   lpOrigin();
-  // Same public values as api/supabase-client.js (a "publishable" key, not a secret) -- raw
-  // fetch() rather than the full SDK, this page is hosted on a separate domain
-  // (www.layerpitch.com) without the rest of the app's api/*.js scripts.
+  // Même point d'entrée que la landing actuelle (clé « publishable », pas un secret). La demande part avec l'intention « studio ».
   const LAYERPITCH_SUPABASE_URL = 'https://ypygllyjfynrnvapufow.supabase.co';
   const LAYERPITCH_ANON_KEY = 'sb_publishable_bpjR1M-no9BaxD6QjwcNlQ_og_IgcRb';
-  const form = document.getElementById('waitlistForm');
+  const form = document.getElementById('studioForm');
   const msg = document.getElementById('ctaMsg');
-  const intentField = document.getElementById('intentField');
-  form.querySelectorAll('button[data-intent]').forEach((btn) => {
-    btn.addEventListener('click', () => { intentField.value = btn.dataset.intent; });
-  });
-  // Propose le tutoriel public dès l'inscription (30/10) : le lien reste aussi sur la page une fois la fenêtre fermée.
-  const tutoPopup = document.getElementById('tutoPopup');
-  document.getElementById('tutoPopupLater').addEventListener('click', () => tutoPopup.close());
-  tutoPopup.addEventListener('click', (e) => { if (e.target === tutoPopup) tutoPopup.close(); });
-  document.getElementById('tutoPopupGo').addEventListener('click', () => { window.umami && window.umami.track('landing_tuto_popup_go'); tutoPopup.close(); });
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     msg.textContent = 'Sending…'; msg.className = 'cta-msg';
@@ -460,21 +376,13 @@
       const res = await fetch(`${LAYERPITCH_SUPABASE_URL}/functions/v1/submit-access-request`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', apikey: LAYERPITCH_ANON_KEY, Authorization: `Bearer ${LAYERPITCH_ANON_KEY}` },
-        body: JSON.stringify({ email: form.email.value.trim(), source: 'landing', intent: intentField.value, lang: 'en', message: form.message.value.trim() || null, ...lpOrigin() }),
+        body: JSON.stringify({ email: form.email.value.trim(), source: 'landing', intent: 'studio', lang: 'en', message: form.message.value.trim(), ...lpOrigin() }),
       });
       if (res.ok) {
-        window.umami && window.umami.track('landing_signup', { intent: intentField.value });
-        form.innerHTML = '<div class="cta-msg ok">Thanks — we\'ll keep you posted ✓ <a href="https://beta.layerpitch.com/layerpitch-backstage.html?tuto&amp;lang=en" target="_blank" rel="noopener">Try the tutorial</a></div>';
-        document.getElementById('tutoPopupTitle').textContent = intentField.value === 'waitlist' ? "Thanks, we'll keep you posted!" : "Thanks, your invitation is on its way!";
-        tutoPopup.showModal();
-      } else {
-        msg.textContent = 'Something went wrong — try again.';
-        msg.className = 'cta-msg err';
-      }
-    } catch (err) {
-      msg.textContent = 'Couldn\'t send (connection?) — try again.';
-      msg.className = 'cta-msg err';
-    }
+        window.umami && window.umami.track('landing_signup', { intent: 'studio' });
+        form.innerHTML = '<div class="cta-msg ok">Thanks — we'll get back to you ✓</div>';
+      } else { msg.textContent = 'Something went wrong — please try again.'; msg.className = 'cta-msg err'; }
+    } catch (err) { msg.textContent = 'Couldn\'t send (connection?) — please try again.'; msg.className = 'cta-msg err'; }
   });
 </script>
 </body>

@@ -2,17 +2,25 @@
 let collectionPacksRefreshers = []; // fonctions de re-rendu des sélecteurs de packs de chaque collection
 function renderCollections() {
   const container = document.getElementById('collectionsContainer');
+  const framed = collectionsFramed(); // nouvelle barre : cadre et onglets, une seule collection à la fois (31a-page-collections.js)
+  collRestoreStatic();
   container.innerHTML = '';
+  container.closest('.backstage-panel').classList.toggle('nn-framed', framed);
   collectionPacksRefreshers = [];
+  // Interface simple (14/11) : l'entrée « Apparence » est avancée ; masquée, on retombe sur « Présentation ».
+  const entryOf = coll => {
+    if (!collectionSelectedEntry.has(coll.id)) collectionSelectedEntry.set(coll.id, 'content');
+    return (collectionSelectedEntry.get(coll.id) === 'appearance' && uiSimpleActive()) ? 'presentation' : collectionSelectedEntry.get(coll.id);
+  };
+  const shown = framed ? collRenderFrame(container, entryOf) : -1;
   collections.forEach((coll, ci) => {
     if (!coll.packIds) coll.packIds = [];
+    if (framed && ci !== shown) return;
     const el = document.createElement('div');
-    el.className = 'list-block';
+    el.className = framed ? 'list-block nn-pack-block' : 'list-block';
     const collCollapsed = collapsedCollectionIds.has(coll.id);
-    if (!collectionSelectedEntry.has(coll.id)) collectionSelectedEntry.set(coll.id, 'content');
-    // Interface simple (14/11) : l'entrée « Apparence » est avancée ; masquée, on retombe sur « Présentation ».
-    const entrySel = (collectionSelectedEntry.get(coll.id) === 'appearance' && uiSimpleActive()) ? 'presentation' : collectionSelectedEntry.get(coll.id);
-    el.innerHTML = `
+    const entrySel = entryOf(coll);
+    el.innerHTML = framed ? '<div class="seq-detail-col" data-role="collectionDetail"></div>' : `
       <div class="list-block-head">
         <div class="list-block-head-left">
           <button class="btn btn-icon btn-toggle-collapse" data-action="toggle-collapse-collection" data-ci="${ci}" type="button">${collCollapsed ? '▸' : '▾'}</button>
@@ -30,13 +38,15 @@ function renderCollections() {
     `;
     const collMasterHost = el.querySelector('[data-role="collectionMaster"]');
     const collDetailHost = el.querySelector('[data-role="collectionDetail"]');
-    function collMasterItem(key, labelHtml) {
-      return simpleMasterItemEl('select-collection-entry', 'ci', ci, key, entrySel === key, labelHtml);
+    if (!framed) {
+      function collMasterItem(key, labelHtml) {
+        return simpleMasterItemEl('select-collection-entry', 'ci', ci, key, entrySel === key, labelHtml);
+      }
+      collMasterHost.appendChild(collMasterItem('presentation', `<div class="seq-master-item-label">${tr('sectionPresentation')}</div>`));
+      collMasterHost.appendChild(collMasterItem('content', `<div class="seq-master-item-label">${tr('trackSectionContent')}</div>`));
+      { const advItem = collMasterItem('appearance', `<div class="seq-master-item-label">${tr('sectionAppearance')}</div>`); advItem.setAttribute('data-adv', ''); collMasterHost.appendChild(advItem); }
+      collMasterHost.appendChild(collMasterItem('distribution', `<div class="seq-master-item-label">${tr('sectionDistribution')}</div>`));
     }
-    collMasterHost.appendChild(collMasterItem('presentation', `<div class="seq-master-item-label">${tr('sectionPresentation')}</div>`));
-    collMasterHost.appendChild(collMasterItem('content', `<div class="seq-master-item-label">${tr('trackSectionContent')}</div>`));
-    { const advItem = collMasterItem('appearance', `<div class="seq-master-item-label">${tr('sectionAppearance')}</div>`); advItem.setAttribute('data-adv', ''); collMasterHost.appendChild(advItem); }
-    collMasterHost.appendChild(collMasterItem('distribution', `<div class="seq-master-item-label">${tr('sectionDistribution')}</div>`));
 
     const detailEl = document.createElement('div');
     if (entrySel === 'presentation') {
@@ -136,6 +146,7 @@ function renderCollections() {
           <input type="text" data-collection-field="buyUrl" data-ci="${ci}" value="${escapeAttr(coll.buyUrl)}" placeholder="https://...">
           <div class="hint-inline">${tr('buyUrlNotLiveHint')}</div>
         ` : ''}
+        ${framed ? '' : `
         <label style="margin-top:14px">${tr('packDirectLinkLabel')}</label>
         <div id="collectionUrlBox_${coll.id}" class="hint-inline"></div>
         <div style="display:flex; gap:6px; margin-top:4px; flex-wrap:wrap;">
@@ -144,6 +155,7 @@ function renderCollections() {
           <button class="btn btn-small" data-action="share-collection-url" data-ci="${ci}" type="button" style="flex:1">${tr('shareBtn')}</button>
           <button class="btn btn-small" data-action="embed-collection" data-ci="${ci}" type="button" style="flex:1">${tr('embedBtn')}</button>
         </div>
+        `}
         <label data-help="publishToSocial" style="margin-top:14px">${tr('publishToSocialLabel')}</label>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">${publishButtonsHtml('publish-collection-social', 'ci', ci)}</div>
       `;
@@ -163,15 +175,17 @@ function renderCollections() {
       collectionPacksRefreshers.push(refresh);
     }
     if (entrySel === 'distribution') {
-      const collUrlBox = detailEl.querySelector(`#collectionUrlBox_${coll.id}`);
+      const collUrlBox = detailEl.querySelector(`#collectionUrlBox_${coll.id}`); // en mode encadré, le lien est dans le cadre
       const collUrl = computeCollectionUrl(coll.id);
-      collUrlBox.innerHTML = collUrl ? `<a href="${escapeAttr(collUrl)}" target="_blank" rel="noopener">${escapeHtml(collUrl)}</a>` : escapeHtml(adReelUrlMissingText());
+      if (collUrlBox) collUrlBox.innerHTML = collUrl ? `<a href="${escapeAttr(collUrl)}" target="_blank" rel="noopener">${escapeHtml(collUrl)}</a>` : escapeHtml(adReelUrlMissingText());
     }
     container.appendChild(el);
   });
 }
 document.getElementById('btnAddCollection').addEventListener('click', () => {
-  collections.push({ id: genId(), title: tr('defaultCollectionTitle'), illustration: null, pendingIllustration: null, presentationFr: '', presentationEn: '', bgColor: '#f5f6f8', textColor: '#24262b', font: 'default', buyable: false, buyUrl: '', freeDownloadEnabled: false, packIds: [] });
+  const added = { id: genId(), title: tr('defaultCollectionTitle'), illustration: null, pendingIllustration: null, presentationFr: '', presentationEn: '', bgColor: '#f5f6f8', textColor: '#24262b', font: 'default', buyable: false, buyUrl: '', freeDownloadEnabled: false, packIds: [] };
+  collections.push(added);
+  collShow(added.id);
   hasUnsavedEdits = true;
   trackBackstageEvent('collection_add', {});
   renderCollections();
@@ -271,7 +285,14 @@ document.getElementById('collectionsContainer').addEventListener('click', async 
   }
   const btn = e.target.closest('[data-action="remove-collection"]');
   if (!btn) return;
-  const ci = parseInt(btn.dataset.ci, 10);
+  let ci = parseInt(btn.dataset.ci, 10);
+  const removedId = collections[ci].id;
+  // Page encadrée : « Suppr. » est à côté du menu de choix, on confirme avant de retirer.
+  if (collectionsFramed()) {
+    const ok = await window.LayerPitchNotify.confirm(tr('collDeleteConfirm', { title: collName(collections[ci], ci) }), { okLabel: tr('deleteBtn'), danger: true });
+    ci = collections.findIndex(c => c.id === removedId);
+    if (!ok || ci < 0) return;
+  }
   collections.splice(ci, 1);
   hasUnsavedEdits = true;
   trackBackstageEvent('collection_delete', {});
@@ -296,6 +317,8 @@ document.getElementById('collectionsContainer').addEventListener('input', e => {
     // focus/curseur en cours de frappe.
     const card = e.target.closest('.list-block');
     card.querySelectorAll('[data-collection-field="title"]').forEach(inp => { if (inp !== e.target) inp.value = e.target.value; });
+    const pick = document.querySelector('#collectionsContainer [data-role="collPick"] option[value="' + collections[ci].id + '"]');
+    if (pick) pick.textContent = collName(collections[ci], ci); // page encadrée : le menu de choix suit le titre
   }
 });
 

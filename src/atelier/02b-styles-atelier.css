@@ -108,6 +108,12 @@
 
   .atelier-export-opt { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 13px; cursor: pointer; }
   .atelier-export-opt input { width: auto; margin: 0; }
+  /* « Publier ou télécharger… » (03/12) : deux colonnes sans cadre, l'une sous l'autre sur petit écran. */
+  .atelier-finish-dialog { width: min(560px, calc(100vw - 32px)); max-width: none; }
+  .atelier-finish-cols { display: flex; flex-wrap: wrap; gap: 28px; margin: 6px 0 12px; }
+  .atelier-finish-col { flex: 1 1 200px; display: flex; flex-direction: column; align-items: flex-start; font-size: 13px; line-height: 1.5; }
+  .atelier-finish-col p { margin: 6px 0 10px; flex: 1 0 auto; }
+  .atelier-finish-col > button { margin-top: 8px; }
 
   /* Sections du projet (09/11, voir setAtelierView) : le Backstage montre l'atelier, le Versioning ou la relecture client, un seul à la fois. */
   body.atelier-view-atelier #videoCaptureVersioning { display: none; }
@@ -138,8 +144,21 @@
   .atelier-stepbar-btn.on .n { background: #2f80c0; color: #fff; }
   .atelier-step-next { margin-left: auto; background: #2f80c0; border-color: #2f80c0; color: #fff; }
   .video-test-panel.atelier-v2 #videoCaptureAdditiveLabel { display: none !important; } /* remplacée par le choix Fusionner / Remplacer au clic sur Enregistrer */
-  .video-test-panel.atelier-v2[data-step="montage"] .video-step-publier { display: none; }
-  .video-test-panel.atelier-v2[data-step="publier"] .video-step-montage { display: none; }
+  /* Les étapes ne s'appliquent ni sous les onglets du Backstage (atelier-tabs) ni, pour « montage », dans Versioning / Relecture : leur
+     contenu est rangé dans « publier » et restait masqué (03/12). */
+  body:not(.atelier-tabs):not(.atelier-view-versioning):not(.atelier-view-review) .video-test-panel.atelier-v2[data-step="montage"] .video-step-publier { display: none; }
+  body:not(.atelier-tabs) .video-test-panel.atelier-v2[data-step="publier"] .video-step-montage { display: none; }
+  /* Nouvelle barre (03/12) : les onglets du cadre dirigent la vue. */
+  .atelier-tabs-only, .atelier-full-only, .atelier-novideo { display: none; }
+  body.atelier-tabs .atelier-tabs-only { display: inline-block; }
+  body.atelier-tabs.atelier-fullscreen .atelier-full-only { display: inline-block; }
+  body.atelier-tabs .atelier-stepbar, body.atelier-tabs #videoCaptureCloseBtn { display: none; }
+  body.atelier-tabs.atelier-view-atelier .video-step-publier { display: none; }
+  body.atelier-tabs.atelier-view-publish .video-step-montage, body.atelier-tabs.atelier-view-publish #videoCaptureVersioning { display: none; }
+  body.atelier-tabs:not(.video-panel-active) .atelier-head, body.atelier-tabs:not(.video-panel-active) .atelier-steps,
+  body.atelier-tabs:not(.video-panel-active) .pub-section { display: none; }
+  body.atelier-tabs:not(.video-panel-active):not(.atelier-view-atelier) .page > #content { display: none; }
+  body.atelier-tabs:not(.video-panel-active):not(.atelier-view-atelier) .atelier-novideo { display: block; padding: 24px 0; }
   body.atelier-view-versioning .video-capture-bar, body.atelier-view-review .video-capture-bar,
   body.atelier-view-versioning #videoCaptureTimeline, body.atelier-view-review #videoCaptureTimeline,
   body.atelier-view-versioning #videoCaptureHistory, body.atelier-view-review #videoCaptureHistory { display: none; }
@@ -172,3 +191,6 @@
 body.lp-ui-simple [data-adv], body.lp-ui-simple .vct-track-group-head { display: none !important; }
 .lp-adv-hint { margin: 10px 12px 6px; font-size: 11px; opacity: .75; }
 .lp-adv-hint .lp-adv-show { background: none; border: 0; padding: 0; margin-left: 4px; font: inherit; color: #2f80c0; cursor: pointer; text-decoration: underline; }
+/* Réouverture d'un projet : chargement seul. */
+#videoCaptureDialog.is-loading :is(.video-capture-montage-note, .video-test-dialog-hint, .video-capture-dropzone, .video-capture-library-row) { display: none; }
+#videoCaptureDialog.is-loading .video-capture-library-pick { margin-top: 0; padding-top: 0; border-top: 0; }

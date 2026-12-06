@@ -182,3 +182,28 @@ if (new URLSearchParams(location.search).get('preview') !== '1') {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initCookieBanner);
   else initCookieBanner();
 }
+
+// Aperçu en direct (04/12, demande de Jules-Antoine) : la page d'aperçu (?preview=1, ouverte par « Prévisualiser »
+// dans le Backstage) se recharge d'elle-même dès que le Backstage y dépose une nouvelle version des données
+// (même clé localStorage, événement « storage » entre onglets du même site). Avant, l'aperçu était une photo
+// prise au clic : un réglage changé ensuite n'y apparaissait qu'en recliquant sur « Prévisualiser ».
+// Le défilement est gardé d'un rechargement à l'autre ; une musique en cours s'arrête (choix assumé).
+(function wireLivePreview() {
+  if (new URLSearchParams(location.search).get('preview') !== '1') return;
+  const SCROLL_KEY = 'layerpitch_preview_scroll';
+  window.addEventListener('storage', e => {
+    if (e.key !== 'layerpitch_preview_data' || !e.newValue) return;
+    try { sessionStorage.setItem(SCROLL_KEY, String(window.scrollY)); } catch (err) { /* stockage bloqué : on recharge sans garder la position */ }
+    location.reload();
+  });
+  let saved = null;
+  try { saved = sessionStorage.getItem(SCROLL_KEY); sessionStorage.removeItem(SCROLL_KEY); } catch (err) { /* idem */ }
+  const y = saved == null ? NaN : parseFloat(saved);
+  if (!(y > 0)) return;
+  // Le contenu arrive après coup (données, lecteurs) : on retente tant que la page n'est pas assez longue, 4 s au plus.
+  const start = Date.now();
+  (function tryScroll() {
+    window.scrollTo(0, y);
+    if (Math.abs(window.scrollY - y) > 2 && Date.now() - start < 4000) setTimeout(tryScroll, 100);
+  })();
+})();

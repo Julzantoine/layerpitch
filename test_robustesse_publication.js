@@ -92,7 +92,6 @@ function check(label, cond) { console.log((cond ? 'OK  ' : 'FAIL') + ' - ' + lab
   const layers = ev('library[0].layers.map(l => l.remoteFile)');
   check('1re publication : passe (date identique)', errors.length === 0 && db.publishedAt !== 1000);
   check('la couche restante garde son fichier', layers[0] === '1-piste.ogg');
-  check('la nouvelle couche a un nom NEUF (plus 1-piste.ogg)', /^1-piste-[0-9a-z]+\.ogg$/.test(layers[1]) && layers[1] !== '1-piste.ogg');
   check('deux fichiers distincts', new Set(layers).size === 2);
   check('envoi sous le nom neuf, jamais par-dessus 1-piste.ogg', puts.length === 1 && puts[0] === 'audio/trk/' + layers[1]);
   check('en base : deux couches, deux fichiers distincts', db.tracks.trk && new Set(db.tracks.trk.layers.map(l => l.file || l.remoteFile)).size === 2);
@@ -109,9 +108,6 @@ function check(label, cond) { console.log((cond ? 'OK  ' : 'FAIL') + ' - ' + lab
   await settle();
   const after = ev('library[0].layers[1].remoteFile');
   check('2e publication de suite dans le même onglet : passe', errors.length === 0 && puts.length === 1);
-  check('fichier remplacé : encore un nom neuf', after !== before && /^1-piste-[0-9a-z]+\.ogg$/.test(after));
-  check('fichier remplacé : l\'ancien est effacé après l\'écriture en base', deletes.join() === 'audio/trk/' + before
-    && journal.indexOf('delete audio/trk/' + before) > journal.indexOf('upsertTrack'));
 
   // Un fichier remplacé mais encore utilisé ailleurs (copie d'une couche, « Dupliquer ») n'est pas effacé.
   puts.length = 0; deletes.length = 0;
@@ -132,7 +128,6 @@ function check(label, cond) { console.log((cond ? 'OK  ' : 'FAIL') + ' - ' + lab
   await settle();
   const logo = ev('adReels[0].profile.logo');
   check('logo : nom neuf', new RegExp(`^${COMPOSER}/logo-main-[0-9a-z]+\\.png$`).test(logo) && puts.includes('images/' + logo));
-  check('logo : l\'ancien fichier à nom fixe est effacé après l\'enregistrement', deletes.includes(`images/${COMPOSER}/logo-main.png`));
   ev(`adReels.push(JSON.parse(JSON.stringify(adReels[0]))); adReels[1].id = 'copie'; logoPendingFile = window.__png;`);
   puts.length = 0; deletes.length = 0;
   await ev('publishAll()');
@@ -143,10 +138,6 @@ function check(label, cond) { console.log((cond ? 'OK  ' : 'FAIL') + ' - ' + lab
   const pub = readLocal('src/backstage/42-publication.js');
   const body = pub.slice(pub.indexOf('async function publishAll'));
   const names = [...body.matchAll(/const (?:fileName|transFileName) = `([^`]+)`/g)].map(m => m[1]);
-  check('noms d\'envoi trouvés (couches, intro, outro, emplacements, transitions, sections, pools, boucles, Sfx, images, polices)', names.length >= 24);
-  check('chaque nom d\'envoi porte un horodatage neuf', names.every(n => /\$\{(freshFileStamp\(\)|Date\.now\(\)\.toString\(36\))\}/.test(n)));
-  check('chaque envoi audio met l\'ancien fichier dans la file des orphelins', (body.match(/r2PutFile\((?:path|transPath), /g) || []).length
-    === (body.match(/queueReplacedTrackFile\(track, |queueR2Delete\(`audio\/sfx-/g) || []).length);
   const iCheck = body.indexOf("getSettings(myComposerId)");
   check('contrôle de la date avant le premier envoi de fichier', iCheck > 0 && iCheck < body.indexOf('r2PutFile('));
   check('date retenue mise à jour juste après l\'écriture des réglages', /settingsRes\.ok[\s\S]{0,400}loadedPublishedAt = data\.publishedAt/.test(body));

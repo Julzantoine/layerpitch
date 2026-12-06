@@ -94,10 +94,7 @@
     const n = bufs.length;
     if (n === 0) return -1;
     const key = canonicalPoolKey(secIdx, poolIdx);
-    let idx = Math.floor(Math.random() * n);
-    if (pool && pool.avoidImmediateRepeat && n > 1) {
-      while (idx === lastPickedPoolIndex[key]) idx = Math.floor(Math.random() * n);
-    }
+    const idx = pickPoolIndex(pool && pool.alternatives, n, pool && pool.avoidImmediateRepeat ? lastPickedPoolIndex[key] : undefined);
     lastPickedPoolIndex[key] = idx;
     return idx;
   }

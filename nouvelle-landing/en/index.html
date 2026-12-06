@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LayerPitch — From pre-production to OST, adaptive music as a team</title>
-<meta name="description" content="From pitch to OST: collaborative tools built around an adaptive music player, to listen to, test and validate music together before implementation.">
-<!-- Aperçu des liens (LinkedIn, WhatsApp...) : titre et description de la page ; image provisoire = la carte des chemins (à valider). -->
+<meta name="google-site-verification" content="asmoDiQgqSSZdCIJshXwRicbE9wsdtSAWed4oKUukRU" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20width%3D%22256%22%20height%3D%22256%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%2308101b%22%2F%3E%3Cg%20transform%3D%22translate(3.2%203.2)%20scale(.8)%22%3E%3Crect%20x%3D%222%22%20y%3D%224%22%20width%3D%2220%22%20height%3D%226.4%22%20rx%3D%223.2%22%20fill%3D%22%23e4f4ff%22%2F%3E%3Crect%20x%3D%229%22%20y%3D%2212.8%22%20width%3D%2221%22%20height%3D%226.4%22%20rx%3D%223.2%22%20fill%3D%22%2355c7e0%22%2F%3E%3Crect%20x%3D%225%22%20y%3D%2221.6%22%20width%3D%2216%22%20height%3D%226.4%22%20rx%3D%223.2%22%20fill%3D%22%232f80c0%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <link rel="canonical" href="https://www.layerpitch.com/en/">
 <link rel="alternate" hreflang="fr" href="https://www.layerpitch.com/">
 <link rel="alternate" hreflang="en" href="https://www.layerpitch.com/en/">
@@ -13,14 +13,660 @@
 <meta property="og:site_name" content="LayerPitch">
 <meta property="og:locale" content="en_GB">
 <meta property="og:url" content="https://www.layerpitch.com/en/">
-<meta property="og:title" content="LayerPitch — From pre-production to OST, adaptive music as a team">
-<meta property="og:description" content="From pitch to OST: collaborative tools built around an adaptive music player, to listen to, test and validate music together before implementation.">
-<meta property="og:image" content="https://www.layerpitch.com/assets/og-carte-en.png">
+<meta property="og:title" content="LayerPitch — Game music: one link, every version">
+<meta property="og:description" content="Composers and sound designers, present your adaptive music the way it reacts to the game, with no integration and no middleware.">
+<meta property="og:image" content="https://www.layerpitch.com/assets/og-accueil-en.png">
 <meta name="twitter:card" content="summary_large_image">
+<<<<<<< HEAD
 <meta name="twitter:title" content="LayerPitch — From pre-production to OST, adaptive music as a team">
 <meta name="twitter:description" content="From pitch to OST: collaborative tools built around an adaptive music player, to listen to, test and validate music together before implementation.">
 <meta name="twitter:image" content="https://www.layerpitch.com/assets/og-carte-en.png">
-<link rel="stylesheet" href="../site.css?v=1795466341871">
+<link rel="stylesheet" href="../site.css?v=1796592909587">
+=======
+<meta name="twitter:title" content="LayerPitch — Game music: one link, every version">
+<meta name="twitter:description" content="Composers and sound designers, present your adaptive music the way it reacts to the game, with no integration and no middleware.">
+<meta name="twitter:image" content="https://www.layerpitch.com/assets/og-accueil-en.png">
+<title>LayerPitch — Game music: one link, every version</title>
+<meta name="description" content="Composers and sound designers, present your adaptive music the way it reacts to the game, with no integration and no middleware.">
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem('lp_theme'),c=localStorage.getItem('lp_contrast');
+if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='night';if(!c&&matchMedia('(prefers-contrast: more)').matches)c='high';
+if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute('data-contrast','high');}catch(e){}})();</script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=Caveat:wght@700&display=swap');
+  /* Mise en page : titre + mini-lecteur côte à côte, puis les étapes numérotées dans l'ordre d'usage. Thème clair assumé, couleurs du Backstage. */
+  :root {
+    color-scheme: light;
+    --bg: #f7f6f3; --surface: #ffffff; --soft: #efeee9; --line: #e2e2e6;
+    --text: #24262b; --dim: #55575e; --accent: #2f80c0; --accent-strong: #236596; --accent-soft: #e6eef8;
+    --title: 'Space Grotesk', 'Inter', sans-serif; --body: 'Inter', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font: 15px/1.6 var(--body); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+  h1, h2, h3 { font-family: var(--title); line-height: 1.12; text-wrap: balance; }
+  a { color: var(--accent-strong); }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .flag { background: var(--text); color: #fff; font-size: 12.5px; text-align: center; padding: 7px 16px; }
+  nav { display: flex; align-items: center; gap: 22px; padding-top: 16px; padding-bottom: 16px; flex-wrap: wrap; font-size: 13px; }
+  .logo { font: italic 700 19px var(--title); margin-right: auto; }
+  nav span.item { color: var(--dim); }
+  nav .login { border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 6px 12px; }
+
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 56px; align-items: center; padding-top: 48px; padding-bottom: 80px; }
+  h1 { font-size: clamp(34px, 4.6vw, 52px); letter-spacing: -0.02em; }
+  .hero p.lead { color: var(--dim); font-size: 17px; margin: 18px 0 26px; max-width: 46ch; }
+  .signup { display: flex; gap: 8px; flex-wrap: wrap; }
+  .signup input { flex: 1 1 200px; min-width: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 12px 14px; }
+  .btn { background: var(--accent); border: 1px solid var(--accent); color: #fff; border-radius: 8px; padding: 12px 20px; font-weight: 600; }
+  .btn:hover { background: var(--accent-strong); }
+  .small { font-size: 12.5px; color: var(--dim); margin-top: 10px; }
+  .msg { min-height: 20px; font-size: 13px; color: var(--accent-strong); margin-top: 6px; }
+
+  .player { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; box-shadow: 0 18px 40px rgba(36,38,43,0.09); min-width: 0; }
+  .player-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .player .track, .player .bars { }
+  .player .track { grid-template-columns: 132px minmax(0,1fr); }
+  .player .track button { line-height: 1.25; font-size: 12px; }
+  .player .lane, .player .bars { left: 132px; }
+  .player .bars { margin-left: 132px; left: 0; }
+  .player-head strong { font-family: var(--title); font-size: 18px; display: block; }
+  .player-head span { font-size: 12.5px; color: var(--dim); }
+  .sound { border: 1px solid var(--accent); color: var(--accent-strong); background: var(--accent-soft); border-radius: 999px; padding: 8px 16px; font-weight: 600; font-size: 13px; white-space: nowrap; }
+  .sound[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .states { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--soft); padding: 4px; border-radius: 9px; margin-bottom: 14px; }
+  .states button { border: 0; background: transparent; border-radius: 6px; padding: 9px 4px; font-weight: 500; font-size: 13.5px; }
+  .states button[aria-pressed="true"] { background: var(--surface); color: var(--accent-strong); box-shadow: 0 1px 3px rgba(36,38,43,0.14); }
+  .tracks { position: relative; }
+  .track { display: grid; grid-template-columns: 96px minmax(0,1fr); align-items: center; border-top: 1px solid var(--line); }
+  .track button { border: 0; background: none; text-align: left; padding: 10px 6px 10px 0; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--accent); flex: none; }
+  .track button[aria-pressed="true"] .dot { background: var(--accent); }
+  .wave { height: 34px; width: 100%; display: block; fill: var(--accent); transition: opacity .25s, fill .25s; }
+  .track.off .wave { fill: #9a9ca3; opacity: .3; }
+  .track.off button { color: var(--dim); }
+  .lane { position: absolute; left: 96px; right: 0; top: 0; bottom: 0; pointer-events: none; }
+  .head { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--text); left: 0; }
+  .bars { display: grid; grid-template-columns: repeat(4,1fr); margin-left: 96px; font-size: 11px; color: var(--dim); border-top: 1px solid var(--line); padding-top: 5px; font-variant-numeric: tabular-nums; }
+
+  .intro { padding-top: 40px; padding-bottom: 72px; }
+  h2 { font-size: clamp(26px, 3.4vw, 36px); letter-spacing: -0.015em; max-width: 20ch; }
+  .step { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 56px; padding-top: 56px; padding-bottom: 56px; align-items: start; }
+  section.step:last-of-type { padding-bottom: 88px; }
+  .step .num { font: 700 15px var(--title); color: var(--accent); display: block; margin-bottom: 8px; }
+  h3 { font-size: 24px; margin-bottom: 10px; }
+  .step p { color: var(--dim); max-width: 42ch; }
+
+  .drop { border: 1.5px dashed #b9bcc4; border-radius: 10px; text-align: center; padding: 22px; color: var(--dim); margin-bottom: 8px; background: var(--surface); }
+  .file { display: grid; grid-template-columns: minmax(0,1fr) 40% auto; gap: 14px; align-items: center; padding: 10px 4px; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+  .file b { font-weight: 500; overflow-wrap: anywhere; }
+  .file .wave { height: 24px; fill: #7d8089; }
+  .file small { color: var(--dim); font-variant-numeric: tabular-nums; }
+
+  .modes { display: grid; grid-template-columns: minmax(0, 210px) minmax(0,1fr); gap: 20px; }
+  .mode-list { display: flex; flex-direction: column; gap: 2px; }
+  .mode-list button { border: 0; background: none; text-align: left; padding: 9px 12px; border-radius: 7px; font-size: 13.5px; }
+  .mode-list button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-strong); font-weight: 600; }
+  .mode-view { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; min-width: 0; }
+  .mode-view svg { width: 100%; height: auto; display: block; margin-bottom: 14px; }
+  .mode-view p { max-width: none; font-size: 14px; }
+
+
+  .sheet { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; min-width: 0; }
+  .linkrow { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .url { flex: 1 1 200px; min-width: 0; background: var(--soft); border-radius: 8px; padding: 9px 12px; font-size: 13px; overflow-wrap: anywhere; }
+  .ghost { border: 1px solid var(--accent); background: none; color: var(--accent-strong); border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; }
+  .step .sheet p.note { font-size: 13px; max-width: none; }
+  .stats { display: flex; flex-wrap: wrap; gap: 28px; margin-bottom: 18px; }
+  .stats b { display: block; font: 700 28px var(--title); font-variant-numeric: tabular-nums; }
+  .stats span { font-size: 12.5px; color: var(--dim); }
+  .meter { display: grid; grid-template-columns: 96px minmax(0,1fr) 44px; gap: 10px; align-items: center; font-size: 13px; padding: 5px 0; }
+  .meter i { height: 8px; border-radius: 4px; background: var(--accent); display: block; }
+  .meter em { font-style: normal; color: var(--dim); text-align: right; font-variant-numeric: tabular-nums; }
+  .screen { background: linear-gradient(180deg, #3a4a63, #222a3a 64%, #2b3527 64%); border-radius: 8px; aspect-ratio: 2/1; overflow: hidden; }
+  .screen svg { width: 100%; height: 100%; display: block; }
+  .timeline { position: relative; height: 34px; margin: 6px 0; }
+  .timeline::before { content: ''; position: absolute; left: 0; right: 0; top: 16px; height: 3px; background: var(--line); }
+  .pin { position: absolute; top: 7px; width: 21px; height: 21px; margin-left: -10px; border-radius: 50%; border: 2px solid var(--accent); background: var(--surface); font-size: 11px; line-height: 1; font-weight: 600; padding: 0; }
+  .pin[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .comment { font-size: 13.5px; min-height: 66px; }
+  .comment b { display: block; font-size: 12.5px; color: var(--dim); font-weight: 500; }
+  .board { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; margin-bottom: 18px; }
+  .board div { border-radius: 8px; min-height: 74px; padding: 8px; font-size: 12px; line-height: 1.35; display: flex; align-items: flex-end; }
+  .map svg { width: 100%; height: auto; display: block; margin-bottom: 8px; }
+
+  /* Chapitres : des calques empilés, chacun avec son onglet, de plus en plus soutenus comme une musique qui monte en intensité. */
+  .band { position: relative; border-radius: 22px 22px 0 0; padding: 12px 0 44px; background: var(--c); --c: #eceef1; }
+  .band-tab { position: absolute; bottom: 100%; margin-bottom: -1px; left: max(32px, calc(50% - 516px)); background: var(--c); border-radius: 12px 12px 0 0; padding: 7px 20px 4px; font: 700 14px var(--title); display: flex; gap: 10px; align-items: center; }
+  .band-tab i { display: flex; flex-direction: column; gap: 2px; }
+  .band-tab b { display: block; width: 14px; height: 3px; border-radius: 2px; background: rgba(36,38,43,0.18); }
+  .band-tab b.on { background: var(--accent-strong); }
+  .c1 { --c: #eaecf0; }
+  .c2 { --c: #dde8f3; }
+  .c3 { --c: #cbdcee; }
+  .c4 { --c: #b7cfea; }
+  .band + .band { margin-top: -22px; }
+  .band:has(+ .story) { padding-bottom: 12px; }
+  .band .step p, .band .step .num { color: var(--text); }
+  .band .step .num { color: #1b4d75; }
+  .band .step .sheet p.note { color: var(--dim); }
+  .band .mode-list button[aria-pressed="true"] { background: var(--surface); }
+  .band .step { border: 0; }
+  .sales { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 40px; padding-top: 48px; padding-bottom: 56px; }
+  .sales p { max-width: 42ch; }
+  .story { background: var(--surface); padding: 72px 0; }
+  .story-in { display: flex; gap: 36px; align-items: flex-start; }
+  .story img { width: 170px; height: 170px; border-radius: 14px; object-fit: cover; object-position: center 15%; flex: none; }
+  .story p { max-width: 62ch; margin-bottom: 12px; }
+  .final { background: #1c3d5c; color: #fff; padding: 72px 0 80px; text-align: center; }
+  .final h2 { margin: 0 auto 14px; }
+  .final p { color: #cfe0f0; margin: 0 auto 24px; max-width: 52ch; }
+  .final .signup { max-width: 440px; margin: 0 auto; }
+  .final .signup input { color: var(--text); }
+  .final .msg { color: #fff; }
+  .final .btn { background: #fff; border-color: #fff; color: #1c3d5c; }
+
+  .step.wide { grid-template-columns: minmax(0,1fr); gap: 24px; }
+  .step.wide > div:first-child p { max-width: 62ch; }
+  .film { background: #14161a; border-radius: 14px; overflow: hidden; color: #fff; box-shadow: 0 18px 40px rgba(36,38,43,0.18); min-width: 0; }
+  .film video { display: block; width: 100%; aspect-ratio: 16/9; background: #000; cursor: pointer; }
+  .film-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 14px 4px; }
+  .film button, .mapbox .bar button { border: 1px solid rgba(255,255,255,0.28); background: none; color: #fff; border-radius: 999px; padding: 7px 15px; font-size: 13px; font-weight: 600; }
+  .film button[aria-pressed="true"] { background: #fff; border-color: #fff; color: #14161a; }
+  .film .time { margin-left: auto; font-size: 12.5px; color: #b9bdc6; font-variant-numeric: tabular-nums; }
+  .track-line { position: relative; height: 30px; margin: 0 24px; cursor: pointer; }
+  .track-line::before, .track-line i { content: ''; position: absolute; left: 0; top: 13px; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.2); }
+  .track-line::before { right: 0; }
+  .track-line i { background: #4f9fe0; width: 0; }
+  .film .track-line button { position: absolute; top: 5px; width: 20px; height: 20px; margin-left: -10px; padding: 0; border: 2px solid #4f9fe0; background: #14161a; font-size: 10.5px; line-height: 1; z-index: 1; }
+  .film .track-line button[aria-pressed="true"] { background: #4f9fe0; color: #fff; }
+  .film .comment { padding: 6px 16px 14px; font-size: 14px; min-height: 76px; }
+  .film .comment b { color: #8fc2ee; }
+  .step p.credit { font-size: 12px; margin-top: 8px; max-width: none; }
+
+  .mapbox { background: var(--surface); border-radius: 14px; overflow: hidden; box-shadow: 0 18px 40px rgba(36,38,43,0.12); min-width: 0; }
+  .mapbox .bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 12px 16px; background: #14161a; color: #fff; font-size: 13px; }
+  .mapbox .bar span { color: #b9bdc6; margin-right: auto; }
+  .mapbox .scroll { overflow-x: auto; }
+  .mapbox svg { display: block; width: 100%; min-width: 640px; height: auto; font-family: var(--body); }
+  .mapbox .node { cursor: pointer; }
+  .mapbox .node circle { fill: #fff; stroke: #55575e; stroke-width: 2; }
+  .mapbox .node:hover circle, .mapbox .node:focus-visible circle { stroke: var(--accent); stroke-width: 4; }
+  .mapbox .node.here circle { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 4; }
+  .mapbox .zone rect { stroke-width: 1.5; fill-opacity: .1; transition: fill-opacity .6s; }
+  .mapbox .zone.here rect { fill-opacity: .24; stroke-width: 3; }
+  .mapbox .token { transition: transform .7s ease-in-out; pointer-events: none; }
+  .mapbox .story-line { padding: 10px 16px 14px; font-size: 14px; min-height: 64px; border-top: 1px solid var(--line); }
+  .mapbox .story-line b { display: block; font-family: var(--title); font-size: 16px; }
+
+  .wip { padding-top: 64px; padding-bottom: 64px; }
+  .wip > span { display: inline-block; border: 1.5px dashed var(--accent); color: var(--accent-strong); border-radius: 999px; padding: 3px 14px; font-size: 13px; font-weight: 600; margin-bottom: 20px; }
+  .wip-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 40px; }
+  .wip-grid p { color: var(--dim); max-width: 42ch; }
+
+  /* Chapitres, version franche : quatre calques nets et contrastés, empilés. */
+  body { background: #f4f5f7; }
+  .band { border-radius: 0; margin-top: 0; padding: 0 0 48px; box-shadow: 0 -10px 24px rgba(12,24,40,0.22); }
+  .band + .band { margin-top: -28px; }
+  .band:has(+ .wip) { padding-bottom: 24px; }
+  .band-tab { left: max(16px, calc(50% - 516px)); margin-bottom: 0; border-radius: 6px 6px 0 0; padding: 12px 34px 8px 20px; font-size: 21px; text-transform: uppercase; letter-spacing: .04em; gap: 14px; color: inherit; clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 100%, 0 100%); }
+  .band-tab b { width: 22px; height: 4px; background: currentColor; opacity: .25; }
+  .band-tab b.on { background: currentColor; opacity: 1; }
+  .c1 { --c: #d9dee7; color: #14202e; margin-top: 24px; }
+  .c2 { --c: #2a74b0; color: #fff; }
+  .c3 { --c: #17436b; color: #fff; }
+  .c4 { --c: #0d1b2b; color: #fff; }
+  .band .step > div:first-child p, .band .step > div:first-child .num, .band .sales p, .band .step p.credit { color: inherit; }
+  .band .step .num { font-size: 64px; line-height: 1; margin-bottom: 14px; opacity: .35; }
+  .band h3 { font-size: 32px; letter-spacing: -0.015em; }
+  .band .sheet, .band .mode-view, .band .drop, .band .mapbox { color: var(--text); }
+  .band .sheet { border: 0; box-shadow: 0 18px 40px rgba(6,16,30,0.28); }
+  .final { background: #2a74b0; }
+  .final p { color: #fff; }
+  .final .btn { color: #0d1b2b; }
+
+  /* Haut de page sombre : la forme d'onde du morceau, en direct, une teinte par couche. */
+  .swap { margin-left: 12px; border: 1px solid rgba(255,255,255,0.5); background: none; color: #fff; border-radius: 999px; padding: 2px 12px; font-size: 12px; }
+  #spectrum, .legend { display: none; }
+  body.dark-hero #top { background: radial-gradient(ellipse 900px 520px at 70% 60%, #173a63 0%, rgba(23,58,99,0) 70%), #08101b; color: #fff; padding-bottom: 12px; }
+  body.dark-hero nav span.item { color: #aab6c6; }
+  body.dark-hero nav .login { background: none; border-color: rgba(255,255,255,0.3); }
+  body.dark-hero .hero { grid-template-columns: minmax(0,1fr); gap: 36px; padding-top: 56px; padding-bottom: 48px; }
+  /* Une colonne centrée : 1 le titre, 2 la phrase du lien, 3 le formulaire ; puis un intertitre annonce le lecteur. */
+  body.dark-hero .hero > div:first-child { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  body.dark-hero .hero p.kicker { font: 600 12px var(--body); letter-spacing: .14em; text-transform: uppercase; color: #8fc8f2; margin-bottom: 14px; }
+  body.dark-hero h1 { font-size: clamp(44px, 6.6vw, 84px); line-height: 1.02; letter-spacing: -0.035em; margin-bottom: 22px; }
+  body.dark-hero .hero p.promise { font: 400 19px/1.55 var(--body); color: #cfd9e6; max-width: 50ch; margin-bottom: 24px; text-wrap: balance; }
+  body.dark-hero .hero .signup { width: min(520px, 100%); }
+  body.dark-hero .hero .small { color: #b7c3d3; }
+  body.dark-hero .hero p.after { text-align: center; font-size: 17px; line-height: 1.6; color: #cfd9e6; margin: 24px auto 0; }
+  body.dark-hero .hero .small a { color: #8fc8f2; }
+  body.dark-hero .signup input { background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.22); color: #fff; }
+  body.dark-hero .msg { color: #8fc8f2; }
+  body.dark-hero .player { background: none; border: 0; box-shadow: none; padding: 0; }
+  body.dark-hero #spectrum { display: block; width: 100%; height: 220px; margin: 0 0 12px; }
+  body.dark-hero .player-head span { color: #aab6c6; }
+  body.dark-hero .sound { background: #fff; border-color: #fff; color: #08101b; padding: 12px 26px; font-size: 15px; }
+  body.dark-hero .states { background: rgba(255,255,255,0.07); max-width: 520px; }
+  body.dark-hero .states button { color: #cfd9e6; padding: 13px 4px; font-size: 15px; }
+  body.dark-hero .states button[aria-pressed="true"] { background: #2f80c0; color: #fff; }
+  body.dark-hero .tracks { display: flex; flex-wrap: wrap; gap: 10px; }
+  body.dark-hero .lane, body.dark-hero .bars, body.dark-hero .track .wave { display: none; }
+  body.dark-hero .player .track { display: block; border: 1px solid rgba(255,255,255,0.24); border-radius: 999px; padding: 0 16px; }
+  body.dark-hero .player .track button { color: #fff; font-size: 13px; }
+  body.dark-hero .track.off { border-color: rgba(255,255,255,0.1); }
+  body.dark-hero .track.off button { color: #6f7d90; }
+  body.dark-hero .dot { border-color: var(--layer); }
+  body.dark-hero .track button[aria-pressed="true"] .dot { background: var(--layer); }
+  body.dark-hero .track:nth-of-type(1), body.dark-hero .track:nth-child(2) { --layer: #2f80c0; }
+  body.dark-hero .track:nth-child(3) { --layer: #55c7e0; }
+  body.dark-hero .track:nth-child(4) { --layer: #e4f4ff; }
+  body.dark-hero .intro { padding-top: 64px; }
+
+  /* Les couches restent toujours visibles : une piste chacune, grisée quand elle est coupée. */
+  canvas.lane-wave { display: none; }
+  body.dark-hero #spectrum { display: none; }
+  body.dark-hero .player { display: flex; flex-direction: column; }
+  body.dark-hero .player-head { order: 0; }
+  body.dark-hero .states { order: 1; width: 100%; margin-bottom: 14px; }
+  body.dark-hero .tracks { order: 2; display: flex; flex-direction: column; gap: 6px; }
+  body.dark-hero .player .track { display: grid; grid-template-columns: 220px minmax(0,1fr); align-items: stretch; border: 0; border-radius: 10px; padding: 0; overflow: hidden; background: color-mix(in srgb, var(--layer) 14%, transparent); border-left: 6px solid var(--layer); }
+  body.dark-hero .player .track.off { background: rgba(255,255,255,0.035); border-left-color: #43536b; }
+  body.dark-hero .player .track button { padding: 0 14px; font-size: 14px; font-weight: 600; }
+  body.dark-hero .player .track.off button { color: #8d9bb0; }
+  body.dark-hero canvas.lane-wave { display: block; width: 100%; height: 84px; }
+
+  /* Lecteur encadré, formes d'onde entières. */
+  body.dark-hero .player { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.14); border-radius: 16px; padding: 18px; box-shadow: 0 30px 60px rgba(0,0,0,0.35); }
+  body.dark-hero .hero { padding-top: 32px; gap: 24px; }
+  body.dark-hero .states { margin-bottom: 12px; }
+  body.dark-hero .states button { padding: 9px 4px; }
+  body.dark-hero .bars { display: grid; order: 3; margin: 6px 0 0 226px; border: 0; color: #8d9bb0; }
+  body.dark-hero canvas.lane-wave { height: 78px; cursor: pointer; }
+
+  /* Commentaires horodatés sur le morceau du haut. */
+  .hpins { position: relative; height: 26px; margin-left: 132px; }
+  .hpins button { position: absolute; bottom: 2px; width: 24px; height: 22px; margin-left: -12px; border: 0; border-radius: 6px 6px 6px 0; background: #e6eef8; color: #14202e; font-size: 12px; font-weight: 700; line-height: 1; padding: 0; }
+  .hpins button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .hnote { font-size: 14px; min-height: 52px; padding-top: 10px; }
+  .hnote b { font-size: 12.5px; color: var(--accent-strong); margin-right: 8px; font-variant-numeric: tabular-nums; }
+  body.dark-hero .hpins { order: 2; margin-left: 226px; }
+  body.dark-hero .tracks { order: 3; }
+  body.dark-hero .bars { order: 4 !important; }
+  body.dark-hero .hnote { order: 5; }
+  body.dark-hero .hnote b { color: #8fc8f2; }
+
+  @media (max-width: 820px) {
+    .hpins, body.dark-hero .hpins { margin-left: 12px; margin-right: 12px; }
+    body.dark-hero .bars { margin-left: 0; }
+    body.dark-hero .player .track { grid-template-columns: minmax(0,1fr); }
+    body.dark-hero .player .track button { padding: 10px 14px 0; }
+    body.dark-hero canvas.lane-wave { height: 58px; }
+    body.dark-hero #spectrum { height: 180px; }
+    .band-tab { font-size: 16px; }
+    .band h3 { font-size: 26px; }
+    .wip-grid { grid-template-columns: minmax(0,1fr); }
+    .sales { grid-template-columns: minmax(0,1fr); }
+    .story-in { flex-direction: column; }
+    .hero, .step { grid-template-columns: minmax(0,1fr); gap: 32px; }
+    .hero { padding-top: 24px; padding-bottom: 56px; }
+    nav span.item { display: none; }
+  }
+  @media (max-width: 520px) {
+    .wrap { padding-left: 16px; padding-right: 16px; }
+    .modes { grid-template-columns: minmax(0,1fr); }
+    .board { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  }
+  .vlist { list-style: none; margin: 0; padding: 0; font-size: 13.5px; }
+  .vlist li { display: grid; grid-template-columns: 46px minmax(0,1fr) 26px 52px 80px; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(36,38,43,0.1); }
+  .vlist li:last-child { border-bottom: 0; }
+  .vlist .kind { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--accent-strong); }
+  .vlist strong { font-weight: 600; }
+  .vlist em { font-style: normal; font-weight: 700; }
+  .vlist time { color: var(--dim); font-size: 12.5px; }
+  .vlist .state { justify-self: start; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 600; }
+  .vlist .ok { background: #1f7a4d; color: #fff; }
+  .vlist .heard { background: #dcebf8; color: #1b4d75; }
+  .vlist .sent { border: 1px solid #2f80c0; color: #1b4d75; padding: 1px 9px; }
+  .vlist .old { background: #eceef1; color: #5b616b; }
+  @media (max-width: 560px) {
+    .vlist li { grid-template-columns: 52px minmax(0,1fr) 28px; row-gap: 2px; }
+    .vlist time { grid-column: 2; }
+    .vlist .state { grid-column: 2 / -1; }
+  }
+  /* ---- Mouvement : tout est coupé si le système demande moins d'animations ---- */
+  @media (prefers-reduced-motion: no-preference) {
+    h1 .w { display: inline-block; animation: word-up .9s cubic-bezier(.2,.7,.2,1) both; }
+    h1 .shine { animation-delay: .18s; }
+    body.dark-hero h1 .shine { background: linear-gradient(100deg, #fff 20%, #55c7e0 40%, #2f80c0 52%, #fff 72%); background-size: 260% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .08em; animation: word-up .9s .18s cubic-bezier(.2,.7,.2,1) both, shine 7s 1.2s ease-in-out infinite; }
+    /* Les trois couches du lecteur arrivent l'une après l'autre. */
+    .player .track { animation: layer-in .8s cubic-bezier(.2,.7,.2,1) both; }
+    .player .track:nth-child(2) { animation-delay: .35s; }
+    .player .track:nth-child(3) { animation-delay: .5s; }
+    .player .track:nth-child(4) { animation-delay: .65s; }
+    .hpins button { animation: pop .5s cubic-bezier(.3,1.6,.5,1) both; animation-delay: 1.1s; }
+    .hpins button:nth-child(2) { animation-delay: 1.25s; }
+    .hpins button:nth-child(3) { animation-delay: 1.4s; }
+    .hpins button:nth-child(4) { animation-delay: 1.55s; }
+    /* Au défilement */
+    html.anim .rv { opacity: 0; transform: translate(var(--x, 0), var(--y, 44px)); transition: opacity .7s ease, transform .9s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0s); }
+    html.anim .rv.in { opacity: 1; transform: none; }
+    html.anim .vlist li, html.anim .stats > div { opacity: 0; transform: translateX(24px); transition: opacity .5s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
+    html.anim .meter i { transform: scaleX(0); transform-origin: left; transition: transform 1.1s cubic-bezier(.2,.7,.2,1); }
+    html.anim .in .vlist li, html.anim .in.sheet .vlist li, html.anim .in .stats > div { opacity: 1; transform: none; }
+    html.anim .in .meter i { transform: none; }
+    html.anim .in .vlist li:nth-child(2), html.anim .in .stats > div:nth-child(2) { transition-delay: .15s; }
+    html.anim .in .vlist li:nth-child(3), html.anim .in .stats > div:nth-child(3) { transition-delay: .3s; }
+    html.anim .in .vlist li:nth-child(4) { transition-delay: .45s; }
+    html.anim .in .meter i { transition-delay: .35s; }
+  }
+  @keyframes word-up { from { opacity: 0; transform: translateY(.5em); } }
+  @keyframes shine { 0%, 45% { background-position: 100% 0; } 85%, 100% { background-position: 0 0; } }
+  @keyframes layer-in { from { opacity: 0; transform: translateX(-60px); } }
+  @keyframes pop { from { opacity: 0; transform: translateY(-10px) scale(.3); } }
+  /* B : le titre en trois couches décalées */
+  body.try-layers.dark-hero h1 .w { position: relative; z-index: 0; }
+  body.try-layers.dark-hero h1 .shine { background: none; color: #fff; animation: word-up .9s .18s cubic-bezier(.2,.7,.2,1) both; }
+  body.try-layers.dark-hero h1 .w::before, body.try-layers.dark-hero h1 .w::after { content: attr(data-t); position: absolute; left: 0; top: 0; width: 100%; z-index: -1; color: transparent; -webkit-text-stroke: 2px #55c7e0; transform: translate(.05em, .05em); }
+  body.try-layers.dark-hero h1 .w::after { z-index: -2; -webkit-text-stroke-color: #2f80c0; transform: translate(.1em, .1em); }
+  /* Seul « toutes les versions » porte les couches ; « Un lien, » reste net. */
+  body.try-layers.dark-hero h1 .w:not(.shine)::before, body.try-layers.dark-hero h1 .w:not(.shine)::after { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    body.try-layers.dark-hero h1 .w::before, body.try-layers.dark-hero h1 .w::after { animation: spread .9s .5s cubic-bezier(.2,.7,.2,1) backwards; }
+  }
+  @keyframes spread { from { transform: none; opacity: 0; } }
+  /* Étape 4 : l'écran des statistiques */
+  .dash .periods { display: flex; flex-wrap: wrap; margin-bottom: 12px; font-size: 12.5px; }
+  .dash .periods span { border: 1px solid #d9dce1; border-right-width: 0; padding: 4px 11px; }
+  .dash .periods span:last-child { border-right-width: 1px; }
+  .dash .periods .on { background: #2276b5; border-color: #2276b5; color: #fff; font-weight: 600; }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; }
+  .kpis > div, .charts figure, .tablewrap { border: 1px solid #dfe2e6; border-radius: 9px; padding: 10px 12px; margin: 0; }
+  .kpis b { display: block; font: 700 26px var(--title); font-variant-numeric: tabular-nums; }
+  .kpis span { display: block; font-size: 12px; line-height: 1.35; color: #5b616b; }
+  .charts { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin: 10px 0; }
+  .charts figcaption { font-size: 12.5px; font-weight: 700; margin-bottom: 6px; }
+  .charts svg { display: block; width: 100%; height: auto; }
+  .charts text { font-size: 9px; fill: #7a808a; }
+  .charts .grid line { stroke: #e6e8eb; }
+  .charts .area { fill: rgba(34,118,181,0.12); }
+  .charts .line { fill: none; stroke: #2276b5; stroke-width: 1.6; }
+  .charts .dots { fill: #2276b5; }
+  .tablewrap { overflow-x: auto; }
+  .kpis.three { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .dash-title { margin: 0 0 10px; font: 700 18px var(--title); }
+  .dash-title i { font: 600 11px/1.6 inherit; font-style: normal; background: #dfeaf6; color: #1b4d75; border-radius: 4px; padding: 2px 6px; margin-left: 6px; }
+  .dash-h { display: block; font-size: 12.5px; margin-bottom: 6px; }
+  .dash .tablewrap ul { list-style: none; margin: 0; padding: 0; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .dash .tablewrap li { padding: 5px 0; border-top: 1px solid #eceef1; }
+  .dash table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; font-variant-numeric: tabular-nums; }
+  .dash th { font-weight: 600; color: #5b616b; padding: 2px 8px 6px 0; }
+  .dash td { padding: 7px 8px 7px 0; border-top: 1px solid #eceef1; }
+  .dash td i { font-style: normal; font-size: 11px; font-weight: 600; background: #dfeaf6; color: #1b4d75; border-radius: 4px; padding: 1px 6px; margin-left: 6px; white-space: nowrap; }
+  @media (max-width: 620px) {
+    .kpis { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .charts { grid-template-columns: minmax(0,1fr); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html.anim .kpis > div { opacity: 0; transform: translateY(18px); transition: opacity .5s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
+    html.anim .charts .line { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.4s ease .4s; }
+    html.anim .charts .area, html.anim .charts .dots { opacity: 0; transition: opacity .6s ease 1.5s; }
+    html.anim .in .kpis > div { opacity: 1; transform: none; }
+    html.anim .in .kpis > div:nth-child(2) { transition-delay: .12s; }
+    html.anim .in .kpis > div:nth-child(3) { transition-delay: .24s; }
+    html.anim .in .kpis > div:nth-child(4) { transition-delay: .36s; }
+    html.anim .in .charts .line { stroke-dashoffset: 0; }
+    html.anim .in .charts .area, html.anim .in .charts .dots { opacity: 1; }
+  }
+  nav .logo { font-style: normal; }
+  nav .logo svg { display: block; height: 54px; width: auto; overflow: visible; }
+  /* Une annotation manuscrite : la flèche monte vers les boutons d'état (la pointe vise « Tension »). */
+  .scribble { display: flex; align-items: flex-end; gap: 6px; margin: -6px 0 14px; font: 700 26px/1 'Caveat', cursive; color: var(--accent-strong); }
+  .scribble span { display: inline-block; transform: rotate(-2deg); margin-bottom: -2px; }
+  body.dark-hero .scribble { order: 1; align-self: flex-start; margin-left: calc(min(520px, 100%) / 2 - 13px); color: #8fe0f0; }
+  .scribble svg { width: 54px; height: 44px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  @media (max-width: 700px) { body.dark-hero .scribble { margin-left: 24px; font-size: 23px; } }
+  /* ---- Le bas de page reprend le langage du haut : lettres en couches, traits de feutre, mots à la main ---- */
+  h2.big { font-size: clamp(34px, 5.4vw, 64px); line-height: 1.04; letter-spacing: -0.03em; max-width: 17ch; }
+  /* trois coups de feutre, comme sous le logo */
+  .hl, .band h3 { --s: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 30' preserveAspectRatio='none'%3E%3Cg fill='none' stroke-linecap='round' stroke-width='6'%3E%3Cpath d='M8 7 C80 2 160 11 226 5' stroke='%238fe0f0'/%3E%3Cpath d='M52 16 C130 11 220 20 292 13' stroke='%232f80c0'/%3E%3Cpath d='M18 25 C90 21 150 28 204 23' stroke='%2355c7e0'/%3E%3C/g%3E%3C/svg%3E"); }
+  .hl { background: var(--s) no-repeat left bottom / 100% .42em; padding-bottom: .12em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .band h3 { display: inline-block; font-size: clamp(30px, 3.8vw, 44px); line-height: 1.05; letter-spacing: -0.025em; padding-bottom: 24px; margin-bottom: 6px; max-width: 100%; background: var(--s) no-repeat left bottom / min(250px, 80%) 20px; }
+  .band .step .num { font-size: clamp(88px, 11vw, 132px); line-height: .9; opacity: 1; color: #f2f9ff; margin-bottom: 18px; -webkit-text-stroke: 2px #08101b; paint-order: stroke fill; text-shadow: 6px 6px 0 #55c7e0, 12px 12px 0 #2f80c0; }
+
+  /* Les dessins des étapes 1 et 2 passent sur le même fond nuit que le lecteur. */
+  .band #files, .band .mode-view { background: radial-gradient(ellipse 500px 300px at 70% 40%, #173a63 0%, rgba(23,58,99,0) 75%), #08101b; color: #fff; border: 0; border-radius: 14px; padding: 18px; box-shadow: 0 18px 40px rgba(6,16,30,0.28); }
+  .band #files .drop { background: rgba(255,255,255,0.04); border-color: rgba(143,224,240,0.55); color: #cfe9f4; }
+  .band #files .file { border-bottom: 0; margin-top: 8px; padding: 10px 12px; border-radius: 10px; border-left: 6px solid var(--l, #2f80c0); background: color-mix(in srgb, var(--l, #2f80c0) 14%, transparent); }
+  .band #files .file:nth-of-type(3) { --l: #55c7e0; }
+  .band #files .file:nth-of-type(4) { --l: #e4f4ff; }
+  .band #files .file .wave { fill: var(--l, #2f80c0); height: 34px; }
+  .band #files .file small { color: #9fb0c6; }
+  .band .mode-list button { font-size: 15px; font-weight: 600; padding: 11px 14px; border: 2px solid transparent; }
+  .band .mode-list button[aria-pressed="true"] { background: #08101b; color: #fff; }
+  .band .mode-view p { color: #cfd9e6; }
+
+  /* Mots à la main */
+  .hand { font: 700 28px/1.05 'Caveat', cursive; display: flex; align-items: flex-start; gap: 8px; margin-top: 22px; color: var(--ink, #1b4d75); transform: rotate(-3deg); max-width: 300px; }
+  .hand svg { width: 52px; height: 36px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .c2 .hand, .c3 .hand, .c4 .hand { --ink: #bdf0fa; }
+  .step.wide .hand { margin-top: 10px; max-width: none; }
+  /* Mention de l'étape 2 : sous la liste des modes, flèche vers elle (en colonne, elle reste à gauche). */
+  .hand-modes { max-width: none; width: max-content; }
+  .hand-modes .vers-haut { display: none; }
+  @media (min-width: 821px) { .hand.hand-modes { translate: 200px -4px; } .hand-modes .vers-bas { display: none; } .hand-modes .vers-haut { display: inline; } }
+  @media (max-width: 620px) { .hand-modes { max-width: 100%; width: auto; } }
+  @media (max-width: 620px) { .hand { font-size: 24px; } .band .step .num { text-shadow: 4px 4px 0 #55c7e0, 8px 8px 0 #2f80c0; } }
+  /* Étape 3 : aperçu d'AdReel */
+  .reel { background: radial-gradient(ellipse 420px 240px at 70% 30%, #173a63 0%, rgba(23,58,99,0) 75%), #08101b; color: #fff; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+  .reel-head { display: flex; gap: 12px; align-items: center; }
+  .reel-head strong { display: block; font: 700 17px var(--title); } .reel-head small { color: #9fb0c6; font-size: 12.5px; }
+  .reel .cover { width: 52px; height: 52px; border-radius: 10px; background: #14253c; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 0 9px; flex: none; }
+  .reel .cover i { height: 6px; border-radius: 3px; background: #e4f4ff; width: 70%; } .reel .cover i:nth-child(2) { background: #55c7e0; width: 100%; margin-left: 3px; } .reel .cover i:nth-child(3) { background: #2f80c0; width: 60%; }
+  .reel .play { margin-left: auto; width: 40px; height: 40px; border-radius: 50%; background: #fff; color: #08101b; display: grid; place-items: center; font-size: 14px; flex: none; }
+  .reel-states { display: flex; gap: 4px; background: rgba(255,255,255,0.07); border-radius: 9px; padding: 4px; margin: 14px 0 10px; font-size: 13px; font-weight: 600; text-align: center; }
+  .reel-states span { flex: 1; padding: 6px 2px; border-radius: 6px; color: #cfd9e6; } .reel-states .on { background: #2f80c0; color: #fff; }
+  .reel-lanes i { display: block; height: 22px; margin-top: 6px; border-radius: 5px; background: repeating-linear-gradient(90deg, var(--k) 0 3px, transparent 3px 6px); -webkit-mask: linear-gradient(#000 0 0); }
+  .reel-lanes i:nth-child(1) { --k: #2f80c0; } .reel-lanes i:nth-child(2) { --k: #43536b; height: 16px; } .reel-lanes i:nth-child(3) { --k: #43536b; height: 12px; }
+
+  /* Vendre : deux pochettes empilées en couches */
+  .sales { gap: 56px; padding-bottom: 72px; }
+  .sales > div { position: relative; border: 2px solid rgba(255,255,255,0.16); border-radius: 16px; padding: 28px 26px; background: #08101b; box-shadow: 10px 10px 0 #17436b, 20px 20px 0 #55c7e0; }
+  .sales > div + div { box-shadow: 10px 10px 0 #2f80c0, 20px 20px 0 #e4f4ff; }
+  .sales h3 { font-size: 30px; line-height: 1.1; margin-bottom: 10px; }
+
+  /* En construction : le chantier */
+  .wip > span { border: 0; border-radius: 4px; background: repeating-linear-gradient(-45deg, #2f80c0 0 12px, #08101b 12px 24px); color: #fff; padding: 7px 18px; font: 700 15px var(--title); text-transform: uppercase; letter-spacing: .06em; text-shadow: 0 1px 3px #08101b; transform: rotate(-2deg); }
+  .wip-grid > div { border: 2.5px dashed #2f80c0; border-radius: 16px; padding: 22px 24px; }
+  .wip-grid h3 { font-size: 28px; line-height: 1.1; }
+
+  /* L'histoire */
+  .portrait { position: relative; flex: none; margin: 0 14px 0 0; }
+  .story .portrait img { width: 220px; height: 220px; box-shadow: 9px 9px 0 #55c7e0, 18px 18px 0 #2f80c0; }
+  .portrait figcaption { font: 700 30px 'Caveat', cursive; color: #1b4d75; transform: rotate(-5deg); margin-top: 30px; text-align: center; }
+  .story p:first-of-type { font: 700 clamp(24px, 2.6vw, 32px)/1.2 var(--title); }
+
+  /* Le dernier appel : le lettrage en fresque */
+  .final { background: radial-gradient(ellipse 900px 480px at 50% 25%, #1d5b8e 0%, rgba(29,91,142,0) 70%), #08101b; padding-top: 80px; overflow: hidden; }
+  .mural { width: min(760px, 100%); margin: 0 auto 30px; transform: rotate(-3deg); filter: drop-shadow(0 18px 30px rgba(0,0,0,0.45)); }
+  .mural svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .final h2 { font-size: clamp(34px, 5vw, 58px); line-height: 1.06; max-width: 18ch; }
+  .final h2 .w { display: block; position: relative; z-index: 0; }
+  .final h2 .w::before, .final h2 .w::after { content: attr(data-t); position: absolute; inset: 0; z-index: -1; color: transparent; -webkit-text-stroke: 2px #55c7e0; transform: translate(.06em, .06em); }
+  .final h2 .w::after { z-index: -2; -webkit-text-stroke-color: #2f80c0; transform: translate(.12em, .12em); }
+  .final .btn { color: #08101b; }
+  @media (max-width: 700px) { .sales { grid-template-columns: minmax(0,1fr); padding-right: 20px; } .story-in { flex-direction: column; } }
+  /* Onglets de chapitre en couches, comme les grands numéros. */
+  .band-tab { background: none; clip-path: none; isolation: isolate; filter: drop-shadow(9px -6px 0 var(--l2)); color: #f2f9ff; font-size: 30px; line-height: 1.15; text-shadow: 3px 3px 0 var(--t1), 6px 6px 0 var(--t2); padding-bottom: 14px; }
+  .band-tab i { margin-right: 4px; }
+  .c1 .band-tab b { background: #17436b; }
+  .c1 .band-tab { color: #14202e; }
+  @media (max-width: 820px) { .band-tab { font-size: 20px; text-shadow: 2px 2px 0 var(--t1), 4px 4px 0 var(--t2); } }
+  .band-tab::before, .band-tab::after { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--c); border-radius: 6px 6px 0 0; clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 100%, 0 100%); }
+  .band-tab::after { z-index: -2; background: var(--l1); transform: translate(9px, -6px); }
+  .c1 { --l1: #55c7e0; --l2: #2f80c0; --t1: #55c7e0; --t2: #2f80c0; }
+  .c2 { --l1: #55c7e0; --l2: #17436b; --t1: #55c7e0; --t2: #0d2c4a; }
+  .c3 { --l1: #55c7e0; --l2: #e4f4ff; --t1: #55c7e0; --t2: #2f80c0; }
+  .c4 { --l1: #2f80c0; --l2: #55c7e0; --t1: #55c7e0; --t2: #2f80c0; }
+
+  /* Séparation discrète entre deux étapes d'un même chapitre : un filet et les trois pistes. */
+  .band .step + .step { position: relative; }
+  .band .step + .step::before { content: ''; position: absolute; top: 0; left: 24px; right: 24px; height: 16px;
+    --bar: linear-gradient(currentColor, currentColor);
+    background:
+      var(--bar) center 0 / 26px 3px, var(--bar) center 6px / 26px 3px, var(--bar) center 12px / 26px 3px,
+      var(--bar) left 7px / calc(50% - 26px) 1px, var(--bar) right 7px / calc(50% - 26px) 1px;
+    background-repeat: no-repeat; opacity: .28; }
+  /* Onglets tracés à partir de son écriture, avec les mêmes couches décalées. */
+  .tag-word { display: block; width: min(var(--w), calc(100vw - 140px)); height: auto; fill: currentColor; stroke: currentColor; stroke-width: 5; stroke-linejoin: round; overflow: visible; filter: drop-shadow(2px 2px 0 var(--t1)) drop-shadow(2px 2px 0 var(--t2)); }
+  .band:has(+ .band) { padding-bottom: 112px; }
+  /* De l’air entre le titre d’introduction et le premier onglet. */
+  .band.c1 { margin-top: 140px; }
+  @media (max-width: 820px) { .band.c1 { margin-top: 108px; } }
+  @media (max-width: 820px) { .tag-word { width: min(calc(var(--w) * .72), calc(100vw - 118px)); stroke-width: 8; } }
+  /* Capture vidéo du logiciel, après les étapes 1 et 2. */
+  .demo-after { padding-top: 8px; padding-bottom: 76px; }
+  .demo-video { margin: 0; padding: 10px; border-radius: 16px; background: #08101b; box-shadow: 0 18px 40px rgba(6,16,30,0.28); }
+  .demo-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 9px; background: #f4f3ef; }
+  .demo-bar { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 16px; }
+  /* Étapes 3 et 4 : captures de la création puis de la page vue par le client. */
+  .step.wide .demo-video { width: 100%; max-width: 860px; margin: 0 auto; box-sizing: border-box; }
+
+  /* ---- Mise en ligne : liens de navigation, mentions, pied de page, fenêtre d'après-inscription ---- */
+  nav a.item { color: var(--dim); text-decoration: none; }
+  nav a.item[aria-current] { font-weight: 600; color: var(--text); }
+  body.dark-hero nav a.item { color: #aab6c6; }
+  body.dark-hero nav a.item[aria-current] { color: #fff; }
+  nav a.logo { text-decoration: none; }
+  nav .lang { color: var(--dim); }
+  body.dark-hero nav .lang { color: #aab6c6; }
+  nav a.login { color: inherit; text-decoration: none; }
+  .signup .ok { font-weight: 600; }
+  .signup .ok a { color: inherit; }
+  .legal { font-size: 11.5px; line-height: 1.5; opacity: .75; margin-top: 2px; max-width: 52ch; }
+  .legal a { color: inherit; text-decoration: underline; }
+  body.dark-hero .hero .legal { color: #8d9bb0; font-size: 11.5px; max-width: 62ch; }
+  .final .legal { margin: 8px auto 0; }
+  footer { background: #08101b; color: #8d9bb0; text-align: center; font-size: 12px; padding: 22px 24px 30px; }
+  footer a { color: inherit; text-decoration: underline; }
+  .tuto-popup { border: 0; border-radius: 14px; padding: 28px; width: min(440px, calc(100vw - 32px)); margin: auto; background: #fff; color: var(--text); text-align: left; }
+  .tuto-popup::backdrop { background: rgba(8,16,27,0.65); }
+  .tuto-popup h3 { font-size: 21px; margin-bottom: 10px; }
+  .tuto-popup p { color: var(--dim); margin-bottom: 20px; }
+  .tuto-popup-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
+  .tuto-popup-actions .btn { text-decoration: none; }
+  .tuto-popup-later { background: none; border: 0; padding: 10px 12px; font-size: 14px; color: var(--dim); }
+  a.see-it { display: inline-block; text-decoration: none; }
+  .credit a { color: inherit; text-decoration: underline; }
+  .vprog { display: flex; align-items: center; gap: 12px; padding: 10px 6px 0; pointer-events: none; user-select: none; }
+  .vprog > div { position: relative; flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.18); }
+  .vprog i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 2px; background: #55c7e0; }
+  .vprog i::after { content: ''; position: absolute; right: -6px; top: -4px; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
+  .vprog span { color: #cfd9e6; font-size: 12px; font-variant-numeric: tabular-nums; }
+
+  /* Affichage : nuit et contraste renforcé (choix du visiteur, sinon réglages de son appareil). */
+  nav .tool { border: 1px solid rgba(255,255,255,0.3); background: none; color: #cfd9e6; border-radius: 999px; padding: 5px 12px; font-size: 12.5px; }
+  nav .tool[aria-pressed="true"] { background: #fff; border-color: #fff; color: #08101b; }
+  nav .tools { display: flex; gap: 8px; }
+  html[data-theme="night"] { color-scheme: dark; --bg: #0b1118; --surface: #131c27; --soft: #18222f; --line: #2a3646; --text: #e8edf3; --dim: #aebacb; --accent-strong: #86c5f2; --accent-soft: #17324a; }
+  html[data-theme="night"] body { background: #0b1118; color: var(--text); }
+  html[data-theme="night"] .c1 { --c: #16202c; color: #e8edf3; }
+  html[data-theme="night"] .c1 .band-tab { color: #e8edf3; }
+  html[data-theme="night"] .c1 .band-tab b { background: #86c5f2; }
+  html[data-theme="night"] .band .step .num { color: #e4f4ff; }
+  html[data-theme="night"] .c1 .hand { --ink: #bdf0fa; }
+  html[data-theme="night"] .story figcaption, html[data-theme="night"] .portrait figcaption { color: #8fe0f0; }
+  html[data-theme="night"] .band .sheet, html[data-theme="night"] .band .mapbox, html[data-theme="night"] .band .drop {
+    --surface: #ffffff; --soft: #efeee9; --line: #e2e2e6; --text: #24262b; --dim: #55575e; --accent-strong: #236596; --accent-soft: #e6eef8; color: #24262b; }
+  html[data-theme="night"] .tuto-popup { background: #131c27; color: #e8edf3; }
+  html[data-theme="night"] .signup input { color: #fff; }
+
+  html[data-contrast="high"] { --dim: #14161a; --line: #55575e; --accent-strong: #0b4a7a; }
+  html[data-contrast="high"][data-theme="night"] { --dim: #ffffff; --line: #aebacb; --accent-strong: #a9d8fa; }
+  html[data-contrast="high"] body { font-size: 17px; }
+  html[data-contrast="high"] a { text-decoration: underline; text-underline-offset: 3px; }
+  html[data-contrast="high"] :focus-visible { outline: 3px solid #ffbf00; outline-offset: 3px; }
+  html[data-contrast="high"] .band-tab { text-shadow: none; filter: none; }
+  html[data-contrast="high"] .band-tab::after { display: none; }
+  html[data-contrast="high"] .tag-word { filter: none; }
+  html[data-contrast="high"] .band .step .num, html[data-contrast="high"] h1 .w::before, html[data-contrast="high"] h1 .w::after, html[data-contrast="high"] .final h2 .w::before, html[data-contrast="high"] .final h2 .w::after { text-shadow: none; display: none; }
+  html[data-contrast="high"] .band .step .num { display: block; opacity: 1; }
+  html[data-contrast="high"] h1 .shine { background: none !important; color: inherit !important; -webkit-text-fill-color: currentColor !important; }
+  html[data-contrast="high"] .band, html[data-contrast="high"] .band p, html[data-contrast="high"] .band h3, html[data-contrast="high"] .final, html[data-contrast="high"] .final p, html[data-contrast="high"] .hero p, html[data-contrast="high"] .hero .small, html[data-contrast="high"] .hero .legal, html[data-contrast="high"] nav .item, html[data-contrast="high"] nav .lang, html[data-contrast="high"] footer, html[data-contrast="high"] .band .mode-view p { color: #fff; }
+  html[data-contrast="high"] .c1, html[data-contrast="high"] .c1 p, html[data-contrast="high"] .c1 h3 { color: #000; }
+  html[data-contrast="high"][data-theme="night"] .c1, html[data-contrast="high"][data-theme="night"] .c1 p, html[data-contrast="high"][data-theme="night"] .c1 h3 { color: #fff; }
+  html[data-contrast="high"] .c1 { --c: #ffffff; }
+  html[data-contrast="high"][data-theme="night"] .c1 { --c: #000; }
+  html[data-contrast="high"] .c2 { --c: #0b3b63; }
+  html[data-contrast="high"] .hand, html[data-contrast="high"] .c2 .hand, html[data-contrast="high"] .c3 .hand, html[data-contrast="high"] .c4 .hand { --ink: currentColor; font-size: 30px; }
+  html[data-contrast="high"] body.dark-hero .hero p.promise, html[data-contrast="high"] body.dark-hero .hero p.kicker, html[data-contrast="high"] body.dark-hero .hero p.after, html[data-contrast="high"] body.dark-hero .hero .legal { color: #fff; opacity: 1; }
+  html[data-contrast="high"] .small, html[data-contrast="high"] .legal, html[data-contrast="high"] small, html[data-contrast="high"] footer, html[data-contrast="high"] .credit { font-size: 15px; }
+  html[data-contrast="high"] .btn, html[data-contrast="high"] nav .tool, html[data-contrast="high"] nav .login { border-width: 2px; }
+  html[data-contrast="high"] body.dark-hero .states button, html[data-contrast="high"] body.dark-hero .player .track button, html[data-contrast="high"] body.dark-hero .track.off button { color: #fff; }
+  /* sommaire de côté : vue d'ensemble des étapes */
+  .rail { display: none; position: fixed; z-index: 40; left: 14px; top: 50%; transform: translateY(-50%); max-height: 90vh; overflow-y: auto; padding: 12px 8px; border-radius: 12px; background: rgba(11,18,27,0.94); border: 1px solid rgba(255,255,255,0.14); opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
+  .rail.on { opacity: 1; visibility: visible; }
+  .rail p { margin: 10px 6px 3px; font-size: 10.5px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: #8fc8f2; }
+  .rail p:first-child { margin-top: 0; }
+  .rail a { display: flex; gap: 8px; align-items: baseline; padding: 3px 6px; border-radius: 6px; font-size: 13px; line-height: 1.35; color: #c3cddb; text-decoration: none; }
+  .rail a b { min-width: 12px; font-weight: 700; color: #6f8099; }
+  .rail a:hover { color: #fff; background: rgba(255,255,255,0.08); }
+  .rail a[aria-current] { color: #fff; background: #1f73b4; }
+  .rail a[aria-current] b { color: #fff; }
+  .rail span, .rail p { display: none; }
+  .rail a:hover span, .rail a:focus-visible span { display: inline; }
+  @media (min-width: 1000px) { .rail { display: block; } }
+  @media (min-width: 1500px) { .rail { width: 200px; } .rail span { display: inline; } .rail p { display: block; } }
+  /* parcours en une ligne sous le titre des étapes */
+  .path { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 28px 0 0; padding: 0; }
+  .path li { display: flex; align-items: center; gap: 14px; }
+  .path li + li::before { content: "→"; opacity: .45; }
+  .path a { font-size: 18px; font-weight: 600; color: inherit; text-decoration: none; border-bottom: 3px solid #35c3dc; padding-bottom: 2px; }
+  .path a:hover { border-bottom-color: #1f73b4; }
+  /* plein écran des vidéos (surtout pour le téléphone) */
+  .demo-video { position: relative; }
+  .fs-btn { position: absolute; z-index: 3; top: 16px; right: 16px; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 1px solid rgba(255,255,255,0.35); border-radius: 10px; background: rgba(8,16,27,0.78); color: #fff; cursor: pointer; }
+  .fs-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .film { position: relative; }
+  video:fullscreen { background: #000; object-fit: contain; border-radius: 0; }
+  /* encadré blanc autour de tous les écrans */
+  .framed { background: #fff; color: #26282d; border-radius: 20px; padding: 16px; box-shadow: 0 18px 40px rgba(6,16,30,0.28); box-sizing: border-box; min-width: 0; }
+  .framed > .demo-video, .framed > .film { box-shadow: none; }
+  .framed .demo-bar small, .framed p.note { color: #4a5260; }
+  .linkrow.out { justify-content: center; margin: 22px 0 0; }
+  .linkrow.out { margin-bottom: 30px; }
+  .linkrow.out .btn { background: #fff; border: 3px solid #fff; color: #10304d; font-size: 19px; font-weight: 700; padding: 17px 30px; border-radius: 14px; box-shadow: 7px 7px 0 #35c3dc, 14px 14px 0 #0f3f66; transition: transform .15s, box-shadow .15s; }
+  .linkrow.out .btn:hover, .linkrow.out .btn:focus-visible { transform: translate(3px, 3px); box-shadow: 4px 4px 0 #35c3dc, 8px 8px 0 #0f3f66; }
+  @media (max-width: 640px) { .linkrow.out .btn { font-size: 16px; padding: 15px 18px; margin-right: 14px; text-align: center; } }
+  /* pause au toucher : le symbole n’apparaît que pendant la pause */
+  .held { position: absolute; z-index: 2; left: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: rgba(8,16,27,0.72); pointer-events: none; }
+  .held::after { content: ""; position: absolute; left: 25px; top: 19px; border-style: solid; border-width: 13px 0 13px 21px; border-color: transparent transparent transparent #fff; }
+  .held[hidden] { display: none; }
+  .framed p.note { font-size: 13px; margin: 12px 0 0; }
+  .step.wide .framed { width: 100%; max-width: 892px; margin: 0 auto; }
+  .demo-after > .framed { max-width: 892px; margin: 0 auto; }
+  @media (max-width: 640px) { .framed { padding: 10px; border-radius: 16px; } }
+  /* le bouton plein écran garde son aspect dans la scène de gameplay (règles .film button) */
+  .demo-video .fs-btn, .film .fs-btn { border: 1px solid rgba(255,255,255,0.35); border-radius: 10px; background: rgba(8,16,27,0.78); padding: 0; width: 40px; height: 40px; }
+  .demo-video video:not(:fullscreen) { cursor: pointer; }
+  .try { text-align: center; padding-top: 72px; padding-bottom: 72px; }
+  .try h2 { font-family: var(--title); font-size: clamp(28px, 4.5vw, 44px); line-height: 1.1; margin: 0 auto 8px; max-width: none; text-align: center; color: inherit; }
+  .try > p { color: var(--dim); margin: 0 auto 30px; }
+  .try-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 34px; text-align: left; }
+  .try-card { display: flex; flex-direction: column; gap: 8px; background: #fff; color: #10304d; text-decoration: none; border-radius: 16px; padding: 26px 28px; box-shadow: 7px 7px 0 #35c3dc, 14px 14px 0 #0f3f66; transition: transform .15s, box-shadow .15s; }
+  .try-card:hover, .try-card:focus-visible { transform: translate(3px, 3px); box-shadow: 4px 4px 0 #35c3dc, 8px 8px 0 #0f3f66; }
+  .try-card h3 { font-family: var(--title); font-size: 24px; margin: 0; color: #10304d; }
+  .try-card p { margin: 0; color: #3d5470; }
+  .try-card small { color: #5d7390; }
+  .try-card span { margin-top: auto; padding-top: 10px; font-weight: 700; color: #1f6aa5; }
+  .try > p.try-more { margin: 52px auto 0; color: inherit; }
+  .try-more a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+  @media (max-width: 760px) { .try-grid { grid-template-columns: minmax(0,1fr); } .try-card { margin-right: 14px; } }
+</style>
+<link rel="stylesheet" href="../charte.css?v=1796592909587">
+>>>>>>> origin/main
 <!-- ld:start (généré par scripts/landing-structured-data.js, ne pas modifier à la main) -->
 <script type="application/ld+json">
 {
@@ -67,89 +713,966 @@
 </script>
 <!-- ld:end -->
 </head>
-<body>
-
-<nav class="nav">
-  <div class="nav-inner">
-    <a class="nav-logo" href="./">LayerPitch</a>
-    <div class="nav-links">
-      <a href="./about">About</a>
-      <a href="./composers">Composers &amp; sound designers</a>
-      <a href="./studios">Studios</a>
-    <span class="nav-disabled" aria-disabled="true" title="Bientôt" style="color:var(--text-dimmer);cursor:default;opacity:.75;font-size:13px;padding:6px 10px">Audio catalog</span>
-      <span class="nav-disabled" aria-disabled="true" title="Bientôt" style="color:var(--text-dimmer);cursor:default;opacity:.75;font-size:13px;padding:6px 10px">Pricing</span>
-      <a href="./faq">FAQ</a>
-    </div>
-    <span class="nav-lang"><a href="../">FR</a> / <a class="active" href="#">EN</a></span>
-    <a class="nav-account" href="https://beta.layerpitch.com/bienvenue.html?lang=en">Log in</a>
-  </div>
+<body class="dark-hero try-layers">
+<div id="top">
+<nav class="wrap">
+  <a class="logo" id="navLogo" href="./" aria-label="LayerPitch">LayerPitch</a>
+  <a class="item" href="./" aria-current="page">Composers</a><a class="item" href="./tutorials">Tutorials</a><a class="item" href="./faq">FAQ</a>
+  <span class="lang"><a class="item" href="../" lang="fr">FR</a> / <b>EN</b></span>
+  <span class="tools"><button type="button" class="tool" id="themeBtn" aria-pressed="false">Night mode</button><button type="button" class="tool" id="contrastBtn" aria-pressed="false">High contrast</button></span>
+  <a class="login" href="https://beta.layerpitch.com/bienvenue.html?lang=en">Log in</a>
 </nav>
 
 <header class="hero wrap">
-  <h1>Foster immersion,<br>dare adaptive music.</h1>
-  <p class="sub">From pitch to OST, through pre-production: a suite of collaborative tools built around an adaptive music player, for composers, game developers and studios.<br>One goal: a smooth workflow to listen to, test and validate the music together… And an implementation with no surprises.</p>
+  <div>
+    <p class="kicker">For video game composers and sound designers</p>
+    <h1><span class="w" data-t="One link,">One link,</span> <span class="w shine" data-t="every version.">every version.</span></h1>
+    <p class="promise">Linear or adaptive, your client explores your music (and your videos) in all their forms, always up to date.</p>
+    <form class="signup" id="signup">
+      <input type="email" id="email" name="email" aria-label="Your email" placeholder="you@email.com" required>
+      <button class="btn" type="submit">Join the beta</button>
+    </form>
+    <div class="msg" id="msg" role="status"></div>
+    <p class="legal">Your email is only used to reply to you. <a href="./privacy">Privacy</a></p>
+  </div>
+
+
+  <div class="player">
+    <div class="player-head">
+      <div><strong>Go on, taste my axe!</strong><span>A three-layer piece that follows the action</span></div>
+      <button class="sound" id="sound" aria-pressed="false">Turn sound on</button>
+    </div>
+    <canvas id="spectrum" aria-hidden="true"></canvas>
+    <div class="states" id="states"></div>
+    <p class="scribble"><svg viewBox="0 0 54 44" aria-hidden="true"><path d="M50 34 C28 36 13 26 12 5 M12 5 L4 16 M12 5 L22 15"/></svg><span>switch layers and hear the music change</span></p>
+    <div class="hpins" id="hpins"></div>
+    <div class="tracks" id="tracks"><div class="lane"><div class="head" id="head"></div></div></div>
+    <div class="bars"><span>0:00</span><span>0:32</span><span>1:04</span><span>1:36</span></div>
+    <div class="hnote" id="hnote" aria-live="polite"></div>
+  </div>
+    <p class="after">No integration, no middleware.<br>Iterate freely, implement once it’s approved.</p>
 </header>
 
-<main class="wrap">
-  <div class="doors">
-    <a class="door" href="./composers">
-      <span class="door-eyebrow">You are</span>
-      <h2>A composer or sound designer</h2>
-      <p>Present your music, sell your audio assets… And land more projects!</p>
-      <span class="door-cta">Discover →</span>
-    </a>
-    <a class="door" href="./studios">
-      <span class="door-eyebrow">You are</span>
-      <h2>A studio</h2>
-      <p>You already have plenty to do… Save time by streamlining everything that touches music.</p>
-      <span class="door-cta">Discover →</span>
-    </a>
-    <div class="door soon" aria-disabled="true">
-      <span class="door-eyebrow">You are</span>
-      <h2>A music lover or gamer</h2>
-      <p>Listen to the albums of your favorite games in their interactive version.</p>
-      <span class="door-cta">Coming soon</span>
-    </div>
-  </div>
-</main>
+</div>
 
-<section class="proof">
-  <div class="wrap">
-    <h2>What people say</h2>
-    <div class="proof-grid">
-      <figure class="testimonial">
-        <p>"The branching music system really has the ability to wow someone!"</p>
-        <cite>Michael W.</cite> <span class="role">— video game composer / MA Composition for Video Game lecturer</span>
-      </figure>
-      <figure class="testimonial">
-        <p>"That's genuinely cool for game composers' reel!"</p>
-        <cite>Giorgio V.</cite> <span class="role">— Audio Director / MA Sound Design for Video Games lecturer</span>
-      </figure>
-      <figure class="testimonial">
-        <p>"This is the first time I've seen a tool for presenting interactive music like this."</p>
-        <cite>William R.</cite> <span class="role">— PhD candidate in ludomusicology</span>
-      </figure>
+<section class="quotes wrap">
+  <figure><blockquote>“The branching music system really has the ability to wow someone!”</blockquote><figcaption><b>Michael W.</b> · Game composer: Matchington Mansion, Realm Defense, Project Makeover, Wardens Rising</figcaption></figure>
+  <figure><blockquote>“I’ve never seen a tool for presenting interactive music like this before.”</blockquote><figcaption><b>William R.</b> · PhD student in ludomusicology (translated from French)</figcaption></figure>
+</section>
+
+<section class="intro wrap">
+  <h2 class="big">Everything LayerPitch does, <span class="hl">in the order</span> you use it.</h2>
+  <ul class="path" aria-label="The journey">
+    <li><a href="#chap-1">Import</a></li>
+    <li><a href="#chap-2">Pitch</a></li>
+    <li><a href="#chap-3">Work together</a></li>
+    <li><a href="#chap-4">Sell</a></li>
+  </ul>
+</section>
+
+<div class="band c1">
+<div class="band-tab" id="chap-1"><i aria-hidden="true"><b class=""></b><b class=""></b><b class=""></b><b class="on"></b></i><svg class="tag-word" style="--w:400px; rotate:4deg" viewBox="3 12 1760 442" role="img" aria-label="Upload your music!"><path d="M1666 28.5Q1667 24 1671 25Q1675 26 1678.5 34Q1682 42 1684.5 57Q1687 72 1691 78Q1695 84 1695 88.5Q1695 93 1697 95Q1699 97 1699.5 104Q1700 111 1703.5 115Q1707 119 1709 131Q1711 143 1713 147Q1715 151 1715 154Q1715 157 1717 159Q1719 161 1719 166Q1719 171 1722 175.5Q1725 180 1725.5 185.5Q1726 191 1727.5 192.5Q1729 194 1729 196.5Q1729 199 1728 199Q1727 199 1722 195.5Q1717 192 1717 188.5Q1717 185 1712 178.5Q1707 172 1707 167.5Q1707 163 1705 161.5Q1703 160 1703 155Q1703 150 1701 145.5Q1699 141 1698.5 136Q1698 131 1693.5 123Q1689 115 1689 109Q1689 103 1686 98.5Q1683 94 1683 91.5Q1683 89 1680 85.5Q1677 82 1677 74.5Q1677 67 1674.5 65.5Q1672 64 1671.5 60Q1671 56 1669 52.5Q1667 49 1666 41Q1665 33 1666 28.5ZM1267.5 53.5Q1270 51 1274 54Q1278 57 1280.5 64Q1283 71 1286 72.5Q1289 74 1290 76Q1291 78 1291 81.5Q1291 85 1292 85.5Q1293 86 1293 89.5Q1293 93 1294 94Q1295 95 1295 103.5Q1295 112 1293.5 117Q1292 122 1292.5 128.5Q1293 135 1297 148Q1301 161 1301 167Q1301 173 1305 183.5Q1309 194 1311 208.5Q1313 223 1314.5 224.5Q1316 226 1316.5 231.5Q1317 237 1320 243.5Q1323 250 1324.5 249.5Q1326 249 1328 245.5Q1330 242 1331.5 242Q1333 242 1333 252Q1333 262 1337 265.5Q1341 269 1342 278.5Q1343 288 1344 288.5Q1345 289 1345 291.5Q1345 294 1340 297Q1335 300 1332.5 298Q1330 296 1329.5 293.5Q1329 291 1327 289Q1325 287 1325 285Q1325 283 1323 281.5Q1321 280 1321 278.5Q1321 277 1318 273Q1315 269 1315 264.5Q1315 260 1311 254Q1307 248 1305 242Q1303 236 1303 231Q1303 226 1300 218Q1297 210 1297 202.5Q1297 195 1295.5 194Q1294 193 1293.5 186Q1293 179 1291 175.5Q1289 172 1288 164Q1287 156 1286 151Q1285 146 1283.5 143.5Q1282 141 1280 140.5Q1278 140 1263 147.5Q1248 155 1243.5 155.5Q1239 156 1234.5 158.5Q1230 161 1225.5 160.5Q1221 160 1220 161Q1219 162 1219 164Q1219 166 1221 166Q1223 166 1225.5 169.5Q1228 173 1232.5 176.5Q1237 180 1237.5 182Q1238 184 1240.5 185Q1243 186 1245 190Q1247 194 1248 201.5Q1249 209 1246.5 212.5Q1244 216 1242 216Q1240 216 1237.5 212Q1235 208 1235 201Q1235 194 1234 192.5Q1233 191 1230 189.5Q1227 188 1221.5 181.5Q1216 175 1214 175Q1212 175 1209.5 172.5Q1207 170 1205.5 166Q1204 162 1202 162Q1200 162 1197.5 159.5Q1195 157 1190 155.5Q1185 154 1185 148Q1185 142 1189 142Q1193 142 1199.5 145.5Q1206 149 1213.5 150Q1221 151 1228 147.5Q1235 144 1240.5 143.5Q1246 143 1257.5 137Q1269 131 1271 129Q1273 127 1274 125Q1275 123 1275 117Q1275 111 1274 110Q1273 109 1273 104Q1273 99 1271.5 96.5Q1270 94 1269.5 89.5Q1269 85 1267 81Q1265 77 1264.5 71Q1264 65 1264.5 60.5Q1265 56 1267.5 53.5ZM1500.5 113Q1502 110 1508 112Q1514 114 1515 117.5Q1516 121 1514.5 122.5Q1513 124 1510 124Q1507 124 1507 122.5Q1507 121 1503 118.5Q1499 116 1500.5 113ZM1529 136.5Q1534 134 1539 134Q1544 134 1550.5 136Q1557 138 1560 142Q1563 146 1566 148Q1569 150 1568.5 154.5Q1568 159 1562 157Q1556 155 1553 152.5Q1550 150 1545 150Q1540 150 1539 149Q1538 148 1531 153Q1524 158 1523.5 165.5Q1523 173 1525.5 174.5Q1528 176 1532 181Q1536 186 1541.5 186Q1547 186 1550 188Q1553 190 1564.5 190Q1576 190 1579.5 188Q1583 186 1591.5 185Q1600 184 1601.5 182Q1603 180 1606 180Q1609 180 1614.5 177Q1620 174 1625 174Q1630 174 1632.5 172Q1635 170 1637 170.5Q1639 171 1639 173.5Q1639 176 1636 178.5Q1633 181 1633 182.5Q1633 184 1630.5 183.5Q1628 183 1627.5 184.5Q1627 186 1624.5 187Q1622 188 1621.5 190Q1621 192 1618.5 193Q1616 194 1610 194Q1604 194 1601 197Q1598 200 1576 201Q1554 202 1545.5 201Q1537 200 1537.5 198Q1538 196 1530.5 194Q1523 192 1521.5 189Q1520 186 1517 185.5Q1514 185 1510.5 182.5Q1507 180 1509 184Q1511 188 1511 192.5Q1511 197 1509 197Q1507 197 1507 199Q1507 201 1505 202Q1503 203 1499 195.5Q1495 188 1495.5 182Q1496 176 1494 175Q1492 174 1482.5 174.5Q1473 175 1472 175Q1471 175 1470 177Q1469 179 1473.5 182.5Q1478 186 1479.5 186Q1481 186 1483 190Q1485 194 1484.5 197.5Q1484 201 1481.5 203.5Q1479 206 1477.5 206Q1476 206 1475 208.5Q1474 211 1462 213.5Q1450 216 1440 215Q1430 214 1425.5 212Q1421 210 1418 207Q1415 204 1414.5 199.5Q1414 195 1416 190.5Q1418 186 1415.5 184Q1413 182 1411 182Q1409 182 1409 180.5Q1409 179 1406 180.5Q1403 182 1399 175Q1395 168 1393.5 161.5Q1392 155 1395 150Q1398 145 1403 143.5Q1408 142 1408.5 141Q1409 140 1420.5 140Q1432 140 1436 142Q1440 144 1444.5 149Q1449 154 1449 159Q1449 164 1445.5 164.5Q1442 165 1438.5 163.5Q1435 162 1432.5 158.5Q1430 155 1427 153.5Q1424 152 1418.5 152Q1413 152 1410 156.5Q1407 161 1407 165Q1407 169 1411.5 170.5Q1416 172 1430 173.5Q1444 175 1447 174.5Q1450 174 1459.5 169Q1469 164 1481.5 162Q1494 160 1499.5 160Q1505 160 1506 163.5Q1507 167 1508 167Q1509 167 1510 165Q1511 163 1510.5 160Q1510 157 1511.5 156Q1513 155 1515 150.5Q1517 146 1520.5 142.5Q1524 139 1529 136.5ZM1371.5 167.5Q1372 162 1375.5 162.5Q1379 163 1379 165Q1379 167 1382 169Q1385 171 1387 177Q1389 183 1391 185.5Q1393 188 1394 200Q1395 212 1392 219Q1389 226 1386 226.5Q1383 227 1381 229Q1379 231 1374.5 231Q1370 231 1366 228.5Q1362 226 1359 226Q1356 226 1347 218.5Q1338 211 1335 204.5Q1332 198 1330.5 196Q1329 194 1329 186.5Q1329 179 1330.5 177Q1332 175 1334.5 174.5Q1337 174 1340 179.5Q1343 185 1343 188Q1343 191 1345 192.5Q1347 194 1347 198.5Q1347 203 1351 204.5Q1355 206 1360 210Q1365 214 1370.5 215Q1376 216 1378.5 213Q1381 210 1381 199Q1381 188 1376 180.5Q1371 173 1371.5 167.5ZM1030 183.5Q1033 183 1039 183.5Q1045 184 1047 186.5Q1049 189 1049 190.5Q1049 192 1042 194Q1035 196 1033 202.5Q1031 209 1033 222Q1035 235 1037 236Q1039 237 1039.5 239Q1040 241 1039.5 244.5Q1039 248 1038 249Q1037 250 1033 250Q1029 250 1024.5 246Q1020 242 1016 241.5Q1012 241 1011.5 244.5Q1011 248 1007 251.5Q1003 255 1003 256.5Q1003 258 1000.5 258Q998 258 995 263Q992 268 986 269Q980 270 979.5 271Q979 272 967.5 274Q956 276 943.5 275Q931 274 930 271.5Q929 269 928 269Q927 269 919.5 273Q912 277 912 278Q912 279 908.5 281.5Q905 284 898 285Q891 286 887.5 288Q884 290 865 290Q846 290 837.5 287Q829 284 827 280Q825 276 822.5 274.5Q820 273 818 270Q816 267 816.5 262.5Q817 258 816 257.5Q815 257 815 255Q815 253 816 249.5Q817 246 819 242.5Q821 239 826.5 235Q832 231 839 227.5Q846 224 857 223Q868 222 869 223Q870 224 877.5 224.5Q885 225 887 227Q889 229 893 229.5Q897 230 898.5 231.5Q900 233 901.5 231.5Q903 230 904 226Q905 222 906.5 220.5Q908 219 911 218.5Q914 218 918 219.5Q922 221 923 222.5Q924 224 927 224.5Q930 225 930.5 227Q931 229 934 230.5Q937 232 937 234Q937 236 938 236.5Q939 237 938.5 242Q938 247 934 252.5Q930 258 939 259.5Q948 261 958 260.5Q968 260 974 257.5Q980 255 982 252.5Q984 250 989 248.5Q994 247 996.5 243.5Q999 240 998 233.5Q997 227 988 219.5Q979 212 978 210Q977 208 978 205Q979 202 981 201Q983 200 986.5 200.5Q990 201 991 200Q992 199 992.5 201.5Q993 204 995 205.5Q997 207 999 206.5Q1001 206 1005 214.5Q1009 223 1012 223.5Q1015 224 1016.5 225.5Q1018 227 1018 210.5Q1018 194 1021 192.5Q1024 191 1025.5 187.5Q1027 184 1030 183.5ZM1448 188.5Q1440 187 1437.5 189.5Q1435 192 1431.5 193Q1428 194 1428 196Q1428 198 1430 200Q1432 202 1436.5 201Q1441 200 1442.5 202Q1444 204 1447 204Q1450 204 1457 202Q1464 200 1464.5 197.5Q1465 195 1460.5 192.5Q1456 190 1448 188.5ZM96 212.5Q99 206 103.5 209.5Q108 213 112.5 222Q117 231 117 233Q117 235 120 240Q123 245 125 254Q127 263 128 263Q129 263 129 260.5Q129 258 130 258Q131 258 132 261.5Q133 265 132 269.5Q131 274 133 283.5Q135 293 148 292.5Q161 292 165 294Q169 296 172 296Q175 296 189 303Q203 310 204 312.5Q205 315 207 315.5Q209 316 215.5 322.5Q222 329 226 336Q230 343 231.5 343.5Q233 344 233 347.5Q233 351 230.5 356Q228 361 220.5 366.5Q213 372 204.5 374Q196 376 182 375.5Q168 375 169.5 382.5Q171 390 173 391Q175 392 174 395.5Q173 399 175 406Q177 413 180 420.5Q183 428 185 429.5Q187 431 186 436Q185 441 182 441.5Q179 442 177.5 440.5Q176 439 175.5 436Q175 433 172 430.5Q169 428 168 423.5Q167 419 166 418.5Q165 418 164 411.5Q163 405 162 404Q161 403 161 398Q161 393 158 387Q155 381 155 377Q155 373 154 371Q153 369 146 363Q139 357 139 355.5Q139 354 140.5 350Q142 346 144.5 344.5Q147 343 148 326.5Q149 310 154 310Q159 310 161 313Q163 316 162 318Q161 320 162 335.5Q163 351 166 352.5Q169 354 168.5 355.5Q168 357 166.5 357Q165 357 165.5 359.5Q166 362 168.5 362Q171 362 171.5 363Q172 364 185 364Q198 364 198.5 363Q199 362 201.5 362Q204 362 209 359.5Q214 357 215.5 355Q217 353 216.5 347.5Q216 342 210.5 335.5Q205 329 195 322.5Q185 316 173.5 311Q162 306 153 306.5Q144 307 143 308.5Q142 310 142.5 313.5Q143 317 140 320Q137 323 137 333Q137 343 136 344Q135 345 136 347.5Q137 350 134 351.5Q131 353 131 356.5Q131 360 129 361.5Q127 363 121.5 373Q116 383 110.5 387.5Q105 392 100 394Q95 396 80 396Q65 396 56.5 391.5Q48 387 42 380Q36 373 34.5 372.5Q33 372 29 361Q25 350 25 347.5Q25 345 24 344.5Q23 344 22 334Q21 324 19 320.5Q17 317 17 313Q17 309 16 308Q15 307 15 301Q15 295 16 294Q17 293 16 283.5Q15 274 17 272Q19 270 22 270Q25 270 30 277.5Q35 285 34 290.5Q33 296 31 296.5Q29 297 29 305Q29 313 30 314Q31 315 32 326Q33 337 34 337.5Q35 338 36 343.5Q37 349 40 355.5Q43 362 47 363.5Q51 365 50 368.5Q49 372 53.5 376Q58 380 66 383Q74 386 85.5 384Q97 382 103.5 376Q110 370 111 368.5Q112 367 112 363Q112 359 114 358Q116 357 118.5 353Q121 349 123 341Q125 333 124 306Q123 279 120 273Q117 267 117 263Q117 259 115 253Q113 247 111 244.5Q109 242 107.5 236Q106 230 104.5 229.5Q103 229 102 231.5Q101 234 97.5 233Q94 232 93.5 225.5Q93 219 96 212.5ZM517 209.5Q519 208 522 208Q525 208 528 211Q531 214 533 219.5Q535 225 537.5 227Q540 229 544.5 237.5Q549 246 553 256.5Q557 267 559 268Q561 269 565 274.5Q569 280 569.5 286.5Q570 293 567.5 296.5Q565 300 566.5 301Q568 302 568.5 305Q569 308 568 310Q567 312 563 314Q559 316 553.5 312.5Q548 309 546.5 311.5Q545 314 543.5 314Q542 314 532.5 320Q523 326 510 331Q497 336 489.5 337Q482 338 481.5 339Q481 340 464 339.5Q447 339 444 336Q441 333 437.5 331.5Q434 330 427 333Q420 336 410 338Q400 340 389.5 340Q379 340 376.5 338Q374 336 370 335Q366 334 360.5 339Q355 344 344 350Q333 356 326.5 357Q320 358 319 359Q318 360 313.5 360Q309 360 299 358Q289 356 288 355Q287 354 287.5 352.5Q288 351 286 350.5Q284 350 280 346Q276 342 273.5 334.5Q271 327 271 318Q271 309 273.5 303Q276 297 281 292.5Q286 288 288.5 288Q291 288 292.5 290Q294 292 295.5 291.5Q297 291 299 288Q301 285 307 281.5Q313 278 316 277Q319 276 326.5 276Q334 276 341 278.5Q348 281 355 286.5Q362 292 363.5 292Q365 292 369 300.5Q373 309 383.5 308.5Q394 308 395 309Q396 310 409.5 312Q423 314 419.5 309Q416 304 414.5 304Q413 304 407 299.5Q401 295 388.5 290.5Q376 286 373.5 283Q371 280 371 277Q371 274 372.5 272.5Q374 271 379.5 271.5Q385 272 398.5 278.5Q412 285 415.5 289Q419 293 423.5 295.5Q428 298 431.5 290Q435 282 437.5 280.5Q440 279 441.5 275.5Q443 272 451 268Q459 264 468.5 265Q478 266 487 261Q496 256 509 256Q522 256 523 257Q524 258 529.5 258.5Q535 259 525 237.5Q515 216 515 213.5Q515 211 517 209.5ZM777 212.5Q779 210 781.5 210Q784 210 788 212Q792 214 794 216.5Q796 219 797.5 218.5Q799 218 798.5 220Q798 222 802.5 225Q807 228 807 230.5Q807 233 810 238.5Q813 244 813 250.5Q813 257 810 264.5Q807 272 809 272.5Q811 273 812.5 278.5Q814 284 818 289Q822 294 823.5 294Q825 294 825 296.5Q825 299 833 306.5Q841 314 841 316.5Q841 319 843.5 320Q846 321 847 324.5Q848 328 851 332Q854 336 856 344.5Q858 353 856 365.5Q854 378 847 387.5Q840 397 832 399.5Q824 402 813.5 400Q803 398 800.5 395.5Q798 393 795.5 392.5Q793 392 790.5 389Q788 386 786 385.5Q784 385 778 379Q772 373 768 368Q764 363 761.5 357.5Q759 352 759 337Q759 322 763.5 319Q768 316 769.5 312Q771 308 775 309Q779 310 778 314.5Q777 319 773 321.5Q769 324 769 335.5Q769 347 770.5 351Q772 355 774.5 356.5Q777 358 780 363.5Q783 369 785 369.5Q787 370 791.5 375Q796 380 804 384Q812 388 818.5 388Q825 388 826.5 386.5Q828 385 831 384.5Q834 384 839.5 372.5Q845 361 845 355Q845 349 840.5 339Q836 329 834.5 328Q833 327 833 325Q833 323 820.5 310Q808 297 804 289.5Q800 282 795 283Q790 284 785 287Q780 290 764 290Q748 290 745.5 286.5Q743 283 741 282.5Q739 282 733.5 276.5Q728 271 726 262Q724 253 727 249.5Q730 246 734 246.5Q738 247 738.5 254Q739 261 741 265Q743 269 745 268.5Q747 268 749.5 272Q752 276 755 277Q758 278 765.5 278Q773 278 782 273Q791 268 790 265.5Q789 263 786.5 261Q784 259 784.5 257Q785 255 783 252.5Q781 250 781 246Q781 242 778 238.5Q775 235 774 231.5Q773 228 774 221.5Q775 215 777 212.5ZM213 216Q215 214 217.5 214Q220 214 223 216.5Q226 219 226.5 222Q227 225 235 234.5Q243 244 243 247Q243 250 241 251.5Q239 253 239 256Q239 259 241 263Q243 267 246 282Q249 297 251 300.5Q253 304 255 320.5Q257 337 259 340Q261 343 262.5 343.5Q264 344 263 346Q262 348 264.5 349Q267 350 266 354.5Q265 359 263.5 360Q262 361 257.5 360.5Q253 360 251.5 358.5Q250 357 250.5 354Q251 351 250 348.5Q249 346 246.5 344.5Q244 343 244.5 340.5Q245 338 244 336.5Q243 335 242 323Q241 311 239 308Q237 305 236 296.5Q235 288 233 284Q231 280 230 270Q229 260 227 259Q225 258 221 248.5Q217 239 216 233Q215 227 213 225.5Q211 224 211 221Q211 218 213 216ZM790.5 230.5Q788 227 787.5 230.5Q787 234 791 242.5Q795 251 797 251.5Q799 252 798.5 254.5Q798 257 799.5 255.5Q801 254 801 246.5Q801 239 798.5 236.5Q796 234 794.5 234Q793 234 790.5 230.5ZM871.5 235Q864 234 853.5 237.5Q843 241 839.5 244.5Q836 248 835.5 251Q835 254 838.5 256Q842 258 845.5 258Q849 258 849.5 259Q850 260 862.5 260Q875 260 885.5 258Q896 256 898 254.5Q900 253 901.5 253.5Q903 254 903 252.5Q903 251 901.5 248.5Q900 246 891.5 243Q883 240 881 238Q879 236 871.5 235ZM921 237Q918 235 916.5 235.5Q915 236 915 240Q915 244 918 245Q921 246 922.5 242.5Q924 239 921 237ZM1719 253.5Q1722 253 1725 253Q1728 253 1729 254.5Q1730 256 1735.5 256Q1741 256 1743 257Q1745 258 1748 262Q1751 266 1750.5 270.5Q1750 275 1748 277Q1746 279 1743 279.5Q1740 280 1735.5 278Q1731 276 1726 276Q1721 276 1719 272.5Q1717 269 1714 266.5Q1711 264 1711 261Q1711 258 1713.5 256Q1716 254 1719 253.5ZM520 267.5Q509 267 504.5 267.5Q500 268 492 271Q484 274 483.5 276Q483 278 477.5 283Q472 288 470.5 291.5Q469 295 469 299Q469 303 472 306.5Q475 310 475.5 312.5Q476 315 476.5 314Q477 313 479 313Q481 313 481 316.5Q481 320 479.5 320Q478 320 477 317.5Q476 315 472 317Q468 319 464 313Q460 307 459.5 297.5Q459 288 460 285Q461 282 462 282Q463 282 465.5 278.5Q468 275 464 276Q460 277 457.5 280.5Q455 284 453 284.5Q451 285 446 295Q441 305 441 309Q441 313 442.5 312.5Q444 312 444 310Q444 308 449.5 309.5Q455 311 455 315.5Q455 320 453 322Q451 324 457.5 326Q464 328 481 325Q498 322 501 321Q504 320 504 318Q504 316 506.5 314.5Q509 313 514.5 312.5Q520 312 527.5 308.5Q535 305 539.5 301Q544 297 546 292.5Q548 288 546.5 284.5Q545 281 545 277.5Q545 274 538 271Q531 268 520 267.5ZM834 269Q832 268 834 271Q836 274 840.5 274.5Q845 275 845 276Q845 277 847.5 277.5Q850 278 863 278Q876 278 884.5 275.5Q893 273 895 272.5Q897 272 896.5 270Q896 268 893 269Q890 270 863 270Q836 270 834 269ZM332.5 289Q323 288 318 289.5Q313 291 305.5 298.5Q298 306 295.5 309.5Q293 313 293 317.5Q293 322 292 322.5Q291 323 291 325.5Q291 328 289.5 328.5Q288 329 288 331Q288 333 289.5 335.5Q291 338 296 342Q301 346 306 346.5Q311 347 316.5 346.5Q322 346 323 345Q324 344 328 343Q332 342 333 341Q334 340 333.5 338Q333 336 335.5 336Q338 336 341.5 333Q345 330 350 328.5Q355 327 357 324Q359 321 360 316Q361 311 358.5 306.5Q356 302 352 299.5Q348 297 345 293.5Q342 290 332.5 289ZM391.5 319.5Q389 318 383.5 320Q378 322 379 324Q380 326 383 326Q386 326 387 325Q388 324 394.5 323.5Q401 323 400.5 322Q400 321 397 321Q394 321 391.5 319.5Z"/></svg></div>
+<section class="step wrap">
+  <div>
+    <span class="num">1</span>
+    <h3>Drop in your tracks</h3>
+    <p>Your stems, loops and transitions. Each file becomes a part of your piece, ready to be set up.</p>
+  </div>
+  <div class="files-col">
+  <div id="files"><div class="drop">Drag your audio files here</div></div>
+    <div class="hand" aria-hidden="true"><svg viewBox="0 0 52 36" aria-hidden="true"><path d="M48 30 C28 32 14 22 12 5 M12 5 L5 15 M12 5 L21 13"/></svg><span>your WAVs, converted automatically</span></div>
+  </div>
+</section>
+
+<section class="step wrap">
+  <div>
+    <span class="num">2</span>
+    <h3>Choose how they react</h3>
+    <p>Five adaptive playback modes. Pick the one that matches the way you write.</p>
+    <div class="hand hand-modes" aria-hidden="true"><span>5 different playback modes</span><svg viewBox="0 0 52 36" aria-hidden="true"><path class="vers-bas" d="M3 10 C18 30 34 30 49 18 M49 18 L37 17 M49 18 L44 30"/><path class="vers-haut" d="M3 28 C22 32 40 24 40 4 M40 4 L32 13 M40 4 L48 13"/></svg></div>
+  </div>
+  <div class="modes">
+    <div class="mode-list" id="modeList"></div>
+    <div class="mode-view"><svg id="modeSvg" viewBox="0 0 360 130" aria-hidden="true"></svg><p id="modeText"></p></div>
+  </div>
+</section>
+
+<div class="demo-after wrap">
+  <div class="framed">
+  <figure class="demo-video"><video id="vDepot" src="../media/depot-2.mp4" poster="../media/depot-2.jpg" muted loop playsinline preload="metadata" aria-label="In LayerPitch: three audio files are dropped in, their mode is chosen, then the piece plays and its layers light up."></video></figure>
+  <div class="demo-bar"><button type="button" class="btn" id="vDepotSound" aria-pressed="false">Turn sound on</button><small>Sound starts when the piece plays.</small></div>
+  </div>
+</div>
+
+</div>
+<div class="band c2">
+<div class="band-tab" id="chap-2"><i aria-hidden="true"><b class=""></b><b class=""></b><b class="on"></b><b class="on"></b></i><svg class="tag-word" style="--w:114px" viewBox="-12 -12 608 342" role="img" aria-label="Pitch"><path d="M125.5 14Q126 13 156 13Q186 13 186.5 14Q187 15 191.5 15Q196 15 196.5 16Q197 17 216.5 19Q236 21 237.5 23Q239 25 241.5 25Q244 25 244.5 26Q245 27 250.5 28Q256 29 258.5 31Q261 33 263.5 33Q266 33 270.5 37Q275 41 277.5 41Q280 41 281.5 43Q283 45 285.5 45Q288 45 290.5 48Q293 51 295.5 52Q298 53 298.5 55Q299 57 300.5 57Q302 57 303.5 59Q305 61 309.5 63Q314 65 325 77Q336 89 337 93.5Q338 98 340 99.5Q342 101 343 106.5Q344 112 345 112.5Q346 113 346 126Q346 139 344 143Q342 147 340 148.5Q338 150 337 155.5Q336 161 333.5 162Q331 163 330.5 165Q330 167 317 179Q304 191 301.5 191Q299 191 293.5 196Q288 201 285.5 201Q283 201 282.5 203Q282 205 279.5 205Q277 205 275.5 207Q274 209 268.5 211Q263 213 260.5 215.5Q258 218 258 220.5Q258 223 256 226.5Q254 230 254 234.5Q254 239 253 239.5Q252 240 253 255Q254 270 255 270.5Q256 271 256 275.5Q256 280 257 280.5Q258 281 258 287Q258 293 257 294Q256 295 253 295Q250 295 250 293.5Q250 292 248 290.5Q246 289 244 285Q242 281 242 275.5Q242 270 241 269.5Q240 269 240 264.5Q240 260 239 259.5Q238 259 238 253Q238 247 239 246.5Q240 246 239 239.5Q238 233 239 232.5Q240 232 240 228Q240 224 234.5 225.5Q229 227 228.5 228Q228 229 225.5 229Q223 229 220.5 231Q218 233 207.5 235Q197 237 194.5 239Q192 241 181.5 242Q171 243 170.5 262Q170 281 169 281.5Q168 282 168 285.5Q168 289 166 290Q164 291 162 288Q160 285 158.5 267Q157 249 156 248Q155 247 146.5 247Q138 247 135 245Q132 243 132 241Q132 239 133 238.5Q134 238 134.5 235Q135 232 136.5 232Q138 232 138.5 233.5Q139 235 146 235Q153 235 154.5 233.5Q156 232 155 205.5Q154 179 156 177Q158 175 161 175Q164 175 167 178Q170 181 170 188Q170 195 169 195.5Q168 196 168 200Q168 204 169 204.5Q170 205 170 217Q170 229 177.5 229Q185 229 193.5 225Q202 221 212.5 219Q223 217 224.5 215Q226 213 229.5 213Q233 213 237.5 210Q242 207 245.5 207Q249 207 252.5 204Q256 201 258.5 201Q261 201 267 198Q273 195 281.5 188Q290 181 293.5 180Q297 179 297.5 177Q298 175 299.5 175Q301 175 303.5 172Q306 169 307.5 169Q309 169 309.5 167Q310 165 311.5 165Q313 165 313.5 163Q314 161 315.5 161Q317 161 319.5 158.5Q322 156 322 154.5Q322 153 323.5 153Q325 153 327 150Q329 147 329.5 142Q330 137 332 133.5Q334 130 333 121Q332 112 331 111.5Q330 111 329 105.5Q328 100 324 96.5Q320 93 320 91.5Q320 90 318 89.5Q316 89 315 86.5Q314 84 312 83.5Q310 83 305.5 78Q301 73 299.5 73Q298 73 295.5 70Q293 67 288.5 65Q284 63 282.5 60Q281 57 273.5 55Q266 53 254.5 47Q243 41 240.5 41Q238 41 231.5 38Q225 35 214.5 34Q204 33 201.5 31Q199 29 188.5 29Q178 29 174.5 27Q171 25 144 27Q117 29 116.5 30Q116 31 106.5 32Q97 33 93.5 35Q90 37 85.5 37Q81 37 78.5 39Q76 41 72.5 41Q69 41 67.5 43Q66 45 61.5 46Q57 47 55.5 49Q54 51 52.5 51Q51 51 40.5 60.5Q30 70 29 74.5Q28 79 27 79.5Q26 80 26 84.5Q26 89 25 89.5Q24 90 24 92Q24 94 25 94.5Q26 95 26 104.5Q26 114 28 116.5Q30 119 32 132.5Q34 146 35 146.5Q36 147 36 150Q36 153 33 153Q30 153 30 151.5Q30 150 28 148.5Q26 147 26 142.5Q26 138 24 137.5Q22 137 22 134.5Q22 132 20 129.5Q18 127 17 117.5Q16 108 15 107.5Q14 107 14 102.5Q14 98 13 97.5Q12 97 13 85Q14 73 16 71.5Q18 70 20 66Q22 62 22 59.5Q22 57 24 56.5Q26 56 26 53.5Q26 51 27.5 51Q29 51 31.5 48Q34 45 35.5 45Q37 45 40.5 41Q44 37 48 35Q52 33 54.5 33Q57 33 57.5 31Q58 29 61.5 29Q65 29 66.5 27Q68 25 72.5 25Q77 25 83.5 22Q90 19 97.5 19Q105 19 105.5 18Q106 17 115.5 16Q125 15 125.5 14ZM492 126Q494 125 497 125Q500 125 503 130Q506 135 505 138.5Q504 142 505 142.5Q506 143 506 147.5Q506 152 507 152.5Q508 153 509 160.5Q510 168 511 168.5Q512 169 512 197.5Q512 226 513 226.5Q514 227 514 229.5Q514 232 516 231Q518 230 520 225.5Q522 221 526 218Q530 215 538 216Q546 217 550 221Q554 225 554 228.5Q554 232 556 233.5Q558 235 560 240.5Q562 246 564 247.5Q566 249 566 251.5Q566 254 568 255.5Q570 257 570 260.5Q570 264 572 264.5Q574 265 575 269.5Q576 274 580 277.5Q584 281 584 283Q584 285 583 286Q582 287 576 286Q570 285 568 280.5Q566 276 563 274.5Q560 273 559 268.5Q558 264 556 262.5Q554 261 554 258.5Q554 256 551 252.5Q548 249 548 246.5Q548 244 546 242.5Q544 241 543 237.5Q542 234 540 233.5Q538 233 538 231.5Q538 230 534.5 232Q531 234 528.5 240.5Q526 247 524 248.5Q522 250 522 252.5Q522 255 519 257.5Q516 260 516 262.5Q516 265 514 268Q512 271 509 272Q506 273 503 271Q500 269 500 258.5Q500 248 499 248Q498 248 496 249Q494 250 494 252.5Q494 255 492 256.5Q490 258 488 262.5Q486 267 481.5 271Q477 275 469.5 282Q462 289 457.5 290Q453 291 450.5 293Q448 295 439.5 296Q431 297 430.5 298Q430 299 421 298Q412 297 408 294Q404 291 404 289.5Q404 288 401 284.5Q398 281 398 268Q398 255 399 254.5Q400 254 400 251.5Q400 249 407 241.5Q414 234 414 232.5Q414 231 417 230Q420 229 423 232Q426 235 426 236.5Q426 238 429 239.5Q432 241 432 245Q432 249 430 251Q428 253 426.5 252Q425 251 421 251Q417 251 415.5 252.5Q414 254 414 257.5Q414 261 412 262.5Q410 264 410 270Q410 276 413.5 280.5Q417 285 430 285Q443 285 449 282Q455 279 462.5 272Q470 265 471.5 265Q473 265 473.5 263Q474 261 477 258.5Q480 256 480 254.5Q480 253 483 250.5Q486 248 486 245.5Q486 243 490 238.5Q494 234 494 230.5Q494 227 496 224.5Q498 222 497 204Q496 186 495 185.5Q494 185 494 178.5Q494 172 493 171.5Q492 171 492 165.5Q492 160 491 159.5Q490 159 490 143Q490 127 492 126ZM364 134Q366 133 369 133Q372 133 373 134Q374 135 374 141Q374 147 373 147.5Q372 148 372 150.5Q372 153 370 154.5Q368 156 368 163.5Q368 171 367 171.5Q366 172 366 190Q366 208 367.5 209.5Q369 211 385.5 212Q402 213 406 215Q410 217 410 221Q410 225 393.5 225Q377 225 372.5 227.5Q368 230 368 233.5Q368 237 367 238Q366 239 367 240Q368 241 369 263.5Q370 286 371 286.5Q372 287 373 291.5Q374 296 376 296.5Q378 297 379 299Q380 301 380 305Q380 309 379 310Q378 311 373.5 310Q369 309 367.5 308Q366 307 366 304.5Q366 302 364 301.5Q362 301 362 296.5Q362 292 361 291.5Q360 291 359 283.5Q358 276 357 275.5Q356 275 356 263.5Q356 252 355 251.5Q354 251 355 244.5Q356 238 355 237.5Q354 237 354 234.5Q354 232 352.5 230.5Q351 229 332.5 229Q314 229 310 226Q306 223 306 220Q306 217 308 214Q310 211 312 211Q314 211 314.5 212Q315 213 330 213Q345 213 349.5 210.5Q354 208 354 183.5Q354 159 356 155.5Q358 152 359 145.5Q360 139 361 137Q362 135 364 134ZM225 142Q226 141 232 142Q238 143 241 146Q244 149 244 150.5Q244 152 247 153.5Q250 155 250 158Q250 161 249 161Q248 161 244 161Q240 161 237.5 159Q235 157 232.5 157Q230 157 230 155.5Q230 154 227 152.5Q224 151 224 147Q224 143 225 142Z"/></svg></div>
+<section class="step wide wrap">
+  <div>
+    <span class="num">3</span>
+    <h3>Build your AdReel</h3>
+    <p>An AdReel is your adaptive presentation page. Choose your tracks, add text, photos or videos, and style the page to your image or to your target client’s.</p>
+  </div>
+  <div class="framed"><figure class="demo-video"><video class="adreel-vid" id="vCreer" src="../media/envoi.mp4" poster="../media/envoi.jpg" muted loop playsinline preload="none" style="aspect-ratio: 1200 / 800" aria-label="An AdReel is created in LayerPitch, its link is copied and pasted into an email, where a preview card appears"></video></figure></div>
+</section>
+
+<section class="step wide wrap">
+  <div>
+    <span class="num">4</span>
+    <h3>Send your AdReel</h3>
+    <p>Copy the link and send it. Your client has nothing to install.</p>
+  </div>
+  <div class="framed adreel">
+    <figure class="demo-video"><video class="adreel-vid" id="vClient" src="../media/client.mp4" poster="../media/client.jpg" muted loop playsinline preload="none" style="aspect-ratio: 1260 / 960" aria-label="Client side: the AdReel page, the layers of a piece, then the gameplay video"></video></figure>
+    <div class="demo-bar"><button type="button" class="btn" id="vClientSound" aria-pressed="false">Turn sound on</button><small>What your client sees and hears.</small></div>
+    <p class="note">Your client opens it in their browser and plays with the music themselves.</p>
+  </div>
+  <div class="linkrow out"><a class="btn see-it" href="https://beta.layerpitch.com/julzantoine/forjoe" target="_blank" rel="noopener" onclick="window.umami && window.umami.track('landing_demo_click'); window.lpLog && window.lpLog('demo_link')">Try an AdReel yourself →</a></div>
+</section>
+
+<section class="step wide wrap">
+  <div>
+    <span class="num">5</span>
+    <h3>See what your client listened to</h3>
+    <p>Visits, tracks played, mobile share and, visit by visit, the layers and choices they tried. Follow up at the right moment.</p>
+  </div>
+  <div class="sheet dash">
+    <p class="dash-title">For Joe_HorrorGame <i>AdReel</i></p>
+    <div class="periods" aria-hidden="true"><span>24 h</span><span class="on">7 days</span><span>1 month</span><span>6 months</span><span>1 year</span></div>
+    <div class="kpis three"><div><b>10</b><span>Visits</span></div><div><b>41</b><span>Tracks played</span></div><div><b>40%</b><span>Mobile share</span></div></div>
+    <div class="charts">
+      <figure><figcaption>Visits over time</figcaption>
+        <svg viewBox="0 0 300 118" role="img" aria-label="Visits over seven days"><g class="grid"><line x1="26" x2="294" y1="100" y2="100"/><text x="20" y="103" text-anchor="end">0</text><line x1="26" x2="294" y1="56" y2="56"/><text x="20" y="59" text-anchor="end">2</text><line x1="26" x2="294" y1="12" y2="12"/><text x="20" y="15" text-anchor="end">4</text></g><polygon class="area" points="26,100 26.0,78.0 64.3,56.0 102.6,100.0 140.9,34.0 179.1,78.0 217.4,100.0 255.7,56.0 294.0,78.0 294,100"/><polyline class="line" pathLength="1" points="26.0,78.0 64.3,56.0 102.6,100.0 140.9,34.0 179.1,78.0 217.4,100.0 255.7,56.0 294.0,78.0"/><g class="dots"><circle cx="26.0" cy="78.0" r="2.6"/><circle cx="64.3" cy="56.0" r="2.6"/><circle cx="102.6" cy="100.0" r="2.6"/><circle cx="140.9" cy="34.0" r="2.6"/><circle cx="179.1" cy="78.0" r="2.6"/><circle cx="217.4" cy="100.0" r="2.6"/><circle cx="255.7" cy="56.0" r="2.6"/><circle cx="294.0" cy="78.0" r="2.6"/></g><text x="26" y="115">24 Nov</text><text x="163.0" y="115" text-anchor="middle">27 Nov</text><text x="294" y="115" text-anchor="end">1 Dec</text></svg></figure>
+      <figure><figcaption>Tracks played over time</figcaption>
+        <svg viewBox="0 0 300 118" role="img" aria-label="Tracks played over seven days"><g class="grid"><line x1="26" x2="294" y1="100" y2="100"/><text x="20" y="103" text-anchor="end">0</text><line x1="26" x2="294" y1="56" y2="56"/><text x="20" y="59" text-anchor="end">8</text><line x1="26" x2="294" y1="12" y2="12"/><text x="20" y="15" text-anchor="end">16</text></g><polygon class="area" points="26,100 26.0,83.5 64.3,56.0 102.6,100.0 140.9,23.0 179.1,78.0 217.4,100.0 255.7,50.5 294.0,83.5 294,100"/><polyline class="line" pathLength="1" points="26.0,83.5 64.3,56.0 102.6,100.0 140.9,23.0 179.1,78.0 217.4,100.0 255.7,50.5 294.0,83.5"/><g class="dots"><circle cx="26.0" cy="83.5" r="2.6"/><circle cx="64.3" cy="56.0" r="2.6"/><circle cx="102.6" cy="100.0" r="2.6"/><circle cx="140.9" cy="23.0" r="2.6"/><circle cx="179.1" cy="78.0" r="2.6"/><circle cx="217.4" cy="100.0" r="2.6"/><circle cx="255.7" cy="50.5" r="2.6"/><circle cx="294.0" cy="83.5" r="2.6"/></g><text x="26" y="115">24 Nov</text><text x="163.0" y="115" text-anchor="middle">27 Nov</text><text x="294" y="115" text-anchor="end">1 Dec</text></svg></figure>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Tracks</th><th>Plays</th><th>To the end</th><th>Skipped</th></tr></thead>
+      <tbody><tr><td>Welcome to the Office Dynamic Edition Alt 1</td><td>18</td><td>67%</td><td>11%</td></tr><tr><td>Welcome to the Office Dynamic Edition Alt2</td><td>12</td><td>58%</td><td>25%</td></tr><tr><td>Ominous Double Drone</td><td>11</td><td>73%</td><td>9%</td></tr></tbody>
+    </table></div>
+    <div class="charts">
+      <div class="tablewrap"><b class="dash-h">Settings tweaked live</b><ul><li>Layer changes <strong>23</strong></li><li>Loop choices <strong>9</strong></li><li>Voice solo <strong>4</strong></li><li>Voice volume <strong>3</strong></li></ul></div>
+      <div class="tablewrap"><b class="dash-h">Latest visits</b><ul><li>1 Dec, 09:14, desktop, 3 plays</li><li>30 Nov, 22:03, mobile, 4 plays</li><li>30 Nov, 14:41, desktop, 5 plays</li><li>28 Nov, 18:20, mobile, 4 plays</li><li>27 Nov, 21:05, mobile, 3 plays</li><li>27 Nov, 11:32, desktop, 6 plays</li></ul></div>
     </div>
   </div>
 </section>
 
-<footer>
-  <div class="wrap foot-inner">
-    <span>LayerPitch, a suite of tools built around adaptive music for composers and video game development studios</span>
-    <div class="foot-links">
-      <a href="./legal">Legal notice</a>
-      <a href="./privacy">Privacy</a>
-      <a href="./about">About</a>
-      <a href="./faq">FAQ</a>
-      <span class="nav-disabled" aria-disabled="true" title="Bientôt" style="color:var(--text-dimmer);cursor:default;opacity:.75;font-size:13px;padding:6px 10px">Pricing</span>
-      <a href="https://beta.layerpitch.com/bienvenue.html?lang=en">Log in</a>
+</div>
+<div class="band c3">
+<div class="band-tab" id="chap-3"><i aria-hidden="true"><b class=""></b><b class="on"></b><b class="on"></b><b class="on"></b></i><svg class="tag-word" style="--w:370px; rotate:3deg" viewBox="-12 12 1298 212" role="img" aria-label="Work together"><path d="M889 27.5Q892 24 896.5 25.5Q901 27 903.5 31Q906 35 905.5 37Q905 39 901.5 40Q898 41 899.5 44Q901 47 902.5 47.5Q904 48 904.5 52.5Q905 57 907.5 57.5Q910 58 911 56.5Q912 55 911 51.5Q910 48 912 48Q914 48 915.5 49.5Q917 51 918 56Q919 61 924 62.5Q929 64 929 66.5Q929 69 927.5 70.5Q926 72 923.5 72Q921 72 922.5 74.5Q924 77 924.5 81.5Q925 86 927.5 86.5Q930 87 934 92.5Q938 98 938 100Q938 102 941 103.5Q944 105 942.5 107.5Q941 110 935 108.5Q929 107 925.5 110Q922 113 921.5 115Q921 117 918.5 117.5Q916 118 911.5 121.5Q907 125 899 125.5Q891 126 891 125Q891 124 895.5 123Q900 122 900 121Q900 120 904.5 116.5Q909 113 912 112.5Q915 112 918.5 108.5Q922 105 922.5 101.5Q923 98 922.5 95Q922 92 917 89Q912 86 909.5 82.5Q907 79 905.5 78.5Q904 78 903.5 76Q903 74 897.5 74.5Q892 75 891 73.5Q890 72 886 71Q882 70 882 67Q882 64 883 63Q884 62 888.5 61.5Q893 61 893.5 60Q894 59 892 52Q890 45 888 43.5Q886 42 886 36.5Q886 31 889 27.5ZM931 34Q932 30 935.5 30Q939 30 941.5 31.5Q944 33 945 37.5Q946 42 949.5 46.5Q953 51 956.5 60Q960 69 961.5 70Q963 71 963.5 75Q964 79 969 86Q974 93 974 96.5Q974 100 978 102Q982 104 982.5 105.5Q983 107 984.5 107Q986 107 986 103.5Q986 100 989 96.5Q992 93 993 87Q994 81 998 78Q1002 75 1003 72.5Q1004 70 1011 70Q1018 70 1020 74Q1022 78 1024 79Q1026 80 1027.5 84Q1029 88 1033.5 92Q1038 96 1038.5 98.5Q1039 101 1045 102Q1051 103 1051.5 105Q1052 107 1053.5 106Q1055 105 1055.5 95Q1056 85 1059 81Q1062 77 1062.5 74.5Q1063 72 1071.5 70Q1080 68 1094 70Q1108 72 1108.5 75.5Q1109 79 1111.5 81.5Q1114 84 1114 86.5Q1114 89 1110.5 92.5Q1107 96 1099.5 97Q1092 98 1088 100Q1084 102 1081 102Q1078 102 1076.5 100Q1075 98 1073 98Q1071 98 1070 100Q1069 102 1071.5 104Q1074 106 1079.5 110.5Q1085 115 1098 115Q1111 115 1113.5 112.5Q1116 110 1121 109.5Q1126 109 1127 111.5Q1128 114 1126 116Q1124 118 1119.5 120Q1115 122 1109 122.5Q1103 123 1091 122.5Q1079 122 1072 119.5Q1065 117 1058.5 118.5Q1052 120 1050.5 118Q1049 116 1040.5 113Q1032 110 1031.5 108Q1031 106 1028 104Q1025 102 1024.5 99.5Q1024 97 1022 96Q1020 95 1017.5 91Q1015 87 1012 85.5Q1009 84 1005.5 89.5Q1002 95 1002 98Q1002 101 1000 103Q998 105 996 112Q994 119 991.5 120.5Q989 122 988.5 124Q988 126 982 126Q976 126 974 121.5Q972 117 970 115.5Q968 114 963.5 103.5Q959 93 957.5 92.5Q956 92 955 86.5Q954 81 951 76.5Q948 72 948 69.5Q948 67 945 65Q942 63 942 60Q942 57 939 52Q936 47 936 44Q936 41 933 39.5Q930 38 931 34ZM1141 35Q1143 32 1151 33Q1159 34 1162.5 36Q1166 38 1172 38Q1178 38 1179.5 40Q1181 42 1183.5 42Q1186 42 1193 46.5Q1200 51 1202 53.5Q1204 56 1204.5 60Q1205 64 1204 67.5Q1203 71 1198.5 72.5Q1194 74 1196.5 76Q1199 78 1205 79Q1211 80 1216 76Q1221 72 1230.5 72Q1240 72 1242 73Q1244 74 1248 81Q1252 88 1252 96Q1252 104 1255 118.5Q1258 133 1266 138.5Q1274 144 1273.5 145.5Q1273 147 1270.5 147.5Q1268 148 1262 147Q1256 146 1256 144.5Q1256 143 1251 139.5Q1246 136 1244 128.5Q1242 121 1242 111Q1242 101 1241 99.5Q1240 98 1238.5 98Q1237 98 1237 96.5Q1237 95 1239.5 92.5Q1242 90 1241 87Q1240 84 1233.5 83Q1227 82 1215 84Q1203 86 1195 90Q1187 94 1180 95Q1173 96 1170.5 97.5Q1168 99 1167 101.5Q1166 104 1160.5 104Q1155 104 1153.5 101.5Q1152 99 1149 97Q1146 95 1145.5 92Q1145 89 1142.5 87Q1140 85 1138.5 79.5Q1137 74 1135.5 73Q1134 72 1132.5 65.5Q1131 59 1132.5 50Q1134 41 1135 39.5Q1136 38 1137.5 38Q1139 38 1141 35ZM547.5 41.5Q549 40 553 42Q557 44 557.5 48.5Q558 53 560 53.5Q562 54 561 57Q560 60 564 66Q568 72 570 78Q572 84 574.5 85.5Q577 87 581 94.5Q585 102 594 102Q603 102 604 103Q605 104 621.5 103Q638 102 638.5 103.5Q639 105 641 104.5Q643 104 645.5 107Q648 110 651.5 109Q655 108 655.5 106Q656 104 667 103Q678 102 680.5 103Q683 104 692.5 104Q702 104 703 106Q704 108 707.5 109.5Q711 111 711.5 120Q712 129 711 131.5Q710 134 704.5 135Q699 136 697.5 138Q696 140 690.5 141.5Q685 143 660 143Q635 143 632 139.5Q629 136 626 135.5Q623 135 620.5 130.5Q618 126 618.5 123Q619 120 621 118Q623 116 622 112.5Q621 109 616.5 109.5Q612 110 609.5 112.5Q607 115 605.5 115Q604 115 603 113Q602 111 600 112Q598 113 597.5 116.5Q597 120 598.5 122.5Q600 125 601.5 125.5Q603 126 605 129Q607 132 608.5 132Q610 132 611 134Q612 136 612 139.5Q612 143 610.5 144.5Q609 146 606.5 146Q604 146 602.5 142Q601 138 597.5 136Q594 134 594 132.5Q594 131 590.5 128Q587 125 585 120Q583 115 581 114Q579 113 575 113Q571 113 570 112Q569 111 546.5 111.5Q524 112 520 109Q516 106 516.5 103.5Q517 101 519 99.5Q521 98 530 100Q539 102 546 101Q553 100 555 101.5Q557 103 563 103Q569 103 564.5 93Q560 83 556.5 79Q553 75 551.5 69Q550 63 549 62.5Q548 62 547 52.5Q546 43 547.5 41.5ZM1156.5 42Q1150 42 1148 45Q1146 48 1147 58Q1148 68 1151 69.5Q1154 71 1155 75Q1156 79 1158.5 80.5Q1161 82 1164 81Q1167 80 1175 80Q1183 80 1183 78.5Q1183 77 1181.5 77.5Q1180 78 1180 76.5Q1180 75 1180 72.5Q1180 70 1186.5 71Q1193 72 1193.5 67.5Q1194 63 1193 60Q1192 57 1190 55Q1188 53 1184.5 52Q1181 51 1179 48.5Q1177 46 1173.5 46Q1170 46 1166.5 44Q1163 42 1156.5 42ZM1087.5 75Q1082 75 1077.5 76.5Q1073 78 1072.5 81.5Q1072 85 1075 87.5Q1078 90 1083 89Q1088 88 1091.5 88Q1095 88 1097.5 86Q1100 84 1100 82Q1100 80 1096.5 77.5Q1093 75 1087.5 75ZM298 85.5Q298 78 301 78Q304 78 305.5 79.5Q307 81 311.5 89.5Q316 98 320 109.5Q324 121 327 124.5Q330 128 329.5 130.5Q329 133 332.5 140Q336 147 337.5 147Q339 147 339.5 144Q340 141 343 137Q346 133 346 127.5Q346 122 352 109Q358 96 362 94Q366 92 369 88Q372 84 375 84Q378 84 378.5 87.5Q379 91 375 93.5Q371 96 370.5 98.5Q370 101 367 105Q364 109 361.5 117Q359 125 361.5 126Q364 127 363.5 129.5Q363 132 368.5 134Q374 136 384 144Q394 152 394 155Q394 158 387 158Q380 158 379 155.5Q378 153 374.5 152Q371 151 366 146Q361 141 358 140.5Q355 140 352.5 143.5Q350 147 348 153Q346 159 340.5 160.5Q335 162 331 165Q327 168 315.5 168Q304 168 301 166Q298 164 295.5 162Q293 160 289 160.5Q285 161 283 158.5Q281 156 277 156Q273 156 268 154Q263 152 257.5 152Q252 152 252 157.5Q252 163 247.5 163Q243 163 238 158.5Q233 154 230 146Q227 138 225 136.5Q223 135 223.5 133Q224 131 222 127.5Q220 124 219.5 120.5Q219 117 219 110.5Q219 104 220 103Q221 102 228 102Q235 102 237.5 99Q240 96 244 94Q248 92 260 93.5Q272 95 276.5 104Q281 113 281 116Q281 119 278.5 127.5Q276 136 272.5 137.5Q269 139 268 141Q267 143 269 144Q271 145 273.5 144.5Q276 144 279 146.5Q282 149 287.5 150.5Q293 152 296 154Q299 156 302.5 156Q306 156 307 157Q308 158 314.5 157.5Q321 157 323.5 154Q326 151 323 146.5Q320 142 319.5 138.5Q319 135 317.5 134Q316 133 314 126Q312 119 310.5 118.5Q309 118 307.5 115.5Q306 113 305 106.5Q304 100 301 96.5Q298 93 298 85.5ZM843 79Q848 78 853 78Q858 78 859.5 80Q861 82 866 83.5Q871 85 872.5 86.5Q874 88 874 95Q874 102 870.5 103.5Q867 105 865.5 107.5Q864 110 862.5 110Q861 110 860.5 112Q860 114 854.5 115Q849 116 844 118.5Q839 121 837.5 124Q836 127 845.5 128.5Q855 130 856.5 129Q858 128 863 128Q868 128 869 127Q870 126 880 126Q890 126 890.5 128.5Q891 131 890.5 132.5Q890 134 889 134Q888 134 875.5 135Q863 136 861 138Q859 140 851.5 139Q844 138 843 137Q842 136 835.5 136Q829 136 827 133Q825 130 821 129Q817 128 813.5 124Q810 120 809 112.5Q808 105 810 99.5Q812 94 818.5 89Q825 84 829 84Q833 84 835.5 82Q838 80 843 79ZM49 85Q50 80 53.5 80Q57 80 61 89Q65 98 77.5 114.5Q90 131 91 130.5Q92 130 90 120Q88 110 89 106.5Q90 103 88.5 102.5Q87 102 87 100.5Q87 99 87.5 96Q88 93 91 94.5Q94 96 95.5 101.5Q97 107 96.5 110.5Q96 114 98 117.5Q100 121 102 132Q104 143 115.5 153.5Q127 164 132 164Q137 164 137.5 161Q138 158 136 152.5Q134 147 134 142Q134 137 132 134.5Q130 132 130 129.5Q130 127 127 120.5Q124 114 124.5 109.5Q125 105 123.5 103.5Q122 102 123 97.5Q124 93 127.5 93Q131 93 133.5 96Q136 99 135 106.5Q134 114 135 115.5Q136 117 138 116.5Q140 116 141 118.5Q142 121 144 134Q146 147 147 147Q148 147 147.5 143Q147 139 148 138.5Q149 138 148.5 131.5Q148 125 151 120.5Q154 116 161 117Q168 118 170 115.5Q172 113 176.5 110.5Q181 108 185.5 108Q190 108 195.5 110.5Q201 113 210.5 122.5Q220 132 222 136Q224 140 225 142.5Q226 145 225.5 154.5Q225 164 220.5 168Q216 172 213 172.5Q210 173 207.5 176.5Q205 180 202 180Q199 180 198.5 181Q198 182 187.5 182Q177 182 170 178Q163 174 161.5 171.5Q160 169 157.5 168.5Q155 168 152.5 169.5Q150 171 150 177.5Q150 184 148.5 185.5Q147 187 143 186.5Q139 186 135 184Q131 182 126.5 178Q122 174 121.5 171.5Q121 169 115 168.5Q109 168 107.5 170.5Q106 173 103 186Q100 199 95.5 203.5Q91 208 83 208Q75 208 72 206.5Q69 205 68 203Q67 201 63.5 200.5Q60 200 58.5 197.5Q57 195 52 190.5Q47 186 45.5 186Q44 186 42 184Q40 182 39.5 179.5Q39 177 35.5 174.5Q32 172 32 170.5Q32 169 29 165.5Q26 162 21 152Q16 142 16 139.5Q16 137 14.5 136Q13 135 11 129Q9 123 7 121Q5 119 5.5 112.5Q6 106 3 103Q0 100 2 96Q4 92 7.5 93.5Q11 95 12.5 100Q14 105 16 107.5Q18 110 18 114Q18 118 20 121Q22 124 26 135.5Q30 147 34.5 155.5Q39 164 43.5 168Q48 172 48 173.5Q48 175 58 184Q68 193 72.5 195.5Q77 198 82 198Q87 198 91.5 187.5Q96 177 96 164Q96 151 90 146Q84 141 84 139.5Q84 138 79.5 134.5Q75 131 69 122Q63 113 60.5 111Q58 109 58 106.5Q58 104 55.5 102.5Q53 101 50.5 95.5Q48 90 49 85ZM847.5 86.5Q838 86 836.5 88Q835 90 829 92Q823 94 822 100Q821 106 823 108Q825 110 833 108.5Q841 107 845 104.5Q849 102 855 101.5Q861 101 860.5 96Q860 91 858.5 89Q857 87 847.5 86.5ZM752 95Q753 94 758.5 94Q764 94 774.5 97Q785 100 789.5 100Q794 100 797 103Q800 106 801 111.5Q802 117 795.5 125.5Q789 134 791.5 134Q794 134 795.5 136.5Q797 139 802 142Q807 145 814.5 154.5Q822 164 825 166Q828 168 828.5 170.5Q829 173 831.5 174.5Q834 176 835 179Q836 182 835 189.5Q834 197 831 198.5Q828 200 827 203Q826 206 820.5 207Q815 208 812.5 210Q810 212 803 212Q796 212 794.5 210Q793 208 791 209Q789 210 784.5 209.5Q780 209 777 207.5Q774 206 772.5 203.5Q771 201 766.5 200Q762 199 761 198Q760 197 759.5 192.5Q759 188 754.5 186Q750 184 749 182.5Q748 181 748 174.5Q748 168 751 168Q754 168 753.5 169.5Q753 171 753.5 175Q754 179 757.5 181.5Q761 184 761 186Q761 188 769 193Q777 198 785 198Q793 198 794 199Q795 200 806 199Q817 198 821 192.5Q825 187 821.5 181.5Q818 176 818 173Q818 170 813.5 166Q809 162 807 161.5Q805 161 799 153Q793 145 789 143.5Q785 142 783 139Q781 136 776 136Q771 136 768 134Q765 132 763 134.5Q761 137 746.5 137Q732 137 725 132Q718 127 716.5 122Q715 117 716 110Q717 103 721 102.5Q725 102 729 99Q733 96 742 96Q751 96 752 95ZM254.5 102Q251 102 246.5 103.5Q242 105 241.5 115Q241 125 243 131.5Q245 138 248 139Q251 140 253.5 138.5Q256 137 258.5 136.5Q261 136 264.5 131.5Q268 127 269 125Q270 123 270 118Q270 113 267.5 109Q265 105 261.5 103.5Q258 102 254.5 102ZM778.5 103Q774 102 769 103.5Q764 105 764 109Q764 113 767 115Q770 117 774.5 118Q779 119 780 119.5Q781 120 784 118.5Q787 117 787.5 114Q788 111 785.5 107.5Q783 104 778.5 103ZM744 104Q740 104 737 105Q734 106 731 109Q728 112 728 116.5Q728 121 731 124Q734 127 736.5 126.5Q739 126 743.5 127.5Q748 129 753.5 127.5Q759 126 760 124.5Q761 123 760.5 120Q760 117 757.5 115.5Q755 114 751.5 109Q748 104 744 104ZM684 108Q682 108 674.5 109Q667 110 666.5 112Q666 114 663.5 114Q661 114 660.5 115.5Q660 117 656 120Q652 123 652 125.5Q652 128 650.5 129.5Q649 131 650 133Q651 135 659 135Q667 135 675 134.5Q683 134 686.5 131.5Q690 129 692.5 129Q695 129 698.5 127Q702 125 702 123Q702 121 699.5 117.5Q697 114 695.5 114Q694 114 690 111Q686 108 684 108ZM196.5 122Q186 116 180 121Q174 126 175 130Q176 134 172 136.5Q168 139 167 144Q166 149 163.5 149.5Q161 150 160.5 152Q160 154 162.5 158Q165 162 172 164Q179 166 179.5 167.5Q180 169 178.5 169Q177 169 177 170Q177 171 182.5 171.5Q188 172 195 171Q202 170 202.5 169Q203 168 201 168Q199 168 199 167Q199 166 202 166Q205 166 208.5 163.5Q212 161 214 158Q216 155 216 150.5Q216 146 211.5 137Q207 128 196.5 122ZM641 116Q639 116 635.5 119Q632 122 632 124Q632 126 634 128.5Q636 131 639.5 125Q643 119 643 117.5Q643 116 641 116ZM161.5 129Q161 128 159.5 129.5Q158 131 158.5 133Q159 135 160.5 132.5Q162 130 161.5 129ZM150.5 155Q149 153 149 157Q149 161 151 162.5Q153 164 152.5 160.5Q152 157 150.5 155ZM109 162.5Q108 162 107.5 163.5Q107 165 108 165.5Q109 166 109.5 164.5Q110 163 109 162.5Z"/></svg></div>
+<section class="step wide wrap">
+  <div>
+    <span class="num">6</span>
+    <h3>Test on their gameplay</h3>
+    <p>Lay your music over a video of the game, offer several versions and get feedback at the exact moment. Turn the sound on, then switch between versions.</p>
+    <div class="hand" aria-hidden="true"><span>jump from A to B mid-scene</span><svg viewBox="0 0 52 36" aria-hidden="true"><path d="M4 8 C28 2 42 12 40 32 M40 32 L32 21 M40 32 L48 22"/></svg></div>
+  </div>
+  <div>
+    <div class="framed"><div class="film">
+      <video id="vid" src="../media/gameplay.mp4" poster="../media/poster.jpg" muted loop playsinline preload="metadata"></video>
+      <div class="film-bar">
+        <button type="button" id="play" aria-pressed="false">Turn sound on</button>
+        <button type="button" id="va" aria-pressed="true">Version A, melody</button>
+        <button type="button" id="vb" aria-pressed="false">Version B, texture</button>
+        <span class="time" id="clock">0:00</span>
+      </div>
+      <div class="track-line" id="line"><i id="fill"></i></div>
+      <div class="comment" id="comment" aria-live="polite"></div>
+    </div></div>
+    <audio id="audioA" src="../media/version-a.mp4" preload="none"></audio>
+    <audio id="audioB" src="../media/version-b.mp4" preload="none"></audio>
+    <p class="credit">All visual materials come from Protocol Interactive and their upcoming game, <i>Something Is Wrong</i>. Thank you! <a href="https://store.steampowered.com/app/3895130/Something_is_wrong/" target="_blank" rel="noopener">Wishlist their demo on Steam</a>. Comments come from the demo project, which is fictional.</p>
+  </div>
+</section>
+
+<section class="step wide wrap">
+  <div>
+    <span class="num">7</span>
+    <h3>Build the game together</h3>
+    <p>A moodboard to set the sound direction, a music map to follow the player’s path. This is the map of the demo project “Top Floor”: click a place and hear the music follow.</p>
+    <div class="hand" aria-hidden="true"><span>click a place</span><svg viewBox="0 0 52 36" aria-hidden="true"><path d="M4 8 C28 2 42 12 40 32 M40 32 L32 21 M40 32 L48 22"/></svg></div>
+  </div>
+  <div class="mapbox">
+    <div class="bar"><strong>Top Floor, level 1</strong><span id="playing">Sound off</span>
+      <button type="button" id="mapSound" aria-pressed="false">Turn sound on</button><button type="button" id="walk">Move on</button></div>
+    <div class="scroll"><svg id="level" viewBox="20 40 880 520" aria-label="Level map"></svg></div>
+    <div class="story-line" id="where" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="step wrap">
+  <div>
+    <span class="num">8</span>
+    <h3>Keep track of every version</h3>
+    <p>Audio or video, every version of your files stays dated and easy to find. You know which one your client saw or heard, and you can go back to an earlier one.</p>
+  </div>
+  <div class="sheet">
+    <ul class="vlist">
+      <li><span class="kind">Audio</span><strong>Taste my axe, layer 3</strong><em>v3</em><time>28 Nov</time><span class="state ok">Approved</span></li>
+      <li><span class="kind">Audio</span><strong>Taste my axe, layer 3</strong><em>v2</em><time>21 Nov</time><span class="state heard">Heard</span></li>
+      <li><span class="kind">Video</span><strong>Gameplay scene, version B</strong><em>v2</em><time>19 Nov</time><span class="state sent">Sent</span></li>
+      <li><span class="kind">Video</span><strong>Gameplay scene, version A</strong><em>v1</em><time>12 Nov</time><span class="state old">Archived</span></li>
+    </ul>
+    <p class="note" style="margin-top:12px">Sample history.</p>
+  </div>
+</section>
+
+</div>
+<div class="band c4">
+<div class="band-tab" id="chap-4"><i aria-hidden="true"><b class="on"></b><b class="on"></b><b class="on"></b><b class="on"></b></i><svg class="tag-word" style="--w:380px; rotate:4deg" viewBox="7 20 1471 321" role="img" aria-label="Sell your music!"><path d="M1349.5 33Q1351 32 1354 32Q1357 32 1359 34Q1361 36 1361 38Q1361 40 1362.5 41Q1364 42 1364 44Q1364 46 1366.5 48.5Q1369 51 1369 53.5Q1369 56 1372 60Q1375 64 1375 67Q1375 70 1379 76Q1383 82 1383 86Q1383 90 1386 94Q1389 98 1390 104Q1391 110 1395 114.5Q1399 119 1403 130.5Q1407 142 1407 149Q1407 156 1405 157.5Q1403 159 1400 156.5Q1397 154 1397 149Q1397 144 1394 141Q1391 138 1390 133Q1389 128 1386 124Q1383 120 1381 113Q1379 106 1376 101.5Q1373 97 1372 92Q1371 87 1369 85Q1367 83 1367 80.5Q1367 78 1363 73.5Q1359 69 1357.5 60.5Q1356 52 1353 50Q1350 48 1349 41Q1348 34 1349.5 33ZM972.5 70.5Q974 67 976.5 67Q979 67 981 69.5Q983 72 987 92Q991 112 993 113.5Q995 115 998 125.5Q1001 136 1004 140.5Q1007 145 1007 148Q1007 151 1011 158.5Q1015 166 1017 174.5Q1019 183 1024 190Q1029 197 1030 202.5Q1031 208 1033 210Q1035 212 1037 219Q1039 226 1042 232Q1045 238 1048.5 242Q1052 246 1053.5 249Q1055 252 1055 255Q1055 258 1058 262.5Q1061 267 1061 270Q1061 273 1059.5 273.5Q1058 274 1055 273.5Q1052 273 1050 270.5Q1048 268 1047.5 265Q1047 262 1045 258Q1043 254 1040.5 252Q1038 250 1036.5 244Q1035 238 1032.5 235Q1030 232 1022.5 215Q1015 198 1013 196Q1011 194 1010 187.5Q1009 181 1003 170Q997 159 995.5 152.5Q994 146 991 144.5Q988 143 985.5 145.5Q983 148 980.5 151.5Q978 155 973 156.5Q968 158 966 162Q964 166 965.5 169.5Q967 173 970 175Q973 177 975 181.5Q977 186 979.5 188Q982 190 985.5 196.5Q989 203 989 209Q989 215 986 215Q983 215 976.5 212.5Q970 210 969 207Q968 204 963.5 200.5Q959 197 957 190.5Q955 184 953 181.5Q951 179 951 175Q951 171 948.5 168Q946 165 935.5 165Q925 165 918 162.5Q911 160 907 156.5Q903 153 901 149Q899 145 899 142.5Q899 140 898 139.5Q897 139 897 135Q897 131 901.5 126.5Q906 122 915.5 121.5Q925 121 926.5 124.5Q928 128 935 133Q942 138 943 141Q944 144 951.5 145.5Q959 147 959.5 148Q960 149 965.5 147.5Q971 146 975 140Q979 134 981 128Q983 122 983 119Q983 116 981 113Q979 110 979 107Q979 104 977 99.5Q975 95 975 89.5Q975 84 973 82.5Q971 81 971 77.5Q971 74 972.5 70.5ZM1203.5 98.5Q1205 97 1209 97Q1213 97 1214 98Q1215 99 1215 102.5Q1215 106 1216.5 107.5Q1218 109 1218 110.5Q1218 112 1216.5 112.5Q1215 113 1214.5 111Q1214 109 1208 107Q1202 105 1202 102.5Q1202 100 1203.5 98.5ZM1244.5 121.5Q1246 120 1255 121Q1264 122 1266 124.5Q1268 127 1272.5 128Q1277 129 1278 133Q1279 137 1278 138Q1277 139 1273.5 139Q1270 139 1266 136Q1262 133 1254.5 132Q1247 131 1244 134Q1241 137 1239 137.5Q1237 138 1235 141Q1233 144 1232.5 147Q1232 150 1233.5 153.5Q1235 157 1242.5 162Q1250 167 1253 167Q1256 167 1259.5 169Q1263 171 1270.5 171.5Q1278 172 1293.5 171Q1309 170 1312 168Q1315 166 1319 160.5Q1323 155 1326 155Q1329 155 1329.5 156.5Q1330 158 1331.5 158.5Q1333 159 1332.5 162.5Q1332 166 1329.5 167Q1327 168 1324 172.5Q1321 177 1301.5 179Q1282 181 1263.5 179Q1245 177 1239 174Q1233 171 1231 169Q1229 167 1229 164.5Q1229 162 1225 159.5Q1221 157 1220 159.5Q1219 162 1220 169.5Q1221 177 1218 178Q1215 179 1214 175.5Q1213 172 1206.5 164.5Q1200 157 1188.5 157Q1177 157 1175 157.5Q1173 158 1173 161Q1173 164 1176.5 164.5Q1180 165 1181.5 166.5Q1183 168 1182 175.5Q1181 183 1180 184Q1179 185 1173.5 185Q1168 185 1167.5 187Q1167 189 1164 190Q1161 191 1156.5 191Q1152 191 1151 188.5Q1150 186 1153 186.5Q1156 187 1157.5 185Q1159 183 1160.5 183Q1162 183 1165 180Q1168 177 1167.5 175Q1167 173 1164 171Q1161 169 1157 168.5Q1153 168 1149 172Q1145 176 1145.5 177.5Q1146 179 1147.5 179Q1149 179 1149 182.5Q1149 186 1144.5 185Q1140 184 1139.5 182Q1139 180 1137 179Q1135 178 1133.5 170Q1132 162 1124 161.5Q1116 161 1115 159Q1114 157 1111 157Q1108 157 1105.5 152.5Q1103 148 1100 146.5Q1097 145 1101.5 137.5Q1106 130 1112 127.5Q1118 125 1125.5 125Q1133 125 1133.5 126Q1134 127 1141.5 126Q1149 125 1150 127.5Q1151 130 1155.5 133Q1160 136 1160 140Q1160 144 1163 145Q1166 146 1168 148.5Q1170 151 1172 151Q1174 151 1176.5 149Q1179 147 1189.5 146.5Q1200 146 1202.5 146.5Q1205 147 1206.5 149Q1208 151 1210.5 151Q1213 151 1213 152.5Q1213 154 1215 156Q1217 158 1218.5 158Q1220 158 1221 148.5Q1222 139 1225 137Q1228 135 1229.5 131Q1231 127 1233 125Q1235 123 1239 123Q1243 123 1244.5 121.5ZM274 132Q276 130 280.5 131Q285 132 286 136Q287 140 292 148.5Q297 157 297 159.5Q297 162 300 167Q303 172 303 174.5Q303 177 307 183Q311 189 312 195.5Q313 202 316.5 209Q320 216 323 218Q326 220 325 222.5Q324 225 327 231.5Q330 238 330 242Q330 246 328 247Q326 248 324 249Q322 250 320.5 249.5Q319 249 319 246.5Q319 244 317 242Q315 240 313 233Q311 226 308 222Q305 218 305 215Q305 212 303 210.5Q301 209 301 206.5Q301 204 297 197Q293 190 291 182.5Q289 175 283 164.5Q277 154 277 151Q277 148 275 146.5Q273 145 272.5 139.5Q272 134 274 132ZM920.5 133.5Q917 133 914.5 135Q912 137 911.5 140.5Q911 144 916.5 148.5Q922 153 927.5 153Q933 153 934.5 153Q936 153 937.5 150Q939 147 936 146Q933 145 928.5 139.5Q924 134 920.5 133.5ZM1140 133.5Q1131 133 1125.5 133.5Q1120 134 1119 136Q1118 138 1115 140Q1112 142 1112 143.5Q1112 145 1115.5 149Q1119 153 1124 153Q1129 153 1133 155Q1137 157 1144.5 157Q1152 157 1153.5 155.5Q1155 154 1155 151.5Q1155 149 1152 147Q1149 145 1149 139.5Q1149 134 1140 133.5ZM1087 144Q1087 141 1091.5 142.5Q1096 144 1096.5 147.5Q1097 151 1099 153Q1101 155 1102 159.5Q1103 164 1106 169Q1109 174 1108.5 180Q1108 186 1104.5 190Q1101 194 1101 196.5Q1101 199 1099 201Q1097 203 1092 203Q1087 203 1085 204Q1083 205 1081 204Q1079 203 1077.5 200.5Q1076 198 1070.5 196.5Q1065 195 1063 191.5Q1061 188 1058 186.5Q1055 185 1053.5 181.5Q1052 178 1050.5 177.5Q1049 177 1047.5 171.5Q1046 166 1044.5 162.5Q1043 159 1042.5 153Q1042 147 1047 145.5Q1052 144 1053.5 145.5Q1055 147 1055 155Q1055 163 1058 166Q1061 169 1063.5 175Q1066 181 1070 182.5Q1074 184 1077.5 187.5Q1081 191 1086.5 190Q1092 189 1093 188Q1094 187 1094 183Q1094 179 1095.5 178Q1097 177 1097 174Q1097 171 1095 167.5Q1093 164 1092 157Q1091 150 1089 148.5Q1087 147 1087 144ZM67.5 163Q74 158 80.5 158.5Q87 159 91 163.5Q95 168 95 175Q95 182 93 186.5Q91 191 88.5 194Q86 197 85.5 200Q85 203 83.5 203Q82 203 79 205.5Q76 208 75 210.5Q74 213 96.5 214Q119 215 120.5 216Q122 217 126 217Q130 217 134 219Q138 221 141 221Q144 221 153.5 225Q163 229 167 229Q171 229 176.5 223.5Q182 218 188.5 215.5Q195 213 207.5 213Q220 213 229.5 217Q239 221 242 223.5Q245 226 244 227.5Q243 229 243 233Q243 237 239 241Q235 245 231 247Q227 249 222.5 251Q218 253 211 254Q204 255 203.5 257.5Q203 260 206 261Q209 262 210 263.5Q211 265 218.5 265Q226 265 227 264Q228 263 239 261.5Q250 260 251 257.5Q252 255 259 254Q266 253 270 249Q274 245 269.5 228Q265 211 263 208.5Q261 206 259 198Q257 190 255 187Q253 184 253 181.5Q253 179 251 177.5Q249 176 248 172.5Q247 169 248 166Q249 163 254.5 162Q260 161 261.5 168Q263 175 267 182.5Q271 190 271 193Q271 196 275 206Q279 216 282 219.5Q285 223 284.5 225.5Q284 228 287.5 237.5Q291 247 296.5 249Q302 251 302.5 252.5Q303 254 302.5 259Q302 264 300.5 266Q299 268 294 267Q289 266 287 263Q285 260 280.5 259.5Q276 259 275 260.5Q274 262 267 265.5Q260 269 253 270Q246 271 245 272Q244 273 224.5 274Q205 275 202 273Q199 271 194.5 271Q190 271 187.5 274Q185 277 174 281Q163 285 145.5 285Q128 285 124 283Q120 281 117.5 281Q115 281 107.5 275.5Q100 270 97.5 269.5Q95 269 91 264.5Q87 260 86 255Q85 250 87 246.5Q89 243 90.5 243Q92 243 94 241Q96 239 104.5 239Q113 239 113.5 240.5Q114 242 113 243Q112 244 105.5 247Q99 250 98.5 252.5Q98 255 101 258Q104 261 110.5 262Q117 263 121 265Q125 267 125 268Q125 269 123 269Q121 269 121 270Q121 271 124 272Q127 273 138.5 273.5Q150 274 156 273.5Q162 273 170.5 269.5Q179 266 177.5 261.5Q176 257 172.5 254Q169 251 169 248.5Q169 246 166.5 243.5Q164 241 161.5 241Q159 241 148.5 236Q138 231 122.5 228Q107 225 92.5 224.5Q78 224 52.5 225.5Q27 227 25 225.5Q23 224 21 220Q19 216 21 210.5Q23 205 26.5 202Q30 199 30.5 197Q31 195 43 182.5Q55 170 58 169Q61 168 67.5 163ZM746 160.5Q750 159 760 161Q770 163 770.5 165Q771 167 770 169Q769 171 767.5 171.5Q766 172 760 171.5Q754 171 750 174.5Q746 178 746.5 194Q747 210 749 213Q751 216 751 220Q751 224 748 226.5Q745 229 740.5 228.5Q736 228 734.5 224Q733 220 730.5 219.5Q728 219 719 227.5Q710 236 708 236Q706 236 703.5 238Q701 240 697.5 239.5Q694 239 692.5 240Q691 241 680.5 242Q670 243 664 241Q658 239 653 239Q648 239 645 241Q642 243 636 244Q630 245 626.5 247Q623 249 616.5 249.5Q610 250 592.5 248.5Q575 247 573.5 244.5Q572 242 569.5 241.5Q567 241 566 239Q565 237 563 236.5Q561 236 557 238Q553 240 552 242Q551 244 560 255.5Q569 267 569 270Q569 273 570.5 274Q572 275 576.5 285Q581 295 581.5 301.5Q582 308 580.5 312.5Q579 317 576 321Q573 325 570.5 325Q568 325 565.5 327Q563 329 557.5 329Q552 329 546 325.5Q540 322 537 321.5Q534 321 532.5 317.5Q531 314 525.5 311Q520 308 519 304Q518 300 514.5 297.5Q511 295 508 288.5Q505 282 503 273.5Q501 265 502 260Q503 255 505.5 252Q508 249 518 243.5Q528 238 530.5 235Q533 232 532.5 230.5Q532 229 527 228Q522 227 519.5 229.5Q517 232 513 233.5Q509 235 506 235Q503 235 502 234Q501 233 492.5 228.5Q484 224 483.5 222Q483 220 480 217Q477 214 476 206.5Q475 199 476.5 196.5Q478 194 482.5 195.5Q487 197 486.5 199Q486 201 489.5 208.5Q493 216 498 219Q503 222 508 221Q513 220 515 217Q517 214 517 211Q517 208 513 202Q509 196 509 187.5Q509 179 510 177Q511 175 516.5 176Q522 177 522 179Q522 181 526.5 189.5Q531 198 531 205Q531 212 533.5 214.5Q536 217 538 221.5Q540 226 541.5 226.5Q543 227 542.5 229Q542 231 548.5 229Q555 227 556.5 219Q558 211 560.5 206Q563 201 570 196Q577 191 583.5 190Q590 189 591 190.5Q592 192 595 192.5Q598 193 601 191.5Q604 190 610 190Q616 190 619 190.5Q622 191 626.5 194Q631 197 633.5 197Q636 197 639.5 194Q643 191 646.5 190Q650 189 651.5 189.5Q653 190 655.5 194Q658 198 663 202.5Q668 207 668.5 213.5Q669 220 667.5 221.5Q666 223 666 225Q666 227 669 229.5Q672 232 675.5 232Q679 232 689 230.5Q699 229 705 222Q711 215 712 210.5Q713 206 710.5 202.5Q708 199 707.5 195.5Q707 192 704 189Q701 186 701 182.5Q701 179 702 178Q703 177 705.5 177.5Q708 178 709 181Q710 184 713.5 185.5Q717 187 720.5 192.5Q724 198 727 199Q730 200 731 203Q732 206 733 206Q734 206 734.5 200Q735 194 736 193Q737 192 735.5 185Q734 178 734.5 173.5Q735 169 738.5 165.5Q742 162 746 160.5ZM79.5 171.5Q77 171 71.5 173.5Q66 176 62.5 180.5Q59 185 57.5 185Q56 185 49 192Q42 199 41 202Q40 205 36.5 209Q33 213 33.5 214Q34 215 36.5 215Q39 215 49.5 213.5Q60 212 61 207Q62 202 68.5 197Q75 192 79 185.5Q83 179 82.5 175.5Q82 172 79.5 171.5ZM1452.5 200Q1451 191 1455.5 191.5Q1460 192 1463 197Q1466 202 1465.5 207.5Q1465 213 1462.5 217.5Q1460 222 1455 222.5Q1450 223 1445.5 226Q1441 229 1435.5 228.5Q1430 228 1424 224Q1418 220 1417 216.5Q1416 213 1416.5 207Q1417 201 1421 198Q1425 195 1428.5 195Q1432 195 1432.5 198Q1433 201 1431 205Q1429 209 1430 213Q1431 217 1433 218.5Q1435 220 1437 218.5Q1439 217 1443.5 217Q1448 217 1451 213Q1454 209 1452.5 200ZM613.5 201Q607 201 602.5 202.5Q598 204 595 209Q592 214 586.5 219Q581 224 582 226Q583 228 592 231.5Q601 235 601.5 236.5Q602 238 607 237.5Q612 237 616 236Q620 235 624 232Q628 229 632.5 228Q637 227 638 224Q639 221 638 216.5Q637 212 633.5 209Q630 206 625 203.5Q620 201 613.5 201ZM653 207.5Q649 204 647.5 206.5Q646 209 647.5 210Q649 211 650.5 216.5Q652 222 653 222.5Q654 223 655.5 217Q657 211 653 207.5ZM210 222Q199 222 195.5 222.5Q192 223 191.5 226Q191 229 187 230.5Q183 232 182 235Q181 238 185.5 241.5Q190 245 195 244.5Q200 244 200.5 242.5Q201 241 205.5 241Q210 241 217.5 239Q225 237 228.5 235Q232 233 232.5 231.5Q233 230 227 226Q221 222 210 222ZM542.5 250.5Q538 245 527.5 250.5Q517 256 514 260Q511 264 513 271Q515 278 516 280Q517 282 518.5 282.5Q520 283 520.5 287.5Q521 292 525 295Q529 298 530.5 302Q532 306 537 309.5Q542 313 544.5 313.5Q547 314 550 316Q553 318 559 317Q565 316 567 313Q569 310 569.5 306Q570 302 569.5 299Q569 296 565 289.5Q561 283 560.5 279.5Q560 276 558.5 275.5Q557 275 556 271.5Q555 268 552.5 266Q550 264 548.5 260Q547 256 542.5 250.5Z"/></svg></div>
+<section class="sales wrap">
+  <div><h3>Music and sfx packs</h3><p>For smaller budgets, offer your packs with a listening page you share with a simple link.</p></div>
+  <div><h3>Interactive OSTs</h3><p>Once the game is out, showcase its music and sell it as an album, in its interactive version.</p></div>
+</section>
+</div>
+<section class="try wrap">
+  <h2>See for yourself</h2>
+  <p>No account, in your browser.</p>
+  <div class="try-grid">
+    <a class="try-card" href="https://beta.layerpitch.com/julzantoine/forjoe" target="_blank" rel="noopener" onclick="window.umami && window.umami.track('landing_demo_click', { target: 'adreel' }); window.lpLog && window.lpLog('demo_link', 'adreel')"><h3>Play with an AdReel</h3><p>What your client receives: they listen and act on the music.</p><span>Open the AdReel →</span></a>
+    <a class="try-card" href="https://beta.layerpitch.com/projet.html?demo&amp;lang=en" target="_blank" rel="noopener" onclick="window.umami && window.umami.track('landing_demo_click', { target: 'projet' }); window.lpLog && window.lpLog('demo_link', 'projet')"><h3>Explore a whole project</h3><p>The space shared with the studio: moodboard, map, video, discussion.</p><small>More comfortable on a computer.</small><span>Open the project →</span></a>
+  </div>
+  <p class="try-more"><a href="./tutorials">Discover the tutorials →</a></p>
+</section>
+<section class="wip wrap">
+  <span>In the works</span>
+  <div class="wip-grid">
+    <div><h3>Wwise / FMOD import and export</h3><p>Move from a middleware project to LayerPitch, and back, without redoing everything by hand.</p></div>
+    <div><h3>An AI at the controls</h3><p>Plug your AI assistant into LayerPitch so it can drive the software when you ask.</p></div>
+  </div>
+</section>
+
+<section class="story">
+  <div class="wrap story-in">
+    <figure class="portrait"><img src="../media/portrait.jpg" alt="Jules, founder of LayerPitch"><figcaption aria-hidden="true">that’s me!</figcaption></figure>
+    <div>
+      <p>Hi, I’m Jules and I’m a composer.</p>
+      <p>Recently, I pitched music to a video game studio. I wanted to go all in and present adaptive music directly, but I couldn’t find any technical solution that actually worked for that… and I didn’t want to flatten all my work into some dumb MP3.</p>
+      <p>LayerPitch was born from that frustration. One thing led to another, and the idea took shape, to the point of now being supported by Plaine Images / Take Off Inspiration, the music-tech incubator partnered with Sacem.</p>
     </div>
   </div>
-</footer>
+</section>
 
+<section class="final">
+  <div class="wrap">
+    <div class="mural" id="finalLogo"></div>
+    <h2><span class="w" data-t="Bring your next pitch to life.">Bring your next pitch to life.</span></h2>
+    <p>LayerPitch is in closed beta, with composers already pitching their first AdReels.</p>
+    <form class="signup" id="signup2">
+      <input type="email" id="email2" name="email" aria-label="Your email" placeholder="you@email.com" required>
+      <button class="btn" type="submit">Join the beta</button>
+    </form>
+    <div class="msg" id="msg2" role="status"></div>
+    <p class="legal">Your email is only used to reply to you. <a href="./privacy">Privacy</a></p>
+  </div>
+</section>
+
+<footer>LayerPitch, a suite of tools built around adaptive music for composers and video game development studios · <a href="./tutorials">Tutorials</a> · <a href="./legal">Legal notice</a> · <a href="./privacy">Privacy</a></footer>
 
 <script>
-(function(){try{var p=new URLSearchParams(location.search),o={};['utm_source','utm_medium','utm_campaign'].forEach(function(k){var v=p.get(k);if(v)o[k]=v.slice(0,80)});if(Object.keys(o).length)sessionStorage.setItem('lp_origin',JSON.stringify(o))}catch(e){}})();
+const $ = (id) => document.getElementById(id);
+const stoppers = []; // un seul son à la fois sur la page
+function el(tag, attrs, html) { const e = document.createElement(tag); Object.assign(e, attrs || {}); if (html !== undefined) e.innerHTML = html; return e; }
+
+// Forme d'onde de remplacement avant chargement, stable d'un chargement à l'autre
+function wave(seed, spiky) {
+  let r = seed, bars = '';
+  for (let i = 0; i < 96; i++) {
+    r = (r * 16807) % 2147483647;
+    const n = r / 2147483647;
+    const h = spiky ? (i % 6 === 0 ? 28 : i % 3 === 0 ? 16 : 3 + n * 4) : 6 + n * 14 + 9 * Math.abs(Math.sin(i / 11 + seed));
+    bars += `<rect x="${i * 5}" y="${17 - h / 2}" width="3" height="${h}" rx="1"/>`;
+  }
+  return `<svg class="wave" viewBox="0 0 480 34" preserveAspectRatio="none">${bars}</svg>`;
+}
+
+const layers = ['It’s all good…', 'How many of them are there?', 'We’re all gonna die!!!'];
+const FILES = ['0-ca-va-c-est-cool', '1-mais-ils-sont-combien-comme-ca', '2-on-va-tous-crever'];
+const states = { 'Exploration': [1,0,0], 'Tension': [1,1,0], 'Combat': [1,1,1] };
+let on = states.Exploration.slice();
+
+layers.forEach((name, i) => {
+  const row = el('div', { className: 'track' });
+  const b = el('button', { type: 'button' }, `<span class="dot"></span><span>${name}</span>`);
+  b.onclick = () => { wake(); on[i] = on[i] ? 0 : 1; render(); };
+  row.append(b);
+  row.insertAdjacentHTML('beforeend', wave(11 + i * 7, false));
+  $('tracks').append(row);
+});
+Object.keys(states).forEach((name) => {
+  const b = el('button', { type: 'button', textContent: name });
+  b.onclick = () => { wake(); on = states[name].slice(); render(); };
+  $('states').append(b);
+});
+function render() {
+  document.querySelectorAll('.track').forEach((row, i) => {
+    row.classList.toggle('off', !on[i]);
+    row.querySelector('button').setAttribute('aria-pressed', !!on[i]);
+  });
+  [...$('states').children].forEach((b) => b.setAttribute('aria-pressed', String(states[b.textContent].join() === on.join())));
+  gains.forEach((g, i) => g.gain.setTargetAtTime(on[i] ? 1 : 0, ctx.currentTime, 0.25));
+}
+
+// Les trois couches du morceau, jouées ensemble et bouclées à 256 temps (120 BPM, 128 s)
+const LOOP = 128;
+let ctx = null, gains = [], master = null, playing = false, t0 = 0, loadingHero = null;
+function realWave(row, buffer) {
+  const d = buffer.getChannelData(0), n = 96, size = Math.floor(LOOP * buffer.sampleRate / n);
+  const peaks = Array.from({ length: n }, (_, i) => { let m = 0; for (let j = i * size; j < (i + 1) * size && j < d.length; j += 64) m = Math.max(m, Math.abs(d[j])); return m; });
+  const top = Math.max(...peaks) || 1;
+  row.querySelector('.wave').innerHTML = peaks.map((v, i) => { const h = Math.max(2, v / top * 30); return `<rect x="${i * 5}" y="${17 - h / 2}" width="3" height="${h}" rx="1"/>`; }).join('');
+}
+// Les fichiers sont chargés et décodés dès l'ouverture de la page, sans attendre le clic.
+let heroBuffers = null, ready = 0;
+function fetchHero() {
+  if (!heroBuffers) {
+    const decoder = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 1, 48000);
+    heroBuffers = Promise.all(FILES.map(async (f) => {
+      const r = await fetch('../media/' + f + '.ogg'); if (!r.ok) throw new Error(f);
+      const buffer = await decoder.decodeAudioData(await r.arrayBuffer());
+      ready += 1; if (playing && !gains.length) $('sound').textContent = `Loading ${ready} / 3`;
+      return buffer;
+    }));
+    heroBuffers.catch(() => { heroBuffers = null; ready = 0; });
+  }
+  return heroBuffers;
+}
+// Sur grand écran seulement, pour ne pas consommer le forfait d'un téléphone.
+if (matchMedia('(min-width: 821px)').matches && !(navigator.connection && navigator.connection.saveData)) window.addEventListener('load', () => fetchHero().catch(() => {}));
+let sources = [], offset = 0;
+function startSources(buffers, from) {
+  sources.forEach((src) => src.stop());
+  const at = ctx.currentTime + 0.05;
+  t0 = at - from;
+  sources = buffers.map((buffer, i) => {
+    const src = ctx.createBufferSource();
+    src.buffer = buffer; src.loop = true; src.loopStart = 0; src.loopEnd = LOOP;
+    src.connect(gains[i]); src.start(at, from);
+    return src;
+  });
+}
+// Avant le son, la lecture défile quand même (en silence) dès l'ouverture, sauf si l'appareil demande moins d'animations.
+let clockStart = performance.now();
+const silentElapsed = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : (performance.now() - clockStart) / 1000);
+const position = () => (gains.length ? Math.max(0, ctx.currentTime - t0) % LOOP : (offset + silentElapsed()) % LOOP);
+// Un navigateur n'autorise le son qu'après un geste : le premier geste sur la démo l'active.
+const wake = () => { if (!ctx) $('sound').click(); };
+async function seekHero(t) {
+  offset = t; clockStart = performance.now();
+  if (gains.length) startSources(await fetchHero(), t);
+}
+function loadHero() {
+  if (!loadingHero) loadingHero = (async () => {
+    const buffers = await fetchHero();
+    const from = position();
+    gains = buffers.map((buffer, i) => {
+      const g = ctx.createGain();
+      g.gain.value = 0; g.connect(master);
+      realWave(document.querySelectorAll('.track')[i], buffer);
+      return g;
+    });
+    startSources(buffers, from);
+    render();
+  })();
+  return loadingHero;
+}
+let wanted = false;
+const analysers = [];
+$('sound').onclick = async () => {
+  try {
+    if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination); }
+    await ctx.resume();
+    playing = wanted = !wanted;
+    $('sound').setAttribute('aria-pressed', playing);
+    if (playing && !gains.length) $('sound').textContent = `Loading ${ready} / 3`;
+    if (playing) await loadHero();
+    master.gain.setTargetAtTime(wanted ? 0.9 : 0, ctx.currentTime, 0.05);
+    $('sound').textContent = wanted ? 'Mute' : 'Turn sound on';
+  } catch (e) { playing = wanted = false; loadingHero = null; $('sound').textContent = 'Sound unavailable here'; }
+};
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+(function tick() {
+  $('head').style.left = (position() / LOOP * 100) + '%';
+  requestAnimationFrame(tick);
+})();
+render();
+
+[['Battleloop_layer1_Low.ogg', 3], ['Battleloop_layer2_Med.ogg', 5], ['Battleloop_layer3_Hi.ogg', 8]].forEach(([n, s]) => {
+  $('files').insertAdjacentHTML('beforeend', `<div class="file"><b>${n}</b>${wave(s * 13, false)}<small>120 BPM</small></div>`);
+});
+
+// Vidéo du logiciel : muette en boucle, lue seulement à l'écran ; le son se demande, et coupe les autres sons de la page.
+{
+  const v = $('vDepot'), btn = $('vDepotSound');
+  const setSound = (on) => { v.muted = !on; btn.textContent = on ? 'Mute' : 'Turn sound on'; btn.setAttribute('aria-pressed', on); };
+  setSound(false);
+  btn.onclick = () => { const on = v.muted; if (on) stopOthers('depot'); setSound(on); if (on) v.play().catch(() => {}); };
+  v.addEventListener('volumechange', () => { if (!v.muted) stopOthers('depot'); });
+  new IntersectionObserver(([e]) => { if (!e.isIntersecting) { if (!v.dataset.fs) v.pause(); } else if (!still && !v.dataset.held) v.play().catch(() => {}); }, { threshold: .35 }).observe(v);
+  stoppers.push({ id: 'depot', stop: () => setSound(false) });
+}
+
+// Vidéos des étapes 3 et 4 : jouent seulement à l’écran, muettes au départ.
+{
+  const btn = $('vClientSound'), client = $('vClient');
+  const setSound = (on) => { client.muted = !on; btn.textContent = on ? 'Mute' : 'Turn sound on'; btn.setAttribute('aria-pressed', on); };
+  setSound(false);
+  btn.onclick = () => { const on = client.muted; if (on) stopOthers('client'); setSound(on); if (on) client.play().catch(() => {}); };
+  client.addEventListener('volumechange', () => { if (!client.muted) stopOthers('client'); });
+  const seen = new IntersectionObserver((entries) => entries.forEach(({ target: v, isIntersecting }) => { if (!isIntersecting) { if (!v.dataset.fs) v.pause(); } else if (!still && !v.dataset.held) v.play().catch(() => {}); }), { threshold: .35 });
+  document.querySelectorAll('.adreel-vid').forEach((v) => { seen.observe(v); });
+  stoppers.push({ id: 'client', stop: () => setSound(false) });
+}
+
+// Plein écran : sur iPhone seule la vidéo elle-même peut l'occuper (webkitEnterFullscreen).
+const FS_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
+function addFullscreen(v, host) {
+  const b = el('button', { type: 'button', className: 'fs-btn', innerHTML: FS_ICON });
+  b.setAttribute('aria-label', 'Full screen'); b.title = 'Full screen';
+  const leave = () => {
+    if (!v.dataset.fs) return;
+    delete v.dataset.fs; v.controls = false;
+    if (v.loop && !still) v.play().catch(() => {});
+  };
+  v.addEventListener('webkitendfullscreen', leave);
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach((n) => document.addEventListener(n, () => {
+    if (!(document.fullscreenElement || document.webkitFullscreenElement)) leave();
+  }));
+  b.onclick = (e) => {
+    e.stopPropagation();
+    v.dataset.fs = '1'; v.controls = true;
+    v.play().catch(() => {});
+    const go = () => {
+      const req = v.requestFullscreen || v.webkitRequestFullscreen;
+      try { if (req) { const p = req.call(v); if (p && p.catch) p.catch(leave); } else v.webkitEnterFullscreen(); } catch (err) { leave(); }
+    };
+    if (v.requestFullscreen || v.readyState >= 1) go(); else v.addEventListener('loadedmetadata', go, { once: true });
+  };
+  host.appendChild(b);
+}
+// Une touche sur la vidéo met en pause, une autre reprend ; elle sert aussi à lancer une vidéo que le téléphone n'a pas démarrée.
+function tapToPause(v, host) {
+  const badge = el('div', { className: 'held', hidden: true });
+  host.appendChild(badge);
+  v.addEventListener('click', () => {
+    if (v.dataset.fs) return;
+    if (v.paused) { v.play().catch(() => {}); return; }
+    v.dataset.held = '1'; v.pause();
+    badge.style.top = (v.offsetTop + v.offsetHeight / 2) + 'px'; badge.hidden = false;
+  });
+  v.addEventListener('play', () => { delete v.dataset.held; badge.hidden = true; });
+}
+document.querySelectorAll('.demo-video video').forEach((v) => {
+  addFullscreen(v, v.parentElement);
+  tapToPause(v, v.parentElement);
+});
+
+// Tête de lecture sous les captures qui démarrent seules : on voit que la vidéo est en cours. Non cliquable.
+document.querySelectorAll('.demo-video video').forEach((v) => {
+  v.parentElement.insertAdjacentHTML('beforeend', '<div class="vprog" aria-hidden="true"><div><i></i></div><span>0:00</span></div>');
+  const bar = v.parentElement.querySelector('.vprog i'), time = v.parentElement.querySelector('.vprog span');
+  const clock = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  const draw = () => {
+    if (v.duration) { bar.style.width = (v.currentTime / v.duration * 100) + '%'; time.textContent = clock(v.currentTime) + ' / ' + clock(v.duration); }
+  };
+  const run = () => { draw(); if (!v.paused) requestAnimationFrame(run); };
+  v.addEventListener('playing', () => requestAnimationFrame(run));
+  ['loadedmetadata', 'timeupdate', 'pause'].forEach((e) => v.addEventListener(e, draw));
+});
+
+// Affichage : mode nuit et contraste élevé, retenus sur l'appareil.
+(function () {
+  const root = document.documentElement;
+  const bind = (id, attr, val, key) => {
+    const b = $(id); if (!b) return;
+    const sync = () => b.setAttribute('aria-pressed', root.getAttribute(attr) === val ? 'true' : 'false');
+    sync();
+    b.addEventListener('click', () => {
+      const on = root.getAttribute(attr) !== val;
+      on ? root.setAttribute(attr, val) : root.removeAttribute(attr);
+      try { localStorage.setItem(key, on ? val : 'off'); } catch (e) {}
+      sync();
+    });
+  };
+  bind('themeBtn', 'data-theme', 'night', 'lp_theme');
+  bind('contrastBtn', 'data-contrast', 'high', 'lp_contrast');
+})();
+
+// Schémas des cinq modes
+const box = (x, y, w, h, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${f ? '#2f80c0' : '#e6eef8'}"/>`;
+const path = (d) => `<path d="${d}" fill="none" stroke="#2f80c0" stroke-width="1.6"/>`;
+const modes = [
+  ['Loopable static', 'A piece that loops cleanly, with its intro and its ending.', box(10,50,60,30) + box(80,50,200,30,1) + box(290,50,60,30) + path('M270 46 C240 8 120 8 90 46 M90 46 l1 -10 M90 46 l10 -3')],
+  ['Vertical layering', 'Layers play together and stack up with intensity.', box(10,12,340,22,1) + box(10,40,340,22,1) + box(10,68,340,22) + box(10,96,340,22)],
+  ['Randomized layering', 'Each layer picks a variation, so the loop never quite repeats.', [0,1,2].map((r) => [0,1,2,3].map((c) => box(10 + c*86, 16 + r*36, 80, 28, (c*2 + r) % 3 === 0)).join('')).join('')],
+  ['Branching sequential', 'The music moves from section to section along the chosen path.', path('M90 65 L140 25 M90 65 L140 65 M90 65 L140 105 M240 25 L280 65 M240 65 L280 65 M240 105 L280 65') + box(10,50,80,30,1) + box(140,11,100,28) + box(140,51,100,28,1) + box(140,91,100,28) + box(280,50,70,30)],
+  ['Random sequential', 'Sections follow one another in a random order.', path('M70 52 C110 20 190 20 220 52 M220 78 C200 108 160 108 140 78') + [0,1,2,3].map((i) => box(14 + i*86, 50, 74, 30, i === 0 || i === 2)).join('')]
+];
+function showMode(k) {
+  $('modeSvg').innerHTML = modes[k][2]; $('modeText').textContent = modes[k][1];
+  [...$('modeList').children].forEach((b, i) => b.setAttribute('aria-pressed', i === k));
+}
+modes.forEach((m, i) => { const b = el('button', { type: 'button', textContent: m[0] }); b.onclick = () => showMode(i); $('modeList').append(b); });
+showMode(1);
+// Les modes défilent seuls tant que le bloc est à l'écran ; un clic ou le focus clavier arrête, le survol met en pause.
+(() => {
+  const root = $('modeList').closest('.modes');
+  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let k = 1, seen = false, over = false, stopped = false;
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; }, { threshold: .5 }).observe(root);
+  root.addEventListener('mouseenter', () => { over = true; });
+  root.addEventListener('mouseleave', () => { over = false; });
+  const stop = () => { stopped = true; clearInterval(timer); };
+  root.addEventListener('click', stop);
+  root.addEventListener('focusin', stop);
+  const timer = setInterval(() => { if (seen && !over && !stopped) showMode(k = (k + 1) % modes.length); }, 3500);
+})();
+
+const MAP = {"nodes": [{"id": "poste", "x": 90, "y": 250, "type": "start", "label": "Workstation", "note": "O. starts here, among piles of files."}, {"id": "photocop", "x": 230, "y": 130, "type": "place", "label": "Photocopier", "note": "The steady sound that paces the day. O. picks up a document here."}, {"id": "bureauchef", "x": 290, "y": 250, "type": "place", "label": "Office where the document goes", "note": "The small stake that makes everything weigh."}, {"id": "ascenseur", "x": 385, "y": 200, "type": "place", "label": "Lift", "note": "The only way out. When the doors open, the office music stops."}, {"id": "couloir", "x": 510, "y": 200, "type": "place", "label": "Dark corridor", "note": "Wandering with the lights off. A single drone."}, {"id": "archives", "x": 740, "y": 200, "type": "place", "label": "Archive room", "note": "Empty and pitch black. Bare shelves."}, {"id": "lampe", "x": 830, "y": 120, "type": "treasure", "label": "The lamp", "note": "The first light of the level. It reaches less and less far."}, {"id": "porte", "x": 800, "y": 330, "type": "place", "label": "Hidden door", "note": "Behind the last shelf, a door nobody had noticed."}, {"id": "secrete", "x": 780, "y": 440, "type": "place", "label": "Secret room", "note": "What the office doesn’t show."}], "edges": [["poste", "photocop"], ["photocop", "bureauchef"], ["bureauchef", "ascenseur"], ["ascenseur", "couloir"], ["couloir", "archives"], ["archives", "lampe"], ["archives", "porte"], ["porte", "secrete"]], "zones": [{"id": "z-bureau", "x": 40, "y": 60, "w": 360, "h": 260, "color": "#2f80c0", "label": "Office"}, {"id": "z-couloir", "x": 400, "y": 160, "w": 240, "h": 90, "color": "#5f6b7a", "label": "Corridor"}, {"id": "z-archives", "x": 640, "y": 60, "w": 260, "h": 270, "color": "#b8862e", "label": "Archive room"}, {"id": "z-secrete", "x": 680, "y": 330, "w": 200, "h": 210, "color": "#7a5cc0", "label": "Secret room"}]};
+function stopOthers(me) { stoppers.forEach((s) => { if (s.id !== me) s.stop(); }); }
+stoppers.push({ id: 'hero', stop: () => { if (playing) $('sound').click(); } });
+$('sound').addEventListener('click', () => { if (!playing) stopOthers('hero'); });
+
+// ---- Haut de page : une piste animée par couche ----
+const TINTS = ['#2f80c0', '#55c7e0', '#e4f4ff'];
+const lanes = [...document.querySelectorAll('.player .track')].map((row) => { const c = el('canvas', { className: 'lane-wave' }); c.setAttribute('aria-hidden', 'true'); row.append(c); return c; });
+// Commentaires d'exemple, fictifs : [seconde, auteur, texte]
+const HNOTES = [
+  [16, 'Fabien (JFCGames)', 'Nice, that bass and guitar entry.', 'Combat'],
+  [46, 'Clara (JFCGames)', 'The second layer could come in from here.'],
+  [79, 'Fabien (JFCGames)', 'Let’s keep this part for the final fight.'],
+  [108, 'Jules (JFCGames)', 'At the end, the music mustn’t drop back down.']
+];
+const stamp = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+let noteShown = -1;
+function showHeroNote(k) {
+  if (k === noteShown) return;
+  noteShown = k;
+  $('hnote').innerHTML = `<b>${stamp(HNOTES[k][0])}  ${HNOTES[k][1]}</b>${HNOTES[k][2]}`;
+  [...$('hpins').children].forEach((b, i) => b.setAttribute('aria-pressed', i === k));
+}
+let lastPos = -1;
+function followNotes() {
+  const t = position();
+  // N'agit que quand la tête avance, pour laisser affiché le commentaire choisi au clic.
+  if (Math.abs(t - lastPos) < 0.01) return;
+  lastPos = t;
+  let k = 0; HNOTES.forEach((n, i) => { if (t >= n[0] - 0.1) k = i; });
+  showHeroNote(k);
+}
+HNOTES.forEach((n, i) => {
+  const b = el('button', { type: 'button', textContent: i + 1 });
+  b.setAttribute('aria-label', 'Comment at ' + stamp(n[0]));
+  b.style.left = n[0] / 128 * 100 + '%';
+  b.onclick = async () => { wake(); if (n[3]) { on = states[n[3]].slice(); render(); } await seekHero(n[0]); noteShown = -1; showHeroNote(i); lastPos = position(); };
+  $('hpins').append(b);
+});
+// L'heure sous la souris, pour désigner un moment précis
+lanes.forEach((canvas) => { canvas.onmousemove = (e) => { const r = canvas.getBoundingClientRect(); canvas.title = stamp(Math.max(0, Math.min(127, (e.clientX - r.left) / r.width * 128))); }; });
+lanes.forEach((canvas) => { canvas.onclick = (e) => { wake(); const r = canvas.getBoundingClientRect(); seekHero(Math.max(0, Math.min(127, (e.clientX - r.left) / r.width * 128))); }; });
+showHeroNote(0);
+const PEAKS = [[45,27,46,36,46,35,34,39,33,46,34,31,40,29,25,12,30,38,24,30,52,61,31,45,48,44,45,51,42,43,30,59,57,36,22,52,56,46,39,54,58,33,25,27,22,26,43,33,30,37,20,20,23,34,47,44,39,33,41,40,68,53,67,54,47,62,49,60,63,50,41,51,73,64,52,49,45,36,29,38,44,36,44,39,47,27,56,41,50,41,45,56,50,46,46,49,48,41,37,35,30,47,35,47,22,27,37,23,31,28,35,30,43,37,23,28,38,41,51,43,41,34,60,65,51,35,48,57,42,55,54,22,26,26,27,36,40,39,40,28,35,54,32,31,48,43,49,47,46,33,61,34,33,61,51,41,33,26,29,34,47,53,37,35,35,45,31,41,45,37,52,44,29,27,44,52,36,51,55,41,59,53,48,37,38,43,45,34,31,47,43,25,14,32,29,19,48,50,50,45,56,49,59,52,68,42,81,52,60,40,68,55,33,46,46,44,60,42,50,40,32,33,32,32,44,26,29,50,32,36,59,58,33,42,45,30,37,43,66,25],[22,29,25,22,23,27,23,28,31,40,30,27,31,30,18,22,31,25,24,21,31,22,33,33,39,29,33,32,33,30,34,25,28,38,36,35,28,42,41,38,41,44,31,32,30,35,31,30,36,38,38,29,40,36,38,35,38,35,37,33,38,23,21,21,22,16,24,26,24,22,23,23,19,25,29,28,22,25,27,24,24,21,32,33,32,24,23,27,35,44,50,50,47,38,41,39,45,32,50,46,42,32,36,41,56,40,41,45,41,43,36,53,40,45,46,41,47,52,51,53,63,51,57,50,52,48,53,45,51,44,59,44,51,48,50,49,46,51,48,44,44,48,45,46,48,47,51,47,44,49,98,69,57,40,38,39,66,94,93,65,59,50,42,29,82,98,70,60,46,48,39,69,99,92,71,67,48,37,30,77,86,79,76,52,65,59,44,41,46,35,40,37,40,38,40,42,33,40,33,37,35,33,35,32,31,29,31,40,33,32,40,35,44,29,29,29,26,24,24,30,25,20,30,28,19,23,34,27,30,23,33,22,28,23,29,24,22,26,33,27],[20,12,19,18,19,17,16,20,19,15,19,20,15,16,19,21,12,20,17,20,17,15,18,19,17,20,20,17,19,18,61,35,45,41,45,38,41,43,49,42,48,38,39,49,34,48,42,48,35,50,46,41,42,41,36,45,38,44,41,14,64,41,41,37,46,36,37,42,41,38,48,41,37,43,36,50,39,45,40,51,41,40,40,41,43,40,48,42,39,31,62,54,50,49,46,55,47,52,47,57,52,50,37,54,61,48,57,53,47,44,60,44,47,47,64,38,50,36,70,54,41,52,37,49,44,61,42,47,53,42,37,43,59,57,66,45,52,36,47,36,59,41,48,53,40,37,42,60,54,55,66,62,66,49,67,51,70,44,64,47,64,45,68,47,61,63,58,66,49,71,53,83,51,64,45,75,45,65,45,74,49,41,37,37,43,45,34,37,42,47,23,43,40,44,8,42,39,38,41,43,39,30,39,41,44,23,46,42,40,48,41,13,23,23,24,20,19,23,20,16,22,21,18,23,22,23,14,21,23,21,18,20,24,21,17,21,23,18,20,22]];
+(function draw() {
+  requestAnimationFrame(draw);
+  const dpr = window.devicePixelRatio || 1;
+  const progress = position() / LOOP;
+  followNotes();
+  lanes.forEach((canvas, i) => {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
+    const pen = canvas.getContext('2d');
+    pen.setTransform(dpr, 0, 0, dpr, 0, 0);
+    pen.clearRect(0, 0, w, h);
+    const count = Math.min(PEAKS[i].length, Math.floor(w / 2.5)), step = w / count;
+    for (let k = 0; k < count; k++) {
+      const a = Math.floor(k * PEAKS[i].length / count), b = Math.max(a + 1, Math.floor((k + 1) * PEAKS[i].length / count));
+      const v = Math.max(...PEAKS[i].slice(a, b)) / 99;
+      const height = Math.max(2, v * (h - 8));
+      pen.fillStyle = on[i] ? TINTS[i] : '#4a5a73';
+      pen.globalAlpha = !progress || k / count <= progress ? 1 : 0.55;
+      pen.fillRect(k * step, (h - height) / 2, Math.max(1, step * 0.65), height);
+    }
+    pen.globalAlpha = 0.35;
+    pen.fillStyle = '#fff';
+    HNOTES.forEach((n) => pen.fillRect(n[0] / LOOP * w, 0, 1, h));
+    pen.globalAlpha = 1;
+    pen.fillRect(Math.min(w - 2, progress * w), 0, 2, h);
+  });
+})();
+
+// ---- Étape 5 : la scène et ses deux versions ----
+const vid = $('vid'), A = $('audioA'), B = $('audioB');
+let cur = A;
+const DUR = 90;
+const fmt = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+const notes = [
+  [0, 'Daniel', 'In the office, the melody is reassuring. First layer.'],
+  [17, 'Daniel', 'Layers arrive as she moves around: one when she goes to the photocopier.'],
+  [38, 'Inès', 'It should sound almost normal. An everyday life that’s a bit too clean.'],
+  [50, 'Karim', 'The lift: I want the player to feel there’s no going back.'],
+  [54, 'Inès', 'The office falling silent is exactly what I want to show.']
+];
+let shown = -1;
+function showNote(k) {
+  if (k === shown) return;
+  shown = k;
+  $('comment').innerHTML = `<b>${notes[k][1]}, ${fmt(notes[k][0])}</b><br>${notes[k][2]}`;
+  $('line').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', i === k));
+}
+function seek(t) { vid.currentTime = t; try { cur.currentTime = t; } catch (e) {} paint(t); }
+function paint(t) {
+  $('clock').textContent = fmt(t) + ' / ' + fmt(DUR);
+  $('fill').style.width = Math.min(100, t / DUR * 100) + '%';
+  let k = 0; notes.forEach((n, i) => { if (t >= n[0]) k = i; }); showNote(k);
+}
+notes.forEach((n, i) => {
+  const b = el('button', { type: 'button', textContent: i + 1 });
+  b.setAttribute('aria-label', 'Comment at ' + fmt(n[0]));
+  b.style.left = n[0] / DUR * 100 + '%';
+  b.onclick = (e) => { e.stopPropagation(); seek(n[0]); shown = -1; showNote(i); };
+  $('line').append(b);
+});
+$('line').onclick = (e) => { const r = $('line').getBoundingClientRect(); seek(Math.max(0, Math.min(DUR - 1, (e.clientX - r.left) / r.width * DUR))); };
+// Comme les autres vidéos : l'image tourne seule et sans son quand elle est à l'écran, seul le son se commande.
+let filmSound = false;
+function playPicture() { vid.play().catch(() => {}); }
+function playTrack() { cur.currentTime = vid.currentTime; cur.play().catch(() => { $('comment').textContent = 'Playback couldn’t start here.'; }); }
+function setFilmSound(on) {
+  filmSound = on;
+  $('play').textContent = on ? 'Mute' : 'Turn sound on';
+  $('play').setAttribute('aria-pressed', on);
+  if (!on) { A.pause(); B.pause(); }
+}
+$('play').onclick = () => {
+  if (filmSound) { setFilmSound(false); return; }
+  stopOthers('film'); setFilmSound(true); playTrack();
+  if (vid.paused) playPicture();
+};
+tapToPause(vid, vid.parentElement);
+vid.addEventListener('pause', () => { cur.pause(); });
+addFullscreen(vid, vid.parentElement);
+// La musique ne doit jamais être coupée ni déplacée pour suivre l'image : c'est l'image, muette, qui se recale sur elle.
+A.loop = B.loop = true;
+let lastAlign = 0;
+vid.onplaying = () => { if (filmSound && cur.paused) playTrack(); };
+// La scène ne s'arrête que lorsqu'elle est entièrement sortie de l'écran : un petit défilement ne coupe pas la musique.
+new IntersectionObserver(([e]) => {
+  if (!e.isIntersecting) { if (!vid.dataset.fs) vid.pause(); }
+  else if (e.intersectionRatio >= .35 && vid.paused && !still && !vid.dataset.held) playPicture();
+}, { threshold: [0, .35] }).observe(vid);
+vid.ontimeupdate = () => {
+  if (filmSound && !vid.paused && !cur.paused && !vid.seeking && Math.abs(cur.currentTime - vid.currentTime) > 0.6 && Date.now() - lastAlign > 3000) {
+    lastAlign = Date.now(); vid.currentTime = cur.currentTime;
+  }
+  paint(vid.currentTime);
+};
+function version(a) {
+  const wasPlaying = filmSound && !vid.paused;
+  cur.pause(); cur = a;
+  $('va').setAttribute('aria-pressed', a === A); $('vb').setAttribute('aria-pressed', a === B);
+  if (wasPlaying) { cur.currentTime = vid.currentTime; cur.play().catch(() => {}); }
+}
+$('va').onclick = () => version(A);
+$('vb').onclick = () => version(B);
+stoppers.push({ id: 'film', stop: () => setFilmSound(false) });
+paint(0);
+
+// ---- Étape 6 : la carte du projet de démo ----
+const NS = 'http://www.w3.org/2000/svg';
+const svg = (tag, attrs, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; if (parent) parent.append(e); return e; };
+const byId = Object.fromEntries(MAP.nodes.map((n) => [n.id, n]));
+const root = $('level');
+const GLYPH = { start: '▶', place: '⌂', treasure: '◆' };
+const zoneOf = { poste: 'z-bureau', photocop: 'z-bureau', bureauchef: 'z-bureau', ascenseur: 'z-couloir', couloir: 'z-couloir', archives: 'z-archives', lampe: 'z-archives', porte: 'z-archives', secrete: 'z-secrete' };
+MAP.zones.forEach((z) => {
+  const g = svg('g', { class: 'zone', 'data-id': z.id }, root);
+  svg('rect', { x: z.x, y: z.y, width: z.w, height: z.h, rx: 14, fill: z.color, stroke: z.color }, g);
+  svg('text', { x: z.x + 12, y: z.y + 22, fill: z.color, 'font-size': 15, 'font-weight': 600 }, g, z.label);
+});
+MAP.edges.forEach(([a, b]) => svg('line', { x1: byId[a].x, y1: byId[a].y, x2: byId[b].x, y2: byId[b].y, stroke: '#8a8d96', 'stroke-width': 2.5, 'stroke-dasharray': '6 6' }, root));
+MAP.nodes.forEach((n) => {
+  const g = svg('g', { class: 'node', 'data-id': n.id, tabindex: 0, role: 'button', 'aria-label': n.label }, root);
+  svg('circle', { cx: n.x, cy: n.y, r: 19 }, g);
+  svg('text', { x: n.x, y: n.y + 5, 'text-anchor': 'middle', 'font-size': 15, fill: '#55575e' }, g, GLYPH[n.type] || '•');
+  const label = n.label === 'Office where the document goes' ? 'Boss’s office' : n.label;
+  svg('text', { x: n.x, y: n.y + 38, 'text-anchor': 'middle', 'font-size': 13, fill: '#24262b', stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke' }, g, label);
+  g.onclick = () => goTo(n.id);
+  g.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goTo(n.id); } };
+});
+const token = svg('g', { class: 'token' }, root);
+svg('circle', { r: 9, fill: '#24262b', stroke: '#fff', 'stroke-width': 3 }, token);
+
+let here = 'poste', mapOn = false, actx = null, office = null, loading = null;
+const drone1 = new Audio('../media/0-drone-urbex-joris.ogg'), drone2 = new Audio('../media/0-drone-rencontre-joris.ogg'), lift = new Audio('../media/0-short-elevator.ogg');
+[drone1, drone2].forEach((a) => { a.preload = 'none'; a.loop = true; a.volume = 0; });
+lift.preload = 'none';
+// Le levier qui ouvre la porte dissimulée.
+const lever = new Audio('../media/levier-secret.ogg');
+lever.preload = 'none';
+// Ambiance de fond de la carte : -14 dB partout, au premier plan dans le couloir.
+const room = new Audio('../media/roomtone.ogg');
+room.preload = 'none'; room.loop = true; room.volume = 0;
+const LAYERS = { poste: 1, photocop: 2, bureauchef: 3 };
+const MUSIC = { 'z-bureau': 'Welcome to the Office', 'z-couloir': 'Room tone', 'z-archives': 'Drone Urbex #1', 'z-secrete': 'Drone Urbex #2' };
+function loadOffice() {
+  if (!loading) loading = (async () => {
+    const buffers = await Promise.all(['0-welcome-to-the-office-1', '1-welcome-to-the-office-2', '2-welcome-to-the-office-3'].map(async (f) => actx.decodeAudioData(await (await fetch('../media/' + f + '.ogg')).arrayBuffer())));
+    const at = actx.currentTime + 0.1;
+    office = buffers.map((buffer) => { const src = actx.createBufferSource(), gain = actx.createGain(); src.buffer = buffer; src.loop = true; gain.gain.value = 0; src.connect(gain).connect(actx.destination); src.start(at); return gain; });
+  })();
+  return loading;
+}
+// Sur iPhone, le volume d'un <audio> ne se règle pas : le niveau passe par un gain Web Audio, et l'arrêt par pause().
+const fades = new Map(), levels = new Map(), outs = new Map();
+function wire(a) {
+  if (outs.has(a) || !actx || !actx.createMediaElementSource) return;
+  const g = actx.createGain();
+  g.gain.value = a === lever || a === lift ? 1 : levels.get(a) || 0;
+  actx.createMediaElementSource(a).connect(g).connect(actx.destination);
+  a.volume = 1; outs.set(a, g);
+}
+function setLevel(a, v) {
+  levels.set(a, v);
+  if (outs.has(a)) outs.get(a).gain.value = v; else a.volume = v;
+}
+function fade(a, to) {
+  clearInterval(fades.get(a));
+  if (to > 0 && a.paused) a.play().catch(() => {});
+  fades.set(a, setInterval(() => {
+    const now = levels.get(a) || 0;
+    if (Math.abs(to - now) <= 0.05) { setLevel(a, to); if (!to) a.pause(); clearInterval(fades.get(a)); }
+    else setLevel(a, now + Math.sign(to - now) * 0.05);
+  }, 80));
+}
+function silenceMap() {
+  [drone1, drone2, room].forEach((a) => { clearInterval(fades.get(a)); setLevel(a, 0); a.pause(); });
+  lever.pause(); lift.pause();
+  if (office) office.forEach((g) => { g.gain.cancelScheduledValues(actx.currentTime); g.gain.setValueAtTime(0, actx.currentTime); });
+}
+function mix() {
+  // Son coupé : tout s'arrête net, pour ne rien laisser sous le son d'une autre vidéo.
+  if (!mapOn) { silenceMap(); $('playing').textContent = 'Sound off'; return; }
+  const zone = zoneOf[here];
+  const layers = mapOn && zone === 'z-bureau' ? LAYERS[here] || 3 : 0;
+  if (office) office.forEach((g, i) => g.gain.setTargetAtTime(i < layers ? 0.9 : 0, actx.currentTime, 0.4));
+  fade(drone1, mapOn && zone === 'z-archives' ? 0.8 : 0);
+  fade(drone2, mapOn && zone === 'z-secrete' ? 0.8 : 0);
+  fade(room, !mapOn || here === 'ascenseur' ? 0 : zone === 'z-couloir' ? 0.8 : 0.2);
+  $('playing').textContent = !mapOn ? 'Sound off' : here === 'ascenseur' ? 'The lift: the music stops' : zone === 'z-bureau' ? `${MUSIC[zone]}, ${layers} layer${layers > 1 ? 's' : ''}` : MUSIC[zone];
+}
+function arrive(id) {
+  const changed = id !== here;
+  here = id;
+  const n = byId[id];
+  token.style.transform = `translate(${n.x}px, ${n.y - 26}px)`;
+  root.querySelectorAll('.node').forEach((g) => g.classList.toggle('here', g.dataset.id === id));
+  root.querySelectorAll('.zone').forEach((g) => g.classList.toggle('here', g.dataset.id === zoneOf[id]));
+  $('where').innerHTML = `<b>${n.label}</b>${n.note}`;
+  if (changed && mapOn && id === 'ascenseur') { lift.currentTime = 0; lift.play().catch(() => {}); }
+  if (changed && mapOn && id === 'porte') { lever.currentTime = 0; lever.play().catch(() => {}); }
+  mix();
+}
+// Marcher de lieu en lieu le long des parcours
+let route = [], stepTimer = null;
+function wayTo(from, to) {
+  const seen = { [from]: [from] }, queue = [from];
+  while (queue.length) {
+    const c = queue.shift();
+    MAP.edges.forEach(([a, b]) => { const n = a === c ? b : b === c ? a : null; if (n && !seen[n]) { seen[n] = seen[c].concat(n); queue.push(n); } });
+  }
+  return seen[to].slice(1);
+}
+function goTo(id) {
+  clearTimeout(stepTimer);
+  route = wayTo(here, id);
+  (function next() { if (route.length) { arrive(route.shift()); stepTimer = setTimeout(next, 900); } })();
+}
+const ORDER = MAP.nodes.map((n) => n.id);
+$('walk').onclick = () => goTo(ORDER[(ORDER.indexOf(here) + 1) % ORDER.length]);
+async function setMapSound(on) {
+  mapOn = on;
+  $('mapSound').textContent = on ? 'Mute' : 'Turn sound on';
+  $('mapSound').setAttribute('aria-pressed', on);
+  try {
+    if (on) {
+      stopOthers('map');
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      await actx.resume();
+      [drone1, drone2, room, lift, lever].forEach(wire);
+      mix();
+      $('playing').textContent = 'Loading sound…';
+      await loadOffice();
+    }
+    mix();
+  } catch (e) { $('playing').textContent = 'The sound couldn’t load here.'; }
+}
+$('mapSound').onclick = () => setMapSound(!mapOn);
+stoppers.push({ id: 'map', stop: () => { if (mapOn) setMapSound(false); } });
+// La carte se tait dès qu'elle sort de l'écran.
+new IntersectionObserver(([e]) => { if (!e.isIntersecting && mapOn) setMapSound(false); }).observe(root.closest('.mapbox'));
+arrive('poste');
+
+
+// ---- Apparitions au défilement ----
+if (!still && 'IntersectionObserver' in window) {
+  const seen = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
+  const reveal = (selector, x, y, step) => document.querySelectorAll(selector).forEach((node, i) => {
+    node.classList.add('rv');
+    node.style.setProperty('--x', x); node.style.setProperty('--y', y);
+    node.style.setProperty('--d', (i % 2) * step + 's');
+    seen.observe(node);
+  });
+  reveal('.intro h2', '0px', '40px', 0);
+  reveal('.band-tab', '0px', '28px', 0);
+  reveal('section.step > div:first-child', '-40px', '0px', 0);
+  document.querySelectorAll('section.step > div:nth-child(2)').forEach((node) => { node.classList.add('rv'); node.style.setProperty('--y', '60px'); node.style.setProperty('--d', '.12s'); seen.observe(node); });
+  reveal('.sales > div', '0px', '44px', .15);
+  reveal('.wip h3', '0px', '30px', .12);
+  reveal('.final h2', '0px', '40px', 0);
+  document.documentElement.classList.add('anim');
+}
+
+// ---- Logo : le tag de Jules-Antoine sur les trois pistes ----
+const logoSvg = (ink, edge) => `<svg viewBox="-4 -4 465 145" role="img" aria-label="LayerPitch"><g fill="none" stroke-width="17" stroke-linecap="round" opacity=".9"><path d="M20 40 C120 30 240 44 340 33" stroke="#8fe0f0"/><path d="M80 80 C200 70 340 86 444 74" stroke="#2f80c0"/><path d="M38 117 C140 110 220 122 310 112" stroke="#55c7e0"/></g><path d="M253.5 12.5Q262 10 269 10.5Q276 11 283.5 13.5Q291 16 297.5 20.5Q304 25 307 30.5Q310 36 309 43Q308 50 301.5 57Q295 64 288 68Q281 72 272.5 74.5Q264 77 265 86.5Q266 96 263.5 96Q261 96 258.5 86.5Q256 77 252.5 76Q249 75 249.5 73.5Q250 72 253 71.5Q256 71 256 66Q256 61 254.5 57.5Q253 54 254 51Q255 48 257.5 49Q260 50 261.5 59.5Q263 69 265 70Q267 71 280 65Q293 59 298 52Q303 45 303.5 41Q304 37 301 32Q298 27 294.5 24.5Q291 22 283.5 19.5Q276 17 267.5 16.5Q259 16 254 18Q249 20 245.5 23.5Q242 27 241.5 32Q241 37 244 43.5Q247 50 247 52Q247 54 245.5 54Q244 54 242.5 49Q241 44 239.5 43.5Q238 43 236.5 40.5Q235 38 235 33.5Q235 29 236.5 25.5Q238 22 241.5 18.5Q245 15 253.5 12.5ZM379 20Q380 19 382.5 20Q385 21 387 32Q389 43 389 51Q389 59 387.5 63.5Q386 68 385.5 76.5Q385 85 386 85Q387 85 389 80.5Q391 76 394.5 72.5Q398 69 404 68Q410 67 415 70Q420 73 428 81.5Q436 90 440 92Q444 94 447 97.5Q450 101 450 102.5Q450 104 446.5 104Q443 104 440.5 102.5Q438 101 430 92.5Q422 84 415 79Q408 74 406 74Q404 74 401 76Q398 78 391.5 91.5Q385 105 384 105Q383 105 381 102Q379 99 379 94Q379 89 372.5 94.5Q366 100 358 99.5Q350 99 346 93.5Q342 88 341.5 84Q341 80 341.5 75.5Q342 71 343.5 69Q345 67 343.5 66Q342 65 335 65.5Q328 66 328 81.5Q328 97 326 97.5Q324 98 322.5 84Q321 70 319.5 68.5Q318 67 314.5 67Q311 67 311.5 64.5Q312 62 316 61Q320 60 320 45Q320 30 322 29.5Q324 29 325 30Q326 31 326 44Q326 57 327 58Q328 59 332.5 59Q337 59 342.5 60.5Q348 62 351 64.5Q354 67 359.5 68Q365 69 363.5 70.5Q362 72 356 72Q350 72 348.5 76.5Q347 81 348.5 86Q350 91 352.5 93Q355 95 358 95Q361 95 366 91.5Q371 88 372 85Q373 82 376 78.5Q379 75 378.5 48Q378 21 379 20ZM201.5 28.5Q204 27 207 27Q210 27 213 29Q216 31 219 37Q222 43 220.5 53.5Q219 64 214 71Q209 78 216.5 75Q224 72 231 71Q238 70 240 70Q242 70 243.5 71.5Q245 73 244.5 76Q244 79 236.5 93Q229 107 228 111.5Q227 116 227.5 124.5Q228 133 226.5 133Q225 133 223 131Q221 129 220.5 125Q220 121 222 110Q224 99 228.5 91.5Q233 84 233.5 81Q234 78 223 80Q212 82 207 84.5Q202 87 200.5 89Q199 91 199 98.5Q199 106 197 106Q195 106 193.5 102.5Q192 99 192 83.5Q192 68 190.5 65.5Q189 63 190 63Q191 63 193 56.5Q195 50 195.5 43Q196 36 197.5 35Q199 34 199 32Q199 30 201.5 28.5ZM70.5 33.5Q73 31 75 31Q77 31 79 34.5Q81 38 84 57.5Q87 77 92.5 77Q98 77 98 78.5Q98 80 95 80Q92 80 90 82.5Q88 85 89 94Q90 103 88 102.5Q86 102 85 95Q84 88 82.5 87.5Q81 87 75.5 87Q70 87 66.5 89Q63 91 62.5 94.5Q62 98 60.5 100Q59 102 56 101Q53 100 57 86.5Q61 73 61.5 67.5Q62 62 63.5 59.5Q65 57 66.5 46.5Q68 36 70.5 33.5ZM208.5 33.5Q206 33 204.5 33.5Q203 34 201 38Q199 42 199.5 59Q200 76 201 76.5Q202 77 203.5 75Q205 73 208.5 69Q212 65 214 59.5Q216 54 215.5 47Q215 40 213 37Q211 34 208.5 33.5ZM22.5 39.5Q24 38 26 39Q28 40 28 43Q28 46 23.5 75.5Q19 105 20 106Q21 107 25.5 107.5Q30 108 44 107.5Q58 107 56.5 109.5Q55 112 36 112.5Q17 113 15 110.5Q13 108 14 95.5Q15 83 18.5 65Q22 47 21.5 44Q21 41 22.5 39.5ZM133 47Q138 41 140.5 41Q143 41 141 46.5Q139 52 143 50.5Q147 49 149.5 45.5Q152 42 154.5 42.5Q157 43 155 47Q153 51 153.5 52.5Q154 54 167.5 52Q181 50 180.5 52.5Q180 55 176.5 56.5Q173 58 164 58.5Q155 59 152.5 60Q150 61 148.5 64Q147 67 147 74.5Q147 82 154 80Q161 78 167.5 74.5Q174 71 176.5 71Q179 71 180 69Q181 67 182.5 67Q184 67 184 68.5Q184 70 181.5 72.5Q179 75 164.5 81.5Q150 88 149 89.5Q148 91 150 95.5Q152 100 157 102Q162 104 168.5 101.5Q175 99 176 96.5Q177 94 180 92.5Q183 91 182 95.5Q181 100 178.5 102.5Q176 105 171 106.5Q166 108 158.5 107.5Q151 107 147 103Q143 99 142.5 96.5Q142 94 139.5 92Q137 90 138.5 87Q140 84 141 72Q142 60 137.5 59Q133 58 126.5 72Q120 86 119 89.5Q118 93 119 98Q120 103 118 105Q116 107 113.5 106.5Q111 106 111 98.5Q111 91 115.5 80Q120 69 113.5 64Q107 59 100.5 57.5Q94 56 93.5 53.5Q93 51 98.5 51Q104 51 113.5 57Q123 63 125.5 58Q128 53 133 47ZM76.5 48.5Q75 44 74 45Q73 46 72.5 54.5Q72 63 70 69.5Q68 76 68.5 78Q69 80 71 80.5Q73 81 76.5 79.5Q80 78 79 65.5Q78 53 76.5 48.5ZM278 47Q279 45 283 45Q287 45 288 45.5Q289 46 289 47.5Q289 49 288 49Q287 49 282 49Q277 49 278 47ZM295.5 90Q296 81 298 81Q300 81 301.5 84.5Q303 88 303 92.5Q303 97 301.5 98.5Q300 100 298.5 100.5Q297 101 296 100Q295 99 295.5 90Z" fill="none" stroke="${edge}" stroke-width="13" stroke-linejoin="round"/><path d="M253.5 12.5Q262 10 269 10.5Q276 11 283.5 13.5Q291 16 297.5 20.5Q304 25 307 30.5Q310 36 309 43Q308 50 301.5 57Q295 64 288 68Q281 72 272.5 74.5Q264 77 265 86.5Q266 96 263.5 96Q261 96 258.5 86.5Q256 77 252.5 76Q249 75 249.5 73.5Q250 72 253 71.5Q256 71 256 66Q256 61 254.5 57.5Q253 54 254 51Q255 48 257.5 49Q260 50 261.5 59.5Q263 69 265 70Q267 71 280 65Q293 59 298 52Q303 45 303.5 41Q304 37 301 32Q298 27 294.5 24.5Q291 22 283.5 19.5Q276 17 267.5 16.5Q259 16 254 18Q249 20 245.5 23.5Q242 27 241.5 32Q241 37 244 43.5Q247 50 247 52Q247 54 245.5 54Q244 54 242.5 49Q241 44 239.5 43.5Q238 43 236.5 40.5Q235 38 235 33.5Q235 29 236.5 25.5Q238 22 241.5 18.5Q245 15 253.5 12.5ZM379 20Q380 19 382.5 20Q385 21 387 32Q389 43 389 51Q389 59 387.5 63.5Q386 68 385.5 76.5Q385 85 386 85Q387 85 389 80.5Q391 76 394.5 72.5Q398 69 404 68Q410 67 415 70Q420 73 428 81.5Q436 90 440 92Q444 94 447 97.5Q450 101 450 102.5Q450 104 446.5 104Q443 104 440.5 102.5Q438 101 430 92.5Q422 84 415 79Q408 74 406 74Q404 74 401 76Q398 78 391.5 91.5Q385 105 384 105Q383 105 381 102Q379 99 379 94Q379 89 372.5 94.5Q366 100 358 99.5Q350 99 346 93.5Q342 88 341.5 84Q341 80 341.5 75.5Q342 71 343.5 69Q345 67 343.5 66Q342 65 335 65.5Q328 66 328 81.5Q328 97 326 97.5Q324 98 322.5 84Q321 70 319.5 68.5Q318 67 314.5 67Q311 67 311.5 64.5Q312 62 316 61Q320 60 320 45Q320 30 322 29.5Q324 29 325 30Q326 31 326 44Q326 57 327 58Q328 59 332.5 59Q337 59 342.5 60.5Q348 62 351 64.5Q354 67 359.5 68Q365 69 363.5 70.5Q362 72 356 72Q350 72 348.5 76.5Q347 81 348.5 86Q350 91 352.5 93Q355 95 358 95Q361 95 366 91.5Q371 88 372 85Q373 82 376 78.5Q379 75 378.5 48Q378 21 379 20ZM201.5 28.5Q204 27 207 27Q210 27 213 29Q216 31 219 37Q222 43 220.5 53.5Q219 64 214 71Q209 78 216.5 75Q224 72 231 71Q238 70 240 70Q242 70 243.5 71.5Q245 73 244.5 76Q244 79 236.5 93Q229 107 228 111.5Q227 116 227.5 124.5Q228 133 226.5 133Q225 133 223 131Q221 129 220.5 125Q220 121 222 110Q224 99 228.5 91.5Q233 84 233.5 81Q234 78 223 80Q212 82 207 84.5Q202 87 200.5 89Q199 91 199 98.5Q199 106 197 106Q195 106 193.5 102.5Q192 99 192 83.5Q192 68 190.5 65.5Q189 63 190 63Q191 63 193 56.5Q195 50 195.5 43Q196 36 197.5 35Q199 34 199 32Q199 30 201.5 28.5ZM70.5 33.5Q73 31 75 31Q77 31 79 34.5Q81 38 84 57.5Q87 77 92.5 77Q98 77 98 78.5Q98 80 95 80Q92 80 90 82.5Q88 85 89 94Q90 103 88 102.5Q86 102 85 95Q84 88 82.5 87.5Q81 87 75.5 87Q70 87 66.5 89Q63 91 62.5 94.5Q62 98 60.5 100Q59 102 56 101Q53 100 57 86.5Q61 73 61.5 67.5Q62 62 63.5 59.5Q65 57 66.5 46.5Q68 36 70.5 33.5ZM208.5 33.5Q206 33 204.5 33.5Q203 34 201 38Q199 42 199.5 59Q200 76 201 76.5Q202 77 203.5 75Q205 73 208.5 69Q212 65 214 59.5Q216 54 215.5 47Q215 40 213 37Q211 34 208.5 33.5ZM22.5 39.5Q24 38 26 39Q28 40 28 43Q28 46 23.5 75.5Q19 105 20 106Q21 107 25.5 107.5Q30 108 44 107.5Q58 107 56.5 109.5Q55 112 36 112.5Q17 113 15 110.5Q13 108 14 95.5Q15 83 18.5 65Q22 47 21.5 44Q21 41 22.5 39.5ZM133 47Q138 41 140.5 41Q143 41 141 46.5Q139 52 143 50.5Q147 49 149.5 45.5Q152 42 154.5 42.5Q157 43 155 47Q153 51 153.5 52.5Q154 54 167.5 52Q181 50 180.5 52.5Q180 55 176.5 56.5Q173 58 164 58.5Q155 59 152.5 60Q150 61 148.5 64Q147 67 147 74.5Q147 82 154 80Q161 78 167.5 74.5Q174 71 176.5 71Q179 71 180 69Q181 67 182.5 67Q184 67 184 68.5Q184 70 181.5 72.5Q179 75 164.5 81.5Q150 88 149 89.5Q148 91 150 95.5Q152 100 157 102Q162 104 168.5 101.5Q175 99 176 96.5Q177 94 180 92.5Q183 91 182 95.5Q181 100 178.5 102.5Q176 105 171 106.5Q166 108 158.5 107.5Q151 107 147 103Q143 99 142.5 96.5Q142 94 139.5 92Q137 90 138.5 87Q140 84 141 72Q142 60 137.5 59Q133 58 126.5 72Q120 86 119 89.5Q118 93 119 98Q120 103 118 105Q116 107 113.5 106.5Q111 106 111 98.5Q111 91 115.5 80Q120 69 113.5 64Q107 59 100.5 57.5Q94 56 93.5 53.5Q93 51 98.5 51Q104 51 113.5 57Q123 63 125.5 58Q128 53 133 47ZM76.5 48.5Q75 44 74 45Q73 46 72.5 54.5Q72 63 70 69.5Q68 76 68.5 78Q69 80 71 80.5Q73 81 76.5 79.5Q80 78 79 65.5Q78 53 76.5 48.5ZM278 47Q279 45 283 45Q287 45 288 45.5Q289 46 289 47.5Q289 49 288 49Q287 49 282 49Q277 49 278 47ZM295.5 90Q296 81 298 81Q300 81 301.5 84.5Q303 88 303 92.5Q303 97 301.5 98.5Q300 100 298.5 100.5Q297 101 296 100Q295 99 295.5 90Z" fill="${ink}" stroke="${ink}" stroke-width="3.4"/></svg>`;
+function paintLogo() {
+  const dark = document.body.classList.contains('dark-hero');
+  $('navLogo').innerHTML = logoSvg(dark ? '#fff' : '#14202e', dark ? '#08101b' : '#fff');
+}
+paintLogo();
+$('finalLogo').innerHTML = logoSvg('#fff', '#08101b');
+</script>
+
+<dialog class="tuto-popup" id="tutoPopup" aria-labelledby="tutoPopupTitle">
+  <h3 id="tutoPopupTitle"></h3>
+  <p>Meanwhile you can already try LayerPitch: the interactive tutorial guides you step by step, with no account and with sample tracks.</p>
+  <div class="tuto-popup-actions">
+    <button type="button" class="tuto-popup-later" id="tutoPopupLater">Later</button>
+    <a class="btn" id="tutoPopupGo" href="https://beta.layerpitch.com/layerpitch-backstage.html?tuto&amp;lang=en" target="_blank" rel="noopener">Take the tutorial</a>
+  </div>
+</dialog>
+
+<script>
+(function(){
+  var items=document.querySelectorAll('.band-tab, section.step, section.sales'); if(!items.length) return;
+  var fr=document.documentElement.lang.indexOf('fr')===0;
+  var nav=document.createElement('nav'); nav.className='rail'; nav.setAttribute('aria-label', fr?'Les étapes':'The steps');
+  var links=[], n=0;
+  items.forEach(function(el){
+    if(el.classList.contains('band-tab')){
+      var w=el.querySelector('[aria-label]'), p=document.createElement('p');
+      p.textContent=w?w.getAttribute('aria-label'):''; nav.appendChild(p); return;
+    }
+    var h=el.querySelector('h3'); if(!h) return;
+    var sales=el.classList.contains('sales'), name=sales?(fr?'Packs et OST':'Packs and OSTs'):h.textContent;
+    var a=document.createElement('a'), b=document.createElement('b'), s=document.createElement('span');
+    if(!el.id) el.id=sales?'vendre':'etape-'+(n+1);
+    a.href='#'+el.id; a.title=name; b.textContent=sales?'€':++n; s.textContent=name;
+    a.appendChild(b); a.appendChild(s); nav.appendChild(a); links.push([el,a]);
+  });
+  document.body.appendChild(nav);
+  var first=items[0], end=document.querySelector('section.wip')||document.querySelector('section.story'), wait=false;
+  function update(){
+    wait=false;
+    var mid=innerHeight*0.45;
+    nav.classList.toggle('on', first.getBoundingClientRect().top<mid && (!end||end.getBoundingClientRect().top>innerHeight*0.7));
+    var cur=null; links.forEach(function(l){ if(l[0].getBoundingClientRect().top<mid) cur=l[1]; });
+    links.forEach(function(l){ if(l[1]===cur) l[1].setAttribute('aria-current','step'); else l[1].removeAttribute('aria-current'); });
+  }
+  function ask(){ if(!wait){ wait=true; requestAnimationFrame(update); } }
+  addEventListener('scroll',ask,{passive:true}); addEventListener('resize',ask); update();
+})();
+</script>
+<script>
+// Mesures d'usage de la page (Umami + notre base, sans cookie) : démo, repères de navigation, profondeur de lecture, tutoriels.
+(function(){
+  var lang=document.documentElement.lang.slice(0,2), seen={};
+  // Notre base (tableau « Accueil » de l'admin) : identifiant tiré au hasard pour la visite, seulement sur le site public.
+  var live=/(^|\.)layerpitch\.com$/.test(location.hostname), visit='';
+  try { visit=sessionStorage.getItem('lp_visit'); if(!visit){ visit='v'+Math.random().toString(36).slice(2)+Date.now().toString(36); sessionStorage.setItem('lp_visit',visit); } }
+  catch(e){ visit='v'+Math.random().toString(36).slice(2); }
+  function log(name, target){
+    if(!live) return;
+    var o=typeof lpOrigin==='function'?lpOrigin():{};
+    var detail={lang:lang, device:matchMedia('(max-width: 760px)').matches?'mobile':'desktop',
+      origin:[o.utm_source,o.utm_medium,o.utm_campaign].filter(Boolean).join(' / '), target:target==null?'':String(target)};
+    try { fetch(LAYERPITCH_SUPABASE_URL+'/rest/v1/rpc/log_landing_event', { method:'POST', keepalive:true,
+      headers:{'Content-Type':'application/json', apikey:LAYERPITCH_ANON_KEY, Authorization:'Bearer '+LAYERPITCH_ANON_KEY},
+      body:JSON.stringify({p_session_id:visit, p_event_name:name, p_detail:detail}) }).catch(function(){}); } catch(e){}
+  }
+  window.lpLog=log;
+  document.addEventListener('DOMContentLoaded', function(){ log('visit'); });
+  function track(name, data){
+    if(window.umami) window.umami.track(name, Object.assign({lang:lang}, data||{}));
+    var d=data||{}; log(name.replace('landing_',''), d.layer||d.section||d.target);
+  }
+  function once(key, name, data){ if(!seen[key]){ seen[key]=1; track(name, data); } }
+  document.addEventListener('click', function(e){
+    if(!e.isTrusted) return;
+    var t=e.target.closest('#sound, #states button, .path a, .rail a, a[href*="tutoriels"]'); if(!t) return;
+    if(t.id==='sound') once('sound','landing_demo_sound');
+    else if(t.closest('#states')){ var i=Array.prototype.indexOf.call(t.parentNode.children,t)+1; once('layer'+i,'landing_demo_layer',{layer:i}); }
+    else if(t.closest('.path')) track('landing_path_click',{target:t.getAttribute('href').slice(1)});
+    else if(t.closest('.rail')) track('landing_rail_click',{target:t.getAttribute('href').slice(1)});
+    else track('landing_tutorials_click');
+  }, true);
+  if(!('IntersectionObserver' in window)) return;
+  var marks=[['#chap-1','1-importer'],['#chap-2','2-pitcher'],['#chap-3','3-travailler'],['#chap-4','4-vendre'],['section.final','5-fin']];
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){ if(en.isIntersecting){ once('read'+en.target.lpMark,'landing_read',{section:en.target.lpMark}); io.unobserve(en.target); } });
+  }, {rootMargin:'0px 0px -30% 0px'});
+  marks.forEach(function(m){ var el=document.querySelector(m[0]); if(el){ el.lpMark=m[1]; io.observe(el); } });
+})();
+</script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="2dd3435c-f5c8-45c0-ab07-3b0e9fa09d2f"></script>
+<script>
+  // Origine du lien (utm_source / utm_medium / utm_campaign) : retenue pour la visite (sessionStorage),
+  // envoyée avec le formulaire pour savoir quel clip ou quel post amène l'inscription.
+  function lpOrigin() {
+    const out = {};
+    try {
+      const p = new URLSearchParams(location.search);
+      ['utm_source', 'utm_medium', 'utm_campaign'].forEach((k) => { const v = p.get(k); if (v) out[k] = v.slice(0, 80); });
+      if (Object.keys(out).length) sessionStorage.setItem('lp_origin', JSON.stringify(out));
+      else Object.assign(out, JSON.parse(sessionStorage.getItem('lp_origin') || '{}'));
+    } catch (e) {}
+    return out;
+  }
+  lpOrigin();
+  // Mêmes valeurs publiques que api/supabase-client.js (clé "publishable", pas un secret).
+  const LAYERPITCH_SUPABASE_URL = 'https://ypygllyjfynrnvapufow.supabase.co';
+  const LAYERPITCH_ANON_KEY = 'sb_publishable_bpjR1M-no9BaxD6QjwcNlQ_og_IgcRb';
+  const tutoPopup = document.getElementById('tutoPopup');
+  document.getElementById('tutoPopupLater').addEventListener('click', () => tutoPopup.close());
+  tutoPopup.addEventListener('click', (e) => { if (e.target === tutoPopup) tutoPopup.close(); });
+  document.getElementById('tutoPopupGo').addEventListener('click', () => { window.umami && window.umami.track('landing_tuto_popup_go'); tutoPopup.close(); });
+  // Les deux formulaires de la page (haut et bas) envoient la même demande d'accès à la bêta.
+  document.querySelectorAll('form.signup').forEach((form) => {
+    const msg = form.parentElement.querySelector('.msg');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      msg.textContent = 'Sending…';
+      try {
+        const res = await fetch(`${LAYERPITCH_SUPABASE_URL}/functions/v1/submit-access-request`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', apikey: LAYERPITCH_ANON_KEY, Authorization: `Bearer ${LAYERPITCH_ANON_KEY}` },
+          body: JSON.stringify({ email: form.email.value.trim(), source: 'landing', intent: 'beta', lang: 'en', message: null, ...lpOrigin() }),
+        });
+        if (res.ok) {
+          window.umami && window.umami.track('landing_signup', { intent: 'beta' });
+          window.lpLog && window.lpLog('signup');
+          msg.textContent = '';
+          form.innerHTML = '<div class="ok">Thanks, we’ll keep you posted ✓ <a href="https://beta.layerpitch.com/layerpitch-backstage.html?tuto&amp;lang=en" target="_blank" rel="noopener">Take the tutorial</a></div>';
+          document.getElementById('tutoPopupTitle').textContent = 'Thanks, your invite is on its way!';
+          tutoPopup.showModal();
+        } else {
+          msg.textContent = 'Something went wrong, please try again.';
+        }
+      } catch (err) {
+        msg.textContent = 'Could not send (connection?), please try again.';
+      }
+    });
+  });
 </script>
 </body>
 </html>

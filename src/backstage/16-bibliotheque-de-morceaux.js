@@ -5,7 +5,7 @@ const {
   titleFromFilename, parseAudioFilenameHints, parseIntroBarsHint, titleFromFilenameStrippingHints, guessSequentialRole,
   nameFamilyKey, stripVariantSuffix, stripVariantSuffixLoose, groupFilesByNameFamily, firstFilenameHints,
   isTransitionFile, folderImportNumber, pairLoopsWithTransitions, guessFolderStructure, groupFilesBySequentialSlot,
-  FOLDER_IMPORT_MODES, FOLDER_IMPORT_AUDIO_RE, folderImportByName,
+  FOLDER_IMPORT_MODES, FOLDER_IMPORT_AUDIO_RE, folderImportByName, checkRecipe, recipeFileKey,
 } = window.LayerPitchImportEngine;
 if (typeof window !== 'undefined') window.parseAudioFilenameHints = parseAudioFilenameHints;
 // Choix d'un fichier un par un (bouton « Choisir un WAV »), qui ne lisait pas le nom alors que le dépôt groupé le lisait (21/10).
@@ -62,7 +62,7 @@ function setSeqStageFile(track, stage, f) {
   if (stage === 'intro') {
     if (h.bars) st.bars = h.bars;
     if (h.bpm) { st.bpm = h.bpm; st.timingOwn = true; } // tempo lu dans le nom : désormais pris en compte à la lecture
-    if (!track.title || !track.title.trim() || track.title === tr('defaultTrackTitle')) track.title = titleFromFilename(f.name);
+    if (!track.title || !track.title.trim() || track.title === tr('defaultTrackTitle')) track.title = titleFromFilenameStrippingHints(f.name);
   }
   hasUnsavedEdits = true;
   renderLibrary();
@@ -333,7 +333,7 @@ function applyVrsBatchDrop(track, section, files, res, hints) {
     if (hints.bars) section.loopOutBeat = (hints.introBars && hints.bars > hints.introBars ? 0 : (section.loopInBeat || 0)) + hints.bars * (section.beatsPerBar || 4);
   }
   hasUnsavedEdits = true;
-  if ((!track.title || !track.title.trim() || track.title === tr('defaultTrackTitle')) && files[0]) track.title = titleFromFilename(files[0].name);
+  if ((!track.title || !track.title.trim() || track.title === tr('defaultTrackTitle')) && files[0]) track.title = titleFromFilenameStrippingHints(files[0].name);
   renderLibrary();
   Promise.all(touched.map(probeAudioDuration)).then(durs => {
     const maxDur = Math.max(0, ...durs);
@@ -348,13 +348,13 @@ function applyVrsBatchDrop(track, section, files, res, hints) {
 // Un seul fichier déposé : un Sfx simple (une variation), sans fenêtre de vérification -- ou ajouté au Sfx du même nom.
 function addSimpleSfxFromFile(file) {
   const guess = groupFilesByNameFamily([file], false).groups[0];
-  const title = (guess && guess.label) || titleFromFilename(file.name);
+  const title = (guess && guess.label) || titleFromFilenameStrippingHints(file.name);
   let sfx = sfxLibrary.find(s => nameFamilyKey(s.title) === nameFamilyKey(title));
   if (!sfx) {
     sfx = { id: genId(), title, descriptionFr: '', descriptionEn: '', rrMode: 'random', duckMainTrack: false, alternatives: [], folderId: null };
     sfxLibrary.push(sfx);
   }
-  sfx.alternatives.push({ label: titleFromFilename(file.name), remoteFile: null, pendingFile: file });
+  sfx.alternatives.push({ label: titleFromFilenameStrippingHints(file.name), remoteFile: null, pendingFile: file });
   manageSfxSelectedId = sfx.id; sfxSelectedEntry.set(sfx.id, 'variations');
   hasUnsavedEdits = true;
   trackBackstageEvent('sfx_batch_add', { count: 1 });
@@ -375,7 +375,7 @@ function openSfxBatchDropDialog(files) {
           sfx = { id: genId(), title, descriptionFr: '', descriptionEn: '', rrMode: 'random', duckMainTrack: false, alternatives: [], folderId: null };
           sfxLibrary.push(sfx);
         }
-        g.files.forEach(f => sfx.alternatives.push({ label: titleFromFilename(f.name), remoteFile: null, pendingFile: f }));
+        g.files.forEach(f => sfx.alternatives.push({ label: titleFromFilenameStrippingHints(f.name), remoteFile: null, pendingFile: f }));
         lastId = sfx.id;
       });
       if (lastId) { manageSfxSelectedId = lastId; sfxSelectedEntry.set(lastId, 'variations'); }
@@ -458,9 +458,9 @@ function buildPreviewTrack(track) {
   // Pour les alternatives d'un groupe : un slot vide reste un choix possible du tirage (silence),
   // il ne doit JAMAIS être filtré du pool — sinon la taille du pool et les probabilités changent.
   const mapAlternative = (item) => {
-    if (item && item.pendingFile) return { label: item.label || '', localFile: item.pendingFile, volumeDb: item.volumeDb || 0 };
-    if (item && item.remoteFile) return { label: item.label || '', file: item.remoteFile, gain: item.gain || 1, volumeDb: item.volumeDb || 0 };
-    return { label: (item && item.label) || '', file: null };
+    if (item && item.pendingFile) return { label: item.label || '', localFile: item.pendingFile, volumeDb: item.volumeDb || 0, weight: item.weight || null };
+    if (item && item.remoteFile) return { label: item.label || '', file: item.remoteFile, gain: item.gain || 1, volumeDb: item.volumeDb || 0, weight: item.weight || null };
+    return { label: (item && item.label) || '', file: null, silence: (item && item.silence) || null, weight: (item && item.weight) || null };
   };
   // Comme mapItem, mais conserve le nombre de mesures (intro/segments du mode séquentiel) ET le texte de
   // présentation optionnel (descriptionFr/descriptionEn, affiché pendant que l'élément est audible, voir
@@ -580,7 +580,7 @@ function buildPreviewTrack(track) {
     // est déjà correctement transmise en prévision de ce chantier.
     randomizeSections: !!track.randomizeSections,
     sections: (track.sections || []).map(sec => ({
-      id: sec.id, label: sec.label, referencesSectionId: sec.referencesSectionId || null,
+      id: sec.id, label: sec.label, referencesSectionId: sec.referencesSectionId || null, freeLayers: !!sec.freeLayers,
       bpm: sec.bpm || 120, beatsPerBar: sec.beatsPerBar || 4, startTrackBeat: sec.startTrackBeat || 0,
       loopInBeat: sec.loopInBeat || 0, loopOutBeat: sec.loopOutBeat || 16,
       maxLoops: (sec.maxLoops !== undefined && sec.maxLoops !== null) ? sec.maxLoops : null,
@@ -594,7 +594,8 @@ function buildPreviewTrack(track) {
   };
 }
 
-function togglePreview(ti, cardEl) {
+// opts.autoplay === false : pas de lecture automatique (« Écouter dans cet état » de la relecture client lance elle-même la lecture).
+function togglePreview(ti, cardEl, opts) {
   const host = cardEl.querySelector('[data-role="previewHost"]');
   if (host.dataset.active === '1') {
     const previewId = host.dataset.previewId;
@@ -654,7 +655,7 @@ function togglePreview(ti, cardEl) {
   // l'aperçu est refermé ou remplacé entre-temps, ou si le chargement échoue, rien ne démarre.
   const previewPlayBtn = row.querySelector('[data-role="playBtn"]');
   try { if (window.LayerPlayerCore && window.LayerPlayerCore.resumeAudio) window.LayerPlayerCore.resumeAudio(); } catch (e) { /* le bouton Lecture reste disponible */ }
-  if (previewPlayBtn) {
+  if (previewPlayBtn && !(opts && opts.autoplay === false)) {
     // Numéro de lancement (22/10) : l'identifiant de l'aperçu est le même à chaque relance ; sans ce numéro, le minuteur d'une relance
     // précédente (aperçu relancé à chaque clic sur la flèche d'un champ) cliquait encore sur SON bouton Lecture -> lectures superposées.
     const gen = host._previewGen;

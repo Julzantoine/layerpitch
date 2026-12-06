@@ -101,7 +101,7 @@ async function setAdminPreviewTier(tier) {
 // tout, docs/infrastructure.md). Confort d'affichage uniquement, comme dans admin.html : la vraie
 // barrière reste is_admin() côté serveur (RPC SECURITY DEFINER, RLS) sur chaque action, jamais
 // cette vérification client seule.
-const ADMIN_ONLY_PANEL_IDS = ['panelAdminTools', 'panelPgWrite', 'panelAdminLink', 'adminPreviewMenuWrap', 'appAdminTierOverrideWrap'];
+const ADMIN_ONLY_PANEL_IDS = ['panelAdminTools', 'panelPgWrite', 'panelAdminLink', 'adminPreviewMenuWrap', 'appAdminTierOverrideWrap', 'accountMenuDemo'];
 // La bibliothèque vidéo / capture (navItemVideoLibrary, panelVideoLibrary) avait été ouverte à tout
 // compositeur connecté le 16 septembre (voir
 // supabase/migrations/20260916040000_open_capture_video_to_composers.sql, toujours en place côté
@@ -148,20 +148,25 @@ async function loadMyEntitlements() {
   if (window.LayerPitchShell && window.LayerPitchShell.setHelpAllowed) window.LayerPitchShell.setHelpAllowed(!!nf.help_toggle); // bouton « ? » de la barre
   // Les droits arrivent parfois APRÈS l'ouverture de l'onglet Vidéo (11/11, retour de Jules-Antoine : « Atelier » au lieu des projets) :
   // la colonne des projets se remet alors d'accord avec le vrai droit et charge la liste.
+  try { if (typeof enableUniversalMenus === 'function') enableUniversalMenus(); } catch (e) { console.warn(e); }
   try { if (typeof preloadVideoProjectList === 'function' && document.getElementById('videoCols')) preloadVideoProjectList(); } catch (e) { /* onglet Vidéo pas prêt */ }
 }
 // Repère « fonction non ouverte au public » (23/11) : pour un admin, tout élément piloté par un feu vert encore fermé
 // reçoit un liseré violet en pointillés + une étiquette ADMIN, et une pastille flottante liste tous les feux fermés.
 // Les éléments créés à la volée (cartes, listes) ne sont pas listés ici : ils figurent dans la pastille.
 const ADMIN_ONLY_MARK_TARGETS = {
-  video_upload: ['#navItemVideoLibrary'],
+  new_nav: ['#navSwitchBtn'],
+  universal_menus: ['#adReelSelectButton'],
+  video_upload: ['#navItemVideoLibrary', '#navItemMontage'],
   studio_space: ['#accountMenuStudio', '#navSectionStudio', '#navLinkStudioLibrary', '#navLinkStudioTeam', '#navLinkStudioPlan'],
   composer_directory: ['#accountMenuDirectory', '#navLinkDirectory'],
   projects: ['#accountMenuProjects', '#navLinkProjects'],
   shop: ['#navLinkCatalog'],
   adreel_socials: ['#btnAddSocialsBlock'],
   adreel_link_preview_block: ['#btnAddLinkPreviewBlock'],
-  bulk_drop: ['#libraryFolderImport', '#sfxLibraryDrop']
+  adreel_map: ['#btnAddMapBlock'],
+  bulk_drop: ['#libraryFolderImport', '#sfxLibraryDrop'],
+  audio_history: ['.lp-audio-history-btn']
 };
 function renderAdminOnlyMarks(isAdmin) {
   document.querySelectorAll('.lp-admin-only').forEach(el => { el.classList.remove('lp-admin-only'); el.removeAttribute('data-admin-only-flag'); });
@@ -240,6 +245,8 @@ async function renderAdminOnlyPanels(session) {
       ['navSectionStudio', 'navLinkStudioLibrary', 'navLinkStudioTeam', 'navLinkStudioPlan'].forEach(id => {
         const el = document.getElementById(id); if (el) el.hidden = !show;
       });
+      const library = document.getElementById('navLinkLibrary'); if (library) library.hidden = show;
+      if (typeof navSyncSpace === 'function') navSyncSpace(); // sélecteur Compositeur / Studio
     });
   }
   // Bloc « Réseaux sociaux » des AdReels (28/09) : admin seulement jusqu'au feu vert. Un bloc déjà posé reste
@@ -249,6 +256,9 @@ async function renderAdminOnlyPanels(session) {
   // Bloc invisible « Aperçu du lien » (22/11) : même règle, admin seulement jusqu'au feu vert ; grisé quand l'AdReel en a déjà un.
   const linkPreviewBlockBtn = document.getElementById('btnAddLinkPreviewBlock');
   if (linkPreviewBlockBtn) linkPreviewBlockBtn.hidden = !flagOpen('adreel_link_preview_block');
+  // Bloc « Carte interactive » (5/12) : admin seulement jusqu'au feu vert 'adreel_map'.
+  const mapBlockBtn = document.getElementById('btnAddMapBlock');
+  if (mapBlockBtn) mapBlockBtn.hidden = !flagOpen('adreel_map');
   const folderImportHost = document.getElementById('libraryFolderImport');
   if (folderImportHost) folderImportHost.hidden = !flagOpen('bulk_drop'); // import d'un dossier -> morceau (11/10), même feu vert que les dépôts groupés
   if (typeof refreshPendingImports === 'function') refreshPendingImports(); // imports déposés par un assistant IA (feu vert assistant_import)
@@ -260,6 +270,7 @@ async function renderAdminOnlyPanels(session) {
   // un admin verrait le pitch grisé jusqu'au prochain clic (renderLibrary() no-op si le panneau n'est pas
   // monté, voir sa garde en tête de fonction).
   renderLibrary();
+  if (typeof syncNewNav === 'function') syncNewNav(); // nouvelle barre (feu vert new_nav)
   renderAdminOnlyMarks(isAdmin);
   const sfxDrop = document.getElementById('sfxLibraryDrop');
   if (sfxDrop) sfxDrop.classList.toggle('is-disabled', !flagOpen('bulk_drop'));

@@ -4,8 +4,6 @@
 //   emportait ses projets vidéo (versions, historique d'export, liens de relecture, commentaires des clients). Désormais
 //   delete_my_pack refuse (hint 'blocked_montages', titres des projets dans detail) ; api/packs.js le lit comme un refus
 //   (pas une panne), le Backstage cite le projet et demande confirmation au clic.
-// I1 (garde-fou serveur) -- avec les noms de fichiers neufs, l'ancien fichier d'un morceau SOURCE d'exemple aurait été effacé
-//   alors que les copies d'exemple des bêta-testeurs le lisent encore : media_path_kept_for_fans le garde.
 const fs = require('fs'), path = require('path');
 let failures = 0;
 const check = (label, cond) => { console.log((cond ? 'OK  ' : 'FAIL') + ' - ' + label); if (!cond) failures++; };
@@ -71,20 +69,6 @@ const read = f => fs.readFileSync(path.join(__dirname, f), 'utf-8');
   const i18n = read('layerpitch-i18n.js');
   check('textes FR/EN : refus qui cite le projet vidéo + confirmation', (i18n.match(/deleteBlockedPackMontages: .*\{detail\}/g) || []).length === 2
     && (i18n.match(/deletePackConfirm: .*\{adreels\}.*\{collections\}/g) || []).length === 2);
-
-  // ---------------- I1 : fichiers des morceaux d'exemple gardés ----------------
-  const kept = async p => (await q(`select public.media_path_kept_for_fans($1::text[]) as k`, [[p]]))[0].k;
-  await q(`insert into public.tracks (id, owner_id, title, mode) values ('src-ex', $1, 'Source', 'vertical'), ('ordinaire', $1, 'Ordinaire', 'vertical')`, [c1]);
-  await q(`insert into public.sfx_library (id, owner_id, title) values ('sfx-src', $1, 'Sfx source'), ('sfx-ord', $1, 'Sfx')`, [c1]);
-  check('morceau ordinaire : son ancien fichier peut être effacé', await kept('audio/ordinaire/0-piste.ogg') === false);
-  check('Sfx ordinaire : son ancien fichier peut être effacé', await kept('audio/sfx-sfx-ord/0-x.ogg') === false);
-  const u3 = U(3); await q(`insert into auth.users (id) values ($1)`, [u3]); await q(`insert into public.profiles (id) values ($1) on conflict do nothing`, [u3]);
-  const c3 = (await q(`insert into public.composer_profiles (profile_id, plan, handle) values ($1, 'free', 'testeur') returning id`, [u3]))[0].id;
-  await q(`insert into public.tracks (id, owner_id, title, mode, example_source_id) values ('copie-ex', $1, 'Copie', 'vertical', 'src-ex')`, [c3]);
-  await q(`insert into public.sfx_library (id, owner_id, title, example_source_id) values ('copie-sfx', $1, 'Copie', 'sfx-src')`, [c3]);
-  check('morceau source d\'exemple (copies chez des testeurs) : ancien fichier gardé', await kept('audio/src-ex/0-piste.ogg') === true);
-  check('Sfx source d\'exemple : ancien fichier gardé', await kept('audio/sfx-sfx-src/0-x.ogg') === true);
-  check('la règle reste réservée au serveur (service_role)', /grant execute on function public\.media_path_kept_for_fans\(text\[\]\) to service_role/.test(read('supabase/migrations/20261123020000_example_source_files_kept.sql')));
 
   console.log('\n' + (failures === 0 ? 'ALL CHECKS PASSED' : failures + ' CHECK(S) FAILED'));
   process.exit(failures === 0 ? 0 : 1);

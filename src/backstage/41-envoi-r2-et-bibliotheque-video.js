@@ -36,6 +36,13 @@ function putWithProgress(url, headers, body, onProgress) {
   });
 }
 async function r2PutFile(key, bytes, contentType, onProgress) {
+  // Image lourde allégée avant l'envoi (1/12, layerpitch-image-resize.js) -- AVANT la demande d'URL, signée avec la taille exacte.
+  if (/^image\//.test(contentType) && window.LayerPitchImageResize) {
+    const before = bytes.byteLength != null ? bytes.byteLength : bytes.size;
+    bytes = await window.LayerPitchImageResize.shrink(bytes, contentType);
+    const after = bytes.byteLength != null ? bytes.byteLength : bytes.size;
+    if (after < before) log(tr('imageShrunk', { before: (before / 1048576).toFixed(1), after: (after / 1048576).toFixed(1) }), 'info');
+  }
   const { url, headers } = await r2SignedUrl(key, 'PUT', bytes.byteLength != null ? bytes.byteLength : bytes.size);
   // En-têtes imposés et signés par le serveur (type, et pour un SVG Content-Disposition) : renvoyés tels quels, sinon
   // R2 refuse l'envoi. contentType ne sert plus que si le serveur n'en renvoie pas (ancienne version).
@@ -489,6 +496,7 @@ function switchVideoSubtab(name) {
   document.querySelectorAll('#panelVideoLibrary [data-video-subtab]').forEach(b => b.classList.toggle('active', b.dataset.videoSubtab === name));
   if (name === 'capture') { initVideoProjects(); refreshAtelierUnsavedNote(); }
   syncVideoCols();
+  if (typeof navTabChanged === 'function') navTabChanged(); // « Vidéos » ou « Montage et versioning » allumé
 }
 document.querySelectorAll('#panelVideoLibrary [data-video-subtab]').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -658,7 +666,7 @@ function videoMontageFields(v) {
 // video_capture_versions. Rien de neuf en base : « + Nouveau » crée un montage vide (nom + pack), l'atelier s'ouvre dessus, la vidéo s'y choisit.
 // Palier qui enregistre les montages (versioning 'saved') ; sans lui, l'atelier s'ouvre comme avant (choix du pack dans l'atelier), sans projet.
 // Colonnes de la section Vidéo (09/11) : 1 = projets, 2 = sections du projet choisi, 3 = contenu (voir 03-ecran-et-scripts.html).
-let videoView = 'atelier'; // 'atelier' | 'versioning' | 'review' | 'settings'
+let videoView = 'atelier'; // 'atelier' | 'versioning' | 'publish' (nouvelle barre) | 'review' | 'settings'
 function videoColsEls() {
   const g = id => document.getElementById(id);
   return { cols: g('videoCols'), nav: g('videoColNav'), navTitle: g('videoColNavTitle'), list: g('videoProjectList'), solo: g('videoAtelierSoloItem'), newBtn: g('videoProjectNewBtn'), settings: g('videoProjectSettings') };
@@ -683,12 +691,22 @@ function syncVideoCols() {
   if (capPanel) capPanel.classList.toggle('view-settings', showView === 'settings');
   if (el.settings) el.settings.hidden = showView !== 'settings';
   if (window.syncVideoZoneBtns) window.syncVideoZoneBtns();
+  if (typeof syncMontageFrame === 'function') syncMontageFrame(); // nouvelle barre : cadre « Projet vidéo en cours » (41a)
 }
 // Dit à l'atelier (dans le cadre) quelle section montrer ; « Réglages » est la partie du Backstage : l'atelier garde alors sa dernière section.
 function pushVideoView() {
   const frame = document.getElementById('videoAtelierFrame');
   if (!frame || !frame.contentWindow || !frame.getAttribute('src')) return;
-  try { frame.contentWindow.postMessage({ source: 'lp-backstage', type: 'atelierView', view: videoView === 'settings' ? 'atelier' : videoView }, location.origin); } catch (e) { /* cadre pas prêt : il redemandera au chargement */ }
+  try { frame.contentWindow.postMessage({ source: 'lp-backstage', type: 'atelierView', view: videoView === 'settings' ? 'atelier' : videoView, tabs: !!document.querySelector('#panelVideoLibrary.nn-montage') }, location.origin); } catch (e) { /* cadre pas prêt : il redemandera au chargement */ }
+}
+// Leçons « Versioning vidéo » (03/12) : le bouton « Atelier » est caché tant que les colonnes n'ont pas été synchronisées (et sa section peut
+// être repliée sur cet appareil) : la bulle n'avait rien à mettre en surbrillance.
+function showVideoAtelierEntry() {
+  syncVideoCols();
+  const sec = document.querySelector('#videoColList [data-fold-key="projects"]');
+  if (sec && sec.classList.contains('folded')) sec.querySelector('.video-col-sechead').click();
+  const list = document.getElementById('videoZone2');
+  if (list && list.getAttribute('aria-pressed') === 'false') list.click();
 }
 function setVideoView(view) {
   videoView = view;

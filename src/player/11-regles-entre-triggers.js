@@ -161,6 +161,51 @@ function createTriggerRuleEngine(defs, hooks) {
     }
   };
 }
+// ---- Sfx liés à un événement (06/12, demande de Jules-Antoine : battement de cœur de « Low life ») ----
+// Deux réglages, rangés dans trigger.relations (ils suivent donc les mêmes copies et sauvegardes que « Active aussi ») :
+//   loopsSfx : [sfxId]  -- ces Sfx du morceau jouent EN BOUCLE tant que l'événement est actif, et s'arrêtent (en fondu) avec lui ;
+//   cutBySfx : [sfxId]  -- quand l'un de ces Sfx est joué, l'événement est coupé (« la potion de soin arrête Low life »).
+// Fonctions PURES : le lecteur les utilise en direct, l'export vidéo avec le temps simulé (mêmes règles des deux côtés).
+function triggerLoopedSfxIds(d) {
+  const l = d && d.relations && d.relations.loopsSfx;
+  return Array.isArray(l) ? l.filter(Boolean) : [];
+}
+// Identifiants des événements que ce Sfx coupe quand il est joué.
+function triggersCutBySfx(defs, sfxId) {
+  return (defs || []).filter(d => d && d.id && d.relations && Array.isArray(d.relations.cutBySfx) && d.relations.cutBySfx.indexOf(sfxId) >= 0).map(d => d.id);
+}
+// Plages pendant lesquelles chaque Sfx en boucle sonne : changes = [{t, triggerId, active}] d'UN morceau (résultat des règles),
+// defs = ses événements (déjà développés), endT = fin du rendu, stopTimes = instants où le morceau s'arrête (la boucle s'y coupe).
+// Renvoie [{ sfxId, triggerId, start, stop, fadeOutSec }].
+function sfxLoopSpans(defs, changes, endT, stopTimes) {
+  const byId = new Map();
+  (defs || []).forEach(d => { if (d && d.id) byId.set(d.id, d); });
+  const open = new Map(), spans = [];
+  const close = (key, at) => {
+    const o = open.get(key); if (!o) return;
+    open.delete(key);
+    spans.push({ sfxId: o.sfxId, triggerId: o.triggerId, start: o.start, stop: at, fadeOutSec: o.fadeOutSec });
+  };
+  (changes || []).slice().sort((a, b) => a.t - b.t).forEach(c => {
+    const d = byId.get(c.triggerId);
+    triggerLoopedSfxIds(d).forEach(sfxId => {
+      const key = c.triggerId + '|' + sfxId;
+      if (c.active) { if (!open.has(key)) open.set(key, { sfxId, triggerId: c.triggerId, start: c.t, fadeOutSec: sfxLoopFadeOutSec(d) }); }
+      else close(key, c.t);
+    });
+  });
+  [...open.keys()].forEach(k => close(k, endT));
+  const stops = (stopTimes || []).slice().sort((a, b) => a - b);
+  return spans.map(s => {
+    const st = stops.find(x => x > s.start);
+    return st != null && st < s.stop ? Object.assign({}, s, { stop: st }) : s;
+  }).filter(s => s.stop > s.start);
+}
+// Durée du fondu de sortie d'une boucle : celle de l'événement (retour à la normale), à défaut son fondu d'entrée, à défaut 0,25 s.
+function sfxLoopFadeOutSec(d) {
+  const v = d && d.fadeOutSec != null ? d.fadeOutSec : (d && d.fadeSec != null ? d.fadeSec : 0.25);
+  return v > 0 ? Math.min(v, 10) : 0.05;
+}
 // Rejoue une suite de demandes datées [{t, id, active, source}] avec un temps SIMULÉ (aucune horloge réelle) et
 // renvoie tous les changements d'état résultants [{t, id, active}], cascades temporisées et coupures automatiques
 // comprises. Utilisé par l'export de l'outil vidéo (capture-render.js).

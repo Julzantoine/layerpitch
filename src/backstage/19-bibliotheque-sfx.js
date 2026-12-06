@@ -86,6 +86,10 @@ function renderSfxLibrary() {
             <input type="checkbox" data-sfx-field="duckMainTrack" data-si="${si}" ${sfx.duckMainTrack ? 'checked' : ''} style="width:auto;margin:0;">
             <span style="font-size:12px;color:var(--text-dimmer);">${tr('sfxDuckLabel')}</span>
           </label>
+          ${sfx.duckMainTrack ? `<label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--text-dimmer)" data-help="sfxDuck">
+            ${tr('sfxDuckDepthLabel')}
+            <input type="number" min="0" max="90" step="5" placeholder="30" data-sfx-field="duckDepth" data-si="${si}" value="${sfx.duckLevel != null ? Math.round((1 - sfx.duckLevel) * 100) : ''}" style="width:72px"> %
+          </label>` : ''}
         </div>
       </div>
     `;
@@ -124,14 +128,14 @@ function renderSfxLibrary() {
         f => {
           alt.pendingFile = f;
           hasUnsavedEdits = true;
-          if (!alt.label || !alt.label.trim()) { alt.label = titleFromFilename(f.name); renderSfxLibrary(); }
+          if (!alt.label || !alt.label.trim()) { alt.label = titleFromFilenameStrippingHints(f.name); renderSfxLibrary(); }
         }, () => alt.originalFileName);
       altsHost.appendChild(row);
     });
     // Glisser-déposer l'ensemble des variations RR d'un coup — même mécanisme que les groupes
     // vertical-random et les emplacements séquentiels (wireBatchDrop), une alternative créée par fichier.
     const addSfxVariations = files => {
-      files.forEach(f => sfx.alternatives.push({ label: titleFromFilename(f.name), remoteFile: null, pendingFile: f }));
+      files.forEach(f => sfx.alternatives.push({ label: titleFromFilenameStrippingHints(f.name), remoteFile: null, pendingFile: f }));
       hasUnsavedEdits = true;
       renderSfxLibrary();
     };

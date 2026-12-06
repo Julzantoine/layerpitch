@@ -1,12 +1,22 @@
 /* ---------------- Packs ---------------- */
 function renderPacks() {
   const container = document.getElementById('packsContainer');
+  const framed = packsFramed(); // nouvelle barre : cadre et onglets, un seul pack à la fois (30a-page-packs.js)
+  packRestoreStatic();
   container.innerHTML = '';
+  container.closest('.backstage-panel').classList.toggle('nn-framed', framed);
   packTracksRefreshers = [];
   packSfxRefreshers = [];
+  // Interface simple (14/11) : l'entrée « Apparence » est avancée ; masquée, on retombe sur « Présentation ».
+  const entryOf = pack => {
+    if (!packSelectedEntry.has(pack.id)) packSelectedEntry.set(pack.id, 'content');
+    return (packSelectedEntry.get(pack.id) === 'appearance' && uiSimpleActive()) ? 'presentation' : packSelectedEntry.get(pack.id);
+  };
+  const shown = framed ? packRenderFrame(container, entryOf) : -1;
   packs.forEach((pack, pi) => {
     if (!pack.trackIds) pack.trackIds = [];
     if (!pack.sfxIds) pack.sfxIds = [];
+    if (framed && pi !== shown) return;
     const el = document.createElement('div');
     el.className = 'list-block';
     const packCollapsed = collapsedPackIds.has(pack.id);
@@ -16,10 +26,9 @@ function renderPacks() {
     const packKindBadge = (hasMusic && hasSfx) ? `<span class="badge">${tr('packKindHybrid')}</span>`
       : hasSfx ? `<span class="badge">${tr('packKindSfx')}</span>`
       : hasMusic ? `<span class="badge">${tr('packKindMusic')}</span>` : '';
-    if (!packSelectedEntry.has(pack.id)) packSelectedEntry.set(pack.id, 'content');
-    // Interface simple (14/11) : l'entrée « Apparence » est avancée ; masquée, on retombe sur « Présentation ».
-    const entrySel = (packSelectedEntry.get(pack.id) === 'appearance' && uiSimpleActive()) ? 'presentation' : packSelectedEntry.get(pack.id);
-    el.innerHTML = `
+    const entrySel = entryOf(pack);
+    if (framed) el.className = 'list-block nn-pack-block';
+    el.innerHTML = framed ? '<div class="seq-detail-col" data-role="packDetail"></div>' : `
       <div class="list-block-head">
         <div class="list-block-head-left">
           <button class="btn btn-icon btn-toggle-collapse" data-action="toggle-collapse-pack" data-pi="${pi}" type="button">${packCollapsed ? '▸' : '▾'}</button>
@@ -39,13 +48,15 @@ function renderPacks() {
     `;
     const packMasterHost = el.querySelector('[data-role="packMaster"]');
     const packDetailHost = el.querySelector('[data-role="packDetail"]');
-    function packMasterItem(key, labelHtml) {
-      return simpleMasterItemEl('select-pack-entry', 'pi', pi, key, entrySel === key, labelHtml);
+    if (!framed) {
+      function packMasterItem(key, labelHtml) {
+        return simpleMasterItemEl('select-pack-entry', 'pi', pi, key, entrySel === key, labelHtml);
+      }
+      packMasterHost.appendChild(packMasterItem('presentation', `<div class="seq-master-item-label">${tr('sectionPresentation')}</div>`));
+      packMasterHost.appendChild(packMasterItem('content', `<div class="seq-master-item-label">${tr('trackSectionContent')}</div>`));
+      { const advItem = packMasterItem('appearance', `<div class="seq-master-item-label">${tr('sectionAppearance')}</div>`); advItem.setAttribute('data-adv', ''); packMasterHost.appendChild(advItem); }
+      packMasterHost.appendChild(packMasterItem('distribution', `<div class="seq-master-item-label">${tr('sectionDistribution')}</div>`));
     }
-    packMasterHost.appendChild(packMasterItem('presentation', `<div class="seq-master-item-label">${tr('sectionPresentation')}</div>`));
-    packMasterHost.appendChild(packMasterItem('content', `<div class="seq-master-item-label">${tr('trackSectionContent')}</div>`));
-    { const advItem = packMasterItem('appearance', `<div class="seq-master-item-label">${tr('sectionAppearance')}</div>`); advItem.setAttribute('data-adv', ''); packMasterHost.appendChild(advItem); }
-    packMasterHost.appendChild(packMasterItem('distribution', `<div class="seq-master-item-label">${tr('sectionDistribution')}</div>`));
 
     const detailEl = document.createElement('div');
     if (entrySel === 'presentation') {
@@ -103,11 +114,12 @@ function renderPacks() {
         </label>
         <div class="hint-inline">${tr('videoTestModeHint')}</div>
         <label data-help="packLinkedAdReel" style="margin-top:14px">${tr('packLinkedAdReelLabel')}</label>
-        <select data-pack-field="linkedAdReelId" data-pi="${pi}">
+        <select data-lp-picker="adreel" data-pack-field="linkedAdReelId" data-pi="${pi}">
           <option value="">${tr('packLinkedAdReelNone')}</option>
           ${adReels.map(a => `<option value="${a.id}"${pack.linkedAdReelId === a.id ? ' selected' : ''}>${escapeAttr(a.label || a.id)}</option>`).join('')}
         </select>
         <div class="hint-inline">${tr('packLinkedAdReelHint')}</div>
+        ${framed ? '' : `
         <label style="margin-top:14px">${tr('packDirectLinkLabel')}</label>
         <div id="packUrlBox_${pack.id}" class="hint-inline"></div>
         <div style="display:flex; gap:6px; margin-top:4px; flex-wrap:wrap;">
@@ -116,6 +128,7 @@ function renderPacks() {
           <button class="btn btn-small" data-action="share-pack-url" data-pi="${pi}" type="button" style="flex:1">${tr('shareBtn')}</button>
           <button class="btn btn-small" data-action="embed-pack" data-pi="${pi}" type="button" style="flex:1">${tr('embedBtn')}</button>
         </div>
+        `}
         <label data-help="publishToSocial" style="margin-top:14px">${tr('publishToSocialLabel')}</label>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">${publishButtonsHtml('publish-pack-social', 'pi', pi)}</div>
         <div class="actions" data-adv style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border)">
@@ -222,9 +235,9 @@ function renderPacks() {
           .forEach(c => { c.disabled = true; c.title = tr('examplePackNoPage'); });
         detailEl.insertAdjacentHTML('afterbegin', `<div class="hint-inline lp-example-notice" style="margin:0 0 10px">${escapeHtml(tr('examplePackNotice'))}</div>`);
       }
-      const packUrlBox = detailEl.querySelector(`#packUrlBox_${pack.id}`);
+      const packUrlBox = detailEl.querySelector(`#packUrlBox_${pack.id}`); // en mode encadré, le lien est dans le cadre
       const packUrl = computePackUrl(pack.id);
-      packUrlBox.innerHTML = packUrl ? `<a href="${escapeAttr(packUrl)}" target="_blank" rel="noopener">${escapeHtml(packUrl)}</a>` : escapeHtml(adReelUrlMissingText(pack));
+      if (packUrlBox) packUrlBox.innerHTML = packUrl ? `<a href="${escapeAttr(packUrl)}" target="_blank" rel="noopener">${escapeHtml(packUrl)}</a>` : escapeHtml(adReelUrlMissingText(pack));
     }
     if (entrySel === 'content') {
       const selectorHost = detailEl.querySelector('[data-role="trackSelector"]');
@@ -282,6 +295,7 @@ function createPackFromFolder(kind, folderId) {
   }
   packs.push(pack);
   packSelectedEntry.set(pack.id, 'content');
+  packShow(pack.id);
   hasUnsavedEdits = true;
   trackBackstageEvent('pack_add', { fromFolder: kind, tracks: pack.trackIds.length, sfx: pack.sfxIds.length });
   renderPacks();
@@ -292,7 +306,9 @@ function createPackFromFolder(kind, folderId) {
   window.LayerPitchNotify.info(tr('packFromFolderDone', { tracks: pack.trackIds.length, sfx: pack.sfxIds.length }));
 }
 document.getElementById('btnAddPack').addEventListener('click', () => {
-  packs.push(newPackObject());
+  const added = newPackObject();
+  packs.push(added);
+  packShow(added.id);
   hasUnsavedEdits = true;
   trackBackstageEvent('pack_add', {});
   renderPacks();
@@ -300,6 +316,7 @@ document.getElementById('btnAddPack').addEventListener('click', () => {
 document.getElementById('packsContainer').addEventListener('click', async e => {
   const entryBtn = e.target.closest('[data-action="select-pack-entry"]');
   if (entryBtn) {
+    packViewAll = false;
     const pi = parseInt(entryBtn.dataset.pi, 10);
     packSelectedEntry.set(packs[pi].id, entryBtn.dataset.entry);
     renderPacks();
@@ -447,6 +464,8 @@ document.getElementById('packsContainer').addEventListener('input', e => {
   if (field === 'title') {
     // Le titre est éditable à deux endroits (en-tête de carte + entrée Présentation), synchronisés en
     // direct sans re-rendu complet -- un renderPacks() ici perdrait le focus/curseur en cours de frappe.
+    const option = document.querySelector('#packsContainer [data-role="packPick"] option:checked');
+    if (option) option.textContent = packName(packs[pi], pi); // le menu du cadre suit le titre en cours de frappe
     const card = e.target.closest('.list-block');
     card.querySelectorAll('[data-pack-field="title"]').forEach(inp => { if (inp !== e.target) inp.value = e.target.value; });
   }
