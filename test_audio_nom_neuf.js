@@ -20,7 +20,12 @@ const { loadBackstage } = require('./scripts/test-harness.js');
   w.__puts = puts; w.__deletes = deletes;
   const ok = async () => ({ ok: true, error: null });
   const service = new Proxy({}, { get: () => ok });
-  ['LayerPitchTracks', 'LayerPitchSfx', 'LayerPitchPacks', 'LayerPitchAdReels', 'LayerPitchCollections', 'LayerPitchSettings'].forEach(n => { w[n] = service; });
+  ['LayerPitchTracks', 'LayerPitchSfx', 'LayerPitchPacks', 'LayerPitchAdReels', 'LayerPitchCollections'].forEach(n => { w[n] = service; });
+  // Réglages : la date de publication « en base » est celle que l'onglet connaît (contrôle d'onglet périmé, B1), puis suit les enregistrements.
+  const settingsOverrides = {
+    getSettings: async () => ({ settings: { publishedAt: ev('loadedPublishedAt') }, error: null }),
+  };
+  w.LayerPitchSettings = new Proxy({}, { get: (_, k) => settingsOverrides[k] || ok });
   w.LayerPitchSubscriptions = { getTrialStatus: async () => ({ status: { plan: 'pro' }, error: null }) };
   w.LayerPitchAuth = Object.assign({}, w.LayerPitchAuth, { ensureMyComposerProfile: async () => ({ composerId: 'compo', error: null }) });
   ev(`loadPostgresReadScripts = async () => {};
@@ -58,7 +63,7 @@ const { loadBackstage } = require('./scripts/test-harness.js');
   const names = () => ev('Object.fromEntries(Object.entries(window.__slots()).map(([k, o]) => [k, o.remoteFile]))');
   const publish = async () => {
     puts.length = 0; logs.length = 0;
-    ev('buildDataSnapshot = () => ({ library: [], sfxLibrary: [], packs: [], adReels: [], collections: [], libraryFolders: [], sfxFolders: [], adReelFolders: [] }); finishAtelierMontage = undefined; renderLibrary = renderSfxLibrary = renderSocials = rebuildAllCards = renderPacks = () => {};');
+    ev('buildDataSnapshot = () => ({ publishedAt: Date.now(), library: [], sfxLibrary: [], packs: [], adReels: [], collections: [], libraryFolders: [], sfxFolders: [], adReelFolders: [] }); finishAtelierMontage = undefined; renderLibrary = renderSfxLibrary = renderSocials = rebuildAllCards = renderPacks = () => {};');
     await ev('publishAll()'); await settle();
   };
 
