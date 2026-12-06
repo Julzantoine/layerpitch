@@ -45,7 +45,17 @@
     // n'existe qu'une fois la migration 20260927030000 appliquée.
     const removed = await getClient().from('album_tracks').select('album_id, track_id').not('removed_at', 'is', null);
     const gone = new Set(removed.error ? [] : removed.data.map(r => r.album_id + '|' + r.track_id));
-    return { albums: data.map(row => Object.assign({}, row, { album_tracks: (row.album_tracks || []).filter(t => !gone.has(row.id + '|' + t.track_id)) })).map(reshapeAlbum), error: null };
+    // Albums retirés par leur vendeur alors que des fans les avaient obtenus (1/12, archived_at) : plus dans sa liste. Même tolérance.
+    const archivedRes = await getClient().from('albums').select('id').not('archived_at', 'is', null);
+    const archived = new Set(archivedRes.error ? [] : archivedRes.data.map(r => r.id));
+    return { albums: data.filter(row => !archived.has(row.id)).map(row => Object.assign({}, row, { album_tracks: (row.album_tracks || []).filter(t => !gone.has(row.id + '|' + t.track_id)) })).map(reshapeAlbum), error: null };
+  }
+
+  // Supprimer un album (20261201020000) : 'deleted' (aucun acheteur) ou 'archived' (des fans l'ont obtenu : retiré de la vente, gardé chez eux).
+  async function deleteAlbum(albumId) {
+    const { data, error } = await getClient().rpc('delete_album', { p_album_id: albumId });
+    if (error) return { ok: false, error: error.message };
+    return { ok: true, result: data };
   }
 
   async function upsertAlbum(payload) {
@@ -219,7 +229,7 @@
     shopStatus, shopAlbums, setAlbumShopListed, setAlbumListening, setAlbumRandom, getMyAlbumPrefs, setMyAlbumPrefs, upsertStudioAlbum, listAlbumContributors, inviteAlbumContributor, removeAlbumContributor, myAlbumInvitations, respondAlbumInvitation,
     myAlbumContributions, setAlbumContributorTracks, leaveAlbum,
     getAlbumRights, setAlbumRights, markRightsHolderSelfPay, inviteRightsHolder, myRightsInvitations, respondRightsInvitation,
-    listAlbums, upsertAlbum, claimTestAlbum, listMyPurchases, getPlatformFlags,
+    listAlbums, upsertAlbum, deleteAlbum, claimTestAlbum, listMyPurchases, getPlatformFlags,
     getMyAlbumVersions, saveMyTrackVersion, renameMyTrackVersion, deleteMyTrackVersion,
     getMyAlbumSettings, setMyAlbumTrackSettings, resetMyAlbumTrackSettings, setAlbumTrackOfficialTake, getAlbumTrackOfficialTake,
   };

@@ -16,23 +16,17 @@ Key facts:
 
 ## Pages (English)
 
-- [Home](https://www.layerpitch.com/en/): what LayerPitch does
-- [For composers and sound designers](https://www.layerpitch.com/en/composers): AdReels, presenting adaptive music to studios
-- [For studios](https://www.layerpitch.com/en/studios): Project space, Moodboard, working with a composer
+- [Home, for composers and sound designers](https://www.layerpitch.com/en/): AdReels, presenting adaptive music to studios
 - [FAQ](https://www.layerpitch.com/en/faq): access, AdReels, projects, pricing, ownership and data
 - [LayerPitch vs Wwise and FMOD](https://www.layerpitch.com/en/layerpitch-vs-wwise-fmod): how LayerPitch differs from audio middleware (presenting and validating music before integration)
 - [LayerPitch vs DISCO, Dropbox and SoundCloud](https://www.layerpitch.com/en/layerpitch-vs-disco-dropbox): how LayerPitch differs from file and catalogue sharing tools (playing adaptive music vs sharing linear tracks)
-- [About](https://www.layerpitch.com/en/about): why LayerPitch exists
 
 ## Pages (français)
 
-- [Accueil](https://www.layerpitch.com/)
-- [Compositeurs et sound designers](https://www.layerpitch.com/compositeurs)
-- [Studios](https://www.layerpitch.com/studios)
+- [Accueil, pour compositeurs et sound designers](https://www.layerpitch.com/)
 - [FAQ](https://www.layerpitch.com/faq)
 - [LayerPitch vs Wwise et FMOD](https://www.layerpitch.com/layerpitch-vs-wwise-fmod)
 - [LayerPitch vs DISCO, Dropbox et SoundCloud](https://www.layerpitch.com/layerpitch-vs-disco-dropbox)
-- [À propos](https://www.layerpitch.com/a-propos)
 
 ## Optional
 

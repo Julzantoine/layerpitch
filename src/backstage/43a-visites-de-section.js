@@ -17,6 +17,8 @@ var SECTION_TOURS = {
   packs: { key: 'stPacks', lesson: 'pack', example: 'pack', zones: [['#btnAddPack', 'Add'], ['#packsContainer', 'List']] },
   analytics: { key: 'stAnalytics', lesson: 'tracking', zones: [['#analyticsPresets', 'Period']] },
 };
+// Nouvelle barre : « Montage et versioning » a son entrée (mais le même onglet que « Vidéos »), donc sa propre mini-visite.
+const MONTAGE_TOUR = { key: 'stMontage', lesson: 'versioning', zones: [['.nn-montage-head', 'Project'], ['.nn-montage-tabs', 'Tabs']] };
 var sectionTourOpen = false; // vrai pendant une mini-visite : la fermeture ne vaut pas « visite générale faite » (voir onTourDone)
 function sectionToursOpen() { return !isTutoMode() && flagOpen('section_tours'); }
 function sectionToursSeen() {
@@ -49,7 +51,8 @@ function sectionTourRunExample(kind) {
   if (kind === 'library') { if (ex.folderId) collapsedLibraryFolderIds.delete(ex.folderId); manageLibrarySelectedId = ex.id; renderLibrary(); showSelected('#libraryMaster'); }
   else if (kind === 'sfx') { if (ex.folderId) collapsedSfxFolderIds.delete(ex.folderId); manageSfxSelectedId = ex.id; renderSfxLibrary(); showSelected('#sfxLibraryMaster'); }
   else if (kind === 'pack') {
-    collapsedPackIds.delete(ex.id); renderPacks();
+    collapsedPackIds.delete(ex.id); packShow(ex.id); renderPacks();
+    if (packsFramed()) return;
     const idx = packs.findIndex(p => p.id === ex.id);
     const el = document.querySelectorAll('#packsContainer > .list-block')[idx];
     if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start', behavior: 'smooth' });
@@ -64,7 +67,7 @@ function sectionTourExampleRow(listSelector) {
   return folder ? folder.closest('.org-folder-header') : null;
 }
 function sectionTourSteps(tab) {
-  const def = SECTION_TOURS[tab];
+  const def = tab === 'montage' ? MONTAGE_TOUR : SECTION_TOURS[tab];
   if (!def) return null;
   const usable = el => !!el && tourTargetVisible(el) && !el.classList.contains('is-disabled'); // une zone grisée (feu vert fermé) ne se montre pas
   const steps = [{ titleKey: def.key + 'Title', textKey: def.key + 'Text' }];
@@ -87,15 +90,17 @@ function sectionTourSteps(tab) {
   return steps;
 }
 function maybeOfferSectionTour(tab) {
-  if (!SECTION_TOURS || !SECTION_TOURS[tab] || !sectionToursOpen() || guide || sectionToursSeen().includes(tab)) return;
+  if (!SECTION_TOURS || !SECTION_TOURS[tab] || !sectionToursOpen() || guide || (tab !== 'videoLibrary' && sectionToursSeen().includes(tab))) return;
   // Laisse l'onglet se dessiner (listes, boutons) avant de viser ses zones ; si la personne est déjà repartie ailleurs, on n'ouvre rien.
   setTimeout(() => {
     const active = document.querySelector('.backstage-panel.active');
-    if (guide || !active || active.dataset.panel !== tab || sectionToursSeen().includes(tab)) return;
-    const steps = sectionTourSteps(tab);
+    if (guide || !active || active.dataset.panel !== tab) return;
+    const key = tab === 'videoLibrary' && newNav && document.querySelector('#panelVideoLibrary .video-subpanel[data-video-subpanel="capture"].active') ? 'montage' : tab;
+    if (sectionToursSeen().includes(key)) return;
+    const steps = sectionTourSteps(key);
     if (!steps) return;
-    sectionTourMarkSeen(tab);
+    sectionTourMarkSeen(key);
     sectionTourOpen = true;
-    openGuide('tour', steps, 'section:' + tab);
+    openGuide('tour', steps, 'section:' + key);
   }, 700);
 }

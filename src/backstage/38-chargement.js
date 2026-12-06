@@ -1,4 +1,12 @@
 /* ---------------- Chargement (auto + manuel) ---------------- */
+// L'infobulle « bloqué tant que le chargement n'a pas réussi » est retirée dès qu'il a réussi : sinon elle
+// réapparaît à chaque enregistrement, quand le bouton est grisé pour une autre raison.
+function enablePublishButton() {
+  const btn = document.getElementById('btnPublish');
+  btn.disabled = false;
+  btn.removeAttribute('title');
+  btn.removeAttribute('data-i18n-title'); // sinon un changement de langue la remettrait
+}
 async function loadData(silent) {
   if (!silent) log(tr('loadingDataMsg'));
   try {
@@ -25,7 +33,7 @@ async function loadData(silent) {
       rememberPublishedCatalog();
       dataLoadOk = true; // absence légitime de data.json (premier lancement) -- pas un échec, publier est sûr
       syncBackstageWelcome();
-      document.getElementById('btnPublish').disabled = false;
+      enablePublishButton();
       return;
     }
 
@@ -307,7 +315,7 @@ async function loadData(silent) {
     rememberPublishedCatalog();
     dataLoadOk = true;
     syncBackstageWelcome();
-    document.getElementById('btnPublish').disabled = false;
+    enablePublishButton();
     log(tr('loadedSummary', { adreels: adReels.length, packs: packs.length, tracks: library.length }), 'ok');
   } catch (err) {
     log(tr('errorPrefix', { message: err.message }), 'err');

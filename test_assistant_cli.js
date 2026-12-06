@@ -71,6 +71,17 @@ server.listen(0, '127.0.0.1', async () => {
   check('aucun indice dans les noms : refus d\'envoyer sans --mode, rien n\'est parti', x.status !== 0 && /Structure à confirmer/.test(x.out) && seen.length === 0);
   x = await send([dir]);
   check('structure seulement devinée (intensité) : refus aussi', x.status !== 0 && seen.length === 0);
+  const sheet = path.join(tmp, 'fiche.json');
+  fs.writeFileSync(sheet, JSON.stringify({ control: 'slider', sliderLabel: 'Danger', bpm: 120, loopEndBar: 16 }));
+  x = await send([plain, '--mode', 'vertical', '--settings', sheet]);
+  check('fiche de réglages : récapitulatif complet affiché et fiche jointe au plan', x.status === 0 && /Fiche du morceau/.test(x.out) && /curseur/.test(x.out) && /\(normalizeVolume\) : non \(habituel\)/.test(x.out) && behaviour.plan.settings.sliderLabel === 'Danger');
+  x = await send([plain, '--settings', sheet]);
+  check('fiche sans structure confirmée : refusée', x.status !== 0 && seen.length === 0);
+  x = await send([plain, '--mode', 'sequential', '--settings', sheet]);
+  check('fiche pour une structure pas encore prise en charge : refusée', x.status !== 0 && seen.length === 0);
+  fs.writeFileSync(sheet, JSON.stringify({ reverb: 'hall' }));
+  x = await send([plain, '--mode', 'vertical', '--settings', sheet]);
+  check('réglage inconnu : refusé, rien n\'est parti', x.status !== 0 && /Réglage inconnu/.test(x.out) && seen.length === 0);
   x = await send([plain, '--mode', 'static']);
   check('« static » avec plusieurs fichiers : refusé', x.status !== 0 && seen.length === 0);
   x = await send([plain, '--mode', 'sequential']);

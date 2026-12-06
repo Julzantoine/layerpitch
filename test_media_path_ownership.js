@@ -71,7 +71,7 @@ const db = fakeDb({ tracks: { tB: B, tA: A }, sfx_library: { sB: B }, composer_v
   lines.forEach((l, i) => { if (/r2PutFile\(`images\//.test(l)) imageUploads.push(i); });
   check('Backstage : envois d’images trouvés (dont la pochette d’album)', imageUploads.length >= 11);
   check('Backstage : chaque image va dans images/<id du compositeur>/',
-    imageUploads.every(i => /r2PutFile\(`images\/\$\{fileName\}`/.test(lines[i]) && /const fileName = `\$\{(myComposerId|composerId)\}\//.test(lines[i - 1])));
+    imageUploads.every(i => /r2PutFile\(`images\/\$\{fileName\}`/.test(lines[i]) && /const fileName = (freshImageName\()?`\$\{(myComposerId|composerId)\}\//.test(lines[i - 1])));
   const iPub = html.indexOf('async function publishAll');
   const iId = html.indexOf('ensureMyComposerProfile()', iPub);
   check('Backstage : identité du compositeur résolue avant le premier envoi de la publication', iId > 0 && iId < html.indexOf('r2PutFile(`images/', iPub));

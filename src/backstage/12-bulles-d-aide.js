@@ -47,7 +47,9 @@ function tHelp(key) {
     // bulles du parcours (classe posée par openGuide / retirée par closeBackstageTour, dans 43-visite-guidee.js).
     if (document.body.classList.contains('lp-guide-active')) return;
     if (document.body.classList.contains('lp-help-off')) return; // « Aide contextuelle » coupée dans les Réglages rapides de l'Accueil
-    const text = tHelp(target.dataset.help);
+    // Titres de la nouvelle barre : texte dans layerpitch-i18n.js (data-help-i18n), même réglage « masquer les bulles ».
+    if (target.dataset.helpI18n && window.LayerPitchShell && window.LayerPitchShell.helpIsOff && window.LayerPitchShell.helpIsOff()) return;
+    const text = target.dataset.helpI18n ? tr(target.dataset.helpI18n) : tHelp(target.dataset.help);
     if (!text) return;
     tooltipEl.textContent = text;
     tooltipEl.classList.add('visible');
@@ -69,12 +71,19 @@ function tHelp(key) {
   });
   // Un scroll pendant l'affichage peut désaligner la bulle par rapport au contrôle -> on la masque simplement.
   document.addEventListener('scroll', hideTooltip, true);
+  // Bulle au doigt (titres de la nouvelle barre) : affichée tout de suite, refermée au prochain appui ailleurs.
+  window.lpShowHelp = target => { clearTimeout(showTimer); currentTarget = target; showTooltip(target); };
+  document.addEventListener('click', e => { if (!e.target.closest('.nn-info')) hideTooltip(); });
 })();
 
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.lang-toggle button').forEach(btn => {
     btn.addEventListener('click', () => {
-      if (btn.dataset.lang === currentLang()) return;
+      // Comparé à la langue AFFICHÉE (pas à celle mémorisée) : le bouton doit répondre tant que la page n'a pas changé.
+      if (btn.dataset.lang === document.documentElement.lang) return;
+      // Changer de langue recharge la page : avec des modifications non enregistrées, on le dit au lieu de compter sur
+      // la fenêtre « quitter la page ? » du navigateur, qui laissait le bouton muet après un refus (01/12).
+      if (hasUnsavedEdits && !isTutoMode()) { window.LayerPitchNotify.info(tr('langSwitchUnsaved')); return; }
       localStorage.setItem('layerpitch_lang', btn.dataset.lang);
       location.reload();
     });

@@ -2,6 +2,7 @@
 // layerpitch — programme local d'import par assistant (pièce 2 du chantier MCP, 3/11).
 //   layerpitch login <jeton>                 enregistre le jeton créé dans Mon compte → Connecter un assistant
 //   layerpitch import <dossier> [options]    dépose les .wav du dossier dans la zone d'attente de ton compte LayerPitch
+//     --settings fiche.json                  réglages dictés par le compositeur (couches additives pour l'instant, voir help)
 //   layerpitch logout                        oublie le jeton
 //   layerpitch help [--lang fr|en]           le guide destiné à l'assistant IA (cli/guide.*.md)
 // Options d'import : --title "Nom"  --mode vertical|vertical-random|sequential|embranchement-vertical|static  --yes  --dry-run
@@ -20,7 +21,7 @@ const readline = require('readline');
 const engine = require('../layerpitch-import-engine.js');
 const GUIDES = Object.fromEntries(['fr', 'en'].map((l) => [l, fs.readFileSync(path.join(__dirname, 'guide.' + l + '.md'), 'utf8')]));
 
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 const DEFAULT_API = 'https://ypygllyjfynrnvapufow.supabase.co/functions/v1/assistant-import';
 const MAX_FILE_BYTES = 150 * 1024 * 1024;
 const MAX_FILES = 60;
@@ -96,7 +97,7 @@ function parseArgs(argv) {
     const a = argv[i];
     if (a === '--yes' || a === '-y') out.yes = true;
     else if (a === '--dry-run') out.dryRun = true;
-    else if (a === '--title' || a === '--mode' || a === '--api' || a === '--lang') out[a.slice(2)] = argv[++i];
+    else if (a === '--title' || a === '--mode' || a === '--api' || a === '--lang' || a === '--settings') out[a.slice(2)] = argv[++i];
     else if (a.startsWith('--')) die('Option inconnue : ' + clean(a));
     else out._.push(a);
   }
@@ -124,6 +125,57 @@ function scanFolder(dir) {
 const ask = (q) => new Promise((res) => { const rl = readline.createInterface({ input: process.stdin, output: process.stdout }); rl.question(q, (a) => { rl.close(); res(a.trim()); }); });
 const mb = (n) => (n / 1048576).toFixed(1) + ' Mo';
 
+// Fiche de réglages : un petit fichier JSON écrit par l'assistant, contrôlé par les mêmes règles que le Backstage.
+function readRecipe(file, mode, names) {
+  let raw;
+  try {
+    const s = fs.lstatSync(file);
+    if (!s.isFile() || s.size > 20000) die('La fiche de réglages doit être un petit fichier JSON (20 Ko au plus).');
+    raw = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (e) { die('Fiche de réglages illisible : ' + clean(e.message)); }
+  const { errors, recipe } = engine.checkRecipe(mode, raw, names);
+  if (errors.length) die('Fiche de réglages refusée :\n' + errors.map((x) => '  · ' + clean(x)).join('\n'));
+  return recipe;
+}
+
+// Récapitulatif des couches additives : TOUS les réglages possibles, avec la valeur qui sera prise -- c'est ainsi que le
+// compositeur découvre ce qu'il peut demander. « habituel » : réglage de l'application, repris si rien n'est dicté.
+function verticalRecap(recipe, files) {
+  const r = recipe || {};
+  const hint = files.map((f) => engine.parseAudioFilenameHints(f.name)).find((h) => h.bpm) || {};
+  const layers = r.layers || files.map((f) => ({ file: engine.recipeFileKey(f.name) }));
+  const line = (label, given, usual, fromNames) => '  · ' + label + ' : ' + (given !== undefined && given !== null ? clean(given)
+    : fromNames ? fromNames + ' (lu dans les noms, à confirmer dans le Backstage)' : usual + ' (habituel)');
+  const slider = r.control === 'slider';
+  const entry = slider ? (r.sliderPoints || layers.slice(1).map((_, i) => Math.round(((i + 1) * 100) / layers.length))) : null;
+  const quantized = r.loopEngine === 'quantized' || (!r.loopEngine && !!r.loopEndBar);
+  const engineName = quantized ? 'quantifié (au tempo, queue de fin superposée)' : r.loopEngine && 'simple (le fichier entier repart, coupure nette)';
+  const onlyQuantized = quantized ? '' : ', quantifié seulement';
+  return ['Fiche du morceau (couches additives)',
+    '  Couches, de la première à la dernière :',
+    ...layers.map((l, i) => '    ' + (i + 1) + '. ' + clean(l.name || engine.titleFromFilenameStrippingHints(l.file)) + '  ← ' + clean(l.file)),
+    line('commande de l\'auditeur (control)', r.control && (slider ? 'curseur' : 'boutons'), 'boutons'),
+    ...(slider ? [
+      line('nom du curseur (sliderLabel)', r.sliderLabel, 'Intensité'),
+      line('entrée de chaque couche après la première, en % (sliderPoints)', r.sliderPoints && r.sliderPoints.join(', '), entry.join(', ')),
+      line('position de départ en % (sliderStart)', r.sliderStart, '100'),
+    ] : []),
+    line('mode de bouclage (loopEngine)', engineName,
+      hint.bars ? 'simple, sauf si tu confirmes dans le Backstage la boucle lue dans les noms' : 'simple (le fichier entier repart, coupure nette)'),
+    line('tempo (bpm)', r.bpm, 'aucun', hint.bpm),
+    line('mesures par temps (beatsPerBar)', r.beatsPerBar, '4'),
+    ...(r.loopEngine === 'simple' ? [] : [
+      line('intro non bouclée, en mesures (introBars' + onlyQuantized + ')', r.introBars, 'aucune'),
+      line('dernière mesure de la boucle (loopEndBar' + onlyQuantized + ')', r.loopEndBar, 'fin du fichier', hint.bars),
+      line('nombre de tours (loopCount' + onlyQuantized + ')', r.loopCount && (r.loopCount === 'infinite' ? 'illimité' : r.loopCount), 'illimité'),
+    ]),
+    line('égalisation du volume (normalizeVolume)', r.normalizeVolume === undefined ? undefined : (r.normalizeVolume ? 'oui' : 'non'), 'non'),
+    line('description', r.description, 'aucune'),
+    line('mots-clés (tags)', r.tags && r.tags.join(', '), 'aucun'),
+    line('note pour le studio (note)', r.note, 'aucune'),
+  ].join('\n');
+}
+
 async function cmdImport(args) {
   const dir = path.resolve(args._[1] || die('Indique le dossier : layerpitch import <dossier>'));
   const { files, skipped } = scanFolder(dir);
@@ -138,12 +190,19 @@ async function cmdImport(args) {
   }
   const toConfirm = !['chosen', 'name', 'single'].includes(guess.why);
   const total = files.reduce((a, f) => a + f.size, 0);
+  const names = files.map((f) => f.name);
+  let recipe = null;
+  if (args.settings) {
+    if (toConfirm) die('Confirme d\'abord la structure avec --mode, puis donne la fiche de réglages.');
+    recipe = readRecipe(args.settings, guess.mode, names);
+  }
 
   console.log(`\nDossier : ${clean(folderName)} — ${files.length} fichier(s), ${mb(total)}`);
   files.forEach((f) => console.log('  · ' + clean(f.name) + '  (' + mb(f.size) + ')'));
   skipped.forEach(([n, why]) => console.log('  ✗ ' + clean(n) + ' — ' + why));
   console.log(`Structure proposée : ${MODE_LABEL[guess.mode]} (${guess.why === 'chosen' ? 'choisie par toi' : WHY[guess.why] || guess.why})`);
   if (toConfirm) console.log('  → ce n\'est qu\'une suggestion : demande au compositeur, puis envoie avec --mode ' + MODES.join('|') + '.');
+  if (engine.RECIPE_MODES.includes(guess.mode)) console.log('\n' + verticalRecap(recipe, files));
   if (args.dryRun) { console.log('\n(essai à blanc : rien n\'a été envoyé)'); return; }
   const token = readToken();
   if (!TOKEN_RE.test(token)) die('Pas de jeton. Crée-le dans LayerPitch (Mon compte → Connecter un assistant), puis : layerpitch login <jeton>');
@@ -156,7 +215,8 @@ async function cmdImport(args) {
 
   const u = apiUrl(args);
   const title = (args.title || folderName).slice(0, 120);
-  const plan = { version: 1, source: 'cli ' + VERSION, folder: folderName.slice(0, 120), mode: guess.mode, why: guess.why, order: files.map((f) => f.name) };
+  const plan = { version: 1, source: 'cli ' + VERSION, folder: folderName.slice(0, 120), mode: guess.mode, why: guess.why, order: names };
+  if (recipe) plan.settings = recipe;
   const begin = await call(u, token, { action: 'begin_import', title, plan, files: files.map((f) => ({ name: f.name, size: f.size })) });
   if (begin.status !== 200) return explain(begin);
   const uploads = begin.body.uploads;
@@ -218,6 +278,6 @@ function explain(r) {
   } else if (cmd === '--version' || cmd === 'version') {
     console.log(VERSION);
   } else {
-    console.log('layerpitch ' + VERSION + '\n  layerpitch login <jeton>\n  layerpitch import <dossier> [--title "Nom"] [--mode …] [--yes] [--dry-run]\n  layerpitch hello\n  layerpitch logout\n  layerpitch help [--lang fr|en]   (guide à lire avant le premier import)');
+    console.log('layerpitch ' + VERSION + '\n  layerpitch login <jeton>\n  layerpitch import <dossier> [--title "Nom"] [--mode …] [--settings fiche.json] [--yes] [--dry-run]\n  layerpitch hello\n  layerpitch logout\n  layerpitch help [--lang fr|en]   (guide à lire avant le premier import)');
   }
 })().catch((e) => die('Problème réseau ou fichier : ' + clean(e.message)));

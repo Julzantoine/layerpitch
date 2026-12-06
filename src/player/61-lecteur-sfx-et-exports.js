@@ -346,6 +346,7 @@ window.LayerPlayerCore = {
   applyListenerYaw,
   setupContrastToggle,
   setupNightModeToggle,
+  themeDerivedColorVars,
   getModeLabel,
   setLang,
   setSfxLibrary,

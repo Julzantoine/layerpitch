@@ -250,11 +250,11 @@ const pendingOrphanR2Keys = new Set();
   if (!fab) return;
   const phone = () => window.matchMedia('(max-width: 720px)').matches;
   fab.addEventListener('click', () => {
-    const first = document.querySelector('.backstage-sidebar > .nav-section-label');
+    const first = document.querySelector('.backstage-sidebar.nn-on > .nn-root') ? document.querySelector('.backstage-sidebar .nn-root > :not([hidden])') : document.querySelector('.backstage-sidebar > .nav-section-label');
     if (first) first.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   document.querySelector('.backstage-sidebar').addEventListener('click', e => {
-    if (!phone() || !e.target.closest('.nav-item[data-tab]') || e.target.closest('.sidebar-adreel-group')) return;
+    if (!phone() || !e.target.closest('.nav-item[data-tab], .nav-item[data-nav]') || e.target.closest('.sidebar-adreel-group')) return;
     const c = document.querySelector('.backstage-content');
     if (c) setTimeout(() => c.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
   });
