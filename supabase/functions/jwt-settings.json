@@ -1,0 +1,35 @@
+{
+  "_lisez_moi": "Pour chaque Edge Function : faut-il la déployer AVEC --no-verify-jwt ? Oui = l'appelant n'envoie pas de jeton de connexion Supabase (Stripe, tâche planifiée, jeton LayerPitch lpa_, visiteur sans compte, déclencheur de base) et la fonction se protège elle-même. Non = Supabase vérifie le jeton avant d'exécuter la fonction. Ce fichier reflète les réglages EN LIGNE (relevés le 7/12 avec « supabase functions list ») : redéployer avec un autre réglage change le comportement. Une fonction nouvelle doit être classée ici (test_edge_functions_jwt_settings.js). Aucune valeur de secret ici, jamais.",
+  "no-verify-jwt": {
+    "stripe-webhook": "Stripe n'envoie aucun jeton Supabase ; la fonction vérifie la signature Stripe (deux secrets).",
+    "process-account-deletions": "Tâche planifiée : en-tête x-cron-secret, clé service_role ou admin (en-tête du fichier).",
+    "purge-assistant-imports": "Tâche planifiée : en-tête x-cron-secret (en-tête du fichier).",
+    "assistant-import": "Jeton LayerPitch lpa_… et non jeton Supabase (en-tête du fichier).",
+    "project-file-url": "Lecture d'une vitrine publique de projet, sans compte (en-tête du fichier).",
+    "review-notify": "Déployée ainsi d'après son en-tête (notification de relecture).",
+    "track-audio-url": "Écoute libre sans compte, pages publiques (en-tête du fichier ; « non testée en réel au 29/09 »).",
+    "submit-access-request": "Formulaire public d'accès ; journal du 15/11 : redéployée avec --no-verify-jwt.",
+    "submit-contact-message": "Bloc Contact public, appelé sans session ; À CONFIRMER dans le tableau de bord Supabase.",
+    "create-checkout-session": "En ligne sans vérification par la passerelle. Achat : la fonction exige un compte connecté (auth.getUser).",
+    "create-subscription-checkout-session": "En ligne sans vérification par la passerelle. Abonnement : la fonction exige un compte connecté (auth.getUser).",
+    "create-connect-onboarding-link": "En ligne sans vérification par la passerelle. La fonction exige un compte connecté (auth.getUser).",
+    "create-media-signed-url": "En ligne sans vérification par la passerelle. La fonction vérifie elle-même le compte (auth.getUser).",
+    "get-invoice-download-url": "En ligne sans vérification par la passerelle. La fonction exige un jeton ; les règles d'accès (RLS) de la table des factures font l'autorisation.",
+    "invite-tester": "En ligne sans vérification par la passerelle. La fonction exige un compte connecté puis is_admin().",
+    "suspend-account": "En ligne sans vérification par la passerelle. La fonction exige un compte connecté puis is_admin()."
+  },
+  "jwt": {
+    "copy-track-files": "Appelée par un compositeur connecté.",
+    "create-album-checkout-session": "Achat : acheteur connecté.",
+    "create-billing-portal-session": "Compositeur ou studio connecté.",
+    "invite-album-contributor": "Compte connecté.",
+    "invite-rights-holder": "Compte connecté.",
+    "invite-team-member": "Compte connecté.",
+    "link-preview": "Compte connecté (Projet).",
+    "pay-credit-downloads": "Compte connecté.",
+    "pending-import-files": "Compte connecté.",
+    "project-notify": "Compte connecté.",
+    "set-track-protection": "Compositeur connecté.",
+    "notify-admin-message": "En ligne avec vérification : le déclencheur de base envoie la clé « publishable », acceptée par la passerelle (testé le 7/12) ; la vraie barrière est x-webhook-secret."
+  }
+}

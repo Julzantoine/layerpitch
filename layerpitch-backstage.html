@@ -12,9 +12,9 @@
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
 <script src="https://unpkg.com/wasm-media-encoders@0.7.0/dist/umd/WasmMediaEncoder.min.js" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796681035263">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796682162594">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&display=swap">
-<link rel="stylesheet" href="layerpitch-logo.css?v=1796681035263">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1796682162594">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -1454,6 +1454,76 @@
     .home-learn-pop { position: fixed; inset: 0; width: auto; max-width: none; border-radius: 0; overflow-y: auto; z-index: 9000; }
     .home-choices .btn { flex: 1 1 100%; }
   }
+  /* Suivi des envois (23/11, 50-envois.js) : lignes séparées par un filet, pas de cartes encadrées. */
+  .sends-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .sends-toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 6px; }
+  .sends-toolbar input[type="search"] { flex: 1 1 240px; min-width: 0; }
+  .sends-toolbar select { flex: 0 0 auto; width: auto; }
+  .sends-h3 { font-size: 12px; font-weight: 600; color: var(--text-dim); text-transform: uppercase; letter-spacing: .04em; margin: 22px 0 4px; display: flex; align-items: center; gap: 8px; }
+  .sends-count { font-weight: 500; color: var(--text-dimmer); }
+  .sends-remind .sends-h3 { color: var(--accent); }
+  .sends-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .sends-row-main { min-width: 0; }
+  .sends-who { all: unset; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--text); }
+  .sends-who:hover, .sends-who:focus-visible { color: var(--accent); }
+  .sends-who:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+  .sends-person { font-weight: 400; color: var(--text-dim); }
+  .sends-meta, .sends-listen { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+  .sends-listen.is-heard { color: var(--seq-map-success); }
+  .sends-remind-reason { font-size: 12px; color: var(--accent); margin-top: 2px; }
+  .sends-gone { color: var(--text-dimmer); font-style: italic; }
+  .sends-row-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .sends-status { width: auto; font-size: 12px; padding: 3px 6px; }
+  .sends-status-listened { color: var(--seq-map-success); }
+  .sends-status-replied { color: var(--accent); }
+  .sends-status-signed { color: var(--seq-map-success); font-weight: 600; }
+  .sends-status-dropped { color: var(--text-dimmer); }
+  .sends-detail { grid-column: 1 / -1; padding: 6px 0 4px; display: flex; flex-direction: column; gap: 8px; }
+  .sends-detail-line { font-size: 12px; color: var(--text-dim); }
+  .sends-track { display: inline-block; margin: 2px 4px 0 0; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--text); font-size: 11px; }
+  .sends-detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px 12px; }
+  .sends-detail label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--text-dim); }
+  .sends-detail-actions { display: flex; gap: 6px; justify-content: flex-end; }
+  .sends-empty { padding: 24px 0; color: var(--text-dim); }
+  .sends-studio-bar { margin-top: 10px; font-size: 12px; color: var(--text-dim); }
+  .sends-how { margin-top: 22px; max-width: 640px; }
+  .btn-link { all: unset; cursor: pointer; color: var(--accent); text-decoration: underline; font-size: inherit; }
+  .btn-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .send-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 1000; }
+  .send-modal-overlay[hidden] { display: none; }
+  .send-modal { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 20px; width: 420px; max-width: 100%; box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+  .send-modal h3 { font-size: 14px; margin-bottom: 12px; color: var(--text); }
+  .send-modal label { display: block; margin-top: 10px; }
+  .send-modal input, .send-modal select, .send-modal textarea { width: 100%; }
+  .send-modal .actions { justify-content: flex-end; margin-top: 16px; }
+  .send-modal-msg { min-height: 1.2em; margin-top: 8px; font-size: 12px; color: var(--text-dim); }
+  .send-link-row { display: flex; gap: 6px; }
+  .send-link-row input { flex: 1; min-width: 0; font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+  .send-modal .hint { margin-top: 10px; }
+  @media (max-width: 640px) { .sends-row { grid-template-columns: 1fr; } .sends-row-actions { justify-content: flex-start; } }
+
+/* Relecture client d'un morceau (23/11) : panneau léger sous l'aperçu, hiérarchie par espace et graisse, peu de cadres. */
+.tr-panel { margin: 10px 0 4px; padding: 10px 2px; border-top: 1px solid var(--border, #e2e2e6); }
+.tr-title { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+.tr-link { padding: 8px 0; border-bottom: 1px solid var(--border, #e2e2e6); }
+.tr-link.tr-off { opacity: .6; }
+.tr-link-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.tr-label { flex: 1 1 180px; max-width: 260px; }
+.tr-meta { font-size: 12px; color: var(--text-dim, #888); }
+.tr-address { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+.tr-address code { font-size: 12px; overflow-wrap: anywhere; }
+.tr-once { color: #2f80c0; }
+.tr-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.tr-new { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+.tr-group { margin-top: 8px; }
+.tr-group-title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; color: var(--text-dim, #888); }
+.tr-comment { padding: 8px 0; border-bottom: 1px solid var(--border, #e2e2e6); }
+.tr-comment.tr-resolved { opacity: .6; }
+.tr-comment-meta { font-size: 13px; }
+.tr-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.tr-chip { font-size: 11px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border, #e2e2e6); color: var(--text-dim, #888); }
+.tr-body { margin-top: 3px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tr-reply { margin: 4px 0 0 12px; padding-left: 8px; border-left: 2px solid var(--border, #e2e2e6); font-size: 13px; }
 
 /* Repère « admin seulement » (23/11) : fonctions dont le feu vert n'est pas encore ouvert au public */
 .lp-admin-only { outline: 1.5px dashed #8a5cc0; outline-offset: 2px; position: relative; }
@@ -1695,6 +1765,8 @@
             <button class="btn btn-small" id="btnCopyAdReelUrl" type="button" style="flex:1; font-size:11px;" data-i18n="copyLink">Copier le lien</button>
             <button class="btn btn-small" id="btnShareAdReelUrl" type="button" style="flex:1; font-size:11px;" data-i18n="shareBtn">Partager</button>
             <button class="btn btn-small" id="btnEmbedAdReelTracks" type="button" style="flex:1; font-size:11px;" data-i18n="embedBtn">Code d'intégration</button>
+            <!-- Suivi des envois (23/11, feu vert sends_tracking) : lien rien qu'à un destinataire (50-envois.js). -->
+            <button class="btn btn-small" id="btnSendAdReel" type="button" style="flex:1 1 100%; font-size:11px;" data-i18n="sendToBtn" hidden>Envoyer à…</button>
           </div>
         </div>
         <div class="content-appearance-toggle">
@@ -1772,6 +1844,13 @@
         <span class="nav-item-label">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M12 20V4M20 20v-7"/></svg>
           <span data-i18n="navAnalytics">Analytics</span>
+        </span>
+      </button>
+      <!-- Suivi des envois (23/11) : caché tant que le feu vert sends_tracking est fermé (14-connexion-abonnement-admin.js). -->
+      <button class="nav-item" data-tab="sends" type="button" id="navItemSends" hidden>
+        <span class="nav-item-label">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10 14"/><path d="M21 3 14.5 21l-4.5-7-7-4.5z"/></svg>
+          <span data-i18n="navSends">Envois</span>
         </span>
       </button>
       <a class="nav-item" id="navLinkCatalog" href="shop.html" hidden>
@@ -2150,6 +2229,30 @@
         </div>
       </div>
 
+      <!-- Suivi des envois (23/11, 50-envois.js) -->
+      <div class="backstage-panel" data-panel="sends">
+        <div class="sends-head">
+          <h2 data-i18n="navSends">Envois</h2>
+          <button class="btn btn-small btn-primary" id="btnNewSend" type="button" data-i18n="sendsNewBtn">+ Nouvel envoi</button>
+        </div>
+        <div class="sub" data-i18n="sendsPanelSub">À qui tu as envoyé tes AdReels, qui a écouté, qui relancer.</div>
+        <div class="sends-toolbar">
+          <input type="search" id="sendsSearch" data-i18n-placeholder="sendsSearchPlaceholder" placeholder="Chercher un studio, une personne, une note…">
+          <select id="sendsStatusFilter">
+            <option value="" data-i18n="sendsFilterAll">Tous les statuts</option>
+            <option value="sent" data-i18n="sendsStatus_sent">Envoyé</option>
+            <option value="listened" data-i18n="sendsStatus_listened">Écouté</option>
+            <option value="replied" data-i18n="sendsStatus_replied">Répondu</option>
+            <option value="signed" data-i18n="sendsStatus_signed">Signé</option>
+            <option value="dropped" data-i18n="sendsStatus_dropped">Sans suite</option>
+          </select>
+        </div>
+        <div id="sendsStudioBar" class="sends-studio-bar" hidden></div>
+        <div id="sendsRemind" class="sends-remind" hidden></div>
+        <div id="sendsList"></div>
+        <p class="hint sends-how" data-i18n="sendsHowItWorks">LayerPitch ne voit pas ta boîte mail.</p>
+      </div>
+
       <div class="backstage-panel" data-panel="projects">
         <h2 data-i18n="navProjects">Projet(s)</h2>
         <div class="sub" data-i18n="projectsPanelSub">Espace de travail collaboratif compositeur/développeur pour une collaboration continue en préproduction (suivi de travail en cours, annotations timées) — pas un pitch ponctuel.</div>
@@ -2445,6 +2548,39 @@
   </div>
 </div>
 
+<!-- Fenêtre « Envoyer à… » (23/11, 50-envois.js) -->
+<div id="sendModalOverlay" class="send-modal-overlay" hidden>
+  <div class="send-modal" role="dialog" aria-modal="true" aria-labelledby="sendModalTitle">
+    <div id="sendFormStep">
+      <h3 id="sendModalTitle" data-i18n="sendModalTitle">Envoyer un AdReel</h3>
+      <label for="sendAdReel" data-i18n="sendsAdreelLabel">AdReel</label>
+      <select id="sendAdReel"></select>
+      <label for="sendStudio" data-i18n="sendsStudioLabel">Studio ou entreprise</label>
+      <input type="text" id="sendStudio" maxlength="120" list="sendStudioSuggestions" autocomplete="off" data-i18n-placeholder="sendsStudioPlaceholder" placeholder="ex : Ubisoft Paris">
+      <datalist id="sendStudioSuggestions"></datalist>
+      <label for="sendPerson" data-i18n="sendsPersonLabel">Personne (facultatif)</label>
+      <input type="text" id="sendPerson" maxlength="120" autocomplete="off" data-i18n-placeholder="sendsPersonPlaceholder" placeholder="ex : Marie, directrice audio">
+      <label for="sendNote" data-i18n="sendsNoteLabel">Note (facultatif)</label>
+      <textarea id="sendNote" rows="3" maxlength="4000" data-i18n-placeholder="sendsNotePlaceholder"></textarea>
+      <div class="send-modal-msg" id="sendModalMsg" role="alert"></div>
+      <div class="actions">
+        <button class="btn btn-small" id="sendCancel" type="button" data-i18n="cancel">Annuler</button>
+        <button class="btn btn-small btn-primary" id="sendOk" type="button" data-i18n="sendsCreateBtn">Créer le lien</button>
+      </div>
+    </div>
+    <div id="sendDoneStep" hidden>
+      <h3 id="sendDoneTitle"></h3>
+      <div class="send-link-row">
+        <input type="text" id="sendLinkOut" readonly>
+        <button class="btn btn-small btn-primary" id="sendCopy" type="button" data-i18n="copyLink">Copier le lien</button>
+      </div>
+      <p class="hint" id="sendDoneHint"></p>
+      <div class="actions">
+        <button class="btn btn-small" id="sendClose" type="button" data-i18n="sendsDoneClose">Terminé</button>
+      </div>
+    </div>
+  </div>
+</div>
 <div id="newAdReelModalOverlay">
   <div id="newAdReelModal">
     <h3 data-i18n="newAdreelTitle">Nouvel AdReel</h3>
@@ -2591,22 +2727,23 @@
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1796681035263"></script>
-<script src="layerpitch-i18n.js?v=1796681035263"></script>
-<script src="layerpitch-import-engine.js?v=1796681035263"></script>
-<script src="layerpitch-appearance.js?v=1796681035263"></script>
-<script src="layerpitch-font-picker.js?v=1796681035263"></script>
-<script src="layerpitch-album-shared.js?v=1796681035263"></script>
-<script src="layerpitch-album-editor.js?v=1796681035263"></script>
-<script src="layerpitch-shell.js?v=1796681035263"></script>
-<script src="layerpitch-social-icons.js?v=1796681035263"></script>
-<script src="layerpitch-notify.js?v=1796681035263"></script>
-<script src="layerpitch-image-resize.js?v=1796681035263"></script>
-<script src="layerpitch-version-check.js?v=1796681035263"></script>
-<script src="layerpitch-guide.js?v=1796681035263"></script>
-<script src="layerpitch-lesson-previews.js?v=1796681035263"></script>
-<script src="layerpitch-help.js?v=1796681035263"></script>
-<script src="player.js?v=1796681035263"></script>
+<script src="layerpitch-tuto.js?v=1796682162594"></script>
+<script src="layerpitch-i18n.js?v=1796682162594"></script>
+<script src="layerpitch-import-engine.js?v=1796682162594"></script>
+<script src="layerpitch-appearance.js?v=1796682162594"></script>
+<script src="layerpitch-font-picker.js?v=1796682162594"></script>
+<script src="layerpitch-album-shared.js?v=1796682162594"></script>
+<script src="layerpitch-album-editor.js?v=1796682162594"></script>
+<script src="layerpitch-shell.js?v=1796682162594"></script>
+<script src="layerpitch-social-icons.js?v=1796682162594"></script>
+<script src="layerpitch-notify.js?v=1796682162594"></script>
+<script src="layerpitch-image-resize.js?v=1796682162594"></script>
+<script src="layerpitch-version-check.js?v=1796682162594"></script>
+<script src="layerpitch-guide.js?v=1796682162594"></script>
+<script src="layerpitch-lesson-previews.js?v=1796682162594"></script>
+<script src="layerpitch-help.js?v=1796682162594"></script>
+<script src="player.js?v=1796682162594"></script>
+<script src="layerpitch-review-state.js?v=1796682162594"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -3048,7 +3185,8 @@ const ADMIN_ONLY_MARK_TARGETS = {
   adreel_link_preview_block: ['#btnAddLinkPreviewBlock'],
   adreel_map: ['#btnAddMapBlock'],
   bulk_drop: ['#libraryFolderImport', '#sfxLibraryDrop'],
-  audio_history: ['.lp-audio-history-btn']
+  audio_history: ['.lp-audio-history-btn'],
+  sends_tracking: ['#navItemSends', '#btnSendAdReel']
 };
 function renderAdminOnlyMarks(isAdmin) {
   document.querySelectorAll('.lp-admin-only').forEach(el => { el.classList.remove('lp-admin-only'); el.removeAttribute('data-admin-only-flag'); });
@@ -3138,6 +3276,9 @@ async function renderAdminOnlyPanels(session) {
   // Bloc invisible « Aperçu du lien » (22/11) : même règle, admin seulement jusqu'au feu vert ; grisé quand l'AdReel en a déjà un.
   const linkPreviewBlockBtn = document.getElementById('btnAddLinkPreviewBlock');
   if (linkPreviewBlockBtn) linkPreviewBlockBtn.hidden = !flagOpen('adreel_link_preview_block');
+  // Suivi des envois (23/11) : bouton « Envoyer à… » et onglet Envois, admin seulement jusqu'au feu vert (50-envois.js).
+  const sendsOn = flagOpen('sends_tracking');
+  ['navItemSends', 'btnSendAdReel'].forEach(id => { const el = document.getElementById(id); if (el) el.hidden = !sendsOn; });
   // Bloc « Carte interactive » (5/12) : admin seulement jusqu'au feu vert 'adreel_map'.
   const mapBlockBtn = document.getElementById('btnAddMapBlock');
   if (mapBlockBtn) mapBlockBtn.hidden = !flagOpen('adreel_map');
@@ -3488,6 +3629,7 @@ function openTab(tabName) {
   if (tabName === 'analytics') loadAnalyticsIfNeeded();
   if (tabName === 'videoLibrary') renderVideoLibrary();
   if (tabName === 'albums') loadAlbums();
+  if (tabName === 'sends' && typeof loadSends === 'function') loadSends(true); // suivi des envois (50-envois.js) : toujours frais à l'ouverture
   try { if (typeof maybeOfferSectionTour === 'function') maybeOfferSectionTour(tabName); } catch (e) { /* une visite ne doit jamais bloquer l'ouverture d'un onglet ni le démarrage */ } // mini-visite à la première arrivée (43a-visites-de-section.js)
 }
 // Au rafraîchissement, on revient sur l'onglet où on était (pas de retour forcé sur l'AdReel).
@@ -4012,10 +4154,27 @@ const pendingOrphanR2Keys = new Set();
 })();
 function queueR2Delete(key) { pendingOrphanR2Keys.add(key); }
 function queueTrackFileDelete(track, obj) { if (obj && obj.remoteFile) queueR2Delete(`audio/${track.id}/${obj.remoteFile}`); }
+// Images et polices aussi (audit robustesse I1, 23/11) : une image remplacée part dans la file des orphelins, mais une copie
+// d'AdReel ou de bloc (Alt + glisser, « Dupliquer ») garde le même nom de fichier que l'original -- elle n'est effacée
+// que si plus rien ne la cite. Parcours générique (tout texte de la forme « <id du compositeur>/<fichier> ») plutôt
+// qu'une liste de champs : un nouveau champ d'image est couvert sans y penser.
+const MEDIA_NAME_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[^/]+$/i;
+function collectMediaNames(v, keys, seen) {
+  if (typeof v === 'string') { if (MEDIA_NAME_RE.test(v)) { keys.add('images/' + v); keys.add('fonts/' + v); } return; }
+  if (!v || typeof v !== 'object' || seen.has(v)) return;
+  if (typeof Blob !== 'undefined' && v instanceof Blob) return;
+  if (typeof Node !== 'undefined' && v instanceof Node) return;
+  seen.add(v);
+  if (Array.isArray(v)) { v.forEach(x => collectMediaNames(x, keys, seen)); return; }
+  if (Object.getPrototypeOf(v) !== Object.prototype) return;
+  Object.keys(v).forEach(k => collectMediaNames(v[k], keys, seen));
+}
 function allReferencedR2Keys() {
   const keys = new Set();
   library.forEach(t => trackRemoteFileKeys(t).forEach(k => keys.add(k)));
   sfxLibrary.forEach(sfx => sfxRemoteFileKeys(sfx).forEach(k => keys.add(k)));
+  const seen = new Set();
+  [adReels, packs, collections, customFonts, sharePreview].forEach(v => collectMediaNames(v, keys, seen));
   // Images des AdReels (03/12) : un AdReel créé en reprenant le Header/la Bio/le thème d'un autre partage le même fichier ;
   // retirer l'image d'un seul ne doit jamais effacer celle encore utilisée par l'autre.
   adReels.forEach(ar => {
@@ -4032,13 +4191,18 @@ function currentCatalog() {
     adReels: byId(adReels, a => a.label),
     tracks: byId(library, t => t.title),
     sfx: byId(sfxLibrary, s => s.title),
+    // Dossiers (audit robustesse I2, 23/11) : jamais supprimés par CATALOG_DELETE_KINDS (sync_my_folders s'en charge), mais
+    // retenus pour qu'un brouillon repris sache si un dossier absent a été retiré ici ou créé ailleurs.
+    libraryFolders: byId(libraryFolders, f => f.label),
+    sfxFolders: byId(sfxFolders, f => f.label),
+    adReelFolders: byId(adReelFolders, f => f.label),
   };
 }
 function rememberPublishedCatalog() { publishedCatalog = currentCatalog(); }
 // Ordre : d'abord ce qui référence (collections -> packs -> AdReels), puis ce qui est référencé (morceaux, Sfx).
 const CATALOG_DELETE_KINDS = [
   { kind: 'collections', api: () => window.LayerPitchCollections.deleteCollection },
-  { kind: 'packs', api: () => window.LayerPitchPacks.deletePack, blockedKey: 'deleteBlockedPack' },
+  { kind: 'packs', api: () => window.LayerPitchPacks.deletePack, blockedKey: 'deleteBlockedPack', blockedKeys: { montages: 'deleteBlockedPackMontages' } },
   { kind: 'adReels', api: () => window.LayerPitchAdReels.deleteAdReel },
   { kind: 'tracks', api: () => window.LayerPitchTracks.deleteTrack, blockedKey: 'deleteBlockedTrack', retiredKey: 'deleteRetiredTrack' },
   { kind: 'sfx', api: () => window.LayerPitchSfx.deleteSfx, retiredKey: 'deleteRetiredSfx' },
@@ -4064,7 +4228,7 @@ async function deleteRemovedCatalogItems() {
     // Anciennes versions audio : lues AVANT la suppression (leurs lignes partent avec le morceau), effacées avec ses fichiers.
     const kindOfAudio = item.kind === 'tracks' ? 'track' : item.kind === 'sfx' ? 'sfx' : null;
     const oldVersions = kindOfAudio ? await audioHistoryKeys(kindOfAudio, item.id) : [];
-    const { ok, blocked: isBlocked, retired: isRetired, error } = await item.api()(item.id);
+    const { ok, blocked: isBlocked, blockedReason, detail, retired: isRetired, error } = await item.api()(item.id);
     if (ok && isRetired) {
       retired.push(tr(item.retiredKey, { title: item.title }));
       pendingR2Deletes.delete(item.kind + ':' + item.id); // les fans en ont besoin : ses fichiers restent
@@ -4072,7 +4236,9 @@ async function deleteRemovedCatalogItems() {
       [...new Set([...(pendingR2Deletes.get(item.kind + ':' + item.id) || []), ...oldVersions])].forEach(r2DeleteFileLogged);
       pendingR2Deletes.delete(item.kind + ':' + item.id);
     } else if (isBlocked) {
-      blocked.push(tr(item.blockedKey, { title: item.title }));
+      // Raison précise quand la base la donne (B2, 23/11 : pack utilisé par un projet vidéo -> on cite le projet).
+      const key = (blockedReason && item.blockedKeys && item.blockedKeys[blockedReason]) || item.blockedKey;
+      blocked.push(tr(key, { title: item.title, detail: detail || '' }));
       pendingR2Deletes.delete(item.kind + ':' + item.id); // l'élément reste en ligne : ses fichiers aussi
     } else {
       errors.push(`${item.title} : ${error}`);
@@ -7445,7 +7611,8 @@ function buildPreviewTrack(track) {
   };
 }
 
-function togglePreview(ti, cardEl) {
+// opts.autoplay === false : pas de lecture automatique (« Écouter dans cet état » de la relecture client lance elle-même la lecture).
+function togglePreview(ti, cardEl, opts) {
   const host = cardEl.querySelector('[data-role="previewHost"]');
   if (host.dataset.active === '1') {
     const previewId = host.dataset.previewId;
@@ -7505,7 +7672,7 @@ function togglePreview(ti, cardEl) {
   // l'aperçu est refermé ou remplacé entre-temps, ou si le chargement échoue, rien ne démarre.
   const previewPlayBtn = row.querySelector('[data-role="playBtn"]');
   try { if (window.LayerPlayerCore && window.LayerPlayerCore.resumeAudio) window.LayerPlayerCore.resumeAudio(); } catch (e) { /* le bouton Lecture reste disponible */ }
-  if (previewPlayBtn) {
+  if (previewPlayBtn && !(opts && opts.autoplay === false)) {
     // Numéro de lancement (22/10) : l'identifiant de l'aperçu est le même à chaque relance ; sans ce numéro, le minuteur d'une relance
     // précédente (aperçu relancé à chaque clic sur la flèche d'un champ) cliquait encore sur SON bouton Lecture -> lectures superposées.
     const gen = host._previewGen;
@@ -8554,12 +8721,14 @@ function renderLibrary() {
         </div>
         <div style="display:flex; gap:6px;">
           <button class="btn btn-small" data-action="preview-track" data-ti="${ti}" type="button">${tr('previewBtn')}</button>
+          ${trackReviewButtonHtml(track, ti)}
           ${isExample(track) ? exampleBadgeHtml() : ''}
           ${flagOpen('alt_drag_delete') && !isExample(track) ? `<button class="btn btn-small" data-action="duplicate-track" data-ti="${ti}" type="button" title="${escapeAttr(tr('trackCopyTitle'))}">${tr('trackCopyBtn')}</button>` : ''}
           <button class="btn btn-small btn-danger" data-action="remove-track" data-ti="${ti}">${tr('deleteBtn')}</button>
         </div>
       </div>
       <div data-role="previewHost"></div>
+      <div data-role="reviewHost"></div>
       ${isExample(track) ? `<div class="hint-inline lp-example-notice">${escapeHtml(tr('exampleTrackNotice'))}</div>` : ''}
       <div class="list-block-body" data-role="trackBody">
       ${isSequential ? `
@@ -9817,6 +9986,7 @@ function renderLibrary() {
     if (trackSfxSelectorHost) buildSfxSelectorWidget(trackSfxSelectorHost, track.sfxIds, () => { hasUnsavedEdits = true; }, isExample(track));
 
     detailHost.appendChild(el);
+    if (trackReviewOpen.has(track.id)) trackReviewRender(track, ti, el); // panneau « Relecture client » resté ouvert (23/11)
   });
 }
 
@@ -10901,6 +11071,10 @@ document.getElementById('libraryContainer').addEventListener('click', async e =>
       } catch (e) { window.LayerPitchNotify.error(tr('trackProtectError', { error: e.message })); }
       renderLibrary();
     });
+    return;
+  }
+  if (btn.dataset.action === 'track-review') { // relecture client (23/11) : panneau des liens et commentaires
+    trackReviewToggle(ti, btn.closest('.list-block'));
     return;
   }
   if (btn.dataset.action === 'preview-track') {
@@ -14155,14 +14329,17 @@ document.getElementById('packsContainer').addEventListener('click', async e => {
   }
   const btn = e.target.closest('[data-action="remove-pack"]');
   if (!btn) return;
-  let pi = parseInt(btn.dataset.pi, 10);
-  const removedId = packs[pi].id;
-  // Page encadrée : « Suppr. » est à côté du menu de choix, on confirme avant de retirer.
-  if (packsFramed()) {
-    const ok = await window.LayerPitchNotify.confirm(tr('packDeleteConfirm', { title: packName(packs[pi], pi) }), { okLabel: tr('deleteBtn'), danger: true });
-    pi = packs.findIndex(p => p.id === removedId);
-    if (!ok || pi < 0) return;
-  }
+  // Confirmation (audit robustesse B2, 23/11) : le pack disparaît aussi des AdReels et des collections qui l'affichent -- on dit
+  // combien. Un pack utilisé par un projet vidéo n'est jamais supprimé en base (refus à l'enregistrement, le projet est gardé).
+  const pk = packs[parseInt(btn.dataset.pi, 10)];
+  if (!pk) return;
+  const nAdReels = adReels.filter(ar => (ar.blocks || []).some(b => b.type === 'packs' && (b.packIds || []).includes(pk.id))).length;
+  const nCollections = collections.filter(c => (c.packIds || []).includes(pk.id)).length;
+  const packTitle = pk.title || tr('defaultPackTitle');
+  if (!(await window.LayerPitchNotify.confirm(tr('deletePackConfirm', { title: packTitle, adreels: nAdReels, collections: nCollections }), { danger: true }))) return;
+  const pi = packs.indexOf(pk);
+  if (pi < 0) return; // données rechargées pendant la question : ce pack n'est plus là
+  const removedId = pk.id;
   packs.splice(pi, 1);
   // Même nettoyage que pour un Sfx retiré : sans ça, une collection ou un bloc "packs" garderait l'id d'un pack
   // désormais supprimé en base, et upsert_collection échouerait à la publication suivante.
@@ -16145,6 +16322,216 @@ document.getElementById('sharePreviewTitleInput').addEventListener('input', e =>
 document.getElementById('sharePreviewDescInput').addEventListener('input', e => { sharePreview.description = e.target.value; hasUnsavedEdits = true; renderSharePreviewMock(); });
 document.getElementById('sharePreviewAutoFit').addEventListener('change', e => { sharePreview.autoFit = e.target.checked; hasUnsavedEdits = true; renderSharePreviewMock(); });
 fillSharePreviewFields();
+// ---- Relecture client d'un morceau (23/11, migration 20261123010000 ; idée tirée de DropCue) ----
+// Sur la fiche d'un morceau : « Relecture client » ouvre un panneau avec
+//   - les LIENS de relecture, UN PAR CLIENT (/relecture/<nom>, clé magique ou mot de passe, étiquette « pour qui ») : créer, renommer,
+//     désactiver, nouvelle clé, supprimer. La clé d'un lien magique n'est montrée qu'une fois (à la création ou au renouvellement) ;
+//   - les COMMENTAIRES reçus, rangés par lien : instant + état du lecteur (boucle, section, intensité, couches, événements, curseurs),
+//     « Écouter dans cet état » (ouvre l'aperçu et le remet dans cet état : wrapper.lpReview.apply), répondre, traité, supprimer.
+// Ouvrir le panneau vaut lecture des commentaires (la cloche se vide). Admin seulement jusqu'au feu vert track_review.
+// Les commentaires d'un lien ne sont jamais montrés à un autre lien, ni sur un AdReel ou une page publique.
+const trackReviewOpen = new Set();      // morceaux dont le panneau est ouvert
+const trackReviewData = {};             // id du morceau -> { links, comments, reveal: { idDuLien: adresse complète avec clé }, error }
+function trackReviewAllowed() { return flagOpen('track_review'); }
+function trackReviewAdminOnly() { return typeof myFlagsReleased !== 'undefined' && myFlagsReleased.track_review === false; }
+function trackReviewSaved(track) { return !!(publishedCatalog && publishedCatalog.tracks && publishedCatalog.tracks.has(track.id)); }
+function trackReviewAddress(slug) { return new URL('/relecture/' + slug, document.baseURI).href; }
+function trackReviewSlugSuggestion(track, label) {
+  const base = [track.title, label].filter(Boolean).join(' ').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50).replace(/-+$/, '');
+  return base.length >= 3 ? base : 'relecture-' + Math.random().toString(36).slice(2, 7);
+}
+function trackReviewButtonHtml(track, ti) {
+  if (!trackReviewAllowed() || isExample(track)) return '';
+  const d = trackReviewData[track.id];
+  const unseen = d && d.links ? d.links.reduce((n, l) => n + (l.unseen || 0), 0) : 0;
+  return `<button class="btn btn-small${trackReviewAdminOnly() ? ' lp-admin-only' : ''}" data-action="track-review" data-ti="${ti}" type="button" title="${escapeAttr(tr('trBtnTitle'))}"${trackReviewAdminOnly() ? ' data-admin-only-flag="track_review"' : ''}>${tr('trBtn')}${unseen ? ` <span class="badge">${unseen}</span>` : ''}</button>`;
+}
+async function trackReviewRpc(name, args) {
+  const { data, error } = await window.LayerPitchSupabaseClient.getClient().rpc(name, args);
+  if (error) throw new Error(error.message || String(error));
+  return data;
+}
+async function trackReviewLoad(trackId) {
+  const prev = trackReviewData[trackId] || {};
+  try {
+    const [links, comments] = await Promise.all([
+      trackReviewRpc('list_track_review_links', { p_track_id: trackId }),
+      trackReviewRpc('list_track_review_comments', { p_track_id: trackId }), // les ouvrir vaut lecture
+    ]);
+    trackReviewData[trackId] = { links: links || [], comments: comments || [], reveal: prev.reveal || {}, error: null };
+    // Commentaires lus : les compteurs passent à zéro tout de suite (la cloche suit à sa prochaine vérification).
+    trackReviewData[trackId].links.forEach(l => { l.unseen = 0; });
+  } catch (e) { trackReviewData[trackId] = { links: prev.links || [], comments: prev.comments || [], reveal: prev.reveal || {}, error: e.message }; }
+}
+function trackReviewToggle(ti, cardEl) {
+  const track = library[ti];
+  if (!track) return;
+  if (trackReviewOpen.has(track.id)) trackReviewOpen.delete(track.id); else trackReviewOpen.add(track.id);
+  trackReviewRender(track, ti, cardEl);
+  if (trackReviewOpen.has(track.id) && trackReviewSaved(track)) trackReviewLoad(track.id).then(() => trackReviewRender(track, ti, cardEl));
+}
+function trackReviewRender(track, ti, cardEl) {
+  const host = cardEl && cardEl.querySelector('[data-role="reviewHost"]');
+  if (!host) return;
+  if (!trackReviewOpen.has(track.id)) { host.innerHTML = ''; return; }
+  if (!trackReviewSaved(track)) { host.innerHTML = `<div class="tr-panel"><div class="hint-inline">${escapeHtml(tr('trSaveFirst'))}</div></div>`; return; }
+  const d = trackReviewData[track.id];
+  if (!d) { host.innerHTML = `<div class="tr-panel"><div class="hint-inline">…</div></div>`; return; }
+  const lang = currentLang();
+  const linkName = l => l.label || l.slug;
+  const linksHtml = d.links.map(l => {
+    const full = d.reveal[l.id];
+    return `<div class="tr-link${l.enabled ? '' : ' tr-off'}" data-link="${escapeAttr(l.id)}">
+      <div class="tr-link-head">
+        <input type="text" class="tr-label" data-tr-label="${escapeAttr(l.id)}" maxlength="60" value="${escapeAttr(l.label || '')}" placeholder="${escapeAttr(tr('trLabelPlaceholder'))}">
+        <span class="tr-meta">${escapeHtml(tr('trLinkComments', { n: l.comments || 0 }))}${l.enabled ? '' : ' · ' + escapeHtml(tr('trLinkOff'))} · ${escapeHtml(tr(l.mode === 'password' ? 'trModePassword' : 'trModeMagic'))}</span>
+      </div>
+      <div class="tr-address"><code>${escapeHtml(full || trackReviewAddress(l.slug))}</code>
+        <button class="btn btn-small" type="button" data-tr-copy="${escapeAttr(l.id)}">${escapeHtml(tr(full ? 'trCopyFull' : 'trCopyAddress'))}</button></div>
+      ${full ? `<div class="hint-inline tr-once">${escapeHtml(tr('trKeyOnce'))}</div>` : (l.mode === 'magic' ? `<div class="hint-inline">${escapeHtml(tr('trKeyLost'))}</div>` : '')}
+      <div class="tr-actions">
+        <button class="btn btn-small" type="button" data-tr-enable="${escapeAttr(l.id)}">${escapeHtml(tr(l.enabled ? 'trDisable' : 'trEnable'))}</button>
+        ${l.mode === 'magic' ? `<button class="btn btn-small" type="button" data-tr-rotate="${escapeAttr(l.id)}">${escapeHtml(tr('trRotate'))}</button>` : `<button class="btn btn-small" type="button" data-tr-password="${escapeAttr(l.id)}">${escapeHtml(tr('trNewPassword'))}</button>`}
+        <button class="btn btn-small btn-danger" type="button" data-tr-delete="${escapeAttr(l.id)}">${escapeHtml(tr('deleteBtn'))}</button>
+      </div>
+    </div>`;
+  }).join('');
+  const byLink = id => d.comments.filter(c => c.linkId === id);
+  const commentsHtml = d.links.filter(l => byLink(l.id).length).map(l => {
+    const all = byLink(l.id);
+    const top = all.filter(c => !c.parentId).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    return `<div class="tr-group"><div class="tr-group-title">${escapeHtml(linkName(l))}</div>${top.map(c => {
+      const desc = window.LayerPitchReviewState.describe(c.state || { t: c.t }, lang);
+      const replies = all.filter(r => r.parentId === c.id);
+      return `<div class="tr-comment${c.resolved ? ' tr-resolved' : ''}">
+        <div class="tr-comment-meta"><strong>${escapeHtml(desc.at)}${desc.where ? ' · ' + escapeHtml(desc.where) : ''}</strong> · ${escapeHtml(c.author)}${c.resolved ? ' · ✓ ' + escapeHtml(tr('trResolved')) : ''}</div>
+        ${desc.chips.length ? `<div class="tr-chips">${desc.chips.map(x => `<span class="tr-chip">${escapeHtml(x)}</span>`).join('')}</div>` : ''}
+        <div class="tr-body">${escapeHtml(c.body)}</div>
+        ${replies.map(r => `<div class="tr-reply"><strong>${escapeHtml(r.author)}</strong> ${escapeHtml(r.body)}</div>`).join('')}
+        <div class="tr-actions">
+          ${c.state ? `<button class="btn btn-small" type="button" data-tr-listen="${escapeAttr(c.id)}">▶ ${escapeHtml(tr('trListen'))}</button>` : ''}
+          <button class="btn btn-small" type="button" data-tr-reply="${escapeAttr(c.id)}">${escapeHtml(tr('trReply'))}</button>
+          <button class="btn btn-small" type="button" data-tr-resolve="${escapeAttr(c.id)}">${escapeHtml(tr(c.resolved ? 'trUnresolve' : 'trResolve'))}</button>
+          <button class="btn btn-small btn-danger" type="button" data-tr-remove="${escapeAttr(c.id)}">${escapeHtml(tr('deleteBtn'))}</button>
+        </div>
+      </div>`;
+    }).join('')}</div>`;
+  }).join('');
+  host.innerHTML = `<div class="tr-panel">
+    <div class="tr-title">${escapeHtml(tr('trTitle'))}</div>
+    <div class="hint-inline">${escapeHtml(tr('trIntro'))}</div>
+    ${d.error ? `<div class="hint-inline" style="color:#b45309">${escapeHtml(d.error)}</div>` : ''}
+    ${linksHtml || `<div class="hint-inline">${escapeHtml(tr('trNoLinks'))}</div>`}
+    <div class="tr-new">
+      <input type="text" data-tr-new-label maxlength="60" placeholder="${escapeAttr(tr('trLabelPlaceholder'))}">
+      <select data-tr-new-mode><option value="magic">${escapeHtml(tr('trModeMagic'))}</option><option value="password">${escapeHtml(tr('trModePassword'))}</option></select>
+      <input type="password" data-tr-new-password placeholder="${escapeAttr(tr('trPasswordPlaceholder'))}" hidden autocomplete="new-password">
+      <button class="btn btn-small btn-primary" type="button" data-tr-create>${escapeHtml(tr('trCreate'))}</button>
+    </div>
+    <div class="tr-title" style="margin-top:14px">${escapeHtml(tr('trCommentsTitle'))}</div>
+    ${commentsHtml || `<div class="hint-inline">${escapeHtml(tr('trNoComments'))}</div>`}
+  </div>`;
+  trackReviewWire(track, ti, cardEl, host);
+}
+function trackReviewWire(track, ti, cardEl, host) {
+  const d = trackReviewData[track.id];
+  const rerender = () => trackReviewRender(track, ti, cardEl);
+  const reload = async () => { await trackReviewLoad(track.id); rerender(); };
+  const fail = e => window.LayerPitchNotify.error(tr('trError', { error: e.message || e }));
+  // Lien enregistré : une clé neuve (lien magique) est gardée pour l'affichage, cette seule fois.
+  const keep = r => { if (r && r.secret) d.reveal[r.id] = trackReviewAddress(r.slug) + '#k=' + encodeURIComponent(r.secret); };
+  const set = (linkId, o) => trackReviewRpc('set_track_review_link', Object.assign({ p_track_id: track.id, p_link_id: linkId, p_enabled: null, p_slug: null, p_mode: null, p_password: null, p_rotate: false, p_label: null }, o));
+  const modeSel = host.querySelector('[data-tr-new-mode]'), pw = host.querySelector('[data-tr-new-password]');
+  if (modeSel) modeSel.addEventListener('change', () => { pw.hidden = modeSel.value !== 'password'; });
+  const createBtn = host.querySelector('[data-tr-create]');
+  if (createBtn) createBtn.addEventListener('click', async () => {
+    const label = host.querySelector('[data-tr-new-label]').value.trim();
+    const mode = modeSel.value;
+    if (mode === 'password' && pw.value.length < 6) { window.LayerPitchNotify.error(tr('trPasswordShort')); pw.focus(); return; }
+    let slug = trackReviewSlugSuggestion(track, label);
+    slug = await window.LayerPitchNotify.prompt(tr('trSlugPrompt'), { inputValue: slug, okLabel: tr('trCreate') });
+    if (slug == null) return;
+    createBtn.disabled = true;
+    try { keep(await set(null, { p_slug: slug.trim(), p_mode: mode, p_password: mode === 'password' ? pw.value : null, p_label: label || null })); await reload(); }
+    catch (e) { fail(e); createBtn.disabled = false; }
+  });
+  host.querySelectorAll('[data-tr-label]').forEach(inp => inp.addEventListener('change', async () => {
+    try { await set(inp.dataset.trLabel, { p_label: inp.value.trim() }); await reload(); } catch (e) { fail(e); }
+  }));
+  host.querySelectorAll('[data-tr-copy]').forEach(b => b.addEventListener('click', () => {
+    const l = d.links.find(x => x.id === b.dataset.trCopy); if (!l) return;
+    const url = d.reveal[l.id] || trackReviewAddress(l.slug);
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(() => window.LayerPitchNotify.success(tr('trCopied'))).catch(() => window.LayerPitchNotify.error(tr('copyFailedAlert')));
+  }));
+  host.querySelectorAll('[data-tr-enable]').forEach(b => b.addEventListener('click', async () => {
+    const l = d.links.find(x => x.id === b.dataset.trEnable); if (!l) return;
+    try { await set(l.id, { p_enabled: !l.enabled }); await reload(); } catch (e) { fail(e); }
+  }));
+  host.querySelectorAll('[data-tr-rotate]').forEach(b => b.addEventListener('click', async () => {
+    if (!(await window.LayerPitchNotify.confirm(tr('trRotateConfirm')))) return;
+    try { keep(await set(b.dataset.trRotate, { p_rotate: true })); await reload(); } catch (e) { fail(e); }
+  }));
+  host.querySelectorAll('[data-tr-password]').forEach(b => b.addEventListener('click', async () => {
+    const p = await window.LayerPitchNotify.prompt(tr('trPasswordPlaceholder'), { inputValue: '', okLabel: tr('trNewPassword') });
+    if (p == null) return;
+    if (p.length < 6) { window.LayerPitchNotify.error(tr('trPasswordShort')); return; }
+    try { await set(b.dataset.trPassword, { p_mode: 'password', p_password: p }); await reload(); window.LayerPitchNotify.success(tr('trPasswordDone')); } catch (e) { fail(e); }
+  }));
+  host.querySelectorAll('[data-tr-delete]').forEach(b => b.addEventListener('click', async () => {
+    const l = d.links.find(x => x.id === b.dataset.trDelete); if (!l) return;
+    if (!(await window.LayerPitchNotify.confirm(tr('trDeleteConfirm', { name: l.label || l.slug, n: l.comments || 0 }), { danger: true }))) return;
+    try { await trackReviewRpc('delete_track_review_link', { p_link_id: l.id }); delete d.reveal[l.id]; await reload(); } catch (e) { fail(e); }
+  }));
+  host.querySelectorAll('[data-tr-reply]').forEach(b => b.addEventListener('click', async () => {
+    const text = await window.LayerPitchNotify.prompt(tr('trReplyPrompt'), { inputValue: '', okLabel: tr('trReply') });
+    if (!text || !text.trim()) return;
+    try { await trackReviewRpc('reply_review_comment', { p_parent_id: b.dataset.trReply, p_body: text.trim(), p_author: tr('trOwnerName'), p_studio: false }); await reload(); } catch (e) { fail(e); }
+  }));
+  host.querySelectorAll('[data-tr-resolve]').forEach(b => b.addEventListener('click', async () => {
+    const c = d.comments.find(x => x.id === b.dataset.trResolve); if (!c) return;
+    try { await trackReviewRpc('resolve_review_comment', { p_id: c.id, p_resolved: !c.resolved, p_studio: false }); await reload(); } catch (e) { fail(e); }
+  }));
+  host.querySelectorAll('[data-tr-remove]').forEach(b => b.addEventListener('click', async () => {
+    if (!(await window.LayerPitchNotify.confirm(tr('trRemoveConfirm'), { danger: true }))) return;
+    try { await trackReviewRpc('delete_review_comment', { p_id: b.dataset.trRemove, p_studio: false }); await reload(); } catch (e) { fail(e); }
+  }));
+  host.querySelectorAll('[data-tr-listen]').forEach(b => b.addEventListener('click', () => trackReviewListen(ti, cardEl, d.comments.find(x => x.id === b.dataset.trListen))));
+}
+// « Écouter dans cet état » : ouvre l'aperçu du morceau s'il ne l'est pas, attend son lecteur, puis le remet dans l'état du commentaire.
+async function trackReviewListen(ti, cardEl, comment) {
+  if (!comment || !comment.state) return;
+  const host = cardEl.querySelector('[data-role="previewHost"]');
+  if (!host) return;
+  if (host.dataset.active !== '1') togglePreview(ti, cardEl, { autoplay: false }); // la remise en place lance elle-même la lecture
+  let row = null;
+  for (let i = 0; i < 50 && !(row && row.lpReview); i++) {
+    row = host.querySelector('.track-row-wrapper');
+    if (!(row && row.lpReview)) await new Promise(r => setTimeout(r, 100));
+  }
+  if (!row || !row.lpReview) return;
+  const ok = await row.lpReview.apply(comment.state);
+  if (!ok) window.LayerPitchNotify.info(tr('trListenFailed'));
+  if (host.scrollIntoView) host.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+// Arrivée depuis la cloche ou l'e-mail : layerpitch-backstage.html?tab=library&review=<id du morceau> ouvre la bibliothèque sur ce
+// morceau, panneau « Relecture client » ouvert (dès que les données du Backstage sont chargées).
+(function openTrackReviewFromUrl() {
+  const id = new URLSearchParams(location.search).get('review');
+  if (!id) return;
+  let waited = 0;
+  const timer = setInterval(() => {
+    waited += 200;
+    if (waited > 60000) { clearInterval(timer); return; }
+    if (!dataLoadOk || !publishedCatalog || !library.some(t => t.id === id) || !trackReviewAllowed()) return;
+    clearInterval(timer);
+    openTab('library');
+    manageLibrarySelectedId = id;
+    trackReviewOpen.add(id);
+    renderLibrary();
+    trackReviewLoad(id).then(() => renderLibrary());
+  }, 200);
+})();
 /* ---------------- Style de forme d'onde (réglage global, palier Pro) ---------------- */
 // Clé i18n dérivée du nom du style ('mirror' -> 'waveformStyleMirror') plutôt qu'une table de
 // correspondance à part -- fillAppearanceFields() étant appelée dès le chargement du script (avant même
@@ -16663,6 +17050,9 @@ function draftState() {
     library, libraryFolders, sfxLibrary, sfxFolders, socials, packs, collections, customFonts, adReels, adReelFolders,
     currentAdReelId, implementationSkills, noAiCertifiedGlobal, waveformStyle, seqMapTheme, embedAllowed, sharePreview, sharePreviewPendingFile,
     pendingR2Deletes, pendingOrphanR2Keys,
+    // Catalogue en base au moment du brouillon (audit robustesse I2, 23/11) : à la reprise, seul un élément présent ICI et
+    // retiré dans le brouillon compte comme supprimé ; un élément absent d'ici a été créé ailleurs et il est gardé.
+    publishedCatalog,
   };
 }
 async function saveDraftNow() {
@@ -16680,7 +17070,7 @@ async function saveDraftNow() {
       files.forEach((blob, id) => { if (!known.has(prefix + id)) st.put(blob, prefix + id); });
       known.forEach(k => { if (typeof k === 'string' && k.startsWith(prefix) && !files.has(k.slice(prefix.length))) st.delete(k); });
     });
-    await draftTx('drafts', 'readwrite', st => st.put({ v: 1, savedAt: Date.now(), baselinePublishedAt: loadedPublishedAt, state: json }, loadedComposerId));
+    await draftTx('drafts', 'readwrite', st => st.put({ v: 2, savedAt: Date.now(), baselinePublishedAt: loadedPublishedAt, state: json }, loadedComposerId));
     draftLastJson = json;
   } catch (e) {
     if (!draftDisabled) log(tr('draftSaveFailed', { error: e && e.message ? e.message : String(e) }), 'warn');
@@ -16721,14 +17111,63 @@ async function offerDraftRestore() {
       req.onsuccess = () => { const c = req.result; if (!c) return; if (typeof c.key === 'string' && c.key.startsWith(prefix)) filesById.set(c.key.slice(prefix.length), c.value); c.continue(); };
       return req;
     });
-    applyDraftState(draftDecode(JSON.parse(draft.state), filesById));
+    // Catalogue tel qu'il est en base maintenant (tout juste chargé), mis de côté avant que le brouillon ne le remplace.
+    const live = { tracks: library, sfx: sfxLibrary, packs, collections, adReels, libraryFolders, sfxFolders, adReelFolders };
+    const d = draftDecode(JSON.parse(draft.state), filesById);
+    applyDraftState(d);
+    const kept = reintegrateItemsCreatedElsewhere(live, d.publishedCatalog || null);
     draftLastJson = draft.state;
     log(tr('draftRestored', { date: when }), 'ok');
+    if (kept.length) {
+      const msg = tr('draftKeptCreatedElsewhere', { n: kept.length, list: kept.join('\n') });
+      log(msg, 'info');
+      window.LayerPitchNotify.info(msg);
+    }
   } catch (e) {
     log(tr('draftSaveFailed', { error: e && e.message ? e.message : String(e) }), 'warn');
   } finally {
     draftDecisionPending = false;
   }
+}
+// Reprise d'un brouillon (audit robustesse I2, 23/11) : avant, le brouillon remplaçait tout le catalogue, et tout ce qui avait
+// été créé ailleurs depuis (autre onglet, autre appareil, assistant IA) était SUPPRIMÉ en base à l'enregistrement suivant --
+// absent du brouillon, donc vu comme « retiré ici ». Désormais : un élément en base (live) mais absent du brouillon n'est
+// considéré comme supprimé que s'il était déjà dans le catalogue du brouillon (baseline) ; sinon il a été créé ailleurs et il
+// est réintégré tel qu'il est en base. Brouillon ancien (sans catalogue) : rien n'est considéré comme supprimé.
+// Renvoie les libellés des éléments réintégrés.
+function reintegrateItemsCreatedElsewhere(live, baseline) {
+  const current = { tracks: library, sfx: sfxLibrary, packs, collections, adReels, libraryFolders, sfxFolders, adReelFolders };
+  const labelOf = { tracks: x => x.title, sfx: x => x.title, packs: x => x.title, collections: x => x.title, adReels: x => x.label };
+  const kept = [];
+  let added = 0;
+  Object.keys(current).forEach(kind => {
+    const have = new Set(current[kind].map(x => x.id));
+    (live[kind] || []).forEach(item => {
+      if (!item || have.has(item.id)) return;
+      if (baseline && baseline[kind] && baseline[kind].has(item.id)) return; // retiré volontairement dans le brouillon
+      current[kind].push(item);
+      have.add(item.id);
+      added++;
+      if (labelOf[kind]) kept.push('• ' + (labelOf[kind](item) || item.id));
+    });
+  });
+  // Un élément réintégré range parfois dans un dossier que le brouillon n'a plus : ce dossier revient aussi, sinon la base
+  // refuserait l'élément (dossier introuvable).
+  [['tracks', 'libraryFolders'], ['sfx', 'sfxFolders'], ['adReels', 'adReelFolders']].forEach(([kind, fk]) => {
+    const folderIds = new Set(current[fk].map(f => f.id));
+    current[kind].forEach(item => {
+      if (!item.folderId || folderIds.has(item.folderId)) return;
+      const f = (live[fk] || []).find(x => x.id === item.folderId);
+      if (f) { current[fk].push(f); folderIds.add(f.id); added++; } else item.folderId = null;
+    });
+  });
+  if (added) {
+    packs.forEach(p => collapsedPackIds.add(p.id));
+    collections.forEach(c => collapsedCollectionIds.add(c.id));
+    adReels.forEach(a => (a.blocks || []).forEach(b => collapsedBlockIds.add(b.id)));
+    renderLibrary(); renderSfxLibrary(); renderPacks(); renderCollections(); renderAdReelSelect(); renderManageAdreels(); rebuildAllCards();
+  }
+  return kept;
 }
 function applyDraftState(d) {
   library = d.library || []; libraryFolders = d.libraryFolders || []; sfxLibrary = d.sfxLibrary || []; sfxFolders = d.sfxFolders || [];
@@ -16753,6 +17192,39 @@ function applyDraftState(d) {
 if (typeof indexedDB !== 'undefined') {
   setInterval(() => { if (hasUnsavedEdits) saveDraftNow(); }, DRAFT_SAVE_EVERY_MS);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && hasUnsavedEdits) saveDraftNow(); });
+}
+
+// Backstage ouvert dans deux onglets (audit robustesse B1, 23/11) : chaque onglet annonce sa présence ; s'il en trouve un autre,
+// un avertissement le dit tout de suite. Après un enregistrement, les autres onglets sont prévenus qu'ils sont périmés (le
+// contrôle de publishAll() les bloquerait de toute façon). Même navigateur seulement ; un autre appareil est couvert par ce
+// contrôle-là. Jamais en mode tutoriel (rien n'y est enregistré).
+let backstageChannel = null;
+let backstageOtherTabWarned = false;
+const backstageTabId = Math.random().toString(36).slice(2) + Date.now().toString(36);
+function warnBackstageOtherTab() {
+  if (backstageOtherTabWarned) return;
+  backstageOtherTabWarned = true;
+  log(tr('backstageOpenElsewhere'), 'warn');
+  window.LayerPitchNotify.error(tr('backstageOpenElsewhere'));
+}
+function announceBackstagePublished(publishedAt) {
+  if (backstageChannel) { try { backstageChannel.postMessage({ type: 'published', from: backstageTabId, composerId: loadedComposerId, publishedAt }); } catch (e) { /* tant pis */ } }
+}
+if (typeof BroadcastChannel !== 'undefined' && !isTutoMode()) {
+  try {
+    backstageChannel = new BroadcastChannel('layerpitch-backstage');
+    backstageChannel.onmessage = ev => {
+      const m = ev && ev.data;
+      if (!m || m.from === backstageTabId) return;
+      if (m.type === 'hello') { warnBackstageOtherTab(); backstageChannel.postMessage({ type: 'here', from: backstageTabId }); }
+      else if (m.type === 'here') warnBackstageOtherTab();
+      else if (m.type === 'published' && (!m.composerId || !loadedComposerId || m.composerId === loadedComposerId) && String(m.publishedAt) !== String(loadedPublishedAt)) {
+        log(tr('publishStaleTab'), 'warn');
+        window.LayerPitchNotify.error(tr('publishStaleTab'));
+      }
+    };
+    backstageChannel.postMessage({ type: 'hello', from: backstageTabId });
+  } catch (e) { backstageChannel = null; }
 }
 
 document.getElementById('btnPublish').addEventListener('click', publishAll);
@@ -18598,6 +19070,17 @@ async function publishAll() {
     // avant les écritures en base -- un seul message clair si la session manque ou a expiré.
     const { composerId: myComposerId, error: composerError } = await window.LayerPitchAuth.ensureMyComposerProfile();
     if (composerError) throw new Error('Aucune session active — connecte-toi avant de publier (' + composerError + ').');
+    // Onglet périmé (audit robustesse B1, 23/11) : un 2e onglet (ou un autre appareil) a enregistré le catalogue depuis le
+    // chargement de celui-ci. Publier ici réécrirait tout avec une copie ancienne -- et supprimerait ce qui a été créé
+    // ailleurs. Vérifié AVANT tout envoi de fichier : rien ne part.
+    const { settings: liveSettings, error: liveSettingsError } = await window.LayerPitchSettings.getSettings(myComposerId);
+    if (liveSettingsError) throw new Error(tr('publishStaleCheckFailed', { error: liveSettingsError }));
+    const livePublishedAt = liveSettings && liveSettings.publishedAt != null ? liveSettings.publishedAt : null;
+    if (String(livePublishedAt) !== String(loadedPublishedAt)) {
+      log(tr('publishStaleTab'), 'err');
+      window.LayerPitchNotify.error(tr('publishStaleTab'));
+      return;
+    }
     // Toutes les images vont dans le dossier du compositeur, images/<son id>/ (27/09) : l'id d'un AdReel n'est unique
     // que par compositeur ('main' pour tous), un nom à plat (images/photo-main.jpg) était partagé entre comptes -- la
     // photo de bio d'un bêta-testeur a ainsi remplacé celle d'un autre. Seul ce dossier est accepté par
@@ -18738,6 +19221,7 @@ async function publishAll() {
       const ext = extOf(font.pendingFile.name);
       const fileName = `${myComposerId}/${font.id}.${ext}`;
       await r2PutFile(`fonts/${fileName}`, bytes, { woff2: 'font/woff2', woff: 'font/woff', ttf: 'font/ttf', otf: 'font/otf' }[ext] || 'application/octet-stream');
+      if (font.remoteFile && font.remoteFile !== fileName) queueR2Delete('fonts/' + font.remoteFile);
       font.remoteFile = fileName; font.originalFileName = font.pendingFile.name; font.pendingFile = null;
       log(tr('uploadedFontGeneric', { file: fileName }), 'ok');
     }
@@ -19042,6 +19526,10 @@ async function publishAll() {
     if (!settingsRes.ok) {
       throw new Error('Écriture Postgres échouée pour les réglages — publication arrêtée :\n' + settingsRes.error);
     }
+    // La date en base est désormais celle de CETTE publication : la suivante, depuis cet onglet, passe le contrôle « onglet
+    // périmé » du début (B1). Mise à jour tout de suite, même si la suite (réseaux sociaux) échoue.
+    loadedPublishedAt = data.publishedAt;
+    if (typeof announceBackstagePublished === 'function') announceBackstagePublished(data.publishedAt);
     const socialsRes = await window.LayerPitchSettings.upsertSocials({ socials: data.socials });
     if (!socialsRes.ok) {
       throw new Error('Écriture Postgres échouée pour les réseaux sociaux — publication arrêtée :\n' + socialsRes.error);
@@ -21940,6 +22428,294 @@ function syncUiLevel() {
     if (btn) { e.preventDefault(); setUiAdvanced(true); }
   });
 })();
+// ============================================================================
+// Suivi des envois (23/11, cadrage layerpitch-docs/2026-11-23-suivi-des-envois-cadrage.md ; migration 20261123010000).
+// « Envoyer à… » : le compositeur déclare à qui il envoie un AdReel (studio, personne, note) et reçoit un lien rien qu'à ce
+// destinataire (adresse habituelle + #r=<code>). Il le colle dans SON mail : LayerPitch ne lit jamais sa boîte, créer le
+// lien = enregistrer l'envoi. Onglet « Envois » : tous les envois, la liste « à relancer » en haut, statuts, écoutes.
+// Réservé à l'admin jusqu'au feu vert 'sends_tracking' (bouton et onglet cachés sinon, barrière aussi côté serveur).
+// ============================================================================
+
+// Délais de la liste « à relancer » (en jours) -- à ajuster après les premiers essais.
+const SENDS_REMIND_UNHEARD_DAYS = 10; // envoyé, jamais écouté
+const SENDS_REMIND_HEARD_DAYS = 5;    // écouté, toujours sans réponse
+let sendsCache = null;       // { tier, detailed, sends: [...] }
+let sendsLoading = false;
+let sendsFilter = { text: '', status: '', studio: '' };
+let sendsOpenId = null;      // envoi dont le détail est déplié
+
+function sendsRpc(name, args) { return window.LayerPitchSupabaseClient.getClient().rpc(name, args || {}); }
+function sendsDays(iso) { return iso ? Math.floor((Date.now() - new Date(iso).getTime()) / 86400000) : null; }
+function sendsDate(iso) {
+  if (!iso) return '';
+  try { return new Date(iso).toLocaleDateString(currentLang() === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); }
+  catch (e) { return iso.slice(0, 10); }
+}
+function sendsAgo(iso) {
+  const d = sendsDays(iso);
+  if (d == null) return '';
+  return d <= 0 ? tr('sendsToday') : d === 1 ? tr('sendsYesterday') : tr('sendsDaysAgo', { n: d });
+}
+// Statut affiché : « Écouté » n'est pas stocké, il se déduit des visites tant que le compositeur n'a rien choisi d'autre.
+function sendShownStatus(s) { return s.status === 'sent' && s.listened ? 'listened' : s.status; }
+function sendLink(s) {
+  const base = computeAdReelUrl(s.adReelId);
+  return base ? `${base}#r=${s.code}` : null;
+}
+// Raison de relancer, ou null.
+function sendRemindReason(s) {
+  if (s.status !== 'sent' || s.adReelExists === false) return null;
+  if (!s.listened) {
+    const since = s.followedUpAt && s.followedUpAt > s.createdAt ? s.followedUpAt : s.createdAt;
+    const d = sendsDays(since);
+    if (d >= SENDS_REMIND_UNHEARD_DAYS) return s.followedUpAt ? tr('sendsRemindUnheardAfterFollowUp', { n: d }) : tr('sendsRemindUnheard', { n: d });
+    return null;
+  }
+  const since = s.followedUpAt && s.followedUpAt > s.firstVisitAt ? s.followedUpAt : s.firstVisitAt;
+  const d = sendsDays(since);
+  if (d >= SENDS_REMIND_HEARD_DAYS) {
+    return s.visits != null && s.visits > 1 ? tr('sendsRemindHeardMany', { n: s.visits, d: sendsDays(s.lastVisitAt) }) : tr('sendsRemindHeard', { d: sendsDays(s.lastVisitAt) });
+  }
+  return null;
+}
+
+async function loadSends(force) {
+  if (!flagOpen('sends_tracking')) return;
+  if (sendsLoading) return;
+  if (sendsCache && !force) { renderSends(); return; }
+  sendsLoading = true;
+  const host = document.getElementById('sendsList');
+  if (host && !sendsCache) host.innerHTML = `<div class="hint">${tr('sendsLoading')}</div>`;
+  try {
+    await loadPostgresReadScripts();
+    const { data, error } = await sendsRpc('list_my_adreel_sends');
+    if (error) throw error;
+    sendsCache = data;
+  } catch (e) {
+    if (host) host.innerHTML = `<div class="hint">${escapeHtml(tr('errorPrefix', { message: (e && e.message) || String(e) }))}</div>`;
+    sendsLoading = false;
+    return;
+  }
+  sendsLoading = false;
+  renderSends();
+}
+
+function sendRowHtml(s, remind) {
+  const shown = sendShownStatus(s);
+  const who = escapeHtml(s.studio) + (s.person ? ` <span class="sends-person">· ${escapeHtml(s.person)}</span>` : '');
+  const adreel = escapeHtml(s.adReelLabel || s.adReelId) + (s.adReelExists === false ? ` <span class="sends-gone">${tr('sendsAdreelGone')}</span>` : '');
+  let listen = '';
+  if (s.listened) {
+    listen = sendsCache.detailed
+      ? tr(s.visits > 1 ? 'sendsVisitsMany' : 'sendsVisitsOne', { n: s.visits }) + (s.plays ? ' · ' + tr(s.plays > 1 ? 'sendsPlaysMany' : 'sendsPlaysOne', { n: s.plays }) : '') + ' · ' + tr('sendsLastVisit', { ago: sendsAgo(s.lastVisitAt) })
+      : tr('sendsLastVisit', { ago: sendsAgo(s.lastVisitAt) });
+  } else listen = tr('sendsNotHeard');
+  const statusSel = `<select class="sends-status sends-status-${shown}" data-send-status="${s.id}" aria-label="${escapeAttr(tr('sendsStatusLabel'))}">
+      ${['sent', 'replied', 'signed', 'dropped'].map(k => `<option value="${k}"${s.status === k ? ' selected' : ''}>${escapeHtml(tr(k === 'sent' && s.listened ? 'sendsStatus_listened' : 'sendsStatus_' + k))}</option>`).join('')}
+    </select>`;
+  // Le détail ne s'ouvre que dans la liste principale ; depuis « À relancer », un clic l'y ouvre et y descend.
+  const open = !remind && sendsOpenId === s.id;
+  return `<div class="sends-row${open ? ' is-open' : ''}" data-send-id="${s.id}">
+    <div class="sends-row-main">
+      <button type="button" class="sends-who" ${remind ? `data-send-jump="${s.id}"` : `data-send-toggle="${s.id}" aria-expanded="${open}"`}>${who}</button>
+      <div class="sends-meta">${adreel} · ${escapeHtml(tr('sendsSentOn', { date: sendsDate(s.createdAt) }))}</div>
+      ${remind ? `<div class="sends-remind-reason">${escapeHtml(remind)}</div>` : `<div class="sends-listen${s.listened ? ' is-heard' : ''}">${escapeHtml(listen)}</div>`}
+    </div>
+    <div class="sends-row-actions">
+      ${statusSel}
+      <button type="button" class="btn btn-small" data-send-copy="${s.id}"${s.adReelExists === false ? ' disabled' : ''}>${tr('copyLink')}</button>
+      ${remind ? `<button type="button" class="btn btn-small" data-send-followup="${s.id}">${tr('sendsFollowedUpBtn')}</button>` : ''}
+    </div>
+    ${open ? sendDetailHtml(s, listen) : ''}
+  </div>`;
+}
+
+function sendDetailHtml(s, listen) {
+  const titleOf = id => { const t = library.find(x => x.id === id); return t ? (t.title || t.id) : id; };
+  let heard = '';
+  if (s.listened && sendsCache.detailed) {
+    heard = `<div class="sends-detail-line">${escapeHtml(listen)} · ${escapeHtml(tr('sendsFirstVisit', { date: sendsDate(s.firstVisitAt) }))}</div>`
+      + (s.trackIds && s.trackIds.length ? `<div class="sends-detail-line">${escapeHtml(tr('sendsTracksHeard'))} ${s.trackIds.map(id => `<span class="sends-track">${escapeHtml(titleOf(id))}</span>`).join(' ')}</div>` : '');
+  } else if (s.listened) {
+    heard = `<div class="sends-detail-line">${escapeHtml(listen)}</div><div class="sends-detail-line hint">${escapeHtml(tr('sendsDetailLocked'))}</div>`;
+  }
+  const history = sendsCache.sends.filter(o => o.id !== s.id && o.studio.toLowerCase() === s.studio.toLowerCase());
+  return `<div class="sends-detail">
+    ${heard}
+    ${s.followedUpAt ? `<div class="sends-detail-line">${escapeHtml(tr('sendsFollowedUpOn', { date: sendsDate(s.followedUpAt) }))} <button type="button" class="btn-link" data-send-unfollowup="${s.id}">${tr('sendsUndo')}</button></div>` : ''}
+    <div class="sends-detail-grid">
+      <label>${tr('sendsStudioLabel')}<input type="text" maxlength="120" data-send-field="studio" value="${escapeAttr(s.studio)}"></label>
+      <label>${tr('sendsPersonLabel')}<input type="text" maxlength="120" data-send-field="person" value="${escapeAttr(s.person)}"></label>
+    </div>
+    <label class="sends-note-label">${tr('sendsNoteLabel')}<textarea rows="3" maxlength="4000" data-send-field="note">${escapeHtml(s.note)}</textarea></label>
+    ${history.length ? `<div class="sends-detail-line"><button type="button" class="btn-link" data-send-studio="${escapeAttr(s.studio)}">${escapeHtml(tr('sendsStudioHistory', { n: history.length, studio: s.studio }))}</button></div>` : ''}
+    <div class="sends-detail-actions">
+      <button type="button" class="btn btn-small btn-danger" data-send-delete="${s.id}">${tr('sendsDelete')}</button>
+      <button type="button" class="btn btn-small btn-primary" data-send-save="${s.id}">${tr('sendsSave')}</button>
+    </div>
+  </div>`;
+}
+
+function renderSends() {
+  const host = document.getElementById('sendsList');
+  const remindHost = document.getElementById('sendsRemind');
+  if (!host || !sendsCache) return;
+  const all = sendsCache.sends || [];
+  // Liste « à relancer »
+  const reminders = all.map(s => ({ s, why: sendRemindReason(s) })).filter(x => x.why);
+  remindHost.hidden = !reminders.length;
+  remindHost.innerHTML = reminders.length ? `<h3 class="sends-h3">${tr('sendsRemindTitle')} <span class="sends-count">${reminders.length}</span></h3>` + reminders.map(x => sendRowHtml(x.s, x.why)).join('') : '';
+  // Filtre par studio (historique) : bandeau pour revenir à tout
+  const studioBar = document.getElementById('sendsStudioBar');
+  studioBar.hidden = !sendsFilter.studio;
+  studioBar.innerHTML = sendsFilter.studio ? `${escapeHtml(tr('sendsStudioFilterOn', { studio: sendsFilter.studio }))} <button type="button" class="btn-link" data-send-studio="">${tr('sendsShowAll')}</button>` : '';
+  const text = sendsFilter.text.trim().toLowerCase();
+  const rows = all.filter(s => {
+    if (sendsFilter.studio && s.studio.toLowerCase() !== sendsFilter.studio.toLowerCase()) return false;
+    if (sendsFilter.status && sendShownStatus(s) !== sendsFilter.status) return false;
+    if (text && ![s.studio, s.person, s.note, s.adReelLabel].join(' ').toLowerCase().includes(text)) return false;
+    return true;
+  });
+  if (!all.length) { host.innerHTML = `<div class="sends-empty">${tr('sendsEmpty')}</div>`; return; }
+  host.innerHTML = `<h3 class="sends-h3">${tr('sendsAllTitle')} <span class="sends-count">${rows.length}</span></h3>`
+    + (rows.length ? rows.map(s => sendRowHtml(s, null)).join('') : `<div class="sends-empty">${tr('sendsNoMatch')}</div>`);
+  const dl = document.getElementById('sendStudioSuggestions');
+  if (dl) dl.innerHTML = [...new Set(all.map(s => s.studio))].map(n => `<option value="${escapeAttr(n)}"></option>`).join('');
+}
+
+// Copie du lien destinataire (rappels mot de passe / lien magique comme pour le lien normal).
+async function copySendLink(s) {
+  const ar = adReels.find(a => a.id === s.adReelId);
+  if (ar && ar.accessMode === 'magic') {
+    // Le jeton magique n'est montré qu'une fois à sa création : on ne peut pas refaire le lien complet. Le compositeur ajoute le code.
+    const piece = `&r=${s.code}`;
+    try { await navigator.clipboard.writeText(piece); } catch (e) { /* le texte reste lisible dans le message */ }
+    window.LayerPitchNotify.info(tr('sendsMagicHint', { piece }));
+    return;
+  }
+  const url = sendLink(s);
+  if (!url) { window.LayerPitchNotify.info(adReelUrlMissingText(ar)); return; }
+  try { await navigator.clipboard.writeText(url); window.LayerPitchNotify.success ? window.LayerPitchNotify.success(tr('sendsLinkCopied')) : window.LayerPitchNotify.info(tr('sendsLinkCopied')); }
+  catch (e) { window.LayerPitchNotify.error(tr('copyFailedAlert')); return; }
+  if (ar && ar.accessMode === 'password') window.LayerPitchNotify.info(tr('sharePasswordReminder'));
+}
+
+async function updateSend(id, patch) {
+  const { error } = await sendsRpc('update_adreel_send', { p_id: id, p: patch });
+  if (error) { window.LayerPitchNotify.error(tr('errorPrefix', { message: error.message })); return false; }
+  await loadSends(true);
+  return true;
+}
+
+// ---- Fenêtre « Envoyer à… » ----
+function openSendModal(adReelId) {
+  const sel = document.getElementById('sendAdReel');
+  const real = adReels.filter(a => !isExample(a));
+  sel.innerHTML = real.map(a => `<option value="${escapeAttr(a.id)}">${escapeHtml(a.label || a.id)}</option>`).join('');
+  sel.value = real.some(a => a.id === adReelId) ? adReelId : (real[0] ? real[0].id : '');
+  ['sendStudio', 'sendPerson', 'sendNote'].forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('sendFormStep').hidden = false;
+  document.getElementById('sendDoneStep').hidden = true;
+  document.getElementById('sendModalMsg').textContent = '';
+  document.getElementById('sendModalOverlay').hidden = false;
+  if (!sendsCache) loadSends(); // suggestions de studios déjà connus
+  document.getElementById('sendStudio').focus();
+}
+function closeSendModal() { document.getElementById('sendModalOverlay').hidden = true; }
+
+async function createSendFromModal() {
+  const msg = document.getElementById('sendModalMsg');
+  const adReelId = document.getElementById('sendAdReel').value;
+  const studio = document.getElementById('sendStudio').value.trim();
+  if (!studio) { msg.textContent = tr('sendsStudioRequired'); document.getElementById('sendStudio').focus(); return; }
+  if (!computeAdReelUrl(adReelId)) { msg.textContent = adReelUrlMissingText(adReels.find(a => a.id === adReelId)); return; }
+  msg.textContent = '…';
+  await loadPostgresReadScripts();
+  const { data, error } = await sendsRpc('create_adreel_send', {
+    p_ad_reel_id: adReelId, p_studio: studio,
+    p_person: document.getElementById('sendPerson').value.trim(), p_note: document.getElementById('sendNote').value,
+  });
+  if (error) { msg.textContent = /AdReel introuvable/.test(error.message) ? tr('sendsPublishFirst') : tr('errorPrefix', { message: error.message }); return; }
+  msg.textContent = '';
+  const s = { id: data.id, code: data.code, adReelId, studio };
+  const ar = adReels.find(a => a.id === adReelId);
+  const out = document.getElementById('sendLinkOut');
+  const hint = document.getElementById('sendDoneHint');
+  if (ar && ar.accessMode === 'magic') { out.value = `&r=${s.code}`; hint.textContent = tr('sendsMagicHint', { piece: out.value }); }
+  else { out.value = sendLink(s); hint.textContent = ar && ar.accessMode === 'password' ? tr('sendsDoneHintPassword') : tr('sendsDoneHint'); }
+  document.getElementById('sendDoneTitle').textContent = tr('sendsDoneTitle', { studio });
+  document.getElementById('sendFormStep').hidden = true;
+  document.getElementById('sendDoneStep').hidden = false;
+  out.select();
+  trackBackstageEvent('send_created', {});
+  loadSends(true);
+}
+
+document.getElementById('btnSendAdReel').addEventListener('click', () => openSendModal(currentAdReelId));
+document.getElementById('btnNewSend').addEventListener('click', () => openSendModal(currentAdReelId));
+document.getElementById('sendCancel').addEventListener('click', closeSendModal);
+document.getElementById('sendClose').addEventListener('click', () => { closeSendModal(); });
+document.getElementById('sendOk').addEventListener('click', createSendFromModal);
+document.getElementById('sendModalOverlay').addEventListener('click', e => { if (e.target.id === 'sendModalOverlay') closeSendModal(); });
+document.getElementById('sendModalOverlay').addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeSendModal();
+  if (e.key === 'Enter' && e.target.tagName === 'INPUT' && !document.getElementById('sendFormStep').hidden) { e.preventDefault(); createSendFromModal(); }
+});
+document.getElementById('sendCopy').addEventListener('click', async () => {
+  const input = document.getElementById('sendLinkOut');
+  try { await navigator.clipboard.writeText(input.value); document.getElementById('sendCopy').textContent = tr('copiedStatus'); setTimeout(() => { document.getElementById('sendCopy').textContent = tr('copyLink'); }, 1500); }
+  catch (e) { input.select(); }
+});
+
+// ---- Onglet Envois ----
+document.getElementById('sendsSearch').addEventListener('input', e => { sendsFilter.text = e.target.value; renderSends(); });
+document.getElementById('sendsStatusFilter').addEventListener('change', e => { sendsFilter.status = e.target.value; renderSends(); });
+document.querySelector('[data-panel="sends"]').addEventListener('change', async e => {
+  const sel = e.target.closest('[data-send-status]');
+  if (sel) await updateSend(sel.dataset.sendStatus, { status: sel.value });
+});
+document.querySelector('[data-panel="sends"]').addEventListener('click', async e => {
+  const find = id => (sendsCache && sendsCache.sends || []).find(s => s.id === id);
+  const t = e.target;
+  const toggle = t.closest('[data-send-toggle]');
+  if (toggle) { sendsOpenId = sendsOpenId === toggle.dataset.sendToggle ? null : toggle.dataset.sendToggle; renderSends(); return; }
+  const jump = t.closest('[data-send-jump]');
+  if (jump) {
+    sendsOpenId = jump.dataset.sendJump;
+    sendsFilter = { text: '', status: '', studio: '' };
+    document.getElementById('sendsSearch').value = ''; document.getElementById('sendsStatusFilter').value = '';
+    renderSends();
+    const row = document.querySelector(`#sendsList [data-send-id="${sendsOpenId}"]`);
+    if (row) row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  const copy = t.closest('[data-send-copy]');
+  if (copy) { const s = find(copy.dataset.sendCopy); if (s) copySendLink(s); return; }
+  const fu = t.closest('[data-send-followup]');
+  if (fu) { await updateSend(fu.dataset.sendFollowup, { followedUp: true }); return; }
+  const unfu = t.closest('[data-send-unfollowup]');
+  if (unfu) { await updateSend(unfu.dataset.sendUnfollowup, { followedUp: false }); return; }
+  const studio = t.closest('[data-send-studio]');
+  if (studio) { sendsFilter.studio = studio.dataset.sendStudio; renderSends(); return; }
+  const save = t.closest('[data-send-save]');
+  if (save) {
+    const row = save.closest('.sends-row');
+    const patch = {};
+    row.querySelectorAll('[data-send-field]').forEach(f => { patch[f.dataset.sendField] = f.value; });
+    if (!patch.studio || !patch.studio.trim()) { window.LayerPitchNotify.info(tr('sendsStudioRequired')); return; }
+    if (await updateSend(save.dataset.sendSave, patch)) window.LayerPitchNotify.success ? window.LayerPitchNotify.success(tr('sendsSaved')) : null;
+    return;
+  }
+  const del = t.closest('[data-send-delete]');
+  if (del) {
+    const s = find(del.dataset.sendDelete);
+    if (!s || !(await window.LayerPitchNotify.confirm(tr('sendsDeleteConfirm', { studio: s.studio }), { okLabel: tr('sendsDelete'), danger: true }))) return;
+    const { error } = await sendsRpc('delete_adreel_send', { p_id: s.id });
+    if (error) { window.LayerPitchNotify.error(tr('errorPrefix', { message: error.message })); return; }
+    sendsOpenId = null;
+    await loadSends(true);
+  }
+});
 /* ---------------- Nouvelle barre « Ressources / Créations » (01/12, étape 1, feu vert « new_nav ») ----------------
  * Validée sur maquettes par Jules-Antoine. Réservée aux comptes qui ont le feu vert (admin seulement pour l'instant), avec un bouton
  * « Revenir à l'ancienne barre » (choix mémorisé dans ce navigateur). On ne construit PAS une deuxième barre : les entrées existantes
@@ -22087,6 +22863,7 @@ function buildNewNav() {
 
   // Audience et revenus
   navMove(byTab('analytics'), body('audience'));
+  navMove(byTab('sends'), body('audience')); // Suivi des envois (23/11), à côté des Analytics
   navCreate(body('audience'), navEntry('a', 'navLinkSales', 'sales', 'navSales', 'href="mon-compte.html?section=sales"'));
   navMove(byTab('socials'), body('audience'));
 
@@ -22285,6 +23062,65 @@ function applyNavChoice() {
   navAllowed = navStored(NAV_HINT_KEY) === '1' || (isTutoMode() && NEW_NAV_IN_TUTO);
   applyNavChoice();
   Promise.resolve().then(() => { try { openFromAddress(); } catch (e) { console.error('openFromAddress', e); } });
+})();
+/* ---------------- Barre latérale : ouvrir une section dans un nouvel onglet (06/12, feu vert « nav_new_tab ») ----------------
+ * Les lignes de la barre du Backstage (Musiques, Sfx, Packs, AdReels…) sont des BOUTONS qui changent d'onglet sans changer de page :
+ * Firefox ne propose donc pas « Ouvrir dans un nouvel onglet » au clic droit. Plutôt que d'en faire des liens (une soixantaine
+ * d'endroits les repèrent comme boutons : nouvelle barre, visites guidées, recherche rapide…), on ajoute ici, sans rien toucher :
+ *   - clic droit -> petit menu « Ouvrir dans un nouvel onglet » (le même menu que les dossiers, openOrgContextMenu) ;
+ *   - Cmd/Ctrl + clic et clic molette -> nouvel onglet directement, sans changer l'onglet de la page en cours.
+ * Le nouvel onglet arrive sur layerpitch-backstage.html?tab=… que openFromAddress() (50-) sait déjà ouvrir.
+ * Les lignes grisées (« bientôt », bouton désactivé) et les lignes déjà en vrais liens (Projets, Boutique…) ne sont pas concernées.
+ * Admin seulement jusqu'au feu vert (à ouvrir depuis la page admin, Feux verts). */
+var NAV_NEW_TAB_SPECIAL = {
+  navItemAdreels: 'content',               // ligne « AdReels » de la nouvelle barre
+  navItemMontage: 'videoLibrary&sub=capture'
+};
+// Adresse de la section d'une ligne de la barre, ou null si la ligne ne s'ouvre pas dans un nouvel onglet.
+function navNewTabUrl(btn) {
+  if (!btn || btn.tagName !== 'BUTTON' || btn.disabled || btn.hidden) return null;
+  const tab = NAV_NEW_TAB_SPECIAL[btn.id] || btn.dataset.tab;
+  if (!tab) return null;
+  const q = new URLSearchParams(location.search);
+  const lang = q.get('lang');
+  return 'layerpitch-backstage.html?tab=' + tab + (lang ? '&lang=' + encodeURIComponent(lang) : '');
+}
+function navNewTabTarget(e) {
+  if (isTutoMode() || !flagOpen('nav_new_tab')) return null;
+  const sidebar = navSidebar();
+  const btn = e.target.closest && e.target.closest('.nav-item');
+  if (!sidebar || !btn || !sidebar.contains(btn)) return null;
+  const url = navNewTabUrl(btn);
+  return url ? { btn, url } : null;
+}
+function navOpenInNewTab(url) { window.open(url, '_blank', 'noopener'); }
+
+(function wireNavNewTab() {
+  const sidebar = navSidebar();
+  if (!sidebar) return;
+  sidebar.addEventListener('contextmenu', e => {
+    const t = navNewTabTarget(e);
+    if (!t) return;
+    e.preventDefault();
+    openOrgContextMenu(e.clientX, e.clientY, [{ label: tr('navOpenNewTab'), run: () => navOpenInNewTab(t.url) }]);
+  });
+  // Phase de capture : l'écouteur du bouton (changement d'onglet) ne reçoit pas ce clic.
+  sidebar.addEventListener('click', e => {
+    if (!(e.metaKey || e.ctrlKey) || e.button !== 0) return;
+    const t = navNewTabTarget(e);
+    if (!t) return;
+    e.preventDefault(); e.stopPropagation();
+    navOpenInNewTab(t.url);
+  }, true);
+  // Clic molette : pas de défilement automatique, puis ouverture au relâchement.
+  sidebar.addEventListener('mousedown', e => { if (e.button === 1 && navNewTabTarget(e)) e.preventDefault(); });
+  sidebar.addEventListener('auxclick', e => {
+    if (e.button !== 1) return;
+    const t = navNewTabTarget(e);
+    if (!t) return;
+    e.preventDefault();
+    navOpenInNewTab(t.url);
+  });
 })();
 /* ---------------- Visites guidées et leçons avec la nouvelle barre (03/12, feu vert « new_nav ») ----------------
  * La nouvelle barre et les pages encadrées déplacent des entrées, en renomment, et n'affichent qu'une rubrique à la fois. Les leçons et visites

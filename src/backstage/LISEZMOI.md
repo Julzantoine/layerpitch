@@ -72,7 +72,9 @@ Les fichiers sont des **tranches de la même page**, collées dans l'ordre de le
 | 45-exemples.js | exemples préchargés (4/11) : ajout au chargement, étiquette « Exemple », garde-fous (fichiers, protection, copie, pages publiques), « Retirer les exemples » |
 | 46-questions-de-profil.js | questions de profil en fin de visite (4/11), « Tes essentiels » en tête du menu Tutoriel, bouton « autre voie » |
 | 50-nouvelle-barre.js | nouvelle barre latérale « Ressources / Créations » (01/12, feu vert new_nav) : déplace les entrées existantes en sections repliables, retour à l'ancienne barre ; en-tête de la page AdReels (étape 2) |
+| 50a-barre-nouvel-onglet.js | barre latérale : clic droit « Ouvrir dans un nouvel onglet », Cmd/Ctrl + clic et clic molette (feu vert `nav_new_tab`) |
 | 51-visites-nouvelle-barre.js | visites guidées et leçons adaptées à la nouvelle barre (textes « …Nav », onglets des pages encadrées, visite générale dans son ordre) |
+| 50-envois.js | suivi des envois : « Envoyer à… » (lien par destinataire), onglet Envois, liste à relancer (23/11) |
 | 90-fin.html | fin du script principal, petit script de fin, fermeture de la page |
 
 Après modification : `npm run build` (et `npm run bump-version` si un `.js` servi aux navigateurs a changé).

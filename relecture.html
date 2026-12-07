@@ -10,17 +10,46 @@
   @media (prefers-color-scheme: light) { :root { --bg: #f3f4f6; --card: #fff; --border: #d9dce1; --text: #1d2026; --dim: #667; --accent: #2f80c0; } }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif; }
-  .page { max-width: 880px; margin: 0 auto; padding: 20px 16px 48px; }
+  .page { max-width: 1180px; margin: 0 auto; padding: 20px 16px 48px; }
   h1 { font-size: 20px; margin: 0 0 2px; }
   .sub { color: var(--dim); font-size: 13px; margin-bottom: 14px; }
   .empty { padding: 40px 16px; text-align: center; color: var(--dim); }
   .vwrap { position: relative; background: #000; border-radius: 10px; overflow: hidden; }
   .vwrap video { display: block; width: 100%; max-height: 62vh; background: #000; }
-  .strip { position: relative; height: 22px; margin: 6px 2px 0; border-radius: 4px; background: var(--card); border: 1px solid var(--border); }
-  .strip .dot { position: absolute; top: 3px; width: 12px; height: 14px; margin-left: -6px; padding: 0; border: 0; border-radius: 3px 3px 3px 0; background: var(--accent); cursor: pointer; }
-  .strip .dot.resolved { background: var(--dim); opacity: .6; }
-  .strip .dot.sel { outline: 2px solid var(--text); }
-  .strip .head { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--text); opacity: .75; pointer-events: none; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 20px; align-items: start; }
+  @media (min-width: 960px) { .layout { grid-template-columns: minmax(0, 1fr) 340px; } .side > .card { margin-top: 0; max-height: calc(100vh - 40px); overflow-y: auto; } .side { position: sticky; top: 20px; } }
+  /* Une seule frise, à la SoundCloud : la forme d'onde EST la barre de lecture, les remarques sont posées dessus. */
+  .timeline { margin-top: 10px; }
+  .player { display: flex; align-items: center; gap: 10px; }
+  .player .ctl { flex: none; width: 42px; height: 42px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
+  .player .ctl.play { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .player .ctl.mute { width: 32px; height: 32px; }
+  .player svg { width: 18px; height: 18px; fill: currentColor; }
+  .wave { position: relative; flex: 1; min-width: 0; height: 78px; cursor: pointer; }
+  .wave canvas { display: block; width: 100%; height: 100%; }
+  .wave .range { position: absolute; top: 0; height: 52px; background: var(--accent); opacity: .18; pointer-events: none; }
+  .wave .range.sel { opacity: .34; }
+  .wave .range.draft { background: var(--text); opacity: .22; min-width: 2px; }
+  .wave .time { position: absolute; top: 34px; font-size: 11px; font-variant-numeric: tabular-nums; background: var(--bg); color: var(--text); padding: 0 4px; border-radius: 3px; pointer-events: none; }
+  .wave .time.cur { left: 0; } .wave .time.dur { right: 0; }
+  .pins { position: absolute; left: 0; right: 0; top: 43px; height: 20px; pointer-events: none; }
+  .av { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: #fff; font-size: 10px; font-weight: 700; line-height: 1; flex: none; }
+  .pins button.av { position: absolute; top: 0; margin-left: -10px; padding: 0; border: 1px solid var(--bg); pointer-events: auto; }
+  .pins button.resolved { opacity: .4; }
+  .pins button[aria-pressed="true"] { transform: scale(1.35); border-color: var(--text); opacity: 1; z-index: 1; }
+  .note { position: relative; height: 34px; margin-top: 4px; }
+  .note .bubble { position: absolute; top: 0; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; font-size: 13px; }
+  .note b { color: var(--dim); margin-right: 8px; }
+  .compose { display: flex; gap: 8px; align-items: flex-start; }
+  .compose textarea { min-height: 40px; height: 40px; flex: 1; }
+  .compose textarea:focus { height: 72px; }
+  .compose button { flex: none; height: 40px; }
+  @media (max-width: 520px) { .compose { flex-direction: column; align-items: stretch; } .compose textarea { flex: none; } }
+  .when { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; font-size: 13px; }
+  .when .chip { border: 1px solid var(--accent); color: var(--accent); border-radius: 999px; padding: 2px 10px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .filters { display: flex; gap: 4px; margin-bottom: 4px; }
+  .filters button { font-size: 12px; padding: 3px 10px; }
+  .filters button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
   .lp-video-versions { margin: 10px 0 4px; }
   .status { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0; font-size: 13px; color: var(--dim); }
   .pill { padding: 2px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--text); font-size: 12px; }
@@ -48,6 +77,13 @@
   .cm .rform { margin: 8px 0 0 14px; }
   .linkbtn { background: none; border: 0; color: var(--accent); padding: 0; font-size: 12px; }
   .err { color: var(--warn); font-size: 13px; margin-top: 6px; min-height: 1em; }
+  /* Relecture d'un morceau (23/11) : le lecteur LayerPitch, puis l'état entendu à chaque remarque. */
+  .track-host { margin-top: 4px; }
+  .cm .where { color: var(--text); }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+  .chip { font-size: 11px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--dim); }
+  .listen { background: none; border: 1px solid var(--accent); color: var(--accent); border-radius: 999px; padding: 1px 10px; font-size: 12px; }
+  .snap { color: var(--dim); font-size: 12px; }
   .foot { text-align: center; color: var(--dim); font-size: 12px; margin-top: 36px; }
   .foot a { color: inherit; }
 </style>
@@ -55,9 +91,10 @@
 <body>
 <div class="page" id="page"><div class="empty">…</div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script src="layerpitch-i18n.js?v=1796681035263"></script>
-<script src="api/supabase-client.js?v=1796681035263"></script>
-<script src="layerpitch-video-versions.js?v=1796681035263"></script>
+<script src="layerpitch-i18n.js?v=1796682162594"></script>
+<script src="api/supabase-client.js?v=1796682162594"></script>
+<script src="layerpitch-video-versions.js?v=1796682162594"></script>
+<script src="layerpitch-review-state.js?v=1796682162594"></script>
 <script>
 // relecture.html — page de relecture d'un montage vidéo pour un CLIENT, sans compte (9/11/2026, idée Pibox ; décisions de Jules-Antoine :
 // un lien par montage, tout porteur du lien peut commenter en donnant un prénom, le client peut valider ou demander des modifs).
@@ -67,6 +104,10 @@
 // 10 essais ratés par 10 minutes. Désactivé ou renouvelé, l'ancien lien affiche simplement « plus actif ».
 // Page PUBLIQUE : jamais de compte demandé, jamais derrière un accès protégé (règle du 06/09). Tout passe par les fonctions serveur
 // get_video_review_access / get_video_review / add_video_review_comment / set_video_review_decision (migration 20261109030000).
+// Morceau (23/11, migration 20261123010000) : même adresse /relecture/<nom>, get_review_access dit s'il s'agit d'une vidéo ou d'un
+// MORCEAU. Pour un morceau : le lecteur LayerPitch (player.js, chargé seulement ici), chaque remarque part avec l'instant ET l'état du
+// lecteur (wrapper.lpReview.state()), et « Écouter ici » remet le lecteur dans cet état. Un lien = un client : on ne voit que les
+// remarques de ce lien. Le compositeur est prévenu (Edge Function review-notify : après une remarque, et en quittant la page).
 const params = new URLSearchParams(location.search);
 const SLUG = params.get('s') || '';
 // Restaure la belle adresse dans la barre (404.html l'a passée en __pretty), clé comprise.
@@ -96,6 +137,10 @@ const setName = n => { try { localStorage.setItem(NAME_KEY, n); } catch (e) { /*
 
 const root = document.getElementById('page');
 let data = null, video = null, wrap = null, mounted = null, selectedId = null, busy = false;
+let draft = null; // instant visé par la remarque en cours : { t, end } — figé dès qu'on commence à écrire
+let filter = 'open';
+const stamp = c => fmt(c.t) + (c.tEnd != null ? ' – ' + fmt(c.tEnd) : '');
+const now = () => Math.round((video.currentTime || 0) * 100) / 100;
 // Une ancienne révision (« key@rang ») s'écoute comme une version, mais remarques et décisions vont à sa version (le serveur ne connaît que celle-là).
 const baseKey = k => String(k || 'original').split('@')[0];
 const versionKey = () => baseKey(mounted && mounted.current() ? mounted.current().key : 'original');
@@ -116,7 +161,13 @@ function withRevisions(d) {
   });
   return Object.assign({}, d, { versions: out });
 }
-async function load() { return withRevisions(await rpc('get_video_review', { p_slug: SLUG, p_secret: SECRET })); }
+let KIND = 'video';
+async function load() {
+  if (KIND === 'track') return rpc('get_track_review', { p_slug: SLUG, p_secret: SECRET });
+  return withRevisions(await rpc('get_video_review', { p_slug: SLUG, p_secret: SECRET }));
+}
+const loaded = d => !!d && (KIND === 'track' ? !!d.trackId : (d.versions || []).length > 0);
+const showKind = () => (KIND === 'track' ? showTrack() : show());
 
 // Lien protégé par mot de passe : un petit formulaire, le mot de passe n'est gardé qu'en mémoire (jamais dans l'adresse).
 function askPassword(msg) {
@@ -131,8 +182,8 @@ function askPassword(msg) {
     const err = document.getElementById('pwErr');
     let d = null;
     try { d = await load(); } catch (e) { err.textContent = /essais|throttled/i.test((e && (e.message + (e.hint || ''))) || '') ? tr('reviewThrottled') : tr('reviewSendFailed', { error: e.message }); return; }
-    if (!d || !(d.versions || []).length) { err.textContent = tr('reviewPasswordWrong'); input.select(); return; }
-    data = d; await show();
+    if (!loaded(d)) { err.textContent = tr('reviewPasswordWrong'); input.select(); return; }
+    data = d; await showKind();
   });
 }
 
@@ -141,13 +192,15 @@ async function start() {
   const unavailable = key => { root.innerHTML = `<div class="empty">${esc(tr(key || 'reviewUnavailable'))}</div>`; };
   if (!SLUG) { unavailable(); return; }
   let access = null;
-  try { access = await rpc('get_video_review_access', { p_slug: SLUG }); } catch (e) { access = null; }
+  try { access = await rpc('get_review_access', { p_slug: SLUG }); }
+  catch (e) { try { access = await rpc('get_video_review_access', { p_slug: SLUG }); } catch (e2) { access = null; } } // base pas encore migrée
   if (!access) { unavailable(); return; }
+  KIND = access.kind === 'track' ? 'track' : 'video';
   if (access.mode === 'password') { askPassword(); return; }
   if (!SECRET) { unavailable('reviewKeyMissing'); return; }
   try { data = await load(); } catch (e) { data = null; }
-  if (!data || !(data.versions || []).length) { unavailable(); return; }
-  await show();
+  if (!loaded(data)) { unavailable(); return; }
+  await showKind();
 }
 
 async function show() {
@@ -155,18 +208,29 @@ async function show() {
   root.innerHTML = `
     <h1>${esc(data.title || '')}</h1>
     <div class="sub">${esc(tr('reviewIntro'))}</div>
-    <div class="vwrap" id="vwrap"><video id="vid" controls playsinline preload="auto"></video></div>
-    <div class="strip" id="strip"></div>
-    <div class="status" id="status"></div>
-    <div class="card" id="decision"></div>
-    <div class="card" id="form"></div>
-    <div class="card"><h2>${esc(tr('reviewComments'))}</h2><div id="list"></div></div>
+    <div class="layout">
+      <div>
+        <div class="vwrap" id="vwrap"><video id="vid" playsinline preload="auto"></video></div>
+        <div class="timeline">
+          <div class="player">
+            <button type="button" class="ctl play" id="playBtn"></button>
+            <div class="wave" id="strip"><canvas id="waveCv"></canvas><div id="marks"></div><div class="pins" id="pins"></div><span class="time cur" id="tCur">0:00</span><span class="time dur" id="tDur"></span></div>
+            <button type="button" class="ctl mute" id="muteBtn"></button>
+          </div>
+          <div class="note" id="note" aria-live="polite"></div>
+        </div>
+        <div class="card" id="form"></div>
+        <div class="status" id="status"></div>
+        <div class="card" id="decision"></div>
+      </div>
+      <div class="side"><div class="card"><h2>${esc(tr('reviewComments'))}</h2><div class="filters" id="filters"></div><div id="list"></div></div></div>
+    </div>
     <div class="foot">${esc(tr('reviewFooter'))} <a href="https://layerpitch.com" target="_blank" rel="noopener">LayerPitch</a></div>`;
   video = document.getElementById('vid'); wrap = document.getElementById('vwrap');
   // Même lecteur que les pages publiques : vidéo muette + son de la version choisie, synchronisés, menu de version, bascule A/B, étiquettes.
   mounted = await window.LayerPitchVideoVersions.mount(video, wrap, {
     montageId: SLUG, defaultKey: 'original', tr, ab: true, load: async () => data,
-    onVersionChange: () => { selectedId = null; renderAll(); }
+    onVersionChange: () => { selectedId = null; draft = null; renderAll(); loadWave(); }
   });
   if (!mounted) { root.innerHTML = `<div class="empty">${esc(tr('reviewUnavailable'))}</div>`; return; }
   // Touche B : bascule A/B (sauf pendant qu'on écrit une remarque).
@@ -177,37 +241,134 @@ async function show() {
     ev.preventDefault(); mounted.toggleAB();
   });
   video.addEventListener('timeupdate', moveHead);
+  video.addEventListener('seeked', moveHead);
+  video.addEventListener('loadedmetadata', renderStrip);
+  // Plus de barre native : lecture, son et déplacement passent par cette frise (la piste son suit la vidéo, comme avant).
+  const playBtn = document.getElementById('playBtn'), muteBtn = document.getElementById('muteBtn');
+  const toggle = () => { if (video.paused) { const p = video.play(); if (p && p.catch) p.catch(() => {}); } else video.pause(); };
+  const icons = () => {
+    playBtn.innerHTML = icon(video.paused ? 'M7 4l13 8-13 8z' : 'M6 4h4v16H6zM14 4h4v16h-4z'); playBtn.setAttribute('aria-label', tr(video.paused ? 'reviewPlay' : 'reviewPause'));
+    muteBtn.innerHTML = icon('M4 9h4l5-4v14l-5-4H4z' + (video.muted ? 'M15 9l6 6-1.4 1.4-6-6zM19.6 8.6L21 10l-6 6-1.4-1.4z' : 'M16 8.5a5 5 0 010 7v-2a3 3 0 000-3z')); muteBtn.setAttribute('aria-label', tr(video.muted ? 'reviewUnmute' : 'reviewMute'));
+  };
+  playBtn.addEventListener('click', toggle); video.addEventListener('click', toggle);
+  muteBtn.addEventListener('click', () => { video.muted = !video.muted; icons(); });
+  ['play', 'pause', 'ended', 'volumechange'].forEach(e => video.addEventListener(e, icons));
+  icons();
+  window.addEventListener('resize', drawWave);
+  loadWave();
+  document.getElementById('strip').addEventListener('click', ev => {
+    const r = ev.currentTarget.getBoundingClientRect(), total = Number(ev.currentTarget.dataset.total) || 5;
+    try { video.currentTime = Math.max(0, Math.min(total, (ev.clientX - r.left) / r.width * total)); } catch (e) { /* pas encore chargée */ }
+  });
   renderAll();
   // Les remarques des autres relecteurs et les réponses arrivent sans recharger la page.
   setInterval(async () => { if (busy || document.hidden) return; try { const d = await load(); if (d) { data = d; renderAll(); } } catch (e) { /* hors ligne : on réessaiera */ } }, 20000);
+}
+
+const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+// Pastille d'auteur : initiale, couleur stable tirée du prénom (pas de photo : le client n'a pas de compte).
+const TINTS = ['#2f80c0', '#3a9d6a', '#7a68b8', '#4d8f99', '#a05a7c', '#6b7787'];
+const tint = name => TINTS[[...String(name)].reduce((n, ch) => n + ch.codePointAt(0), 0) % TINTS.length];
+const initial = name => esc(([...String(name).trim()][0] || '?').toUpperCase());
+
+// Forme d'onde de la musique écoutée. Si le fichier ne se lit pas, la frise reste une rangée de petits traits.
+const waveCache = {};
+let peaks = null;
+async function loadWave() {
+  const v = mounted && mounted.current();
+  const url = v && v.url, AC = window.AudioContext || window.webkitAudioContext;
+  peaks = url ? waveCache[url] || null : null;
+  drawWave();
+  if (!url || peaks || !AC) return;
+  try {
+    const buf = await (await fetch(url)).arrayBuffer();
+    const ac = new AC(), audio = await ac.decodeAudioData(buf);
+    if (ac.close) ac.close();
+    const d = audio.getChannelData(0), N = 600, step = Math.max(1, Math.floor(d.length / N)), out = [];
+    for (let i = 0; i < N; i++) { let sum = 0, n = 0; for (let j = i * step; j < (i + 1) * step && j < d.length; j += 16) { sum += d[j] * d[j]; n++; } out.push(n ? Math.sqrt(sum / n) : 0); }
+    const max = Math.max(...out) || 1;
+    waveCache[url] = out.map(x => x / max);
+    if (mounted.current().url === url) { peaks = waveCache[url]; drawWave(); }
+  } catch (e) { /* forme d'onde indisponible */ }
+}
+function drawWave() {
+  const cv = document.getElementById('waveCv');
+  if (!cv || !cv.clientWidth) return;
+  const g = cv.getContext('2d');
+  if (!g) return;
+  const w = cv.clientWidth, h = cv.clientHeight, dpr = window.devicePixelRatio || 1;
+  cv.width = w * dpr; cv.height = h * dpr; g.scale(dpr, dpr);
+  const total = Number(document.getElementById('strip').dataset.total) || 5, done = (video.currentTime || 0) / total * w;
+  const css = getComputedStyle(document.documentElement), on = css.getPropertyValue('--accent').trim(), off = css.getPropertyValue('--dim').trim();
+  for (let x = 0; x < w; x += 3) {
+    const a = peaks ? peaks[Math.floor(x / w * peaks.length)] : 0.08, up = Math.max(2, a * 50), down = Math.max(1, a * 22);
+    g.fillStyle = x < done ? on : off;
+    g.globalAlpha = 1; g.fillRect(x, 52 - up, 2, up);
+    g.globalAlpha = .45; g.fillRect(x, 53, 2, down);
+  }
 }
 
 function renderAll() { renderStatus(); renderDecision(); renderForm(); renderList(); renderStrip(); }
 
 function commentsOfVersion() { return (data.comments || []).filter(c => c.versionKey === versionKey()); }
 
+// Remarques de la version, dans l'ordre de la vidéo.
+function topComments() { return commentsOfVersion().filter(c => !c.parentId).sort((a, b) => Number(a.t) - Number(b.t) || String(a.createdAt).localeCompare(String(b.createdAt))); }
+let noteId = null, lastHead = -1;
+
 function renderStrip() {
-  const strip = document.getElementById('strip');
+  const strip = document.getElementById('strip'), pins = document.getElementById('pins');
   const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
-  const top = commentsOfVersion().filter(c => !c.parentId);
-  const total = Math.max(dur, ...top.map(c => Number(c.t) + 1), 5);
+  const top = topComments();
+  const total = dur || Math.max(...top.map(c => Number(c.tEnd != null ? c.tEnd : c.t) + 1), 5);
+  const pct = t => Math.min(100, Number(t) / total * 100).toFixed(2) + '%';
   strip.dataset.total = total;
-  strip.innerHTML = top.map(c => `<button type="button" class="dot${c.resolved ? ' resolved' : ''}${c.id === selectedId ? ' sel' : ''}" data-id="${esc(c.id)}" style="left:${(Number(c.t) / total * 100).toFixed(2)}%" title="${esc(c.author)} — ${fmt(c.t)}"></button>`).join('') + '<div class="head" id="head"></div>';
-  strip.querySelectorAll('.dot').forEach(b => b.addEventListener('click', () => focusComment(b.dataset.id)));
+  document.getElementById('tDur').textContent = dur ? fmt(dur) : '';
+  const span = (a, b, cls) => `<div class="range ${cls}" style="left:${pct(a)};width:${pct(Math.max(0, b - a))}"></div>`;
+  document.getElementById('marks').innerHTML = top.filter(c => c.tEnd != null).map(c => span(Number(c.t), Number(c.tEnd), c.id === noteId ? 'sel' : '')).join('')
+    + (draft ? span(draft.t, draft.end != null ? draft.end : draft.t, 'draft') : '');
+  pins.innerHTML = top.map(c => `<button type="button" class="av${c.resolved ? ' resolved' : ''}" data-id="${esc(c.id)}" aria-pressed="${c.id === noteId}" style="left:${pct(c.t)};background:${tint(c.author)}" aria-label="${esc(c.author + ' — ' + stamp(c))}">${initial(c.author)}</button>`).join('');
+  pins.querySelectorAll('button').forEach(b => {
+    b.addEventListener('click', ev => { ev.stopPropagation(); focusComment(b.dataset.id); });
+    b.addEventListener('mouseenter', () => showNote(b.dataset.id));
+  });
   moveHead();
 }
+// Sous la frise : la remarque que la lecture vient d'atteindre (ou celle qu'on a choisie).
+function showNote(id) {
+  noteId = id;
+  const c = topComments().find(x => x.id === id), el = document.getElementById('note');
+  const html = c ? `<div class="bubble"><b>${esc(c.author)}</b>${esc(c.body)}</div>` : '';
+  if (el.dataset.html !== html) {
+    el.dataset.html = html; el.innerHTML = html;
+    // La bulle se place sous sa pastille, sans sortir de la page.
+    const pin = [...document.querySelectorAll('#pins button')].find(b => b.dataset.id === id), bubble = el.firstElementChild;
+    if (pin && bubble) {
+      const box = el.getBoundingClientRect(), x = pin.getBoundingClientRect().left - box.left + 10;
+      bubble.style.left = Math.max(0, Math.min(box.width - bubble.offsetWidth, x - bubble.offsetWidth / 2)) + 'px';
+    }
+  }
+  document.querySelectorAll('#pins button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
+}
 function moveHead() {
-  const strip = document.getElementById('strip'), head = document.getElementById('head');
-  if (!strip || !head) return;
-  const total = Number(strip.dataset.total) || 5;
-  head.style.left = Math.min(100, (video.currentTime || 0) / total * 100) + '%';
-  if (Number.isFinite(video.duration) && video.duration > 0 && Math.abs(video.duration - total) > 0.5 && video.duration > total) renderStrip();
+  if (!document.getElementById('strip')) return;
+  const t = video.currentTime || 0;
+  document.getElementById('tCur').textContent = fmt(t);
+  drawWave();
+  // Ne change la remarque affichée que quand la tête avance, pour laisser celle choisie au clic.
+  if (Math.abs(t - lastHead) < 0.01) { showNote(noteId); return; }
+  lastHead = t;
+  let id = null;
+  topComments().forEach(c => { if (t >= Number(c.t) - 0.1) id = c.id; });
+  showNote(id);
 }
 function focusComment(id) {
   const c = (data.comments || []).find(x => x.id === id);
   if (!c) return;
   selectedId = id;
-  try { video.currentTime = Number(c.t); } catch (e) { /* pas encore chargée */ }
+  if (c.resolved && filter === 'open') filter = 'all';
+  try { video.pause(); video.currentTime = Number(c.t); } catch (e) { /* pas encore chargée */ }
+  lastHead = Number(c.t); noteId = id;
   renderStrip(); renderList();
   const el = document.querySelector('.cm[data-id="' + id + '"]');
   if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -241,27 +402,67 @@ async function decide(decision) {
   busy = false; renderAll();
 }
 
+// L'instant visé : suit la lecture tant qu'on n'a rien commencé, puis reste figé.
+function renderWhen() {
+  const el = document.getElementById('when');
+  if (!el) return;
+  const state = draft ? 'f' + draft.t + '/' + draft.end : 'live';
+  if (el.dataset.state !== state) {
+    el.dataset.state = state;
+    el.innerHTML = `<span class="chip" id="whenChip"></span>` + (draft
+      ? `<button type="button" class="linkbtn" data-w="end">${esc(tr(draft.end != null ? 'reviewMoveEnd' : 'reviewSetEnd'))}</button>
+         <button type="button" class="linkbtn" data-w="start">${esc(tr('reviewMoveStart'))}</button>
+         <button type="button" class="linkbtn" data-w="clear">${esc(tr('reviewClearTime'))}</button>
+         <span class="err" id="whenErr"></span>`
+      : `<span style="color:var(--dim)">${esc(tr('reviewFreezeHint'))}</span>`);
+    el.querySelectorAll('[data-w]').forEach(b => b.addEventListener('click', () => {
+      const t = now(), err = document.getElementById('whenErr');
+      video.pause();
+      if (b.dataset.w === 'clear') draft = null;
+      else if (b.dataset.w === 'start') draft = { t, end: draft.end != null && draft.end > t ? draft.end : null };
+      else if (t > draft.t + 0.5) draft = { t: draft.t, end: t };
+      else { err.textContent = tr('reviewEndBeforeStart'); return; }
+      renderWhen(); renderStrip();
+    }));
+  }
+  const at = draft ? stamp({ t: draft.t, tEnd: draft.end }) : fmt(video.currentTime);
+  document.getElementById('whenChip').textContent = at;
+  document.getElementById('atBtn').textContent = tr('reviewCommentAt', { t: at });
+}
+
 function renderForm() {
   const el = document.getElementById('form');
-  if (el.dataset.ready) { document.getElementById('atBtn').textContent = tr('reviewCommentAt', { t: fmt(video.currentTime) }); return; }
+  if (el.dataset.ready) { renderWhen(); return; }
   el.dataset.ready = '1';
   el.innerHTML = `<div class="row" style="margin-bottom:8px"><label for="nameInput" style="color:var(--dim);font-size:13px">${esc(tr('reviewYourName'))}</label>
       <input type="text" id="nameInput" maxlength="40" autocomplete="given-name" placeholder="${esc(tr('reviewNamePlaceholder'))}" value="${esc(getName())}" style="max-width:220px"></div>
-    <textarea id="cmText" maxlength="2000" placeholder="${esc(tr('reviewCommentPlaceholder'))}"></textarea>
-    <div class="row" style="margin-top:8px"><button type="button" class="primary" id="atBtn"></button><span class="err" id="cmErr"></span></div>`;
-  document.getElementById('atBtn').textContent = tr('reviewCommentAt', { t: fmt(video.currentTime) });
+    <div class="when" id="when"></div>
+    <div class="compose"><textarea id="cmText" rows="1" maxlength="2000" placeholder="${esc(tr('reviewCommentPlaceholder'))}"></textarea><button type="button" class="primary" id="atBtn"></button></div>
+    <div class="err" id="cmErr"></div>`;
+  renderWhen();
   document.getElementById('nameInput').addEventListener('input', e => setName(e.target.value));
-  const upd = () => { const b = document.getElementById('atBtn'); if (b) b.textContent = tr('reviewCommentAt', { t: fmt(video.currentTime) }); };
-  video.addEventListener('timeupdate', upd); video.addEventListener('seeked', upd);
+  video.addEventListener('timeupdate', renderWhen); video.addEventListener('seeked', renderWhen);
+  // Dès qu'on commence à écrire : pause, et l'instant est retenu (il ne bouge plus, même si on relit le passage).
+  const text = document.getElementById('cmText');
+  const freeze = () => {
+    video.pause();
+    if (draft && (text.value.trim() || draft.end != null)) return;
+    draft = { t: now(), end: null };
+    renderWhen(); renderStrip();
+  };
+  text.addEventListener('focus', freeze);
+  text.addEventListener('input', () => { if (!draft) freeze(); });
   document.getElementById('atBtn').addEventListener('click', async () => {
-    const name = document.getElementById('nameInput').value.trim(), text = document.getElementById('cmText').value.trim(), err = document.getElementById('cmErr');
+    const name = document.getElementById('nameInput').value.trim(), body = text.value.trim(), err = document.getElementById('cmErr');
     if (!name) { err.textContent = tr('reviewNameNeeded'); document.getElementById('nameInput').focus(); return; }
-    if (!text) { err.textContent = tr('reviewCommentEmpty'); return; }
+    if (!body) { err.textContent = tr('reviewCommentEmpty'); return; }
     busy = true; err.textContent = '';
     try {
-      const r = await rpc('add_video_review_comment', { p_slug: SLUG, p_secret: SECRET, p_version_key: versionKey(), p_t: Math.round((video.currentTime || 0) * 100) / 100, p_author: name, p_body: text, p_parent_id: null });
+      const args = { p_slug: SLUG, p_secret: SECRET, p_version_key: versionKey(), p_t: draft ? draft.t : now(), p_author: name, p_body: body, p_parent_id: null };
+      if (draft && draft.end != null) args.p_t_end = draft.end; // envoyé seulement pour un passage
+      const r = await rpc('add_video_review_comment', args);
       if (r && r.ok === false) throw new Error(tr('reviewUnavailable'));
-      document.getElementById('cmText').value = '';
+      text.value = ''; draft = null;
       data = (await load()) || data;
     } catch (e) { err.textContent = tr('reviewSendFailed', { error: e.message }); }
     busy = false; renderAll();
@@ -271,17 +472,23 @@ function renderForm() {
 function renderList() {
   const el = document.getElementById('list');
   const all = data.comments || [];
-  const top = commentsOfVersion().filter(c => !c.parentId).sort((a, b) => Number(a.t) - Number(b.t) || String(a.createdAt).localeCompare(String(b.createdAt)));
-  if (!top.length) { el.innerHTML = `<div style="color:var(--dim)">${esc(tr('reviewNoComments'))}</div>`; return; }
-  const draft = {}; el.querySelectorAll('.rform textarea').forEach(t => { draft[t.dataset.for] = t.value; }); // texte en cours de réponse : conservé quand la liste se rafraîchit
+  const every = topComments();
+  const keep = { open: c => !c.resolved, done: c => !!c.resolved, all: () => true };
+  const filters = document.getElementById('filters');
+  filters.innerHTML = [['open', 'reviewFilterOpen'], ['done', 'reviewFilterDone'], ['all', 'reviewFilterAll']].map(([k, label]) =>
+    `<button type="button" data-f="${k}" aria-pressed="${filter === k}">${esc(tr(label))} (${every.filter(keep[k]).length})</button>`).join('');
+  filters.querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => { filter = b.dataset.f; renderList(); }));
+  const top = every.filter(keep[filter]);
+  if (!top.length) { el.innerHTML = `<div style="color:var(--dim);padding-top:8px">${esc(tr(every.length ? 'reviewNoneInFilter' : 'reviewNoComments'))}</div>`; return; }
+  const typed = {}; el.querySelectorAll('.rform:not([hidden]) textarea').forEach(t => { typed[t.dataset.for] = t.value; }); // texte en cours de réponse : conservé quand la liste se rafraîchit
   el.innerHTML = top.map(c => {
     const replies = all.filter(r => r.parentId === c.id);
     return `<div class="cm${c.resolved ? ' resolved' : ''}" data-id="${esc(c.id)}">
-      <div class="meta"><button type="button" class="t" data-seek="${esc(c.id)}">${fmt(c.t)}</button><span class="who">${esc(c.author)}</span>${c.resolved ? `<span>✓ ${esc(tr('reviewResolved'))}</span>` : ''}</div>
+      <div class="meta"><span class="av" style="background:${tint(c.author)}">${initial(c.author)}</span><button type="button" class="t" data-seek="${esc(c.id)}">${esc(stamp(c))}</button><span class="who">${esc(c.author)}</span>${c.resolved ? `<span>✓ ${esc(tr('reviewResolved'))}</span>` : ''}</div>
       <div class="body">${esc(c.body)}</div>
       ${replies.map(r => `<div class="reply"><div class="meta"><span class="who">${esc(r.author)}</span></div><div class="body">${esc(r.body)}</div></div>`).join('')}
       <div style="margin-top:4px"><button type="button" class="linkbtn" data-reply="${esc(c.id)}">${esc(tr('reviewReply'))}</button></div>
-      <div class="rform" data-form="${esc(c.id)}" ${draft[c.id] != null ? '' : 'hidden'}><textarea data-for="${esc(c.id)}" maxlength="2000" placeholder="${esc(tr('reviewReplyPlaceholder'))}">${esc(draft[c.id] || '')}</textarea>
+      <div class="rform" data-form="${esc(c.id)}" ${typed[c.id] != null ? '' : 'hidden'}><textarea data-for="${esc(c.id)}" maxlength="2000" placeholder="${esc(tr('reviewReplyPlaceholder'))}">${esc(typed[c.id] || '')}</textarea>
         <div class="row" style="margin-top:6px"><button type="button" class="primary" data-send="${esc(c.id)}">${esc(tr('reviewSend'))}</button><span class="err" data-err="${esc(c.id)}"></span></div></div>
     </div>`;
   }).join('');
@@ -296,6 +503,156 @@ function renderList() {
     try { const r = await rpc('add_video_review_comment', { p_slug: SLUG, p_secret: SECRET, p_version_key: versionKey(), p_t: 0, p_author: name, p_body: text, p_parent_id: id }); if (r && r.ok === false) throw new Error(tr('reviewUnavailable')); data = (await load()) || data; }
     catch (e) { err.textContent = tr('reviewSendFailed', { error: e.message }); busy = false; return; }
     busy = false; renderAll();
+  }));
+}
+
+// ===================== Relecture d'un MORCEAU (23/11) =====================
+let row = null, snap = null, posted = false;
+const lang = () => document.documentElement.lang || 'fr';
+// Fichiers du lecteur, chargés seulement pour un morceau, à côté des scripts déjà présents (même version ?v=).
+function assetUrl(file) {
+  const ref = document.querySelector('script[src*="layerpitch-i18n.js"]');
+  const v = ((ref && ref.src) || '').match(/[?&]v=([^&]+)/);
+  const u = new URL(file, (ref && ref.src) || location.href);
+  if (v && !/^https?:/.test(file)) u.searchParams.set('v', v[1]);
+  return u.href;
+}
+function loadScript(src, integrity) {
+  return new Promise((res, rej) => { const s = document.createElement('script'); if (integrity) { s.integrity = integrity; s.crossOrigin = 'anonymous'; } s.src = src; s.onload = res; s.onerror = () => rej(new Error(src)); document.head.appendChild(s); });
+}
+async function loadPlayer() {
+  if (window.LayerPlayerCore) return;
+  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = assetUrl('player.css'); document.head.appendChild(css);
+  await loadScript('https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js', 'sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi').catch(() => null); // OGG sur Safari
+  for (const f of ['player.js', 'api/tracks.js', 'api/sfx.js']) await loadScript(assetUrl(f));
+}
+const liveState = () => (row && row.lpReview ? row.lpReview.state() : { t: 0 });
+function stateLine(st) {
+  const d = window.LayerPitchReviewState.describe(st, lang());
+  return `<span class="where">${esc(d.at)}${d.where ? ' · ' + esc(d.where) : ''}</span>`;
+}
+function stateChips(st) {
+  const d = window.LayerPitchReviewState.describe(st, lang());
+  return d.chips.length ? `<div class="chips">${d.chips.map(c => `<span class="chip">${esc(c)}</span>`).join('')}</div>` : '';
+}
+// Le compositeur est prévenu : tout de suite après une remarque (un e-mail au plus toutes les 10 minutes, les suivantes attendent),
+// et en quittant la page (le récapitulatif part alors sans attendre). fetch keepalive : l'envoi survit à la fermeture de l'onglet.
+function notifyOwner(leaving) {
+  const sb = window.LayerPitchSupabaseClient;
+  if (!sb || !sb.url) return;
+  try {
+    fetch(sb.url + '/functions/v1/review-notify', { method: 'POST', keepalive: true,
+      headers: { 'Content-Type': 'application/json', apikey: sb.publishableKey, Authorization: 'Bearer ' + sb.publishableKey },
+      body: JSON.stringify({ slug: SLUG, leaving: !!leaving }) }).catch(() => {});
+  } catch (e) { /* tant pis : la cloche du compositeur l'affichera quand même */ }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && posted) notifyOwner(true); });
+
+async function showTrack() {
+  root.innerHTML = `<div class="empty">…</div>`;
+  try { await loadPlayer(); } catch (e) { root.innerHTML = `<div class="empty">${esc(tr('reviewUnavailable'))}</div>`; return; }
+  window.LpReviewProof = { slug: SLUG, secret: SECRET }; // écoute des morceaux protégés (track-audio-url)
+  const got = await window.LayerPitchTracks.getTrack(data.trackId);
+  const track = got && got.track;
+  if (!track) { root.innerHTML = `<div class="empty">${esc(tr('reviewUnavailable'))}</div>`; return; }
+  // Effets sonores attachés au morceau (et aux morceaux des sections d'un hybride).
+  const sfxIds = [...new Set([track, ...((track.sections || []).map(s => s.track).filter(Boolean))].flatMap(t => t.sfxIds || []))];
+  if (sfxIds.length) {
+    const r = await window.LayerPitchSfx.listSfxByIds(sfxIds);
+    const byId = {}; ((r && r.sfx) || []).forEach(x => { byId[x.id] = x; });
+    window.LayerPlayerCore.setSfxLibrary(byId);
+  }
+  document.title = tr('reviewPageTitle').replace('{title}', data.title || 'LayerPitch');
+  root.innerHTML = `
+    <h1>${esc(data.title || '')}</h1>
+    <div class="sub">${esc(tr('rsIntro'))}</div>
+    <div class="track-host" id="trackHost"></div>
+    <div class="card" id="form"></div>
+    <div class="card"><h2>${esc(tr('rsComments'))}</h2><div id="list"></div></div>
+    <div class="foot">${esc(tr('reviewFooter'))} <a href="https://layerpitch.com" target="_blank" rel="noopener">LayerPitch</a></div>`;
+  const P = window.LayerPlayerCore;
+  row = P.buildTrackRow(track, null, false);
+  document.getElementById('trackHost').appendChild(row);
+  P.initTrackPlayer(track, row);
+  const toggle = row.querySelector('[data-role="titleToggle"]');
+  if (toggle) toggle.click(); // déplié d'emblée : couches, boucles, événements visibles
+  renderTrackForm(); renderTrackList();
+  setInterval(() => { if (!snap) refreshAtButton(); }, 500);
+  setInterval(async () => { if (busy || document.hidden) return; try { const d = await load(); if (d) { data = d; renderTrackList(); } } catch (e) { /* on réessaiera */ } }, 20000);
+}
+function refreshAtButton() {
+  const b = document.getElementById('atBtn'), s = document.getElementById('snapInfo');
+  if (!b) return;
+  const st = snap || liveState();
+  const d = window.LayerPitchReviewState.describe(st, lang());
+  b.textContent = tr('reviewCommentAt', { t: d.at + (d.where ? ' · ' + d.where : '') });
+  if (s) s.hidden = !snap;
+}
+function renderTrackForm() {
+  const el = document.getElementById('form');
+  el.innerHTML = `<div class="row" style="margin-bottom:8px"><label for="nameInput" style="color:var(--dim);font-size:13px">${esc(tr('reviewYourName'))}</label>
+      <input type="text" id="nameInput" maxlength="40" autocomplete="given-name" placeholder="${esc(tr('reviewNamePlaceholder'))}" value="${esc(getName())}" style="max-width:220px"></div>
+    <textarea id="cmText" maxlength="2000" placeholder="${esc(tr('rsCommentPlaceholder'))}"></textarea>
+    <div class="row" style="margin-top:8px"><button type="button" class="primary" id="atBtn"></button>
+      <span class="snap" id="snapInfo" hidden>${esc(tr('rsFrozen'))} <button type="button" class="linkbtn" id="snapNow">${esc(tr('rsTakeNow'))}</button></span>
+      <span class="err" id="cmErr"></span></div>`;
+  document.getElementById('nameInput').addEventListener('input', e => setName(e.target.value));
+  // L'instant est retenu dès qu'on commence à écrire : la musique peut continuer, la remarque garde ce qu'on entendait.
+  document.getElementById('cmText').addEventListener('focus', () => { if (!snap) { snap = liveState(); refreshAtButton(); } });
+  document.getElementById('snapNow').addEventListener('click', () => { snap = liveState(); refreshAtButton(); });
+  document.getElementById('atBtn').addEventListener('click', async () => {
+    const name = document.getElementById('nameInput').value.trim(), text = document.getElementById('cmText').value.trim(), err = document.getElementById('cmErr');
+    if (!name) { err.textContent = tr('reviewNameNeeded'); document.getElementById('nameInput').focus(); return; }
+    if (!text) { err.textContent = tr('reviewCommentEmpty'); return; }
+    const st = snap || liveState();
+    busy = true; err.textContent = '';
+    try {
+      const r = await rpc('add_track_review_comment', { p_slug: SLUG, p_secret: SECRET, p_t: Math.round((Number(st.t) || 0) * 100) / 100, p_state: st, p_author: name, p_body: text, p_parent_id: null });
+      if (r && r.ok === false) throw new Error(tr('reviewUnavailable'));
+      document.getElementById('cmText').value = ''; snap = null; posted = true; notifyOwner(false);
+      data = (await load()) || data;
+    } catch (e) { err.textContent = tr('reviewSendFailed', { error: e.message }); }
+    busy = false; refreshAtButton(); renderTrackList();
+  });
+  refreshAtButton();
+}
+function renderTrackList() {
+  const el = document.getElementById('list');
+  if (!el) return;
+  const all = data.comments || [];
+  const top = all.filter(c => !c.parentId).sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+  if (!top.length) { el.innerHTML = `<div style="color:var(--dim)">${esc(tr('reviewNoComments'))}</div>`; return; }
+  const draft = {}; el.querySelectorAll('.rform textarea').forEach(t => { draft[t.dataset.for] = t.value; });
+  el.innerHTML = top.map(c => {
+    const replies = all.filter(r => r.parentId === c.id);
+    return `<div class="cm${c.resolved ? ' resolved' : ''}" data-id="${esc(c.id)}">
+      <div class="meta">${stateLine(c.state || { t: c.t })}<span class="who">${esc(c.author)}</span>${c.resolved ? `<span>✓ ${esc(tr('reviewResolved'))}</span>` : ''}
+        ${c.state ? `<button type="button" class="listen" data-listen="${esc(c.id)}">▶ ${esc(tr('rsListen'))}</button>` : ''}</div>
+      ${c.state ? stateChips(c.state) : ''}
+      <div class="body">${esc(c.body)}</div>
+      ${replies.map(r => `<div class="reply"><div class="meta"><span class="who">${esc(r.author)}</span></div><div class="body">${esc(r.body)}</div></div>`).join('')}
+      <div style="margin-top:4px"><button type="button" class="linkbtn" data-reply="${esc(c.id)}">${esc(tr('reviewReply'))}</button></div>
+      <div class="rform" data-form="${esc(c.id)}" ${draft[c.id] != null ? '' : 'hidden'}><textarea data-for="${esc(c.id)}" maxlength="2000" placeholder="${esc(tr('reviewReplyPlaceholder'))}">${esc(draft[c.id] || '')}</textarea>
+        <div class="row" style="margin-top:6px"><button type="button" class="primary" data-send="${esc(c.id)}">${esc(tr('reviewSend'))}</button><span class="err" data-err="${esc(c.id)}"></span></div></div>
+    </div>`;
+  }).join('');
+  el.querySelectorAll('[data-listen]').forEach(b => b.addEventListener('click', async () => {
+    const c = all.find(x => x.id === b.dataset.listen);
+    if (!c || !row || !row.lpReview) return;
+    b.disabled = true;
+    try { await row.lpReview.apply(c.state); } finally { b.disabled = false; }
+    if (row.scrollIntoView) row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }));
+  el.querySelectorAll('[data-reply]').forEach(b => b.addEventListener('click', () => { const f = el.querySelector('[data-form="' + b.dataset.reply + '"]'); f.hidden = !f.hidden; if (!f.hidden) f.querySelector('textarea').focus(); }));
+  el.querySelectorAll('[data-send]').forEach(b => b.addEventListener('click', async () => {
+    const id = b.dataset.send, ta = el.querySelector('textarea[data-for="' + id + '"]'), err = el.querySelector('[data-err="' + id + '"]');
+    const name = getName().trim(), text = ta.value.trim();
+    if (!name) { err.textContent = tr('reviewNameNeeded'); const n = document.getElementById('nameInput'); if (n) n.focus(); return; }
+    if (!text) return;
+    busy = true;
+    try { const r = await rpc('add_track_review_comment', { p_slug: SLUG, p_secret: SECRET, p_t: 0, p_state: null, p_author: name, p_body: text, p_parent_id: id }); if (r && r.ok === false) throw new Error(tr('reviewUnavailable')); posted = true; notifyOwner(false); data = (await load()) || data; ta.value = ''; ta.closest('.rform').hidden = true; }
+    catch (e) { err.textContent = tr('reviewSendFailed', { error: e.message }); busy = false; return; }
+    busy = false; renderTrackList();
   }));
 }
 

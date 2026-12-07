@@ -6,7 +6,7 @@
 // Jamais plus que ce que fait déjà le compositeur depuis son compte : la clé de service ne sert qu'à .rpc (comme la porte).
 // Filet de sécurité : la tâche purge-assistant-imports efface de toute façon ce qui resterait.
 import { AwsClient } from 'npm:aws4fetch@1.0.20';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.0';
 import { isUuid } from '../_shared/assistant-import-core.ts';
 
 const ALLOWED_ORIGINS = new Set(['https://beta.layerpitch.com', 'https://layerpitch.com', 'https://www.layerpitch.com', 'http://localhost:8420']);

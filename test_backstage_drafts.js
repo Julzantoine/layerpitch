@@ -46,7 +46,7 @@ vm.runInContext('const draftFileIds = new WeakMap(); let draftFileSeq = 0;\n' + 
   check('rechargement volontaire : brouillon effacé', /if \(!proceed\) return;\s*await clearDraft\(\);/.test(html));
   check('enregistrement seulement avec des modifications non publiées', /setInterval\(\(\) => \{ if \(hasUnsavedEdits\) saveDraftNow\(\); \}/.test(html));
   check('aucune écriture avant la décision « reprendre / ignorer »', /draftDecisionPending\) return;/.test(html) && /finally \{\s*draftDecisionPending = false;/.test(html));
-  check('brouillon rangé par compte', /st\.put\(\{ v: 1, savedAt: Date\.now\(\), baselinePublishedAt: loadedPublishedAt, state: json \}, loadedComposerId\)/.test(html));
+  check('brouillon rangé par compte', /st\.put\(\{ v: 2, savedAt: Date\.now\(\), baselinePublishedAt: loadedPublishedAt, state: json \}, loadedComposerId\)/.test(html));
   check('publication faite ailleurs entre-temps : avertissement', /draft\.baselinePublishedAt !== loadedPublishedAt/.test(html));
   console.log(failures ? `\n${failures} échec(s)` : '\nTout est bon.');
   process.exit(failures ? 1 : 0);

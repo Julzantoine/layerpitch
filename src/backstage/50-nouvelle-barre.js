@@ -145,6 +145,7 @@ function buildNewNav() {
 
   // Audience et revenus
   navMove(byTab('analytics'), body('audience'));
+  navMove(byTab('sends'), body('audience')); // Suivi des envois (23/11), à côté des Analytics
   navCreate(body('audience'), navEntry('a', 'navLinkSales', 'sales', 'navSales', 'href="mon-compte.html?section=sales"'));
   navMove(byTab('socials'), body('audience'));
 

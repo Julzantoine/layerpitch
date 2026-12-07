@@ -10,7 +10,6 @@ html:root body.dark-hero .signup input,html:root body.dark-hero .states{backgrou
 html:root body.dark-hero .player{background:color-mix(in srgb,#1c1f25 3%,transparent);box-shadow:none}
 html:root body.dark-hero .hero p.kicker,html:root body.dark-hero .hero .small a,html:root body.dark-hero .scribble{color:#5a9bd0}
 html:root body.dark-hero .btn,html:root body.dark-hero .states button[aria-pressed="true"]{background:#2f80c0;border-color:#2f80c0;color:#fff}
-html:root body.dark-hero .sound{background:#1c1f25;border-color:#1c1f25;color:#ffffff}
 html:root body.dark-hero .track:nth-child(2){--layer:#2f80c0}
 html:root body.dark-hero .track:nth-child(3){--layer:#5a9bd0}
 html:root body.dark-hero .track:nth-child(4){--layer:#8db9de}
@@ -145,8 +144,8 @@ html:root[data-contrast="high"] :is(.band #files,.band .mode-view,.reel,.film,.m
 html:root[data-contrast="high"] .band .sheet :is(p,h3,li,figcaption,small,b,strong,th,td),html:root[data-contrast="high"] .band .framed :is(p,small),html:root[data-contrast="high"] .band .mapbox .story-line,html:root[data-contrast="high"] .band .mapbox .story-line b{color:#14161a!important}
 html:root[data-contrast="high"] body h1 .w::before,html:root[data-contrast="high"] body h1 .w::after,html:root[data-contrast="high"] .final h2 .w::before,html:root[data-contrast="high"] .final h2 .w::after{display:none!important}
 html:root[data-contrast="high"] .band .step .num{color:var(--accent-strong)!important;text-shadow:none}
-html:root[data-contrast="high"] body .btn,html:root[data-contrast="high"] body .final .btn,html:root[data-contrast="high"] body.dark-hero .states button[aria-pressed="true"],html:root[data-contrast="high"] body .sound{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important}
-html:root[data-contrast="high"][data-theme="night"] body .btn,html:root[data-contrast="high"][data-theme="night"] body .final .btn,html:root[data-contrast="high"][data-theme="night"] body.dark-hero .states button[aria-pressed="true"],html:root[data-contrast="high"][data-theme="night"] body .sound{color:#000!important}
+html:root[data-contrast="high"] body .btn,html:root[data-contrast="high"] body .final .btn,html:root[data-contrast="high"] body.dark-hero .states button[aria-pressed="true"]{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important}
+html:root[data-contrast="high"][data-theme="night"] body .btn,html:root[data-contrast="high"][data-theme="night"] body .final .btn,html:root[data-contrast="high"][data-theme="night"] body.dark-hero .states button[aria-pressed="true"]{color:#000!important}
 html:root[data-contrast="high"] body .signup input,html:root[data-contrast="high"] body .player,html:root[data-contrast="high"] .try-card,html:root[data-contrast="high"] .sales>div,html:root[data-contrast="high"] .quotes figure{border-color:var(--line)!important}
 html:root[data-contrast="high"] body .signup input{background:var(--bg)!important;color:var(--text)!important}
 html:root[data-contrast="high"] body .signup input::placeholder{color:var(--dim)}
@@ -160,3 +159,22 @@ html:root[data-contrast="high"] body footer a{color:var(--text)!important}
 /* Champ e-mail la nuit : texte et exemple clairs, bord visible (04/12). */
 html[data-theme="night"]:root:not([data-contrast="high"]) body .signup input{background:#1c2023;border:1px solid #6b746d;color:#eef2ee}
 html[data-theme="night"]:root:not([data-contrast="high"]) body .signup input::placeholder{color:#a3ada5;opacity:1}
+
+/* Le contrôle du son : le même sur tous les blocs, en haut à droite, quel que soit le thème. */
+html:root:root body .snd-btn.snd-btn{flex:none;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:44px;height:44px;padding:0;margin:0;border:1.5px solid rgba(255,255,255,0.75)!important;border-radius:10px;background:rgba(8,16,27,0.82)!important;color:#fff!important;cursor:pointer}
+html:root:root body .snd-btn.snd-btn[data-on="1"]{background:#2f80c0!important;border-color:#fff!important}
+html:root:root body .snd-btn.snd-btn:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
+.snd-btn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.snd-btn .snd-on,.snd-btn[data-on="1"] .snd-off{display:none}
+.snd-btn[data-on="1"] .snd-on{display:inline}
+.demo-video>.snd-btn.snd-btn,.film>.snd-btn.snd-btn,.map-screen>.snd-btn.snd-btn{position:absolute;z-index:4;top:16px;right:16px}
+.map-screen{position:relative}
+.map-screen>.snd-btn.snd-btn{top:10px;right:10px}
+.snd-slot{display:flex;align-items:center;gap:10px;flex:none}
+.snd-status:empty{display:none}
+html:root:root .demo-video>.fs-btn.fs-btn,html:root:root .film>.fs-btn.fs-btn{width:44px;height:44px}
+.demo-video>.snd-btn~.fs-btn,.film>.snd-btn~.fs-btn{right:68px}
+/* Plein écran : le cadre entier, image centrée, boutons conservés. */
+.demo-video:fullscreen,.film:fullscreen{display:flex;flex-direction:column;justify-content:center;width:100%;max-width:none;height:100%;margin:0;padding:0;border-radius:0;background:#000}
+.demo-video:fullscreen video,.film:fullscreen video{width:100%;height:100%;min-height:0;aspect-ratio:auto!important;border-radius:0;background:#000;object-fit:contain;cursor:auto}
+.demo-video:fullscreen>.vprog,.demo-video:fullscreen>.held,.film:fullscreen>.film-bar,.film:fullscreen>.track-line,.film:fullscreen>.comment{display:none}
