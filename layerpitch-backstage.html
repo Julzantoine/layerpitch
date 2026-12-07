@@ -12,9 +12,9 @@
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
 <script src="https://unpkg.com/wasm-media-encoders@0.7.0/dist/umd/WasmMediaEncoder.min.js" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796685435526">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796686005010">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&display=swap">
-<link rel="stylesheet" href="layerpitch-logo.css?v=1796685435526">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1796686005010">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -2744,23 +2744,23 @@
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1796685435526"></script>
-<script src="layerpitch-i18n.js?v=1796685435526"></script>
-<script src="layerpitch-import-engine.js?v=1796685435526"></script>
-<script src="layerpitch-appearance.js?v=1796685435526"></script>
-<script src="layerpitch-font-picker.js?v=1796685435526"></script>
-<script src="layerpitch-album-shared.js?v=1796685435526"></script>
-<script src="layerpitch-album-editor.js?v=1796685435526"></script>
-<script src="layerpitch-shell.js?v=1796685435526"></script>
-<script src="layerpitch-social-icons.js?v=1796685435526"></script>
-<script src="layerpitch-notify.js?v=1796685435526"></script>
-<script src="layerpitch-image-resize.js?v=1796685435526"></script>
-<script src="layerpitch-version-check.js?v=1796685435526"></script>
-<script src="layerpitch-guide.js?v=1796685435526"></script>
-<script src="layerpitch-lesson-previews.js?v=1796685435526"></script>
-<script src="layerpitch-help.js?v=1796685435526"></script>
-<script src="player.js?v=1796685435526"></script>
-<script src="layerpitch-review-state.js?v=1796685435526"></script>
+<script src="layerpitch-tuto.js?v=1796686005010"></script>
+<script src="layerpitch-i18n.js?v=1796686005010"></script>
+<script src="layerpitch-import-engine.js?v=1796686005010"></script>
+<script src="layerpitch-appearance.js?v=1796686005010"></script>
+<script src="layerpitch-font-picker.js?v=1796686005010"></script>
+<script src="layerpitch-album-shared.js?v=1796686005010"></script>
+<script src="layerpitch-album-editor.js?v=1796686005010"></script>
+<script src="layerpitch-shell.js?v=1796686005010"></script>
+<script src="layerpitch-social-icons.js?v=1796686005010"></script>
+<script src="layerpitch-notify.js?v=1796686005010"></script>
+<script src="layerpitch-image-resize.js?v=1796686005010"></script>
+<script src="layerpitch-version-check.js?v=1796686005010"></script>
+<script src="layerpitch-guide.js?v=1796686005010"></script>
+<script src="layerpitch-lesson-previews.js?v=1796686005010"></script>
+<script src="layerpitch-help.js?v=1796686005010"></script>
+<script src="player.js?v=1796686005010"></script>
+<script src="layerpitch-review-state.js?v=1796686005010"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -3296,6 +3296,8 @@ async function renderAdminOnlyPanels(session) {
   // Suivi des envois (23/11) : bouton « Envoyer à… » et onglet Envois, admin seulement jusqu'au feu vert (50-envois.js).
   const sendsOn = flagOpen('sends_tracking');
   ['navItemSends', 'btnSendAdReel'].forEach(id => { const el = document.getElementById(id); if (el) el.hidden = !sendsOn; });
+  // Taille des images d'un bloc Photo (7/12) : admin seulement. Une taille déjà publiée s'affiche pour tout le monde.
+  document.querySelectorAll('input[data-photo-size]').forEach(el => { el.disabled = !isAdmin; });
   // Bloc « Carte interactive » (5/12) : admin seulement jusqu'au feu vert 'adreel_map'.
   const mapBlockBtn = document.getElementById('btnAddMapBlock');
   if (mapBlockBtn) mapBlockBtn.hidden = !flagOpen('adreel_map');
@@ -12826,6 +12828,8 @@ function buildPhotoCard(block) {
       <option value="right">${tr('alignRight')}</option>
     </select>
     <div class="hint-inline">${tr('photoAlignHint')}</div>
+    <label>${tr('photoSizeLabel')} <span data-role="sizeValue">${block.size || 100} %</span></label>
+    <input type="range" data-role="size" data-photo-size min="20" max="100" step="5" value="${block.size || 100}" ${currentUserIsAdmin ? '' : 'disabled'}>
     <label>${tr('photoBlockCaptionLabel')}</label>
     <input type="text" data-role="caption" value="${escapeAttr(block.caption || '')}">
     <div data-role="list" style="margin-top:10px"></div>
@@ -12833,6 +12837,13 @@ function buildPhotoCard(block) {
   `;
   body.querySelector('[data-role="align"]').value = block.align || 'left';
   body.querySelector('[data-role="align"]').addEventListener('change', e => { block.align = e.target.value; hasUnsavedEdits = true; });
+  // Taille (7/12) : admin seulement jusqu'au feu vert (voir renderAdminOnlyPanels, qui réactive les curseurs déjà dessinés).
+  body.querySelector('[data-role="size"]').addEventListener('input', e => {
+    const size = Number(e.target.value);
+    if (size < 100) block.size = size; else delete block.size;
+    body.querySelector('[data-role="sizeValue"]').textContent = size + ' %';
+    hasUnsavedEdits = true;
+  });
   body.querySelector('[data-role="caption"]').addEventListener('input', e => { block.caption = e.target.value; hasUnsavedEdits = true; });
   const listEl = body.querySelector('[data-role="list"]');
   function renderList() {
@@ -18984,7 +18995,7 @@ function buildDataSnapshot(effectivePlan, publishedAt) {
       blocks: ar.blocks.map(b => {
         let out;
         if (b.type === 'text') out = { id: b.id, type: 'text', title: b.title || '', content: b.content || '', align: b.align || 'left' };
-        else if (b.type === 'photo') out = { id: b.id, type: 'photo', align: b.align || 'left', caption: b.caption || '', images: b.images.filter(i => i.file || i.pendingFile).map(i => ({ file: pendingPreviewUrl(i.pendingFile) || i.file, originalFileName: i.originalFileName || null })) };
+        else if (b.type === 'photo') out = { id: b.id, type: 'photo', align: b.align || 'left', ...(b.size ? { size: b.size } : {}), caption: b.caption || '', images: b.images.filter(i => i.file || i.pendingFile).map(i => ({ file: pendingPreviewUrl(i.pendingFile) || i.file, originalFileName: i.originalFileName || null })) };
         else if (b.type === 'video') out = { id: b.id, type: 'video', videos: b.videos.map(v => ({ title: v.title || '', url: v.url || '', comment: v.comment || '', thumbnail: pendingPreviewUrl(v.pendingThumbnail) || v.thumbnail || null, thumbnailOriginalName: v.thumbnailOriginalName || null, source: v.source === 'library' ? 'library' : 'url', libraryVideoId: v.libraryVideoId || null, ...videoMontageFields(v) })) };
         else if (b.type === 'packs') out = { id: b.id, type: 'packs', presentation: b.presentation || '', packIds: b.packIds || [] };
         else if (b.type === 'collections') out = { id: b.id, type: 'collections', presentation: b.presentation || '', collectionIds: b.collectionIds || [] };
