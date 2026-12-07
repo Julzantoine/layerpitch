@@ -337,6 +337,9 @@ function buildTrackRow(track, packsForTrack, globalNoAiCertified, suppressIndivi
     `;
   }
 
+  // SFX et Effets restent côte à côte (07/12) : sous la barre pour statique/vertical, en bas pour les autres modes.
+  const fxUnderBar = supported && hasFiles && !(isSequential || isVerticalRandom || isEmbrVert);
+
   wrapper.innerHTML = `
     <div class="track-row">
       <div style="display:flex;align-items:center;gap:6px">
@@ -389,7 +392,7 @@ function buildTrackRow(track, packsForTrack, globalNoAiCertified, suppressIndivi
               ${track.sfxIds.map(id => SFX_LIBRARY_BY_ID[id]).filter(Boolean).map((sfx, i) => `<button class="stinger-btn" data-stinger="${i}" data-sfx-id="${sfx.id}" disabled><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>${escapeHtml((track.sfxLabelOverrides && track.sfxLabelOverrides[sfx.id]) || sfx.title || ('Sfx ' + (i + 1)))}</button>`).join('')}
             </div>
           </div>
-        ` : ''}
+        ` : ''}${fxUnderBar ? fxTriggersHtml : ''}
       `)}
       ${intensityBlockHtml}
       ${embrVertBlockHtml}
@@ -399,7 +402,7 @@ function buildTrackRow(track, packsForTrack, globalNoAiCertified, suppressIndivi
       ${vertGraphHtml}
       ${seqGraphHtml}
       ${seqMapHtml}
-      ${fxTriggersHtml}
+      ${fxUnderBar ? '' : fxTriggersHtml}
       ${(isSequential || isVerticalRandom || isEmbrVert) && track.sfxIds && track.sfxIds.length ? `
         <div class="track-intensity-block">
           <div class="track-intensity-label">${t('sfxRowLabel')}</div>
