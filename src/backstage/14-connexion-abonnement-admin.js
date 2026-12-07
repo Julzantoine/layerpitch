@@ -260,6 +260,8 @@ async function renderAdminOnlyPanels(session) {
   // Suivi des envois (23/11) : bouton « Envoyer à… » et onglet Envois, admin seulement jusqu'au feu vert (50-envois.js).
   const sendsOn = flagOpen('sends_tracking');
   ['navItemSends', 'btnSendAdReel'].forEach(id => { const el = document.getElementById(id); if (el) el.hidden = !sendsOn; });
+  // Taille des images d'un bloc Photo (7/12) : admin seulement. Une taille déjà publiée s'affiche pour tout le monde.
+  document.querySelectorAll('input[data-photo-size]').forEach(el => { el.disabled = !isAdmin; });
   // Bloc « Carte interactive » (5/12) : admin seulement jusqu'au feu vert 'adreel_map'.
   const mapBlockBtn = document.getElementById('btnAddMapBlock');
   if (mapBlockBtn) mapBlockBtn.hidden = !flagOpen('adreel_map');
