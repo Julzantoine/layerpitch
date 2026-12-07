@@ -405,8 +405,12 @@ function buildMapBlockCard(block) {
   const { card, body } = makeCardShell(block);
   let maps = null, failed = false;
   function render() {
-    if (!maps) { body.innerHTML = `<div class="hint-inline" style="margin:0">${failed ? tr('mapBlockLoadError') : '…'}</div>`; return; }
-    if (!maps.length && !block.mapId) { body.innerHTML = `<div class="hint-inline" style="margin:0">${tr('mapBlockEmpty')}</div><div class="actions"><a class="btn btn-small" style="text-decoration:none" target="_blank" rel="noopener" href="./projets.html?lang=${currentLang()}">${tr('mapBlockOpenProjects')}</a></div>`; return; }
+    if (!maps) { body.innerHTML = `<div class="hint-inline hint-keep" style="margin:0">${failed ? tr('mapBlockLoadError') : '…'}</div>`; return; }
+    if (!maps.length && !block.mapId) {
+      body.innerHTML = `<div class="hint-inline hint-keep" style="margin:0"><b>${tr('mapBlockEmpty')}</b><ol style="margin:6px 0 0;padding-left:20px"><li>${tr('mapBlockStep1')}</li><li>${tr('mapBlockStep2')}</li><li>${tr('mapBlockStep3')}</li></ol></div>
+        <div class="actions"><a class="btn btn-small" style="text-decoration:none" target="_blank" rel="noopener" href="./projets.html?lang=${currentLang()}">${tr('mapBlockOpenProjects')}</a> <button type="button" class="btn btn-small" data-role="reloadMaps">${tr('mapBlockReload')}</button></div>`;
+      return;
+    }
     const chosen = maps.find(m => m.mapId === block.mapId), known = !!chosen, all = block.versions === 'all';
     // La carte ne se modifie que dans son Projet : lien direct, dans un autre onglet pour ne pas perdre les réglages non enregistrés.
     const edit = chosen ? `<div class="actions" style="margin:8px 0"><a class="btn btn-small" style="text-decoration:none" target="_blank" rel="noopener" href="./projet.html?id=${encodeURIComponent(chosen.projectId)}&tab=map&map=${encodeURIComponent(chosen.mapId)}&lang=${currentLang()}">${tr('mapBlockEdit')}</a></div>` : '';
@@ -415,7 +419,7 @@ function buildMapBlockCard(block) {
       <label>${tr('mapBlockTitle')}</label><input type="text" data-role="title" maxlength="80" value="${escapeAttr(block.mapTitle || '')}">
       <label>${tr('mapBlockVersions')}</label>
       <select data-role="versions"><option value="latest">${tr('mapBlockLatest')}</option><option value="all" ${all ? 'selected' : ''}>${tr('mapBlockAll')}</option></select>
-      <div class="hint-inline" style="margin:8px 0 0">${tr(all ? 'mapBlockAllHint' : 'mapBlockPublicHint')}</div>`;
+      <div class="hint-inline hint-keep" style="margin:8px 0 0">${tr(all ? 'mapBlockAllHint' : 'mapBlockPublicHint')}</div>`;
   }
   body.addEventListener('change', e => {
     const role = e.target.dataset.role;
@@ -430,11 +434,15 @@ function buildMapBlockCard(block) {
     refreshAllBlockSummaries();
     render();
   });
-  render();
-  Promise.resolve()
-    .then(() => window.LayerPitchSupabaseClient.getClient().rpc('list_my_published_maps'))
-    .then(r => { if (r.error) throw r.error; maps = r.data || []; render(); })
-    .catch(e => { console.warn('cartes publiées', e); failed = true; render(); });
+  function load() {
+    maps = null; failed = false; render();
+    Promise.resolve()
+      .then(() => window.LayerPitchSupabaseClient.getClient().rpc('list_my_published_maps'))
+      .then(r => { if (r.error) throw r.error; maps = r.data || []; render(); })
+      .catch(e => { console.warn('cartes publiées', e); failed = true; render(); });
+  }
+  body.addEventListener('click', e => { if (e.target.closest('[data-role="reloadMaps"]')) load(); });
+  load();
   return card;
 }
 
