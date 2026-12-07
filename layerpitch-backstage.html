@@ -12,9 +12,9 @@
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
 <script src="https://unpkg.com/wasm-media-encoders@0.7.0/dist/umd/WasmMediaEncoder.min.js" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796679242166">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796682926036">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&display=swap">
-<link rel="stylesheet" href="layerpitch-logo.css?v=1796679242166">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1796682926036">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -503,6 +503,21 @@
   @media (hover: none), (max-width: 720px) { .nn-info { display: inline-block; } }
   .nn-count { margin-left: auto; min-width: 17px; padding: 1px 5px; box-sizing: border-box; border-radius: 999px; background: var(--accent); color: #fff; font-size: 10px; font-weight: 700; text-align: center; }
   .nn-count[hidden] { display: none; }
+  /* Épinglés (07/12, 50b-barre-epingles.js) : punaise au survol, toujours visible au doigt. */
+  .nn-pins { margin-top: 14px; }
+  .nn-pins[hidden] { display: none; }
+  .nn-pins-title { padding: 2px 8px; margin-bottom: 4px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-dimmer); }
+  .nn-pins-full { padding: 2px 8px; font-size: 11px; color: var(--text-dimmer); }
+  .nn-pins-full[hidden] { display: none; }
+  .nn-pin { margin-left: auto; flex: 0 0 auto; display: inline-flex; align-items: center; padding: 0 2px; color: var(--text-dimmer); opacity: 0; cursor: pointer; }
+  .nn-count:not([hidden]) ~ .nn-pin { margin-left: 4px; }
+  .nn-pin svg { width: 15px; height: 15px; }
+  .nn-pin.on { opacity: .55; } /* comme sur le schéma validé : la punaise reste visible sur une entrée épinglée */
+  .nn-pin.on svg { fill: currentColor; }
+  .nav-item:hover > .nn-pin, .nav-item:focus-visible > .nn-pin, .nn-pin:focus-visible { opacity: 1; }
+  .nav-item.active > .nn-pin { color: inherit; }
+  .nn-pin:hover { color: var(--accent); }
+  @media (hover: none), (max-width: 720px) { .nn-pin { opacity: .6; padding: 4px 6px; } }
   /* Nuit : l'entrée active en gris très foncé disparaissait dans la barre ; bleu ici. */
   html[data-theme="dark"] .nn-on .nn-root .nav-item.active { background: var(--accent); border-color: var(--accent); color: #fff; }
   .nn-title { letter-spacing: 0.04em !important; }
@@ -561,6 +576,8 @@
   @media (min-width: 721px) {
     html.lp-sidebar-collapsed .backstage-sidebar.nn-on { width: 48px; }
     html.lp-sidebar-collapsed .nn-on .nn-title-row { height: 1px; margin: 0 2px 8px; background: var(--border); overflow: hidden; }
+    html.lp-sidebar-collapsed .nn-on .nn-pins-title { height: 1px; padding: 0; margin: 0 2px 8px; background: var(--border); overflow: hidden; color: transparent; }
+    html.lp-sidebar-collapsed .nn-on .nn-pin, html.lp-sidebar-collapsed .nn-on .nn-pins-full { display: none; }
     html.lp-sidebar-collapsed .nn-on .nn-closed .nn-body { display: block; }
     html.lp-sidebar-collapsed .nn-on .nn-root .nav-item { padding: 8px 0; justify-content: center; position: relative; }
     html.lp-sidebar-collapsed .nn-on .nn-count { position: absolute; top: 0; right: 0; min-width: 7px; width: 7px; height: 7px; padding: 0; font-size: 0; }
@@ -2727,23 +2744,23 @@
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1796679242166"></script>
-<script src="layerpitch-i18n.js?v=1796679242166"></script>
-<script src="layerpitch-import-engine.js?v=1796679242166"></script>
-<script src="layerpitch-appearance.js?v=1796679242166"></script>
-<script src="layerpitch-font-picker.js?v=1796679242166"></script>
-<script src="layerpitch-album-shared.js?v=1796679242166"></script>
-<script src="layerpitch-album-editor.js?v=1796679242166"></script>
-<script src="layerpitch-shell.js?v=1796679242166"></script>
-<script src="layerpitch-social-icons.js?v=1796679242166"></script>
-<script src="layerpitch-notify.js?v=1796679242166"></script>
-<script src="layerpitch-image-resize.js?v=1796679242166"></script>
-<script src="layerpitch-version-check.js?v=1796679242166"></script>
-<script src="layerpitch-guide.js?v=1796679242166"></script>
-<script src="layerpitch-lesson-previews.js?v=1796679242166"></script>
-<script src="layerpitch-help.js?v=1796679242166"></script>
-<script src="player.js?v=1796679242166"></script>
-<script src="layerpitch-review-state.js?v=1796679242166"></script>
+<script src="layerpitch-tuto.js?v=1796682926036"></script>
+<script src="layerpitch-i18n.js?v=1796682926036"></script>
+<script src="layerpitch-import-engine.js?v=1796682926036"></script>
+<script src="layerpitch-appearance.js?v=1796682926036"></script>
+<script src="layerpitch-font-picker.js?v=1796682926036"></script>
+<script src="layerpitch-album-shared.js?v=1796682926036"></script>
+<script src="layerpitch-album-editor.js?v=1796682926036"></script>
+<script src="layerpitch-shell.js?v=1796682926036"></script>
+<script src="layerpitch-social-icons.js?v=1796682926036"></script>
+<script src="layerpitch-notify.js?v=1796682926036"></script>
+<script src="layerpitch-image-resize.js?v=1796682926036"></script>
+<script src="layerpitch-version-check.js?v=1796682926036"></script>
+<script src="layerpitch-guide.js?v=1796682926036"></script>
+<script src="layerpitch-lesson-previews.js?v=1796682926036"></script>
+<script src="layerpitch-help.js?v=1796682926036"></script>
+<script src="player.js?v=1796682926036"></script>
+<script src="layerpitch-review-state.js?v=1796682926036"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -23022,6 +23039,7 @@ function syncNewNav() {
   }
   navApplyCounts();
   if (typeof applyHomeMenu === 'function' && typeof homePrefs !== 'undefined') applyHomeMenu(); // entrées masquées par la personne
+  if (typeof navSyncPins === 'function' && typeof homePrefs !== 'undefined') navSyncPins(); // entrées épinglées (50b-)
 }
 
 function applyNavChoice() {
@@ -23122,6 +23140,105 @@ function navOpenInNewTab(url) { window.open(url, '_blank', 'noopener'); }
     navOpenInNewTab(t.url);
   });
 })();
+/* ---------------- Barre latérale : épingler les entrées les plus utilisées (07/12, feu vert « nav_pins ») ----------------
+ * Nouvelle barre seulement. Une punaise apparaît au survol d'une entrée des sections (toujours visible sur téléphone) : un clic la
+ * fait monter dans « Épinglés », juste sous Accueil ; un second la remet à sa place. L'entrée est DÉPLACÉE (jamais copiée) : mêmes
+ * id, mêmes écouteurs, mêmes conditions d'affichage. 5 épingles au plus. Réglage du compte : prefs.menu_pinned (clés data-tab ou id),
+ * dans l'ordre où la personne a épinglé. Admin seulement jusqu'au feu vert. */
+var NAV_PIN_MAX = 5;
+var NAV_PIN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6l-1 6 3 3v2H7v-2l3-3z"/><path d="M12 15v5"/></svg>';
+var navPinsWired = false, navPinFullTimer = 0;
+
+function navPinsOpen() { return !isTutoMode() && flagOpen('nav_pins'); }
+function navPinKey(el) { return el.dataset.tab || el.id; }
+function navPinned() {
+  const list = typeof homePrefs !== 'undefined' && homePrefs && homePrefs.menu_pinned;
+  return Array.isArray(list) ? list : [];
+}
+
+function navClearPins(pins) {
+  pins.marks.forEach((mark, el) => mark.replaceWith(el));
+  pins.marks.clear();
+  pins.spans.forEach(s => s.remove());
+  pins.spans.clear();
+}
+
+// Remet les entrées à leur place dans les sections, puis reconstruit « Épinglés » d'après les préférences.
+function navApplyPins() {
+  if (!newNav) return;
+  if (!newNav.pins) {
+    const fresh = newNav.pins = { marks: new Map(), spans: new Set(), box: null };
+    newNav.undo.push(() => navClearPins(fresh)); // retour à l'ancienne barre : joué en premier (dernier ajouté)
+  }
+  const pins = newNav.pins;
+  navClearPins(pins);
+  if (!navPinsOpen()) { if (pins.box) pins.box.hidden = true; return; }
+  const root = navSidebar().querySelector('.nn-root');
+  if (!pins.box) {
+    pins.box = navEl('<div class="nn-pins" hidden><div class="nn-pins-title"></div><div class="nn-pins-body"></div><div class="nn-pins-full" role="status" hidden></div></div>');
+    navText(pins.box.querySelector('.nn-pins-title'), 'navPinsTitle');
+    navText(pins.box.querySelector('.nn-pins-full'), 'navPinsFull');
+    root.querySelector('.nn-section').before(pins.box);
+  }
+  const items = [...root.querySelectorAll('.nn-section .nn-body > .nav-item')];
+  const byKey = new Map(items.map(el => [navPinKey(el), el]));
+  const pinned = navPinned().filter(k => byKey.has(k)).slice(0, NAV_PIN_MAX);
+  items.forEach(el => {
+    const on = pinned.includes(navPinKey(el));
+    const label = tr(on ? 'navUnpin' : 'navPin');
+    const span = navEl('<span class="nn-pin' + (on ? ' on' : '') + '" role="button" tabindex="0">' + NAV_PIN_SVG + '</span>');
+    span.title = label; span.setAttribute('aria-label', label); span.setAttribute('aria-pressed', String(on));
+    el.appendChild(span);
+    pins.spans.add(span);
+  });
+  const body = pins.box.querySelector('.nn-pins-body');
+  pinned.forEach(key => {
+    const el = byKey.get(key), mark = document.createComment('pin');
+    el.before(mark);
+    body.appendChild(el);
+    pins.marks.set(el, mark);
+  });
+  pins.box.hidden = !body.querySelector('.nav-item:not([hidden]):not(.nav-user-hidden)');
+}
+
+function navTogglePin(key) {
+  // Une clé inconnue de cette barre (fonction fermée, ancienne entrée) n'occupe pas une des 5 places.
+  const known = new Set([...navSidebar().querySelectorAll('.nn-pins-body > .nav-item, .nn-section .nn-body > .nav-item')].map(navPinKey));
+  const list = navPinned().filter(k => known.has(k));
+  const next = list.includes(key) ? list.filter(k => k !== key) : list.concat(key);
+  if (next.length > NAV_PIN_MAX) {
+    const full = newNav.pins.box.querySelector('.nn-pins-full');
+    full.hidden = false;
+    clearTimeout(navPinFullTimer);
+    navPinFullTimer = setTimeout(() => { full.hidden = true; }, 3000);
+    return;
+  }
+  homeSavePrefs({ menu_pinned: next });
+  navApplyPins();
+}
+
+// Rappelé à chaque lecture des droits (syncNewNav) : charge les préférences du compte avant de ranger.
+function navSyncPins() {
+  if (!newNav) return;
+  navWirePins();
+  navApplyPins();
+  if (navPinsOpen()) loadHomePrefs().then(navApplyPins);
+}
+
+function navWirePins() {
+  if (navPinsWired) return;
+  navPinsWired = true;
+  // Phase de capture : l'entrée elle-même (changement d'onglet, lien) ne reçoit pas le clic sur sa punaise.
+  const onPin = e => {
+    if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+    const pin = e.target.closest && e.target.closest('.nn-pin');
+    if (!pin || !newNav) return;
+    e.preventDefault(); e.stopPropagation();
+    navTogglePin(navPinKey(pin.parentElement));
+  };
+  navSidebar().addEventListener('click', onPin, true);
+  navSidebar().addEventListener('keydown', onPin, true);
+}
 /* ---------------- Visites guidées et leçons avec la nouvelle barre (03/12, feu vert « new_nav ») ----------------
  * La nouvelle barre et les pages encadrées déplacent des entrées, en renomment, et n'affichent qu'une rubrique à la fois. Les leçons et visites
  * écrites pour l'ancienne barre ne changent pas : elles sont ADAPTÉES à l'ouverture, seulement quand la nouvelle barre est posée.
