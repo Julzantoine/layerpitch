@@ -140,6 +140,27 @@
     return out.sort((a, b) => a.t - b.t);
   }
 
+  // Sfx joués une fois par un événement (07/12) : un départ à chaque activation -- { t, url, sfx, track }. La première variation
+  // est prise (le tirage du lecteur n'est pas enregistré).
+  function buildSfxShots(triggerChanges, findTrack, findSfx) {
+    const C = core(), out = [];
+    const byTrack = {};
+    (triggerChanges || []).forEach(c => (byTrack[c.trackId] = byTrack[c.trackId] || []).push(c));
+    Object.keys(byTrack).forEach(trackId => {
+      const track = findTrack(trackId);
+      if (!track) return;
+      const defs = C.expandTriggerSteps(track.fxTriggers).filter(d => d && d.id);
+      if (!defs.some(d => C.triggerPlayedSfxIds(d).length)) return;
+      C.sfxShotTimes(defs, byTrack[trackId]).forEach(sh => {
+        const sfx = findSfx(sh.sfxId);
+        const alt = sfx && (sfx.alternatives || []).filter(a => a.file || a.localFile || a.localUrl)[0];
+        if (!alt || !alt.file) return;
+        out.push({ t: sh.t, sfx, track, url: sfx.base + encodeURIComponent(alt.file) + (sfx.publishedAt ? '?v=' + encodeURIComponent(sfx.publishedAt) : '') });
+      });
+    });
+    return out.sort((a, b) => a.t - b.t);
+  }
+
   // Rendu d'une capture de l'outil vidéo. Entrée : le plan de LayerCapturePlan.buildPlan --
   //   { total, voices:[{url, track, targetKey, baseFx, start, offset, loop, stop, continuous, gain:{init, auto}}],
   //     sfxHits:[{t, url, sfx, track, durationOverride, stepIndex, spatial}], duckHits:[{t, fileDuration, url}],
@@ -619,5 +640,5 @@
     return new Uint8Array([0x49, 0x44, 0x33, 3, 0, 0, (n >> 21) & 0x7F, (n >> 14) & 0x7F, (n >> 7) & 0x7F, n & 0x7F, ...frames]);
   }
 
-  window.LayerCaptureRender = { render, renderTake, playTake, encodeWav, encodeMp3, fxSegmentsToChanges, deriveBranchChanges, deriveSliderTriggerChanges, resolveTriggerChanges, buildSfxLoops, SR };
+  window.LayerCaptureRender = { render, renderTake, playTake, encodeWav, encodeMp3, fxSegmentsToChanges, deriveBranchChanges, deriveSliderTriggerChanges, resolveTriggerChanges, buildSfxLoops, buildSfxShots, SR };
 })();

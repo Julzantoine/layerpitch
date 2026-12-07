@@ -80,18 +80,29 @@ function renderTextBlockItem(container, block) {
   el.innerHTML = `${block.title ? `<div class="text-block-title">${escapeHtml(block.title)}</div>` : ''}${html}`;
   container.appendChild(el);
 }
+// Taille réglable du bloc Photo (7/12) : block.size = largeur en % (20 à 95) ; absente ou 100 = pleine largeur, affichage
+// inchangé. L'image (ou la grille) et sa légende suivent l'alignement du bloc. Plancher de 160 px pour rester lisible sur téléphone.
+function photoBlockSizeStyle(block) {
+  const size = Math.round(Number(block.size));
+  if (!(size >= 20 && size < 100)) return '';
+  const left = block.align === 'center' || block.align === 'right' ? 'auto' : '0';
+  const right = block.align === 'right' ? '0' : 'auto';
+  return `width:max(${size}%, min(100%, 160px));margin-left:${left};margin-right:${right}`;
+}
 function renderPhotoBlockItem(container, block) {
   if (!block.images || block.images.length === 0) return;
   const align = block.align === 'center' ? 'center' : block.align === 'right' ? 'flex-end' : 'flex-start';
   const el = document.createElement('div');
   el.className = 'block';
   const urls = block.images.map(g => resolveImageUrl(g.file));
-  const captionHtml = block.caption ? `<div class="photo-block-caption">${escapeHtml(block.caption)}</div>` : '';
+  const sizeStyle = photoBlockSizeStyle(block);
+  const sizeAttr = sizeStyle ? ` style="${sizeStyle}"` : '';
+  const captionHtml = block.caption ? `<div class="photo-block-caption"${sizeAttr}>${escapeHtml(block.caption)}</div>` : '';
   if (block.images.length === 1) {
-    el.innerHTML = `<div class="photo-block-single" style="justify-content:${align}"><img src="${escapeHtml(urls[0])}" alt="" loading="lazy"></div>${captionHtml}`;
+    el.innerHTML = `<div class="photo-block-single" style="justify-content:${align}${sizeStyle ? ';' + sizeStyle : ''}"><img src="${escapeHtml(urls[0])}" alt="" loading="lazy"></div>${captionHtml}`;
   } else {
     const imgs = urls.map(u => `<img src="${escapeHtml(u)}" alt="" loading="lazy">`).join('');
-    el.innerHTML = `<div class="photo-grid">${imgs}</div>${captionHtml}`;
+    el.innerHTML = `<div class="photo-grid"${sizeAttr}>${imgs}</div>${captionHtml}`;
   }
   container.appendChild(el);
   el.querySelectorAll('img').forEach((img, i) => {

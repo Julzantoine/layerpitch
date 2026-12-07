@@ -170,6 +170,41 @@ function triggerLoopedSfxIds(d) {
   const l = d && d.relations && d.relations.loopsSfx;
   return Array.isArray(l) ? l.filter(Boolean) : [];
 }
+// « Événements » ou « Effets » (07/12) : relations.playsSfx = Sfx joués UNE fois à l'activation ; relations.hiddenSfx = Sfx lancés
+// par l'événement dont le bouton n'est pas montré. trigger.showIn ('event' | 'fx') force la rangée ; sinon un bouton qui lance
+// au moins un son est un événement, les autres des effets.
+function triggerPlayedSfxIds(d) {
+  const l = d && d.relations && d.relations.playsSfx;
+  return Array.isArray(l) ? l.filter(Boolean) : [];
+}
+function triggerRowKind(d) {
+  if (d && (d.showIn === 'event' || d.showIn === 'fx')) return d.showIn;
+  return triggerLoopedSfxIds(d).length || triggerPlayedSfxIds(d).length ? 'event' : 'fx';
+}
+// Sfx du morceau sans bouton : demandés par au moins un événement qui les lance (sinon ils resteraient injoignables).
+function eventHiddenSfxIds(triggers) {
+  const out = new Set();
+  (triggers || []).forEach(d => {
+    const hidden = d && d.relations && d.relations.hiddenSfx;
+    if (!Array.isArray(hidden)) return;
+    const launched = triggerLoopedSfxIds(d).concat(triggerPlayedSfxIds(d));
+    hidden.forEach(id => { if (launched.indexOf(id) >= 0) out.add(id); });
+  });
+  return out;
+}
+// Départs des Sfx joués une fois : [{ t, sfxId, triggerId }] à chaque activation (changes = résultat des règles, un morceau).
+function sfxShotTimes(defs, changes) {
+  const byId = new Map();
+  (defs || []).forEach(d => { if (d && d.id) byId.set(d.id, d); });
+  const on = new Set(), out = [];
+  (changes || []).slice().sort((a, b) => a.t - b.t).forEach(c => {
+    if (!c.active) { on.delete(c.triggerId); return; }
+    if (on.has(c.triggerId)) return;
+    on.add(c.triggerId);
+    triggerPlayedSfxIds(byId.get(c.triggerId)).forEach(sfxId => out.push({ t: c.t, sfxId, triggerId: c.triggerId }));
+  });
+  return out;
+}
 // Identifiants des événements que ce Sfx coupe quand il est joué.
 function triggersCutBySfx(defs, sfxId) {
   return (defs || []).filter(d => d && d.id && d.relations && Array.isArray(d.relations.cutBySfx) && d.relations.cutBySfx.indexOf(sfxId) >= 0).map(d => d.id);

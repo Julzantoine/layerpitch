@@ -69,6 +69,19 @@ const { loadBackstage } = require('./scripts/test-harness.js');
   const pd = CP.buildPlan(CP.materialize([{ t: 0, name: 'track_play', detail: { trackId: 'dc' } }, { t: 1, name: 'stinger_play', detail: { trackId: 'dc', sfxId: 'dk', variationIndex: 0, fileDuration: 1 } }, { t: 3, name: 'stinger_play', detail: { trackId: 'dc', sfxId: 'dk0', variationIndex: 0, fileDuration: 1 } }], findTrack), { findTrack, findSfx: fS }).plan;
   check('plan : chaque baisse porte le niveau de son Sfx (0,4 puis défaut 0,7)', pd.duckHits.length === 2 && pd.duckHits[0].level === 0.4 && pd.duckHits[1].level === 0.7);
 
+  // ---- Événements ou Effets, son joué une fois, bouton masqué (07/12) ----
+  const shot = { id: 'S', label: 'Choc', target: { type: 'track' }, fx: {}, visible: true, relations: { playsSfx: ['hb'], hiddenSfx: ['hb', 'potion'] } };
+  check('rangée automatique : un son (boucle ou une fois) = événement, sinon effet', C.triggerRowKind(lowLife) === 'event' && C.triggerRowKind(shot) === 'event' && C.triggerRowKind(other) === 'fx');
+  check('rangée forcée par showIn', C.triggerRowKind(Object.assign({ showIn: 'fx' }, lowLife)) === 'fx' && C.triggerRowKind(Object.assign({ showIn: 'event' }, other)) === 'event');
+  check('bouton masqué seulement pour un Sfx que l\'événement lance', JSON.stringify([...C.eventHiddenSfxIds([shot, lowLife])]) === '["hb"]');
+  const shots = C.sfxShotTimes([shot], [{ t: 1, triggerId: 'S', active: true }, { t: 2, triggerId: 'S', active: true }, { t: 3, triggerId: 'S', active: false }, { t: 4, triggerId: 'S', active: true }]);
+  check('un départ par activation (1 s et 4 s)', shots.length === 2 && near(shots[0].t, 1) && near(shots[1].t, 4));
+  const shotTrack = Object.assign({}, track, { fxTriggers: [shot] });
+  const fT3 = id => (id === 'dc' ? shotTrack : null);
+  const sfxHbDuck = { hb: Object.assign({ duckMainTrack: true }, sfxs.hb) };
+  const p3 = CP.buildPlan(CP.materialize([{ t: 0, name: 'track_play', detail: { trackId: 'dc' } }, { t: 2, name: 'fx_trigger', detail: { trackId: 'dc', triggerId: 'S', active: true } }], fT3), { findTrack: fT3, findSfx: id => sfxHbDuck[id] }).plan;
+  check('export : le son joué une fois part à 2 s et baisse la musique', p3.sfxHits.length === 1 && near(p3.sfxHits[0].t, 2) && p3.duckHits.length === 1 && p3.duckHits[0].level === 0.7);
+
   // ---- éditeur du Backstage ----
   const bs = await loadBackstage({ scripts: ['layerpitch-i18n.js', 'layerpitch-notify.js', 'layerpitch-help.js', 'player.js'] });
   const w = bs.window, doc = w.document, ev = c => w.eval(c);
@@ -90,6 +103,18 @@ const { loadBackstage } = require('./scripts/test-harness.js');
   tick(boxes('cutBySfx')[1], true); await settle();
   check('cocher « Coupé par ce Sfx » enregistre la potion', JSON.stringify(rel().cutBySfx) === '["potion"]');
   check('la sauvegarde garde les deux champs (fxRelationsClean)', JSON.stringify(ev('fxRelationsClean(library[0].fxTriggers[0].relations)')) === '{"loopsSfx":["hb"],"cutBySfx":["potion"]}');
+  check('« Masquer le bouton » n\'est possible que pour un son lancé', !boxes('hiddenSfx')[0].disabled && boxes('hiddenSfx')[1].disabled);
+  tick(boxes('hiddenSfx')[0], true); await settle();
+  tick(boxes('playsSfx')[0], true); await settle();
+  check('« Une fois » remplace « en boucle » et garde le bouton masqué', rel().loopsSfx === undefined && JSON.stringify(rel().playsSfx) === '["hb"]' && JSON.stringify(rel().hiddenSfx) === '["hb"]');
+  check('la sauvegarde garde les nouveaux champs', /"playsSfx":\["hb"\].*"hiddenSfx":\["hb"\]/.test(JSON.stringify(ev('fxRelationsClean(library[0].fxTriggers[0].relations)'))));
+  tick(boxes('playsSfx')[0], false); await settle();
+  check('un son qui n\'est plus lancé retrouve son bouton', rel().playsSfx === undefined && rel().hiddenSfx === undefined);
+  const select = doc.querySelector('[data-fxt-prop="showIn"]');
+  check('menu « Ranger dans » : automatique par défaut', !!select && select.value === '');
+  select.value = 'event'; select.dispatchEvent(new w.Event('input', { bubbles: true })); select.dispatchEvent(new w.Event('change', { bubbles: true })); await settle();
+  check('le choix forcé est enregistré', ev('library[0].fxTriggers[0].showIn') === 'event');
+  tick(boxes('loopsSfx')[0], true); await settle();
   tick(boxes('loopsSfx')[0], false); await settle();
   check('la bibliothèque Sfx charge le niveau de ducking', ev('sfxLibrary[0].duckLevel') === 0.5 && ev('sfxLibrary[1].duckLevel') === null);
   ev("manageSfxSelectedId = 'hb'; sfxSelectedEntry.set('hb', 'behavior'); uiSimpleActive = () => false; renderSfxLibrary()"); await settle();
