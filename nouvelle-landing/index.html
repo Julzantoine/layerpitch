@@ -68,8 +68,6 @@ if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute
   .player .bars { margin-left: 132px; left: 0; }
   .player-head strong { font-family: var(--title); font-size: 18px; display: block; }
   .player-head span { font-size: 12.5px; color: var(--dim); }
-  .sound { border: 1px solid var(--accent); color: var(--accent-strong); background: var(--accent-soft); border-radius: 999px; padding: 8px 16px; font-weight: 600; font-size: 13px; white-space: nowrap; }
-  .sound[aria-pressed="true"] { background: var(--accent); color: #fff; }
   .states { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--soft); padding: 4px; border-radius: 9px; margin-bottom: 14px; }
   .states button { border: 0; background: transparent; border-radius: 6px; padding: 9px 4px; font-weight: 500; font-size: 13.5px; }
   .states button[aria-pressed="true"] { background: var(--surface); color: var(--accent-strong); box-shadow: 0 1px 3px rgba(36,38,43,0.14); }
@@ -242,7 +240,6 @@ if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute
   body.dark-hero .player { background: none; border: 0; box-shadow: none; padding: 0; }
   body.dark-hero #spectrum { display: block; width: 100%; height: 220px; margin: 0 0 12px; }
   body.dark-hero .player-head span { color: #aab6c6; }
-  body.dark-hero .sound { background: #fff; border-color: #fff; color: #08101b; padding: 12px 26px; font-size: 15px; }
   body.dark-hero .states { background: rgba(255,255,255,0.07); max-width: 520px; }
   body.dark-hero .states button { color: #cfd9e6; padding: 13px 4px; font-size: 15px; }
   body.dark-hero .states button[aria-pressed="true"] { background: #2f80c0; color: #fff; }
@@ -524,7 +521,6 @@ if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute
   .demo-after { padding-top: 8px; padding-bottom: 76px; }
   .demo-video { margin: 0; padding: 10px; border-radius: 16px; background: #08101b; box-shadow: 0 18px 40px rgba(6,16,30,0.28); }
   .demo-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 9px; background: #f4f3ef; }
-  .demo-bar { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 16px; }
   /* Étapes 3 et 4 : captures de la création puis de la page vue par le client. */
   .step.wide .demo-video { width: 100%; max-width: 860px; margin: 0 auto; box-sizing: border-box; }
 
@@ -628,7 +624,7 @@ if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute
   /* encadré blanc autour de tous les écrans */
   .framed { background: #fff; color: #26282d; border-radius: 20px; padding: 16px; box-shadow: 0 18px 40px rgba(6,16,30,0.28); box-sizing: border-box; min-width: 0; }
   .framed > .demo-video, .framed > .film { box-shadow: none; }
-  .framed .demo-bar small, .framed p.note { color: #4a5260; }
+  .framed p.note { color: #4a5260; }
   .linkrow.out { justify-content: center; margin: 22px 0 0; }
   .linkrow.out { margin-bottom: 30px; }
   .linkrow.out .btn { background: #fff; border: 3px solid #fff; color: #10304d; font-size: 19px; font-weight: 700; padding: 17px 30px; border-radius: 14px; box-shadow: 7px 7px 0 #35c3dc, 14px 14px 0 #0f3f66; transition: transform .15s, box-shadow .15s; }
@@ -659,7 +655,7 @@ if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute
   .try-more a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
   @media (max-width: 760px) { .try-grid { grid-template-columns: minmax(0,1fr); } .try-card { margin-right: 14px; } }
 </style>
-<link rel="stylesheet" href="charte.css?v=1796596539894">
+<link rel="stylesheet" href="charte.css?v=1796679242166">
 <!-- ld:start (généré par scripts/landing-structured-data.js, ne pas modifier à la main) -->
 <script type="application/ld+json">
 {
@@ -733,7 +729,7 @@ if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute
   <div class="player">
     <div class="player-head">
       <div><strong>Goûte donc ma hache, pour voir !</strong><span>Une musique en trois couches qui suit l’action</span></div>
-      <button class="sound" id="sound" aria-pressed="false">Activer le son</button>
+      <div class="snd-slot"><small class="snd-status" id="soundStatus" role="status"></small><button type="button" class="snd-btn" id="sound" aria-label="Activer le son" title="Activer le son"></button></div>
     </div>
     <canvas id="spectrum" aria-hidden="true"></canvas>
     <div class="states" id="states"></div>
@@ -792,8 +788,8 @@ if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute
 
 <div class="demo-after wrap">
   <div class="framed">
-  <figure class="demo-video"><video id="vDepot" src="media/depot-2.mp4" poster="media/depot-2.jpg" muted loop playsinline preload="metadata" aria-label="Dans LayerPitch : trois fichiers audio sont déposés, leur mode est choisi, puis le morceau joue et ses couches s’allument."></video></figure>
-  <div class="demo-bar"><button type="button" class="btn" id="vDepotSound" aria-pressed="false">Activer le son</button><small>Le son démarre quand le morceau joue.</small></div>
+  <figure class="demo-video"><video id="vDepot" src="media/depot-2.mp4" poster="media/depot-2.jpg" muted loop playsinline preload="metadata" aria-label="Dans LayerPitch : trois fichiers audio sont déposés, leur mode est choisi, puis le morceau joue et ses couches s’allument."></video><button type="button" class="snd-btn" id="vDepotSound" aria-label="Activer le son" title="Activer le son"></button></figure>
+    <p class="note">Le son démarre quand le morceau joue.</p>
   </div>
 </div>
 
@@ -816,8 +812,8 @@ if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute
     <p>Copiez le lien et envoyez-le. Votre client n’a rien à installer de son côté.</p>
   </div>
   <div class="framed adreel">
-    <figure class="demo-video"><video class="adreel-vid" id="vClient" src="media/client.mp4" poster="media/client.jpg" muted loop playsinline preload="none" style="aspect-ratio: 1260 / 960" aria-label="Côté client : la page de l’AdReel, les couches d’un morceau puis la vidéo de jeu"></video></figure>
-    <div class="demo-bar"><button type="button" class="btn" id="vClientSound" aria-pressed="false">Activer le son</button><small>Ce que voit et entend votre client.</small></div>
+    <figure class="demo-video"><video class="adreel-vid" id="vClient" src="media/client.mp4" poster="media/client.jpg" muted loop playsinline preload="none" style="aspect-ratio: 1260 / 960" aria-label="Côté client : la page de l’AdReel, les couches d’un morceau puis la vidéo de jeu"></video><button type="button" class="snd-btn" id="vClientSound" aria-label="Activer le son" title="Activer le son"></button></figure>
+      <p class="note">Ce que voit et entend votre client.</p>
     <p class="note">Votre client l’ouvre dans son navigateur et manipule la musique lui-même.</p>
   </div>
   <div class="linkrow out"><a class="btn see-it" href="https://beta.layerpitch.com/julzantoine/forjoe" target="_blank" rel="noopener" onclick="window.umami && window.umami.track('landing_demo_click'); window.lpLog && window.lpLog('demo_link')">Manipulez un AdReel vous-même →</a></div>
@@ -863,8 +859,8 @@ if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute
   <div>
     <div class="framed"><div class="film">
       <video id="vid" src="media/gameplay.mp4" poster="media/poster.jpg" muted loop playsinline preload="metadata"></video>
+      <button type="button" class="snd-btn" id="play" aria-label="Activer le son" title="Activer le son"></button>
       <div class="film-bar">
-        <button type="button" id="play" aria-pressed="false">Activer le son</button>
         <button type="button" id="va" aria-pressed="true">Version A, mélodie</button>
         <button type="button" id="vb" aria-pressed="false">Version B, texture</button>
         <span class="time" id="clock">0:00</span>
@@ -887,8 +883,8 @@ if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute
   </div>
   <div class="mapbox">
     <div class="bar"><strong>Dernier Étage, niveau 1</strong><span id="playing">Son coupé</span>
-      <button type="button" id="mapSound" aria-pressed="false">Activer le son</button><button type="button" id="walk">Avancer</button></div>
-    <div class="scroll"><svg id="level" viewBox="20 40 880 520" aria-label="Carte du niveau"></svg></div>
+      <button type="button" id="walk">Avancer</button></div>
+    <div class="map-screen"><div class="scroll"><svg id="level" viewBox="20 40 880 520" aria-label="Carte du niveau"></svg></div><button type="button" class="snd-btn" id="mapSound" aria-label="Activer le son" title="Activer le son"></button></div>
     <div class="story-line" id="where" aria-live="polite"></div>
   </div>
 </section>
@@ -965,6 +961,14 @@ if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute
 <script>
 const $ = (id) => document.getElementById(id);
 const stoppers = []; // un seul son à la fois sur la page
+// Un seul et même contrôle du son partout : haut-parleur barré (coupé) ou non (activé).
+const SND_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="snd-off" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/><path class="snd-on" d="M16.5 8.8a4.5 4.5 0 0 1 0 6.4M19.2 6.2a8.2 8.2 0 0 1 0 11.6"/></svg>';
+function showSound(id, on) {
+  const b = $(id), label = on ? 'Couper le son' : 'Activer le son';
+  if (!b.firstChild) b.innerHTML = SND_ICON;
+  b.dataset.on = on ? '1' : ''; b.setAttribute('aria-label', label); b.title = label;
+}
+['sound', 'play', 'mapSound'].forEach((id) => showSound(id, false));
 function el(tag, attrs, html) { const e = document.createElement(tag); Object.assign(e, attrs || {}); if (html !== undefined) e.innerHTML = html; return e; }
 
 // Forme d'onde de remplacement avant chargement, stable d'un chargement à l'autre
@@ -1023,7 +1027,7 @@ function fetchHero() {
     heroBuffers = Promise.all(FILES.map(async (f) => {
       const r = await fetch('media/' + f + '.ogg'); if (!r.ok) throw new Error(f);
       const buffer = await decoder.decodeAudioData(await r.arrayBuffer());
-      ready += 1; if (playing && !gains.length) $('sound').textContent = `Chargement ${ready} / 3`;
+      ready += 1; if (playing && !gains.length) $('soundStatus').textContent = `Chargement ${ready} / 3`;
       return buffer;
     }));
     heroBuffers.catch(() => { heroBuffers = null; ready = 0; });
@@ -1076,12 +1080,12 @@ $('sound').onclick = async () => {
     if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination); }
     await ctx.resume();
     playing = wanted = !wanted;
-    $('sound').setAttribute('aria-pressed', playing);
-    if (playing && !gains.length) $('sound').textContent = `Chargement ${ready} / 3`;
+    showSound('sound', playing);
+    if (playing && !gains.length) $('soundStatus').textContent = `Chargement ${ready} / 3`;
     if (playing) await loadHero();
     master.gain.setTargetAtTime(wanted ? 0.9 : 0, ctx.currentTime, 0.05);
-    $('sound').textContent = wanted ? 'Couper le son' : 'Activer le son';
-  } catch (e) { playing = wanted = false; loadingHero = null; $('sound').textContent = 'Son indisponible ici'; }
+    showSound('sound', wanted); $('soundStatus').textContent = '';
+  } catch (e) { playing = wanted = false; loadingHero = null; showSound('sound', false); $('soundStatus').textContent = 'Son indisponible ici'; }
 };
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 (function tick() {
@@ -1097,10 +1101,10 @@ render();
 // Vidéo du logiciel : muette en boucle, lue seulement à l'écran ; le son se demande, et coupe les autres sons de la page.
 {
   const v = $('vDepot'), btn = $('vDepotSound');
-  const setSound = (on) => { v.muted = !on; btn.textContent = on ? 'Couper le son' : 'Activer le son'; btn.setAttribute('aria-pressed', on); };
+  const setSound = (on) => { v.muted = !on; showSound('vDepotSound', on); };
   setSound(false);
   btn.onclick = () => { const on = v.muted; if (on) stopOthers('depot'); setSound(on); if (on) v.play().catch(() => {}); };
-  v.addEventListener('volumechange', () => { if (!v.muted) stopOthers('depot'); });
+  v.addEventListener('volumechange', () => { showSound('vDepotSound', !v.muted); if (!v.muted) stopOthers('depot'); });
   new IntersectionObserver(([e]) => { if (!e.isIntersecting) { if (!v.dataset.fs) v.pause(); } else if (!still && !v.dataset.held) v.play().catch(() => {}); }, { threshold: .35 }).observe(v);
   stoppers.push({ id: 'depot', stop: () => setSound(false) });
 }
@@ -1108,10 +1112,10 @@ render();
 // Vidéos des étapes 3 et 4 : jouent seulement à l’écran, muettes au départ.
 {
   const btn = $('vClientSound'), client = $('vClient');
-  const setSound = (on) => { client.muted = !on; btn.textContent = on ? 'Couper le son' : 'Activer le son'; btn.setAttribute('aria-pressed', on); };
+  const setSound = (on) => { client.muted = !on; showSound('vClientSound', on); };
   setSound(false);
   btn.onclick = () => { const on = client.muted; if (on) stopOthers('client'); setSound(on); if (on) client.play().catch(() => {}); };
-  client.addEventListener('volumechange', () => { if (!client.muted) stopOthers('client'); });
+  client.addEventListener('volumechange', () => { showSound('vClientSound', !client.muted); if (!client.muted) stopOthers('client'); });
   const seen = new IntersectionObserver((entries) => entries.forEach(({ target: v, isIntersecting }) => { if (!isIntersecting) { if (!v.dataset.fs) v.pause(); } else if (!still && !v.dataset.held) v.play().catch(() => {}); }), { threshold: .35 });
   document.querySelectorAll('.adreel-vid').forEach((v) => { seen.observe(v); });
   stoppers.push({ id: 'client', stop: () => setSound(false) });
@@ -1120,6 +1124,7 @@ render();
 // Plein écran : sur iPhone seule la vidéo elle-même peut l'occuper (webkitEnterFullscreen).
 const FS_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
 function addFullscreen(v, host) {
+  v.setAttribute('controlslist', 'nofullscreen');
   const b = el('button', { type: 'button', className: 'fs-btn', innerHTML: FS_ICON });
   b.setAttribute('aria-label', 'Plein écran'); b.title = 'Plein écran';
   const leave = () => {
@@ -1133,13 +1138,15 @@ function addFullscreen(v, host) {
   }));
   b.onclick = (e) => {
     e.stopPropagation();
+    // Déjà en plein écran : le même bouton en sort.
+    if (document.fullscreenElement || document.webkitFullscreenElement) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
     v.dataset.fs = '1'; v.controls = true;
     v.play().catch(() => {});
     const go = () => {
-      const req = v.requestFullscreen || v.webkitRequestFullscreen;
-      try { if (req) { const p = req.call(v); if (p && p.catch) p.catch(leave); } else v.webkitEnterFullscreen(); } catch (err) { leave(); }
+      const req = host.requestFullscreen || host.webkitRequestFullscreen;
+      try { if (req) { const p = req.call(host); if (p && p.catch) p.catch(leave); } else v.webkitEnterFullscreen(); } catch (err) { leave(); }
     };
-    if (v.requestFullscreen || v.readyState >= 1) go(); else v.addEventListener('loadedmetadata', go, { once: true });
+    if (host.requestFullscreen || v.readyState >= 1) go(); else v.addEventListener('loadedmetadata', go, { once: true });
   };
   host.appendChild(b);
 }
@@ -1333,8 +1340,7 @@ function playPicture() { vid.play().catch(() => {}); }
 function playTrack() { cur.currentTime = vid.currentTime; cur.play().catch(() => { $('comment').textContent = 'La lecture n’a pas pu démarrer ici.'; }); }
 function setFilmSound(on) {
   filmSound = on;
-  $('play').textContent = on ? 'Couper le son' : 'Activer le son';
-  $('play').setAttribute('aria-pressed', on);
+  showSound('play', on);
   if (!on) { A.pause(); B.pause(); }
 }
 $('play').onclick = () => {
@@ -1485,8 +1491,7 @@ const ORDER = MAP.nodes.map((n) => n.id);
 $('walk').onclick = () => goTo(ORDER[(ORDER.indexOf(here) + 1) % ORDER.length]);
 async function setMapSound(on) {
   mapOn = on;
-  $('mapSound').textContent = on ? 'Couper le son' : 'Activer le son';
-  $('mapSound').setAttribute('aria-pressed', on);
+  showSound('mapSound', on);
   try {
     if (on) {
       stopOthers('map');
