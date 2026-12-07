@@ -304,6 +304,7 @@ function syncNewNav() {
   }
   navApplyCounts();
   if (typeof applyHomeMenu === 'function' && typeof homePrefs !== 'undefined') applyHomeMenu(); // entrées masquées par la personne
+  if (typeof navSyncPins === 'function' && typeof homePrefs !== 'undefined') navSyncPins(); // entrées épinglées (50b-)
 }
 
 function applyNavChoice() {
