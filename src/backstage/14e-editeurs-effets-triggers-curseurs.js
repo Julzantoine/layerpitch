@@ -382,6 +382,8 @@ function fxRelationsClean(rel) {
   if (+rel.autoOffSec > 0) out.autoOffSec = +rel.autoOffSec;
   if (rel.loopsSfx && rel.loopsSfx.length) out.loopsSfx = rel.loopsSfx.slice(); // Sfx joués en boucle tant que l'événement est actif (06/12)
   if (rel.cutBySfx && rel.cutBySfx.length) out.cutBySfx = rel.cutBySfx.slice(); // Sfx qui coupent l'événement quand ils jouent (06/12)
+  if (rel.playsSfx && rel.playsSfx.length) out.playsSfx = rel.playsSfx.slice(); // Sfx joués une fois à l'activation (07/12)
+  if (rel.hiddenSfx && rel.hiddenSfx.length) out.hiddenSfx = rel.hiddenSfx.slice(); // Sfx lancés par l'événement, sans bouton (07/12)
   return Object.keys(out).length ? out : null;
 }
 // Cascade (6/10) : les étapes d'un trigger, présentées en escalier sous ses propres effets.
@@ -541,15 +543,22 @@ function fxRelSfxHtml(trg, attrs) {
   const rel = trg.relations || {};
   const rows = sfxList.map(x => {
     const a = `data-field="fxRelSfx" ${attrs} data-rel-sfx="${escapeAttr(x.id)}"`;
+    const box = (kind, label, disabled) => `<label style="display:flex;align-items:center;gap:4px;margin:0"><input type="checkbox" ${a} data-rel-kind="${kind}" ${(rel[kind] || []).indexOf(x.id) >= 0 ? 'checked' : ''}${disabled ? ' disabled' : ''} style="width:auto;margin:0"> ${tr(label)}</label>`;
+    const launched = (rel.loopsSfx || []).indexOf(x.id) >= 0 || (rel.playsSfx || []).indexOf(x.id) >= 0;
     return `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:4px;font-size:12px">
       <span style="min-width:110px;font-weight:600">${escapeAttr(x.title) || x.id}</span>
-      <label style="display:flex;align-items:center;gap:4px;margin:0"><input type="checkbox" ${a} data-rel-kind="loopsSfx" ${(rel.loopsSfx || []).indexOf(x.id) >= 0 ? 'checked' : ''} style="width:auto;margin:0"> ${tr('fxRelSfxLoops')}</label>
-      <label style="display:flex;align-items:center;gap:4px;margin:0"><input type="checkbox" ${a} data-rel-kind="cutBySfx" ${(rel.cutBySfx || []).indexOf(x.id) >= 0 ? 'checked' : ''} style="width:auto;margin:0"> ${tr('fxRelSfxCutBy')}</label>
+      ${box('playsSfx', 'fxRelSfxPlays')}
+      ${box('loopsSfx', 'fxRelSfxLoops')}
+      ${box('cutBySfx', 'fxRelSfxCutBy')}
+      ${box('hiddenSfx', 'fxRelSfxHidden', !launched)}
     </div>`;
   }).join('');
   return `<div style="margin-top:10px;font-weight:600;font-size:0.85em">${tr('fxRelSfxTitle')}</div>
     <div class="hint-inline">${tr('fxRelSfxHint')}</div>
-    ${rows || `<div class="hint-inline">${tr('fxRelSfxNone')}</div>`}`;
+    ${rows || `<div class="hint-inline">${tr('fxRelSfxNone')}</div>`}
+    <div style="margin-top:8px"><label style="font-size:0.85em">${tr('fxShowInLabel')}</label>
+      <select data-field="fxTrigger" data-fxt-prop="showIn" ${attrs} style="width:100%">${[['', 'fxShowInAuto'], ['event', 'fxShowInEvent'], ['fx', 'fxShowInFx']].map(o => `<option value="${o[0]}"${(trg.showIn || '') === o[0] ? ' selected' : ''}>${tr(o[1])}</option>`).join('')}</select></div>
+    <div class="hint-inline">${tr('fxShowInHint')}</div>`;
 }
 // Volet « Effets » d'un trigger : ouvert par défaut, repliable ; l'état (par identifiant de trigger) survit aux
 // reconstructions de la liste, le temps que la page reste ouverte.

@@ -324,7 +324,7 @@ window.LayerPlayerCore = {
   fxEffectChipsHtml,
   simulateTriggerRules,
   sfxDuckLevel,
-  triggerLoopedSfxIds,
+  triggerLoopedSfxIds, triggerPlayedSfxIds, triggerRowKind, eventHiddenSfxIds, sfxShotTimes,
   triggersCutBySfx,
   sfxLoopSpans,
   sfxLoopFadeOutSec,

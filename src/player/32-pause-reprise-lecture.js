@@ -904,6 +904,27 @@
       else stopSfxLoop(triggerId + '|' + sfxId, sfxLoopFadeOutSec(d));
     });
   }
+  // Sfx joués une fois à l'activation (07/12) : comme un appui sur le Sfx, sans repère de capture (l'export les redéduit des
+  // activations) et sans couper d'événement. Jamais rejoués à la reprise après une pause.
+  function playEventShots(triggerId) {
+    triggerPlayedSfxIds(fxTriggerDefs.get(triggerId)).forEach(sfxId => {
+      const sfx = SFX_LIBRARY_BY_ID[sfxId];
+      const bufs = sfx && sfxBuffersById[sfx.id];
+      if (!sfx || !bufs || !bufs.some(Boolean)) return;
+      const buf = bufs[pickSfxVariation(sfx, bufs)] || bufs.find(Boolean);
+      if (!buf) return;
+      resumeAudioContext();
+      const startAt = ctx.currentTime + SFX_START_LEAD_SEC;
+      if (sfx.duckMainTrack) duckMainTrack(buf.duration, startAt, sfxDuckLevel(sfx));
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const voice = connectSfxSource(src, sfx, fxSfxOverrideFor(sfx.id), startAt);
+      journalSfxVoice(src, voice);
+      src.start(startAt);
+      activeStingerSources.push(src);
+      src.onended = () => { activeStingerSources = activeStingerSources.filter(s => s !== src); };
+    });
+  }
   // Reprise après une pause (ou un saut) : les événements encore actifs relancent leurs boucles.
   function resumeSfxLoops() { fxRules.activeList().forEach(id => syncSfxLoopsFor(id, true)); }
   // Un Sfx qui coupe un événement (« la potion de soin arrête Low life ») : passe par les règles, comme une bascule du compositeur.

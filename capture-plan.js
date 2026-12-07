@@ -702,6 +702,13 @@
     // Sfx en boucle liés à des événements (06/12) : se coupent aussi quand le morceau s'arrête.
     plan.sfxLoops = Rn.buildSfxLoops(plan.triggerChanges, findTrack, findSfx, total,
       id => events.filter(e => e.name === 'voices_stop' && e.detail.trackId === id && !e.detail.scope).map(e => e.t));
+    // Sfx joués une fois par un événement (07/12).
+    const shots = Rn.buildSfxShots(plan.triggerChanges, findTrack, findSfx);
+    shots.forEach(sh => {
+      plan.sfxHits.push({ t: sh.t, url: sh.url, sfx: sh.sfx, track: sh.track, durationOverride: null, stepIndex: undefined, spatial: null });
+      if (sh.sfx.duckMainTrack) plan.duckHits.push({ t: sh.t, fileDuration: null, url: sh.url, level: C().sfxDuckLevel(sh.sfx) });
+    });
+    if (shots.length) { plan.sfxHits.sort(byT); plan.duckHits.sort(byT); }
     return { plan, windows };
   }
 
