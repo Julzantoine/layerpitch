@@ -309,8 +309,9 @@
       : isEmbrVert
       ? embrLoopBuffers.filter(Boolean)
       : buffers.filter(Boolean);
-    const allSfxBuffers = Object.values(sfxBuffersById).flat().filter(Boolean);
-    const decodedMax = Math.max(0, ...allMainBuffers.map(b => b.duration), ...allSfxBuffers.map(b => b.duration));
+    // Les Sfx ne comptent PAS (07/12) : une boucle de Sfx plus longue que la musique étirait la barre et les formes
+    // d'onde du morceau, le reste apparaissant comme une immense « queue ».
+    const decodedMax = Math.max(0, ...allMainBuffers.map(b => b.duration));
     if (decodedMax > (track.duration || 0)) {
       track.duration = decodedMax;
       if (timeTotal) timeTotal.textContent = formatTime(progressMaxSec());
