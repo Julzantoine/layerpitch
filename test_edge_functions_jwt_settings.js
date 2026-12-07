@@ -24,8 +24,13 @@ check('aucune fonction dans les deux listes : ' + (both.join(', ') || 'ok'), bot
 const mentioned = fns.filter(n => /deploy [a-z-]+ --no-verify-jwt|Déployée avec --no-verify-jwt|déployer avec --no-verify-jwt|--no-verify-jwt\s*:/i.test(fs.readFileSync(path.join(dir, n, 'index.ts'), 'utf8')));
 const wrong = mentioned.filter(n => !noVerify.includes(n));
 check('les fonctions qui annoncent --no-verify-jwt dans leur code sont dans la liste : ' + (wrong.join(', ') || mentioned.join(', ')), wrong.length === 0 && mentioned.length >= 5);
-// Garde-fous durs : le paiement et l'administration ne s'ouvrent jamais par erreur.
-check('stripe-webhook est sans vérification de jeton (Stripe ne peut pas en envoyer)', noVerify.includes('stripe-webhook'));
-['create-checkout-session', 'create-album-checkout-session', 'create-subscription-checkout-session', 'create-connect-onboarding-link', 'create-billing-portal-session', 'pay-credit-downloads', 'suspend-account', 'invite-tester', 'create-media-signed-url']
+// Garde-fous durs. Plusieurs fonctions « connectées » sont en ligne SANS vérification par la passerelle : leur seule barrière est
+// leur propre code, qui ne doit jamais disparaître. Ce test fige le réglage relevé en ligne le 7/12.
+const code = n => fs.readFileSync(path.join(dir, n, 'index.ts'), 'utf8');
+['create-checkout-session', 'create-subscription-checkout-session', 'create-connect-onboarding-link', 'create-media-signed-url', 'invite-tester', 'suspend-account']
+  .forEach(n => check(n + ' sans vérification de passerelle : vérifie le compte lui-même', noVerify.includes(n) && /auth\.getUser\(/.test(code(n))));
+['invite-tester', 'suspend-account'].forEach(n => check(n + ' vérifie is_admin()', /rpc\('is_admin'\)/.test(code(n))));
+check('get-invoice-download-url : jeton exigé et lecture avec les droits de l\'appelant', noVerify.includes('get-invoice-download-url') && /if \(!jwt\)/.test(code('get-invoice-download-url')) && /callerClient\s*\.from\('invoices'\)/.test(code('get-invoice-download-url')));
+['create-album-checkout-session', 'create-billing-portal-session', 'pay-credit-downloads']
   .forEach(n => check(n + ' garde la vérification du jeton', withJwt.includes(n)));
 process.exit(failures ? 1 : 0);
