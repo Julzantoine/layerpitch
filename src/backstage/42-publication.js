@@ -161,7 +161,7 @@ function buildDataSnapshot(effectivePlan, publishedAt) {
         else if (b.type === 'packs') out = { id: b.id, type: 'packs', presentation: b.presentation || '', packIds: b.packIds || [] };
         else if (b.type === 'collections') out = { id: b.id, type: 'collections', presentation: b.presentation || '', collectionIds: b.collectionIds || [] };
         else if (b.type === 'sfx') out = { id: b.id, type: 'sfx', sfxIds: b.sfxIds || [] };
-        else if (b.type === 'map') out = { id: b.id, type: 'map', mapId: b.mapId || null, mapTitle: (b.mapTitle || '').trim(), versions: b.versions === 'all' ? 'all' : 'latest' };
+        else if (b.type === 'map') out = { id: b.id, type: 'map', mapId: b.mapId || null, mapTitle: (b.mapTitle || '').trim(), versions: b.versions === 'all' ? 'all' : 'latest', skin: b.skin === 'light' || b.skin === 'page' ? b.skin : 'dark', accent: /^#[0-9a-f]{6}$/i.test(b.accent || '') ? b.accent : '' };
         else if (b.type === 'socials') out = { id: b.id, type: 'socials', socialIds: b.socialIds || [] };
         else if (b.type === 'linkpreview') out = { id: b.id, type: 'linkpreview', title: (b.title || '').trim(), description: (b.description || '').trim(), image: b.image || null, imageOriginalName: b.imageOriginalName || null, autoFit: b.autoFit !== false, fitMode: b.fitMode === 'contain' ? 'contain' : 'fill', fitColor: /^#[0-9a-f]{6}$/i.test(b.fitColor || '') ? b.fitColor : '#ffffff' };
         else out = { id: b.id, type: b.type };

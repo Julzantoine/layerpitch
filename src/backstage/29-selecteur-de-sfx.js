@@ -404,24 +404,30 @@ function buildVideoCard(block) {
 function buildMapBlockCard(block) {
   const { card, body } = makeCardShell(block);
   let maps = null, failed = false;
+  // Zone à part : buildCardForBlock ajoute ensuite « Apparence de ce bloc » dans body, qu'un rendu ne doit pas effacer.
+  const main = document.createElement('div');
+  body.appendChild(main);
   function render() {
-    if (!maps) { body.innerHTML = `<div class="hint-inline hint-keep" style="margin:0">${failed ? tr('mapBlockLoadError') : '…'}</div>`; return; }
+    if (!maps) { main.innerHTML = `<div class="hint-inline hint-keep" style="margin:0">${failed ? tr('mapBlockLoadError') : '…'}</div>`; return; }
     if (!maps.length && !block.mapId) {
-      body.innerHTML = `<div class="hint-inline hint-keep" style="margin:0"><b>${tr('mapBlockEmpty')}</b><ol style="margin:6px 0 0;padding-left:20px"><li>${tr('mapBlockStep1')}</li><li>${tr('mapBlockStep2')}</li><li>${tr('mapBlockStep3')}</li></ol></div>
+      main.innerHTML = `<div class="hint-inline hint-keep" style="margin:0"><b>${tr('mapBlockEmpty')}</b><ol style="margin:6px 0 0;padding-left:20px"><li>${tr('mapBlockStep1')}</li><li>${tr('mapBlockStep2')}</li><li>${tr('mapBlockStep3')}</li></ol></div>
         <div class="actions"><a class="btn btn-small" style="text-decoration:none" target="_blank" rel="noopener" href="./projets.html?lang=${currentLang()}">${tr('mapBlockOpenProjects')}</a> <button type="button" class="btn btn-small" data-role="reloadMaps">${tr('mapBlockReload')}</button></div>`;
       return;
     }
     const chosen = maps.find(m => m.mapId === block.mapId), known = !!chosen, all = block.versions === 'all';
     // La carte ne se modifie que dans son Projet : lien direct, dans un autre onglet pour ne pas perdre les réglages non enregistrés.
     const edit = chosen ? `<div class="actions" style="margin:8px 0"><a class="btn btn-small" style="text-decoration:none" target="_blank" rel="noopener" href="./projet.html?id=${encodeURIComponent(chosen.projectId)}&tab=map&map=${encodeURIComponent(chosen.mapId)}&lang=${currentLang()}">${tr('mapBlockEdit')}</a></div>` : '';
-    body.innerHTML = `<label>${tr('mapBlockPick')}</label>
+    main.innerHTML = `<label>${tr('mapBlockPick')}</label>
       <select data-role="map"><option value="">${tr('mapBlockNone')}</option>${block.mapId && !known ? `<option value="${escapeAttr(block.mapId)}" selected>${escapeHtml(block.mapTitle || tr('mapBlockUntitled'))}</option>` : ''}${maps.map(m => `<option value="${escapeAttr(m.mapId)}" ${m.mapId === block.mapId ? 'selected' : ''}>${escapeHtml(m.projectTitle + ' — ' + (m.title || tr('mapBlockUntitled')))}</option>`).join('')}</select>${edit}
       <label>${tr('mapBlockTitle')}</label><input type="text" data-role="title" maxlength="80" value="${escapeAttr(block.mapTitle || '')}">
       <label>${tr('mapBlockVersions')}</label>
       <select data-role="versions"><option value="latest">${tr('mapBlockLatest')}</option><option value="all" ${all ? 'selected' : ''}>${tr('mapBlockAll')}</option></select>
+      <label>${tr('mapBlockSkin')}</label>
+      <select data-role="skin">${['dark', 'light', 'page'].map(v => `<option value="${v}" ${(block.skin || 'dark') === v ? 'selected' : ''}>${tr('mapBlockSkin_' + v)}</option>`).join('')}</select>
+      <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" data-role="accentOn" ${block.accent ? 'checked' : ''}> ${tr('mapBlockAccent')}${block.accent ? ` <input type="color" data-role="accent" value="${escapeAttr(block.accent)}">` : ''}</label>
       <div class="hint-inline hint-keep" style="margin:8px 0 0">${tr(all ? 'mapBlockAllHint' : 'mapBlockPublicHint')}</div>`;
   }
-  body.addEventListener('change', e => {
+  main.addEventListener('change', e => {
     const role = e.target.dataset.role;
     if (role === 'map') {
       block.mapId = e.target.value || null;
@@ -429,6 +435,9 @@ function buildMapBlockCard(block) {
       if (m) block.mapTitle = m.title || '';
     } else if (role === 'versions') block.versions = e.target.value === 'all' ? 'all' : 'latest';
     else if (role === 'title') block.mapTitle = e.target.value;
+    else if (role === 'skin') block.skin = e.target.value;
+    else if (role === 'accentOn') block.accent = e.target.checked ? '#2f80c0' : '';
+    else if (role === 'accent') block.accent = e.target.value;
     else return;
     hasUnsavedEdits = true;
     refreshAllBlockSummaries();
@@ -441,7 +450,7 @@ function buildMapBlockCard(block) {
       .then(r => { if (r.error) throw r.error; maps = r.data || []; render(); })
       .catch(e => { console.warn('cartes publiées', e); failed = true; render(); });
   }
-  body.addEventListener('click', e => { if (e.target.closest('[data-role="reloadMaps"]')) load(); });
+  main.addEventListener('click', e => { if (e.target.closest('[data-role="reloadMaps"]')) load(); });
   load();
   return card;
 }

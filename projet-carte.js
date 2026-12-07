@@ -1752,7 +1752,7 @@
     fit();
     // Visiteur qui change de version (5/12) : se remettre au même élément s'il existe encore.
     const standAt = pos => { const map = curData(); if (!st.play || !audio || !map || !pos || !targetOf(map, pos)) return; if (hasZones(map)) { const p = pointOf(map, pos); if (p) placeAvatar(p); } else { st.sel = { kind: pos.kind, id: pos.id }; startFromSelection(); } };
-    return { flush, state: st, render, audio, standAt, setLibraries(libs) { ctx.libraries = libs; renderLibrary(); }, destroy() { clearTimeout(saveTimer); stopWalk(); host.onkeydown = null; host.onkeyup = null; host.classList.remove('lm-fill'); if (audio) audio.stop(0.2);
+    return { flush, state: st, render, audio, standAt, fit, setLibraries(libs) { ctx.libraries = libs; renderLibrary(); }, destroy() { clearTimeout(saveTimer); stopWalk(); host.onkeydown = null; host.onkeyup = null; host.classList.remove('lm-fill'); if (audio) audio.stop(0.2);
       window.removeEventListener('resize', onResize); document.removeEventListener('fullscreenchange', onFsChange); document.removeEventListener('webkitfullscreenchange', onFsChange);
       if (st.maximized) { st.leavingFs = true; host.classList.remove('lm-max'); if (fsEl() === host && document.exitFullscreen) document.exitFullscreen().catch(() => {}); } } };
   }

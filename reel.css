@@ -243,6 +243,11 @@ body.high-contrast .contrast-toggle { color: var(--text); font-weight: 600; }
 
 /* Carte interactive (5/12) : la carte reprend les couleurs de l'AdReel. */
 .reel-map { --accent: var(--play-btn-color, #2f80c0); --bg-card: var(--card-bg, var(--bg)); --accent-soft: transparent; --text-dim: var(--text); --text-dimmer: var(--text); --font-mono: monospace; --border: var(--separator-color, #8886); --seq-map-choice: #b8862e; --seq-map-success: #3c9a5f; }
+/* Couleurs de la carte, choisies dans le bloc : sombres (par défaut) ou claires, sobres, ou celles de l'AdReel (.skin-page). */
+.reel-map.skin-dark { --bg: #14181d; --bg-card: #1c222a; --text: #e6eaef; --text-dim: #9aa5b1; --text-dimmer: #8b96a3; --border: #333c48; --accent: #5aa3dc; --accent-soft: #1d2f42; color: var(--text); }
+.reel-map.skin-light { --bg: #f4f6f9; --bg-card: #ffffff; --text: #1f2933; --text-dim: #5b6673; --text-dimmer: #6f7a86; --border: #dfe4ea; --accent: #2f80c0; --accent-soft: #e4eef8; color: var(--text); }
+.reel-map.skin-dark .reel-map-stage, .reel-map.skin-light .reel-map-stage { background: var(--bg); border-radius: 12px; padding: 8px; }
+.reel-map .lm-toolbar #lmPlay { border-color: var(--accent); background: var(--accent); color: #fff; font-weight: 700; }
 .reel-map .reel-map-open, .reel-map .btn { font: inherit; font-size: 13px; padding: 7px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-card); color: var(--text); cursor: pointer; }
 .reel-map .reel-map-open { display: block; width: 100%; padding: 40px 12px; font-size: 16px; }
 .reel-map .btn.primary { border-color: var(--accent); font-weight: 700; }

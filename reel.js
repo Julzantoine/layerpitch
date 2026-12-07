@@ -509,39 +509,50 @@ function renderContactBlockItem(container, profile, onSubmit) {
   });
 }
 
-// Bloc « Carte interactive » (5/12) : { type: 'map', mapId, mapTitle, versions: 'latest' | 'all' }. Rien ne se charge avant le clic.
+// Bloc « Carte interactive » (5/12) : { type: 'map', mapId, mapTitle, versions: 'latest' | 'all', skin: 'dark' | 'light' | 'page', accent }.
+// La carte se charge toute seule à l'approche du bloc, sans son : la balade ne commence qu'au geste du visiteur.
 // ctx.map = { ownerId, adReelId, secret } (fourni par la page AdReel ; absent ailleurs : le bloc ne s'affiche pas).
 let reelMapScripts = null;
+function reelMapTr(key, vars) {
+  const I18N = window.LAYERPITCH_I18N || {}, lang = pageLang === 'en' ? 'en' : 'fr';
+  let s = (I18N[lang] && I18N[lang].projects && I18N[lang].projects[key]) || tr(key);
+  Object.keys(vars || {}).forEach(k => { s = s.split('{' + k + '}').join(vars[k]); });
+  return s;
+}
 function renderMapBlockItem(container, block, map) {
   if (!block.mapId || !map || !map.ownerId) return;
-  const el = section(block.mapTitle || tr('map_view_fallbackTitle'), '');
+  const el = section(block.mapTitle || reelMapTr('map_view_fallbackTitle'), '');
   const host = document.createElement('div');
-  host.className = 'reel-map';
+  host.className = 'reel-map skin-' + (block.skin === 'light' || block.skin === 'page' ? block.skin : 'dark');
+  if (/^#[0-9a-f]{6}$/i.test(block.accent || '')) {
+    host.style.setProperty('--accent', block.accent);
+    host.style.setProperty('--accent-soft', `color-mix(in srgb, ${block.accent} 18%, transparent)`);
+  }
   const btn = document.createElement('button');
-  btn.type = 'button'; btn.className = 'reel-map-open'; btn.textContent = tr('map_view_explore');
+  btn.type = 'button'; btn.className = 'reel-map-open'; btn.textContent = reelMapTr('map_view_loading'); btn.disabled = true;
   host.appendChild(btn);
-  btn.onclick = async () => {
-    btn.disabled = true; btn.textContent = tr('map_view_loading');
+  let started = false;
+  async function load() {
+    if (started) return;
+    started = true; btn.disabled = true; btn.textContent = reelMapTr('map_view_loading');
     try {
       if (!window.LayerPitchMapViewer) {
         reelMapScripts = reelMapScripts || lpLoadScriptsInOrder(['./projet-carte-audio.js', './projet-carte.js', './layerpitch-map-viewer.js']);
         await reelMapScripts;
       }
-      const I18N = window.LAYERPITCH_I18N || {};
-      const mapTr = (key, vars) => {
-        const lang = pageLang === 'en' ? 'en' : 'fr';
-        let s = (I18N[lang] && I18N[lang].projects && I18N[lang].projects[key]) || tr(key);
-        Object.keys(vars || {}).forEach(k => { s = s.split('{' + k + '}').join(vars[k]); });
-        return s;
-      };
-      await window.LayerPitchMapViewer.open(host, { ownerId: map.ownerId, adReelId: map.adReelId, blockId: block.id, secret: map.secret, tr: mapTr, lang: pageLang });
+      await window.LayerPitchMapViewer.open(host, { ownerId: map.ownerId, adReelId: map.adReelId, blockId: block.id, secret: map.secret, tr: reelMapTr, lang: pageLang });
     } catch (e) {
       console.warn('carte indisponible', e);
-      reelMapScripts = null; btn.disabled = false; btn.textContent = tr('map_view_explore');
+      // Échec (réseau) : le bouton permet de réessayer.
+      reelMapScripts = null; started = false; host.innerHTML = ''; host.appendChild(btn); btn.disabled = false; btn.textContent = reelMapTr('map_view_explore');
     }
-  };
+  }
+  btn.onclick = load;
   el.appendChild(host);
   container.appendChild(el);
+  if (!window.IntersectionObserver) { load(); return; }
+  const io = new IntersectionObserver(entries => { if (entries.some(x => x.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: '600px 0px' });
+  io.observe(host);
 }
 
 function renderVideoBlockItem(container, block) {
