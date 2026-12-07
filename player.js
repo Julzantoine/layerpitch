@@ -1605,15 +1605,19 @@ function buildTrackRow(track, packsForTrack, globalNoAiCertified, suppressIndivi
   const publicFxTriggers = supported ? (track.fxTriggers || []).filter(d => d && d.id && d.fx && d.target && (d.visible || track.seqMapFullReveal)) : [];
   if (publicFxTriggers.length) {
     ensureFxTriggerStyle();
-    fxTriggersHtml = `
+    // Deux rangées (07/12) : « Événements » (le bouton lance un son, ou réglage forcé) puis « Effets » (voir triggerRowKind).
+    fxTriggersHtml = ['event', 'fx'].map(kind => {
+      const rowTriggers = publicFxTriggers.filter(d => triggerRowKind(d) === kind);
+      return rowTriggers.length ? `
       <div class="track-intensity-block">
-        <div class="track-intensity-label">${t('fxTriggersRowLabel')}</div>
+        <div class="track-intensity-label">${t(kind === 'event' ? 'eventsRowLabel' : 'fxTriggersRowLabel')}</div>
         <div class="fx-trigger-row">
-          ${publicFxTriggers.map((d, i) => `<button type="button" class="fx-trigger-btn" data-fx-trigger="${escapeHtml(d.id)}" aria-pressed="false" disabled>${escapeHtml(d.label || t('fxTriggerFallbackLabel', { n: i + 1 }))}</button>`).join('')}
+          ${rowTriggers.map(d => `<button type="button" class="fx-trigger-btn" data-fx-trigger="${escapeHtml(d.id)}" aria-pressed="false" disabled>${escapeHtml(d.label || t('fxTriggerFallbackLabel', { n: publicFxTriggers.indexOf(d) + 1 }))}</button>`).join('')}
         </div>
-        ${fxEffectChipsHtml(track, publicFxTriggers)}
+        ${fxEffectChipsHtml(track, rowTriggers)}
       </div>
-    `;
+    ` : '';
+    }).join('');
   }
 
   // Curseurs de paramètre (24/09) : même règle de visibilité que les boutons d'effet (visible, ou tous dans l'aperçu
@@ -1668,6 +1672,11 @@ function buildTrackRow(track, packsForTrack, globalNoAiCertified, suppressIndivi
     `;
   }
 
+  // Sfx lancés par un événement et masqués : le bouton existe toujours (indices inchangés) mais n'est pas montré.
+  const hiddenSfx = eventHiddenSfxIds(track.fxTriggers);
+  const sfxHiddenAttr = id => hiddenSfx.has(id) ? ' style="display:none"' : '';
+  const sfxBlockAttr = (track.sfxIds || []).length && track.sfxIds.every(id => hiddenSfx.has(id)) ? ' style="display:none"' : '';
+
   // SFX et Effets restent côte à côte (07/12) : sous la barre pour statique/vertical, en bas pour les autres modes.
   const fxUnderBar = supported && hasFiles && !(isSequential || isVerticalRandom || isEmbrVert);
 
@@ -1717,10 +1726,10 @@ function buildTrackRow(track, packsForTrack, globalNoAiCertified, suppressIndivi
         </div>
         <div class="time-row"><span data-role="timeCurrent">0:00</span><span data-role="timeTotal">${formatTime(displayMaxSec)}</span></div>
         ${(track.sfxIds && track.sfxIds.length) ? `
-          <div class="track-intensity-block">
+          <div class="track-intensity-block"${sfxBlockAttr}>
             <div class="track-intensity-label">${t('sfxRowLabel')}</div>
             <div class="track-sfx-row">
-              ${track.sfxIds.map(id => SFX_LIBRARY_BY_ID[id]).filter(Boolean).map((sfx, i) => `<button class="stinger-btn" data-stinger="${i}" data-sfx-id="${sfx.id}" disabled><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>${escapeHtml((track.sfxLabelOverrides && track.sfxLabelOverrides[sfx.id]) || sfx.title || ('Sfx ' + (i + 1)))}</button>`).join('')}
+              ${track.sfxIds.map(id => SFX_LIBRARY_BY_ID[id]).filter(Boolean).map((sfx, i) => `<button class="stinger-btn" data-stinger="${i}" data-sfx-id="${sfx.id}" disabled${sfxHiddenAttr(sfx.id)}><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>${escapeHtml((track.sfxLabelOverrides && track.sfxLabelOverrides[sfx.id]) || sfx.title || ('Sfx ' + (i + 1)))}</button>`).join('')}
             </div>
           </div>
         ` : ''}${fxUnderBar ? fxTriggersHtml : ''}
@@ -1735,10 +1744,10 @@ function buildTrackRow(track, packsForTrack, globalNoAiCertified, suppressIndivi
       ${seqMapHtml}
       ${fxUnderBar ? '' : fxTriggersHtml}
       ${(isSequential || isVerticalRandom || isEmbrVert) && track.sfxIds && track.sfxIds.length ? `
-        <div class="track-intensity-block">
+        <div class="track-intensity-block"${sfxBlockAttr}>
           <div class="track-intensity-label">${t('sfxRowLabel')}</div>
           <div class="track-sfx-row">
-            ${track.sfxIds.map(id => SFX_LIBRARY_BY_ID[id]).filter(Boolean).map((sfx, i) => `<button class="stinger-btn" data-stinger="${i}" data-sfx-id="${sfx.id}" disabled><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>${escapeHtml((track.sfxLabelOverrides && track.sfxLabelOverrides[sfx.id]) || sfx.title || ('Sfx ' + (i + 1)))}</button>`).join('')}
+            ${track.sfxIds.map(id => SFX_LIBRARY_BY_ID[id]).filter(Boolean).map((sfx, i) => `<button class="stinger-btn" data-stinger="${i}" data-sfx-id="${sfx.id}" disabled${sfxHiddenAttr(sfx.id)}><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>${escapeHtml((track.sfxLabelOverrides && track.sfxLabelOverrides[sfx.id]) || sfx.title || ('Sfx ' + (i + 1)))}</button>`).join('')}
           </div>
         </div>
       ` : ''}
@@ -2891,6 +2900,41 @@ function triggerLoopedSfxIds(d) {
   const l = d && d.relations && d.relations.loopsSfx;
   return Array.isArray(l) ? l.filter(Boolean) : [];
 }
+// « Événements » ou « Effets » (07/12) : relations.playsSfx = Sfx joués UNE fois à l'activation ; relations.hiddenSfx = Sfx lancés
+// par l'événement dont le bouton n'est pas montré. trigger.showIn ('event' | 'fx') force la rangée ; sinon un bouton qui lance
+// au moins un son est un événement, les autres des effets.
+function triggerPlayedSfxIds(d) {
+  const l = d && d.relations && d.relations.playsSfx;
+  return Array.isArray(l) ? l.filter(Boolean) : [];
+}
+function triggerRowKind(d) {
+  if (d && (d.showIn === 'event' || d.showIn === 'fx')) return d.showIn;
+  return triggerLoopedSfxIds(d).length || triggerPlayedSfxIds(d).length ? 'event' : 'fx';
+}
+// Sfx du morceau sans bouton : demandés par au moins un événement qui les lance (sinon ils resteraient injoignables).
+function eventHiddenSfxIds(triggers) {
+  const out = new Set();
+  (triggers || []).forEach(d => {
+    const hidden = d && d.relations && d.relations.hiddenSfx;
+    if (!Array.isArray(hidden)) return;
+    const launched = triggerLoopedSfxIds(d).concat(triggerPlayedSfxIds(d));
+    hidden.forEach(id => { if (launched.indexOf(id) >= 0) out.add(id); });
+  });
+  return out;
+}
+// Départs des Sfx joués une fois : [{ t, sfxId, triggerId }] à chaque activation (changes = résultat des règles, un morceau).
+function sfxShotTimes(defs, changes) {
+  const byId = new Map();
+  (defs || []).forEach(d => { if (d && d.id) byId.set(d.id, d); });
+  const on = new Set(), out = [];
+  (changes || []).slice().sort((a, b) => a.t - b.t).forEach(c => {
+    if (!c.active) { on.delete(c.triggerId); return; }
+    if (on.has(c.triggerId)) return;
+    on.add(c.triggerId);
+    triggerPlayedSfxIds(byId.get(c.triggerId)).forEach(sfxId => out.push({ t: c.t, sfxId, triggerId: c.triggerId }));
+  });
+  return out;
+}
 // Identifiants des événements que ce Sfx coupe quand il est joué.
 function triggersCutBySfx(defs, sfxId) {
   return (defs || []).filter(d => d && d.id && d.relations && Array.isArray(d.relations.cutBySfx) && d.relations.cutBySfx.indexOf(sfxId) >= 0).map(d => d.id);
@@ -3384,6 +3428,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     else if (!active && i >= 0) fxActiveTriggerIds.splice(i, 1);
     else return;
     syncSfxLoopsFor(id, active); // Sfx en boucle liés à l'événement (relations.loopsSfx)
+    if (active && playing) playEventShots(id); // Sfx joués une fois (relations.playsSfx)
     const chains = fxChainsFor(fxTriggerTargetKey.get(id));
     // Fondu d'ENTRÉE (fadeSec) et fondu de SORTIE, au retour à la normale (fadeOutSec ; vide = même durée que l'entrée) --
     // demande de Jules-Antoine (24/09).
@@ -7889,6 +7934,27 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
       else stopSfxLoop(triggerId + '|' + sfxId, sfxLoopFadeOutSec(d));
     });
   }
+  // Sfx joués une fois à l'activation (07/12) : comme un appui sur le Sfx, sans repère de capture (l'export les redéduit des
+  // activations) et sans couper d'événement. Jamais rejoués à la reprise après une pause.
+  function playEventShots(triggerId) {
+    triggerPlayedSfxIds(fxTriggerDefs.get(triggerId)).forEach(sfxId => {
+      const sfx = SFX_LIBRARY_BY_ID[sfxId];
+      const bufs = sfx && sfxBuffersById[sfx.id];
+      if (!sfx || !bufs || !bufs.some(Boolean)) return;
+      const buf = bufs[pickSfxVariation(sfx, bufs)] || bufs.find(Boolean);
+      if (!buf) return;
+      resumeAudioContext();
+      const startAt = ctx.currentTime + SFX_START_LEAD_SEC;
+      if (sfx.duckMainTrack) duckMainTrack(buf.duration, startAt, sfxDuckLevel(sfx));
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const voice = connectSfxSource(src, sfx, fxSfxOverrideFor(sfx.id), startAt);
+      journalSfxVoice(src, voice);
+      src.start(startAt);
+      activeStingerSources.push(src);
+      src.onended = () => { activeStingerSources = activeStingerSources.filter(s => s !== src); };
+    });
+  }
   // Reprise après une pause (ou un saut) : les événements encore actifs relancent leurs boucles.
   function resumeSfxLoops() { fxRules.activeList().forEach(id => syncSfxLoopsFor(id, true)); }
   // Un Sfx qui coupe un événement (« la potion de soin arrête Low life ») : passe par les règles, comme une bascule du compositeur.
@@ -9210,7 +9276,7 @@ window.LayerPlayerCore = {
   fxEffectChipsHtml,
   simulateTriggerRules,
   sfxDuckLevel,
-  triggerLoopedSfxIds,
+  triggerLoopedSfxIds, triggerPlayedSfxIds, triggerRowKind, eventHiddenSfxIds, sfxShotTimes,
   triggersCutBySfx,
   sfxLoopSpans,
   sfxLoopFadeOutSec,
