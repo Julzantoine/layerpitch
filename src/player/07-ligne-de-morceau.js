@@ -274,15 +274,19 @@ function buildTrackRow(track, packsForTrack, globalNoAiCertified, suppressIndivi
   const publicFxTriggers = supported ? (track.fxTriggers || []).filter(d => d && d.id && d.fx && d.target && (d.visible || track.seqMapFullReveal)) : [];
   if (publicFxTriggers.length) {
     ensureFxTriggerStyle();
-    fxTriggersHtml = `
+    // Deux rangées (07/12) : « Événements » (le bouton lance un son, ou réglage forcé) puis « Effets » (voir triggerRowKind).
+    fxTriggersHtml = ['event', 'fx'].map(kind => {
+      const rowTriggers = publicFxTriggers.filter(d => triggerRowKind(d) === kind);
+      return rowTriggers.length ? `
       <div class="track-intensity-block">
-        <div class="track-intensity-label">${t('fxTriggersRowLabel')}</div>
+        <div class="track-intensity-label">${t(kind === 'event' ? 'eventsRowLabel' : 'fxTriggersRowLabel')}</div>
         <div class="fx-trigger-row">
-          ${publicFxTriggers.map((d, i) => `<button type="button" class="fx-trigger-btn" data-fx-trigger="${escapeHtml(d.id)}" aria-pressed="false" disabled>${escapeHtml(d.label || t('fxTriggerFallbackLabel', { n: i + 1 }))}</button>`).join('')}
+          ${rowTriggers.map(d => `<button type="button" class="fx-trigger-btn" data-fx-trigger="${escapeHtml(d.id)}" aria-pressed="false" disabled>${escapeHtml(d.label || t('fxTriggerFallbackLabel', { n: publicFxTriggers.indexOf(d) + 1 }))}</button>`).join('')}
         </div>
-        ${fxEffectChipsHtml(track, publicFxTriggers)}
+        ${fxEffectChipsHtml(track, rowTriggers)}
       </div>
-    `;
+    ` : '';
+    }).join('');
   }
 
   // Curseurs de paramètre (24/09) : même règle de visibilité que les boutons d'effet (visible, ou tous dans l'aperçu
@@ -337,6 +341,11 @@ function buildTrackRow(track, packsForTrack, globalNoAiCertified, suppressIndivi
     `;
   }
 
+  // Sfx lancés par un événement et masqués : le bouton existe toujours (indices inchangés) mais n'est pas montré.
+  const hiddenSfx = eventHiddenSfxIds(track.fxTriggers);
+  const sfxHiddenAttr = id => hiddenSfx.has(id) ? ' style="display:none"' : '';
+  const sfxBlockAttr = (track.sfxIds || []).length && track.sfxIds.every(id => hiddenSfx.has(id)) ? ' style="display:none"' : '';
+
   // SFX et Effets restent côte à côte (07/12) : sous la barre pour statique/vertical, en bas pour les autres modes.
   const fxUnderBar = supported && hasFiles && !(isSequential || isVerticalRandom || isEmbrVert);
 
@@ -386,10 +395,10 @@ function buildTrackRow(track, packsForTrack, globalNoAiCertified, suppressIndivi
         </div>
         <div class="time-row"><span data-role="timeCurrent">0:00</span><span data-role="timeTotal">${formatTime(displayMaxSec)}</span></div>
         ${(track.sfxIds && track.sfxIds.length) ? `
-          <div class="track-intensity-block">
+          <div class="track-intensity-block"${sfxBlockAttr}>
             <div class="track-intensity-label">${t('sfxRowLabel')}</div>
             <div class="track-sfx-row">
-              ${track.sfxIds.map(id => SFX_LIBRARY_BY_ID[id]).filter(Boolean).map((sfx, i) => `<button class="stinger-btn" data-stinger="${i}" data-sfx-id="${sfx.id}" disabled><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>${escapeHtml((track.sfxLabelOverrides && track.sfxLabelOverrides[sfx.id]) || sfx.title || ('Sfx ' + (i + 1)))}</button>`).join('')}
+              ${track.sfxIds.map(id => SFX_LIBRARY_BY_ID[id]).filter(Boolean).map((sfx, i) => `<button class="stinger-btn" data-stinger="${i}" data-sfx-id="${sfx.id}" disabled${sfxHiddenAttr(sfx.id)}><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>${escapeHtml((track.sfxLabelOverrides && track.sfxLabelOverrides[sfx.id]) || sfx.title || ('Sfx ' + (i + 1)))}</button>`).join('')}
             </div>
           </div>
         ` : ''}${fxUnderBar ? fxTriggersHtml : ''}
@@ -404,10 +413,10 @@ function buildTrackRow(track, packsForTrack, globalNoAiCertified, suppressIndivi
       ${seqMapHtml}
       ${fxUnderBar ? '' : fxTriggersHtml}
       ${(isSequential || isVerticalRandom || isEmbrVert) && track.sfxIds && track.sfxIds.length ? `
-        <div class="track-intensity-block">
+        <div class="track-intensity-block"${sfxBlockAttr}>
           <div class="track-intensity-label">${t('sfxRowLabel')}</div>
           <div class="track-sfx-row">
-            ${track.sfxIds.map(id => SFX_LIBRARY_BY_ID[id]).filter(Boolean).map((sfx, i) => `<button class="stinger-btn" data-stinger="${i}" data-sfx-id="${sfx.id}" disabled><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>${escapeHtml((track.sfxLabelOverrides && track.sfxLabelOverrides[sfx.id]) || sfx.title || ('Sfx ' + (i + 1)))}</button>`).join('')}
+            ${track.sfxIds.map(id => SFX_LIBRARY_BY_ID[id]).filter(Boolean).map((sfx, i) => `<button class="stinger-btn" data-stinger="${i}" data-sfx-id="${sfx.id}" disabled${sfxHiddenAttr(sfx.id)}><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>${escapeHtml((track.sfxLabelOverrides && track.sfxLabelOverrides[sfx.id]) || sfx.title || ('Sfx ' + (i + 1)))}</button>`).join('')}
           </div>
         </div>
       ` : ''}

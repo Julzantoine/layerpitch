@@ -617,12 +617,19 @@ function renderBlockAppearanceFields(host, block) {
   host.querySelectorAll('[data-role="toggle"]').forEach(cb => {
     cb.addEventListener('change', () => {
       const field = cb.dataset.field;
+      const isImage = APPEARANCE_FIELDS.some(f => f.key === field && f.type === 'image');
       if (cb.checked) {
         block.appearance = block.appearance || {};
-        block.appearance[field] = effectiveThemeValue(field);
-      } else if (block.appearance) {
-        delete block.appearance[field];
-        if (!Object.keys(block.appearance).length) delete block.appearance;
+        // Image : le bloc part VIDE (7/12). Recopier l'image générale la redessinait dans le rectangle du
+        // bloc, avec un autre cadrage : un voile sombre en filigrane, avant même d'avoir choisi un fichier.
+        block.appearance[field] = isImage ? null : effectiveThemeValue(field);
+      } else {
+        // Fichier choisi mais pas encore publié : abandonné aussi, sinon la publication le remettait.
+        if (isImage) delete block['_pending_' + field];
+        if (block.appearance) {
+          delete block.appearance[field];
+          if (!Object.keys(block.appearance).length) delete block.appearance;
+        }
       }
       hasUnsavedEdits = true;
       renderBlockAppearanceFields(host, block);

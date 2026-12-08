@@ -196,6 +196,8 @@ function buildPhotoCard(block) {
       <option value="right">${tr('alignRight')}</option>
     </select>
     <div class="hint-inline">${tr('photoAlignHint')}</div>
+    <label>${tr('photoSizeLabel')} <span data-role="sizeValue">${block.size || 100} %</span></label>
+    <input type="range" data-role="size" data-photo-size min="20" max="100" step="5" value="${block.size || 100}" ${currentUserIsAdmin ? '' : 'disabled'}>
     <label>${tr('photoBlockCaptionLabel')}</label>
     <input type="text" data-role="caption" value="${escapeAttr(block.caption || '')}">
     <div data-role="list" style="margin-top:10px"></div>
@@ -203,6 +205,13 @@ function buildPhotoCard(block) {
   `;
   body.querySelector('[data-role="align"]').value = block.align || 'left';
   body.querySelector('[data-role="align"]').addEventListener('change', e => { block.align = e.target.value; hasUnsavedEdits = true; });
+  // Taille (7/12) : admin seulement jusqu'au feu vert (voir renderAdminOnlyPanels, qui réactive les curseurs déjà dessinés).
+  body.querySelector('[data-role="size"]').addEventListener('input', e => {
+    const size = Number(e.target.value);
+    if (size < 100) block.size = size; else delete block.size;
+    body.querySelector('[data-role="sizeValue"]').textContent = size + ' %';
+    hasUnsavedEdits = true;
+  });
   body.querySelector('[data-role="caption"]').addEventListener('input', e => { block.caption = e.target.value; hasUnsavedEdits = true; });
   const listEl = body.querySelector('[data-role="list"]');
   function renderList() {

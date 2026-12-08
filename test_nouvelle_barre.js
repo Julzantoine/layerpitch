@@ -85,6 +85,35 @@ navInboxItems = [{ kind: 'invitation', key: 'invitations:2' }]; navApplyCounts()
 check('pastille d’invitation signalée sur le titre', !section('common').querySelector('.nn-dot').hidden && document.querySelector('#navLinkInvitations .nn-count').textContent === '2');
 navInboxItems = []; navApplyCounts();
 
+// Épingles (07/12, feu vert « nav_pins »)
+const pinsBox = () => bar().querySelector('.nn-pins'), pinned = () => [...bar().querySelectorAll('.nn-pins-body > .nav-item')].map(e => e.dataset.tab || e.id).join();
+const item = k => bar().querySelector('.nav-item[data-tab="' + k + '"]') || document.getElementById(k);
+const pin = k => item(k).querySelector('.nn-pin').click();
+homePrefs = {};
+const keptClient = window.LayerPitchSupabaseClient;
+window.LayerPitchSupabaseClient = { getClient: () => ({ rpc: () => Promise.resolve({ data: null }) }) };
+check('épingles : sans le feu vert, ni punaise ni zone', !bar().querySelector('.nn-pin') && !pinsBox());
+myFlags = { new_nav: true, projects: true, video_upload: true, nav_pins: true }; syncNewNav();
+check('épingles : une punaise par entrée de section, zone cachée tant que rien n’est épinglé', !!item('library').querySelector('.nn-pin') && !item('navItemHome').querySelector('.nn-pin') && pinsBox().hidden);
+switchTab('analytics');
+pin('library'); pin('navItemMontage');
+check('épingler fait monter l’entrée sous Accueil, sans la copier ni l’ouvrir', pinned() === 'library,navItemMontage' && !pinsBox().hidden && document.querySelectorAll('.nav-item[data-tab="library"]').length === 1 && document.querySelector('[data-panel="analytics"]').classList.contains('active'));
+check('épingles enregistrées dans les préférences', JSON.stringify(homePrefs.menu_pinned) === '["library","navItemMontage"]');
+item('library').click();
+check('une entrée épinglée ouvre toujours sa page', document.querySelector('[data-panel="library"]').classList.contains('active'));
+['sfxLibrary', 'packs', 'collections', 'analytics'].forEach(pin);
+check('5 épingles au plus, avec un message', homePrefs.menu_pinned.length === 5 && !homePrefs.menu_pinned.includes('analytics') && !pinsBox().querySelector('.nn-pins-full').hidden);
+['sfxLibrary', 'packs', 'collections'].forEach(pin);
+pin('library');
+check('retirer remet l’entrée à sa place', keys('resources').join() === 'library,sfxLibrary,videoLibrary' && pinned() === 'navItemMontage');
+sw().click();
+check('ancienne barre avec une épingle : barre d’origine, sans punaise', !bar().querySelector('.nn-pin, .nn-pins'));
+sw().click(); syncNewNav();
+check('retour à la nouvelle barre : l’épingle est retrouvée', pinned() === 'navItemMontage');
+pin('navItemMontage'); homePrefs = {};
+myFlags = { new_nav: true, projects: true, video_upload: true }; syncNewNav();
+window.LayerPitchSupabaseClient = keptClient;
+
 // Étape 3 : sélecteur Compositeur / Studio et liens des autres pages
 const space = () => bar().querySelector('.nn-space'), studioLink = document.getElementById('navLinkStudioLibrary');
 check('sans studio : pas de sélecteur, pas de liens Studio dans la barre', space().hidden && !!studioLink.closest('.nav-parked'));

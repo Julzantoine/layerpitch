@@ -485,6 +485,21 @@
   @media (hover: none), (max-width: 720px) { .nn-info { display: inline-block; } }
   .nn-count { margin-left: auto; min-width: 17px; padding: 1px 5px; box-sizing: border-box; border-radius: 999px; background: var(--accent); color: #fff; font-size: 10px; font-weight: 700; text-align: center; }
   .nn-count[hidden] { display: none; }
+  /* Épinglés (07/12, 50b-barre-epingles.js) : punaise au survol, toujours visible au doigt. */
+  .nn-pins { margin-top: 14px; }
+  .nn-pins[hidden] { display: none; }
+  .nn-pins-title { padding: 2px 8px; margin-bottom: 4px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-dimmer); }
+  .nn-pins-full { padding: 2px 8px; font-size: 11px; color: var(--text-dimmer); }
+  .nn-pins-full[hidden] { display: none; }
+  .nn-pin { margin-left: auto; flex: 0 0 auto; display: inline-flex; align-items: center; padding: 0 2px; color: var(--text-dimmer); opacity: 0; cursor: pointer; }
+  .nn-count:not([hidden]) ~ .nn-pin { margin-left: 4px; }
+  .nn-pin svg { width: 15px; height: 15px; }
+  .nn-pin.on { opacity: .55; } /* comme sur le schéma validé : la punaise reste visible sur une entrée épinglée */
+  .nn-pin.on svg { fill: currentColor; }
+  .nav-item:hover > .nn-pin, .nav-item:focus-visible > .nn-pin, .nn-pin:focus-visible { opacity: 1; }
+  .nav-item.active > .nn-pin { color: inherit; }
+  .nn-pin:hover { color: var(--accent); }
+  @media (hover: none), (max-width: 720px) { .nn-pin { opacity: .6; padding: 4px 6px; } }
   /* Nuit : l'entrée active en gris très foncé disparaissait dans la barre ; bleu ici. */
   html[data-theme="dark"] .nn-on .nn-root .nav-item.active { background: var(--accent); border-color: var(--accent); color: #fff; }
   .nn-title { letter-spacing: 0.04em !important; }
@@ -543,6 +558,8 @@
   @media (min-width: 721px) {
     html.lp-sidebar-collapsed .backstage-sidebar.nn-on { width: 48px; }
     html.lp-sidebar-collapsed .nn-on .nn-title-row { height: 1px; margin: 0 2px 8px; background: var(--border); overflow: hidden; }
+    html.lp-sidebar-collapsed .nn-on .nn-pins-title { height: 1px; padding: 0; margin: 0 2px 8px; background: var(--border); overflow: hidden; color: transparent; }
+    html.lp-sidebar-collapsed .nn-on .nn-pin, html.lp-sidebar-collapsed .nn-on .nn-pins-full { display: none; }
     html.lp-sidebar-collapsed .nn-on .nn-closed .nn-body { display: block; }
     html.lp-sidebar-collapsed .nn-on .nn-root .nav-item { padding: 8px 0; justify-content: center; position: relative; }
     html.lp-sidebar-collapsed .nn-on .nn-count { position: absolute; top: 0; right: 0; min-width: 7px; width: 7px; height: 7px; padding: 0; font-size: 0; }

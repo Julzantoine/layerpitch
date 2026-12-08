@@ -446,6 +446,7 @@ document.getElementById('libraryContainer').addEventListener('input', e => {
         if (prop === 'label') trg.label = e.target.value;
         else if (prop === 'visible') trg.visible = e.target.checked;
         else if (prop === 'showEffects') trg.showEffects = e.target.checked;
+        else if (prop === 'showIn') trg.showIn = e.target.value || undefined;
         else if (prop === 'fadeSec') trg.fadeSec = e.target.value === '' ? null : parseFloat(e.target.value);
         else if (prop === 'fadeOutSec') trg.fadeOutSec = e.target.value === '' ? null : parseFloat(e.target.value);
         else if (prop === 'target') { trg.target = parseFxTriggerTarget(e.target.value); fxTriggersPersistOpen(); renderLibrary(); } // la carte change de voix
@@ -567,11 +568,15 @@ document.getElementById('libraryContainer').addEventListener('input', e => {
     else if (field === 'fxRelSfx') {
       const trg = (library[ti].fxTriggers || [])[parseInt(e.target.dataset.tri, 10)];
       const sfxId = e.target.dataset.relSfx, kind = e.target.dataset.relKind;
-      if (trg && sfxId && (kind === 'loopsSfx' || kind === 'cutBySfx')) {
+      if (trg && sfxId && ['loopsSfx', 'playsSfx', 'cutBySfx', 'hiddenSfx'].indexOf(kind) >= 0) {
         const rel = trg.relations = trg.relations || {};
-        rel[kind] = (rel[kind] || []).filter(x => x !== sfxId);
-        if (e.target.checked) rel[kind].push(sfxId);
-        if (!rel[kind].length) delete rel[kind];
+        const set = (k, on) => { rel[k] = (rel[k] || []).filter(x => x !== sfxId); if (on) rel[k].push(sfxId); if (!rel[k].length) delete rel[k]; };
+        set(kind, e.target.checked);
+        // « Une fois » et « en boucle » s'excluent ; un Sfx que l'événement ne lance plus retrouve son bouton.
+        if (e.target.checked && kind === 'loopsSfx') set('playsSfx', false);
+        if (e.target.checked && kind === 'playsSfx') set('loopsSfx', false);
+        if ((rel.loopsSfx || []).indexOf(sfxId) < 0 && (rel.playsSfx || []).indexOf(sfxId) < 0) set('hiddenSfx', false);
+        fxTriggersPersistOpen(); renderLibrary();
       }
     }
     else if (field === 'fxAction') {

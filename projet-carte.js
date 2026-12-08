@@ -287,6 +287,69 @@
   function removeZonePoint(z, i) { if (z.shape !== 'poly' || z.points.length <= 3 || !z.points[i]) return false; z.points.splice(i, 1); return true; }
   const hasZones = map => !!(map && map.zones && map.zones.length);
 
+  // « Suivre les parcours » (7/12) : le chemin le plus court le long des traits, de « from » à « to » (points du plan). Un départ ou une arrivée
+  // hors des traits se raccroche au point le plus proche d'un trait ; une quête annexe est reliée à son point d'accroche. Rend les points à
+  // franchir, chacun avec l'élément (node) ou le parcours (edge) concerné, ou null si aucun trait ne relie les deux.
+  function planRoute(map, from, to) {
+    const verts = [], segs = [], byNode = {};
+    const vert = (x, y, node) => verts.push({ x, y, node: node || null }) - 1;
+    (map.nodes || []).forEach(n => { byNode[n.id] = vert(n.x, n.y, n.id); });
+    const anchors = (map.nodes || []).filter(n => n.anchor);
+    (map.edges || []).forEach(e => {
+      if (byNode[e.from] === undefined || byNode[e.to] === undefined) return;
+      const mids = anchors.filter(q => q.anchor.kind === 'edge' && q.anchor.id === e.id).map(q => ({ q, t: clampT(q.anchor.t) })).sort((a, b) => a.t - b.t);
+      let prev = byNode[e.from];
+      mids.forEach(({ q }) => {
+        const p = anchorPoint(map, q.anchor); if (!p) return;
+        const v = vert(p.x, p.y);
+        segs.push({ a: prev, b: v, edge: e.id }, { a: v, b: byNode[q.id], edge: null });
+        prev = v;
+      });
+      segs.push({ a: prev, b: byNode[e.to], edge: e.id });
+    });
+    anchors.forEach(q => { if (q.anchor.kind === 'node' && byNode[q.anchor.id] !== undefined) segs.push({ a: byNode[q.id], b: byNode[q.anchor.id], edge: null }); });
+    if (!segs.length) return null;
+    const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+    const used = new Set(segs.reduce((l, g) => l.concat(g.a, g.b), []));
+    function attach(p) {
+      const on = verts.findIndex((v, i) => used.has(i) && dist(v, p) < 1);
+      if (on >= 0) return on;
+      let best = null;
+      segs.forEach((g, i) => {
+        const a = verts[g.a], b = verts[g.b], dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy || 1;
+        const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2)), q = { x: a.x + dx * t, y: a.y + dy * t }, d = dist(p, q);
+        if (!best || d < best.d) best = { i, q, d };
+      });
+      const g = segs[best.i], v = vert(best.q.x, best.q.y);
+      used.add(v);
+      segs.splice(best.i, 1, { a: g.a, b: v, edge: g.edge }, { a: v, b: g.b, edge: g.edge });
+      return v;
+    }
+    if (verts.some((v, i) => !used.has(i) && v.node && dist(v, to) < 1)) return null; // un élément relié à rien : aucun trait n'y mène
+    const start = attach(from), goal = attach(to);
+    const cost = verts.map(() => Infinity), prev = verts.map(() => null), done = new Set();
+    cost[start] = 0;
+    for (;;) {
+      let u = -1;
+      cost.forEach((c, i) => { if (!done.has(i) && c < Infinity && (u < 0 || c < cost[u])) u = i; });
+      if (u < 0 || u === goal) break;
+      done.add(u);
+      segs.forEach(g => {
+        const o = g.a === u ? g.b : g.b === u ? g.a : null;
+        if (o === null) return;
+        const c = cost[u] + dist(verts[u], verts[o]);
+        if (c < cost[o]) { cost[o] = c; prev[o] = { v: u, edge: g.edge }; }
+      });
+    }
+    if (cost[goal] === Infinity) return null;
+    const out = [];
+    for (let v = goal; v !== start; v = prev[v].v) out.unshift({ x: verts[v].x, y: verts[v].y, node: verts[v].node, edge: prev[v].edge });
+    if (dist(verts[start], from) >= 1) out.unshift({ x: verts[start].x, y: verts[start].y, node: verts[start].node, edge: null });
+    return out;
+  }
+  const pathRate = map => (map && map.pathRate) || 100;   // vitesse sur les parcours, en % de la vitesse de marche
+  const pathPause = map => (map && map.pathPause !== undefined ? map.pathPause : 1); // arrêt à chaque étape, en secondes
+
   // ---------------------------------------------------------------- Monde ouvert : cercles de proximité, modes de déplacement
   // Un élément « lieu » (pas un point de passage ni une transition) a un cercle : y entrer, c'est arriver à cet élément.
   const hasCircle = n => !!n && n.type !== 'junction' && n.type !== 'transition';
@@ -442,6 +505,9 @@
     map.roomTone = cleanRef(raw && raw.roomTone);
     if (raw && Number.isFinite(Number(raw.roomToneDb))) map.roomToneDb = Math.max(-60, Math.min(0, Number(raw.roomToneDb)));
     if (raw && raw.stayInZones === true) map.stayInZones = true; // absent = la balade peut sortir des zones (cartes d'avant)
+    if (raw && raw.followPaths === true) map.followPaths = true; // absent = un clic va tout droit (cartes d'avant)
+    if (raw && Number(raw.pathRate) > 0) map.pathRate = Math.round(Math.max(25, Math.min(400, Number(raw.pathRate))));
+    if (raw && typeof raw.pathPause === 'number' && Number.isFinite(raw.pathPause)) map.pathPause = Math.max(0, Math.min(10, raw.pathPause));
     map.roomDuckDb = raw && Number.isFinite(Number(raw.roomDuckDb)) ? Math.max(0, Math.min(40, Number(raw.roomDuckDb))) : 0; // baisse du fond quand une musique joue (0 = aucune)
     const dt = cleanTransition(raw && raw.defaults && raw.defaults.transition) || {};
     delete dt.stinger;
@@ -521,7 +587,7 @@
     // Monde ouvert et sous-cartes (27/10)
     ZONE_SHAPES, ZONE_COLORS, MODE_PRESETS, DEFAULT_RADIUS, DEFAULT_SPEED, targetOf, zoneById, modeById, addZone, addPolyZone, removeZone, zoneArea, zoneBounds, zoneCenter, zoneContains, zonesAt,
     moveZone, resizeZone, moveZonePoint, insertZonePoint, removeZonePoint, hasZones, hasCircle, radiusOf, setRadius, circlesAt, modesOf, addMode, nextModePreset, removeMode, speedOf,
-    governorAt, roomAt, setLink, linkAt, trailEnter, constrainToZones };
+    governorAt, roomAt, setLink, linkAt, trailEnter, constrainToZones, planRoute, pathRate, pathPause };
 
   // ---------------------------------------------------------------- Éditeur
   const STYLE_ID = 'lpLevelMapStyle';
@@ -983,7 +1049,7 @@
       return `<polyline class="lm-draw" points="${pts.map(p => p.x + ',' + p.y).join(' ')}"/>` + d.points.map((p, i) => `<circle class="lm-handle${i === 0 ? ' first' : ''}" cx="${p.x}" cy="${p.y}" r="${(i === 0 ? 8 : 5) / st.view.k}"/>`).join('');
     }
     function avatarSvg() {
-      if (!freeWalk() || !st.avatar) return '';
+      if (!(freeWalk() || following()) || !st.avatar) return '';
       const k = st.view.k, a = st.avatar;
       return (st.dest ? `<g class="lm-dest" transform="translate(${st.dest.x} ${st.dest.y}) scale(${1 / k})"><circle r="7"/><path d="M-4 0H4M0 -4V4"/></g>` : '') +
         `<g id="lmAvatar" class="lm-avatar" transform="translate(${a.x} ${a.y}) scale(${1 / k})"><circle r="12"/><circle class="lm-avatar-core" r="5"/></g>`;
@@ -1068,7 +1134,15 @@
         const nodeEl = ev.target.closest('[data-node]'), edgeEl = ev.target.closest('[data-edge]');
         if (st.play && audio && (nodeEl || edgeEl)) { // Écouter : un clic place sur l'élément ou le parcours et joue son son
           const target = nodeEl ? { kind: 'node', id: nodeEl.dataset.node } : { kind: 'edge', id: edgeEl.dataset.edge };
-          st.sel = target; audio.goTo(target); drawCanvas(); renderInspector(); canvas.focus(); return;
+          canvas.focus();
+          if (following()) { // « Suivre les parcours » : on y va à pied le long des traits
+            const aimed = nodeEl && nodeById(map, target.id);
+            if (aimed && aimed.type === 'transition') return; // un nœud « Transition » se traverse, on ne s'y place pas
+            const w = toWorld(ev), g = edgeEl && edgeGeometry(map, edgeById(map, target.id)), t = g && projectOnEdge(map, target.id, w.x, w.y);
+            const to = g ? { x: g.p1.x + (g.p2.x - g.p1.x) * t, y: g.p1.y + (g.p2.y - g.p1.y) * t } : pointOf(map, target);
+            if (followRoute(to, target)) return;
+          }
+          clearRoute(); st.dest = null; playAt(target); syncAvatar(); return;
         }
         if (nodeEl) {
           const id = nodeEl.dataset.node, n = nodeById(map, id);
@@ -1156,7 +1230,7 @@
       });
       const end = ev => {
         if (!drag) return;
-        if (drag.mode === 'walk' && !drag.moved && ev && ev.type === 'pointerup') setDestination(toWorld(ev));
+        if (drag.mode === 'walk' && !drag.moved && ev && ev.type === 'pointerup') walkTo(toWorld(ev));
         if (drag.mode === 'zone' && drag.moved) { const z = zoneById(map, drag.id); if (z && z.shape !== 'poly') { z.x = Math.round(z.x / 10) * 10; z.y = Math.round(z.y / 10) * 10; } }
         if (['node', 'anchor', 'zone', 'zcorner', 'zpoint', 'bg', 'bgsize'].includes(drag.mode) && drag.moved) touch();
         drag = null; canvas.classList.remove('panning');
@@ -1200,7 +1274,7 @@
         // Balade libre : flèches ou ZQSD (WASD) pour piloter, E entrer dans une sous-carte, X en sortir, M changer de déplacement, C combat.
         if (freeWalk() && audio && !typing && !ev.metaKey && !ev.ctrlKey) {
           const k = walkKey(ev);
-          if (k) { ev.preventDefault(); walkKeys.add(k); st.dest = null; startWalkLoop(); return; }
+          if (k) { ev.preventDefault(); walkKeys.add(k); clearRoute(); st.dest = null; startWalkLoop(); return; }
           if (ev.key === 'e' || ev.key === 'E') { ev.preventDefault(); enterHere(); return; }
           if (ev.key === 'x' || ev.key === 'X') { ev.preventDefault(); exitSubMap(); return; }
           if (ev.key === 'm' || ev.key === 'M') { ev.preventDefault(); const ms = modesOf(map), i = ms.findIndex(m => m.id === st.modeId); setMode(ms[(i + 1) % ms.length].id); return; }
@@ -1214,8 +1288,8 @@
         if (st.play && audio && !typing && st.now && st.now.position && (ev.key === 'e' || ev.key === 'E')) { ev.preventDefault(); enterHere(); return; }
         if (st.play && audio && !typing && st.trail.length && (ev.key === 'x' || ev.key === 'X')) { ev.preventDefault(); exitSubMap(); return; }
         if (st.play && audio && !typing) {
-          if (ARROWS[ev.key]) { ev.preventDefault(); const [dx, dy] = ARROWS[ev.key]; const from = st.now && st.now.position; (from ? audio.step(dx, dy) : startFromSelection()).then(next => { const pos = audio.state.position; if (pos) { st.sel = { kind: pos.kind, id: pos.id }; drawCanvas(); renderInspector(); } }); return; }
-          if (ev.key === ' ') { ev.preventDefault(); if (st.now && st.now.playing) audio.stop(1); else if (st.now && st.now.position) audio.resume(); else startFromSelection(); return; }
+          if (ARROWS[ev.key]) { ev.preventDefault(); clearRoute(); st.dest = null; const [dx, dy] = ARROWS[ev.key]; const from = st.now && st.now.position; (from ? audio.step(dx, dy) : startFromSelection()).then(next => { const pos = audio.state.position; if (pos) { st.sel = { kind: pos.kind, id: pos.id }; syncAvatar(); drawCanvas(); renderInspector(); } }); return; }
+          if (ev.key === ' ') { ev.preventDefault(); clearRoute(); st.dest = null; if (st.now && st.now.playing) audio.stop(1); else if (st.now && st.now.position) audio.resume(); else startFromSelection(); return; }
           if (/^[1-9]$/.test(ev.key) && st.now && st.now.sequences) { ev.preventDefault(); if (+ev.key - 1 < st.now.sequences.labels.length) audio.goToSequence(+ev.key - 1); return; } // 1-9 : séquence d'un morceau séquentiel
           if (/^[0-9]$/.test(ev.key) && st.now && st.now.layers > 1) { ev.preventDefault(); audio.setIntensity(ev.key === '0' ? null : Math.min(st.now.layers - 1, +ev.key - 1)); return; } // 1-9 : couche ; 0 : automatique
           if (ev.key === 'c' || ev.key === 'C') { ev.preventDefault(); audio.setCombat(!(st.now && st.now.combat)); return; }
@@ -1414,6 +1488,7 @@
           <div class="lm-row" style="margin-top:6px"><select id="lmDefSync"${dis} aria-label="${esc(tr('map_sync'))}">${optionsHtml(SYNCS, d.sync, 'map_sync_')}</select></div>
           <p class="hint" style="margin-top:6px">${esc(tr('map_syncHint'))}</p></div></div>
         ${hasZones(map) ? `<label class="choice" style="display:flex;gap:6px;align-items:flex-start;margin-top:12px"><input type="checkbox" id="lmStay" ${map.stayInZones ? 'checked' : ''}${dis} style="width:auto;margin-top:3px"> <span>${esc(tr('map_stayInZones'))}<span class="hint" style="display:block;margin:2px 0 0">${esc(tr('map_stayInZonesHint'))}</span></span></label>` : ''}
+        ${ctx.pathOptions ? pathSettingsHtml(map) : ''}
         <div class="lm-set" style="margin-top:12px">${backgroundSettingsHtml(map)}${modesSettingsHtml(map)}</div>`;
       wireOpenWorldSettings(box, map);
       if (!ctx.canEdit) return;
@@ -1435,10 +1510,24 @@
       duck.oninput = () => { map.roomDuckDb = Number(duck.value); duck.previousElementSibling.textContent = tr('map_roomDuckDb', { db: map.roomDuckDb }); if (audio) audio.refreshRoomLevel(); touch(); };
       const stay = box.querySelector('#lmStay');
       if (stay) stay.onchange = () => { if (stay.checked) map.stayInZones = true; else delete map.stayInZones; touch(); };
+      const follow = box.querySelector('#lmFollow');
+      if (follow) follow.onchange = () => { if (follow.checked) map.followPaths = true; else { delete map.followPaths; clearRoute(); st.dest = null; } touch(); renderSettings(); if (st.play && audio) syncAvatar(); };
+      const rate = box.querySelector('#lmPathRate');
+      if (rate) rate.oninput = () => { map.pathRate = Number(rate.value); rate.previousElementSibling.textContent = tr('map_pathRate', { n: map.pathRate }); touch(); };
+      const pause = box.querySelector('#lmPathPause');
+      if (pause) pause.oninput = () => { map.pathPause = Number(pause.value); pause.previousElementSibling.textContent = tr('map_pathPause', { s: map.pathPause }); touch(); };
       const setDef = (k, v) => { map.defaults.transition = Object.assign({}, map.defaults.transition, { [k]: v }); touch(); renderInspector(); };
       box.querySelector('#lmDefStyle').onchange = e => setDef('style', e.target.value);
       box.querySelector('#lmDefSec').onchange = e => setDef('sec', Math.max(0, Math.min(30, Number(e.target.value) || 0)));
       box.querySelector('#lmDefSync').onchange = e => setDef('sync', e.target.value);
+    }
+
+    // ---- « Suivre les parcours » : la case, puis la vitesse et le temps d'arrêt quand elle est cochée
+    function pathSettingsHtml(map) {
+      const dis = ctx.canEdit ? '' : ' disabled';
+      return `<label class="choice" style="display:flex;gap:6px;align-items:flex-start;margin-top:12px"><input type="checkbox" id="lmFollow" ${map.followPaths ? 'checked' : ''}${dis} style="width:auto;margin-top:3px"> <span>${esc(tr('map_followPaths'))}<span class="hint" style="display:block;margin:2px 0 0">${esc(tr('map_followPathsHint'))}</span></span></label>
+        ${map.followPaths ? `<div class="lm-set"><div><label>${esc(tr('map_pathRate', { n: pathRate(map) }))}</label><input type="range" id="lmPathRate" min="25" max="400" step="25" value="${pathRate(map)}"${dis}></div>
+          <div><label>${esc(tr('map_pathPause', { s: pathPause(map) }))}</label><input type="range" id="lmPathPause" min="0" max="10" step="0.5" value="${pathPause(map)}"${dis}></div></div>` : ''}`;
     }
 
     // ---- Réglages du monde ouvert : image de fond et modes de déplacement
@@ -1590,7 +1679,7 @@
       render();
       // On se place tout de suite : sur l'élément sélectionné, à défaut sur le Début de la carte (puis flèches, clic, Espace, C).
       // Carte avec des zones : balade libre, le personnage part du Début (ou de l'élément sélectionné).
-      if (on) { audio.setMap(curData()); const c = host.querySelector('#lmCanvas'); if (c) c.focus(); if (hasZones(curData())) { placeAvatar(null); audio.preloadMap(); } else startFromSelection(); }
+      if (on) { audio.setMap(curData()); const c = host.querySelector('#lmCanvas'); if (c) c.focus(); if (hasZones(curData())) { placeAvatar(null); audio.preloadMap(); } else startFromSelection().then(syncAvatar); }
     }
 
     // ---- Balade libre (monde ouvert, 27/10) : un clic donne une destination, les flèches ou ZQSD pilotent ; la musique suit la règle
@@ -1628,18 +1717,96 @@
     const WALK_CODES = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
     const walkKey = ev => WALK_CODES[ev.code] || WALK_CODES[ev.key] || null; // touches physiques : ZQSD sur un clavier français, WASD sinon
     let walkRaf = null, walkLast = 0;
-    function setDestination(w) { if (!st.avatar) return; st.dest = { x: w.x, y: w.y }; walkKeys.clear(); startWalkLoop(); drawCanvas(); }
-    function stopWalk() { if (walkRaf) cancelAnimationFrame(walkRaf); walkRaf = null; walkKeys.clear(); st.dest = null; }
+    function setDestination(w) { if (!st.avatar) return; clearRoute(); st.dest = { x: w.x, y: w.y }; walkKeys.clear(); startWalkLoop(); drawCanvas(); }
+    function stopWalk() { if (walkRaf) cancelAnimationFrame(walkRaf); walkRaf = null; walkKeys.clear(); clearRoute(); st.dest = null; }
+    // Clic en balade libre. Avec « Suivre les parcours », un clic sur un élément ou un trait s'y rend par les traits ; ailleurs, tout droit.
+    function walkTo(w) {
+      const map = curData();
+      if (map && map.followPaths && st.avatar) {
+        const reach = 24 / st.view.k;
+        const node = map.nodes.find(n => Math.hypot(n.x - w.x, n.y - w.y) <= reach);
+        let to = node ? { x: node.x, y: node.y } : null;
+        if (!to) map.edges.some(e => {
+          const g = edgeGeometry(map, e); if (!g) return false;
+          const t = projectOnEdge(map, e.id, w.x, w.y), q = { x: g.p1.x + (g.p2.x - g.p1.x) * t, y: g.p1.y + (g.p2.y - g.p1.y) * t };
+          if (Math.hypot(q.x - w.x, q.y - w.y) <= reach / 2) { to = q; return true; }
+          return false;
+        });
+        if (to && followRoute(to)) return;
+      }
+      setDestination(w);
+    }
+    // ---- « Suivre les parcours » (7/12) : le personnage longe les traits et s'arrête à chaque étape. Carte à zones : la musique suit le
+    // personnage comme d'habitude. Carte sans zones : il joue le son de chaque lieu atteint, et celui d'un parcours qui en a un.
+    const following = () => st.play && !!(curData() || {}).followPaths;
+    function clearRoute() { st.route = null; st.waitUntil = 0; }
+    function playAt(target) { st.sel = { kind: target.kind, id: target.id }; audio.goTo(target); drawCanvas(); renderInspector(); }
+    // Carte sans zones : le personnage se pose sur l'endroit qu'on écoute (départ, flèches, changement de carte).
+    function syncAvatar() {
+      if (freeWalk()) return;
+      const map = curData(), pos = following() && audio && audio.state.position;
+      const p = pos && (pos.kind === 'node' || pos.kind === 'edge') ? pointOf(map, pos) : null;
+      st.avatar = p ? { x: p.x, y: p.y } : null;
+      drawCanvas();
+    }
+    // end : l'élément ou le parcours visé (carte sans zones). Faux si aucun trait n'y mène.
+    function followRoute(to, end) {
+      const map = curData();
+      const here = !freeWalk() && audio && audio.state.position;
+      const from = st.avatar || (here && pointOf(map, here));
+      const route = from && planRoute(map, from, to);
+      if (!route || !route.length) return false;
+      st.avatar = { x: from.x, y: from.y };
+      walkKeys.clear(); st.route = route; st.waitUntil = 0; st.routeEnd = end || null; st.routeVia = []; st.routeEdge = null;
+      st.dest = { x: to.x, y: to.y };
+      startWalkLoop(); drawCanvas();
+      return true;
+    }
+    // Un point du chemin est atteint : on y joue ce qu'il faut (sans zones), puis on marque l'arrêt si c'est une étape.
+    function reachWaypoint(now) {
+      const map = curData(), wp = st.route.shift(), last = !st.route.length;
+      const node = wp.node && nodeById(map, wp.node), stop = !!node && node.type !== 'junction' && node.type !== 'transition';
+      if (!freeWalk()) {
+        if (node && node.type === 'transition') st.routeVia.push(node.id);
+        else {
+          const target = last ? st.routeEnd : stop ? { kind: 'node', id: node.id } : null;
+          if (target) { playAt(st.routeVia.length ? Object.assign({ via: st.routeVia }, target) : target); st.routeVia = []; st.routeEdge = null; }
+        }
+      }
+      if (last) { st.route = null; st.dest = null; drawCanvas(); }
+      else if (stop) st.waitUntil = now + pathPause(map) * 1000;
+    }
+    // Un pas sur le chemin ; la distance restante d'une image passe au tronçon suivant, sauf à un arrêt.
+    function stepRoute(map, a, step, now) {
+      if (now < st.waitUntil) return;
+      let left = step;
+      while (st.route && left >= 0) {
+        const wp = st.route[0];
+        if (!freeWalk() && wp.edge && wp.edge !== st.routeEdge) {
+          st.routeEdge = wp.edge;
+          const e = edgeById(map, wp.edge);
+          // Le son d'un parcours s'entend pendant le trajet ; un parcours sans son laisse jouer ce qui joue.
+          if (e && hasMain(e) && !(st.routeEnd && st.routeEnd.kind === 'edge' && st.routeEnd.id === e.id)) { playAt(st.routeVia.length ? { kind: 'edge', id: e.id, via: st.routeVia } : { kind: 'edge', id: e.id }); st.routeVia = []; }
+        }
+        const dx = wp.x - a.x, dy = wp.y - a.y, d = Math.hypot(dx, dy);
+        if (d > left) { a.x += (dx / d) * left; a.y += (dy / d) * left; return; }
+        a.x = wp.x; a.y = wp.y; left -= d;
+        reachWaypoint(now);
+        if (st.waitUntil > now) return;
+      }
+    }
     function startWalkLoop() {
       if (walkRaf || typeof requestAnimationFrame !== 'function') return;
       walkLast = performance.now();
       const tick = now => {
         walkRaf = null;
-        const map = curData(); if (!map || !freeWalk() || !st.avatar) return;
+        const map = curData(); if (!map || !(freeWalk() || st.route) || !st.avatar) return;
         const dt = Math.min(0.1, Math.max(0, (now - walkLast) / 1000)); walkLast = now;
         const step = speedOf(map, st.modeId) * dt, a = st.avatar;
         let dx = 0, dy = 0;
-        if (walkKeys.size) { if (walkKeys.has('up')) dy--; if (walkKeys.has('down')) dy++; if (walkKeys.has('left')) dx--; if (walkKeys.has('right')) dx++; }
+        if (st.route && walkKeys.size) { clearRoute(); st.dest = null; }
+        if (st.route) stepRoute(map, a, step * pathRate(map) / 100, now);
+        else if (walkKeys.size) { if (walkKeys.has('up')) dy--; if (walkKeys.has('down')) dy++; if (walkKeys.has('left')) dx--; if (walkKeys.has('right')) dx++; }
         else if (st.dest) { dx = st.dest.x - a.x; dy = st.dest.y - a.y; const d = Math.hypot(dx, dy); if (d <= step) { a.x = st.dest.x; a.y = st.dest.y; st.dest = null; dx = dy = 0; drawCanvas(); } }
         const len = Math.hypot(dx, dy);
         if (len) {
@@ -1649,8 +1816,8 @@
         }
         const el = host.querySelector('#lmAvatar'); if (el) el.setAttribute('transform', `translate(${a.x} ${a.y}) scale(${1 / st.view.k})`);
         if (keepAvatarVisible(false)) drawCanvas();
-        followHere(false);
-        if (walkKeys.size || st.dest) walkRaf = requestAnimationFrame(tick);
+        if (freeWalk()) followHere(false);
+        if (walkKeys.size || st.dest || st.route) walkRaf = requestAnimationFrame(tick);
       };
       walkRaf = requestAnimationFrame(tick);
     }
@@ -1712,7 +1879,7 @@
       audio.setMap(map);
       if (hasZones(map)) { placeAvatar(back && back.at ? back.at : (back && back.from && back.from.kind !== 'edge' && targetOf(map, back.from) ? pointOf(map, back.from) : null)); return; }
       const target = back && back.from && targetOf(map, back.from) && back.from.kind !== 'zone' ? back.from : null;
-      st.sel = target; startFromSelection().then(() => { const pos = audio.state.position; if (pos) { st.sel = { kind: pos.kind, id: pos.id }; drawCanvas(); renderInspector(); } });
+      st.sel = target; startFromSelection().then(() => { const pos = audio.state.position; if (pos) { st.sel = { kind: pos.kind, id: pos.id }; syncAvatar(); drawCanvas(); renderInspector(); } });
     }
 
     // ---- Bibliothèque de sons (à gauche)
@@ -1751,7 +1918,7 @@
     render();
     fit();
     // Visiteur qui change de version (5/12) : se remettre au même élément s'il existe encore.
-    const standAt = pos => { const map = curData(); if (!st.play || !audio || !map || !pos || !targetOf(map, pos)) return; if (hasZones(map)) { const p = pointOf(map, pos); if (p) placeAvatar(p); } else { st.sel = { kind: pos.kind, id: pos.id }; startFromSelection(); } };
+    const standAt = pos => { const map = curData(); if (!st.play || !audio || !map || !pos || !targetOf(map, pos)) return; if (hasZones(map)) { const p = pointOf(map, pos); if (p) placeAvatar(p); } else { st.sel = { kind: pos.kind, id: pos.id }; startFromSelection().then(syncAvatar); } };
     return { flush, state: st, render, audio, standAt, fit, setLibraries(libs) { ctx.libraries = libs; renderLibrary(); }, destroy() { clearTimeout(saveTimer); stopWalk(); host.onkeydown = null; host.onkeyup = null; host.classList.remove('lm-fill'); if (audio) audio.stop(0.2);
       window.removeEventListener('resize', onResize); document.removeEventListener('fullscreenchange', onFsChange); document.removeEventListener('webkitfullscreenchange', onFsChange);
       if (st.maximized) { st.leavingFs = true; host.classList.remove('lm-max'); if (fsEl() === host && document.exitFullscreen) document.exitFullscreen().catch(() => {}); } } };
