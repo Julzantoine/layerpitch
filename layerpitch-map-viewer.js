@@ -1,5 +1,5 @@
 // layerpitch-map-viewer.js — LayerPitch, la carte de niveau montrée dans un AdReel (5/12 ; migration 20261205010000).
-// Rien ne se charge tant que le visiteur n'a pas cliqué « Explorer » (reel.js charge alors ce fichier, la carte et son moteur).
+// reel.js charge ce fichier, la carte et son moteur à l'approche du bloc. Aucun son avant que le visiteur ne lance la balade.
 // La page ne choisit pas ce qu'elle a le droit de voir : get_public_map applique le mode du bloc (dernière version ou toutes).
 //   window.LayerPitchMapViewer.open(host, { ownerId, adReelId, blockId, secret, tr, lang })
 (function () {
@@ -53,7 +53,7 @@
         { p_owner_id: opts.ownerId, p_ad_reel_id: opts.adReelId, p_block_id: opts.blockId, p_publication_id: publicationId || null, p_secret: opts.secret || null });
       if (error || !data || !data.ok) { stage.innerHTML = `<p class="reel-map-msg">${tr('map_view_unavailable')}</p>`; return; }
       // En changeant de version, le visiteur reste sur la même carte et au même endroit s'ils existent encore.
-      const was = view && view.state, pos = was && view.audio && view.state.now && view.state.now.position, wasMap = was && was.current;
+      const was = view && view.state, pos = was && view.audio && view.state.now && view.state.now.position, wasMap = was && was.current, walking = !!(was && was.play);
       if (view) view.destroy();
       const pub = data.publication; files = pub.files || {};
       const openId = pub.maps.some(m => m.id === wasMap) ? wasMap : pub.root;
@@ -61,8 +61,9 @@
         tr, lang: opts.lang, viewer: true, canEdit: false, libraries: { track: [], sfx: [], asset: [], folders: {} }, maps: pub.maps, openId,
         audio: audioEnv(() => files), imageUrl: id => fileUrl(files[id]), save: async () => ({}), remove: async () => ({}),
       });
-      const play = stage.querySelector('#lmPlay'); if (play) play.click(); // la balade commence : le visiteur vient de la demander
-      if (pos && view.state.play) view.standAt(pos);
+      // Changement de version en pleine balade : elle reprend. Sinon rien ne joue tant que le visiteur ne le demande pas.
+      if (walking) { const play = stage.querySelector('#lmPlay'); if (play) play.click(); if (pos && view.state.play) view.standAt(pos); }
+      else { const shown = view; requestAnimationFrame(() => { if (view === shown && !shown.state.play) shown.fit(); }); }
       if (data.versions.length > 1) {
         bar.hidden = false;
         bar.innerHTML = `<label>${tr('map_view_version')} <select></select></label>`;
