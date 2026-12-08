@@ -101,7 +101,7 @@ const read = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
   const src43pre = read('src/backstage/43-visite-guidee.js');
   const order = second.opened.map(s => s.titleKey);
   // 07/11 : leçon sur « Joris » : marqueurs d'après l'image -> blocs à la souris (musique 1, ascenseur, musique 2) -> passe additive (pas en temps réel) -> écoute -> nom -> enregistrement -> version.
-  const seq = ['pvVideoTitle', 'pvFullTitle', 'pvMarkPhotoTitle', 'pvMarkHallTitle', 'pvMarkElevTitle', 'pvMarkExitTitle', 'pvLayer1Title', 'pvLayer2Title', 'pvLayer3Title', 'pvEndsTitle', 'pvElevTitle', 'pvDroneTitle', 'pvHearTitle', 'pvNameTitle', 'pvSaveTitle', 'pvNewTitle', 'pvPickAltTitle', 'pvPickDroneTitle', 'pvListenTitle', 'pvKeepTitle'];
+  const seq = ['pvVideoTitle', 'pvFullTitle', 'pvMarkPhotoTitle', 'pvMarkExitTitle', 'pvMarkElevTitle', 'pvMarkHallTitle', 'pvLayer1Title', 'pvLayer2Title', 'pvLayer3Title', 'pvEndsTitle', 'pvElevTitle', 'pvDroneTitle', 'pvHearTitle', 'pvNameTitle', 'pvSaveTitle', 'pvNewTitle', 'pvPickAltTitle', 'pvPickDroneTitle', 'pvListenTitle', 'pvKeepTitle'];
   check('atelier (Joris) : 4 marqueurs → 3 couches → arrêt à l’ascenseur → ascenseur → drone → écoute → nom → version (Alt2, drone 2)',
     seq.every((k, i) => order.indexOf(k) >= 0 && (i === 0 || order.indexOf(k) === order.indexOf(seq[i - 1]) + 1)));
   const al = read('atelier-lecons.js');
@@ -150,6 +150,11 @@ const read = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
   const akeys = [...ann.matchAll(/(?:titleKey|textKey): '([^']+)'/g)].map(m => m[1]).concat(['plAnnTitle', 'plAnnDesc']);
   check('leçon « Annoter » : ' + akeys.length + ' textes présents en FR et EN', akeys.every(has));
   check('leçon « Annoter » : fermée (admin seulement, 12/11, le temps de la refaire) au menu du Backstage (Préproduction), chaque geste exigé', /\{ id: 'pj-annotate', theme: 'preprod', public: true, adminOnly: true, page: 'projet', titleKey/.test(src43) && !/id: 'pj-annotate'[^\n]*soon: true/.test(pl) && /v\.paused && v\.currentTime >= 16/.test(ann) && /karim/.test(ann));
+  // Corrections trouvées en rejouant les leçons Versioning (08/12).
+  check('choix de fichier refermé : le montage à rouvrir n’est pas oublié (Échap seulement)', /dialog\.addEventListener\('cancel', e => \{ if \(e\.target === dialog\) abandon\(\); \}\)/.test(read('src/atelier/19-bouton-de-capture.js')));
+  check('bloc vidéo : le menu « Montage » affiche le montage retrouvé', /msel\.value = v\.montageId/.test(read('src/backstage/29-selecteur-de-sfx.js')));
+  check('tutoriel : le panneau des versions n’est pas caché', /if \(isTutoMode\(\)\) return;/.test(read('src/backstage/41-envoi-r2-et-bibliotheque-video.js')));
+  check('panneau des versions : suit les pistes ajoutées au montage', /versioning\.syncIngredients\(\)/.test(read('src/atelier/18-panneau-de-capture.js')));
   console.log(failures ? failures + ' échec(s)' : 'Tout est OK');
   process.exit(failures ? 1 : 0);
 })();

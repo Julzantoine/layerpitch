@@ -697,6 +697,8 @@ function syncVideoCols() {
 function pushVideoView() {
   const frame = document.getElementById('videoAtelierFrame');
   if (!frame || !frame.contentWindow || !frame.getAttribute('src')) return;
+  // Tutoriel : aucun onglet pour passer aux versions ; sans message, l'atelier montre tout (sinon les leçons Versioning ne pouvaient pas finir).
+  if (isTutoMode()) return;
   try { frame.contentWindow.postMessage({ source: 'lp-backstage', type: 'atelierView', view: videoView === 'settings' ? 'atelier' : videoView, tabs: !!document.querySelector('#panelVideoLibrary.nn-montage') }, location.origin); } catch (e) { /* cadre pas prêt : il redemandera au chargement */ }
 }
 // Leçons « Versioning vidéo » (03/12) : le bouton « Atelier » est caché tant que les colonnes n'ont pas été synchronisées (et sa section peut

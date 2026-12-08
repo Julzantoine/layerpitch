@@ -254,7 +254,8 @@ let openVideoCaptureDialog = () => {};
   });
   const abandon = () => { pendingMontageId = null; if (libAbort) libAbort.abort(); };
   cancelBtn.addEventListener('click', () => { abandon(); dialog.close(); });
-  dialog.addEventListener('cancel', abandon); // touche Échap
+  // Touche Échap seulement : la fenêtre de choix de fichier refermée envoie aussi « cancel », qui remonte jusqu'ici et faisait oublier le montage à rouvrir.
+  dialog.addEventListener('cancel', e => { if (e.target === dialog) abandon(); });
   dialog.addEventListener('close', () => { errorEl.textContent = ''; fileInput.value = ''; });
 })();
 

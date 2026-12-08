@@ -30,6 +30,8 @@
       return s;
     };
     const $ = sel => document.querySelector(sel);
+    // « Écouter » : la consigne fait aussi revenir à 0 s sur la règle et mettre la vidéo en pause (le verrou des leçons refusait ces gestes).
+    const HEAR_ALSO = ['#videoCaptureTimeline .vct-ruler', '.vct-markers', '#videoCaptureEl'];
     const hasPack = new URLSearchParams(location.search).has('id');
     // Pack « Joris » (api/demo-client.js, lignes de la base de Jules-Antoine). Instants clés de la vidéo muette (en secondes) : photocopieuse 16,8 · couloir 38 · ascenseur 50,4 (noir) · portes
     // rouges de l'ascenseur 55. Les couches de la musique 1 entrent à la mesure suivante (65 bpm : une mesure dure ~3,7 s), d'où des fenêtres un peu larges.
@@ -73,7 +75,7 @@
       { selector: '#videoCaptureRecordBtn', titleKey: 'pvpRecordTitle', textKey: 'pvpRecordText', done: () => { if (recording() && !wasRec) { wasRec = true; stepsN = 0; } return recording(); } },
       { selector: () => stoneBtn() || $('#videoCaptureRecordBtn'), titleKey: 'pvpStepsTitle', textKey: 'pvpStepsText', done: () => stepsN >= 10 },
       { selector: '#videoCaptureRecordBtn', titleKey: 'pvpStopTitle', textKey: 'pvpStopText', done: () => !recording() },
-      { selector: '#videoCaptureListenBtn', titleKey: 'pvHearTitle', textKey: 'pvpHearText', clickDone: true },
+      { selector: '#videoCaptureListenBtn', titleKey: 'pvHearTitle', textKey: 'pvpHearText', allow: HEAR_ALSO, clickDone: true },
       { selector: '#videoCaptureSaveStatus', titleKey: 'pvpSaveTitle', textKey: 'pvpSaveText', done: () => !!($('#videoCaptureSaveStatus') && $('#videoCaptureSaveStatus').dataset.state === 'saved') },
       // La version : le pack « Footsteps » (Concrete Walk), puis Stone Walk → Concrete Walk.
       { selector: () => document.querySelector('#videoCaptureVersioning [data-act="new"]'), titleKey: 'pvNewTitle', textKey: 'pvpNewText', clickDone: true },
@@ -91,19 +93,20 @@
         drops: ready() ? [{ kind: 'file', label: KIT.video.label, url: KIT.video.url, name: KIT.video.name }] : [] },
       fullStep,
       // Marqueurs d'abord, d'après l'image : ils repèrent les moments où la musique change. Le premier est déjà posé : on y amène la tête de lecture.
-      { selector: '#videoCaptureTimeline .vct-ruler', titleKey: 'pvMarkPhotoTitle', textKey: 'pvMarkPhotoText', done: atPhoto },
-      { selector: '#videoCaptureTimeline .vct-ruler', titleKey: 'pvMarkHallTitle', textKey: 'pvMarkHallText', done: () => markerNear(T_HALL, 2.5) },
-      { selector: '#videoCaptureTimeline .vct-ruler', titleKey: 'pvMarkElevTitle', textKey: 'pvMarkElevText', done: () => markerNear(T_ELEV, 2.5) },
-      { selector: '#videoCaptureTimeline .vct-ruler', titleKey: 'pvMarkExitTitle', textKey: 'pvMarkExitText', done: () => markerNear(T_EXIT, 2.5) },
+      { selector: '#videoCaptureTimeline .vct-ruler', titleKey: 'pvMarkPhotoTitle', textKey: 'pvMarkPhotoText', allow: '.vct-markers', done: atPhoto },
+      // De droite à gauche (08/12) : le fanion d'un marqueur part vers la droite et recouvrait l'instant suivant -- le double-clic l'effaçait.
+      { selector: '#videoCaptureTimeline .vct-ruler', titleKey: 'pvMarkExitTitle', textKey: 'pvMarkExitText', allow: '.vct-markers', done: () => markerNear(T_EXIT, 2.5) },
+      { selector: '#videoCaptureTimeline .vct-ruler', titleKey: 'pvMarkElevTitle', textKey: 'pvMarkElevText', allow: '.vct-markers', done: () => markerNear(T_ELEV, 2.5) },
+      { selector: '#videoCaptureTimeline .vct-ruler', titleKey: 'pvMarkHallTitle', textKey: 'pvMarkHallText', allow: '.vct-markers', done: () => markerNear(T_HALL, 2.5) },
       // Puis les blocs, à la souris : la musique 1 couche par couche, l'ascenseur, la musique 2.
       { selector: () => layerLane(0, ALT1), titleKey: 'pvLayer1Title', textKey: 'pvLayer1Text', done: () => blockIn(layerLane(0, ALT1), 0, 2) },
       { selector: () => layerLane(1, ALT1), titleKey: 'pvLayer2Title', textKey: 'pvLayer2Text', done: () => blockIn(layerLane(1, ALT1), 14, 21) },
       { selector: () => layerLane(2, ALT1), titleKey: 'pvLayer3Title', textKey: 'pvLayer3Text', done: () => blockIn(layerLane(2, ALT1), 35, 42) },
-      { selector: () => layerLane(0, ALT1), titleKey: 'pvEndsTitle', textKey: 'pvEndsText', done: endsAtElevator },
+      { selector: () => layerLane(0, ALT1), titleKey: 'pvEndsTitle', textKey: 'pvEndsText', allow: '#videoCaptureTimeline', done: endsAtElevator },
       { selector: () => sfxLane(ELEV), titleKey: 'pvElevTitle', textKey: 'pvElevText', done: () => blockIn(sfxLane(ELEV), 48.5, 52.5) },
       { selector: () => layerLane(0, D1), titleKey: 'pvDroneTitle', textKey: 'pvDroneText', done: () => blockIn(layerLane(0, D1), 52.5, 57) },
-      { selector: '#videoCaptureListenBtn', titleKey: 'pvHearTitle', textKey: 'pvHearText', clickDone: true },
-      { selector: '#videoCaptureTitleInput', titleKey: 'pvNameTitle', textKey: 'pvNameText', done: () => !!($('#videoCaptureTitleInput') && $('#videoCaptureTitleInput').value.trim().length > 2),
+      { selector: '#videoCaptureListenBtn', titleKey: 'pvHearTitle', textKey: 'pvHearText', allow: HEAR_ALSO, clickDone: true },
+      { selector: '#videoCaptureTitleInput', titleKey: 'pvNameTitle', textKey: 'pvNameText', done: () => { const v = $('#videoCaptureTitleInput') ? $('#videoCaptureTitleInput').value.trim() : ''; return v.length > 2 && v !== KIT.video.name.replace(/\.[^.]+$/, ''); }, // le champ porte d'office le nom de la vidéo
         drops: [{ kind: 'text', label: 'Joris : du bureau à l’ascenseur', value: 'Joris : du bureau à l’ascenseur' }] },
       { selector: '#videoCaptureSaveStatus', titleKey: 'pvSaveTitle', textKey: 'pvSaveText', done: () => !!($('#videoCaptureSaveStatus') && $('#videoCaptureSaveStatus').dataset.state === 'saved') }, // enregistrement automatique (06/11)
       // La version : la musique 1 devient « Alt2 », le drone n°1 le drone n°2.
@@ -119,7 +122,13 @@
     // Sans pack : directement « Choisis le pack » -- l'accueil est déjà fait par la bulle du Backstage, et une bulle sans cible se plaçait au
     // milieu du cadre de l'atelier, souvent hors de l'écran (05/11).
     const run = hasPack ? steps.slice(2) : steps.slice(1, 2);
-    const G = window.LayerPitchGuide.create({ tr, onLessonDone: ctx.onDone && hasPack ? (() => ctx.onDone()) : undefined, onOpen: ctx.onOpen, onClose: ctx.onClose });
+    // Cible recouverte par l'image ou la barre de zoom restées en haut (ex. la règle, après la saisie d'un nom de marqueur qui fait défiler) :
+    // le moteur la ramène au centre à l'arrivée sur l'étape.
+    const centerTarget = (target, b) => {
+      const hit = document.elementFromPoint && document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+      return !!hit && !target.contains(hit) && !hit.closest('.tour-root');
+    };
+    const G = window.LayerPitchGuide.create({ tr, centerTarget, onLessonDone: ctx.onDone && hasPack ? (() => ctx.onDone()) : undefined, onOpen: ctx.onOpen, onClose: ctx.onClose });
     return { start: () => { if (!ready()) return false; G.open('lesson', run, lessonId); return true; }, guide: G, steps };
   }
 

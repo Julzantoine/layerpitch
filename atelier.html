@@ -8,8 +8,8 @@
 <base href="/">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="atelierPageTitle">LayerPitch — Atelier vidéo</title>
-<link rel="stylesheet" href="player.css?v=1796747556503">
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796747556503">
+<link rel="stylesheet" href="player.css?v=1796752065012">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796752065012">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 
@@ -687,21 +687,21 @@ body.lp-ui-simple [data-adv], body.lp-ui-simple .vct-track-group-head { display:
 </dialog>
 
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-i18n.js?v=1796747556503"></script>
-<script src="layerpitch-help.js?v=1796747556503"></script>
-<script src="layerpitch-help-engine.js?v=1796747556503"></script>
-<script src="layerpitch-notify.js?v=1796747556503"></script>
-<script src="layerpitch-image-resize.js?v=1796747556503"></script>
-<script src="layerpitch-version-check.js?v=1796747556503"></script>
-<script src="public-page.js?v=1796747556503"></script>
-<script src="player.js?v=1796747556503"></script>
-<script src="capture-plan.js?v=1796747556503"></script>
-<script src="capture-render.js?v=1796747556503"></script>
-<script src="capture-retarget.js?v=1796747556503"></script>
-<script src="layerpitch-av-sync.js?v=1796747556503"></script>
-<script src="capture-versioning.js?v=1796747556503"></script>
-<script src="layerpitch-guide.js?v=1796747556503"></script>
-<script src="atelier-lecons.js?v=1796747556503"></script>
+<script src="layerpitch-i18n.js?v=1796752065012"></script>
+<script src="layerpitch-help.js?v=1796752065012"></script>
+<script src="layerpitch-help-engine.js?v=1796752065012"></script>
+<script src="layerpitch-notify.js?v=1796752065012"></script>
+<script src="layerpitch-image-resize.js?v=1796752065012"></script>
+<script src="layerpitch-version-check.js?v=1796752065012"></script>
+<script src="public-page.js?v=1796752065012"></script>
+<script src="player.js?v=1796752065012"></script>
+<script src="capture-plan.js?v=1796752065012"></script>
+<script src="capture-render.js?v=1796752065012"></script>
+<script src="capture-retarget.js?v=1796752065012"></script>
+<script src="layerpitch-av-sync.js?v=1796752065012"></script>
+<script src="capture-versioning.js?v=1796752065012"></script>
+<script src="layerpitch-guide.js?v=1796752065012"></script>
+<script src="atelier-lecons.js?v=1796752065012"></script>
 <script>
 const { escapeHtml, linkify, renderTracksBlock, setupContrastToggle, setupNightModeToggle, section } = window.LayerPlayerCore;
 
@@ -2026,7 +2026,7 @@ function renderCaptureTimeline(container, events, editable, onChange, laneOverri
     container.__vctSelectedEvent = null;
     changed(); // rouvre le détail du marqueur sélectionné (voir plus bas) : on peut taper son nom tout de suite
     const nameInput = container.querySelector('.video-capture-marker-name');
-    if (nameInput) { nameInput.focus(); nameInput.select(); }
+    if (nameInput) { nameInput.focus({ preventScroll: true }); nameInput.select(); } // sans défilement : la règle reste sous la souris pour le marqueur suivant
   }
   container.querySelectorAll('.vct-review-flag').forEach(flagEl => {
     const r = (container.__vctReviewMarks || [])[parseInt(flagEl.dataset.reviewIdx, 10)];
@@ -4055,6 +4055,7 @@ function openCapturePanel(file, opts) {
         lastSavedKey = key;
         setSaveState('saved', tr(hostPublishes ? 'captureSavedAutoHost' : 'captureSavedAutoStudio'));
         refreshLoadOptions();
+        if (versioning && versioning.syncIngredients) versioning.syncIngredients();
         if (savedCaptureId !== currentCaptureId) {
           savedCaptureId = currentCaptureId; if (versioning) versioning.refresh(); renderExportHistory(); refreshCoverRow();
           keepMontagePicture({ id: savedCaptureId, videoFilename: file.name }, false); // en arrière-plan
@@ -4496,7 +4497,8 @@ function openCapturePanel(file, opts) {
     loadVideoCapture(opts.montageId).then(capture => {
       applyLoadedCapture(capture);
       loadSelect.value = capture.id;
-      if (versioning) setTimeout(() => versioningHost.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
+      // Pas en tutoriel : la leçon montre d'abord l'image et la frise, ce défilement les emportait hors de l'écran.
+      if (versioning && !new URLSearchParams(location.search).has('tuto')) setTimeout(() => versioningHost.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
     }).catch(e => { console.error(e); saveStatus.textContent = tr('captureLoadFailed').replace('{error}', e.message); });
   }
   // « Changer de vidéo » (nouvelle barre) : le montage reste ouvert tant qu'aucune autre vidéo n'est choisie ; elle rouvre CE montage.
@@ -4805,7 +4807,8 @@ let openVideoCaptureDialog = () => {};
   });
   const abandon = () => { pendingMontageId = null; if (libAbort) libAbort.abort(); };
   cancelBtn.addEventListener('click', () => { abandon(); dialog.close(); });
-  dialog.addEventListener('cancel', abandon); // touche Échap
+  // Touche Échap seulement : la fenêtre de choix de fichier refermée envoie aussi « cancel », qui remonte jusqu'ici et faisait oublier le montage à rouvrir.
+  dialog.addEventListener('cancel', e => { if (e.target === dialog) abandon(); });
   dialog.addEventListener('close', () => { errorEl.textContent = ''; fileInput.value = ''; });
 })();
 

@@ -284,6 +284,9 @@ function buildVideoCard(block) {
         if (v.montageId !== info.capture.id || v.defaultVersion !== defKey) {
           v.montageId = info.capture.id; v.defaultVersion = defKey; if (!Array.isArray(v.hiddenVersions)) v.hiddenVersions = [];
         }
+        // Le montage n'est connu qu'ici, après le dessin de la liste : le menu restait sur « Choisir un montage… ».
+        const msel = row.parentElement && row.parentElement.querySelector('[data-role="montageSelect"]');
+        if (msel && msel.value !== v.montageId) msel.value = v.montageId;
         row.innerHTML = `
           <label style="margin-top:8px">${tr('videoBlockVersionLabel')}</label>
           <select data-role="versionSelect" data-i="${row.dataset.i}">${options.map(sib => `<option value="${escapeAttr(sib.key)}" ${sib.key === v.defaultVersion ? 'selected' : ''}>${escapeAttr(sib.title || tr('videoVersioningUntitled'))}</option>`).join('')}</select>
