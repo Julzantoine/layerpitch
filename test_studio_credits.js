@@ -30,6 +30,14 @@
   check('dotation Indie : 2 crédits', (await val(`select public.grant_studio_credits($1, '2026-10-01')`, [sid])) === 2);
   await q(`select public.grant_studio_credits($1, '2026-10-01')`, [sid]);
   check('dotation idempotente : même période donnée deux fois = 2 crédits, pas 4', (await val(`select public.studio_credit_balance($1)`, [sid])) === 2);
+  // Audit paiements (8/12) : interrupteur bêta « tout débloqué » allumé, la dotation suit le palier PAYÉ, pas le palier offert.
+  await db.query(`update public.beta_program set full_access = true`);
+  check('bêta allumée : un abonné Indie reçoit 2 crédits, pas ceux d\'AA', (await val(`select public.grant_studio_credits($1, '2099-01-01')`, [sid])) === 2);
+  await q(`delete from public.studio_credit_ledger where period = '2099-01-01'`);
+  await q(`update public.studio_profiles set plan = 'solodev' where id = $1`, [sid]);
+  check('bêta allumée sans abonnement payant : aucun crédit versé', (await val(`select public.grant_studio_credits($1, '2099-02-01')`, [sid])) === 0);
+  await q(`update public.studio_profiles set plan = 'indie' where id = $1`, [sid]);
+  await db.query(`update public.beta_program set full_access = false`);
   const mm = await (async () => { await as(2); return val(`select public.invite_team_member('marie@studio.test')`); })();
   await as(3); await q(`select public.respond_team_invitation($1, true)`, [mm]);
 
