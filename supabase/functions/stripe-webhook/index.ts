@@ -608,13 +608,36 @@ Deno.serve(async (req) => {
         const periodStart = line?.period?.start ? new Date(line.period.start * 1000) : new Date();
         const periodEnd = line?.period?.end ? new Date(line.period.end * 1000) : null;
         await adminClient.from('studio_profiles').update({ subscription_status: 'active', subscription_period_end: periodEnd?.toISOString() || null }).eq('id', studio.id);
-        // Dotation seulement aux vraies échéances (souscription, renouvellement). Un changement de palier dans le portail
-        // produit aussi une facture (prorata) : sans ce filtre, chaque aller-retour Indie ↔ AA redonnerait un mois de
-        // crédits. La montée de palier est traitée à customer.subscription.updated (différence, une fois par période).
+        // Dotation complète seulement aux vraies échéances (souscription, renouvellement). Une montée de palier dans le portail
+        // produit une facture de prorata : ses crédits sont donnés ICI, une fois le paiement confirmé, au prorata (règle du 8/12).
         const reason = (invoice as { billing_reason?: string }).billing_reason;
+        if (reason === 'subscription_update') {
+          const sub = await stripe.subscriptions.retrieve(subId as string);
+          const item = sub.items?.data?.[0];
+          // deno-lint-ignore no-explicit-any -- l'emplacement des dates de période varie selon la version de l'API
+          const anySub = sub as any, anyItem = item as any;
+          const start = anyItem?.current_period_start ?? anySub.current_period_start;
+          const end = anyItem?.current_period_end ?? anySub.current_period_end;
+          if (start && end) {
+            await adminClient.from('studio_profiles').update({ subscription_period_start: new Date(start * 1000).toISOString(), subscription_period_end: new Date(end * 1000).toISOString() }).eq('id', studio.id);
+          }
+          const parsed = parseLookupKey(item?.price?.lookup_key);
+          if (parsed && parsed.kind === 'studio' && SELF_SERVE.studio.includes(parsed.code)) {
+            // deno-lint-ignore no-explicit-any
+            const at = (invoice as any).created ? new Date((invoice as any).created * 1000) : new Date();
+            const { error: upError } = await adminClient.rpc('grant_studio_upgrade_credits_prorata', { p_studio_id: studio.id, p_to_plan: parsed.code, p_at: at.toISOString() });
+            if (upError) {
+              console.error('grant_studio_upgrade_credits_prorata failed:', upError.message);
+              return new Response(JSON.stringify({ error: upError.message }), { status: 500, headers: { 'Content-Type': 'application/json' } });
+            }
+          }
+        }
         if (reason && reason !== 'subscription_create' && reason !== 'subscription_cycle') {
           return new Response(JSON.stringify({ received: true }), { status: 200, headers: { 'Content-Type': 'application/json' } });
         }
+        // Nouvelle période payée : son début (sert aux crédits mensuels des abonnements annuels) et le palier payé.
+        const { data: current } = await adminClient.from('studio_profiles').select('plan').eq('id', studio.id).maybeSingle();
+        await adminClient.from('studio_profiles').update({ subscription_period_start: periodStart.toISOString(), credits_paid_plan: current?.plan || null }).eq('id', studio.id);
         const { error: grantError } = await adminClient.rpc('grant_studio_credits', { p_studio_id: studio.id, p_period: periodStart.toISOString().slice(0, 10) });
         if (grantError) {
           console.error('grant_studio_credits failed:', grantError.message);
@@ -652,13 +675,7 @@ Deno.serve(async (req) => {
           subscription_cancel_at: cancelAt, ...(newPlan && live ? { plan: newPlan } : {}),
         }).eq('id', sp.id);
         if (error) return fail('studio_profiles', error.message);
-        // Montée de palier (Indie → AA) : la différence de crédits du mois, tout de suite, une fois par période.
-        if (newPlan && live && sp.subscription_status === 'active' && SELF_SERVE.studio.includes(sp.plan) && sp.plan !== newPlan && periodStart) {
-          const { error: upError } = await adminClient.rpc('grant_studio_upgrade_credits', {
-            p_studio_id: sp.id, p_from_plan: sp.plan, p_to_plan: newPlan, p_period: new Date(periodStart * 1000).toISOString().slice(0, 10),
-          });
-          if (upError) return fail('grant_studio_upgrade_credits', upError.message);
-        }
+        // Les crédits d'une montée de palier sont donnés à invoice.paid (paiement confirmé), jamais ici.
       }
     } else if (kind === 'composer') {
       const { error } = await adminClient.from('composer_profiles').update({

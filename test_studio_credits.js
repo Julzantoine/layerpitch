@@ -38,6 +38,33 @@
   check('bêta allumée sans abonnement payant : aucun crédit versé', (await val(`select public.grant_studio_credits($1, '2099-02-01')`, [sid])) === 0);
   await q(`update public.studio_profiles set plan = 'indie' where id = $1`, [sid]);
   await db.query(`update public.beta_program set full_access = false`);
+  // Abonnement annuel : les mois suivants sont versés par la tâche quotidienne, une seule fois chacun.
+  const bal = async () => val(`select public.studio_credit_balance($1)`, [sid]);
+  const before = await bal();
+  await q(`update public.studio_profiles set subscription_period_start = now() - interval '2 months 1 day', subscription_period_end = now() + interval '10 months', credits_paid_plan = 'indie' where id = $1`, [sid]);
+  await q(`select public.grant_due_studio_credits()`);
+  check('annuel, 2 mois écoulés : 2 dotations de 2 crédits', (await bal()) === before + 4);
+  await q(`select public.grant_due_studio_credits()`);
+  check('tâche relancée : rien en double', (await bal()) === before + 4);
+  await q(`update public.studio_profiles set subscription_period_end = subscription_period_start + interval '1 month' where id = $1`, [sid]);
+  await q(`delete from public.studio_credit_ledger where studio_id = $1 and period <> '2026-10-01'`, [sid]);
+  await q(`select public.grant_due_studio_credits()`);
+  check('abonnement mensuel : la tâche ne donne rien', (await bal()) === before);
+  // Montée de palier au prorata (Indie 2 -> AA 8, différence 6).
+  const up = async (daysIn, to = 'aa') => val(`select public.grant_studio_upgrade_credits_prorata($1, $2, timestamptz '2027-03-01' + make_interval(days => $3))`, [sid, to, daysIn]);
+  const reset = async () => { await q(`update public.studio_profiles set subscription_period_start = '2027-03-01', subscription_period_end = '2027-03-31', credits_paid_plan = 'indie' where id = $1`, [sid]); await q(`delete from public.studio_credit_ledger where period like 'upgrade:%'`); };
+  await reset();
+  check('montée à mi-période : 3 crédits', (await up(15)) === 3);
+  check('même montée rejouée (ou après un aller-retour) : 0', (await up(15)) === 0 && (await bal()) === before + 3);
+  await reset();
+  check('montée la veille du renouvellement : 0 crédit', (await up(29)) === 0);
+  await reset();
+  check('montée le premier jour : 6 crédits', (await up(0)) === 6);
+  await reset();
+  await q(`update public.studio_profiles set subscription_period_end = '2028-03-01' where id = $1`, [sid]);
+  check('annuel : prorata du mois de crédits en cours seulement', (await up(31 + 15)) === 3);
+  await q(`delete from public.studio_credit_ledger where period like 'upgrade:%'`);
+  await q(`update public.studio_profiles set subscription_period_start = null, subscription_period_end = null, credits_paid_plan = null where id = $1`, [sid]);
   const mm = await (async () => { await as(2); return val(`select public.invite_team_member('marie@studio.test')`); })();
   await as(3); await q(`select public.respond_team_invitation($1, true)`, [mm]);
 

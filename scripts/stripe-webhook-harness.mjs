@@ -50,10 +50,12 @@ export function fakeDb(tables = {}) {
     return api;
   }
   let invoiceNumber = 0;
+  const calls = [];
   return {
     tables,
+    calls,
     from,
-    rpc: async name => (name.startsWith('next_') ? { data: ++invoiceNumber, error: null } : { data: null, error: null }),
+    rpc: async (name, args) => { calls.push({ name, args }); return { data: name.startsWith('next_') ? ++invoiceNumber : null, error: null }; },
     auth: { admin: { createUser: async () => ({ data: { user: { id: 'new-user' } }, error: null }) }, signInWithOtp: async () => ({}) },
   };
 }
