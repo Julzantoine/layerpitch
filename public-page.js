@@ -65,15 +65,21 @@ function loadPostgresReadScripts() {
   return postgresReadScriptsLoaded;
 }
 
-// ---- Suivi Umami des événements de PAGE ----
-// Les événements du lecteur passent par la fonction équivalente de player.js (qui alimente aussi le tableau de bord
-// analytique Postgres). Ici : Umami seulement, avec EXACTEMENT la même forme de contexte que player.js
-// ({ [type]: id, ownerId }), pour que les événements restent comparables d'une page à l'autre.
+// ---- Suivi des événements de PAGE (blocs d'AdReel : contact, réseaux sociaux, vidéos) ----
+// Même double envoi et même forme de contexte que trackPublicEvent de player.js (qui n'est pas visible d'ici) : Umami ET
+// nos statistiques. Jusqu'au 8/12, seul Umami était servi : contacts et clics réseaux manquaient au Backstage.
+// Les deux envois sont indépendants : un bloqueur de publicité qui coupe Umami ne doit rien enlever aux statistiques.
 function trackPublicEvent(name, detail) {
+  const ctx = window.__lpTrackContext || {};
   try {
-    if (!window.umami || typeof window.umami.track !== 'function') return;
-    const ctx = window.__lpTrackContext || {};
-    window.umami.track(name, Object.assign({}, detail, ctx.type ? { [ctx.type]: ctx.id } : {}, ctx.ownerId ? { ownerId: ctx.ownerId } : {}));
+    if (window.umami && typeof window.umami.track === 'function') {
+      window.umami.track(name, Object.assign({}, detail, ctx.type ? { [ctx.type]: ctx.id } : {}, ctx.ownerId ? { ownerId: ctx.ownerId } : {}));
+    }
+  } catch (e) { /* jamais bloquant */ }
+  try {
+    if (window.LayerPitchAnalytics && ctx.sessionId && (ctx.type === 'adreel' || ctx.type === 'pack' || ctx.type === 'collection')) {
+      window.LayerPitchAnalytics.logAnalyticsEvent(ctx.type, ctx.id, ctx.sessionId, name, detail, window.lpDeviceType ? window.lpDeviceType() : null, ctx.ownerId || null);
+    }
   } catch (e) { /* jamais bloquant */ }
 }
 

@@ -115,6 +115,31 @@ function renderMapBlockItem(container, block, map) {
   io.observe(host);
 }
 
+// Suivi des vidéos d'un AdReel (8/12) : 'video_play' à la première lecture de chaque vidéo dans la visite, puis
+// 'video_watch' (secondes réellement lues) pour les vidéos hébergées chez nous. YouTube et lien externe : le clic seulement.
+function reelVideoKey(v) { return String(v.title || v.montageId || (v.url || '').split('/').pop() || 'video').slice(0, 120); }
+function reelTrackVideo(video, v) {
+  let started = false, since = null, timer = null, carry = 0;
+  const flush = () => {
+    if (since == null) return;
+    const t = performance.now() / 1000;
+    carry += Math.max(0, t - since);
+    since = t;
+    const seconds = Math.round(carry);
+    if (seconds < 1) return;
+    carry = 0;
+    const duration = Math.round(video.duration);
+    trackPublicEvent('video_watch', Object.assign({ video: reelVideoKey(v), seconds }, duration > 0 && isFinite(duration) ? { durationSec: duration } : {}));
+  };
+  const stop = () => { flush(); since = null; clearInterval(timer); };
+  video.addEventListener('playing', () => {
+    if (!started) { started = true; trackPublicEvent('video_play', { video: reelVideoKey(v), kind: 'library' }); }
+    if (since == null) { since = performance.now() / 1000; timer = setInterval(flush, 15000); }
+  });
+  ['pause', 'ended', 'waiting'].forEach(name => video.addEventListener(name, stop));
+  window.addEventListener('pagehide', flush);
+}
+
 function renderVideoBlockItem(container, block) {
   if (!block.videos || block.videos.length === 0) return;
   const makeCard = (v) => {
@@ -131,6 +156,7 @@ function renderVideoBlockItem(container, block) {
       video.preload = 'metadata';
       if (v.thumbnail) video.poster = resolveImageUrl(v.thumbnail);
       wrap.appendChild(video);
+      reelTrackVideo(video, v);
       // Vidéo issue d'un montage (21/10) : menu des versions sous le lecteur + étiquette « ce qui joue », lus en direct
       // (layerpitch-video-versions.js) ; v.url reste la version par défaut si la lecture échoue.
       if (v.montageId && window.LayerPitchVideoVersions) {
@@ -154,6 +180,7 @@ function renderVideoBlockItem(container, block) {
       card.setAttribute('tabindex', '0');
       card.innerHTML = `<div class="vt">${escapeHtml(v.title || '')}</div><div class="play-dot"></div>`;
       const activate = () => {
+        trackPublicEvent('video_play', { video: reelVideoKey(v), kind: 'youtube' });
         const iframe = document.createElement('iframe');
         iframe.className = 'video-embed-frame';
         iframe.src = `https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&rel=0`;
@@ -172,7 +199,10 @@ function renderVideoBlockItem(container, block) {
     const el = document.createElement(hasUrl ? 'a' : 'div');
     el.className = 'video-card' + (hasUrl ? '' : ' disabled');
     el.style.cssText = bg;
-    if (hasUrl) { el.href = v.url; el.target = '_blank'; el.rel = 'noopener'; }
+    if (hasUrl) {
+      el.href = v.url; el.target = '_blank'; el.rel = 'noopener';
+      el.addEventListener('click', () => trackPublicEvent('video_play', { video: reelVideoKey(v), kind: 'link' }));
+    }
     el.innerHTML = `<div class="vt">${escapeHtml(v.title || '')}</div>${hasUrl ? '<div class="play-dot"></div>' : ''}`;
     return el;
   };
