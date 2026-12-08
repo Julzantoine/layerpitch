@@ -276,11 +276,14 @@ async function applyBundleForStudio(adminClient: ReturnType<typeof createClient>
 // ---- Achat d'album partagé (chantier profils et permissions, étape 4b, 28/09) ----
 // Session créée par create-album-checkout-session (metadata.kind = 'album', instantané de la répartition dans
 // metadata.split = « profil|c ou s|parts ; … », commission du palier du vendeur dans metadata.commissionBps).
-// 1. album_purchases (idempotent sur stripe_payment_intent_id) ; 2. seulement si l'achat est nouveau : un transfert
+// 1. album_purchases (idempotent sur stripe_payment_intent_id) ; 2. pour chaque bénéficiaire, seulement ce qui MANQUE : un transfert
 // Stripe par bénéficiaire (source_transaction = le paiement, clé d'idempotence par bénéficiaire), tracé dans
 // album_payouts ; 3. un document (facture ou attestation) par bénéficiaire, pour SA part du prix payé.
 // Un transfert ou une facture qui échoue ne fait pas échouer le webhook (l'achat est acquis) : l'échec est noté dans
-// album_payouts.status = 'failed' pour reprise manuelle.
+// album_payouts.status = 'failed'.
+// REPRISE (audit paiements, 8/12) : renvoyer l'événement (bouton « Renvoyer » dans Stripe, ou nouvel essai automatique après
+// une panne) refait uniquement les transferts et documents absents. Rien n'est versé deux fois : statut en base, recherche du
+// transfert chez Stripe (transfer_group), puis clé d'idempotence.
 type SplitEntry = { profileId: string; role: 'composer' | 'studio'; shareBps: number };
 function parseSplit(raw: string | undefined): SplitEntry[] {
   return String(raw || '').split(';').filter(Boolean).map(x => {
@@ -320,8 +323,6 @@ async function handleAlbumPurchase(adminClient: ReturnType<typeof createClient>,
       if (createError || !created?.user) { console.error('album guest account creation failed:', createError?.message); return new Response(JSON.stringify({ error: 'account creation failed' }), { status: 500, headers: { 'Content-Type': 'application/json' } }); }
       buyerId = created.user.id;
     }
-    try { await adminClient.auth.signInWithOtp({ email: md.buyerEmail, options: { emailRedirectTo: 'https://beta.layerpitch.com/mes-albums.html?purchased=1' } }); }
-    catch (e) { console.error('album guest login link failed:', (e as Error).message); }
   }
   if (!albumId || !buyerId) return null;
   const totalCents = session.amount_total || 0;
@@ -333,8 +334,21 @@ async function handleAlbumPurchase(adminClient: ReturnType<typeof createClient>,
     console.error('album_purchases upsert failed:', insertError.message);
     return new Response(JSON.stringify({ error: insertError.message }), { status: 500, headers: { 'Content-Type': 'application/json' } });
   }
-  const purchase = rows && rows[0];
-  if (!purchase) return null; // renvoi du même événement : déjà traité
+  let purchase = rows && rows[0];
+  if (purchase && !md.buyerId && !session.client_reference_id && md.buyerEmail) {
+    // Lien de connexion du visiteur : à la première réception seulement.
+    try { await adminClient.auth.signInWithOtp({ email: md.buyerEmail, options: { emailRedirectTo: 'https://beta.layerpitch.com/mes-albums.html?purchased=1' } }); }
+    catch (e) { console.error('album guest login link failed:', (e as Error).message); }
+  }
+  if (!purchase) {
+    // Achat déjà enregistré : on reprend là où le traitement s'était arrêté.
+    const { data: existingPurchase, error: readError } = await adminClient.from('album_purchases').select('id')
+      .eq('stripe_payment_intent_id', session.payment_intent as string).maybeSingle();
+    if (readError || !existingPurchase) {
+      return new Response(JSON.stringify({ error: readError?.message || 'purchase not found' }), { status: 500, headers: { 'Content-Type': 'application/json' } });
+    }
+    purchase = existingPurchase;
+  }
 
   const split = parseSplit(md.split);
   const { amounts } = splitAmounts(totalCents, Number(md.commissionBps || 0), split);
@@ -348,29 +362,41 @@ async function handleAlbumPurchase(adminClient: ReturnType<typeof createClient>,
     const amount = amounts[i];
     const profile = await beneficiaryProfile(adminClient, e);
     const base = { album_purchase_id: purchase.id, beneficiary_profile_id: e.profileId, beneficiary_role: e.role, share_bps: e.shareBps, amount_cents: amount, stripe_account_id: profile?.stripe_connect_account_id || null };
-    const { data: payoutRows } = await adminClient.from('album_payouts').upsert(base, { onConflict: 'album_purchase_id,beneficiary_profile_id,beneficiary_role', ignoreDuplicates: true }).select('id');
-    const payoutId = payoutRows && payoutRows[0] && payoutRows[0].id;
-    try {
-      if (!profile?.stripe_connect_account_id) throw new Error('compte Stripe du bénéficiaire introuvable');
-      if (!chargeId) throw new Error('paiement Stripe introuvable');
-      if (amount > 0) {
-        const transfer = await stripe.transfers.create({
-          amount, currency: 'eur', destination: profile.stripe_connect_account_id, source_transaction: chargeId,
-          transfer_group: md.transferGroup || undefined,
-          metadata: { albumId, albumPurchaseId: purchase.id, beneficiary: e.profileId, role: e.role },
-        }, { idempotencyKey: `album_${session.payment_intent}_${e.profileId}_${e.role}` });
-        if (payoutId) await adminClient.from('album_payouts').update({ stripe_transfer_id: transfer.id, status: 'transferred' }).eq('id', payoutId);
-      } else if (payoutId) {
-        await adminClient.from('album_payouts').update({ status: 'transferred' }).eq('id', payoutId);
+    const { error: payoutError } = await adminClient.from('album_payouts').upsert(base, { onConflict: 'album_purchase_id,beneficiary_profile_id,beneficiary_role', ignoreDuplicates: true });
+    const { data: payout, error: payoutReadError } = await adminClient.from('album_payouts').select('id, status')
+      .eq('album_purchase_id', purchase.id).eq('beneficiary_profile_id', e.profileId).eq('beneficiary_role', e.role).maybeSingle();
+    // Sans trace en base, aucun argent ne part : 500, Stripe réessaiera.
+    if (payoutError || payoutReadError || !payout) throw new Error(payoutError?.message || payoutReadError?.message || 'versement non enregistré');
+    if (payout.status !== 'transferred') {
+      try {
+        if (!profile?.stripe_connect_account_id) throw new Error('compte Stripe du bénéficiaire introuvable');
+        if (!chargeId) throw new Error('paiement Stripe introuvable');
+        let transferId: string | null = null;
+        if (amount > 0) {
+          // Déjà parti chez Stripe mais pas noté ici ? (la clé d'idempotence ne dure que 24 h)
+          const sent = md.transferGroup ? await stripe.transfers.list({ transfer_group: md.transferGroup, limit: 100 }) : { data: [] };
+          const already = sent.data.find((t) => t.metadata?.beneficiary === e.profileId && t.metadata?.role === e.role);
+          const transfer = already || await stripe.transfers.create({
+            amount, currency: 'eur', destination: profile.stripe_connect_account_id, source_transaction: chargeId,
+            transfer_group: md.transferGroup || undefined,
+            metadata: { albumId, albumPurchaseId: purchase.id, beneficiary: e.profileId, role: e.role },
+          }, { idempotencyKey: `album_${session.payment_intent}_${e.profileId}_${e.role}` });
+          transferId = transfer.id;
+        }
+        await adminClient.from('album_payouts').update({ stripe_transfer_id: transferId, status: 'transferred', error: null }).eq('id', payout.id);
+      } catch (err) {
+        console.error('album transfer failed:', (err as Error)?.message || err);
+        await adminClient.from('album_payouts').update({ status: 'failed', error: String((err as Error)?.message || err).slice(0, 500) }).eq('id', payout.id).neq('status', 'transferred');
       }
-    } catch (err) {
-      console.error('album transfer failed:', (err as Error)?.message || err);
-      if (payoutId) await adminClient.from('album_payouts').update({ status: 'failed', error: String((err as Error)?.message || err).slice(0, 500) }).eq('id', payoutId);
     }
     // Document du bénéficiaire pour SA part du prix payé (avant commission : la commission est la rémunération du
     // mandataire, facturée à part). TVA : calcul Stripe si le bénéficiaire est assujetti, sinon franchise en base.
     try {
       if (!profile || !profile.billing_status || !profile.billing_legal_name) throw new Error('profil de facturation incomplet');
+      const { data: issued, error: issuedError } = await adminClient.from('invoices').select('id')
+        .eq('album_purchase_id', purchase.id).eq(e.role === 'studio' ? 'studio_id' : 'composer_id', profile.id).maybeSingle();
+      if (issuedError) throw new Error(issuedError.message);
+      if (issued) continue; // document déjà émis : pas de second numéro
       const shareTtc = Math.round(totalCents * e.shareBps / 10000) / 100;
       const vat = profile.billing_vat_applicable && vatFromStripe ? vatFromStripe : franchiseEnBaseVat();
       const amountHt = vat.rate != null ? shareTtc / (1 + vat.rate) : null;
