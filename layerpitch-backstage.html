@@ -12,9 +12,9 @@
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
 <script src="https://unpkg.com/wasm-media-encoders@0.7.0/dist/umd/WasmMediaEncoder.min.js" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796741259646">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796745158914">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&display=swap">
-<link rel="stylesheet" href="layerpitch-logo.css?v=1796741259646">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1796745158914">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -526,8 +526,8 @@
      cadre sobre qui les sépare du bandeau et du contenu (retour du 02/12). Les onglets restent visibles quand on défile : ils portent le
      bas du cadre, et leur filet du haut le referme quand ils sont collés. Ces deux blocs n'existent qu'avec la nouvelle barre. */
   .nn-adreel-head, .nn-adreel-tabs { display: none; }
-  .nn-adreel-head.nn-open, body.lp-guide-active .nn-adreel-head { display: block; }
-  .nn-adreel-tabs.nn-open, body.lp-guide-active .nn-adreel-tabs { display: flex; }
+  .nn-adreel-head.nn-open { display: block; }
+  .nn-adreel-tabs.nn-open { display: flex; }
   .nn-adreel-head { margin-top: 14px; padding: 14px 16px 12px; border: 1px solid var(--border); border-bottom: 0; border-radius: 12px 12px 0 0; background: var(--bg-card); }
   .nn-adreel-head .sidebar-adreel-group { border: 0; background: none; padding: 0; margin: 0; }
   .nn-adreel-head .content-appearance-toggle { display: none; }
@@ -1581,8 +1581,8 @@
   .backstage-content .nn-more-pop .btn { width: 100%; margin: 0; padding: 7px 10px !important; border: 0; background: none; text-align: left; font-size: 12px; }
   .backstage-content .nn-more-pop .btn:hover:not(:disabled) { background: var(--bg-card); }
   .backstage-content .nn-more-pop .btn-danger { color: #b5442e; border-top: 1px solid var(--border); border-radius: 0; }
-  body.lp-guide-active .nn-more-btn { display: none; }
-  body.lp-guide-active .nn-more-pop { display: flex; position: static; flex-direction: row; flex-wrap: wrap; box-shadow: none; }
+  /* Pendant une bulle qui vise un bouton rangé dans « ••• » (51-visites-nouvelle-barre.js), le menu est ouvert ; sinon il reste fermé. */
+  body.lp-guide-active[data-lp-guide-more] .nn-more-pop { display: flex; }
   .nn-pack-tab.active, .backstage-content .nn-adreel-tabs button.nav-item.active { position: relative; isolation: isolate; border-bottom-color: transparent; color: var(--text); }
   .nn-pack-tab.active::after, .backstage-content .nn-adreel-tabs button.nav-item.active::after { content: ''; position: absolute; z-index: -1; left: -5px; right: -5px; top: 14px; height: 16px; background: var(--nn-hl); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 18' preserveAspectRatio='none'%3E%3Cpath d='M8 12 C80 5 180 14 292 6' fill='none' stroke='%23000' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 18' preserveAspectRatio='none'%3E%3Cpath d='M8 12 C80 5 180 14 292 6' fill='none' stroke='%23000' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
   /* Entrée active de la nouvelle barre, de jour : carte blanche au lieu de l'aplat sombre. */
@@ -2754,23 +2754,23 @@
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1796741259646"></script>
-<script src="layerpitch-i18n.js?v=1796741259646"></script>
-<script src="layerpitch-import-engine.js?v=1796741259646"></script>
-<script src="layerpitch-appearance.js?v=1796741259646"></script>
-<script src="layerpitch-font-picker.js?v=1796741259646"></script>
-<script src="layerpitch-album-shared.js?v=1796741259646"></script>
-<script src="layerpitch-album-editor.js?v=1796741259646"></script>
-<script src="layerpitch-shell.js?v=1796741259646"></script>
-<script src="layerpitch-social-icons.js?v=1796741259646"></script>
-<script src="layerpitch-notify.js?v=1796741259646"></script>
-<script src="layerpitch-image-resize.js?v=1796741259646"></script>
-<script src="layerpitch-version-check.js?v=1796741259646"></script>
-<script src="layerpitch-guide.js?v=1796741259646"></script>
-<script src="layerpitch-lesson-previews.js?v=1796741259646"></script>
-<script src="layerpitch-help.js?v=1796741259646"></script>
-<script src="player.js?v=1796741259646"></script>
-<script src="layerpitch-review-state.js?v=1796741259646"></script>
+<script src="layerpitch-tuto.js?v=1796745158914"></script>
+<script src="layerpitch-i18n.js?v=1796745158914"></script>
+<script src="layerpitch-import-engine.js?v=1796745158914"></script>
+<script src="layerpitch-appearance.js?v=1796745158914"></script>
+<script src="layerpitch-font-picker.js?v=1796745158914"></script>
+<script src="layerpitch-album-shared.js?v=1796745158914"></script>
+<script src="layerpitch-album-editor.js?v=1796745158914"></script>
+<script src="layerpitch-shell.js?v=1796745158914"></script>
+<script src="layerpitch-social-icons.js?v=1796745158914"></script>
+<script src="layerpitch-notify.js?v=1796745158914"></script>
+<script src="layerpitch-image-resize.js?v=1796745158914"></script>
+<script src="layerpitch-version-check.js?v=1796745158914"></script>
+<script src="layerpitch-guide.js?v=1796745158914"></script>
+<script src="layerpitch-lesson-previews.js?v=1796745158914"></script>
+<script src="layerpitch-help.js?v=1796745158914"></script>
+<script src="player.js?v=1796745158914"></script>
+<script src="layerpitch-review-state.js?v=1796745158914"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -22850,8 +22850,8 @@ function navStore(key, v) { try { if (v === null) localStorage.removeItem(key); 
 function navClosed() { try { const a = JSON.parse(navStored(NAV_CLOSED_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
 function navSvg(name) { return '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + NAV_ICONS[name] + '</svg>'; }
 function navEl(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; }
-// Menu « ••• » des cadres « … en édition » (03/12) : les actions rares y sont rangées. Pendant une visite guidée, il reste déplié
-// (CSS, body.lp-guide-active) pour que ses boutons restent des cibles visibles.
+// Menu « ••• » des cadres « … en édition » (03/12) : les actions rares y sont rangées. Pendant une bulle, il ne s'ouvre que si
+// elle vise un de ses boutons (51-visites-nouvelle-barre.js).
 function nnMoreHtml(inner) {
   return `<div class="nn-more"><button type="button" class="btn btn-small nn-more-btn" aria-haspopup="true" aria-label="•••">•••</button><div class="nn-more-pop">${inner}</div></div>`;
 }
@@ -23339,14 +23339,19 @@ function guideTr(key, vars) {
 }
 
 // Cible dans une section repliée de la barre : on la déplie (sans enregistrer, le choix de la personne reste).
+// Cible dans le cadre « AdReel en édition » : on ouvre la page AdReels (le cadre n'existe à l'écran que là). Cible dans « ••• » : menu ouvert.
 function navRevealStep(step) {
   const enter = step.enter;
   return Object.assign({}, step, { enter: c => {
     if (enter) enter(c);
+    delete document.body.dataset.lpGuideMore;
     if (!newNav || !step.selector) return;
     const el = typeof step.selector === 'function' ? step.selector() : document.querySelector(step.selector);
-    const sec = el && el.closest && el.closest('.nn-section');
+    if (!el || !el.closest) return;
+    const sec = el.closest('.nn-section');
     if (sec) navSetSectionOpen(sec.dataset.navSection, true);
+    if (el.closest('.nn-adreel-head, .nn-adreel-tabs') && !newNav.head.classList.contains('nn-open')) openTab('content');
+    if (el.closest('.nn-more-pop')) document.body.dataset.lpGuideMore = '1';
   } });
 }
 
@@ -23417,14 +23422,11 @@ function navTourSteps() {
     old('tourPreviewTitle'), old('tourPublishTitle'), old('tourTutorialTitle'), old('tourAccountTitle'),
   ];
 }
-// Zones présentes à l'écran PENDANT la visite : sections dépliées, en-tête et onglets AdReels montrés (le CSS les affiche pendant une bulle).
+// Zones présentes à l'écran PENDANT la visite : sections dépliées ; le cadre AdReels compte même fermé (l'étape ouvre sa page).
 function navTourVisible(steps) {
   if (newNav) Object.keys(newNav.sections).forEach(k => navSetSectionOpen(k, true));
-  const had = document.body.classList.contains('lp-guide-active');
-  document.body.classList.add('lp-guide-active');
-  const kept = steps.filter(s => s.home ? homeOpen() && (!s.selector || document.querySelector(s.selector)) : (!s.selector || (tourTargetVisible(document.querySelector(s.selector)) && !(s.hideIf && s.hideIf()))));
-  if (!had) document.body.classList.remove('lp-guide-active');
-  return kept;
+  const present = el => !!el && (!!el.closest('.nn-adreel-head, .nn-adreel-tabs') || tourTargetVisible(el));
+  return steps.filter(s => s.home ? homeOpen() && (!s.selector || document.querySelector(s.selector)) : (!s.selector || (present(document.querySelector(s.selector)) && !(s.hideIf && s.hideIf()))));
 }
 </script>
 <script type="text/javascript">

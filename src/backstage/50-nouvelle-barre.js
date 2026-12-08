@@ -30,8 +30,8 @@ function navStore(key, v) { try { if (v === null) localStorage.removeItem(key); 
 function navClosed() { try { const a = JSON.parse(navStored(NAV_CLOSED_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
 function navSvg(name) { return '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + NAV_ICONS[name] + '</svg>'; }
 function navEl(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; }
-// Menu « ••• » des cadres « … en édition » (03/12) : les actions rares y sont rangées. Pendant une visite guidée, il reste déplié
-// (CSS, body.lp-guide-active) pour que ses boutons restent des cibles visibles.
+// Menu « ••• » des cadres « … en édition » (03/12) : les actions rares y sont rangées. Pendant une bulle, il ne s'ouvre que si
+// elle vise un de ses boutons (51-visites-nouvelle-barre.js).
 function nnMoreHtml(inner) {
   return `<div class="nn-more"><button type="button" class="btn btn-small nn-more-btn" aria-haspopup="true" aria-label="•••">•••</button><div class="nn-more-pop">${inner}</div></div>`;
 }
