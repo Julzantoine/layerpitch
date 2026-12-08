@@ -53,7 +53,7 @@ function franchiseEnBaseVat() {
 // webhook, d'où le rechargement explicite avec expand.
 //
 // À VÉRIFIER avec un vrai achat test Stripe avant mise en production réelle (comme le reste de ce
-// chantier) : la forme exacte de tax_rate_details/taxability_reason ci-dessous est écrite d'après
+// chantier) : la forme exacte de rate/taxability_reason ci-dessous est écrite d'après
 // la documentation Stripe, pas rejouée contre un vrai événement reçu par ce projet. Le repli
 // (breakdown absent/vide, ou taxability_reason non reconnu) affiche la TVA telle que Stripe l'a
 // calculée sans mention légale particulière plutôt que de deviner -- à corriger si un vrai test
@@ -64,11 +64,14 @@ async function resolveStripeComputedVat(stripe: Stripe, sessionId: string): Prom
   // pour ce champ imbriqué (total_details.breakdown.taxes[]), voir note ci-dessus sur la
   // vérification à faire contre un vrai événement.
   const tax = (expanded.total_details as any)?.breakdown?.taxes?.[0] as
-    { amount: number; tax_rate_details?: { percentage_decimal?: string }; taxability_reason?: string } | undefined;
-  if (!tax || !tax.tax_rate_details) {
-    return { rate: 0, mention: 'Aucune TVA calculée par Stripe pour cette vente (à vérifier manuellement si inattendu)' };
+    { amount: number; rate?: { percentage?: number | null }; taxability_reason?: string } | undefined;
+  if (!tax || !tax.rate) {
+    console.warn('stripe-webhook : aucune TVA calculée par Stripe pour la session', sessionId, '(à vérifier si inattendu)');
+    return { rate: 0, mention: null };
   }
-  const rate = tax.tax_rate_details.percentage_decimal != null ? Number(tax.tax_rate_details.percentage_decimal) / 100 : 0;
+  // Checkout Session : chaque ligne de total_details.breakdown.taxes porte l'objet « rate » (documentation Stripe de la
+  // session). L'ancien champ lu ici (tax_rate_details) n'y existe pas : toute facture sortait à 0 % (audit paiements, 8/12).
+  const rate = Number(tax.rate.percentage || 0) / 100;
   const reason = tax.taxability_reason || '';
   if (reason === 'reverse_charge') {
     return { rate: 0, mention: 'Autoliquidation par le preneur — art. 283-2 du CGI (livraison intracommunautaire B2B)' };
@@ -129,10 +132,10 @@ async function buildInvoicePdf(params: {
 
   if (params.amountHt != null) line(`Montant HT : ${params.amountHt.toFixed(2)} €`, { gap: 16 });
   if (params.vatRate != null) {
-    line(`TVA (${(params.vatRate * 100).toFixed(0)}%) : ${(params.amountVat || 0).toFixed(2)} €`, { gap: 16 });
-  } else if (params.vatMention) {
-    line(params.vatMention, { size: 9, gap: 16 });
+    line(`TVA (${String(Number((params.vatRate * 100).toFixed(2))).replace('.', ',')} %) : ${(params.amountVat || 0).toFixed(2)} €`, { gap: 16 });
   }
+  // Mention légale (franchise en base, autoliquidation, exonération) : imprimée aussi quand un taux (0 %) est affiché.
+  if (params.vatMention) line(params.vatMention, { size: 9, gap: 16 });
   line(`Total TTC : ${params.amountTtc.toFixed(2)} €`, { f: bold, size: 13, gap: 20 });
 
   return await doc.save();
