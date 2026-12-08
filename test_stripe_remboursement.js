@@ -14,12 +14,13 @@ const check = (label, cond) => { console.log((cond ? 'OK  ' : 'FAIL') + ' - ' + 
   const reversals = [], created = [];
   let broken = false;
   const stripe = {
+    disputes: { retrieve: async () => ({ status: 'needs_response' }) },
     paymentIntents: { retrieve: async id => ({ latest_charge: id === 'pi_pack' ? { transfer: 'tr_pack', application_fee_amount: 100 } : { id: 'ch' } }) },
     transfers: {
       retrieve: async id => transfers[id],
       createReversal: async (id, p) => { if (broken) throw new Error('solde insuffisant'); transfers[id].amount_reversed = transfers[id].amount; reversals.push([id, p]); },
-      create: async p => { created.push(p); return { id: `tr_new${created.length}` }; },
-      list: async () => ({ data: [] }),
+      create: async p => { created.push(p); const t = { id: `tr_new${created.length}`, amount_reversed: 0, ...p }; transfers[t.id] = t; return t; },
+      list: async ({ transfer_group }) => ({ data: Object.values(transfers).filter(t => t.transfer_group === transfer_group) }),
     },
   };
   const { send } = await loadWebhook({ db, stripe });
@@ -46,7 +47,21 @@ const check = (label, cond) => { console.log((cond ? 'OK  ' : 'FAIL') + ' - ' + 
   await ev('charge.dispute.closed', { payment_intent: 'pi_alb', status: 'lost' });
   check('litige perdu : reste retiré', !!album.revoked_at);
   await ev('charge.dispute.closed', { payment_intent: 'pi_alb', status: 'won' });
-  check('litige gagné : accès rendu, part reversée, jamais-versé à reprendre', !album.revoked_at && o1.status === 'transferred' && o2.status === 'failed' && created.length === 1 && created[0].amount === 630);
+  check('litige gagné : accès rendu, parts versées (même celle jamais partie)', !album.revoked_at && o1.status === 'transferred' && o2.status === 'transferred' && created.map(p => p.amount).join() === '630,270');
+  stripe.disputes.retrieve = async () => ({ status: 'won' });
+  await ev('charge.dispute.created', { id: 'dp', payment_intent: 'pi_alb', status: 'needs_response' });
+  check('ancien litige rejoué après victoire : rien n\'est retiré', !album.revoked_at);
+  stripe.disputes.retrieve = async () => ({ status: 'needs_response' });
+
+  // Pack : litige gagné puis remboursement -> la part reversée est reprise aussi.
+  Object.assign(pack, { revoked_at: null, revoked_reason: null });
+  transfers.tr_pack.amount_reversed = 0; created.length = 0;
+  await ev('charge.dispute.created', { payment_intent: 'pi_pack', status: 'needs_response' });
+  await ev('charge.dispute.closed', { payment_intent: 'pi_pack', status: 'won' });
+  await ev('charge.dispute.closed', { payment_intent: 'pi_pack', status: 'won' });
+  check('litige gagné : 9 € reversés une seule fois', created.length === 1 && created[0].amount === 900 && !pack.revoked_at);
+  await ev('charge.refunded', { payment_intent: 'pi_pack', refunded: true });
+  check('puis remboursement : le reversement est repris', transfers.tr_new1.amount_reversed === 900);
 
   // Côté base : un achat retiré ne donne plus accès.
   const { freshDb } = await import('./scripts/pglite-db.mjs');

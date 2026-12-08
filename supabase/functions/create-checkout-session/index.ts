@@ -119,7 +119,10 @@ Deno.serve(async (req) => {
     const { data: owned, error: ownedError } = await adminClient
       .from('pack_purchases').select('id').eq('pack_id', packId).eq('studio_id', studioId).is('revoked_at', null).limit(1);
     if (ownedError) throw new Error(ownedError.message);
-    if (owned && owned.length) {
+    // Acheté par un coéquipier du même studio : la bibliothèque est commune.
+    const { data: teamOwns, error: teamError } = await callerClient.rpc('team_owns_pack', { p_pack_id: packId });
+    if (teamError) throw new Error(teamError.message);
+    if (teamOwns || (owned && owned.length)) {
       return new Response(JSON.stringify({ error: 'Tu possèdes déjà ce pack.' }), {
         status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });

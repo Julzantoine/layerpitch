@@ -10,6 +10,8 @@ alter table public.pack_purchases add column revoked_at timestamptz, add column 
 alter table public.album_purchases add column revoked_at timestamptz, add column revoked_reason text check (revoked_reason in ('refund', 'dispute'));
 comment on column public.pack_purchases.revoked_at is 'Achat remboursé ou contesté : plus d''accès. Écrit par le webhook Stripe uniquement.';
 comment on column public.album_purchases.revoked_at is 'Achat remboursé ou contesté : plus d''accès. Écrit par le webhook Stripe uniquement.';
+alter table public.pack_purchases add column revoke_error text;
+comment on column public.pack_purchases.revoke_error is 'Reprise de la part du vendeur qui a échoué (somme à régler à la main). Écrit par le webhook.';
 alter table public.album_payouts drop constraint album_payouts_status_check;
 alter table public.album_payouts add constraint album_payouts_status_check check (status in ('pending', 'transferred', 'failed', 'reversed'));
 

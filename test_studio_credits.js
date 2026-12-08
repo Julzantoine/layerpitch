@@ -63,6 +63,17 @@
   await reset();
   await q(`update public.studio_profiles set subscription_period_end = '2028-03-01' where id = $1`, [sid]);
   check('annuel : prorata du mois de crédits en cours seulement', (await up(31 + 15)) === 3);
+  // Montée non payée : la dotation reste au palier payé.
+  await q(`update public.studio_profiles set plan = 'aa', credits_paid_plan = 'indie' where id = $1`, [sid]);
+  check('montée pas encore payée : dotation du palier payé (2, pas 8)', (await val(`select public.grant_studio_credits($1, '2099-03-01')`, [sid])) === 2);
+  await q(`delete from public.studio_credit_ledger where period = '2099-03-01'`);
+  await q(`update public.studio_profiles set plan = 'indie' where id = $1`, [sid]);
+  const restart = async day => val(`select public.grant_studio_cycle_restart_credits($1, 'indie', timestamptz '2027-03-01' + make_interval(days => $2))`, [sid, day]);
+  await reset();
+  check('nouveau cycle le jour de la dotation : rien en plus', (await restart(0)) === 0);
+  await reset();
+  check('nouveau cycle en fin de mois : un mois entier', (await restart(30)) === 2);
+  await q(`delete from public.studio_credit_ledger where period like 'restart:%'`);
   await q(`delete from public.studio_credit_ledger where period like 'upgrade:%'`);
   await q(`update public.studio_profiles set subscription_period_start = null, subscription_period_end = null, credits_paid_plan = null where id = $1`, [sid]);
   const mm = await (async () => { await as(2); return val(`select public.invite_team_member('marie@studio.test')`); })();

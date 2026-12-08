@@ -17,6 +17,14 @@ const check = (label, cond) => { console.log((cond ? 'OK  ' : 'FAIL') + ' - ' + 
   check('changement de palier non encore payé : aucun crédit', s.plan === 'aa' && !names().length);
   await send(paid('subscription_update'));
   check('prorata payé : crédits au prorata demandés pour AA', names().join() === 'grant_studio_upgrade_credits_prorata' && db.calls[0].args.p_to_plan === 'aa');
+  db.calls.length = 0;
+  sub.items.data[0].current_period_start = 900000; sub.items.data[0].current_period_end = 32000000;
+  await send(paid('subscription_update'));
+  check('cycle redémarré (mensuel -> annuel) : traité comme une nouvelle échéance', names().join() === 'grant_studio_cycle_restart_credits');
+  // Doublon : sa facture ne prend pas la place de l'abonnement payé (format de facture récent).
+  sub.id = 'dup'; sub.metadata.plan = 'indie'; db.calls.length = 0;
+  await send({ type: 'invoice.paid', data: { object: { parent: { subscription_details: { subscription: 'dup' } }, billing_reason: 'subscription_cycle', lines: { data: [] } } } });
+  check('facture d\'un doublon : abonnement et crédits inchangés', s.stripe_subscription_id === 'sub' && s.plan === 'aa' && !names().length);
   console.log(failures ? `\n${failures} CHECK(S) FAILED` : '\nALL CHECKS PASSED');
   process.exit(failures ? 1 : 0);
 })();
