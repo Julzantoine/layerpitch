@@ -140,6 +140,7 @@
     if (active && i < 0) fxActiveTriggerIds.push(id);
     else if (!active && i >= 0) fxActiveTriggerIds.splice(i, 1);
     else return;
+    cancelPendingSfxCut(id); // un arrêt en attente (Sfx qui coupe) ne doit pas frapper une activation suivante
     syncSfxLoopsFor(id, active); // Sfx en boucle liés à l'événement (relations.loopsSfx)
     if (active && playing) playEventShots(id); // Sfx joués une fois (relations.playsSfx)
     const chains = fxChainsFor(fxTriggerTargetKey.get(id));

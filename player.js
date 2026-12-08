@@ -2495,6 +2495,16 @@ function applyFxToChain(ctx, chain, fx, rampSec, atTime) {
     if (!(r > 0)) param.setValueAtTime(v, now);
     else { if (!sched) param.setValueAtTime(param.value, now); param.setTargetAtTime(v, now, Math.max(0.001, r / 3)); }
   }
+  // Fréquences de coupure (08/12) : le fondu avance à pas égaux en OCTAVES. En hertz (setTargetAtTime), un filtre à 240 Hz
+  // qu'on rouvre atteint plusieurs kHz en une fraction de seconde : le « fondu » s'entendait comme une coupure.
+  function setFreq(param, v) {
+    const from = sched ? (param.__lpTarget != null ? param.__lpTarget : param.value) : param.value;
+    param.__lpTarget = v;
+    if (!(ramp > 0) || !param.exponentialRampToValueAtTime || !(from > 0) || !(v > 0)) return set(param, v);
+    if (!sched) param.cancelScheduledValues(now);
+    param.setValueAtTime(from, now);
+    param.exponentialRampToValueAtTime(v, now + ramp);
+  }
   function setNodeParams(node, params) {
     if (sched) { (node.schedule = node.schedule || []).push({ t: now, params: Object.assign({}, params) }); }
     else Object.assign(node.params, params);
@@ -2510,7 +2520,7 @@ function applyFxToChain(ctx, chain, fx, rampSec, atTime) {
     const freq = c ? Math.min(Math.max(+c.frequency || (k === 'lowcut' ? 150 : 3000), 10), ctx.sampleRate / 2) : neutral;
     n[k].forEach((f, i) => {
       const on = i < qs.length;
-      set(f.frequency, on ? freq : neutral);
+      setFreq(f.frequency, on ? freq : neutral);
       set(f.Q, on ? qs[i] : 0);
     });
   });
@@ -2934,6 +2944,22 @@ function sfxShotTimes(defs, changes) {
     triggerPlayedSfxIds(byId.get(c.triggerId)).forEach(sfxId => out.push({ t: c.t, sfxId, triggerId: c.triggerId }));
   });
   return out;
+}
+// Attente avant d'arrêter un événement quand un Sfx le coupe (08/12) : le retour à la normale (fondu de sortie) doit se TERMINER
+// avec la fin audible de ce Sfx. Son plus court que le fondu, ou durée inconnue : arrêt immédiat.
+function sfxCutDelaySec(d, audibleSec) {
+  const v = d && d.fadeOutSec != null ? d.fadeOutSec : (d && d.fadeSec != null ? d.fadeSec : 0.1);
+  return audibleSec > 0 ? Math.max(0, audibleSec - Math.max(0, +v || 0)) : 0;
+}
+// Fin audible d'un son : dernier échantillon au-dessus de -50 dB (les fichiers finissent souvent par un long silence).
+function sfxAudibleSec(buf) {
+  if (!buf || !buf.getChannelData) return buf && buf.duration > 0 ? buf.duration : 0;
+  let last = 0;
+  for (let ch = 0; ch < (buf.numberOfChannels || 1); ch++) {
+    const data = buf.getChannelData(ch);
+    for (let i = data.length - 1; i > last; i--) if (Math.abs(data[i]) > 0.003) { last = i; break; }
+  }
+  return last ? last / buf.sampleRate : buf.duration;
 }
 // Identifiants des événements que ce Sfx coupe quand il est joué.
 function triggersCutBySfx(defs, sfxId) {
@@ -3427,6 +3453,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     if (active && i < 0) fxActiveTriggerIds.push(id);
     else if (!active && i >= 0) fxActiveTriggerIds.splice(i, 1);
     else return;
+    cancelPendingSfxCut(id); // un arrêt en attente (Sfx qui coupe) ne doit pas frapper une activation suivante
     syncSfxLoopsFor(id, active); // Sfx en boucle liés à l'événement (relations.loopsSfx)
     if (active && playing) playEventShots(id); // Sfx joués une fois (relations.playsSfx)
     const chains = fxChainsFor(fxTriggerTargetKey.get(id));
@@ -7958,8 +7985,19 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
   // Reprise après une pause (ou un saut) : les événements encore actifs relancent leurs boucles.
   function resumeSfxLoops() { fxRules.activeList().forEach(id => syncSfxLoopsFor(id, true)); }
   // Un Sfx qui coupe un événement (« la potion de soin arrête Low life ») : passe par les règles, comme une bascule du compositeur.
-  function cutEventsForSfx(sfxId) {
-    triggersCutBySfx([...fxTriggerDefs.values()], sfxId).forEach(id => { if (fxRules.isActive(id)) setFxTrigger(id, false, null, 'composer'); });
+  // L'arrêt attend que le fondu de sortie puisse finir avec le son (voir sfxCutDelaySec) ; tout autre changement d'état de
+  // l'événement entre-temps annule l'attente (voir applyFxTriggerState).
+  const pendingSfxCuts = new Map(); // idÉvénement -> minuterie
+  function cancelPendingSfxCut(id) { clearTimeout(pendingSfxCuts.get(id)); pendingSfxCuts.delete(id); }
+  function cutEventsForSfx(sfxId, audibleSec) {
+    triggersCutBySfx([...fxTriggerDefs.values()], sfxId).forEach(id => {
+      if (!fxRules.isActive(id)) return;
+      cancelPendingSfxCut(id);
+      const cut = () => { pendingSfxCuts.delete(id); if (fxRules.isActive(id)) setFxTrigger(id, false, null, 'composer'); };
+      const wait = sfxCutDelaySec(fxTriggerDefs.get(id), audibleSec);
+      if (wait > 0) pendingSfxCuts.set(id, setTimeout(cut, wait * 1000));
+      else cut();
+    });
   }
   stingerBtns.forEach(btn => {
     btn.addEventListener('click', () => {
@@ -7991,13 +8029,14 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
       src.start(startAt);
       activeStingerSources.push(src);
       src.onended = () => { activeStingerSources = activeStingerSources.filter(s => s !== src); };
+      const audibleSec = sfxAudibleSec(buf);
       // spatialStep : point de trajectoire réellement joué (mode "pas à pas") -- l'outil vidéo le rejoue à l'identique.
       // Capture : réglage de salle réellement utilisé (le visiteur a pu déplacer le son sur la matrice publique), et durée
       // du fichier (le « duck » de la musique en dépend).
       trackPublicEvent('stinger_play', Object.assign({ trackId: track.id, sfxId: sfx.id, variationIndex: idx },
         spatialVoice && spatialVoice.stepIndex != null ? { spatialStep: spatialVoice.stepIndex } : {}),
-        Object.assign({ fileDuration: buf.duration, at: startAt }, spatialVoice && spatialVoice.__spUsed ? { spatial: spatialVoice.__spUsed } : {}));
-      cutEventsForSfx(sfx.id); // après la capture du Sfx : l'export rejoue la même coupure à cet instant
+        Object.assign({ fileDuration: buf.duration, audibleSec, at: startAt }, spatialVoice && spatialVoice.__spUsed ? { spatial: spatialVoice.__spUsed } : {}));
+      cutEventsForSfx(sfx.id, audibleSec); // après la capture du Sfx : l'export rejoue la même coupure à cet instant
     });
   });
 
@@ -9276,7 +9315,7 @@ window.LayerPlayerCore = {
   fxEffectChipsHtml,
   simulateTriggerRules,
   sfxDuckLevel,
-  triggerLoopedSfxIds, triggerPlayedSfxIds, triggerRowKind, eventHiddenSfxIds, sfxShotTimes,
+  triggerLoopedSfxIds, triggerPlayedSfxIds, triggerRowKind, eventHiddenSfxIds, sfxShotTimes, sfxCutDelaySec, sfxAudibleSec,
   triggersCutBySfx,
   sfxLoopSpans,
   sfxLoopFadeOutSec,

@@ -82,6 +82,13 @@ const { loadBackstage } = require('./scripts/test-harness.js');
   const p3 = CP.buildPlan(CP.materialize([{ t: 0, name: 'track_play', detail: { trackId: 'dc' } }, { t: 2, name: 'fx_trigger', detail: { trackId: 'dc', triggerId: 'S', active: true } }], fT3), { findTrack: fT3, findSfx: id => sfxHbDuck[id] }).plan;
   check('export : le son joué une fois part à 2 s et baisse la musique', p3.sfxHits.length === 1 && near(p3.sfxHits[0].t, 2) && p3.duckHits.length === 1 && p3.duckHits[0].level === 0.7);
 
+  // ---- retour à la normale calé sur la fin du son qui coupe (08/12) ----
+  check('attente = fin audible moins le fondu de sortie, jamais négative', near(C.sfxCutDelaySec({ fadeOutSec: 2 }, 3.2), 1.2) && C.sfxCutDelaySec({ fadeOutSec: 4 }, 3.2) === 0 && C.sfxCutDelaySec({ fadeOutSec: 2 }, undefined) === 0);
+  const buf = { numberOfChannels: 1, sampleRate: 100, duration: 8, getChannelData: () => { const d = new Float32Array(800); d.fill(0.5, 0, 321); return d; } };
+  check('la fin audible ignore le silence final (3,2 s sur 8 s)', Math.abs(C.sfxAudibleSec(buf) - 3.2) < 0.01);
+  const late = CP.buildPlan(CP.materialize([{ t: 0, name: 'track_play', detail: { trackId: 'dc' } }, { t: 2, name: 'fx_trigger', detail: { trackId: 'dc', triggerId: 'LL', active: true } }, { t: 3, name: 'stinger_play', detail: { trackId: 'dc', sfxId: 'potion', variationIndex: 0, fileDuration: 8, audibleSec: 3 } }], findTrack), { findTrack, findSfx }).plan;
+  check('export : LowLife s\'arrête à 5 s (3 + 3 - 1 s de fondu), le battement aussi', near(late.triggerChanges.find(c => c.triggerId === 'LL' && !c.active).t, 5) && near(late.sfxLoops[0].stop, 5));
+
   // ---- éditeur du Backstage ----
   const bs = await loadBackstage({ scripts: ['layerpitch-i18n.js', 'layerpitch-notify.js', 'layerpitch-help.js', 'player.js'] });
   const w = bs.window, doc = w.document, ev = c => w.eval(c);
