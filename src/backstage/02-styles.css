@@ -516,7 +516,8 @@
   .nn-adreel-head .sidebar-adreel-selector { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; }
   .nn-adreel-head .sidebar-adreel-selector select { flex: 0 1 320px; width: auto; min-width: 0; margin: 0; font-size: 15px; font-weight: 600; padding: 7px 10px; }
   .nn-adreel-head .sidebar-adreel-actions { margin: 0; }
-  .nn-adreel-head .sidebar-adreel-actions .btn { flex: 0 0 auto; padding: 5px 12px; font-size: 12px; }
+  /* !important : les boutons venus de l'ancienne barre gardent leur style en ligne (pleine largeur, 11px). */
+  .nn-adreel-head .sidebar-adreel-actions .btn { flex: 0 0 auto !important; padding: 7px 14px; font-size: 12px !important; white-space: nowrap; }
   .nn-adreel-head .sidebar-adreel-selector .hint { flex: 0 0 100%; margin: 2px 0 0 !important; font-size: 11px !important; }
   .nn-adreel-head #adReelUrlBox { min-width: 0; margin: 0 8px 0 0 !important; font-size: 12px !important; }
   .nn-adreel-head #adReelLinkButtons { margin: 0 !important; }

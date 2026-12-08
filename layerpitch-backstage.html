@@ -12,9 +12,9 @@
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
 <script src="https://unpkg.com/wasm-media-encoders@0.7.0/dist/umd/WasmMediaEncoder.min.js" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796719930270">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796724269510">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&display=swap">
-<link rel="stylesheet" href="layerpitch-logo.css?v=1796719930270">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1796724269510">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -534,7 +534,8 @@
   .nn-adreel-head .sidebar-adreel-selector { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; }
   .nn-adreel-head .sidebar-adreel-selector select { flex: 0 1 320px; width: auto; min-width: 0; margin: 0; font-size: 15px; font-weight: 600; padding: 7px 10px; }
   .nn-adreel-head .sidebar-adreel-actions { margin: 0; }
-  .nn-adreel-head .sidebar-adreel-actions .btn { flex: 0 0 auto; padding: 5px 12px; font-size: 12px; }
+  /* !important : les boutons venus de l'ancienne barre gardent leur style en ligne (pleine largeur, 11px). */
+  .nn-adreel-head .sidebar-adreel-actions .btn { flex: 0 0 auto !important; padding: 7px 14px; font-size: 12px !important; white-space: nowrap; }
   .nn-adreel-head .sidebar-adreel-selector .hint { flex: 0 0 100%; margin: 2px 0 0 !important; font-size: 11px !important; }
   .nn-adreel-head #adReelUrlBox { min-width: 0; margin: 0 8px 0 0 !important; font-size: 12px !important; }
   .nn-adreel-head #adReelLinkButtons { margin: 0 !important; }
@@ -2744,23 +2745,23 @@
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1796719930270"></script>
-<script src="layerpitch-i18n.js?v=1796719930270"></script>
-<script src="layerpitch-import-engine.js?v=1796719930270"></script>
-<script src="layerpitch-appearance.js?v=1796719930270"></script>
-<script src="layerpitch-font-picker.js?v=1796719930270"></script>
-<script src="layerpitch-album-shared.js?v=1796719930270"></script>
-<script src="layerpitch-album-editor.js?v=1796719930270"></script>
-<script src="layerpitch-shell.js?v=1796719930270"></script>
-<script src="layerpitch-social-icons.js?v=1796719930270"></script>
-<script src="layerpitch-notify.js?v=1796719930270"></script>
-<script src="layerpitch-image-resize.js?v=1796719930270"></script>
-<script src="layerpitch-version-check.js?v=1796719930270"></script>
-<script src="layerpitch-guide.js?v=1796719930270"></script>
-<script src="layerpitch-lesson-previews.js?v=1796719930270"></script>
-<script src="layerpitch-help.js?v=1796719930270"></script>
-<script src="player.js?v=1796719930270"></script>
-<script src="layerpitch-review-state.js?v=1796719930270"></script>
+<script src="layerpitch-tuto.js?v=1796724269510"></script>
+<script src="layerpitch-i18n.js?v=1796724269510"></script>
+<script src="layerpitch-import-engine.js?v=1796724269510"></script>
+<script src="layerpitch-appearance.js?v=1796724269510"></script>
+<script src="layerpitch-font-picker.js?v=1796724269510"></script>
+<script src="layerpitch-album-shared.js?v=1796724269510"></script>
+<script src="layerpitch-album-editor.js?v=1796724269510"></script>
+<script src="layerpitch-shell.js?v=1796724269510"></script>
+<script src="layerpitch-social-icons.js?v=1796724269510"></script>
+<script src="layerpitch-notify.js?v=1796724269510"></script>
+<script src="layerpitch-image-resize.js?v=1796724269510"></script>
+<script src="layerpitch-version-check.js?v=1796724269510"></script>
+<script src="layerpitch-guide.js?v=1796724269510"></script>
+<script src="layerpitch-lesson-previews.js?v=1796724269510"></script>
+<script src="layerpitch-help.js?v=1796724269510"></script>
+<script src="player.js?v=1796724269510"></script>
+<script src="layerpitch-review-state.js?v=1796724269510"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -23004,16 +23005,12 @@ function buildAdreelPageHead() {
   newNav.undo.push(() => more.remove());
   const copy = head.querySelector('#btnCopyAdReelUrl'), add = head.querySelector('#btnAddAdReel');
   ['btnShareAdReelUrl', 'btnEmbedAdReelTracks', 'btnDeleteAdReel'].forEach(id => navMove(head.querySelector('#' + id), more.querySelector('.nn-more-pop')));
+  // Une seule ligne (8/12) : « + Nouveau », « Envoyer à… », « Copier le lien », « ••• ».
+  const send = head.querySelector('#btnSendAdReel');
   copy.classList.add('nn-main'); add.classList.add('nn-quiet');
   newNav.undo.push(() => { copy.classList.remove('nn-main'); add.classList.remove('nn-quiet'); });
-  navMove(copy, actions);
-  actions.insertBefore(copy, add);
-  // « Envoyer à… » (8/12) : resté dans #adReelLinkButtons, masqué ici, il était introuvable. Visible à côté de « Copier le lien ».
-  const send = head.querySelector('#btnSendAdReel');
-  send.classList.add('nn-quiet');
-  newNav.undo.push(() => send.classList.remove('nn-quiet'));
-  navMove(send, actions);
-  actions.insertBefore(send, add);
+  // « Envoyer à… » (8/12) : resté dans #adReelLinkButtons, masqué ici, il était introuvable.
+  [add, send, copy].forEach(btn => { navMove(btn, actions); actions.insertBefore(btn, more); });
   // L'introduction de « Gérer les AdReels » parlait du sélecteur « dans la barre latérale ».
   const sub = document.querySelector('.backstage-panel[data-panel="manageAdreels"] > .sub');
   if (sub) {
