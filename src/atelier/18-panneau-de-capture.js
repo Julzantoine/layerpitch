@@ -1033,6 +1033,7 @@ function openCapturePanel(file, opts) {
         lastSavedKey = key;
         setSaveState('saved', tr(hostPublishes ? 'captureSavedAutoHost' : 'captureSavedAutoStudio'));
         refreshLoadOptions();
+        if (versioning && versioning.syncIngredients) versioning.syncIngredients();
         if (savedCaptureId !== currentCaptureId) {
           savedCaptureId = currentCaptureId; if (versioning) versioning.refresh(); renderExportHistory(); refreshCoverRow();
           keepMontagePicture({ id: savedCaptureId, videoFilename: file.name }, false); // en arrière-plan
@@ -1474,7 +1475,8 @@ function openCapturePanel(file, opts) {
     loadVideoCapture(opts.montageId).then(capture => {
       applyLoadedCapture(capture);
       loadSelect.value = capture.id;
-      if (versioning) setTimeout(() => versioningHost.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
+      // Pas en tutoriel : la leçon montre d'abord l'image et la frise, ce défilement les emportait hors de l'écran.
+      if (versioning && !new URLSearchParams(location.search).has('tuto')) setTimeout(() => versioningHost.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
     }).catch(e => { console.error(e); saveStatus.textContent = tr('captureLoadFailed').replace('{error}', e.message); });
   }
   // « Changer de vidéo » (nouvelle barre) : le montage reste ouvert tant qu'aucune autre vidéo n'est choisie ; elle rouvre CE montage.

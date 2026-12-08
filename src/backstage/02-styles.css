@@ -276,6 +276,8 @@
   body.video-atelier-full .video-atelier-frame { position: fixed; inset: 58px 0 0 0; width: 100vw; height: calc(100vh - 58px); min-height: 0; margin: 0; border: 0; border-radius: 0; z-index: 900; }
   body.video-atelier-full .video-atelier-bar { display: none; }
   body.video-atelier-full { overflow: hidden; }
+  /* L'atelier fait défiler la page pour montrer son panneau : sans cette marge, son haut (plein écran) passait sous la barre « Sauvegarder / publier ». */
+  html:has(.backstage-panel[data-panel="videoLibrary"].active) { scroll-padding-top: 90px; }
   /* Projets vidéo (09/11) : sélecteur « comme un AdReel » au-dessus de l'atelier. */
   /* Section Vidéo en trois colonnes (09/11) : projets | sections du projet | contenu. */
   .video-cols { display: flex; align-items: flex-start; gap: 12px; margin-top: 10px; }

@@ -834,7 +834,7 @@ function renderCaptureTimeline(container, events, editable, onChange, laneOverri
     container.__vctSelectedEvent = null;
     changed(); // rouvre le détail du marqueur sélectionné (voir plus bas) : on peut taper son nom tout de suite
     const nameInput = container.querySelector('.video-capture-marker-name');
-    if (nameInput) { nameInput.focus(); nameInput.select(); }
+    if (nameInput) { nameInput.focus({ preventScroll: true }); nameInput.select(); } // sans défilement : la règle reste sous la souris pour le marqueur suivant
   }
   container.querySelectorAll('.vct-review-flag').forEach(flagEl => {
     const r = (container.__vctReviewMarks || [])[parseInt(flagEl.dataset.reviewIdx, 10)];

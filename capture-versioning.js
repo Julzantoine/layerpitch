@@ -672,9 +672,14 @@
       if (listening.key === 'v:' + v.id) return true;
       return !!(listening.ab && listening.ab.ids[listening.ab.active] === v.id);
     }
+    // Morceaux et Sfx du montage tels qu'affichés : sans onglets (tutoriel, studio, atelier seul), rien d'autre ne redessine le panneau après
+    // une retouche, qui restait sur « ni morceau ni Sfx à remplacer ».
+    let shownIngredients = '';
+    function syncIngredients() { if (!busy && JSON.stringify(ingredients()) !== shownIngredients) render(); }
     function renderList() {
       const captureId = ctx.getCaptureId();
       const { trackIds, sfxIds } = ingredients();
+      shownIngredients = JSON.stringify({ trackIds, sfxIds });
       let html = `<div class="vcv-head"><span class="vcv-title">${esc(tr('versioningTitle'))}</span><span class="vcv-hint">${esc(tr('versioningIntro'))}${ctx.sessionOnly ? ' ' + esc(tr('versioningSessionNote')) : ''}</span>`;
       if (captureId && !loadError && !editing) html += `<button type="button" class="video-capture-download-btn" data-act="new" ${busy ? 'disabled' : ''}>${esc(tr('versioningNewBtn'))}</button>`;
       html += `</div>`;
@@ -1005,7 +1010,7 @@
       reload: refresh,
       newId,
     };
-    return { alternatives, refresh, render, stop: stopListening, isListening: () => !!listening, publishPending, hasPending: () => !!canPublish() && !loadError && versions.some(needsPublish) };
+    return { alternatives, refresh, render, syncIngredients, stop: stopListening, isListening: () => !!listening, publishPending, hasPending: () => !!canPublish() && !loadError && versions.some(needsPublish) };
   }
 
   window.LayerCaptureVersioning = { mount };
