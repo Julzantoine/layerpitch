@@ -21,7 +21,7 @@ check('api/analytics.js : registerSendVisit exposé et muet', /registerSendVisit
 
 const html = fs.readFileSync('src/backstage/03-ecran-et-scripts.html', 'utf8');
 check('Backstage : onglet Envois caché par défaut', /id="navItemSends" hidden/.test(html));
-check('Backstage : « Envoyer à… » sorti de la zone masquée du nouvel en-tête AdReels', /navMove\(send, actions\)/.test(fs.readFileSync('src/backstage/50-nouvelle-barre.js', 'utf8')));
+check('Backstage : « Envoyer à… » sorti de la zone masquée du nouvel en-tête AdReels', /\[add, send, copy\]\.forEach\(btn => \{ navMove\(btn, actions\)/.test(fs.readFileSync('src/backstage/50-nouvelle-barre.js', 'utf8')));
 check('Backstage : bouton « Envoyer à… » caché par défaut', /id="btnSendAdReel"[^>]* hidden/.test(html));
 const gate = fs.readFileSync('src/backstage/14-connexion-abonnement-admin.js', 'utf8');
 check('Backstage : bouton et onglet suivent le feu vert sends_tracking', /flagOpen\('sends_tracking'\)/.test(gate) && /navItemSends/.test(gate) && /btnSendAdReel/.test(gate));

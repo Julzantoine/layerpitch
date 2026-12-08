@@ -220,16 +220,12 @@ function buildAdreelPageHead() {
   newNav.undo.push(() => more.remove());
   const copy = head.querySelector('#btnCopyAdReelUrl'), add = head.querySelector('#btnAddAdReel');
   ['btnShareAdReelUrl', 'btnEmbedAdReelTracks', 'btnDeleteAdReel'].forEach(id => navMove(head.querySelector('#' + id), more.querySelector('.nn-more-pop')));
+  // Une seule ligne (8/12) : « + Nouveau », « Envoyer à… », « Copier le lien », « ••• ».
+  const send = head.querySelector('#btnSendAdReel');
   copy.classList.add('nn-main'); add.classList.add('nn-quiet');
   newNav.undo.push(() => { copy.classList.remove('nn-main'); add.classList.remove('nn-quiet'); });
-  navMove(copy, actions);
-  actions.insertBefore(copy, add);
-  // « Envoyer à… » (8/12) : resté dans #adReelLinkButtons, masqué ici, il était introuvable. Visible à côté de « Copier le lien ».
-  const send = head.querySelector('#btnSendAdReel');
-  send.classList.add('nn-quiet');
-  newNav.undo.push(() => send.classList.remove('nn-quiet'));
-  navMove(send, actions);
-  actions.insertBefore(send, add);
+  // « Envoyer à… » (8/12) : resté dans #adReelLinkButtons, masqué ici, il était introuvable.
+  [add, send, copy].forEach(btn => { navMove(btn, actions); actions.insertBefore(btn, more); });
   // L'introduction de « Gérer les AdReels » parlait du sélecteur « dans la barre latérale ».
   const sub = document.querySelector('.backstage-panel[data-panel="manageAdreels"] > .sub');
   if (sub) {
