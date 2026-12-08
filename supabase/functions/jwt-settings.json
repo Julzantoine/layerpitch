@@ -1,6 +1,7 @@
 {
   "_lisez_moi": "Pour chaque Edge Function : faut-il la déployer AVEC --no-verify-jwt ? Oui = l'appelant n'envoie pas de jeton de connexion Supabase (Stripe, tâche planifiée, jeton LayerPitch lpa_, visiteur sans compte, déclencheur de base) et la fonction se protège elle-même. Non = Supabase vérifie le jeton avant d'exécuter la fonction. Ce fichier reflète les réglages EN LIGNE (relevés le 7/12 avec « supabase functions list ») : redéployer avec un autre réglage change le comportement. Une fonction nouvelle doit être classée ici (test_edge_functions_jwt_settings.js). Aucune valeur de secret ici, jamais.",
   "no-verify-jwt": {
+    "payment-watch": "Tâche planifiée : en-tête x-cron-secret (en-tête du fichier).",
     "stripe-webhook": "Stripe n'envoie aucun jeton Supabase ; la fonction vérifie la signature Stripe (deux secrets).",
     "process-account-deletions": "Tâche planifiée : en-tête x-cron-secret, clé service_role ou admin (en-tête du fichier).",
     "purge-assistant-imports": "Tâche planifiée : en-tête x-cron-secret (en-tête du fichier).",
