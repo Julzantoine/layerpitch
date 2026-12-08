@@ -32,8 +32,8 @@ function homeLd(lang) {
       { '@type': 'WebSite', '@id': url + '#website', name: 'LayerPitch', url, inLanguage: lang, publisher: { '@id': SITE + '/#organization' } },
       { '@type': 'SoftwareApplication', name: 'LayerPitch', url, applicationCategory: 'MultimediaApplication', operatingSystem: 'Web',
         description: en
-          ? 'A workspace and tools to compose, present, test and validate video game music and sound design, between composers, sound designers and studios. Adaptive music is shared as an AdReel (Adaptive Reel), playable live in the browser.'
-          : 'Un espace de travail et des outils pour composer, présenter, tester et valider la musique et le sound design de jeu vidéo, entre compositeurs, sound designers et studios. La musique adaptative se partage sous forme d\'AdReel (Adaptive Reel), manipulable en direct dans le navigateur.',
+          ? 'LayerPitch is a web app for video game music: composers and sound designers send one link, the AdReel, and studios play with the music live in their browser, with no middleware. With LayerPitch, you validate all of the game’s sounds together before implementing.'
+          : 'LayerPitch est une application web pour la musique de jeu vidéo : les compositeurs et sound designers envoient un lien, l’AdReel, et les studios manipulent la musique en direct dans leur navigateur, sans middleware. LayerPitch permet de valider ensemble tous les sons du jeu avant d’implémenter.',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
         publisher: { '@id': SITE + '/#organization' } },
     ],
