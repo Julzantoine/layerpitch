@@ -12,9 +12,9 @@
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
 <script src="https://unpkg.com/wasm-media-encoders@0.7.0/dist/umd/WasmMediaEncoder.min.js" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796746073278">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796747556503">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&display=swap">
-<link rel="stylesheet" href="layerpitch-logo.css?v=1796746073278">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1796747556503">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -1344,7 +1344,7 @@
   .add-picker-item.selected { font-weight: 600; }
   .add-picker-item.selected::after { content: ' ✓'; color: var(--accent); }
   .lp-pick-btn { width: 100%; text-align: left; padding: 7px 26px 7px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 9px center; color: var(--text); font: inherit; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; cursor: pointer; }
-  .lp-pick-pop { position: fixed; right: auto; z-index: 10000; display: flex; flex-direction: column; overflow-y: auto; }
+  .lp-pick-pop { position: fixed; top: auto; right: auto; z-index: 10000; display: flex; flex-direction: column; overflow-y: auto; }
   .lp-pick-search { margin: 4px 8px; width: calc(100% - 16px); flex: 0 0 auto; }
 
   /* ---- Accueil (13/11, feu vert home_dashboard) : 48-accueil.js ---- */
@@ -2754,23 +2754,23 @@
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1796746073278"></script>
-<script src="layerpitch-i18n.js?v=1796746073278"></script>
-<script src="layerpitch-import-engine.js?v=1796746073278"></script>
-<script src="layerpitch-appearance.js?v=1796746073278"></script>
-<script src="layerpitch-font-picker.js?v=1796746073278"></script>
-<script src="layerpitch-album-shared.js?v=1796746073278"></script>
-<script src="layerpitch-album-editor.js?v=1796746073278"></script>
-<script src="layerpitch-shell.js?v=1796746073278"></script>
-<script src="layerpitch-social-icons.js?v=1796746073278"></script>
-<script src="layerpitch-notify.js?v=1796746073278"></script>
-<script src="layerpitch-image-resize.js?v=1796746073278"></script>
-<script src="layerpitch-version-check.js?v=1796746073278"></script>
-<script src="layerpitch-guide.js?v=1796746073278"></script>
-<script src="layerpitch-lesson-previews.js?v=1796746073278"></script>
-<script src="layerpitch-help.js?v=1796746073278"></script>
-<script src="player.js?v=1796746073278"></script>
-<script src="layerpitch-review-state.js?v=1796746073278"></script>
+<script src="layerpitch-tuto.js?v=1796747556503"></script>
+<script src="layerpitch-i18n.js?v=1796747556503"></script>
+<script src="layerpitch-import-engine.js?v=1796747556503"></script>
+<script src="layerpitch-appearance.js?v=1796747556503"></script>
+<script src="layerpitch-font-picker.js?v=1796747556503"></script>
+<script src="layerpitch-album-shared.js?v=1796747556503"></script>
+<script src="layerpitch-album-editor.js?v=1796747556503"></script>
+<script src="layerpitch-shell.js?v=1796747556503"></script>
+<script src="layerpitch-social-icons.js?v=1796747556503"></script>
+<script src="layerpitch-notify.js?v=1796747556503"></script>
+<script src="layerpitch-image-resize.js?v=1796747556503"></script>
+<script src="layerpitch-version-check.js?v=1796747556503"></script>
+<script src="layerpitch-guide.js?v=1796747556503"></script>
+<script src="layerpitch-lesson-previews.js?v=1796747556503"></script>
+<script src="layerpitch-help.js?v=1796747556503"></script>
+<script src="player.js?v=1796747556503"></script>
+<script src="layerpitch-review-state.js?v=1796747556503"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -20680,6 +20680,7 @@ const LESSONS = [
     { selector: '.block-editor-card[data-type="testimonials"]', titleKey: 'liTestiTitle', textKey: 'liTestiText' },
     { selector: '.block-editor-card[data-type="contact"]', titleKey: 'liContactTitle', textKey: 'liContactText' },
     { selector: '#btnAddPhoto', titleKey: 'liMoreTitle', textKey: 'liMoreText' },
+    { selector: '#btnAddMapBlock', titleKey: 'liMapTitle', textKey: 'liMapText', skip: () => !flagOpen('adreel_map') },
     // Réordonner est plus simple blocs repliés ; l'étape attend que l'ordre ait vraiment changé avant d'afficher « Suivant ».
     { selector: '#btnToggleCollapseAllBlocks', titleKey: 'liCollapseTitle', textKey: 'liCollapseText', done: () => allBlocksCollapsed() },
     { selector: '.block-editor-card[data-type="tracks"] .block-drag-handle', titleKey: 'liOrderTitle', textKey: 'liOrderText',
@@ -20780,6 +20781,21 @@ const LESSONS = [
       drops: [{ kind: 'text', label: 'musiccity2026', value: 'musiccity2026' }] },
     { selector: '#btnSaveAccessPassword', titleKey: 'shrSaveTitle', textKey: 'shrSaveText', clickDone: true },
     { selector: '#adReelLinkButtons', titleKey: 'shrLinkTitle', textKey: 'shrLinkText', skip: () => { const e = document.getElementById('adReelLinkButtons'); return !e || e.hidden; } },
+    // 08/12 : ce que montre le lien quand on le colle (bloc invisible), puis le lien propre à un destinataire.
+    { selector: '.nav-item[data-tab="content"]', titleKey: 'shrBackTitle', textKey: 'shrBackText', done: () => !!document.querySelector('.nav-item[data-tab="content"].active') },
+    { selector: '#btnAddLinkPreviewBlock', titleKey: 'shrCardAddTitle', textKey: 'shrCardAddText', clickDone: true, done: () => blocks.some(b => b.type === 'linkpreview'), skip: () => !flagOpen('adreel_link_preview_block') },
+    { selector: '.block-editor-card[data-type="linkpreview"] .block-editor-head [data-action="toggle-collapse"]', titleKey: 'shrCardOpenTitle', textKey: 'shrCardOpenText',
+      done: () => !!document.querySelector('.block-editor-card[data-type="linkpreview"] .block-editor-body:not(.collapsed)'),
+      skip: () => !flagOpen('adreel_link_preview_block') || !!document.querySelector('.block-editor-card[data-type="linkpreview"] .block-editor-body:not(.collapsed)') },
+    { selector: '.block-editor-card[data-type="linkpreview"] [data-role="lpTitle"]', titleKey: 'shrCardTitleTitle', textKey: 'shrCardTitleText',
+      done: () => blocks.some(b => b.type === 'linkpreview' && (b.title || '').trim().length > 2), skip: () => !flagOpen('adreel_link_preview_block'),
+      drops: [{ kind: 'text', label: 'Music City : la musique pensée pour Joshua', value: 'Music City : la musique pensée pour Joshua' }] },
+    { selector: '.block-editor-card[data-type="linkpreview"] [data-role="lpMock"]', titleKey: 'shrCardLookTitle', textKey: 'shrCardLookText', skip: () => !flagOpen('adreel_link_preview_block') },
+    { selector: '#btnSendAdReel', titleKey: 'shrSendTitle', textKey: 'shrSendText', clickDone: true, done: () => !document.getElementById('sendModalOverlay').hidden, skip: () => !newNav || !flagOpen('sends_tracking') },
+    { selector: '#sendStudio', titleKey: 'shrSendWhoTitle', textKey: 'shrSendWhoText', done: () => document.getElementById('sendStudio').value.trim().length > 2, skip: () => !newNav || !flagOpen('sends_tracking'),
+      drops: [{ kind: 'text', label: 'Studio de Joshua', value: 'Studio de Joshua' }] },
+    { selector: '#sendOk', titleKey: 'shrSendOkTitle', textKey: 'shrSendOkText', skip: () => !newNav || !flagOpen('sends_tracking') },
+    { selector: '#sendCancel', titleKey: 'shrSendCloseTitle', textKey: 'shrSendCloseText', clickDone: true, done: () => document.getElementById('sendModalOverlay').hidden, skip: () => !newNav || !flagOpen('sends_tracking') },
     { titleKey: 'shrEndTitle', textKey: 'shrEndText', final: true },
   ] },
   // Leçon « Vérifier le tracking » (25/10, ?tuto&lesson=tracking, rechargement obligatoire d'où `reload`) : tableau de bord Analytics (palier Pro) déjà garni par le faux serveur (api/demo-client.js, analyticsDemo).
@@ -20794,6 +20810,11 @@ const LESSONS = [
     { selector: '#analyticsEntityDetail .an-devices', titleKey: 'ltDeviceTitle', textKey: 'ltDeviceText' },
     { selector: '#analyticsEntityDetail .an-table', titleKey: 'ltTracksTitle', textKey: 'ltTracksText' },
     { selector: '#analyticsEntityDetail .an-ix', titleKey: 'ltIxTitle', textKey: 'ltIxText' },
+    // 08/12 : le suivi destinataire par destinataire (envois inventés par le faux serveur).
+    { selector: '.nav-item[data-tab="sends"]', titleKey: 'ltSendsNavTitle', textKey: 'ltSendsNavText', done: () => !!document.querySelector('.backstage-panel[data-panel="sends"].active'), skip: () => !flagOpen('sends_tracking') },
+    { selector: '#sendsRemind', titleKey: 'ltRemindTitle', textKey: 'ltRemindText', skip: () => !flagOpen('sends_tracking') },
+    { selector: '#sendsList [data-send-toggle="demo-send-1"]', titleKey: 'ltSendOpenTitle', textKey: 'ltSendOpenText', done: () => !!document.querySelector('#sendsList .sends-row.is-open'), skip: () => !flagOpen('sends_tracking') },
+    { selector: '#sendsList .sends-row.is-open', titleKey: 'ltSendDetailTitle', textKey: 'ltSendDetailText', skip: () => !flagOpen('sends_tracking') },
     { titleKey: 'ltEndTitle', textKey: 'ltEndText', final: true },
   ] },
   // Leçon « Faire un pack » (25/10, ?tuto&lesson=pack, rechargement obligatoire d'où `reload`) : bibliothèque d'exemple (les quatre villes), aucun pack au départ.
@@ -22829,8 +22850,8 @@ var NAV_CHOICE_KEY = 'layerpitch_nav_choice'; // 'old' = la personne est revenue
 var NAV_CLOSED_KEY = 'layerpitch_nav_closed'; // sections repliées : ['resources', …]
 var newNav = null;                            // état quand la nouvelle barre est posée : { undo: [], sections: {}, head, tabs }
 var navAllowed = false;
-// Tutoriel public (?tuto, compte fictif) : suit la barre de ce navigateur. À passer à true le jour où « new_nav » est ouvert à tous.
-var NEW_NAV_IN_TUTO = false;
+// Tutoriel public (?tuto, compte fictif) : suit la barre de ce navigateur. Vrai depuis l'ouverture de « new_nav » à tous (08/12).
+var NEW_NAV_IN_TUTO = true;
 var navInboxWired = false, navInboxItems = [];
 var NAV_ADREEL_TABS = ['content', 'appearance', 'manageAdreels'];
 var NAV_SECTIONS = [
@@ -23409,6 +23430,7 @@ function navTourSteps() {
   const onAdreel = step => Object.assign({}, step, { enter: () => openTab('content') });
   return [
     ...TOUR_STEPS.filter(s => s.titleKey === 'tourWelcomeTitle' || s.home),
+    { selector: '.lp-help-btn', titleKey: 'tourHelpBtnTitle', textKey: 'tourHelpBtnText' },
     sec('resources', 'Resources'),
     old('tourLibraryTitle'), old('tourSfxTitle'),
     Object.assign({}, old('tourVideoTitle'), { selector: '#navItemVideoLibrary' }),
@@ -23419,6 +23441,9 @@ function navTourSteps() {
     { selector: '#navItemMontage', titleKey: 'tourMontageTitle', textKey: 'tourMontageText', hideIf: () => document.getElementById('navItemMontage').disabled },
     sec('common', 'Common'),
     sec('audience', 'Audience'),
+    { selector: '.nav-item[data-tab="sends"]', titleKey: 'tourSendsTitle', textKey: 'tourSendsText', enter: () => navSetSectionOpen('audience', true) },
+    // Épingles : jamais dans le tutoriel (réglage d'un vrai compte), l'étape disparaît alors d'elle-même.
+    { selector: '.nn-root', titleKey: 'tourPinsTitle', textKey: 'tourPinsText', hideIf: () => !navPinsOpen() },
     old('tourPreviewTitle'), old('tourPublishTitle'), old('tourTutorialTitle'), old('tourAccountTitle'),
   ];
 }

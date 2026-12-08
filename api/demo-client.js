@@ -16,8 +16,9 @@
   const DEMO_SESSION = { access_token: 'demo', refresh_token: 'demo', expires_in: 86400, token_type: 'bearer', user: DEMO_USER };
   const DEMO_COMPOSER_ID = 'demo-composer';
 
-  // Feux verts ouverts dans le tutoriel : ce dont les leçons ont besoin, rien d'autre (les nouveautés restent fermées).
-  const DEMO_FLAGS = ['in_app_lessons', 'audio_fx', 'bulk_drop', 'alt_drag_delete'];
+  // Feux verts ouverts dans le tutoriel : ce dont les leçons ont besoin, plus les nouveautés ouvertes à tous, pour que le tutoriel
+  // montre le même écran qu'un vrai compte (08/12). À compléter à chaque feu vert qui change l'écran.
+  const DEMO_FLAGS = ['in_app_lessons', 'audio_fx', 'bulk_drop', 'alt_drag_delete', 'universal_menus', 'sends_tracking', 'adreel_map', 'adreel_link_preview_block', 'help_toggle', 'charte_jour_nuit', 'nav_new_tab'];
   // Droits de la matrice : tout ce qui touche à la vente ou au compte payant reste fermé.
   const DEMO_ENTITLEMENTS_ALLOWED = ['versioning'];
   const DEMO_ENTITLEMENTS_DENIED = ['custom_address', 'private_links', 'sell_albums', 'sell_packs', 'subscriber_catalog'];
@@ -52,6 +53,15 @@
     return { overview, entity };
   })();
   const demoOfficialTakes = {};
+  const demoSends = () => {
+    const ago = days => new Date(Date.now() - days * 86400000).toISOString();
+    const send = (id, studio, person, over) => Object.assign({ id, code: id, adReelId: 'music-city', adReelLabel: 'Music City : pitch musical', adReelExists: true, studio, person, note: '', status: 'sent', followedUpAt: null, listened: false, visits: 0, plays: 0, firstVisitAt: null, lastVisitAt: null, trackIds: [] }, over);
+    return [
+      send('demo-send-1', 'Studio de Joshua', 'Joshua', { createdAt: ago(8), listened: true, visits: 3, plays: 9, firstVisitAt: ago(7), lastVisitAt: ago(6) }),
+      send('demo-send-2', 'Pixel Harbor', 'Nina', { createdAt: ago(12) }),
+      send('demo-send-3', 'Studio Boréal', 'Sam', { createdAt: ago(30), status: 'signed', listened: true, visits: 5, plays: 14, firstVisitAt: ago(29), lastVisitAt: ago(20) }),
+    ];
+  };
   const RPC_ANSWERS = {
     // Page « Mon compte » du compte fictif (annuaire des compositeurs : visible d'office, mots-clés d'exemple).
     get_my_notification_prefs: () => [{ email_announcements: true, lang: 'fr' }],
@@ -63,6 +73,8 @@
     // rejoue la version que l'apprenant vient de valider. Rien n'est enregistré.
     set_album_track_default_settings: a => { demoOfficialTakes[a.p_album_id + '|' + a.p_track_id] = a.p_settings; return null; },
     list_album_rights: () => lessonParam() === 'album' ? { declaration: 'sole', ackAt: null, settled: false, sellerShareBps: 10000, holders: [] } : null,
+    // Leçon « Vérifier le tracking » : trois envois inventés (un à relancer sans écoute, un écouté sans réponse, un signé).
+    list_my_adreel_sends: () => lessonParam() === 'tracking' ? { tier: 'pro', detailed: true, sends: demoSends() } : { tier: 'pro', detailed: true, sends: [] },
     get_my_analytics_overview: (a) => lessonParam() === 'tracking' ? analyticsDemo.overview(a) : null,
     get_my_analytics_entity: (a) => lessonParam() === 'tracking' ? analyticsDemo.entity(a) : null,
     is_admin: () => false,

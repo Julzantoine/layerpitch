@@ -81,6 +81,7 @@ function navTourSteps() {
   const onAdreel = step => Object.assign({}, step, { enter: () => openTab('content') });
   return [
     ...TOUR_STEPS.filter(s => s.titleKey === 'tourWelcomeTitle' || s.home),
+    { selector: '.lp-help-btn', titleKey: 'tourHelpBtnTitle', textKey: 'tourHelpBtnText' },
     sec('resources', 'Resources'),
     old('tourLibraryTitle'), old('tourSfxTitle'),
     Object.assign({}, old('tourVideoTitle'), { selector: '#navItemVideoLibrary' }),
@@ -91,6 +92,9 @@ function navTourSteps() {
     { selector: '#navItemMontage', titleKey: 'tourMontageTitle', textKey: 'tourMontageText', hideIf: () => document.getElementById('navItemMontage').disabled },
     sec('common', 'Common'),
     sec('audience', 'Audience'),
+    { selector: '.nav-item[data-tab="sends"]', titleKey: 'tourSendsTitle', textKey: 'tourSendsText', enter: () => navSetSectionOpen('audience', true) },
+    // Épingles : jamais dans le tutoriel (réglage d'un vrai compte), l'étape disparaît alors d'elle-même.
+    { selector: '.nn-root', titleKey: 'tourPinsTitle', textKey: 'tourPinsText', hideIf: () => !navPinsOpen() },
     old('tourPreviewTitle'), old('tourPublishTitle'), old('tourTutorialTitle'), old('tourAccountTitle'),
   ];
 }

@@ -185,7 +185,7 @@
       const el = t && (t.nodeType === 1 ? t : t.parentElement);
       if (!el || !el.closest) return false;
       if (guide.root.contains(el)) return false;
-      if (el.closest('dialog[open], [aria-modal="true"], .vrs-batch-overlay')) return false;
+      if (el.closest('dialog[open], [aria-modal="true"], .vrs-batch-overlay, .lp-pick-pop')) return false; // .lp-pick-pop : liste d'un menu avec recherche
       if (e.type === 'keydown' && (e.key === 'Escape' || e.key === 'Tab' || ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key))) return false;
       const target = stepTarget(step);
       const hasSel = !!step.selector;
@@ -236,8 +236,10 @@
         const el = document.querySelector(step.listenTarget);
         if (el && targetVisible(el)) return el;
       }
-      if (typeof step.selector === 'function') return step.selector() || null; // cible calculée (ex. un nœud d'une carte, retrouvé par son nom)
-      return step.selector ? document.querySelector(step.selector) : null;
+      // Menu avec recherche (08/12) : la liste d'origine est cachée et remplacée par un bouton ; c'est lui qu'on désigne.
+      const shown = el => (el && el.lpPicker) || el || null;
+      if (typeof step.selector === 'function') return shown(step.selector()); // cible calculée (ex. un nœud d'une carte, retrouvé par son nom)
+      return step.selector ? shown(document.querySelector(step.selector)) : null;
     }
     function go(delta) {
       if (!guide) return;

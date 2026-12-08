@@ -9,8 +9,8 @@ var NAV_CHOICE_KEY = 'layerpitch_nav_choice'; // 'old' = la personne est revenue
 var NAV_CLOSED_KEY = 'layerpitch_nav_closed'; // sections repliées : ['resources', …]
 var newNav = null;                            // état quand la nouvelle barre est posée : { undo: [], sections: {}, head, tabs }
 var navAllowed = false;
-// Tutoriel public (?tuto, compte fictif) : suit la barre de ce navigateur. À passer à true le jour où « new_nav » est ouvert à tous.
-var NEW_NAV_IN_TUTO = false;
+// Tutoriel public (?tuto, compte fictif) : suit la barre de ce navigateur. Vrai depuis l'ouverture de « new_nav » à tous (08/12).
+var NEW_NAV_IN_TUTO = true;
 var navInboxWired = false, navInboxItems = [];
 var NAV_ADREEL_TABS = ['content', 'appearance', 'manageAdreels'];
 var NAV_SECTIONS = [
