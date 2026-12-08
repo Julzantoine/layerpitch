@@ -75,10 +75,13 @@ const check = (label, cond) => { console.log((cond ? 'OK   ' : 'FAIL ') + label)
   const rm = card.querySelector('[data-role="lpRemoveImage"]');
   rm.hidden = false; rm.dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
   check('retrait de l\'image : état vidé, fichier publié en file d\'effacement', run('blocks[0].image') === null && run("pendingOrphanR2Keys.has('images/cmp1/lp-share.png')") === true);
-  // Copie d'un AdReel : texte gardé, image non partagée
+  // Copie d'un AdReel (08/12) : texte ET image suivent ; le fichier reste cité par la copie, donc jamais effacé avec l'original
   run("blocks[0].image = 'cmp1/lp-share.png'");
   const copy = run("buildBlocksForNewAdReel({ blocks: blocks, profile: {} }, true).find(b => b.type === 'linkpreview')");
-  check('copie d\'un AdReel : texte gardé, image non partagée avec l\'original', !!copy && copy.title === 'Ma musique <jouée>' && copy.image === null && copy.pendingFile === null);
+  check('copie d\'un AdReel : texte et image gardés', !!copy && copy.title === 'Ma musique <jouée>' && copy.image === 'cmp1/lp-share.png' && copy.id !== run('blocks[0].id'));
+  // Copie d'un AdReel : réglages par élément du Header (police perso du titre…) gardés, en copie indépendante
+  const hdr = run("(() => { const src = { blocks: [{ id: 'h1', type: 'header', appearance: { font: 'custom:f1' }, elementAppearance: { title: { color: '#ff0000', font: 'custom:f1' } } }], profile: {} }; const c = buildBlocksForNewAdReel(src, true)[0]; c.elementAppearance.title.color = '#000000'; return { font: c.elementAppearance.title.font, appFont: c.appearance.font, srcColor: src.blocks[0].elementAppearance.title.color }; })()");
+  check('copie d\'un AdReel : police et couleurs par élément du Header gardées', hdr.font === 'custom:f1' && hdr.appFont === 'custom:f1' && hdr.srcColor === '#ff0000');
   // Page publique : le moteur d'affichage ignore le type
   const reelSrc = fs.readFileSync(__dirname + '/reel.js', 'utf-8');
   check('page publique : aucun rendu pour le type linkpreview', !/case 'linkpreview'/.test(reelSrc));

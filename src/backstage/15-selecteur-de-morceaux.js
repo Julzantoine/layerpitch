@@ -532,18 +532,24 @@ function buildBlocksForNewAdReel(source, importExtraBlocks) {
     if (SINGLETON_TYPES.includes(b.type)) {
       const fresh = { id: genId(), type: b.type };
       if (b.appearance) fresh.appearance = Object.assign({}, b.appearance);
+      // Réglages par élément (police perso du titre, couleurs du sous-titre…) : oubliés à la duplication jusqu'au 08/12.
+      if (b.elementAppearance) fresh.elementAppearance = JSON.parse(JSON.stringify(b.elementAppearance));
       return fresh;
     }
     if (!importExtraBlocks) return null;
     const clone = { ...b, id: genId() };
     if (b.appearance) clone.appearance = Object.assign({}, b.appearance); // copie indépendante, pas la même référence que le bloc source
+    if (b.elementAppearance) clone.elementAppearance = JSON.parse(JSON.stringify(b.elementAppearance)); // objets imbriqués : copie profonde
     if (b.type === 'photo') clone.images = (b.images || []).map(img => ({ file: img.file || null, originalFileName: img.originalFileName || null, pendingFile: null }));
     if (b.type === 'video') clone.videos = (b.videos || []).map(v => ({ title: v.title || '', url: v.url || '', comment: v.comment || '', thumbnail: v.thumbnail || null, thumbnailOriginalName: v.thumbnailOriginalName || null, pendingThumbnail: null, source: v.source === 'library' ? 'library' : 'url', libraryVideoId: v.libraryVideoId || null, ...videoMontageFields(v) }));
     if (b.type === 'packs') clone.packIds = (b.packIds || []).slice();
     if (b.type === 'collections') clone.collectionIds = (b.collectionIds || []).slice();
     if (b.type === 'sfx') clone.sfxIds = (b.sfxIds || []).slice();
     if (b.type === 'socials') clone.socialIds = (b.socialIds || []).slice();
-    if (b.type === 'linkpreview') { clone.image = null; clone.imageOriginalName = null; clone.pendingFile = null; } // le texte suit ; l'image reste à l'AdReel d'origine (un fichier publié n'a qu'un propriétaire)
+    // Aperçu du lien : l'image suit aussi depuis le 08/12. Les deux AdReels citent le même fichier, sans risque depuis le
+    // 23/11 (une image n'est effacée que si plus rien ne la cite, voir allReferencedR2Keys) ; une image pas encore
+    // publiée est envoyée une fois par AdReel, sous l'id de chaque bloc.
+    if (b.type === 'linkpreview') { clone.image = b.image || null; clone.imageOriginalName = b.imageOriginalName || null; clone.pendingFile = b.pendingFile || null; }
     return clone;
   }).filter(Boolean);
   // Aucun bloc n'est obligatoire (24/11) : plus de réinjection des blocs absents de la source.
@@ -608,12 +614,14 @@ document.getElementById('newAdReelOk').addEventListener('click', async () => {
     profile.title = source.profile.title || '';
     profile.subtitle = (source.profile.subtitle != null) ? source.profile.subtitle : (source.profile.tagline || '');
     profile.logo = source.profile.logo || null;
+    profile.logoOriginalName = source.profile.logoOriginalName || null;
     profile.contactEmail = source.profile.contactEmail || '';
     profile.contactUrl = source.profile.contactUrl || '';
   }
   if (imp.bio && source) {
     profile.bio = source.profile.bio || '';
     profile.photo = source.profile.photo || null;
+    profile.photoOriginalName = source.profile.photoOriginalName || null;
   }
   if (imp.appearance && source) {
     profile.theme = migrateProfileTheme(source.profile);
