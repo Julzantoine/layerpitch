@@ -690,6 +690,16 @@ function applyFxToChain(ctx, chain, fx, rampSec, atTime) {
     if (!(r > 0)) param.setValueAtTime(v, now);
     else { if (!sched) param.setValueAtTime(param.value, now); param.setTargetAtTime(v, now, Math.max(0.001, r / 3)); }
   }
+  // Fréquences de coupure (08/12) : le fondu avance à pas égaux en OCTAVES. En hertz (setTargetAtTime), un filtre à 240 Hz
+  // qu'on rouvre atteint plusieurs kHz en une fraction de seconde : le « fondu » s'entendait comme une coupure.
+  function setFreq(param, v) {
+    const from = sched ? (param.__lpTarget != null ? param.__lpTarget : param.value) : param.value;
+    param.__lpTarget = v;
+    if (!(ramp > 0) || !param.exponentialRampToValueAtTime || !(from > 0) || !(v > 0)) return set(param, v);
+    if (!sched) param.cancelScheduledValues(now);
+    param.setValueAtTime(from, now);
+    param.exponentialRampToValueAtTime(v, now + ramp);
+  }
   function setNodeParams(node, params) {
     if (sched) { (node.schedule = node.schedule || []).push({ t: now, params: Object.assign({}, params) }); }
     else Object.assign(node.params, params);
@@ -705,7 +715,7 @@ function applyFxToChain(ctx, chain, fx, rampSec, atTime) {
     const freq = c ? Math.min(Math.max(+c.frequency || (k === 'lowcut' ? 150 : 3000), 10), ctx.sampleRate / 2) : neutral;
     n[k].forEach((f, i) => {
       const on = i < qs.length;
-      set(f.frequency, on ? freq : neutral);
+      setFreq(f.frequency, on ? freq : neutral);
       set(f.Q, on ? qs[i] : 0);
     });
   });

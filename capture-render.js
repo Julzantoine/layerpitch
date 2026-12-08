@@ -106,7 +106,8 @@
     const defsOf = trackId => { const track = findTrack(trackId); return track ? core().expandTriggerSteps(track.fxTriggers).filter(d => d && d.id && d.fx && C.fxTargetKeyFromTarget(d.target)) : []; };
     (stingerHits || []).forEach(h => {
       if (!byTrack[h.trackId]) return; // aucun événement n'a bougé sur ce morceau : rien à couper
-      C.triggersCutBySfx(defsOf(h.trackId), h.sfxId).forEach(id => byTrack[h.trackId].push({ t: h.t, id, active: false, source: 'composer' }));
+      const defs = defsOf(h.trackId);
+      C.triggersCutBySfx(defs, h.sfxId).forEach(id => byTrack[h.trackId].push({ t: h.t + C.sfxCutDelaySec(defs.find(d => d.id === id), h.audibleSec), id, active: false, source: 'composer' }));
     });
     Object.keys(byTrack).forEach(trackId => {
       const track = findTrack(trackId);

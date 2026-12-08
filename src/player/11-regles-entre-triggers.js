@@ -205,6 +205,22 @@ function sfxShotTimes(defs, changes) {
   });
   return out;
 }
+// Attente avant d'arrêter un événement quand un Sfx le coupe (08/12) : le retour à la normale (fondu de sortie) doit se TERMINER
+// avec la fin audible de ce Sfx. Son plus court que le fondu, ou durée inconnue : arrêt immédiat.
+function sfxCutDelaySec(d, audibleSec) {
+  const v = d && d.fadeOutSec != null ? d.fadeOutSec : (d && d.fadeSec != null ? d.fadeSec : 0.1);
+  return audibleSec > 0 ? Math.max(0, audibleSec - Math.max(0, +v || 0)) : 0;
+}
+// Fin audible d'un son : dernier échantillon au-dessus de -50 dB (les fichiers finissent souvent par un long silence).
+function sfxAudibleSec(buf) {
+  if (!buf || !buf.getChannelData) return buf && buf.duration > 0 ? buf.duration : 0;
+  let last = 0;
+  for (let ch = 0; ch < (buf.numberOfChannels || 1); ch++) {
+    const data = buf.getChannelData(ch);
+    for (let i = data.length - 1; i > last; i--) if (Math.abs(data[i]) > 0.003) { last = i; break; }
+  }
+  return last ? last / buf.sampleRate : buf.duration;
+}
 // Identifiants des événements que ce Sfx coupe quand il est joué.
 function triggersCutBySfx(defs, sfxId) {
   return (defs || []).filter(d => d && d.id && d.relations && Array.isArray(d.relations.cutBySfx) && d.relations.cutBySfx.indexOf(sfxId) >= 0).map(d => d.id);

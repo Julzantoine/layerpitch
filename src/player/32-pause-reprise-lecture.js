@@ -928,8 +928,19 @@
   // Reprise après une pause (ou un saut) : les événements encore actifs relancent leurs boucles.
   function resumeSfxLoops() { fxRules.activeList().forEach(id => syncSfxLoopsFor(id, true)); }
   // Un Sfx qui coupe un événement (« la potion de soin arrête Low life ») : passe par les règles, comme une bascule du compositeur.
-  function cutEventsForSfx(sfxId) {
-    triggersCutBySfx([...fxTriggerDefs.values()], sfxId).forEach(id => { if (fxRules.isActive(id)) setFxTrigger(id, false, null, 'composer'); });
+  // L'arrêt attend que le fondu de sortie puisse finir avec le son (voir sfxCutDelaySec) ; tout autre changement d'état de
+  // l'événement entre-temps annule l'attente (voir applyFxTriggerState).
+  const pendingSfxCuts = new Map(); // idÉvénement -> minuterie
+  function cancelPendingSfxCut(id) { clearTimeout(pendingSfxCuts.get(id)); pendingSfxCuts.delete(id); }
+  function cutEventsForSfx(sfxId, audibleSec) {
+    triggersCutBySfx([...fxTriggerDefs.values()], sfxId).forEach(id => {
+      if (!fxRules.isActive(id)) return;
+      cancelPendingSfxCut(id);
+      const cut = () => { pendingSfxCuts.delete(id); if (fxRules.isActive(id)) setFxTrigger(id, false, null, 'composer'); };
+      const wait = sfxCutDelaySec(fxTriggerDefs.get(id), audibleSec);
+      if (wait > 0) pendingSfxCuts.set(id, setTimeout(cut, wait * 1000));
+      else cut();
+    });
   }
   stingerBtns.forEach(btn => {
     btn.addEventListener('click', () => {
@@ -961,13 +972,14 @@
       src.start(startAt);
       activeStingerSources.push(src);
       src.onended = () => { activeStingerSources = activeStingerSources.filter(s => s !== src); };
+      const audibleSec = sfxAudibleSec(buf);
       // spatialStep : point de trajectoire réellement joué (mode "pas à pas") -- l'outil vidéo le rejoue à l'identique.
       // Capture : réglage de salle réellement utilisé (le visiteur a pu déplacer le son sur la matrice publique), et durée
       // du fichier (le « duck » de la musique en dépend).
       trackPublicEvent('stinger_play', Object.assign({ trackId: track.id, sfxId: sfx.id, variationIndex: idx },
         spatialVoice && spatialVoice.stepIndex != null ? { spatialStep: spatialVoice.stepIndex } : {}),
-        Object.assign({ fileDuration: buf.duration, at: startAt }, spatialVoice && spatialVoice.__spUsed ? { spatial: spatialVoice.__spUsed } : {}));
-      cutEventsForSfx(sfx.id); // après la capture du Sfx : l'export rejoue la même coupure à cet instant
+        Object.assign({ fileDuration: buf.duration, audibleSec, at: startAt }, spatialVoice && spatialVoice.__spUsed ? { spatial: spatialVoice.__spUsed } : {}));
+      cutEventsForSfx(sfx.id, audibleSec); // après la capture du Sfx : l'export rejoue la même coupure à cet instant
     });
   });
 
