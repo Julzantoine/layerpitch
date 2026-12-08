@@ -8,7 +8,7 @@ const wh = fs.readFileSync(path.join(__dirname, 'supabase/functions/stripe-webho
 const guard = wh.indexOf("if ((viaConnectEndpoint || event.account) && event.type !== 'account.updated')");
 check('garde présente', guard > 0);
 check('l\'adresse « comptes connectés » est repérée', /connectSecret\);\s*viaConnectEndpoint = true;/.test(wh));
-const handlers = [...wh.matchAll(/if \(event\.type === '([^']+)'\)/g)];
+const handlers = [...wh.matchAll(/if \(event\.type === '([^']+)'/g)];
 check('garde placée avant TOUS les traitements d\'événements', handlers.length >= 5 && handlers.every(m => m.index > guard));
 check('la garde répond 200 (Stripe ne réessaie pas)', /ignored: 'connected-account event'/.test(wh.slice(guard, guard + 400)) && !/status: 4\d\d/.test(wh.slice(guard, guard + 400)));
 const cs = fs.readFileSync(path.join(__dirname, 'supabase/functions/create-checkout-session/index.ts'), 'utf8');

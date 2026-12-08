@@ -454,8 +454,14 @@ Deno.serve(async (req) => {
     Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
   );
 
-  if (event.type === 'checkout.session.completed') {
+  // Paiement différé (prélèvement, virement) : « completed » arrive AVANT l'encaissement, avec payment_status = 'unpaid'.
+  // Rien n'est alors accordé ni versé ; Stripe envoie checkout.session.async_payment_succeeded quand l'argent est là (événement
+  // à cocher sur l'adresse webhook principale). 'no_payment_required' (code promo à 100 %) reste accepté.
+  if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
     const session = event.data.object as Stripe.Checkout.Session;
+    if (session.payment_status === 'unpaid') {
+      return new Response(JSON.stringify({ received: true, ignored: 'payment pending' }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
 
     if (session.mode === 'subscription') {
       // Abonnement STUDIO (28/09, chantier profils et permissions) : palier, état, ids Stripe ; puis bundle (D19) pour
@@ -612,9 +618,10 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: message }), { status: 500, headers: { 'Content-Type': 'application/json' } });
     };
     if (kind === 'studio') {
-      const { data: sp } = await adminClient.from('studio_profiles').select('id, plan, subscription_status')
+      const { data: sp } = await adminClient.from('studio_profiles').select('id, plan, subscription_status, stripe_subscription_id')
         .eq('id', sub.metadata.studioId).maybeSingle();
-      if (sp) {
+      // Un autre abonnement que celui enregistré (doublon, ancien) ne touche pas au palier.
+      if (sp && (!sp.stripe_subscription_id || sp.stripe_subscription_id === sub.id)) {
         const { error } = await adminClient.from('studio_profiles').update({
           subscription_cancel_at: cancelAt, ...(newPlan && live ? { plan: newPlan } : {}),
         }).eq('id', sp.id);
@@ -630,7 +637,7 @@ Deno.serve(async (req) => {
     } else if (kind === 'composer') {
       const { error } = await adminClient.from('composer_profiles').update({
         subscription_cancel_at: cancelAt, ...(newPlan && live ? { plan: newPlan } : {}),
-      }).eq('profile_id', sub.metadata.composerAuthId);
+      }).eq('profile_id', sub.metadata.composerAuthId).or(`stripe_subscription_id.eq.${sub.id},stripe_subscription_id.is.null`);
       if (error) return fail('composer_profiles', error.message);
     }
     return new Response(JSON.stringify({ received: true }), { status: 200, headers: { 'Content-Type': 'application/json' } });
@@ -643,14 +650,15 @@ Deno.serve(async (req) => {
     if (subscription.metadata?.kind === 'studio' && subscription.metadata?.studioId) {
       // deno-lint-ignore no-explicit-any
       const end = (subscription as any).current_period_end || (subscription as any).items?.data?.[0]?.current_period_end;
-      const { error: studioCancelError } = await adminClient.from('studio_profiles').update({
+      // Seulement si c'est bien l'abonnement enregistré : la fin d'un doublon ne doit pas couper celui qui est encore payé.
+      const { data: ended, error: studioCancelError } = await adminClient.from('studio_profiles').update({
         plan: 'solodev', subscription_status: 'canceled', subscription_cancel_at: null, subscription_period_end: end ? new Date(end * 1000).toISOString() : new Date().toISOString(),
-      }).eq('id', subscription.metadata.studioId);
+      }).eq('id', subscription.metadata.studioId).or(`stripe_subscription_id.eq.${subscription.id},stripe_subscription_id.is.null`).select('id');
       if (studioCancelError) {
         console.error('studio_profiles cancel failed:', studioCancelError.message);
         return new Response(JSON.stringify({ error: studioCancelError.message }), { status: 500, headers: { 'Content-Type': 'application/json' } });
       }
-      await applyBundleForStudio(adminClient, stripe, subscription.metadata.studioId, false).catch(e => console.error('bundle remove failed:', e?.message || e));
+      if (ended?.length) await applyBundleForStudio(adminClient, stripe, subscription.metadata.studioId, false).catch(e => console.error('bundle remove failed:', e?.message || e));
       return new Response(JSON.stringify({ received: true }), { status: 200, headers: { 'Content-Type': 'application/json' } });
     }
     const composerAuthId = subscription.metadata?.composerAuthId;
@@ -658,7 +666,8 @@ Deno.serve(async (req) => {
       const { error: cancelError } = await adminClient
         .from('composer_profiles')
         .update({ plan: 'free', subscription_status: 'canceled', subscription_cancel_at: null, bundle_discount_active: false })
-        .eq('profile_id', composerAuthId);
+        .eq('profile_id', composerAuthId)
+        .or(`stripe_subscription_id.eq.${subscription.id},stripe_subscription_id.is.null`);
       if (cancelError) {
         console.error('composer_profiles plan reset failed:', cancelError.message);
         return new Response(JSON.stringify({ error: cancelError.message }), {
