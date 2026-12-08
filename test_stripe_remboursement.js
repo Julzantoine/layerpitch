@@ -63,6 +63,28 @@ const check = (label, cond) => { console.log((cond ? 'OK  ' : 'FAIL') + ' - ' + 
   await ev('charge.refunded', { payment_intent: 'pi_pack', refunded: true });
   check('puis remboursement : le reversement est repris', transfers.tr_new1.amount_reversed === 900);
 
+  // Remboursement partiel déjà fait, puis litige gagné : seul ce que le litige a repris est rendu.
+  Object.assign(pack, { revoked_at: null, revoked_reason: null, reversed_cents: null });
+  Object.assign(transfers.tr_pack, { amount_reversed: 300 });
+  for (const id of Object.keys(transfers)) if (id.startsWith('tr_new')) delete transfers[id];
+  created.length = 0;
+  await ev('charge.dispute.created', { payment_intent: 'pi_pack', status: 'needs_response' });
+  const create = stripe.transfers.create;
+  stripe.transfers.create = async () => { throw new Error('solde insuffisant'); };
+  r = await ev('charge.dispute.closed', { payment_intent: 'pi_pack', status: 'won' });
+  check('reversement impossible : accès rendu quand même, échec tracé, nouvel essai', r.status === 500 && !pack.revoked_at && pack.restore_error === 'solde insuffisant');
+  stripe.transfers.create = create;
+  await ev('charge.dispute.closed', { payment_intent: 'pi_pack', status: 'won' });
+  check('nouvel essai : seulement la part reprise (600), trace effacée', created.length === 1 && created[0].amount === 600 && !pack.restore_error && !pack.revoked_reason);
+
+  // Remboursé avant que l'achat soit enregistré : le vendeur est quand même repris.
+  transfers.tr_pack.amount_reversed = 0;
+  const kept = db.tables.pack_purchases.splice(0);
+  for (const id of Object.keys(transfers)) if (id.startsWith('tr_new')) delete transfers[id];
+  await ev('charge.refunded', { payment_intent: 'pi_pack', refunded: true });
+  check('achat jamais enregistré : transfert repris', transfers.tr_pack.amount_reversed === 1000);
+  db.tables.pack_purchases.push(...kept);
+
   // Côté base : un achat retiré ne donne plus accès.
   const { freshDb } = await import('./scripts/pglite-db.mjs');
   const pg = await freshDb();

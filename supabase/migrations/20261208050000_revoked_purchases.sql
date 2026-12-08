@@ -12,6 +12,10 @@ comment on column public.pack_purchases.revoked_at is 'Achat remboursé ou conte
 comment on column public.album_purchases.revoked_at is 'Achat remboursé ou contesté : plus d''accès. Écrit par le webhook Stripe uniquement.';
 alter table public.pack_purchases add column revoke_error text;
 comment on column public.pack_purchases.revoke_error is 'Reprise de la part du vendeur qui a échoué (somme à régler à la main). Écrit par le webhook.';
+alter table public.pack_purchases add column restore_error text, add column reversed_cents int;
+comment on column public.pack_purchases.restore_error is 'Reversement après litige gagné qui a échoué (somme due au vendeur). Écrit par le webhook.';
+comment on column public.pack_purchases.reversed_cents is 'Somme nette reprise au vendeur : ce qui lui sera rendu si le litige est gagné.';
+alter table public.album_payouts add column reversed_cents int;
 alter table public.album_payouts drop constraint album_payouts_status_check;
 alter table public.album_payouts add constraint album_payouts_status_check check (status in ('pending', 'transferred', 'failed', 'reversed'));
 

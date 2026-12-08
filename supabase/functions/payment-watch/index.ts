@@ -26,7 +26,9 @@ Deno.serve(async (req) => {
   } catch (e) { errors.push(`base : ${(e as Error).message}`); }
   try {
     const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY')!, { apiVersion: '2025-03-31.basil' });
-    anomalies.push(...await stripeAnomalies(stripe, db));
+    const found = await stripeAnomalies(stripe, db);
+    const { data: ignored } = await db.from('payment_alert_ignored').select('kind, ref');
+    anomalies.push(...found.filter((a: { kind: string; ref: string }) => !(ignored || []).some((x) => x.kind === a.kind && x.ref === a.ref)));
   } catch (e) { errors.push(`Stripe : ${(e as Error).message}`); }
 
   const report = buildReport(anomalies, errors);

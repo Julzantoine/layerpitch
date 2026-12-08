@@ -9,7 +9,9 @@ const check = (label, cond) => { console.log((cond ? 'OK  ' : 'FAIL') + ' - ' + 
   const { send } = await loadWebhook({ db, stripe: { subscriptions: { retrieve: async () => sub } } });
   const paid = reason => ({ type: 'invoice.paid', data: { object: { subscription: 'sub', billing_reason: reason, created: 1500, lines: { data: [{ period: { start: 1000, end: 2000 } }] } } } });
   const names = () => db.calls.map(c => c.name);
+  sub.items.data[0].price.lookup_key = 'lp_studio_indie_month';
   await send(paid('subscription_cycle'));
+  sub.items.data[0].price.lookup_key = 'lp_studio_aa_month';
   const s = db.tables.studio_profiles[0];
   check('échéance : dotation, début de période et palier payé notés', names().join() === 'grant_studio_credits' && s.credits_paid_plan === 'indie' && !!s.subscription_period_start);
   db.calls.length = 0;
@@ -25,6 +27,9 @@ const check = (label, cond) => { console.log((cond ? 'OK  ' : 'FAIL') + ' - ' + 
   sub.id = 'dup'; sub.metadata.plan = 'indie'; db.calls.length = 0;
   await send({ type: 'invoice.paid', data: { object: { parent: { subscription_details: { subscription: 'dup' } }, billing_reason: 'subscription_cycle', lines: { data: [] } } } });
   check('facture d\'un doublon : abonnement et crédits inchangés', s.stripe_subscription_id === 'sub' && s.plan === 'aa' && !names().length);
+  // Second paiement d'abonnement (deux onglets) : il ne remplace pas le premier, encore actif chez Stripe.
+  await send({ type: 'checkout.session.completed', data: { object: { id: 'cs2', mode: 'subscription', payment_status: 'paid', subscription: 'sub_two', customer: 'c', metadata: { kind: 'studio', studioId: 'st1', plan: 'indie' } } } });
+  check('second abonnement au paiement : le premier reste enregistré', s.stripe_subscription_id === 'sub' && s.plan === 'aa');
   console.log(failures ? `\n${failures} CHECK(S) FAILED` : '\nALL CHECKS PASSED');
   process.exit(failures ? 1 : 0);
 })();

@@ -27,12 +27,22 @@ const check = (label, cond) => { console.log((cond ? 'OK  ' : 'FAIL') + ' - ' + 
   const session = (id, extra) => ({ id, mode: 'payment', payment_status: 'paid', payment_intent: id, amount_total: 1000, created: now - 7200, metadata: {}, ...extra });
   const page = data => async () => ({ data, has_more: false });
   const sub = (id, status, studioId) => ({ id, status, metadata: { studioId } });
-  const stripe = (sessions, subs) => ({ checkout: { sessions: { list: page(sessions) } }, subscriptions: { list: page(subs) }, paymentIntents: { retrieve: async id => ({ latest_charge: { refunded: id === 'pi_back' } }) } });
+  const stripe = (sessions, subs) => ({ checkout: { sessions: { list: page(sessions) } }, subscriptions: { list: page(subs) }, paymentIntents: { retrieve: async id => ({ latest_charge: { refunded: id.startsWith('pi_back'), transfer: { amount: 900, amount_reversed: id === 'pi_back_kept' ? 0 : 900 } } }) },
+    refunds: { list: page([{ payment_intent: 'pi_ok', charge: { refunded: false }, created: now - 7200 }]) }, disputes: { list: page([]) } });
   const db = fakeDb({ pack_purchases: [{ id: 'a', stripe_payment_intent_id: 'pi_ok', price_paid: 10 }], album_purchases: [{ id: 'b', stripe_payment_intent_id: 'pi_alb', price_paid: 7 }] });
   let r = await stripeAnomalies(stripe([session('pi_ok'), session('pi_recent', { created: now - 60 }), session('pi_back'), session('pi_wait', { payment_status: 'unpaid' })], [sub('s1', 'active', 'st'), sub('s0', 'canceled', 'st')]), db, now);
   check('tout concorde (récent, remboursé, en attente ignorés) : rien', r.length === 0);
   r = await stripeAnomalies(stripe([session('pi_lost'), session('pi_alb', { metadata: { kind: 'album' } })], [sub('s1', 'active', 'st'), sub('s2', 'past_due', 'st')]), db, now);
   check('achat absent, montant différent, impayé et double abonnement repérés', r.map(x => x.kind).sort().join() === 'achat_manquant,double_abonnement,impaye,montant');
+  const quiet = stripe([session('pi_back_kept')], []);
+  quiet.disputes = { list: page([{ payment_intent: 'pi_ok', status: 'needs_response', created: now - 7200 }]) };
+  quiet.refunds = { list: page([{ payment_intent: 'pi_alb', charge: { refunded: true }, created: now - 7200 }]) };
+  const missed = (await stripeAnomalies(quiet, db, now)).map(x => x.kind).sort().join();
+  check('remboursement ou litige non traité, part non reprise : repérés', missed === 'litige_non_traite,remboursement_non_traite,transfert_non_repris');
+  quiet.refunds = { list: async () => { throw new Error('panne'); } };
+  check('une partie en panne n\'efface pas le reste', (await stripeAnomalies(quiet, db, now)).map(x => x.kind).sort().join() === 'controle,litige_non_traite,transfert_non_repris');
+  await pg.query(`insert into public.payment_alert_ignored (kind, ref) select kind, ref from public.payment_anomalies()`);
+  check('point marqué réglé à la main : silence', (await kinds()) === '');
   const report = buildReport(r, ['base : panne']);
   check('courriel : compte et panne du contrôle visibles', report.count === 5 && report.subject.includes('5 point') && report.text.includes('LE CONTRÔLE A ÉCHOUÉ'));
   check('sans anomalie : « rien à signaler »', buildReport([]).subject.endsWith('rien à signaler'));
