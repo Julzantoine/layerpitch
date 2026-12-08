@@ -113,6 +113,18 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Déjà dans sa bibliothèque (acheté, offert ou pris en crédits) : refus AVANT tout paiement. La page cache déjà le
+    // bouton, mais un second onglet ou un appel direct permettait de payer deux fois (audit paiements, 8/12). Deux paiements
+    // lancés en même temps restent possibles : la vérification ne voit un achat qu'après le passage du webhook.
+    const { data: owned, error: ownedError } = await adminClient
+      .from('pack_purchases').select('id').eq('pack_id', packId).eq('studio_id', studioId).limit(1);
+    if (ownedError) throw new Error(ownedError.message);
+    if (owned && owned.length) {
+      return new Response(JSON.stringify({ error: 'Tu possèdes déjà ce pack.' }), {
+        status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
     const owner = pack.composer_profiles as {
       id: string; stripe_connect_account_id: string | null; stripe_connect_charges_enabled: boolean;
       billing_status: string | null; billing_legal_name: string | null; billing_siret: string | null;
