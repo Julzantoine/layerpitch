@@ -12,9 +12,9 @@
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
 <script src="https://unpkg.com/wasm-media-encoders@0.7.0/dist/umd/WasmMediaEncoder.min.js" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796741259646">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796744603903">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&display=swap">
-<link rel="stylesheet" href="layerpitch-logo.css?v=1796741259646">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1796744603903">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -2754,23 +2754,23 @@
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1796741259646"></script>
-<script src="layerpitch-i18n.js?v=1796741259646"></script>
-<script src="layerpitch-import-engine.js?v=1796741259646"></script>
-<script src="layerpitch-appearance.js?v=1796741259646"></script>
-<script src="layerpitch-font-picker.js?v=1796741259646"></script>
-<script src="layerpitch-album-shared.js?v=1796741259646"></script>
-<script src="layerpitch-album-editor.js?v=1796741259646"></script>
-<script src="layerpitch-shell.js?v=1796741259646"></script>
-<script src="layerpitch-social-icons.js?v=1796741259646"></script>
-<script src="layerpitch-notify.js?v=1796741259646"></script>
-<script src="layerpitch-image-resize.js?v=1796741259646"></script>
-<script src="layerpitch-version-check.js?v=1796741259646"></script>
-<script src="layerpitch-guide.js?v=1796741259646"></script>
-<script src="layerpitch-lesson-previews.js?v=1796741259646"></script>
-<script src="layerpitch-help.js?v=1796741259646"></script>
-<script src="player.js?v=1796741259646"></script>
-<script src="layerpitch-review-state.js?v=1796741259646"></script>
+<script src="layerpitch-tuto.js?v=1796744603903"></script>
+<script src="layerpitch-i18n.js?v=1796744603903"></script>
+<script src="layerpitch-import-engine.js?v=1796744603903"></script>
+<script src="layerpitch-appearance.js?v=1796744603903"></script>
+<script src="layerpitch-font-picker.js?v=1796744603903"></script>
+<script src="layerpitch-album-shared.js?v=1796744603903"></script>
+<script src="layerpitch-album-editor.js?v=1796744603903"></script>
+<script src="layerpitch-shell.js?v=1796744603903"></script>
+<script src="layerpitch-social-icons.js?v=1796744603903"></script>
+<script src="layerpitch-notify.js?v=1796744603903"></script>
+<script src="layerpitch-image-resize.js?v=1796744603903"></script>
+<script src="layerpitch-version-check.js?v=1796744603903"></script>
+<script src="layerpitch-guide.js?v=1796744603903"></script>
+<script src="layerpitch-lesson-previews.js?v=1796744603903"></script>
+<script src="layerpitch-help.js?v=1796744603903"></script>
+<script src="player.js?v=1796744603903"></script>
+<script src="layerpitch-review-state.js?v=1796744603903"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -22000,6 +22000,14 @@ function switchEssentialsPath(path) {
 const HOME_PREFS_LOCAL = 'lp_home_prefs_v1'; // repli (navigateur) : mêmes clés que profiles.home_prefs
 const HOME_ON_HINT = 'lp_home_on'; // « l'Accueil est ouvert pour moi » : choisit le bon onglet dès le chargement, avant que les feux verts soient connus
 const HOME_NEWS = [ // Nouveautés : { date: 'AAAA-MM-JJ', fr: { title, text }, en: { title, text }, tab? } — CHAQUE entrée est validée par Jules-Antoine avant d'être ajoutée
+  { date: "2026-12-08", fr: { title: "Nouvelle barre latérale", text: "Tes outils sont rangés par sections (Ressources, Créations, Commun, Audience et revenus) ; un bouton permet de revenir à l'ancienne barre." }, en: { title: "New sidebar", text: "Your tools are grouped into sections (Resources, Creations, Common, Audience and revenue), with a button to go back to the old sidebar." } },
+  { date: "2026-12-08", fr: { title: "Nouvelles couleurs jour et nuit", text: "Le Backstage prend les couleurs de LayerPitch : bleu le jour, graphite et vert la nuit." }, en: { title: "New day and night colours", text: "Backstage now wears the LayerPitch colours: blue by day, graphite and green by night." } },
+  { date: "2026-12-08", fr: { title: "Épingle tes outils favoris", text: "Garde jusqu'à 5 entrées de la nouvelle barre juste sous l'Accueil." }, en: { title: "Pin your favourite tools", text: "Keep up to 5 entries from the new sidebar right under Home." } },
+  { date: "2026-12-08", fr: { title: "Ouvrir dans un nouvel onglet", text: "Ouvre une section de la barre dans un nouvel onglet : clic droit, Cmd/Ctrl + clic ou clic molette." }, en: { title: "Open in a new tab", text: "Open any sidebar section in a new tab: right-click, Cmd/Ctrl + click or middle click." } },
+  { date: "2026-12-08", fr: { title: "Menus avec recherche et dossiers", text: "Retrouve vite un AdReel, un morceau ou un Sfx : recherche, dossiers et tri dans les menus." }, en: { title: "Menus with search and folders", text: "Find an AdReel, a track or an Sfx fast: search, folders and sorting inside the menus." } },
+  { date: "2026-12-08", fr: { title: "Bulles d'aide à la demande", text: "Le bouton « ? » de la barre latérale allume ou éteint les bulles d'aide sur toutes les pages." }, en: { title: "Help bubbles on demand", text: "The “?” button in the sidebar turns help bubbles on or off on every page." } },
+  { date: "2026-12-08", fr: { title: "Suivi des envois", text: "Crée un lien d'AdReel propre à chaque destinataire, suis ses écoutes et repère qui relancer." }, en: { title: "Send tracking", text: "Create an AdReel link for each recipient, follow their listens and see who to follow up with." } },
+  { date: "2026-12-08", fr: { title: "Carte interactive dans un AdReel", text: "Publie la carte de niveau d'un Projet et ajoute-la à un AdReel pour que ton public l'explore." }, en: { title: "Interactive map in an AdReel", text: "Publish a Project's level map and add it to an AdReel so your audience can explore it." } },
   { date: "2026-11-23", fr: { title: "Aperçu du lien", text: "Choisis le titre, la description et l'image qui s'affichent quand quelqu'un colle le lien d'un de tes AdReels (messageries, mail, réseaux)." }, en: { title: "Link preview", text: "Choose the title, description and image shown when someone pastes the link to one of your AdReels (messaging apps, email, social media)." } },
   { date: "2026-11-19", fr: { title: "Versioning vidéo", text: "Rejoue un même montage avec d'autres morceaux ou Sfx, écoute chaque version sur la vidéo et fais-la relire par ton client." }, en: { title: "Video versioning", text: "Replay the same edit with other tracks or Sfx, listen to each version on the video and have your client review it." } },
   { date: "2026-11-19", fr: { title: "Mode simple ou avancé", text: "Garde un Backstage épuré : les options avancées sont masquées (« N options avancées masquées ») et un interrupteur dans l'Accueil les réaffiche." }, en: { title: "Simple or advanced mode", text: "Keep the Backstage clean: advanced options are hidden (\"N advanced options hidden\") and a switch on the Home page brings them back." } },
@@ -22829,8 +22837,8 @@ var NAV_CHOICE_KEY = 'layerpitch_nav_choice'; // 'old' = la personne est revenue
 var NAV_CLOSED_KEY = 'layerpitch_nav_closed'; // sections repliées : ['resources', …]
 var newNav = null;                            // état quand la nouvelle barre est posée : { undo: [], sections: {}, head, tabs }
 var navAllowed = false;
-// Tutoriel public (?tuto, compte fictif) : suit la barre de ce navigateur. À passer à true le jour où « new_nav » est ouvert à tous.
-var NEW_NAV_IN_TUTO = false;
+// Tutoriel public (?tuto, compte fictif) : suit la barre de ce navigateur. Vrai depuis l'ouverture de « new_nav » à tous (08/12).
+var NEW_NAV_IN_TUTO = true;
 var navInboxWired = false, navInboxItems = [];
 var NAV_ADREEL_TABS = ['content', 'appearance', 'manageAdreels'];
 var NAV_SECTIONS = [
