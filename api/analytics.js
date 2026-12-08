@@ -62,6 +62,14 @@
     return { entity: data, error: null };
   }
 
+  // Pays des visiteurs et vidéos (8/12) : réservé à l'admin par la fonction SQL, null pour tous les autres.
+  async function getMyAnalyticsExtras(type, id, { from, to } = {}) {
+    try {
+      const { data, error } = await getClient().rpc('get_my_analytics_extras', { p_type: type, p_id: id, p_from: from || null, p_to: to || null });
+      return !error && data && data.ok && !data.locked ? data : null;
+    } catch (e) { return null; }
+  }
+
   // Suivi des envois (23/11) : la page d'un AdReel ouverte avec #r=<code> rattache sa visite à l'envoi. Muet, jamais bloquant.
   async function registerSendVisit(code, sessionId, adReelId, ownerId) {
     try {
@@ -69,5 +77,5 @@
     } catch (e) { /* jamais bloquant */ }
   }
 
-  window.LayerPitchAnalytics = { getMyAnalytics, getMyAnalyticsOverview, getMyAnalyticsEntity, logAnalyticsEvent, registerSendVisit };
+  window.LayerPitchAnalytics = { getMyAnalytics, getMyAnalyticsOverview, getMyAnalyticsEntity, getMyAnalyticsExtras, logAnalyticsEvent, registerSendVisit };
 })();

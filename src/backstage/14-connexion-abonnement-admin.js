@@ -145,6 +145,7 @@ async function loadMyEntitlements() {
   (flags.data || []).forEach(r => { nf[r.key] = !!r.allowed; nr[r.key] = !!r.released; });
   myFlags = nf;
   myFlagsReleased = nr;
+  if (window.LayerPitchAppearance && window.LayerPitchAppearance.setCharte) window.LayerPitchAppearance.setCharte(!!nf.charte_jour_nuit); // charte jour / nuit (08/12)
   if (window.LayerPitchShell && window.LayerPitchShell.setHelpAllowed) window.LayerPitchShell.setHelpAllowed(!!nf.help_toggle); // bouton « ? » de la barre
   // Les droits arrivent parfois APRÈS l'ouverture de l'onglet Vidéo (11/11, retour de Jules-Antoine : « Atelier » au lieu des projets) :
   // la colonne des projets se remet alors d'accord avec le vrai droit et charge la liste.

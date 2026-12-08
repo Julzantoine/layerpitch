@@ -39,7 +39,7 @@
   .lp-toast-close:hover, .lp-toast-close:focus-visible { opacity: 1; }
   .lp-inbox-card { position: fixed; z-index: 100001; width: min(340px, calc(100vw - 32px)); box-sizing: border-box; display: flex; align-items: flex-start; gap: 10px; padding: 12px 10px 12px 12px; border-radius: 10px; border: 1px solid var(--accent, #2f80c0); background: var(--bg-card, #fff); color: var(--text, #24262b); box-shadow: 0 10px 28px rgba(0,0,0,0.22); font-family: inherit; font-size: 13px; line-height: 1.45; cursor: pointer; animation: lp-toast-in .18s ease-out; }
   .lp-inbox-card.leaving { opacity: 0; transform: translateY(-6px); transition: opacity .15s, transform .15s; }
-  .lp-inbox-card-icon { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--accent, #2f80c0); color: #fff; display: flex; align-items: center; justify-content: center; }
+  .lp-inbox-card-icon { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--accent, #2f80c0); color: var(--on-accent, #fff); display: flex; align-items: center; justify-content: center; }
   .lp-inbox-card-icon svg { width: 16px; height: 16px; }
   .lp-inbox-card-body { flex: 1; min-width: 0; }
   .lp-inbox-card-title { font-weight: 700; overflow-wrap: anywhere; }
@@ -55,7 +55,7 @@
   .lp-confirm-check input { margin: 0; }
   .lp-confirm-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
   .lp-confirm-actions button { padding: 8px 16px; border-radius: 6px; font-size: 13px; font-family: inherit; cursor: pointer; border: 1px solid var(--border, #e2e2e6); background: transparent; color: var(--text, #24262b); }
-  .lp-confirm-actions button.lp-confirm-ok { border-color: var(--accent, #2f80c0); background: var(--accent, #2f80c0); color: #fff; }
+  .lp-confirm-actions button.lp-confirm-ok { border-color: var(--accent, #2f80c0); background: var(--accent, #2f80c0); color: var(--on-accent, #fff); }
   .lp-confirm-actions button.lp-confirm-ok.danger { border-color: #d0433a; background: #d0433a; }
   .lp-confirm-actions button:focus-visible { outline: 2px solid var(--accent, #2f80c0); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { .lp-toast, .lp-confirm { animation: none; } .lp-toast.leaving { transition: none; } }

@@ -2,6 +2,7 @@
    Usage : <span class="lp-logo" role="img" aria-label="LayerPitch"></span> ; largeur réglable avec --lp-logo-w. */
 .lp-logo { display: inline-block; flex-shrink: 0; width: var(--lp-logo-w, 140px); aspect-ratio: 465 / 145; background: url(images/logo-jour.svg) center / contain no-repeat; vertical-align: middle; }
 html[data-theme="dark"] .lp-logo, html[data-theme="night"] .lp-logo { background-image: url(images/logo-nuit.svg); }
+html.lp-charte[data-theme="dark"] .lp-logo { background-image: url(images/logo-nuit-vert.svg); }
 .lp-logo-title { display: flex; align-items: center; gap: 10px; }
 .lp-logo-above { display: block; margin-bottom: 12px; }
 .lp-nav-brand .lp-logo { --lp-logo-w: 124px; }

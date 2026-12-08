@@ -52,7 +52,7 @@
 .lpvt-chip.st{top:112px;border-color:${STING}}
 .lpvt-chip.end{top:112px;border-color:var(--text-dim);transform:translateX(-100%)}
 .lpvt-chip.fixed{cursor:pointer;border-style:dotted}
-.lpvt-chip.sel{background:var(--accent,#2f80c0);color:#fff}
+.lpvt-chip.sel{background:var(--accent,#2f80c0);color: var(--on-accent, #fff)}
 .lpvt-chip.st.sel{background:${STING}}
 .lpvt-chip.off{opacity:.4;text-decoration:line-through}
 .lpvt-head{position:absolute;top:0;bottom:0;width:0;border-left:2px solid #c0392b;pointer-events:none}
