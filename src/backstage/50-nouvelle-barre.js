@@ -214,7 +214,7 @@ function buildAdreelPageHead() {
     title.dataset.i18n = 'adreelAllTab'; title.textContent = tr('adreelAllTab');
     newNav.undo.push(() => { title.dataset.i18n = old; title.textContent = tr(old); });
   }
-  // Un seul bouton plein (« Copier le lien »), « + Nouveau » discret, le reste dans « ••• » (« Suppr. » en dernier).
+  // Un seul bouton plein (« Copier le lien »), « Envoyer à… » et « + Nouveau » discrets, le reste dans « ••• » (« Suppr. » en dernier).
   const actions = head.querySelector('.sidebar-adreel-actions'), more = navEl(nnMoreHtml(''));
   actions.appendChild(more);
   newNav.undo.push(() => more.remove());
@@ -224,6 +224,12 @@ function buildAdreelPageHead() {
   newNav.undo.push(() => { copy.classList.remove('nn-main'); add.classList.remove('nn-quiet'); });
   navMove(copy, actions);
   actions.insertBefore(copy, add);
+  // « Envoyer à… » (8/12) : resté dans #adReelLinkButtons, masqué ici, il était introuvable. Visible à côté de « Copier le lien ».
+  const send = head.querySelector('#btnSendAdReel');
+  send.classList.add('nn-quiet');
+  newNav.undo.push(() => send.classList.remove('nn-quiet'));
+  navMove(send, actions);
+  actions.insertBefore(send, add);
   // L'introduction de « Gérer les AdReels » parlait du sélecteur « dans la barre latérale ».
   const sub = document.querySelector('.backstage-panel[data-panel="manageAdreels"] > .sub');
   if (sub) {
