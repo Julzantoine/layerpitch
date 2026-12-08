@@ -79,7 +79,7 @@
   .lp-nav a.lp-item svg { flex: 0 0 auto; opacity: .8; }
   .lp-nav a.lp-sub { padding: 5px 10px 5px 35px; font-size: 12.5px; color: var(--text-dim, #5f636b); }
   .lp-nav a.lp-sub[aria-current="page"] { box-shadow: none; background: transparent; }
-  .lp-badge { margin-left: auto; background: var(--accent, #2f80c0); color: #fff; font-size: 10.5px; font-weight: 600; border-radius: 999px; padding: 1px 7px; }
+  .lp-badge { margin-left: auto; background: var(--accent, #2f80c0); color: var(--on-accent, #fff); font-size: 10.5px; font-weight: 600; border-radius: 999px; padding: 1px 7px; }
   .lp-ap-btn { display: flex; align-items: center; gap: 9px; width: 100%; padding: 7px 10px; margin-top: 6px; border: 0; border-radius: 8px; background: none; color: var(--text, #24262b); font: inherit; font-size: 13.5px; cursor: pointer; text-align: left; }
   .lp-ap-btn:hover { background: rgba(47, 128, 192, .08); }
   .lp-ap-pop { position: fixed; left: 244px; bottom: 16px; z-index: 1100; width: min(320px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow-y: auto; box-sizing: border-box;
@@ -191,7 +191,7 @@
   /* Nouvelle barre (feu vert new_nav) */
   .lp-space { display: flex; gap: 2px; padding: 2px; margin: 0 0 10px; border: 1px solid var(--border, #e2e2e6); border-radius: 8px; }
   .lp-space-tab { flex: 1; text-align: center; padding: 5px 4px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--text-dim, #5f636b); text-decoration: none; }
-  .lp-space-tab[aria-current="true"] { background: var(--accent, #2f80c0); color: #fff; }
+  .lp-space-tab[aria-current="true"] { background: var(--accent, #2f80c0); color: var(--on-accent, #fff); }
   .lp-group { margin-top: 14px; }
   .lp-group-row { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }
   .lp-group-title { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 2px 8px; border: 0; background: none; font: inherit; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--text-dimmer, #9a9ea6); cursor: pointer; text-align: left; }
@@ -629,6 +629,7 @@
     try { const d = await client.rpc('account_deletion_status'); if (d.data && d.data.scheduledFor) deletion = d.data.scheduledFor; } catch (e) { /* facultatif */ }
     const flags = {};
     (flagsRes.data || []).forEach(f => { flags[f.key] = !!f.allowed; });
+    if (!flagsRes.error && window.LayerPitchAppearance && window.LayerPitchAppearance.setCharte) window.LayerPitchAppearance.setCharte(!!flags.charte_jour_nuit); // charte jour / nuit (08/12)
     const ctx = { composerId, studioId, flags, isAdmin: !!adminRes.data, preview, invitations: 0, deletion };
     // Invitations en attente : pastille sur « Invitations ».
     try { ctx.invitations = await countInvitations(client); } catch (e) { /* compteur facultatif */ }
