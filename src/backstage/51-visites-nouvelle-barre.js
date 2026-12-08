@@ -11,14 +11,19 @@ function guideTr(key, vars) {
 }
 
 // Cible dans une section repliée de la barre : on la déplie (sans enregistrer, le choix de la personne reste).
+// Cible dans le cadre « AdReel en édition » : on ouvre la page AdReels (le cadre n'existe à l'écran que là). Cible dans « ••• » : menu ouvert.
 function navRevealStep(step) {
   const enter = step.enter;
   return Object.assign({}, step, { enter: c => {
     if (enter) enter(c);
+    delete document.body.dataset.lpGuideMore;
     if (!newNav || !step.selector) return;
     const el = typeof step.selector === 'function' ? step.selector() : document.querySelector(step.selector);
-    const sec = el && el.closest && el.closest('.nn-section');
+    if (!el || !el.closest) return;
+    const sec = el.closest('.nn-section');
     if (sec) navSetSectionOpen(sec.dataset.navSection, true);
+    if (el.closest('.nn-adreel-head, .nn-adreel-tabs') && !newNav.head.classList.contains('nn-open')) openTab('content');
+    if (el.closest('.nn-more-pop')) document.body.dataset.lpGuideMore = '1';
   } });
 }
 
@@ -76,6 +81,7 @@ function navTourSteps() {
   const onAdreel = step => Object.assign({}, step, { enter: () => openTab('content') });
   return [
     ...TOUR_STEPS.filter(s => s.titleKey === 'tourWelcomeTitle' || s.home),
+    { selector: '.lp-help-btn', titleKey: 'tourHelpBtnTitle', textKey: 'tourHelpBtnText' },
     sec('resources', 'Resources'),
     old('tourLibraryTitle'), old('tourSfxTitle'),
     Object.assign({}, old('tourVideoTitle'), { selector: '#navItemVideoLibrary' }),
@@ -86,15 +92,15 @@ function navTourSteps() {
     { selector: '#navItemMontage', titleKey: 'tourMontageTitle', textKey: 'tourMontageText', hideIf: () => document.getElementById('navItemMontage').disabled },
     sec('common', 'Common'),
     sec('audience', 'Audience'),
+    { selector: '.nav-item[data-tab="sends"]', titleKey: 'tourSendsTitle', textKey: 'tourSendsText', enter: () => navSetSectionOpen('audience', true) },
+    // Épingles : jamais dans le tutoriel (réglage d'un vrai compte), l'étape disparaît alors d'elle-même.
+    { selector: '.nn-root', titleKey: 'tourPinsTitle', textKey: 'tourPinsText', hideIf: () => !navPinsOpen() },
     old('tourPreviewTitle'), old('tourPublishTitle'), old('tourTutorialTitle'), old('tourAccountTitle'),
   ];
 }
-// Zones présentes à l'écran PENDANT la visite : sections dépliées, en-tête et onglets AdReels montrés (le CSS les affiche pendant une bulle).
+// Zones présentes à l'écran PENDANT la visite : sections dépliées ; le cadre AdReels compte même fermé (l'étape ouvre sa page).
 function navTourVisible(steps) {
   if (newNav) Object.keys(newNav.sections).forEach(k => navSetSectionOpen(k, true));
-  const had = document.body.classList.contains('lp-guide-active');
-  document.body.classList.add('lp-guide-active');
-  const kept = steps.filter(s => s.home ? homeOpen() && (!s.selector || document.querySelector(s.selector)) : (!s.selector || (tourTargetVisible(document.querySelector(s.selector)) && !(s.hideIf && s.hideIf()))));
-  if (!had) document.body.classList.remove('lp-guide-active');
-  return kept;
+  const present = el => !!el && (!!el.closest('.nn-adreel-head, .nn-adreel-tabs') || tourTargetVisible(el));
+  return steps.filter(s => s.home ? homeOpen() && (!s.selector || document.querySelector(s.selector)) : (!s.selector || (present(document.querySelector(s.selector)) && !(s.hideIf && s.hideIf()))));
 }

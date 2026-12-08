@@ -194,6 +194,16 @@ const lesson = id => navAdaptSteps('lesson', LESSONS.find(l => l.id === id).step
 check('leçon Album : un geste par onglet', ['Tracks', 'Listen', 'Rights', 'Sell'].every(n => lesson('album').some(s => s.titleKey === 'lnAlb' + n + 'Title')));
 check('leçon Intégrer : plus d’étape « Diffusion »', !lesson('embed').some(s => s.titleKey === 'leDistTitle'));
 check('leçons Versioning : par « Montage et versioning »', lesson('versioning').some(s => s.selector === '#navItemMontage') && !lesson('versioning').some(s => s.selector === '#videoAtelierSoloItem'));
+// Présentation pendant une bulle (08/12) : le cadre AdReels ne s'affiche que sur sa page, « ••• » ne s'ouvre que pour un bouton visé.
+const guideCss = document.documentElement.innerHTML;
+check('aucune règle ne force le cadre AdReels sur les autres pages', !/lp-guide-active \.nn-adreel/.test(guideCss));
+switchTab('library');
+navAdaptSteps('lesson', [{ selector: '.nav-item[data-tab="appearance"]' }], 'share')[0].enter({});
+check('cible dans le cadre AdReels : sa page s’ouvre', document.querySelector('[data-panel="content"]').classList.contains('active'));
+navAdaptSteps('lesson', [{ selector: '#btnEmbedAdReelTracks' }], 'embed')[0].enter({});
+check('cible dans « ••• » : menu ouvert', document.body.dataset.lpGuideMore === '1');
+navAdaptSteps('lesson', [{ selector: '#btnAddAdReel' }], 'adreel')[0].enter({});
+check('étape suivante : menu refermé', !document.body.dataset.lpGuideMore);
 const missing = [...navTourSteps(), ...lesson('album'), ...lesson('versioning')].flatMap(s => [s.titleKey, s.textKey]).filter(k => k && tr(k) === k);
 check('tous les textes de la nouvelle barre existent' + (missing.length ? ' (' + missing.join() + ')' : ''), !missing.length);
 myFlags = { new_nav: false }; syncNewNav();

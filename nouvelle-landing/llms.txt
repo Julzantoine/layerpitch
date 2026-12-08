@@ -1,6 +1,6 @@
 # LayerPitch
 
-> LayerPitch is a web workspace and set of tools to compose, present, test and validate video game music and sound design, between composers, sound designers and studios. Composers share adaptive (interactive) music as an AdReel: a web page where the listener plays with the music live, with no software to install.
+> LayerPitch is a web app for video game music: composers and sound designers send one link, the AdReel, and studios play with the music live in their browser, with no middleware. With LayerPitch, you validate all of the game’s sounds together before implementing.
 
 Key facts:
 
@@ -17,6 +17,7 @@ Key facts:
 ## Pages (English)
 
 - [Home, for composers and sound designers](https://www.layerpitch.com/en/): AdReels, presenting adaptive music to studios
+- [About](https://www.layerpitch.com/en/about): what LayerPitch is, who is behind it, how to join the beta
 - [FAQ](https://www.layerpitch.com/en/faq): access, AdReels, projects, pricing, ownership and data
 - [LayerPitch vs Wwise and FMOD](https://www.layerpitch.com/en/layerpitch-vs-wwise-fmod): how LayerPitch differs from audio middleware (presenting and validating music before integration)
 - [LayerPitch vs DISCO, Dropbox and SoundCloud](https://www.layerpitch.com/en/layerpitch-vs-disco-dropbox): how LayerPitch differs from file and catalogue sharing tools (playing adaptive music vs sharing linear tracks)
@@ -24,6 +25,7 @@ Key facts:
 ## Pages (français)
 
 - [Accueil, pour compositeurs et sound designers](https://www.layerpitch.com/)
+- [À propos](https://www.layerpitch.com/a-propos)
 - [FAQ](https://www.layerpitch.com/faq)
 - [LayerPitch vs Wwise et FMOD](https://www.layerpitch.com/layerpitch-vs-wwise-fmod)
 - [LayerPitch vs DISCO, Dropbox et SoundCloud](https://www.layerpitch.com/layerpitch-vs-disco-dropbox)

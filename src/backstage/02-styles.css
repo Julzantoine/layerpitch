@@ -508,8 +508,8 @@
      cadre sobre qui les sépare du bandeau et du contenu (retour du 02/12). Les onglets restent visibles quand on défile : ils portent le
      bas du cadre, et leur filet du haut le referme quand ils sont collés. Ces deux blocs n'existent qu'avec la nouvelle barre. */
   .nn-adreel-head, .nn-adreel-tabs { display: none; }
-  .nn-adreel-head.nn-open, body.lp-guide-active .nn-adreel-head { display: block; }
-  .nn-adreel-tabs.nn-open, body.lp-guide-active .nn-adreel-tabs { display: flex; }
+  .nn-adreel-head.nn-open { display: block; }
+  .nn-adreel-tabs.nn-open { display: flex; }
   .nn-adreel-head { margin-top: 14px; padding: 14px 16px 12px; border: 1px solid var(--border); border-bottom: 0; border-radius: 12px 12px 0 0; background: var(--bg-card); }
   .nn-adreel-head .sidebar-adreel-group { border: 0; background: none; padding: 0; margin: 0; }
   .nn-adreel-head .content-appearance-toggle { display: none; }
@@ -1326,7 +1326,7 @@
   .add-picker-item.selected { font-weight: 600; }
   .add-picker-item.selected::after { content: ' ✓'; color: var(--accent); }
   .lp-pick-btn { width: 100%; text-align: left; padding: 7px 26px 7px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 9px center; color: var(--text); font: inherit; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; cursor: pointer; }
-  .lp-pick-pop { position: fixed; right: auto; z-index: 10000; display: flex; flex-direction: column; overflow-y: auto; }
+  .lp-pick-pop { position: fixed; top: auto; right: auto; z-index: 10000; display: flex; flex-direction: column; overflow-y: auto; }
   .lp-pick-search { margin: 4px 8px; width: calc(100% - 16px); flex: 0 0 auto; }
 
   /* ---- Accueil (13/11, feu vert home_dashboard) : 48-accueil.js ---- */
@@ -1563,8 +1563,8 @@
   .backstage-content .nn-more-pop .btn { width: 100%; margin: 0; padding: 7px 10px !important; border: 0; background: none; text-align: left; font-size: 12px; }
   .backstage-content .nn-more-pop .btn:hover:not(:disabled) { background: var(--bg-card); }
   .backstage-content .nn-more-pop .btn-danger { color: #b5442e; border-top: 1px solid var(--border); border-radius: 0; }
-  body.lp-guide-active .nn-more-btn { display: none; }
-  body.lp-guide-active .nn-more-pop { display: flex; position: static; flex-direction: row; flex-wrap: wrap; box-shadow: none; }
+  /* Pendant une bulle qui vise un bouton rangé dans « ••• » (51-visites-nouvelle-barre.js), le menu est ouvert ; sinon il reste fermé. */
+  body.lp-guide-active[data-lp-guide-more] .nn-more-pop { display: flex; }
   .nn-pack-tab.active, .backstage-content .nn-adreel-tabs button.nav-item.active { position: relative; isolation: isolate; border-bottom-color: transparent; color: var(--text); }
   .nn-pack-tab.active::after, .backstage-content .nn-adreel-tabs button.nav-item.active::after { content: ''; position: absolute; z-index: -1; left: -5px; right: -5px; top: 14px; height: 16px; background: var(--nn-hl); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 18' preserveAspectRatio='none'%3E%3Cpath d='M8 12 C80 5 180 14 292 6' fill='none' stroke='%23000' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 18' preserveAspectRatio='none'%3E%3Cpath d='M8 12 C80 5 180 14 292 6' fill='none' stroke='%23000' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
   /* Entrée active de la nouvelle barre, de jour : carte blanche au lieu de l'aplat sombre. */

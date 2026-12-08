@@ -65,6 +65,9 @@
   check('choisir : le select change et le bouton suit', changed === 'c' && d.getElementById('sButton').textContent === 'Alpha' && !d.querySelector('.lp-pick-pop'));
   d.getElementById('s').value = 'a';
   check('valeur posée par le code : le bouton suit', d.getElementById('sButton').textContent === 'Zoulou');
+  // Ouvert vers le haut, le panneau ne pose que « bottom » : le « top » de .add-picker-panel doit être annulé, sinon il finit hors écran.
+  const rule = (fs.readFileSync('layerpitch-backstage.html', 'utf8').match(/\.lp-pick-pop \{[^}]*\}/) || [''])[0];
+  check('menu ouvert vers le haut : le « top » hérité est annulé', /top:\s*auto/.test(rule));
   console.log(failures ? `\n${failures} échec(s)` : '\nTout est bon.');
   process.exit(failures ? 1 : 0);
 })().catch(e => { console.log('FAIL - ' + e.message); process.exit(1); });

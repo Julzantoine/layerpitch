@@ -1011,6 +1011,7 @@ const LESSONS = [
     { selector: '.block-editor-card[data-type="testimonials"]', titleKey: 'liTestiTitle', textKey: 'liTestiText' },
     { selector: '.block-editor-card[data-type="contact"]', titleKey: 'liContactTitle', textKey: 'liContactText' },
     { selector: '#btnAddPhoto', titleKey: 'liMoreTitle', textKey: 'liMoreText' },
+    { selector: '#btnAddMapBlock', titleKey: 'liMapTitle', textKey: 'liMapText', skip: () => !flagOpen('adreel_map') },
     // Réordonner est plus simple blocs repliés ; l'étape attend que l'ordre ait vraiment changé avant d'afficher « Suivant ».
     { selector: '#btnToggleCollapseAllBlocks', titleKey: 'liCollapseTitle', textKey: 'liCollapseText', done: () => allBlocksCollapsed() },
     { selector: '.block-editor-card[data-type="tracks"] .block-drag-handle', titleKey: 'liOrderTitle', textKey: 'liOrderText',
@@ -1111,6 +1112,21 @@ const LESSONS = [
       drops: [{ kind: 'text', label: 'musiccity2026', value: 'musiccity2026' }] },
     { selector: '#btnSaveAccessPassword', titleKey: 'shrSaveTitle', textKey: 'shrSaveText', clickDone: true },
     { selector: '#adReelLinkButtons', titleKey: 'shrLinkTitle', textKey: 'shrLinkText', skip: () => { const e = document.getElementById('adReelLinkButtons'); return !e || e.hidden; } },
+    // 08/12 : ce que montre le lien quand on le colle (bloc invisible), puis le lien propre à un destinataire.
+    { selector: '.nav-item[data-tab="content"]', titleKey: 'shrBackTitle', textKey: 'shrBackText', done: () => !!document.querySelector('.nav-item[data-tab="content"].active') },
+    { selector: '#btnAddLinkPreviewBlock', titleKey: 'shrCardAddTitle', textKey: 'shrCardAddText', clickDone: true, done: () => blocks.some(b => b.type === 'linkpreview'), skip: () => !flagOpen('adreel_link_preview_block') },
+    { selector: '.block-editor-card[data-type="linkpreview"] .block-editor-head [data-action="toggle-collapse"]', titleKey: 'shrCardOpenTitle', textKey: 'shrCardOpenText',
+      done: () => !!document.querySelector('.block-editor-card[data-type="linkpreview"] .block-editor-body:not(.collapsed)'),
+      skip: () => !flagOpen('adreel_link_preview_block') || !!document.querySelector('.block-editor-card[data-type="linkpreview"] .block-editor-body:not(.collapsed)') },
+    { selector: '.block-editor-card[data-type="linkpreview"] [data-role="lpTitle"]', titleKey: 'shrCardTitleTitle', textKey: 'shrCardTitleText',
+      done: () => blocks.some(b => b.type === 'linkpreview' && (b.title || '').trim().length > 2), skip: () => !flagOpen('adreel_link_preview_block'),
+      drops: [{ kind: 'text', label: 'Music City : la musique pensée pour Joshua', value: 'Music City : la musique pensée pour Joshua' }] },
+    { selector: '.block-editor-card[data-type="linkpreview"] [data-role="lpMock"]', titleKey: 'shrCardLookTitle', textKey: 'shrCardLookText', skip: () => !flagOpen('adreel_link_preview_block') },
+    { selector: '#btnSendAdReel', titleKey: 'shrSendTitle', textKey: 'shrSendText', clickDone: true, done: () => !document.getElementById('sendModalOverlay').hidden, skip: () => !newNav || !flagOpen('sends_tracking') },
+    { selector: '#sendStudio', titleKey: 'shrSendWhoTitle', textKey: 'shrSendWhoText', done: () => document.getElementById('sendStudio').value.trim().length > 2, skip: () => !newNav || !flagOpen('sends_tracking'),
+      drops: [{ kind: 'text', label: 'Studio de Joshua', value: 'Studio de Joshua' }] },
+    { selector: '#sendOk', titleKey: 'shrSendOkTitle', textKey: 'shrSendOkText', skip: () => !newNav || !flagOpen('sends_tracking') },
+    { selector: '#sendCancel', titleKey: 'shrSendCloseTitle', textKey: 'shrSendCloseText', clickDone: true, done: () => document.getElementById('sendModalOverlay').hidden, skip: () => !newNav || !flagOpen('sends_tracking') },
     { titleKey: 'shrEndTitle', textKey: 'shrEndText', final: true },
   ] },
   // Leçon « Vérifier le tracking » (25/10, ?tuto&lesson=tracking, rechargement obligatoire d'où `reload`) : tableau de bord Analytics (palier Pro) déjà garni par le faux serveur (api/demo-client.js, analyticsDemo).
@@ -1125,6 +1141,11 @@ const LESSONS = [
     { selector: '#analyticsEntityDetail .an-devices', titleKey: 'ltDeviceTitle', textKey: 'ltDeviceText' },
     { selector: '#analyticsEntityDetail .an-table', titleKey: 'ltTracksTitle', textKey: 'ltTracksText' },
     { selector: '#analyticsEntityDetail .an-ix', titleKey: 'ltIxTitle', textKey: 'ltIxText' },
+    // 08/12 : le suivi destinataire par destinataire (envois inventés par le faux serveur).
+    { selector: '.nav-item[data-tab="sends"]', titleKey: 'ltSendsNavTitle', textKey: 'ltSendsNavText', done: () => !!document.querySelector('.backstage-panel[data-panel="sends"].active'), skip: () => !flagOpen('sends_tracking') },
+    { selector: '#sendsRemind', titleKey: 'ltRemindTitle', textKey: 'ltRemindText', skip: () => !flagOpen('sends_tracking') },
+    { selector: '#sendsList [data-send-toggle="demo-send-1"]', titleKey: 'ltSendOpenTitle', textKey: 'ltSendOpenText', done: () => !!document.querySelector('#sendsList .sends-row.is-open'), skip: () => !flagOpen('sends_tracking') },
+    { selector: '#sendsList .sends-row.is-open', titleKey: 'ltSendDetailTitle', textKey: 'ltSendDetailText', skip: () => !flagOpen('sends_tracking') },
     { titleKey: 'ltEndTitle', textKey: 'ltEndText', final: true },
   ] },
   // Leçon « Faire un pack » (25/10, ?tuto&lesson=pack, rechargement obligatoire d'où `reload`) : bibliothèque d'exemple (les quatre villes), aucun pack au départ.
