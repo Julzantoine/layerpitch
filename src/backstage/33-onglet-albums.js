@@ -318,9 +318,25 @@ async function openAnalyticsEntity(type, id) {
     if (errorEl) { errorEl.hidden = false; errorEl.textContent = tr('analyticsErrorPrefix') + ' ' + (error || ''); }
     return;
   }
+  // Pays et vidéos (admin jusqu'au feu vert) : leur absence n'empêche jamais d'afficher le reste.
+  if (typeof currentUserIsAdmin !== 'undefined' && currentUserIsAdmin && window.LayerPitchAnalytics.getMyAnalyticsExtras) {
+    entity.extras = await window.LayerPitchAnalytics.getMyAnalyticsExtras(type, id, analyticsRange());
+  }
   analyticsSelected = { type, id };
   analyticsEntityData = entity;
   renderAnalyticsEntity();
+}
+
+function analyticsCountryName(code) {
+  if (!code) return tr('analyticsUnknownCountry');
+  try { return new Intl.DisplayNames([currentLang() === 'en' ? 'en' : 'fr'], { type: 'region' }).of(code) || code; } catch (e) { return code; }
+}
+function analyticsExtrasCards(extras) {
+  if (!extras) return '';
+  const countries = (extras.countries || []).map(c => `<li>${escapeHtml(analyticsCountryName(c.country))} <strong>${c.visits}</strong></li>`).join('');
+  const videos = (extras.videos || []).map(v => `<li>${escapeHtml(v.video)} <strong>${escapeHtml(tr('analyticsVideoVisits', { n: v.visits }))}</strong>${v.avgSeconds != null ? ` <span class="hint">${escapeHtml(tr('analyticsVideoAvg', { d: analyticsDuration(v.avgSeconds) }))}</span>` : ''}</li>`).join('');
+  return `<div class="an-card"><div class="an-card-title">${escapeHtml(tr('analyticsCountriesTitle'))}</div><ul class="an-ix">${countries || `<li class="hint">${escapeHtml(tr('analyticsNoItems'))}</li>`}</ul></div>
+    <div class="an-card"><div class="an-card-title">${escapeHtml(tr('analyticsVideosTitle'))}</div><ul class="an-ix">${videos || `<li class="hint">${escapeHtml(tr('analyticsNoVideos'))}</li>`}</ul></div>`;
 }
 
 function renderAnalyticsEntity() {
@@ -362,7 +378,7 @@ function renderAnalyticsEntity() {
   } else {
     proBlocks = `<div class="an-card"><div class="an-locked-box">${analyticsLockedBadge()} <span>${escapeHtml(tr('analyticsProDetailLocked'))}</span></div></div>`;
   }
-  const recent = (e.recentSessions || []).map(s => `<li>${escapeHtml(new Date(s.openedAt).toLocaleString(currentLang() === 'en' ? 'en-GB' : 'fr-FR'))} — ${escapeHtml(s.device || tr('analyticsUnknownDevice'))}${isPro && s.plays != null ? ' — ' + s.plays + ' ' + escapeHtml(tr('analyticsColPlays').toLowerCase()) : ''}</li>`).join('');
+  const recent = (e.recentSessions || []).map(s => `<li>${escapeHtml(new Date(s.openedAt).toLocaleString(currentLang() === 'en' ? 'en-GB' : 'fr-FR'))} — ${escapeHtml(s.device || tr('analyticsUnknownDevice'))}${e.extras && (e.extras.sessionCountries || {})[s.sessionId] ? ' — ' + escapeHtml(analyticsCountryName(e.extras.sessionCountries[s.sessionId])) : ''}${isPro && s.plays != null ? ' — ' + s.plays + ' ' + escapeHtml(tr('analyticsColPlays').toLowerCase()) : ''}</li>`).join('');
   entityEl.innerHTML = `
     <button type="button" class="btn btn-small" id="btnAnalyticsBack">${escapeHtml(tr('analyticsBackToList'))}</button>
     <h3 class="an-entity-title">${escapeHtml(e.entity.name)} <span class="an-type">${escapeHtml(analyticsTypeLabel(e.entity.type))}</span></h3>
@@ -373,7 +389,8 @@ function renderAnalyticsEntity() {
     </div>
     <div class="an-card" data-adv><div class="an-card-title">${escapeHtml(tr('analyticsDevicesTitle'))}</div>${devices}</div>
     ${proBlocks}
-    <div class="an-card" data-adv><div class="an-card-title">${escapeHtml(tr('analyticsRecentSessionsTitle'))}</div><ul class="an-ix">${recent || `<li class="hint">${escapeHtml(tr('analyticsNoItems'))}</li>`}</ul></div>`;
+    ${analyticsExtrasCards(e.extras)}
+    <div class="an-card"${e.extras ? '' : ' data-adv'}><div class="an-card-title">${escapeHtml(tr('analyticsRecentSessionsTitle'))}</div><ul class="an-ix">${recent || `<li class="hint">${escapeHtml(tr('analyticsNoItems'))}</li>`}</ul></div>`;
   overviewEl.hidden = true; entityEl.hidden = false;
   document.getElementById('btnAnalyticsBack').addEventListener('click', () => {
     analyticsSelected = null; analyticsEntityData = null; renderAnalyticsView();

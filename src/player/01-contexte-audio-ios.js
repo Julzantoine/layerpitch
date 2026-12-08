@@ -121,8 +121,8 @@ function trackPublicEvent(name, detail, captureExtra) {
   // Section d'un séquentiel hybride : les statistiques comptent le morceau d'origine.
   if (detail && typeof detail.trackId === 'string' && detail.trackId.includes('~')) detail = Object.assign({}, detail, { trackId: detail.trackId.split('~')[0] });
   captureMark(name, captureExtra ? Object.assign({}, detail, captureExtra) : detail);
+  // Pas de `return` quand Umami manque (bloqueur de publicité) : il empêcherait aussi nos propres statistiques (corrigé le 8/12).
   try {
-    if (!window.umami) return;
     const ctx = window.__lpTrackContext || {};
     // ownerId (identité du compositeur) ajouté le 4 septembre, à part du couple type/id ci-dessus :
     // un id d'AdReel/Pack seul ('main' notamment) n'est unique que PAR compositeur, pas globalement.
@@ -130,7 +130,7 @@ function trackPublicEvent(name, detail, captureExtra) {
     // septembre, tableau de bord compositeur basculé sur un système Postgres propriétaire, voir
     // logAnalyticsEvent ci-dessous) -- conservé ici pour une éventuelle inspection manuelle par
     // compositeur dans son propre tableau de bord Umami, bénéfice mineur mais inoffensif.
-    window.umami.track(name, Object.assign({}, detail, ctx.type ? { [ctx.type]: ctx.id } : {}, ctx.ownerId ? { ownerId: ctx.ownerId } : {}));
+    if (window.umami) window.umami.track(name, Object.assign({}, detail, ctx.type ? { [ctx.type]: ctx.id } : {}, ctx.ownerId ? { ownerId: ctx.ownerId } : {}));
   } catch (e) { /* jamais bloquant */ }
   // Tableau de bord analytique compositeur (chantier du 5 septembre, système Postgres propriétaire --
   // supabase/migrations/20260905010000_composer_analytics_events.sql) : distinct d'Umami ci-dessus.
