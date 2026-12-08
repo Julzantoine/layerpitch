@@ -78,6 +78,7 @@
     const { data, error } = await getClient()
       .from('album_purchases')
       .select('album_id, purchased_at, price_paid, is_test, albums(id, title, illustration, presentation_fr, presentation_en, allow_random)')
+      .is('revoked_at', null) // remboursé ou contesté : plus dans « Mes albums »
       .order('purchased_at', { ascending: false });
     if (error) return { purchases: null, error: error.message };
     return {

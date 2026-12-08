@@ -117,7 +117,7 @@ Deno.serve(async (req) => {
     // bouton, mais un second onglet ou un appel direct permettait de payer deux fois (audit paiements, 8/12). Deux paiements
     // lancés en même temps restent possibles : la vérification ne voit un achat qu'après le passage du webhook.
     const { data: owned, error: ownedError } = await adminClient
-      .from('pack_purchases').select('id').eq('pack_id', packId).eq('studio_id', studioId).limit(1);
+      .from('pack_purchases').select('id').eq('pack_id', packId).eq('studio_id', studioId).is('revoked_at', null).limit(1);
     if (ownedError) throw new Error(ownedError.message);
     if (owned && owned.length) {
       return new Response(JSON.stringify({ error: 'Tu possèdes déjà ce pack.' }), {

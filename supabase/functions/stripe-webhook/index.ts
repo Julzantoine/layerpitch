@@ -276,6 +276,103 @@ async function applyBundleForStudio(adminClient: ReturnType<typeof createClient>
 // ---- Achat d'album partagé (chantier profils et permissions, étape 4b, 28/09) ----
 // Session créée par create-album-checkout-session (metadata.kind = 'album', instantané de la répartition dans
 // metadata.split = « profil|c ou s|parts ; … », commission du palier du vendeur dans metadata.commissionBps).
+// REMBOURSEMENT ou LITIGE (audit paiements du 8/12 ; règle : l'accès est retiré et la part du vendeur reprise). L'achat et ses
+// factures restent en base, marqués revoked_at. Chaque reprise vérifie d'abord ce qui l'a déjà été (case « annuler le
+// transfert » du tableau de bord, renvoi de l'événement). Un échec Stripe remonte : réponse 500, Stripe réessaie.
+// deno-lint-ignore no-explicit-any
+async function revokePurchase(adminClient: any, stripe: Stripe, paymentIntent: string, reason: 'refund' | 'dispute') {
+  const mark = { revoked_at: new Date().toISOString(), revoked_reason: reason };
+  const { data: pack, error: packError } = await adminClient.from('pack_purchases').select('id, revoked_at').eq('stripe_payment_intent_id', paymentIntent).maybeSingle();
+  if (packError) throw new Error(packError.message);
+  if (pack) {
+    if (!pack.revoked_at) {
+      const { error } = await adminClient.from('pack_purchases').update(mark).eq('id', pack.id);
+      if (error) throw new Error(error.message);
+    }
+    // Pack : paiement « à destination », un seul transfert, la commission est rendue avec lui.
+    const intent = await stripe.paymentIntents.retrieve(paymentIntent, { expand: ['latest_charge'] });
+    const charge = intent.latest_charge as Stripe.Charge | null;
+    const transferId = typeof charge?.transfer === 'string' ? charge.transfer : charge?.transfer?.id;
+    if (transferId) {
+      const transfer = await stripe.transfers.retrieve(transferId);
+      if (transfer.amount_reversed < transfer.amount) {
+        await stripe.transfers.createReversal(transferId, { refund_application_fee: true }, { idempotencyKey: `revoke_${paymentIntent}` });
+      }
+    }
+    return;
+  }
+  const { data: album, error: albumError } = await adminClient.from('album_purchases').select('id, revoked_at').eq('stripe_payment_intent_id', paymentIntent).maybeSingle();
+  if (albumError) throw new Error(albumError.message);
+  if (!album) {
+    // Abonnement, ou achat jamais enregistré : rien à retirer ici.
+    console.warn('stripe-webhook : remboursement ou litige sans achat enregistré', paymentIntent);
+    return;
+  }
+  if (!album.revoked_at) {
+    const { error } = await adminClient.from('album_purchases').update(mark).eq('id', album.id);
+    if (error) throw new Error(error.message);
+  }
+  const { data: payouts, error: payoutsError } = await adminClient.from('album_payouts').select('id, status, stripe_transfer_id').eq('album_purchase_id', album.id);
+  if (payoutsError) throw new Error(payoutsError.message);
+  const failures: string[] = [];
+  for (const payout of payouts || []) {
+    if (payout.status === 'reversed') continue;
+    try {
+      if (payout.stripe_transfer_id) {
+        const transfer = await stripe.transfers.retrieve(payout.stripe_transfer_id);
+        if (transfer.amount_reversed < transfer.amount) {
+          await stripe.transfers.createReversal(payout.stripe_transfer_id, {}, { idempotencyKey: `revoke_${paymentIntent}_${payout.id}` });
+        }
+      }
+      const { error } = await adminClient.from('album_payouts').update({ status: 'reversed', error: null }).eq('id', payout.id);
+      if (error) throw new Error(error.message);
+    } catch (err) {
+      failures.push(String((err as Error)?.message || err));
+    }
+  }
+  if (failures.length) throw new Error(`reprise incomplète : ${failures.join(' ; ')}`);
+}
+
+// Litige GAGNÉ : l'accès revient et la part reprise est reversée. Un achat remboursé, lui, ne revient jamais.
+// deno-lint-ignore no-explicit-any
+async function restorePurchase(adminClient: any, stripe: Stripe, paymentIntent: string) {
+  const back = { revoked_at: null, revoked_reason: null };
+  const { data: pack } = await adminClient.from('pack_purchases').select('id, revoked_reason').eq('stripe_payment_intent_id', paymentIntent).maybeSingle();
+  if (pack?.revoked_reason === 'dispute') {
+    const intent = await stripe.paymentIntents.retrieve(paymentIntent, { expand: ['latest_charge'] });
+    const charge = intent.latest_charge as Stripe.Charge | null;
+    const transferId = typeof charge?.transfer === 'string' ? charge.transfer : charge?.transfer?.id;
+    if (transferId) {
+      const transfer = await stripe.transfers.retrieve(transferId);
+      const amount = transfer.amount_reversed - (charge?.application_fee_amount || 0);
+      if (amount > 0) {
+        await stripe.transfers.create({ amount, currency: 'eur', destination: transfer.destination as string, metadata: { restoredFrom: transferId } },
+          { idempotencyKey: `restore_${paymentIntent}` });
+      }
+    }
+    const { error } = await adminClient.from('pack_purchases').update(back).eq('id', pack.id);
+    if (error) throw new Error(error.message);
+    return;
+  }
+  const { data: album } = await adminClient.from('album_purchases').select('id, revoked_reason').eq('stripe_payment_intent_id', paymentIntent).maybeSingle();
+  if (album?.revoked_reason !== 'dispute') return;
+  const { data: payouts } = await adminClient.from('album_payouts').select('id, status, amount_cents, stripe_account_id, stripe_transfer_id').eq('album_purchase_id', album.id);
+  for (const payout of payouts || []) {
+    if (payout.status !== 'reversed') continue;
+    let transferId = payout.stripe_transfer_id;
+    if (transferId && payout.amount_cents > 0) {
+      const transfer = await stripe.transfers.create({ amount: payout.amount_cents, currency: 'eur', destination: payout.stripe_account_id, metadata: { restoredFrom: transferId } },
+        { idempotencyKey: `restore_${paymentIntent}_${payout.id}` });
+      transferId = transfer.id;
+    }
+    // Jamais versé avant le litige : repasse en « failed », un renvoi de l'événement d'achat le versera.
+    const { error } = await adminClient.from('album_payouts').update({ status: transferId ? 'transferred' : 'failed', stripe_transfer_id: transferId }).eq('id', payout.id);
+    if (error) throw new Error(error.message);
+  }
+  const { error } = await adminClient.from('album_purchases').update(back).eq('id', album.id);
+  if (error) throw new Error(error.message);
+}
+
 // 1. album_purchases (idempotent sur stripe_payment_intent_id) ; 2. pour chaque bénéficiaire, seulement ce qui MANQUE : un transfert
 // Stripe par bénéficiaire (source_transaction = le paiement, clé d'idempotence par bénéficiaire), tracé dans
 // album_payouts ; 3. un document (facture ou attestation) par bénéficiaire, pour SA part du prix payé.
@@ -342,11 +439,12 @@ async function handleAlbumPurchase(adminClient: ReturnType<typeof createClient>,
   }
   if (!purchase) {
     // Achat déjà enregistré : on reprend là où le traitement s'était arrêté.
-    const { data: existingPurchase, error: readError } = await adminClient.from('album_purchases').select('id')
+    const { data: existingPurchase, error: readError } = await adminClient.from('album_purchases').select('id, revoked_at')
       .eq('stripe_payment_intent_id', session.payment_intent as string).maybeSingle();
     if (readError || !existingPurchase) {
       return new Response(JSON.stringify({ error: readError?.message || 'purchase not found' }), { status: 500, headers: { 'Content-Type': 'application/json' } });
     }
+    if (existingPurchase.revoked_at) return null; // remboursé ou contesté : plus aucun versement
     purchase = existingPurchase;
   }
 
@@ -717,6 +815,19 @@ Deno.serve(async (req) => {
           status: 500, headers: { 'Content-Type': 'application/json' },
         });
       }
+    }
+  }
+
+  // Remboursement total, litige, litige gagné. Un remboursement PARTIEL (geste commercial) ne retire rien. Une simple demande
+  // d'information de la banque (statut « warning_… ») non plus : aucun argent n'a été repris.
+  if (event.type === 'charge.refunded' || event.type === 'charge.dispute.created' || event.type === 'charge.dispute.closed') {
+    // deno-lint-ignore no-explicit-any
+    const object = event.data.object as any;
+    const paymentIntent = typeof object.payment_intent === 'string' ? object.payment_intent : object.payment_intent?.id;
+    if (paymentIntent) {
+      if (event.type === 'charge.refunded' && object.refunded) await revokePurchase(adminClient, stripe, paymentIntent, 'refund');
+      if (event.type === 'charge.dispute.created' && !String(object.status).startsWith('warning_')) await revokePurchase(adminClient, stripe, paymentIntent, 'dispute');
+      if (event.type === 'charge.dispute.closed' && object.status === 'won') await restorePurchase(adminClient, stripe, paymentIntent);
     }
   }
 

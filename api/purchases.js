@@ -37,6 +37,7 @@
     const { data, error } = await getClient()
       .from('pack_purchases')
       .select('id, pack_id, purchased_at, price_paid, invoice_id, packs(id, title, illustration), invoices!pack_purchases_invoice_id_fkey(id, invoice_number, document_type)')
+      .is('revoked_at', null) // remboursé ou contesté : plus dans la bibliothèque
       .order('purchased_at', { ascending: false });
     if (error) return { purchases: null, error: error.message };
     return {

@@ -71,7 +71,7 @@ Deno.serve(async (req) => {
     if (amount > MAX_PRICE_CENTS) return json({ error: 'Montant trop élevé.' }, 400);
     if (buyerId && album.seller_id === buyerId) return json({ error: 'Tu ne peux pas acheter ton propre album.' }, 400);
     if (buyerId) {
-      const { data: owned } = await adminClient.from('album_purchases').select('id').eq('album_id', albumId).eq('buyer_id', buyerId).limit(1);
+      const { data: owned } = await adminClient.from('album_purchases').select('id').eq('album_id', albumId).eq('buyer_id', buyerId).is('revoked_at', null).limit(1);
       if (owned && owned.length) return json({ error: 'Tu possèdes déjà cet album.' }, 409);
     }
 
