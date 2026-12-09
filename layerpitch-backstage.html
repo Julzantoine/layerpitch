@@ -12,9 +12,9 @@
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
 <script src="https://unpkg.com/wasm-media-encoders@0.7.0/dist/umd/WasmMediaEncoder.min.js" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796844305634">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796846584525">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&display=swap">
-<link rel="stylesheet" href="layerpitch-logo.css?v=1796844305634">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1796846584525">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -392,7 +392,8 @@
   .video-versioning-chip.st-changes_requested { border-color: #d9822b; color: #d9822b; }
   .video-versioning-chip.st-approved { border-color: #3a9d6a; color: #3a9d6a; }
 
-  .backstage-layout { display: flex; gap: 28px; align-items: flex-start; margin-top: 20px; }
+  /* margin-bottom : les cadres du bas de page (Apparence, Panneau admin) ne collent plus au contenu (9/12). */
+  .backstage-layout { display: flex; gap: 28px; align-items: flex-start; margin-top: 20px; margin-bottom: 48px; }
   /* Barre de gauche : fixe sous la barre d'actions, et elle défile TOUTE SEULE quand elle est plus haute que l'écran (7/10) -- sinon
      ses derniers éléments (Studio, Commun...) restaient hors de portée pendant que la page défilait derrière. */
   .backstage-sidebar { width: 196px; flex-shrink: 0; position: sticky; top: 84px; max-height: calc(100vh - 104px); overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin; background: var(--bg-sidebar); border-radius: 10px; padding: 16px 14px; }
@@ -1267,7 +1268,7 @@
     .page-top-row { flex-direction: column; align-items: stretch; gap: 10px; position: static; margin: -4px 0 0; }
     .page-top-row h1 { font-size: 18px; }
     .global-actions-bar { flex-wrap: wrap; flex-shrink: 1; gap: 8px; }
-    .backstage-layout { flex-direction: column; align-items: stretch; gap: 14px; margin-top: 12px; }
+    .backstage-layout { flex-direction: column; align-items: stretch; gap: 14px; margin-top: 12px; margin-bottom: 28px; }
     /* La barre de gauche « s'éclate » : la carte « AdReel en édition » reste en haut, le contenu vient juste après, et les autres entrées
        (Compte, Studio, Commun…) descendent sous le contenu ; le bouton « Menu » (en bas à droite) y ramène, un clic sur une entrée remonte au contenu. */
     .backstage-sidebar { display: contents; }
@@ -2519,41 +2520,6 @@
     <div id="backstageAppearanceHost"></div>
   </fieldset>
 
-  <fieldset id="panelAdminTools" hidden>
-    <details>
-      <summary data-i18n="adminToolsLegend">Outils de test</summary>
-      <div class="actions"><button class="btn" id="btnLoad" data-i18n="reloadDataBtn">Recharger depuis la base (écrase les modifs en cours)</button></div>
-    </details>
-  </fieldset>
-
-  <fieldset id="panelPgWrite" hidden>
-    <details>
-      <summary>Connexion (lien magique)</summary>
-      <div class="hint">
-        Connexion de secours au compte compositeur, pour ce navigateur. La connexion normale passe par
-        bienvenue.html ; la publication écrit toujours dans la base (plus aucune écriture GitHub depuis le 24/09).
-      </div>
-      <div id="pgAuthStatus" style="font-size:12px;color:var(--text-dim);margin-top:8px;">Non connecté.</div>
-      <div class="row" style="margin-top:8px;">
-        <div><label>Email</label><input type="email" id="pgAuthEmail" placeholder="toi@exemple.com"></div>
-      </div>
-      <div class="actions">
-        <button class="btn" id="btnPgSendMagicLink" type="button">Envoyer le lien magique</button>
-        <button class="btn" id="btnPgSignOut" type="button" style="display:none;">Se déconnecter</button>
-      </div>
-      <div class="row" style="margin-top:8px;">
-        <div><label>Code reçu par email (si lien magique lu sur un autre appareil)</label><input type="text" id="pgAuthCode" placeholder="12345678" inputmode="numeric" autocomplete="one-time-code"></div>
-      </div>
-      <div class="actions">
-        <button class="btn" id="btnPgVerifyCode" type="button">Valider le code</button>
-      </div>
-    </details>
-  </fieldset>
-
-
-
-
-
   <fieldset id="panelAdminLink" hidden>
     <legend>Panneau admin</legend>
     <div class="hint">
@@ -2763,23 +2729,23 @@
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1796844305634"></script>
-<script src="layerpitch-i18n.js?v=1796844305634"></script>
-<script src="layerpitch-import-engine.js?v=1796844305634"></script>
-<script src="layerpitch-appearance.js?v=1796844305634"></script>
-<script src="layerpitch-font-picker.js?v=1796844305634"></script>
-<script src="layerpitch-album-shared.js?v=1796844305634"></script>
-<script src="layerpitch-album-editor.js?v=1796844305634"></script>
-<script src="layerpitch-shell.js?v=1796844305634"></script>
-<script src="layerpitch-social-icons.js?v=1796844305634"></script>
-<script src="layerpitch-notify.js?v=1796844305634"></script>
-<script src="layerpitch-image-resize.js?v=1796844305634"></script>
-<script src="layerpitch-version-check.js?v=1796844305634"></script>
-<script src="layerpitch-guide.js?v=1796844305634"></script>
-<script src="layerpitch-lesson-previews.js?v=1796844305634"></script>
-<script src="layerpitch-help.js?v=1796844305634"></script>
-<script src="player.js?v=1796844305634"></script>
-<script src="layerpitch-review-state.js?v=1796844305634"></script>
+<script src="layerpitch-tuto.js?v=1796846584525"></script>
+<script src="layerpitch-i18n.js?v=1796846584525"></script>
+<script src="layerpitch-import-engine.js?v=1796846584525"></script>
+<script src="layerpitch-appearance.js?v=1796846584525"></script>
+<script src="layerpitch-font-picker.js?v=1796846584525"></script>
+<script src="layerpitch-album-shared.js?v=1796846584525"></script>
+<script src="layerpitch-album-editor.js?v=1796846584525"></script>
+<script src="layerpitch-shell.js?v=1796846584525"></script>
+<script src="layerpitch-social-icons.js?v=1796846584525"></script>
+<script src="layerpitch-notify.js?v=1796846584525"></script>
+<script src="layerpitch-image-resize.js?v=1796846584525"></script>
+<script src="layerpitch-version-check.js?v=1796846584525"></script>
+<script src="layerpitch-guide.js?v=1796846584525"></script>
+<script src="layerpitch-lesson-previews.js?v=1796846584525"></script>
+<script src="layerpitch-help.js?v=1796846584525"></script>
+<script src="player.js?v=1796846584525"></script>
+<script src="layerpitch-review-state.js?v=1796846584525"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -3150,13 +3116,13 @@ async function setAdminPreviewTier(tier) {
   // est mémorisé côté serveur, il survit au rechargement.
   location.reload();
 }
-// Masque les panneaux de debug/admin (outils de test, connexion de secours, invitation testeur,
+// Masque les panneaux de debug/admin (invitation testeur,
 // lien vers le panneau admin) pour tout compte non-admin -- trouvé le 4 septembre, jamais
 // filtré jusqu'ici (seule la liste d'emails Cloudflare Access limitait qui atteint la page du
 // tout, docs/infrastructure.md). Confort d'affichage uniquement, comme dans admin.html : la vraie
 // barrière reste is_admin() côté serveur (RPC SECURITY DEFINER, RLS) sur chaque action, jamais
 // cette vérification client seule.
-const ADMIN_ONLY_PANEL_IDS = ['panelAdminTools', 'panelPgWrite', 'panelAdminLink', 'adminPreviewMenuWrap', 'appAdminTierOverrideWrap', 'accountMenuDemo'];
+const ADMIN_ONLY_PANEL_IDS = ['panelAdminLink', 'adminPreviewMenuWrap', 'appAdminTierOverrideWrap', 'accountMenuDemo'];
 // La bibliothèque vidéo / capture (navItemVideoLibrary, panelVideoLibrary) avait été ouverte à tout
 // compositeur connecté le 16 septembre (voir
 // supabase/migrations/20260916040000_open_capture_video_to_composers.sql, toujours en place côté
@@ -3342,18 +3308,6 @@ async function renderAdminOnlyPanels(session) {
   if (typeof renderPacks === 'function') renderPacks(); // prix et catalogue abonnés : droits lus dans la matrice
 }
 // Demandes d'accès, invitation des testeurs, invitations envoyées et feux verts : déplacés dans le panneau admin (admin.html, 10/10).
-function renderPgAuthStatus(session) {
-  const el = document.getElementById('pgAuthStatus');
-  const signOutBtn = document.getElementById('btnPgSignOut');
-  if (!el) return;
-  if (session && session.user) {
-    el.textContent = 'Connecté en tant que ' + session.user.email;
-    if (signOutBtn) signOutBtn.style.display = '';
-  } else {
-    el.textContent = 'Non connecté.';
-    if (signOutBtn) signOutBtn.style.display = 'none';
-  }
-}
 // Libellés courts, même mapping que planLabel() dans mon-compte.html -- pas mutualisé dans un
 // module partagé pour un objet de trois entrées utilisé à un seul endroit ici.
 const ACCOUNT_MENU_PLAN_LABELS = { free: 'Free', starter: 'Starter', pro: 'Pro' };
@@ -3552,42 +3506,8 @@ function initInboxBellUi() {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dropdown.hidden) closeMenu(); });
 }
 async function initPgAuthUi() {
-  const sendBtn = document.getElementById('btnPgSendMagicLink');
-  const signOutBtn = document.getElementById('btnPgSignOut');
-  if (!sendBtn) return;
-  sendBtn.addEventListener('click', async () => {
-    const email = document.getElementById('pgAuthEmail').value.trim();
-    if (!email) { window.LayerPitchNotify.info('Renseigne ton email.'); return; }
-    sendBtn.disabled = true;
-    try {
-      await loadPostgresReadScripts();
-      const { ok, error } = await window.LayerPitchAuth.signInWithMagicLink(email, window.location.href);
-      if (ok) window.LayerPitchNotify.success('Lien envoyé — vérifie ta boîte mail.'); else window.LayerPitchNotify.error('Erreur : ' + error);
-    } catch (e) { window.LayerPitchNotify.error('Erreur : ' + e.message); }
-    sendBtn.disabled = false;
-  });
-  const verifyCodeBtn = document.getElementById('btnPgVerifyCode');
-  if (verifyCodeBtn) {
-    verifyCodeBtn.addEventListener('click', async () => {
-      const email = document.getElementById('pgAuthEmail').value.trim();
-      const code = document.getElementById('pgAuthCode').value.trim();
-      if (!email || !code) { window.LayerPitchNotify.info('Renseigne ton email et le code reçu.'); return; }
-      verifyCodeBtn.disabled = true;
-      try {
-        await loadPostgresReadScripts();
-        const { ok, error } = await window.LayerPitchAuth.verifyEmailOtp(email, code);
-        if (!ok) window.LayerPitchNotify.error('Erreur : ' + error);
-      } catch (e) { window.LayerPitchNotify.error('Erreur : ' + e.message); }
-      verifyCodeBtn.disabled = false;
-    });
-  }
-  if (signOutBtn) {
-    signOutBtn.addEventListener('click', async () => {
-      await loadPostgresReadScripts();
-      await window.LayerPitchAuth.signOut();
-      window.location.replace('bienvenue.html');
-    });
-  }
+  // Blocs « Outils de test » et « Connexion (lien magique) » retirés le 9/12 : la connexion passe par bienvenue.html,
+  // la déconnexion par le menu du compte.
   // Presets de période + période personnalisée du tableau de bord Analytics (refonte du 23
   // septembre). Un preset plus long que la rétention du palier est grisé (cadenas) et ne fait rien.
   document.querySelectorAll('#analyticsPresets .analytics-preset').forEach(btn => {
@@ -3625,7 +3545,7 @@ async function initPgAuthUi() {
   await loadPostgresReadScripts();
   if (window.LayerPitchAuth) {
     window.LayerPitchAuth.onAuthStateChange((_event, session) => {
-      renderPgAuthStatus(session); refreshMyComposerHandle(session); renderSubscriptionPanel(session);
+      refreshMyComposerHandle(session); renderSubscriptionPanel(session);
       renderAdminOnlyPanels(session); renderAccountMenu(session); renderInboxBell(session);
     });
   }
@@ -17291,14 +17211,6 @@ async function loadData(silent) {
 // Premier chargement, puis proposition de reprendre un brouillon non publié (voir « Brouillon automatique » ci-dessous).
 backstageAuthGateReady.then(async (authOk) => { if (authOk) { await loadData(true); await offerDraftRestore(); } });
 
-document.getElementById('btnLoad').addEventListener('click', async () => {
-  if (hasUnsavedEdits) {
-    const proceed = await window.LayerPitchNotify.confirm(tr('reloadConfirm'), { danger: true });
-    if (!proceed) return;
-    await clearDraft(); // recharger = abandonner les modifications non publiées, brouillon compris
-  }
-  loadData(false);
-});
 
 /* ---------------- Brouillon automatique (27/09) ----------------
  * Avant : une modification non publiée (réglage, trigger, fichier choisi…) disparaissait au rechargement ou à un

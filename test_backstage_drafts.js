@@ -1,7 +1,7 @@
 // Brouillon automatique du Backstage (27/09) : les modifications non publiées survivent à un rechargement ou à un
 // plantage de l'onglet. Vérifie le vrai code extrait de layerpitch-backstage.html : l'encodage (fichiers remplacés par
 // une référence et rendus à l'identique, Map/Set conservés, fonctions écartées), et le branchement (proposition de
-// reprise après le premier chargement, effacement à la publication et au rechargement volontaire, enregistrement
+// reprise après le premier chargement, effacement à la publication, enregistrement
 // seulement quand il y a des modifications). Le cycle complet avec la vraie base du navigateur (IndexedDB) a été vérifié
 // dans Chromium le 27/09 (changelog [2026-09-27e]).
 const fs = require('fs');
@@ -43,7 +43,7 @@ vm.runInContext('const draftFileIds = new WeakMap(); let draftFileSeq = 0;\n' + 
   // Branchement dans la page
   check('premier chargement puis proposition de reprise', /await loadData\(true\); await offerDraftRestore\(\);/.test(html));
   check('publication réussie : brouillon effacé', /hasUnsavedEdits = false;\s*clearDraft\(\);/.test(html));
-  check('rechargement volontaire : brouillon effacé', /if \(!proceed\) return;\s*await clearDraft\(\);/.test(html));
+  // Le bouton « Recharger depuis la base » (bloc « Outils de test ») a été retiré le 9/12 : plus de rechargement volontaire à vérifier.
   check('enregistrement seulement avec des modifications non publiées', /setInterval\(\(\) => \{ if \(hasUnsavedEdits\) saveDraftNow\(\); \}/.test(html));
   check('aucune écriture avant la décision « reprendre / ignorer »', /draftDecisionPending\) return;/.test(html) && /finally \{\s*draftDecisionPending = false;/.test(html));
   check('brouillon rangé par compte', /st\.put\(\{ v: 2, savedAt: Date\.now\(\), baselinePublishedAt: loadedPublishedAt, state: json \}, loadedComposerId\)/.test(html));

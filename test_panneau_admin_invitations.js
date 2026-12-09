@@ -16,7 +16,8 @@ const { JSDOM } = require('jsdom');
   }
   check('Backstage : plus de code d\'invitation ni de feux verts', !/renderAccessRequestsList|renderInvitesSentList|toggleFeatureFlag|set_feature_released/.test(backstage));
   check('Backstage : le lien vers le panneau admin reste (réservé aux admins)', backstage.includes('id="panelAdminLink"') && /ADMIN_ONLY_PANEL_IDS = \[[^\]]*'panelAdminLink'/.test(src));
-  check('Backstage : le bouton « Recharger depuis la base » reste', backstage.includes('id="btnLoad"'));
+  // Blocs « Outils de test » et « Connexion (lien magique) » retirés le 9/12 (connexion par bienvenue.html, déconnexion par le menu du compte).
+  check('Backstage : plus de blocs « Outils de test » ni « Connexion (lien magique) »', !/id="(panelAdminTools|panelPgWrite|btnLoad|btnPgSendMagicLink)"/.test(backstage));
 
   // ---- Le panneau admin
   const html = read('admin.html');

@@ -345,12 +345,4 @@ async function loadData(silent) {
 // Premier chargement, puis proposition de reprendre un brouillon non publié (voir « Brouillon automatique » ci-dessous).
 backstageAuthGateReady.then(async (authOk) => { if (authOk) { await loadData(true); await offerDraftRestore(); } });
 
-document.getElementById('btnLoad').addEventListener('click', async () => {
-  if (hasUnsavedEdits) {
-    const proceed = await window.LayerPitchNotify.confirm(tr('reloadConfirm'), { danger: true });
-    if (!proceed) return;
-    await clearDraft(); // recharger = abandonner les modifications non publiées, brouillon compris
-  }
-  loadData(false);
-});
 
