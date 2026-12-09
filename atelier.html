@@ -8,8 +8,8 @@
 <base href="/">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="atelierPageTitle">LayerPitch — Atelier vidéo</title>
-<link rel="stylesheet" href="player.css?v=1796828017428">
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796828017428">
+<link rel="stylesheet" href="player.css?v=1796842494513">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796842494513">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 
@@ -619,8 +619,8 @@
 
   /* En-tête de piste à la Logic (13/11, admin) : nom qui s'abrège, commandes toujours visibles, colonne redimensionnable, menu clic droit. */
   .vct-lane-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .vct-ctl { display: inline-flex; align-items: center; gap: 3px; margin-left: 4px; flex-shrink: 0; }
-  .vct-cbtn { border: 1px solid #3a3a3a; background: #202020; color: #9a9a9a; border-radius: 3px; padding: 0 4px; font-size: 9px; line-height: 14px; cursor: pointer; text-transform: none; letter-spacing: 0; }
+  .vct-ctl { display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; flex-shrink: 0; }
+  .vct-cbtn { border: 1px solid #444; background: #262626; color: #b5b5b5; border-radius: 4px; min-width: 22px; padding: 0 5px; font-size: 12px; line-height: 20px; cursor: pointer; text-transform: none; letter-spacing: 0; }
   .vct-cbtn:hover { color: #fff; border-color: #666; }
   .vct-cm.on { background: #2f80c0; border-color: #2f80c0; color: #fff; }
   .vct-cs.on { background: #d8a82a; border-color: #d8a82a; color: #1a1a1a; }
@@ -641,6 +641,12 @@ body.lp-ui-simple [data-adv], body.lp-ui-simple .vct-track-group-head { display:
 /* Réouverture d'un projet : chargement seul. */
 #videoCaptureDialog.is-loading :is(.video-capture-montage-note, .video-test-dialog-hint, .video-capture-dropzone, .video-capture-library-row) { display: none; }
 #videoCaptureDialog.is-loading .video-capture-library-pick { margin-top: 0; padding-top: 0; border-top: 0; }
+
+  /* Poignée de la colonne des noms (13/11, reprise 09/12) : un trait toujours visible sur le coin de la règle, bleu au survol du bord. */
+  .vct-ruler-corner[data-grip]::after { content: ''; position: absolute; right: 1px; top: 3px; bottom: 3px; width: 3px; border-radius: 2px; background: #3a3a3a; }
+  .vct-col-resize .vct-ruler-corner[data-grip]::after { background: #2f80c0; }
+  /* Menu des versions inactif (prise en cours / opération en cours) : grisé, l'info-bulle dit pourquoi. */
+  .video-alt-select:disabled { opacity: .45; cursor: not-allowed; }
 </style>
 </head>
 <body>
@@ -692,21 +698,21 @@ body.lp-ui-simple [data-adv], body.lp-ui-simple .vct-track-group-head { display:
 </dialog>
 
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-i18n.js?v=1796828017428"></script>
-<script src="layerpitch-help.js?v=1796828017428"></script>
-<script src="layerpitch-help-engine.js?v=1796828017428"></script>
-<script src="layerpitch-notify.js?v=1796828017428"></script>
-<script src="layerpitch-image-resize.js?v=1796828017428"></script>
-<script src="layerpitch-version-check.js?v=1796828017428"></script>
-<script src="public-page.js?v=1796828017428"></script>
-<script src="player.js?v=1796828017428"></script>
-<script src="capture-plan.js?v=1796828017428"></script>
-<script src="capture-render.js?v=1796828017428"></script>
-<script src="capture-retarget.js?v=1796828017428"></script>
-<script src="layerpitch-av-sync.js?v=1796828017428"></script>
-<script src="capture-versioning.js?v=1796828017428"></script>
-<script src="layerpitch-guide.js?v=1796828017428"></script>
-<script src="atelier-lecons.js?v=1796828017428"></script>
+<script src="layerpitch-i18n.js?v=1796842494513"></script>
+<script src="layerpitch-help.js?v=1796842494513"></script>
+<script src="layerpitch-help-engine.js?v=1796842494513"></script>
+<script src="layerpitch-notify.js?v=1796842494513"></script>
+<script src="layerpitch-image-resize.js?v=1796842494513"></script>
+<script src="layerpitch-version-check.js?v=1796842494513"></script>
+<script src="public-page.js?v=1796842494513"></script>
+<script src="player.js?v=1796842494513"></script>
+<script src="capture-plan.js?v=1796842494513"></script>
+<script src="capture-render.js?v=1796842494513"></script>
+<script src="capture-retarget.js?v=1796842494513"></script>
+<script src="layerpitch-av-sync.js?v=1796842494513"></script>
+<script src="capture-versioning.js?v=1796842494513"></script>
+<script src="layerpitch-guide.js?v=1796842494513"></script>
+<script src="atelier-lecons.js?v=1796842494513"></script>
 <script>
 const { escapeHtml, linkify, renderTracksBlock, setupContrastToggle, setupNightModeToggle, section } = window.LayerPlayerCore;
 
@@ -1340,8 +1346,9 @@ function renderCaptureTimeline(container, events, editable, onChange, laneOverri
   // « ✕ » sur le nom d'un morceau (10/11) : retire la piste de CETTE version (ses blocs aussi, après confirmation).
   const escH = x => window.LayerPlayerCore.escapeHtml(x);
   const removeTrackBtn = key => {
-    if (!(editable && key.indexOf('track:') === 0)) return '';
-    const id = key.slice(6);
+    const isSfx = key.indexOf('sfx:') === 0;
+    if (!(editable && (key.indexOf('track:') === 0 || (isSfx && adminHdr)))) return ''; // un Sfx n'a ses commandes que dans l'en-tête avancé (admin)
+    const id = isSfx ? key : key.slice(6); // un Sfx garde son préfixe « sfx: » : c'est sa clé de mix et de retrait
     if (!adminHdr) return `<button type="button" class="vct-track-remove" data-remove-track="${escH(id)}" title="${escH(tr('captureTrackRemoveTitle'))}" aria-label="${escH(tr('captureTrackRemoveTitle'))}">✕</button>`;
     const m = mixMap[id] || {};
     const b = (cls, attr, label, title, on) => `<button type="button" class="vct-cbtn ${cls}${on ? ' on' : ''}" ${attr}="${escH(id)}" title="${escH(title)}" aria-label="${escH(title)}" aria-pressed="${on ? 'true' : 'false'}">${label}</button>`;
@@ -1409,6 +1416,8 @@ function renderCaptureTimeline(container, events, editable, onChange, laneOverri
     });
     // Et les Sfx rattachés au pack lui-même (05/11, pack « Joris » : 3 Sfx au pack, aucun sur ses morceaux -> frise sans Sfx).
     (capturePackLibrary().sfxLibrary || []).forEach(s => { if (!sfxGroups[s.id]) sfxGroups[s.id] = { 0: [] }; });
+    // Sfx retirés de cette version (✕ sur sa ligne) : ils ne reviennent pas en piste vide.
+    Object.keys(sfxGroups).forEach(sid => { if (laneLayout.hidden.indexOf('sfx:' + sid) >= 0 && !stingerEvents.some(e => e.detail.sfxId === sid)) delete sfxGroups[sid]; });
   }
   let lanesHtml = '';
   // Même ordre fixe pour les Sfx : celui de la bibliothèque du pack, qu'ils soient joués ou non.
@@ -1676,7 +1685,7 @@ function renderCaptureTimeline(container, events, editable, onChange, laneOverri
   container.insertAdjacentHTML('beforeend', `
     <div class="vct-scroll">
     <div class="vct-body" style="width:${(zoom * 100).toFixed(3)}%">
-    <div class="vct-ruler-corner"></div>
+    <div class="vct-ruler-corner"${adminHdr ? ' data-grip' : ''}></div>
     <div class="vct-ruler">${ticksHtml}</div>
     <div class="vct-lanes">${lanesHtml}</div>
     <div class="vct-markers">${markersHtml}</div>
@@ -1727,7 +1736,20 @@ function renderCaptureTimeline(container, events, editable, onChange, laneOverri
     else setZoom(zoom * (k === 'in' ? 2 : 0.5));
   };
   // Retirer une piste : une piste vide disparaît de l'affichage de cette version ; avec des blocs, il faut confirmer (ils sont supprimés, annulable).
+  async function removeSfxById(key) {
+    if (videoCaptureState) return;
+    const sid = key.slice(4);
+    const mine = events.filter(e => e.name === 'stinger_play' && e.detail && e.detail.sfxId === sid);
+    const name = (findCaptureSfx(sid) || {}).title || sid;
+    if (mine.length && !await window.LayerPitchNotify.confirm(tr('captureTrackRemoveConfirm').replace('{n}', String(mine.length)).replace('{name}', name), { okLabel: tr('captureTrackRemoveOk'), danger: true })) return;
+    mine.forEach(e => { const i = events.indexOf(e); if (i >= 0) events.splice(i, 1); });
+    if (laneLayout.hidden.indexOf(key) === -1) laneLayout.hidden.push(key);
+    // Le muet / volume restent : un Sfx aussi joué par un événement (hors frise) ne doit pas revenir à pleine voix. Le solo, lui, tombe (sinon il ferait taire tout le reste sans bouton pour l'enlever).
+    if (mixMap[key]) setMix(key, { solo: false });
+    changed();
+  }
   async function removeTrackById(id) {
+    if (id.indexOf('sfx:') === 0) return removeSfxById(id);
     if (videoCaptureState) return;
     const mine = events.filter(e => e.detail && e.detail.trackId === id);
     if (mine.length && !await window.LayerPitchNotify.confirm(tr('captureTrackRemoveConfirm').replace('{n}', String(mine.length)).replace('{name}', (findCaptureTrack(id) || {}).title || id), { okLabel: tr('captureTrackRemoveOk'), danger: true })) return;
@@ -1803,13 +1825,31 @@ function renderCaptureTimeline(container, events, editable, onChange, laneOverri
     window.LayerPitchNotify.success(tr('captureTrackReplaced').replace('{from}', (findCaptureTrack(srcId) || {}).title || srcId).replace('{to}', (dst || {}).title || dstId)
       + (res.notes.length ? '\n' + res.notes.map(replaceNoteText).join('\n') : ''));
   }
+  // « ⇄ » sur un Sfx : tous ses déclenchements passent au Sfx choisi (même moteur ; la variation suit la règle de tirage du nouveau Sfx).
+  async function replaceSfx(srcKey, dstId) {
+    const srcId = srcKey.slice(4);
+    const res = window.LayerCaptureRetarget.retarget(events, { tracks: {}, sfx: { [srcId]: dstId } }, {
+      findTrack: findCaptureTrack, findSfx: findCaptureSfx, fileDuration: () => null,
+    });
+    events.splice(0, events.length, ...res.events);
+    const dk = 'sfx:' + dstId;
+    if (laneLayout.hidden.indexOf(srcKey) === -1) laneLayout.hidden.push(srcKey);
+    const h = laneLayout.hidden.indexOf(dk); if (h >= 0) laneLayout.hidden.splice(h, 1);
+    if (mixMap[srcKey]) { mixMap[dk] = Object.assign({}, mixMap[srcKey]); setMix(srcKey, { solo: false }); } // M / S / volume suivent le nouveau Sfx ; l'ancien garde muet / volume (ses déclenchements d'événement)
+    changed();
+    window.LayerPitchNotify.success(tr('captureTrackReplaced').replace('{from}', (findCaptureSfx(srcId) || {}).title || srcId).replace('{to}', (findCaptureSfx(dstId) || {}).title || dstId)
+      + (res.notes.length ? '\n' + res.notes.map(replaceNoteText).join('\n') : ''));
+  }
   function openReplaceDialog(srcId) {
     if (!editable || videoCaptureState || !window.LayerCaptureRetarget) return;
-    const src = findCaptureTrack(srcId);
+    const isSfx = srcId.indexOf('sfx:') === 0;
+    const src = isSfx ? findCaptureSfx(srcId.slice(4)) : findCaptureTrack(srcId);
     const L = window.__lpCaptureLibrary || {};
     const esc = window.LayerPlayerCore.escapeHtml;
-    const used = new Set(events.map(e => e.detail && e.detail.trackId).filter(Boolean));
-    const rows = (L.library || []).filter(t => t.id !== srcId && !used.has(t.id)).map(t => {
+    const used = new Set(events.map(e => e.detail && (isSfx ? e.detail.sfxId : e.detail.trackId)).filter(Boolean));
+    const rows = isSfx
+      ? (L.sfxLibrary || []).filter(t => t.id !== srcId.slice(4) && !used.has(t.id) && (t.alternatives || []).some(a => a.file || a.localFile || a.localUrl)).map(t => ({ t: Object.assign({}, t, { mode: 'Sfx' }), ok: true, why: '' }))
+      : (L.library || []).filter(t => t.id !== srcId && !used.has(t.id)).map(t => {
       const cmp = window.LayerCaptureRetarget.compareTracks(src, t);
       return { t, ok: cmp.compatible, why: cmp.issues.filter(i => i.severity === 'block').map(i => tr('versioningIssue_' + i.code)).join(', ') };
     });
@@ -1826,7 +1866,7 @@ function renderCaptureTimeline(container, events, editable, onChange, laneOverri
         (ok.length ? `<div class="vct-add-group">${esc(tr('captureTrackReplaceOk'))}</div>` + ok.map(item).join('') : `<div class="vct-add-none">${esc(tr('captureTrackReplaceNone'))}</div>`)
         + (off.length ? `<div class="vct-add-group">${esc(tr('captureTrackReplaceOff'))}</div>` + off.map(item).join('') : '');
     };
-    dlg.innerHTML = `<form method="dialog" class="video-test-form"><div class="video-test-dialog-title">${esc(tr('captureTrackReplaceDialog').replace('{name}', (src || {}).title || srcId))}</div>
+    dlg.innerHTML = `<form method="dialog" class="video-test-form"><div class="video-test-dialog-title">${esc(tr('captureTrackReplaceDialog').replace('{name}', (src || {}).title || srcId.replace(/^sfx:/, '')))}</div>
       <input type="search" id="vctRepQuery" class="video-capture-title-input" placeholder="${esc(tr('captureTrackAddSearch'))}" style="width:100%">
       <div id="vctRepList" class="vct-add-list"></div>
       <div class="video-test-dialog-actions"><button type="button" class="video-test-btn-secondary" value="cancel">${esc(tr('cancel'))}</button></div></form>`;
@@ -1839,7 +1879,7 @@ function renderCaptureTimeline(container, events, editable, onChange, laneOverri
       if (!it) return;
       const id = it.dataset.repId;
       dlg.close();
-      replaceTrack(srcId, id);
+      if (isSfx) replaceSfx(srcId, id); else replaceTrack(srcId, id);
     });
     dlg.addEventListener('close', () => dlg.remove());
     dlg.showModal();
@@ -3233,6 +3273,55 @@ function wireAtelierFullscreenButtons(root) {
   syncAtelierFullscreenButtons();
 }
 
+// Listes déroulantes de la fenêtre détachée (13/11, retour de Jules-Antoine : « rien ne se passe quand je clique sur le menu des versions ») :
+// la liste NATIVE du navigateur ne s'ouvre pas pour un élément déplacé dans une autre fenêtre. On la remplace par un menu dessiné dans la
+// page (comme le clic droit de la frise) : même <select> derrière, valeur posée puis « change » émis, donc aucun gestionnaire à réécrire.
+function openDomSelectMenu(sel, win) {
+  const doc = win.document;
+  doc.querySelectorAll('.lp-selmenu').forEach(m => m.remove());
+  const r = sel.getBoundingClientRect();
+  const below = win.innerHeight - r.bottom - 12, above = r.top - 12;
+  const menu = doc.createElement('div');
+  menu.className = 'lp-selmenu';
+  const down = below >= 180 || below >= above;
+  menu.style.cssText = 'position:fixed;left:' + Math.max(4, r.left) + 'px;' + (down ? 'top:' + (r.bottom + 2) + 'px;' : 'bottom:' + (win.innerHeight - r.top + 2) + 'px;')
+    + 'min-width:' + r.width + 'px;max-width:' + Math.max(240, win.innerWidth - 16) + 'px;max-height:' + Math.max(120, down ? below : above) + 'px;overflow:auto;z-index:100000;background:#1c1c1c;border:1px solid #444;'
+    + 'border-radius:6px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.5);font:inherit;font-size:13px;color:#e6e6e6;';
+  Array.from(sel.options).forEach(o => {
+    const el = doc.createElement(o.disabled ? 'div' : 'button');
+    if (!o.disabled) el.type = 'button';
+    el.textContent = o.textContent;
+    el.style.cssText = 'display:block;width:100%;text-align:left;font:inherit;padding:6px 10px;border:0;border-radius:4px;white-space:nowrap;'
+      + (o.disabled ? 'color:#666;cursor:default;' : 'background:' + (o.value === sel.value ? '#1f3a52' : 'transparent') + ';color:inherit;cursor:pointer;');
+    if (!o.disabled) {
+      el.addEventListener('mouseenter', () => { el.style.background = '#2a2a2a'; });
+      el.addEventListener('mouseleave', () => { el.style.background = o.value === sel.value ? '#1f3a52' : 'transparent'; });
+      el.addEventListener('click', () => { close(); sel.value = o.value; sel.dispatchEvent(new win.Event('change', { bubbles: true })); });
+    }
+    menu.appendChild(el);
+  });
+  const close = () => { menu.remove(); doc.removeEventListener('pointerdown', away, true); doc.removeEventListener('keydown', esc, true); };
+  const away = e => { if (!menu.contains(e.target)) close(); };
+  const esc = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+  doc.body.appendChild(menu);
+  doc.addEventListener('pointerdown', away, true);
+  doc.addEventListener('keydown', esc, true);
+}
+function installDetachedSelectMenus(win) {
+  const doc = win.document;
+  doc.addEventListener('mousedown', ev => {
+    const sel = ev.target.closest && ev.target.closest('select');
+    if (!sel || sel.disabled || sel.multiple || ev.button !== 0) return;
+    ev.preventDefault();
+    openDomSelectMenu(sel, win);
+  }, true);
+  doc.addEventListener('keydown', ev => {
+    if ((ev.key !== 'Enter' && ev.key !== ' ') || !ev.target || ev.target.tagName !== 'SELECT' || ev.target.disabled) return;
+    ev.preventDefault();
+    openDomSelectMenu(ev.target, win);
+  }, true);
+}
+
 // Déplace le VRAI contenu du panneau (pas une copie) dans une fenêtre séparée -- conserve tous les
 // écouteurs déjà posés dessus (bouton d'enregistrement, glisser sur la frise, etc.), puisque déplacer
 // un nœud DOM via appendChild ne détruit jamais ses écouteurs. Les feuilles <style> de la page sont
@@ -3252,6 +3341,8 @@ function detachCapturePanel() {
   wrapper.style.cssText = 'max-width:none;width:100%;';
   while (panel.firstChild) wrapper.appendChild(panel.firstChild); // déplace les vrais nœuds, pas une copie
   win.document.body.appendChild(wrapper);
+  installDetachedSelectMenus(win);
+  win.document.addEventListener('click', atelierRefreshClick); // le « ↻ » du panneau détaché : l'écouteur de la page est dans l'autre fenêtre
   panel.classList.remove('active');
   document.body.classList.remove('video-panel-active');
   // Fermeture de la fenêtre détachée PAR L'UTILISATEUR (croix du navigateur, pas notre bouton ✕, qui
@@ -3582,7 +3673,8 @@ function openCapturePanel(file, opts) {
     if (kind !== 'view') historyPush();
     syncHistoryButtons();
     setExportButtonsDisabled(lastEvents.length === 0);
-    const sig = JSON.stringify(lastEvents);
+    // Le mix (M / S / volume, morceaux et Sfx) fait partie du son : le changer jette aussi la musique calculée et coupe l'écoute.
+    const sig = JSON.stringify(lastEvents) + '|' + JSON.stringify((laneLayout && laneLayout.mix) || {});
     if (sig !== soundSig) {
       soundSig = sig;
       montageBuffer = null; montageGen++; // la frise a changé : la musique calculée n'est plus à jour
@@ -4419,6 +4511,8 @@ function openCapturePanel(file, opts) {
     const rb = document.getElementById('videoAltRefBtn'); if (rb) rb.hidden = altList().length === 0;
     altSelect.value = activeAltId || '';
     altSelect.disabled = !!videoCaptureState || altBusy;
+    // Bloqué : on le dit (grisé + info-bulle) au lieu de laisser un menu qui ne répond pas.
+    altSelect.title = altSelect.disabled ? (videoCaptureState ? tr('altBlockedTake') : tr('altBlockedBusy')) : tr('altSelectTitle');
   }
   async function switchAlt(id) {
     id = id || null;
@@ -4529,6 +4623,7 @@ function openCapturePanel(file, opts) {
     if (altBusy) { altSelect.value = activeAltId || ''; return; }
     altBusy = true;
     altSelect.disabled = true;
+    altSelect.title = tr('altBlockedBusy');
     try {
       if (val === '__new') await newAlt();
       else if (val === '__rename') await renameAlt();
@@ -4968,25 +5063,31 @@ window.addEventListener('message', async e => {
 // morceau ajouté au pack n'apparaissait pas). Si le pack publié est plus récent : enregistre le montage puis recharge l'atelier ; sinon dit
 // que tout est à jour (ce qui est lu, c'est la dernière PUBLICATION : un morceau ajouté mais pas publié n'y est pas encore).
 let atelierRefreshing = false;
-document.addEventListener('click', async ev => {
+async function atelierRefreshClick(ev) {
   const btn = ev.target.closest && ev.target.closest('#atelierRefreshBtn');
   if (!btn || atelierRefreshing) return;
   atelierRefreshing = true; btn.disabled = true;
   const N = window.LayerPitchNotify;
   try {
     if (window.__lpAtelierBusy && window.__lpAtelierBusy()) { N.info(tr('atelierRefreshBusy')); return; }
-    if (!lastResolvedOwnerId) { location.reload(); return; }
+    if (!lastResolvedOwnerId) { atelierReloadPage(); return; }
     const fresh = await window.LayerPitchSiteData.loadSiteDataFromPostgres(lastResolvedOwnerId);
     if (fresh && fresh.publishedAt && fresh.publishedAt === window.__lpPackPublishedAt) { N.info(tr('atelierRefreshUpToDate')); return; }
     try { if (window.__lpFlushAutosave) await window.__lpFlushAutosave(); } catch (e) { N.error(tr('atelierRefreshSaveFailed')); return; }
-    location.reload();
+    atelierReloadPage();
   } catch (err) {
     console.error('LayerPitch — atelier vidéo, actualisation :', err);
     N.error(tr('loadError'));
   } finally {
     atelierRefreshing = false; btn.disabled = false;
   }
-});
+}
+document.addEventListener('click', atelierRefreshClick);
+// Panneau détaché : sa fenêtre est fermée d'abord (pagehide remet les vrais nœuds dans la page), sinon le rechargement la viderait (page « about:blank »).
+function atelierReloadPage() {
+  try { if (capturePanelDetachedWindow && !capturePanelDetachedWindow.closed) capturePanelDetachedWindow.close(); } catch (e) {}
+  setTimeout(() => location.reload(), 150);
+}
 
 // « Terminer le montage » (06/11) : le bouton global « Sauvegarder / publier » du Backstage demande à l'atelier de publier le montage ouvert
 // (son, étiquettes), avant d'enregistrer les AdReels qui l'affichent. L'atelier répond tout de suite (finishMontageAck : « je suis là »), puis

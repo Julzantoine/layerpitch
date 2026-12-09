@@ -323,6 +323,9 @@
       const buf = await getBuf(hit.url);
       const src = oc.createBufferSource();
       src.buffer = buf;
+      // Volume du Sfx dans le montage (mix M / S / volume) : un gain entre la source et le reste de la chaîne.
+      let out = src;
+      if (hit.gain != null && hit.gain !== 1) { out = oc.createGain(); out.gain.value = hit.gain; src.connect(out); }
       const sp = hit.spatial || (hit.sfx && hit.sfx.spatial);
       if (sp && sp.enabled) {
         // Curseurs liés à la position / reverb de ce Sfx : départ à la valeur du curseur à cet instant (déjà comprise dans
@@ -332,7 +335,7 @@
         const valueOfAt = t => id => { const sl = sliders.find(x => x.id === id); return sl ? sliderValueAt(track.id, sl, t) : 0; };
         const ov0 = !hit.spatial && sliders.length ? C.fxSliderSfxOverrides(sliders, valueOfAt(hit.t), hit.sfx.id) : null;
         const voice = C.buildSpatialVoice(oc, ov0 ? C.fxSpatialWithOverride(sp, ov0) : sp, { duration: buf.duration, stepKey: hit.sfx, stepIndex: hit.stepIndex, startTime: hit.t });
-        src.connect(voice.input);
+        out.connect(voice.input);
         if (voice.fixed && sliders.length) {
           const end = hit.t + (hit.durationOverride || buf.duration);
           const times = [];
@@ -343,7 +346,7 @@
             voice.setReverbDb(sp2.reverbDb, kt.ramp, kt.t);
           });
         }
-      } else src.connect(sfxBus);
+      } else out.connect(sfxBus);
       src.start(hit.t);
       if (hit.durationOverride) src.stop(hit.t + hit.durationOverride);
     }
@@ -355,13 +358,16 @@
       const sp = lp.sfx && lp.sfx.spatial;
       if (sp && sp.enabled) {
         const voice = C.buildSpatialVoice(oc, sp, { duration: buf.duration, stepKey: lp.sfx, startTime: lp.t });
-        src.connect(voice.input);
+        let lout = src;
+        if (lp.gain != null && lp.gain !== 1) { lout = oc.createGain(); lout.gain.value = lp.gain; src.connect(lout); }
+        lout.connect(voice.input);
         src.start(lp.t); src.stop(Math.max(lp.t, lp.stop));
       } else {
         const g = oc.createGain();
         const f = Math.min(lp.fadeOutSec || 0.05, Math.max(0, lp.stop - lp.t));
-        g.gain.setValueAtTime(1, lp.t);
-        g.gain.setValueAtTime(1, Math.max(lp.t, lp.stop - f));
+        const lg = lp.gain != null ? lp.gain : 1;
+        g.gain.setValueAtTime(lg, lp.t);
+        g.gain.setValueAtTime(lg, Math.max(lp.t, lp.stop - f));
         g.gain.linearRampToValueAtTime(0, lp.stop);
         src.connect(g); g.connect(sfxBus);
         src.start(lp.t); src.stop(lp.stop + 0.02);
