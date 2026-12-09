@@ -66,6 +66,22 @@
   await q(`insert into public.project_files (project_id, path, mime_type, size_bytes, status) values ('22222222-2222-2222-2222-222222222222', 'projects/p2/f.png', 'image/png', 10, 'ready')`);
   await q(`insert into public.project_messages (project_id, author_id, body) values ('33333333-3333-3333-3333-333333333333', $1, 'coucou')`, [U(1)]);
 
+  // Données « annexes » du compositeur (audit vie privée du 9/12, B1/I2) : tout doit partir à la suppression, rien ne doit rester.
+  await q(`insert into public.adreel_sends (owner_id, ad_reel_id, code, studio, person, note) values ($1, 'r1', 'code0001abcd', 'Studio Y', 'Marie Dupont', 'à relancer')`, [c1]);
+  await q(`insert into public.ad_reel_contacts (owner_id, ad_reel_id, email) values ($1, 'r1', 'marie@studio-y.test')`, [c1]);
+  await q(`insert into public.ad_reel_access_failures (owner_id, ad_reel_id, ip) values ($1, 'r1', '203.0.113.7')`, [c1]);
+  const tok = (await q(`insert into public.assistant_tokens (composer_id, token_prefix, token_hash, expires_at) values ($1, 'lp_x', 'hash1', now() + interval '1 day') returning id`, [c1]))[0].id;
+  await q(`insert into public.pending_imports (composer_id, token_id, title, files) values ($1, $2, 'Import', '[{"id":"f1","name":"a.wav","path":"incoming/imp1/a.wav","status":"uploaded"}]'::jsonb)`, [c1, tok]);
+  await q(`insert into public.assistant_audit_log (composer_id, token_id, action) values ($1, $2, 'import')`, [c1, tok]);
+  const tag = (await q(`insert into public.directory_tags (key, label) values ('cinema', 'Cinéma') returning id`))[0].id;
+  await q(`insert into public.composer_directory_tags (composer_id, tag_id) values ($1, $2)`, [c1, tag]);
+  await q(`update public.composer_profiles set directory_photo_frame = '{"x":1}'::jsonb, directory_tags_saved = true where id = $1`, [c1]);
+  await q(`update public.profiles set onboarding_profile = '{"metier":"compositeur"}'::jsonb, home_prefs = '{"a":1}'::jsonb where id = $1`, [U(1)]);
+  const lk = (await q(`insert into public.review_links (track_id, slug, salt, iterations, secret_hash) values ('tS', 'lien-ts', 's', 1, 'h') returning id`))[0].id;
+  await q(`insert into public.review_comments (link_id, track_id, version_key, author, body) values ($1, 'tS', 'v1', 'Relecteur Paul', 'super')`, [lk]);
+  await q(`insert into public.access_requests (email, source) values ('vendeur@x.test', 'landing'), ('Vendeur@X.test ', 'landing'), ('autre@x.test', 'landing')`);
+  await q(`insert into public.invites (email, user_id, invited_by) values ('Vendeur@x.test', null, $1), ('autre@x.test', null, $1)`, [U(5)]);
+
   // ---- Demande ----
   await as(1);
   check('feu vert fermé : un compte ordinaire ne peut pas demander', await fails(`select public.request_account_deletion('SUPPRIMER')`, [], /pas encore ouverte/));
@@ -101,6 +117,14 @@
   check('EFFACÉ : morceau, Sfx, album et pack non vendus', (await count('tracks', `id = 'tU'`)) === 0 && (await count('sfx_library', `id = 'sfU'`)) === 0 && (await count('albums', `id = 'alU'`)) === 0 && (await count('packs', `id = 'pkU'`)) === 0);
   check('EFFACÉ : album avec achat factice seulement', (await count('albums', `id = 'alT'`)) === 0 && (await count('album_purchases', `album_id = 'alT'`)) === 0);
   check('EFFACÉ : AdReels, réseaux sociaux, vidéos, messages de contact, liste de lecture, profil fan', (await count('ad_reels')) === 0 && (await count('socials')) === 0 && (await count('composer_videos')) === 0 && (await count('contact_messages')) === 0 && (await count('playlists', `buyer_id = $1`, [U(1)])) === 0 && (await count('fan_profiles', `profile_id = $1`, [U(1)])) === 0);
+  check('EFFACÉ (B1) : envois d\'AdReel (destinataire, studio, note), e-mails de contact des AdReels, adresses IP des freins', (await count('adreel_sends')) === 0 && (await count('ad_reel_contacts')) === 0 && (await count('ad_reel_access_failures')) === 0);
+  check('EFFACÉ (B1) : jetons, imports et journal de l\'assistant ; étiquettes d\'annuaire', (await count('assistant_tokens')) === 0 && (await count('pending_imports')) === 0 && (await count('assistant_audit_log')) === 0 && (await count('composer_directory_tags')) === 0);
+  check('EFFACÉ (B1) : lien de relecture du morceau vendu et noms des relecteurs', (await count('review_links')) === 0 && (await count('review_comments')) === 0);
+  check('EFFACÉ (B1) : champs restants du profil (réponses d\'accueil, préférences, cadrage de la photo d\'annuaire)', await (async () => { const p = (await q(`select onboarding_profile, home_prefs from public.profiles where id = $1`, [U(1)]))[0]; const cp = (await q(`select directory_photo_frame, directory_tags_saved from public.composer_profiles where id = $1`, [c1]))[0]; return p.onboarding_profile === null && Object.keys(p.home_prefs).length === 0 && cp.directory_photo_frame === null && cp.directory_tags_saved === false; })());
+  check('EFFACÉ (I2) : demandes d\'accès faites avec l\'adresse du compte (casse et espaces ignorés) ; celle d\'une autre personne reste', (await count('access_requests', `lower(trim(email)) = 'vendeur@x.test'`)) === 0 && (await count('access_requests', `email = 'autre@x.test'`)) === 1);
+  check('EFFACÉ (I2) : invitations envoyées à l\'adresse du compte ; celle d\'une autre adresse reste', (await count('invites', `lower(trim(email)) = 'vendeur@x.test'`)) === 0 && (await count('invites', `email = 'autre@x.test'`)) === 1);
+  await mk(7, 'x7@x.test'); await q(`update auth.users set email = null where id = $1`, [U(7)]);
+  check('adresse de connexion absente : le complément passe sans erreur et ne touche personne d\'autre', await (async () => { try { await db.query(`select public.finalize_account_deletion_leftovers($1)`, [U(7)]); } catch (e) { return false; } return (await count('access_requests', `email = 'autre@x.test'`)) === 1; })());
   check('PROJETS : celui qui a un autre membre actif est transmis (et le membre en devient propriétaire)', (await one(`select owner_profile_id from public.projects where id = '11111111-1111-1111-1111-111111111111'`)) === U(3) && (await count('project_members', `project_id = '11111111-1111-1111-1111-111111111111'`)) === 0);
   check('PROJETS : celui où il était seul est supprimé', (await count('projects', `id = '22222222-2222-2222-2222-222222222222'`)) === 0 && (await count('project_files')) === 0);
   check('PROJETS : son adhésion au projet d\'un autre est retirée, son message reste sans nom', (await count('project_members', `profile_id = $1`, [U(1)])) === 0 && (await count('project_messages', `body = 'coucou'`)) === 1);
@@ -109,6 +133,7 @@
   check('FICHIERS : audio du morceau invendu en file (seaux public ET privé), pas celui des morceaux vendus', has('public', 'audio/tU/') && has('private', 'audio/tU/') && !files.some(f => /audio\/(tS|tP|sfx-sfS)\//.test(f.prefix)));
   check('FICHIERS : Sfx invendu, vidéo, polices, fichier du Projet supprimé en file', has('public', 'audio/sfx-sfU/') && has('public', 'video/v1/') && has('public', 'fonts/' + c1 + '/') && has('private', 'projects/p2/f.png'));
   check('FICHIERS : images du compositeur en file SAUF les pochettes des albums et packs vendus', (files.find(f => f.prefix === 'images/' + c1 + '/') || { keep_keys: [] }).keep_keys.slice().sort().join() === ['images/' + c1 + '/album-alS.png', 'images/' + c1 + '/pack-pkS.png'].sort().join());
+  check('FICHIERS : fichier déposé par l\'assistant et non ajouté, en file (seau privé)', has('private', 'incoming/imp1/a.wav'));
   check('résumé : ce qui est gardé', res.keptAlbums.join() === 'alS' && res.keptPacks.join() === 'pkS' && res.keptTracks.slice().sort().join() === 'tP,tS' && res.keptSfx.join() === 'sfS');
   check('le compte n\'est plus dans la liste des suppressions échues', (await q(`select * from public.due_account_deletions()`)).length === 0);
   check('finalize deux fois : refusé (déjà supprimé)', await fails(`select public.finalize_account_deletion($1)`, [U(1)], /non échue/));
@@ -116,6 +141,40 @@
   await db.query(`select public.mark_deletion_file_done($1)`, [todo[0].id]);
   check('file de fichiers : un fichier marqué fait sort de la liste à traiter', (await q(`select id from public.pending_deletion_files(500)`)).length === todo.length - 1);
   check('acheteur : peut encore lire l\'album vendu (droit d\'accès inchangé)', await (async () => { await as(2); return one(`select public.can_hear_track('tS')`); })());
+
+  // ---- Preuve générale : rien ne reste attaché au compte supprimé, sauf ce qui est gardé exprès ----
+  // Pour chaque clé étrangère vers un compte, on compte les lignes qui pointent encore vers le compte supprimé (profil, compositeur).
+  // Seules celles de la liste KEPT peuvent rester ; toute autre ligne restante fait échouer le test (même si la table est « connue »).
+  const KEPT = {
+    'albums.seller_id': 'album vendu', 'album_purchases.buyer_id': 'achats faits', 'album_payouts.beneficiary_profile_id': 'versements (compta)',
+    'album_tracks.added_by': 'morceau de l\'album vendu', 'album_rights_holders.holder_profile_id': 'co-ayant droit, passé en « self_pay »',
+    'invoices.composer_id': 'factures (obligation comptable)', 'invoices.beneficiary_profile_id': 'factures', 'pack_purchases.studio_id': 'achats faits',
+    'packs.owner_id': 'pack vendu', 'tracks.owner_id': 'morceaux vendus', 'sfx_library.owner_id': 'Sfx vendu',
+    'media_prefix_claims.composer_id': 'réservation d\'identifiant de fichiers, sans donnée personnelle', 'media_prefix_claims.studio_id': 'idem',
+    'credit_payouts.composer_id': 'versements (compta)', 'studio_credit_ledger.actor_id': 'registre de crédits (compta)', 'studio_credit_ledger.studio_id': 'idem',
+    'audio_file_versions.owner_id': 'versions des morceaux vendus', 'composer_profiles.profile_id': 'profil anonymisé', 'studio_profiles.profile_id': 'profil anonymisé',
+    'profiles.id': 'profil anonymisé (porte ce qui est vendu)', 'admin_messages.recipient_id': 'message de l\'équipe, sans donnée personnelle',
+    'invites.invited_by': 'invitation envoyée par un administrateur', 'project_members.invited_by': 'projet d\'un autre', 'project_messages.author_id': 'message d\'un projet d\'autre, sans nom',
+    'project_activity.actor_id': 'journal d\'un projet d\'autre', 'project_annotations.author_id': 'annotation dans le projet d\'un autre', 'project_annotations.resolved_by': 'idem',
+    'project_annotations.addressee_id': 'idem', 'project_assets.created_by': 'projet transmis', 'project_files.uploaded_by': 'projet transmis',
+    'project_moodboard_pins.pinned_by': 'projet transmis', 'project_shared_packs.shared_by': 'projet transmis', 'project_snapshots.created_by': 'projet transmis',
+    'project_vitrines.created_by': 'projet transmis', 'project_maps.created_by': 'projet transmis', 'project_map_publications.created_by': 'projet transmis',
+    'project_sections.created_by': 'projet transmis', 'project_section_assets.added_by': 'projet transmis', 'project_section_pins.pinned_by': 'projet transmis',
+    'project_section_messages.author_id': 'projet transmis', 'project_tasks.created_by': 'projet transmis', 'project_tasks.assignee_id': 'projet transmis',
+    'project_tasks.done_by': 'projet transmis', 'project_appearance.updated_by': 'projet transmis', 'projects.owner_profile_id': 'projet transmis ou supprimé',
+    'projects.created_by': 'projet transmis', 'studio_members.profile_id': 'retiré', 'album_track_settings.buyer_id': 'retiré',
+  };
+  const dead = [U(1)];
+  const refs = await q(`select c.conrelid::regclass::text as tbl, a.attname as col, c.confrelid::regclass::text as target from pg_constraint c join pg_attribute a on a.attrelid = c.conrelid and a.attnum = any(c.conkey)
+    where c.contype = 'f' and c.confrelid::regclass::text in ('profiles', 'auth.users', 'composer_profiles', 'studio_profiles')`);
+  const leftovers = [];
+  for (const f of refs) {
+    const key = f.tbl + '.' + f.col;
+    const ids = f.target === 'composer_profiles' ? [c1] : f.target === 'studio_profiles' ? [s4] : dead;
+    const n = await one(`select count(*)::int from ${f.tbl} where ${f.col} = any($1::uuid[])`, [ids]);
+    if (n > 0 && !(key in KEPT)) leftovers.push(key + ' (' + n + ')');
+  }
+  check('PREUVE : aucune ligne ne reste rattachée au compte supprimé, hors liste « gardé exprès » (' + (leftovers.join(', ') || 'ok') + ')', leftovers.length === 0);
 
   // ---- Blocages ----
   // Les messages sont vérifiés en entier : « malformed array literal: "last_admin" » (bogue du 31/10) contient aussi le code.
