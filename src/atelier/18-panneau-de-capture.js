@@ -590,7 +590,8 @@ function openCapturePanel(file, opts) {
     if (kind !== 'view') historyPush();
     syncHistoryButtons();
     setExportButtonsDisabled(lastEvents.length === 0);
-    const sig = JSON.stringify(lastEvents);
+    // Le mix (M / S / volume, morceaux et Sfx) fait partie du son : le changer jette aussi la musique calculée et coupe l'écoute.
+    const sig = JSON.stringify(lastEvents) + '|' + JSON.stringify((laneLayout && laneLayout.mix) || {});
     if (sig !== soundSig) {
       soundSig = sig;
       montageBuffer = null; montageGen++; // la frise a changé : la musique calculée n'est plus à jour

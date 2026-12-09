@@ -372,7 +372,8 @@
 
   // Mix PAR MORCEAU du montage (13/11, demande de Jules-Antoine : M / S / volume dans l'en-tête de piste de la frise, comme Logic).
   // mix = { [idMorceau]: { mute?, solo?, vol? (0..1, 1 = inchangé) } }, rangé dans lane_layout.mix de la version. Dès qu'un morceau est
-  // en solo, tous ceux qui ne le sont pas se taisent ; sinon muet = 0. Les Sfx ne sont pas des morceaux : ils ne sont pas touchés.
+  // en solo, tous ceux qui ne le sont pas se taisent ; sinon muet = 0. Un Sfx se règle sous la clé « sfx:<id> » (mêmes réglages, mêmes règles : un solo sur un Sfx fait taire les morceaux, et inversement). Le facteur
+  // vaut pour TOUS ses déclenchements (les variations RR1, RR2…, les Sfx posés par un événement, ceux en boucle) : une seule règle pour l'écoute et l'export.
   // Le gain de chaque voix du morceau est multiplié (valeur initiale et chaque point d'automation : le mélange reste linéaire).
   function trackMixFactor(mix, id) {
     const ids = Object.keys(mix || {});
@@ -675,8 +676,11 @@
       const alt = alts[s.detail.variationIndex];
       if (!alt || !alt.file) { warn('Sfx introuvable', s); return; }
       const sfxUrl = sfx.base + encodeURIComponent(alt.file) + (sfx.publishedAt ? '?v=' + encodeURIComponent(sfx.publishedAt) : '');
+      // Mix du montage : à 0 (muet, ou hors solo) le Sfx ne joue pas et ne fait pas « duck » la musique.
+      const mixF = trackMixFactor(opts.trackMix, 'sfx:' + s.detail.sfxId);
+      if (mixF === 0) return;
       sfxHits.push({ t: s.t, url: sfxUrl, sfx, track: findTrack(s.detail.trackId), durationOverride: s.detail.durationOverride || null,
-        stepIndex: s.detail.spatialStep, spatial: s.detail.spatial || null });
+        stepIndex: s.detail.spatialStep, spatial: s.detail.spatial || null, gain: mixF });
       const duck = s.detail.duck !== undefined ? s.detail.duck : !!(sfx && sfx.duckMainTrack);
       if (duck) master.push({ t: s.t, fileDuration: s.detail.fileDuration || null, url: sfxUrl, level: sfx ? C().sfxDuckLevel(sfx) : undefined });
     });
@@ -701,11 +705,12 @@
     plan.triggerChanges = Rn.resolveTriggerChanges(Rn.fxSegmentsToChanges(events), derived, findTrack, stingers);
     // Sfx en boucle liés à des événements (06/12) : se coupent aussi quand le morceau s'arrête.
     plan.sfxLoops = Rn.buildSfxLoops(plan.triggerChanges, findTrack, findSfx, total,
-      id => events.filter(e => e.name === 'voices_stop' && e.detail.trackId === id && !e.detail.scope).map(e => e.t));
+      id => events.filter(e => e.name === 'voices_stop' && e.detail.trackId === id && !e.detail.scope).map(e => e.t))
+      .map(lp => Object.assign(lp, { gain: trackMixFactor(opts.trackMix, 'sfx:' + lp.sfx.id) })).filter(lp => lp.gain !== 0);
     // Sfx joués une fois par un événement (07/12).
-    const shots = Rn.buildSfxShots(plan.triggerChanges, findTrack, findSfx);
+    const shots = Rn.buildSfxShots(plan.triggerChanges, findTrack, findSfx).filter(sh => trackMixFactor(opts.trackMix, 'sfx:' + sh.sfx.id) !== 0);
     shots.forEach(sh => {
-      plan.sfxHits.push({ t: sh.t, url: sh.url, sfx: sh.sfx, track: sh.track, durationOverride: null, stepIndex: undefined, spatial: null });
+      plan.sfxHits.push({ t: sh.t, url: sh.url, sfx: sh.sfx, track: sh.track, durationOverride: null, stepIndex: undefined, spatial: null, gain: trackMixFactor(opts.trackMix, 'sfx:' + sh.sfx.id) });
       if (sh.sfx.duckMainTrack) plan.duckHits.push({ t: sh.t, fileDuration: null, url: sh.url, level: C().sfxDuckLevel(sh.sfx) });
     });
     if (shots.length) { plan.sfxHits.sort(byT); plan.duckHits.sort(byT); }
