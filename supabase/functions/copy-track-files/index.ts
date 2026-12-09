@@ -64,25 +64,48 @@ Deno.serve(async (req) => {
     const enc = (key: string) => key.split('/').map(encodeURIComponent).join('/');
 
     const keys: string[] = [];
+    const sizes = new Map<string, number>();
     let token: string | null = null;
     do {
       const res = await client.fetch(`${host}/${fromBucket}?list-type=2&prefix=${encodeURIComponent(fromPrefix)}${token ? '&continuation-token=' + encodeURIComponent(token) : ''}`);
       if (!res.ok) { console.error('copy-track-files: list', res.status); return json({ error: 'Lecture des fichiers impossible.' }, 500); }
       const xml = await res.text();
-      for (const m of xml.matchAll(/<Key>([^<]+)<\/Key>/g)) keys.push(unxml(m[1]));
+      for (const m of xml.matchAll(/<Contents>([\s\S]*?)<\/Contents>/g)) {
+        const key = m[1].match(/<Key>([^<]+)<\/Key>/);
+        if (!key) continue;
+        keys.push(unxml(key[1]));
+        sizes.set(unxml(key[1]), Number((m[1].match(/<Size>(\d+)<\/Size>/) || [0, 0])[1]));
+      }
       const next = xml.match(/<NextContinuationToken>([^<]+)<\/NextContinuationToken>/);
       token = next ? next[1] : null;
     } while (token);
     if (keys.length > MAX_FILES) return json({ error: `Trop de fichiers (${keys.length}) : copie refusée.` }, 413);
 
+    // Plafond de stockage total (9/12) : la copie compte comme un envoi. Toute la copie est réservée d'un coup, avant de
+    // commencer -- jamais une moitié de morceau. Migration pas encore passée (PGRST202) : copie comme avant.
+    const files = keys.map((key) => ({ path: toPrefix + key.slice(fromPrefix.length), size: sizes.get(key) || 0 }));
+    const { data: refusal, error: reserveError } = await adminClient.rpc('reserve_media_files', { p_composer_id: composerId, p_studio_id: null, p_files: files });
+    if (reserveError) {
+      console.error('copy-track-files: reserve_media_files', reserveError);
+      if (reserveError.code !== 'PGRST202') return json({ error: 'Erreur interne. Réessaie dans un instant.' }, 500);
+    }
+    if (refusal) return json({ error: refusal, code: 'storage_full' }, 403);
+
+    const copied = new Set<string>();
     for (let i = 0; i < keys.length; i += 6) {
       const results = await Promise.all(keys.slice(i, i + 6).map(async (key) => {
         const dest = toPrefix + key.slice(fromPrefix.length);
         const res = await client.fetch(`${host}/${bucket}/${enc(dest)}`, { method: 'PUT', headers: { 'x-amz-copy-source': `/${fromBucket}/${enc(key)}` } });
+        if (res.ok) copied.add(dest);
         return { key, ok: res.ok, status: res.status };
       }));
       const failed = results.find((r) => !r.ok);
-      if (failed) { console.error('copy-track-files: copy', failed); return json({ error: `Copie interrompue (${failed.status}) : réessaie.` }, 500); }
+      if (failed) {
+        console.error('copy-track-files: copy', failed);
+        // Ce qui n'a pas été copié ne doit pas rester compté (vérifié puis retiré au prochain envoi).
+        for (const f of files) if (!copied.has(f.path)) await adminClient.rpc('release_media_file', { p_path: f.path });
+        return json({ error: `Copie interrompue (${failed.status}) : réessaie.` }, 500);
+      }
     }
     return json({ ok: true, files: keys.length });
   } catch (e) {

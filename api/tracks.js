@@ -178,7 +178,7 @@
     if (error) {
       let body = null;
       try { body = error.context && typeof error.context.json === 'function' ? await error.context.json() : null; } catch (e) {}
-      return { ok: false, error: (body && body.error) || await window.LayerPitchAuth.describeFunctionError(error) };
+      return { ok: false, error: (body && body.error && window.LayerPitchAuth.storageError(body.error)) || await window.LayerPitchAuth.describeFunctionError(error) };
     }
     return data && data.ok ? { ok: true, files: data.files } : { ok: false, error: (data && data.error) || 'Réponse inattendue.' };
   }

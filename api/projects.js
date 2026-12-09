@@ -12,7 +12,8 @@
     if (error) {
       let parsed = null;
       try { parsed = error.context && typeof error.context.json === 'function' ? await error.context.json() : null; } catch (e) {}
-      return { data: parsed, error: (parsed && parsed.error) || (window.LayerPitchAuth && await window.LayerPitchAuth.describeFunctionError(error)) || 'Erreur' };
+      const A = window.LayerPitchAuth;
+      return { data: parsed, error: (parsed && parsed.error && (A && A.storageError ? A.storageError(parsed.error) : parsed.error)) || (A && await A.describeFunctionError(error)) || 'Erreur' };
     }
     return { data, error: data && data.error ? data.error : null };
   }

@@ -40,7 +40,7 @@
   .checkbox-row span { font-size: 12px; color: var(--text-dim); }
   .btn.danger { border-color: #b23; color: #b23; }
 </style>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796844305634">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796847589053">
 </head>
 <body>
 <div class="page">
@@ -48,24 +48,25 @@
   <div id="content"></div>
 </div>
 
-<script src="layerpitch-i18n.js?v=1796844305634"></script>
-<script src="layerpitch-notify.js?v=1796844305634"></script>
+<script src="layerpitch-i18n.js?v=1796847589053"></script>
+<script src="layerpitch-notify.js?v=1796847589053"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script src="api/supabase-client.js?v=1796844305634"></script>
-<script src="layerpitch-tuto.js?v=1796844305634"></script>
-<script src="api/demo-client.js?v=1796844305634"></script>
-<script src="api/auth.js?v=1796844305634"></script>
-<script src="layerpitch-appearance.js?v=1796844305634"></script>
-<script src="layerpitch-guide.js?v=1796844305634"></script>
-<script src="layerpitch-shell.js?v=1796844305634"></script>
-<script src="api/subscriptions.js?v=1796844305634"></script>
-<script src="api/notification-prefs.js?v=1796844305634"></script>
-<script src="api/composers.js?v=1796844305634"></script>
-<script src="layerpitch-photo-frame.js?v=1796844305634"></script>
-<script src="layerpitch-tag-picker.js?v=1796844305634"></script>
-<script src="api/studio.js?v=1796844305634"></script>
-<script src="api/connect.js?v=1796844305634"></script>
-<script src="api/invoices.js?v=1796844305634"></script>
+<script src="api/supabase-client.js?v=1796847589053"></script>
+<script src="layerpitch-tuto.js?v=1796847589053"></script>
+<script src="api/demo-client.js?v=1796847589053"></script>
+<script src="api/auth.js?v=1796847589053"></script>
+<script src="layerpitch-appearance.js?v=1796847589053"></script>
+<script src="layerpitch-guide.js?v=1796847589053"></script>
+<script src="layerpitch-shell.js?v=1796847589053"></script>
+<script src="api/subscriptions.js?v=1796847589053"></script>
+<script src="api/notification-prefs.js?v=1796847589053"></script>
+<script src="api/composers.js?v=1796847589053"></script>
+<script src="layerpitch-photo-frame.js?v=1796847589053"></script>
+<script src="layerpitch-tag-picker.js?v=1796847589053"></script>
+<script src="api/studio.js?v=1796847589053"></script>
+<script src="api/connect.js?v=1796847589053"></script>
+<script src="api/invoices.js?v=1796847589053"></script>
+<script src="layerpitch-storage.js?v=1796847589053"></script>
 <script>
 const shellTr = k => (window.LayerPitchShell ? window.LayerPitchShell.tr(k) : k); // libellés de la barre commune
 const content = document.getElementById('content');
@@ -789,18 +790,20 @@ async function render() {
     billing: async () => billingCardHtml(),
     sales: async () => (await salesCardHtml()) + (await connectCardHtml()) + (await studioPayoutCardHtml()),
     documents: async () => invoicesCardHtml(),
+    storage: async () => LayerPitchStorage.cardHtml(),
   };
   const section = SECTIONS[accountSection] ? accountSection : 'profile';
   content.innerHTML = await SECTIONS[section]();
-  wirePublicAddressCard(); wireDeletionCard(); wireNotificationsCard(); wireDraftCard(); wireDirectoryCard(); wireAssistantCard(); wireSubscriptionCard(); wireBillingCard(); wireConnectCard(); wireStudioPayoutCard(); wireInvoicesCard();
+  wirePublicAddressCard(); wireDeletionCard(); wireNotificationsCard(); wireDraftCard(); wireDirectoryCard(); wireAssistantCard(); wireSubscriptionCard(); wireBillingCard(); wireConnectCard(); wireStudioPayoutCard(); wireInvoicesCard(); LayerPitchStorage.wire(content);
 }
 
 // Rubrique demandée (?section=) ; un retour de Stripe (abonnement, portail) ouvre « Abonnement ».
 const accountParams = new URLSearchParams(location.search);
 const accountSection = accountParams.get('subscribed') || accountParams.get('portal') ? 'subscription' : (accountParams.get('section') || 'profile');
 function accountPlaces() {
-  const label = shellTr(accountSection === 'sales' ? 'sales' : 'item_account.' + (['profile', 'subscription', 'billing', 'documents'].includes(accountSection) ? accountSection : 'profile'));
-  return { active: accountSection === 'sales' ? 'account.sales' : 'account.' + (['subscription', 'billing', 'documents'].includes(accountSection) ? accountSection : 'profile'),
+  const known = ['profile', 'subscription', 'billing', 'documents', 'storage'].includes(accountSection) ? accountSection : 'profile';
+  const label = shellTr(accountSection === 'sales' ? 'sales' : 'item_account.' + known);
+  return { active: accountSection === 'sales' ? 'account.sales' : 'account.' + known,
     crumbs: [{ label: tr('h1') }, { label }] };
 }
 document.getElementById('pageTitle').textContent = accountPlaces().crumbs[1].label;
