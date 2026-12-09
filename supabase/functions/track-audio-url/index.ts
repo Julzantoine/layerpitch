@@ -20,6 +20,17 @@ function corsHeadersFor(req: Request): Record<string, string> {
 }
 const EXPIRES = 900;
 
+// Clé interne lue une fois par instance (relecture sécurité 08/12, défaut 1). Absente (migration pas encore appliquée) :
+// on n'envoie rien, la base garde son ancienne règle.
+let proxyKeyCache: string | null | undefined;
+async function getProxyKey(adminClient: ReturnType<typeof createClient>): Promise<string | null> {
+  if (proxyKeyCache !== undefined) return proxyKeyCache;
+  const { data, error } = await adminClient.from('internal_proxy_key').select('value').eq('id', 1).maybeSingle();
+  if (error) { console.error('track-audio-url: internal_proxy_key', error); return null; } // pas mis en cache : réessai au prochain appel
+  proxyKeyCache = (data && typeof data.value === 'string') ? data.value : null;
+  return proxyKeyCache;
+}
+
 Deno.serve(async (req) => {
   const corsHeaders = corsHeadersFor(req);
   const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
@@ -27,8 +38,18 @@ Deno.serve(async (req) => {
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const authHeader = req.headers.get('Authorization') || '';
-    const callerClient = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY')!, authHeader ? { global: { headers: { Authorization: authHeader } } } : undefined);
     const adminClient = createClient(supabaseUrl, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+    // Frein par visiteur des liens privés et de relecture (relecture sécurité 08/12, défaut 1) : sans cela, la base voit
+    // l'adresse de CETTE fonction pour tous les visiteurs, qui partagent alors un seul compteur d'erreurs. On transmet
+    // l'adresse du visiteur (dernier segment de x-forwarded-for, même règle que submit-contact-message) avec la clé
+    // interne (table internal_proxy_key, migration 20261209010000) qui prouve à la base que l'adresse vient d'ici.
+    const callerHeaders: Record<string, string> = {};
+    if (authHeader) callerHeaders.Authorization = authHeader;
+    const xff = req.headers.get('x-forwarded-for');
+    const visitorIp = xff ? xff.split(',').map((s) => s.trim()).filter(Boolean).pop() : null;
+    const proxyKey = await getProxyKey(adminClient);
+    if (visitorIp && proxyKey) { callerHeaders['x-lp-client-ip'] = visitorIp.slice(0, 64); callerHeaders['x-lp-proxy-key'] = proxyKey; }
+    const callerClient = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY')!, Object.keys(callerHeaders).length ? { global: { headers: callerHeaders } } : undefined);
     const { trackId, sfxId, proofs, review } = await req.json().catch(() => ({}));
     // AdReels privés (6/10) : secrets déjà ouverts par le visiteur ({ adReelId, secret }), essayés un par un -- can_hear_track / can_hear_sfx
     // à 3 paramètres ne les accepte que pour un morceau (ou Sfx) réellement dans cet AdReel.
