@@ -56,7 +56,7 @@ function check(label, cond) { console.log((cond ? 'OK  ' : 'FAIL') + ' - ' + lab
 
 // ---- Chargement (data.json -> library éditable), ligne ~5050 : anchor unique juste avant ce mapping précis ----
 {
-  const mapLoad = extractMapBody("outro: t.outro ? { label: t.outro.label || 'Outro', remoteFile: t.outro.file || null, pendingFile: null, gain: t.outro.gain || 1, descriptionFr: t.outro.descriptionFr || '', descriptionEn: t.outro.descriptionEn || '', fx: t.outro.fx || null } : null,");
+  const mapLoad = extractMapBody("outro: t.outro ? { label: t.outro.label || 'Outro', remoteFile: t.outro.file || null, originalFileName: t.outro.originalFileName || null, pendingFile: null, gain: t.outro.gain || 1, descriptionFr: t.outro.descriptionFr || '', descriptionEn: t.outro.descriptionEn || '', fx: t.outro.fx || null } : null,");
   const slotFromJson = { id: 's1', label: 'A', cutStyle: 'custom', customCutFadeSec: 2.5, bpm: 90, beatsPerBar: 3, descriptionFr: 'Texte FR', descriptionEn: 'Text EN', alternatives: [] };
   const out = mapLoad(slotFromJson);
   check('chargement : customCutFadeSec repris depuis un data.json déjà publié', out.customCutFadeSec === 2.5);
