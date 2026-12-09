@@ -57,9 +57,9 @@ async function loadData(silent) {
         sections = (t.sections || []).map(sec => ({
           id: sec.id || genId(), label: sec.label || '', trackId: sec.trackId || null, maxLoops: sec.maxLoops != null ? sec.maxLoops : null,
           switchMode: sec.switchMode || 'end', transitionPoints: sec.transitionPoints || [], fadeSec: sec.fadeSec != null ? sec.fadeSec : 0.5,
-          transition: sec.transition ? { remoteFile: sec.transition.file || null, originalFileName: sec.transition.originalFileName || null, pendingFile: null, bars: sec.transition.bars || null } : null,
+          transition: sec.transition ? { remoteFile: sec.transition.file || null, originalFileName: sec.transition.originalFileName || null, pendingFile: null, gain: sec.transition.gain || 1, bars: sec.transition.bars || null } : null,
           branches: (sec.branches || []).map(b => ({ id: b.id || genId(), targetId: b.targetId || null, label: b.label || '', switchMode: b.switchMode === 'point' ? 'point' : 'end',
-            transition: b.transition ? { remoteFile: b.transition.file || null, originalFileName: b.transition.originalFileName || null, pendingFile: null, bars: b.transition.bars || null } : null })),
+            transition: b.transition ? { remoteFile: b.transition.file || null, originalFileName: b.transition.originalFileName || null, pendingFile: null, gain: b.transition.gain || 1, bars: b.transition.bars || null } : null })),
           defaultNext: sec.defaultNext || null,
           keepIntro: !!sec.keepIntro,
           freeReturn: !!sec.freeReturn,
@@ -88,13 +88,13 @@ async function loadData(silent) {
         const migratedPools = [];
         (t.fixedLayers ? t.fixedLayers : (t.fixedLayer ? [t.fixedLayer] : [])).forEach(f => {
           migratedPools.push({ id: genId(), label: f.label || '', avoidImmediateRepeat: true, referencesPoolId: null,
-            alternatives: [{ label: f.label || '', remoteFile: f.file || null, pendingFile: null, gain: f.gain || 1 }] });
+            alternatives: [{ label: f.label || '', remoteFile: f.file || null, originalFileName: f.originalFileName || null, pendingFile: null, gain: f.gain || 1 }] });
         });
         (t.randomGroups || []).forEach(g => {
           migratedPools.push({
             id: g.id || genId(), label: g.label || '', avoidImmediateRepeat: g.avoidImmediateRepeat !== false,
             referencesPoolId: g.referencesGroupId || null,
-            alternatives: (g.alternatives || []).map(a => ({ label: a.label || '', remoteFile: a.file || null, pendingFile: null, gain: a.gain || 1, volumeDb: a.volumeDb || 0 }))
+            alternatives: (g.alternatives || []).map(a => ({ label: a.label || '', remoteFile: a.file || null, originalFileName: a.originalFileName || null, pendingFile: null, gain: a.gain || 1, volumeDb: a.volumeDb || 0 }))
           });
         });
         sections = migratedPools.length ? [{
@@ -129,9 +129,9 @@ async function loadData(silent) {
         fx: t.fx || null,
         fxTriggers: (t.fxTriggers || []).map(x => ({ id: x.id, label: x.label || '', target: x.target || null, fx: x.fx || {}, visible: !!x.visible, fadeSec: x.fadeSec != null ? x.fadeSec : null, fadeOutSec: x.fadeOutSec != null ? x.fadeOutSec : null, relations: fxRelationsClean(x.relations), steps: fxStepsClean(x.steps), showEffects: x.showEffects !== false, showIn: x.showIn || undefined, targets: Array.isArray(x.targets) && x.targets.length ? x.targets.map(t => Object.assign({}, t)) : undefined })),
         fxSliders: fxSlidersClean(t.fxSliders),
-        layers: (t.layers || []).map(l => ({ label: l.label, remoteFile: l.file, pendingFile: null, gain: l.gain || 1, duration: l.duration || 0, fx: l.fx || null })),
-        intro: t.intro ? { label: t.intro.label || 'Intro', bars: t.intro.bars || 8, remoteFile: t.intro.file || null, pendingFile: null, gain: t.intro.gain || 1, descriptionFr: t.intro.descriptionFr || '', descriptionEn: t.intro.descriptionEn || '', bpm: t.intro.bpm || null, beatsPerBar: t.intro.beatsPerBar || null, timingOwn: !!t.intro.timingOwn, fx: t.intro.fx || null } : null,
-        outro: t.outro ? { label: t.outro.label || 'Outro', remoteFile: t.outro.file || null, pendingFile: null, gain: t.outro.gain || 1, descriptionFr: t.outro.descriptionFr || '', descriptionEn: t.outro.descriptionEn || '', fx: t.outro.fx || null } : null,
+        layers: (t.layers || []).map(l => ({ label: l.label, remoteFile: l.file, originalFileName: l.originalFileName || null, pendingFile: null, gain: l.gain || 1, duration: l.duration || 0, fx: l.fx || null })),
+        intro: t.intro ? { label: t.intro.label || 'Intro', bars: t.intro.bars || 8, remoteFile: t.intro.file || null, originalFileName: t.intro.originalFileName || null, pendingFile: null, gain: t.intro.gain || 1, descriptionFr: t.intro.descriptionFr || '', descriptionEn: t.intro.descriptionEn || '', bpm: t.intro.bpm || null, beatsPerBar: t.intro.beatsPerBar || null, timingOwn: !!t.intro.timingOwn, fx: t.intro.fx || null } : null,
+        outro: t.outro ? { label: t.outro.label || 'Outro', remoteFile: t.outro.file || null, originalFileName: t.outro.originalFileName || null, pendingFile: null, gain: t.outro.gain || 1, descriptionFr: t.outro.descriptionFr || '', descriptionEn: t.outro.descriptionEn || '', fx: t.outro.fx || null } : null,
         // Migration douce : les morceaux séquentiels publiés avant l'architecture à emplacements avaient un
         // pool de segments plat (un seul groupe, anti-répétition au niveau du morceau) — repris tel quel comme
         // unique emplacement, comportement de lecture strictement identique à avant (même ordre de tirage
@@ -151,7 +151,7 @@ async function loadData(silent) {
           fx: sl.fx || null
         })) : ((t.segments && t.segments.length) ? [{
           id: genId(), label: '', avoidImmediateRepeat: t.avoidImmediateRepeat !== false, repeatCount: 1,
-          alternatives: t.segments.map(s => ({ label: s.label || '', bars: s.bars || 8, remoteFile: s.file || null, pendingFile: null, gain: s.gain || 1 }))
+          alternatives: t.segments.map(s => ({ label: s.label || '', bars: s.bars || 8, remoteFile: s.file || null, originalFileName: s.originalFileName || null, pendingFile: null, gain: s.gain || 1 }))
         }] : []),
         // Embranchement-vertical : une entrée par boucle déclarée, id conservé pour que les cibles
         // d'embranchement séquentiel d'autres morceaux (sans rapport ici, mais même principe partout dans
@@ -188,7 +188,7 @@ async function loadData(silent) {
               label: l.transition.label || '', durationUnit: l.transition.durationUnit || null,
               bars: l.transition.bars, durationBeats: l.transition.durationBeats, durationSeconds: l.transition.durationSeconds,
               bpm: l.transition.bpm, beatsPerBar: l.transition.beatsPerBar, fadeOutBeat: l.transition.fadeOutBeat, nextInBeat: l.transition.nextInBeat, duration: l.transition.duration,
-              remoteFile: l.transition.file || null, originalFileName: l.transition.originalFileName || null, pendingFile: null,
+              remoteFile: l.transition.file || null, originalFileName: l.transition.originalFileName || null, pendingFile: null, gain: l.transition.gain || 1,
               fx: l.transition.fx || null
             } : null,
             fx: l.fx || null,
