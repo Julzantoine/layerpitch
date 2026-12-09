@@ -220,10 +220,12 @@ Deno.serve(async (req) => {
     const fromTutorialNow = !!(v_message && v_message.startsWith('Depuis le tutoriel'));
     const since24h = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
     const { data: recentSame, error: dupError } = await adminClient.from('access_requests')
-      .select('intent, source, message').ilike('email', v_email.replace(/[\\%_]/g, (c) => '\\' + c)).gte('created_at', since24h).limit(50);
+      // ilike sert seulement à présélectionner (insensible à la casse) ; « * » est un joker pour PostgREST et « _ » pour Postgres :
+      // tous deux deviennent « _ » (un caractère quelconque), puis l'adresse est comparée exactement ci-dessous (relecture 09/12).
+      .select('email, intent, source, message').ilike('email', v_email.replace(/[\\%]/g, (c) => '\\' + c).replace(/[*_]/g, '_')).gte('created_at', since24h).limit(50);
     if (dupError) console.error('submit-access-request: lecture des doublons', dupError);
-    const isSameRequest = (r: { intent: string | null; source: string | null; message: string | null }) =>
-      (r.intent ?? null) === v_intent && r.source === source && !!(r.message && r.message.startsWith('Depuis le tutoriel')) === fromTutorialNow;
+    const isSameRequest = (r: { email: string; intent: string | null; source: string | null; message: string | null }) =>
+      String(r.email || '').toLowerCase() === v_email.toLowerCase() && (r.intent ?? null) === v_intent && r.source === source && !!(r.message && r.message.startsWith('Depuis le tutoriel')) === fromTutorialNow;
     if (!dupError && (recentSame || []).some(isSameRequest)) {
       return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }

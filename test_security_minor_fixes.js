@@ -97,13 +97,17 @@ const read = f => fs.readFileSync(path.join(__dirname, f), 'utf-8');
   const sameReq = acc.match(/const isSameRequest = \(r[^)]*\) =>\s*([^;]+);/);
   check('défaut 2 : doublon = même adresse + même intention + même provenance + même origine tutoriel', !!sameReq && /r\.intent \?\? null\) === v_intent/.test(sameReq[1]) && /r\.source === source/.test(sameReq[1]) && /=== fromTutorialNow/.test(sameReq[1]));
   if (sameReq) {
-    const mk = (v_intent, source, fromTutorialNow) => new Function('v_intent', 'source', 'fromTutorialNow', 'return (r) => ' + sameReq[1])(v_intent, source, fromTutorialNow);
-    const prev = [{ intent: 'beta', source: 'landing', message: null }];
+    let mk = (v_intent, source, fromTutorialNow) => new Function('v_intent', 'source', 'fromTutorialNow', 'return (r) => ' + sameReq[1])(v_intent, source, fromTutorialNow);
+    const v_email = 'ana@exemple.fr';
+    mk = (a, b, c) => new Function('v_intent', 'source', 'fromTutorialNow', 'v_email', 'return (r) => ' + sameReq[1])(a, b, c, v_email);
+    const prev = [{ email: 'Ana@Exemple.fr', intent: 'beta', source: 'landing', message: null }];
     check('défaut 2 : demande studio après une demande compositeur : acceptée', !prev.some(mk('studio', 'landing', false)));
     check('défaut 2 : connexion refusée après la landing : acceptée', !prev.some(mk('beta', 'blocked_signin', false)));
     check('défaut 2 : depuis le tutoriel après la landing : acceptée', !prev.some(mk('beta', 'landing', true)));
     check('défaut 2 : exactement la même demande : ignorée', prev.some(mk('beta', 'landing', false)));
-    check('défaut 2 : intention absente des deux côtés : reconnue comme doublon', [{ intent: null, source: 'landing', message: null }].some(mk(null, 'landing', false)));
+    check('défaut 2 : intention absente des deux côtés : reconnue comme doublon', [{ email: 'ana@exemple.fr', intent: null, source: 'landing', message: null }].some(mk(null, 'landing', false)));
+    check('défaut 2 : une adresse proche (joker * ou _) n\'est jamais prise pour la même', ![{ email: 'anax@exemple.fr', intent: 'beta', source: 'landing', message: null }].some(mk('beta', 'landing', false)));
+    check('défaut 2 : présélection sans joker PostgREST (* et _ deviennent un seul caractère, comparaison exacte ensuite)', /\.replace\(\/\[\*_\]\/g, '_'\)/.test(acc) && /toLowerCase\(\) === v_email\.toLowerCase\(\)/.test(acc));
   }
   check('M6 : plus de 30 demandes par heure -> pas d\'e-mails', /quietMode = \(hourCount \|\| 0\) >= 30/.test(acc) && acc.indexOf('if (quietMode)') < acc.indexOf('sendConfirmationEmail(v_email'));
   check('M7 : demande d\'accès : plus de message brut de la base', !/error: insertError\.message/.test(acc));
