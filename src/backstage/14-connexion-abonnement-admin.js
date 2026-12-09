@@ -95,13 +95,13 @@ async function setAdminPreviewTier(tier) {
   // est mémorisé côté serveur, il survit au rechargement.
   location.reload();
 }
-// Masque les panneaux de debug/admin (outils de test, connexion de secours, invitation testeur,
+// Masque les panneaux de debug/admin (invitation testeur,
 // lien vers le panneau admin) pour tout compte non-admin -- trouvé le 4 septembre, jamais
 // filtré jusqu'ici (seule la liste d'emails Cloudflare Access limitait qui atteint la page du
 // tout, docs/infrastructure.md). Confort d'affichage uniquement, comme dans admin.html : la vraie
 // barrière reste is_admin() côté serveur (RPC SECURITY DEFINER, RLS) sur chaque action, jamais
 // cette vérification client seule.
-const ADMIN_ONLY_PANEL_IDS = ['panelAdminTools', 'panelPgWrite', 'panelAdminLink', 'adminPreviewMenuWrap', 'appAdminTierOverrideWrap', 'accountMenuDemo'];
+const ADMIN_ONLY_PANEL_IDS = ['panelAdminLink', 'adminPreviewMenuWrap', 'appAdminTierOverrideWrap', 'accountMenuDemo'];
 // La bibliothèque vidéo / capture (navItemVideoLibrary, panelVideoLibrary) avait été ouverte à tout
 // compositeur connecté le 16 septembre (voir
 // supabase/migrations/20260916040000_open_capture_video_to_composers.sql, toujours en place côté
@@ -289,18 +289,6 @@ async function renderAdminOnlyPanels(session) {
   if (typeof renderPacks === 'function') renderPacks(); // prix et catalogue abonnés : droits lus dans la matrice
 }
 // Demandes d'accès, invitation des testeurs, invitations envoyées et feux verts : déplacés dans le panneau admin (admin.html, 10/10).
-function renderPgAuthStatus(session) {
-  const el = document.getElementById('pgAuthStatus');
-  const signOutBtn = document.getElementById('btnPgSignOut');
-  if (!el) return;
-  if (session && session.user) {
-    el.textContent = 'Connecté en tant que ' + session.user.email;
-    if (signOutBtn) signOutBtn.style.display = '';
-  } else {
-    el.textContent = 'Non connecté.';
-    if (signOutBtn) signOutBtn.style.display = 'none';
-  }
-}
 // Libellés courts, même mapping que planLabel() dans mon-compte.html -- pas mutualisé dans un
 // module partagé pour un objet de trois entrées utilisé à un seul endroit ici.
 const ACCOUNT_MENU_PLAN_LABELS = { free: 'Free', starter: 'Starter', pro: 'Pro' };
@@ -499,42 +487,8 @@ function initInboxBellUi() {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dropdown.hidden) closeMenu(); });
 }
 async function initPgAuthUi() {
-  const sendBtn = document.getElementById('btnPgSendMagicLink');
-  const signOutBtn = document.getElementById('btnPgSignOut');
-  if (!sendBtn) return;
-  sendBtn.addEventListener('click', async () => {
-    const email = document.getElementById('pgAuthEmail').value.trim();
-    if (!email) { window.LayerPitchNotify.info('Renseigne ton email.'); return; }
-    sendBtn.disabled = true;
-    try {
-      await loadPostgresReadScripts();
-      const { ok, error } = await window.LayerPitchAuth.signInWithMagicLink(email, window.location.href);
-      if (ok) window.LayerPitchNotify.success('Lien envoyé — vérifie ta boîte mail.'); else window.LayerPitchNotify.error('Erreur : ' + error);
-    } catch (e) { window.LayerPitchNotify.error('Erreur : ' + e.message); }
-    sendBtn.disabled = false;
-  });
-  const verifyCodeBtn = document.getElementById('btnPgVerifyCode');
-  if (verifyCodeBtn) {
-    verifyCodeBtn.addEventListener('click', async () => {
-      const email = document.getElementById('pgAuthEmail').value.trim();
-      const code = document.getElementById('pgAuthCode').value.trim();
-      if (!email || !code) { window.LayerPitchNotify.info('Renseigne ton email et le code reçu.'); return; }
-      verifyCodeBtn.disabled = true;
-      try {
-        await loadPostgresReadScripts();
-        const { ok, error } = await window.LayerPitchAuth.verifyEmailOtp(email, code);
-        if (!ok) window.LayerPitchNotify.error('Erreur : ' + error);
-      } catch (e) { window.LayerPitchNotify.error('Erreur : ' + e.message); }
-      verifyCodeBtn.disabled = false;
-    });
-  }
-  if (signOutBtn) {
-    signOutBtn.addEventListener('click', async () => {
-      await loadPostgresReadScripts();
-      await window.LayerPitchAuth.signOut();
-      window.location.replace('bienvenue.html');
-    });
-  }
+  // Blocs « Outils de test » et « Connexion (lien magique) » retirés le 9/12 : la connexion passe par bienvenue.html,
+  // la déconnexion par le menu du compte.
   // Presets de période + période personnalisée du tableau de bord Analytics (refonte du 23
   // septembre). Un preset plus long que la rétention du palier est grisé (cadenas) et ne fait rien.
   document.querySelectorAll('#analyticsPresets .analytics-preset').forEach(btn => {
@@ -572,7 +526,7 @@ async function initPgAuthUi() {
   await loadPostgresReadScripts();
   if (window.LayerPitchAuth) {
     window.LayerPitchAuth.onAuthStateChange((_event, session) => {
-      renderPgAuthStatus(session); refreshMyComposerHandle(session); renderSubscriptionPanel(session);
+      refreshMyComposerHandle(session); renderSubscriptionPanel(session);
       renderAdminOnlyPanels(session); renderAccountMenu(session); renderInboxBell(session);
     });
   }

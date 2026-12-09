@@ -374,7 +374,8 @@
   .video-versioning-chip.st-changes_requested { border-color: #d9822b; color: #d9822b; }
   .video-versioning-chip.st-approved { border-color: #3a9d6a; color: #3a9d6a; }
 
-  .backstage-layout { display: flex; gap: 28px; align-items: flex-start; margin-top: 20px; }
+  /* margin-bottom : les cadres du bas de page (Apparence, Panneau admin) ne collent plus au contenu (9/12). */
+  .backstage-layout { display: flex; gap: 28px; align-items: flex-start; margin-top: 20px; margin-bottom: 48px; }
   /* Barre de gauche : fixe sous la barre d'actions, et elle défile TOUTE SEULE quand elle est plus haute que l'écran (7/10) -- sinon
      ses derniers éléments (Studio, Commun...) restaient hors de portée pendant que la page défilait derrière. */
   .backstage-sidebar { width: 196px; flex-shrink: 0; position: sticky; top: 84px; max-height: calc(100vh - 104px); overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin; background: var(--bg-sidebar); border-radius: 10px; padding: 16px 14px; }
@@ -1249,7 +1250,7 @@
     .page-top-row { flex-direction: column; align-items: stretch; gap: 10px; position: static; margin: -4px 0 0; }
     .page-top-row h1 { font-size: 18px; }
     .global-actions-bar { flex-wrap: wrap; flex-shrink: 1; gap: 8px; }
-    .backstage-layout { flex-direction: column; align-items: stretch; gap: 14px; margin-top: 12px; }
+    .backstage-layout { flex-direction: column; align-items: stretch; gap: 14px; margin-top: 12px; margin-bottom: 28px; }
     /* La barre de gauche « s'éclate » : la carte « AdReel en édition » reste en haut, le contenu vient juste après, et les autres entrées
        (Compte, Studio, Commun…) descendent sous le contenu ; le bouton « Menu » (en bas à droite) y ramène, un clic sur une entrée remonte au contenu. */
     .backstage-sidebar { display: contents; }

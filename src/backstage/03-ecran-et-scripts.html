@@ -912,41 +912,6 @@
     <div id="backstageAppearanceHost"></div>
   </fieldset>
 
-  <fieldset id="panelAdminTools" hidden>
-    <details>
-      <summary data-i18n="adminToolsLegend">Outils de test</summary>
-      <div class="actions"><button class="btn" id="btnLoad" data-i18n="reloadDataBtn">Recharger depuis la base (écrase les modifs en cours)</button></div>
-    </details>
-  </fieldset>
-
-  <fieldset id="panelPgWrite" hidden>
-    <details>
-      <summary>Connexion (lien magique)</summary>
-      <div class="hint">
-        Connexion de secours au compte compositeur, pour ce navigateur. La connexion normale passe par
-        bienvenue.html ; la publication écrit toujours dans la base (plus aucune écriture GitHub depuis le 24/09).
-      </div>
-      <div id="pgAuthStatus" style="font-size:12px;color:var(--text-dim);margin-top:8px;">Non connecté.</div>
-      <div class="row" style="margin-top:8px;">
-        <div><label>Email</label><input type="email" id="pgAuthEmail" placeholder="toi@exemple.com"></div>
-      </div>
-      <div class="actions">
-        <button class="btn" id="btnPgSendMagicLink" type="button">Envoyer le lien magique</button>
-        <button class="btn" id="btnPgSignOut" type="button" style="display:none;">Se déconnecter</button>
-      </div>
-      <div class="row" style="margin-top:8px;">
-        <div><label>Code reçu par email (si lien magique lu sur un autre appareil)</label><input type="text" id="pgAuthCode" placeholder="12345678" inputmode="numeric" autocomplete="one-time-code"></div>
-      </div>
-      <div class="actions">
-        <button class="btn" id="btnPgVerifyCode" type="button">Valider le code</button>
-      </div>
-    </details>
-  </fieldset>
-
-
-
-
-
   <fieldset id="panelAdminLink" hidden>
     <legend>Panneau admin</legend>
     <div class="hint">
@@ -1156,21 +1121,21 @@
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1796848376967"></script>
-<script src="layerpitch-i18n.js?v=1796848376967"></script>
-<script src="layerpitch-import-engine.js?v=1796848376967"></script>
-<script src="layerpitch-appearance.js?v=1796848376967"></script>
-<script src="layerpitch-font-picker.js?v=1796848376967"></script>
-<script src="layerpitch-album-shared.js?v=1796848376967"></script>
-<script src="layerpitch-album-editor.js?v=1796848376967"></script>
-<script src="layerpitch-shell.js?v=1796848376967"></script>
-<script src="layerpitch-social-icons.js?v=1796848376967"></script>
-<script src="layerpitch-notify.js?v=1796848376967"></script>
-<script src="layerpitch-image-resize.js?v=1796848376967"></script>
-<script src="layerpitch-version-check.js?v=1796848376967"></script>
-<script src="layerpitch-guide.js?v=1796848376967"></script>
-<script src="layerpitch-lesson-previews.js?v=1796848376967"></script>
-<script src="layerpitch-help.js?v=1796848376967"></script>
-<script src="player.js?v=1796848376967"></script>
-<script src="layerpitch-review-state.js?v=1796848376967"></script>
+<script src="layerpitch-tuto.js?v=1796849103145"></script>
+<script src="layerpitch-i18n.js?v=1796849103145"></script>
+<script src="layerpitch-import-engine.js?v=1796849103145"></script>
+<script src="layerpitch-appearance.js?v=1796849103145"></script>
+<script src="layerpitch-font-picker.js?v=1796849103145"></script>
+<script src="layerpitch-album-shared.js?v=1796849103145"></script>
+<script src="layerpitch-album-editor.js?v=1796849103145"></script>
+<script src="layerpitch-shell.js?v=1796849103145"></script>
+<script src="layerpitch-social-icons.js?v=1796849103145"></script>
+<script src="layerpitch-notify.js?v=1796849103145"></script>
+<script src="layerpitch-image-resize.js?v=1796849103145"></script>
+<script src="layerpitch-version-check.js?v=1796849103145"></script>
+<script src="layerpitch-guide.js?v=1796849103145"></script>
+<script src="layerpitch-lesson-previews.js?v=1796849103145"></script>
+<script src="layerpitch-help.js?v=1796849103145"></script>
+<script src="player.js?v=1796849103145"></script>
+<script src="layerpitch-review-state.js?v=1796849103145"></script>
 <script>
