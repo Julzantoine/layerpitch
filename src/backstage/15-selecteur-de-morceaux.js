@@ -237,6 +237,7 @@ function saveWorkingPendingIntoCurrent() {
   if (ar) { ar.logoPendingFile = logoPendingFile; ar.photoPendingFile = photoPendingFile; ar.themeBgImagePendingFile = themeBgImagePendingFile; }
 }
 function switchAdReel(newId) {
+  undoClear(); // l'annulation d'un bloc vise l'AdReel affiché : on la coupe en le changeant
   saveWorkingPendingIntoCurrent();
   const ar = adReels.find(a => a.id === newId);
   if (!ar) return;
@@ -516,6 +517,24 @@ document.getElementById('btnShareAdReelUrl').addEventListener('click', async () 
 // ordinateur, sans rapport avec l'apparence publique. Depuis le 29/09 le code est dans layerpitch-appearance.js, commun
 // à toutes les pages d'espace (mêmes clés de stockage qu'avant : le réglage existant est conservé).
 window.LayerPitchAppearance.mountPanel(document.getElementById('backstageAppearanceHost'));
+// Bloc repliable (clic ou Entrée/Espace sur le titre) ; l'état est mémorisé sur cet ordinateur, ouvert par défaut.
+(function () {
+  const legend = document.getElementById('backstageAppearanceLegend');
+  const host = document.getElementById('backstageAppearanceHost');
+  if (!legend || !host) return;
+  const KEY = 'layerpitch_backstage_appearance_collapsed';
+  const set = (collapsed, save) => {
+    host.hidden = collapsed;
+    legend.setAttribute('aria-expanded', String(!collapsed));
+    if (save) { try { localStorage.setItem(KEY, collapsed ? '1' : '0'); } catch (e) { /* stockage bloqué */ } }
+  };
+  let initial = false;
+  try { initial = localStorage.getItem(KEY) === '1'; } catch (e) { /* stockage bloqué */ }
+  set(initial, false);
+  const toggle = () => set(!host.hidden, true);
+  legend.addEventListener('click', toggle);
+  legend.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+})();
 
 // Purge ponctuelle (11 septembre, audit sécurité) : le panneau "Stockage média (Cloudflare R2)" qui
 // stockait les clés secrètes R2 maîtresses en clair dans localStorage a été retiré — create-media-signed-url
@@ -667,6 +686,14 @@ async function deleteAdReel(id) {
   if (id === 'main' || adReels.length <= 1) return;
   if (!(await window.LayerPitchNotify.confirm(tr('deleteAdreelConfirm', { id }), { danger: true }))) return;
   if (!adReels.some(a => a.id === id)) return; // données rechargées pendant la question
+  const undoAdReel = adReels.find(a => a.id === id), undoAdReelIndex = adReels.indexOf(undoAdReel);
+  const undoLinked = packs.filter(p => p.linkedAdReelId === id);
+  undoRegister({ label: undoAdReel.label || id, kind: 'delete', undo() {
+    if (adReels.includes(undoAdReel)) return false;
+    adReels.splice(Math.min(undoAdReelIndex, adReels.length), 0, undoAdReel);
+    undoLinked.forEach(p => { if (packs.includes(p) && !p.linkedAdReelId) p.linkedAdReelId = id; });
+    renderAdReelSelect(); renderManageAdreels(); renderPacks();
+  } });
   adReels = adReels.filter(a => a.id !== id);
   // Un pack qui renvoyait vers cet AdReel retombe sur "Aucun" plutôt que de garder une référence
   // orpheline silencieusement ignorée à la publication.

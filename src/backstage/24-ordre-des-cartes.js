@@ -126,6 +126,13 @@ document.getElementById('blocksEditorContainer').addEventListener('click', (e) =
     updateCollapseAllBtn();
   }
   else if (btn.dataset.action === 'remove-block') {
+    const undoBlock = blocks[i], undoBlocks = blocks, undoBlockIndex = i;
+    undoRegister({ label: BLOCK_LABELS[undoBlock.type] || undoBlock.type, kind: 'delete', undo() {
+      if (undoBlocks.includes(undoBlock)) return false;
+      if ((SINGLETON_TYPES.includes(undoBlock.type) || undoBlock.type === 'linkpreview') && undoBlocks.some(b => b.type === undoBlock.type)) return false; // bloc unique déjà recréé
+      undoBlocks.splice(Math.min(undoBlockIndex, undoBlocks.length), 0, undoBlock);
+      rebuildAllCards();
+    } });
     blocks.splice(i, 1);
     delete blockCards[id];
     card.remove();

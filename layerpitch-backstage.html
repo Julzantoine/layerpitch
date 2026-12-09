@@ -12,9 +12,9 @@
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
 <script src="https://unpkg.com/wasm-media-encoders@0.7.0/dist/umd/WasmMediaEncoder.min.js" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796842494513">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796844305634">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&display=swap">
-<link rel="stylesheet" href="layerpitch-logo.css?v=1796842494513">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1796844305634">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -146,6 +146,9 @@
   .seq-header-mode { font-size: 11px; padding: 2px 6px; border-radius: 4px; max-width: 160px; }
   h1 { font-size: 18px; margin-bottom: 4px; }
   .sub { color: var(--text-dimmer); margin-bottom: 28px; font-size: 12px; }
+  .lp-undo-bubble { position: fixed; left: 20px; bottom: 24px; z-index: 100000; display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 14px; border-radius: 8px; border: 1px solid var(--border); border-left: 4px solid var(--accent, #2f80c0); background: var(--bg-card, #fff); color: var(--text); box-shadow: 0 6px 20px rgba(0,0,0,0.16); font-size: 13px; max-width: min(420px, calc(100vw - 40px)); }
+  .lp-undo-btn { font: inherit; font-weight: 600; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--accent, #2f80c0); background: none; color: var(--accent, #2f80c0); cursor: pointer; }
+  .lp-undo-btn:hover, .lp-undo-btn:focus-visible { background: var(--accent, #2f80c0); color: #fff; }
   fieldset { border: 1px solid #e2e2e6; border-radius: 6px; padding: 16px 18px; margin-bottom: 20px; background: var(--bg); }
   legend { padding: 0 8px; color: var(--text-dimmer); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
   fieldset > details > summary { padding: 0 8px; margin: -2px 0 0 -8px; color: var(--text-dimmer); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; cursor: pointer; }
@@ -1394,7 +1397,6 @@
   .home-card { background: var(--bg-card); border: 1px solid var(--border); border: 1px solid color-mix(in srgb, var(--text) 18%, transparent); border-radius: 12px; padding: 18px 20px; box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 6px 18px rgba(0,0,0,.10); }
   .home-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
   .home-fold { background: none; border: none; color: var(--text-dim); cursor: pointer; font-size: 14px; padding: 2px 4px; line-height: 1; flex: none; }
-  .sub[data-i18n="introText"] { display: none; }
   .home-fold:hover { color: var(--text); }
   .home-card-head h2, .home-card-head h3 { flex: 1; min-width: 0; }
   .home-card.is-collapsed .home-card-body, .home-question.is-collapsed .home-card-body { display: none; }
@@ -1474,7 +1476,7 @@
   /* Aide contextuelle coupée (Réglages rapides) : petits textes sous les champs masqués, hors Accueil ; les avertissements (classe .hint-keep ou rouge) restent. */
   body.lp-help-off .backstage-content .hint-inline:not(.hint-keep):not(.lp-example-notice),
   body.lp-help-off .backstage-content .hint:not(.hint-keep) { display: none; }
-  body.lp-help-off .backstage-content .sub:not(#themeConflictMessage):not(.hint-keep), body.lp-help-off .sub[data-i18n="introText"] { display: none; }
+  body.lp-help-off .backstage-content .sub:not(#themeConflictMessage):not(.hint-keep) { display: none; }
   body.lp-help-off #homePanel .hint, body.lp-help-off #homePanel .hint-inline, body.lp-help-off #homePanel .sub { display: revert; }
   @media (max-width: 720px) {
     .home-learn-pop { position: fixed; inset: 0; width: auto; max-width: none; border-radius: 0; overflow-y: auto; z-index: 9000; }
@@ -1767,7 +1769,6 @@
       </div>
     </div>
   </div>
-  <div class="sub" data-i18n="introText">Outil local. Ton contenu se charge automatiquement à l'ouverture (lecture publique, pas besoin de token). Le token n'est demandé qu'au moment de publier — ne partage jamais ce fichier une fois rempli.</div>
 
   <button class="btn phone-menu-fab" id="phoneMenuBtn" type="button" data-i18n="phoneMenuBtn">☰ Menu</button>
   <div class="backstage-layout">
@@ -2514,7 +2515,7 @@
   </div>
 
   <fieldset>
-    <legend data-i18n="backstageAppearanceLegend">Apparence du backstage (local à cet ordinateur)</legend>
+    <legend id="backstageAppearanceLegend" role="button" tabindex="0" aria-expanded="true" style="cursor:pointer" data-i18n="backstageAppearanceLegend">Apparence du backstage (local à cet ordinateur)</legend>
     <div id="backstageAppearanceHost"></div>
   </fieldset>
 
@@ -2762,23 +2763,23 @@
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1796842494513"></script>
-<script src="layerpitch-i18n.js?v=1796842494513"></script>
-<script src="layerpitch-import-engine.js?v=1796842494513"></script>
-<script src="layerpitch-appearance.js?v=1796842494513"></script>
-<script src="layerpitch-font-picker.js?v=1796842494513"></script>
-<script src="layerpitch-album-shared.js?v=1796842494513"></script>
-<script src="layerpitch-album-editor.js?v=1796842494513"></script>
-<script src="layerpitch-shell.js?v=1796842494513"></script>
-<script src="layerpitch-social-icons.js?v=1796842494513"></script>
-<script src="layerpitch-notify.js?v=1796842494513"></script>
-<script src="layerpitch-image-resize.js?v=1796842494513"></script>
-<script src="layerpitch-version-check.js?v=1796842494513"></script>
-<script src="layerpitch-guide.js?v=1796842494513"></script>
-<script src="layerpitch-lesson-previews.js?v=1796842494513"></script>
-<script src="layerpitch-help.js?v=1796842494513"></script>
-<script src="player.js?v=1796842494513"></script>
-<script src="layerpitch-review-state.js?v=1796842494513"></script>
+<script src="layerpitch-tuto.js?v=1796844305634"></script>
+<script src="layerpitch-i18n.js?v=1796844305634"></script>
+<script src="layerpitch-import-engine.js?v=1796844305634"></script>
+<script src="layerpitch-appearance.js?v=1796844305634"></script>
+<script src="layerpitch-font-picker.js?v=1796844305634"></script>
+<script src="layerpitch-album-shared.js?v=1796844305634"></script>
+<script src="layerpitch-album-editor.js?v=1796844305634"></script>
+<script src="layerpitch-shell.js?v=1796844305634"></script>
+<script src="layerpitch-social-icons.js?v=1796844305634"></script>
+<script src="layerpitch-notify.js?v=1796844305634"></script>
+<script src="layerpitch-image-resize.js?v=1796844305634"></script>
+<script src="layerpitch-version-check.js?v=1796844305634"></script>
+<script src="layerpitch-guide.js?v=1796844305634"></script>
+<script src="layerpitch-lesson-previews.js?v=1796844305634"></script>
+<script src="layerpitch-help.js?v=1796844305634"></script>
+<script src="player.js?v=1796844305634"></script>
+<script src="layerpitch-review-state.js?v=1796844305634"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -6642,6 +6643,7 @@ function saveWorkingPendingIntoCurrent() {
   if (ar) { ar.logoPendingFile = logoPendingFile; ar.photoPendingFile = photoPendingFile; ar.themeBgImagePendingFile = themeBgImagePendingFile; }
 }
 function switchAdReel(newId) {
+  undoClear(); // l'annulation d'un bloc vise l'AdReel affiché : on la coupe en le changeant
   saveWorkingPendingIntoCurrent();
   const ar = adReels.find(a => a.id === newId);
   if (!ar) return;
@@ -6921,6 +6923,24 @@ document.getElementById('btnShareAdReelUrl').addEventListener('click', async () 
 // ordinateur, sans rapport avec l'apparence publique. Depuis le 29/09 le code est dans layerpitch-appearance.js, commun
 // à toutes les pages d'espace (mêmes clés de stockage qu'avant : le réglage existant est conservé).
 window.LayerPitchAppearance.mountPanel(document.getElementById('backstageAppearanceHost'));
+// Bloc repliable (clic ou Entrée/Espace sur le titre) ; l'état est mémorisé sur cet ordinateur, ouvert par défaut.
+(function () {
+  const legend = document.getElementById('backstageAppearanceLegend');
+  const host = document.getElementById('backstageAppearanceHost');
+  if (!legend || !host) return;
+  const KEY = 'layerpitch_backstage_appearance_collapsed';
+  const set = (collapsed, save) => {
+    host.hidden = collapsed;
+    legend.setAttribute('aria-expanded', String(!collapsed));
+    if (save) { try { localStorage.setItem(KEY, collapsed ? '1' : '0'); } catch (e) { /* stockage bloqué */ } }
+  };
+  let initial = false;
+  try { initial = localStorage.getItem(KEY) === '1'; } catch (e) { /* stockage bloqué */ }
+  set(initial, false);
+  const toggle = () => set(!host.hidden, true);
+  legend.addEventListener('click', toggle);
+  legend.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+})();
 
 // Purge ponctuelle (11 septembre, audit sécurité) : le panneau "Stockage média (Cloudflare R2)" qui
 // stockait les clés secrètes R2 maîtresses en clair dans localStorage a été retiré — create-media-signed-url
@@ -7072,6 +7092,14 @@ async function deleteAdReel(id) {
   if (id === 'main' || adReels.length <= 1) return;
   if (!(await window.LayerPitchNotify.confirm(tr('deleteAdreelConfirm', { id }), { danger: true }))) return;
   if (!adReels.some(a => a.id === id)) return; // données rechargées pendant la question
+  const undoAdReel = adReels.find(a => a.id === id), undoAdReelIndex = adReels.indexOf(undoAdReel);
+  const undoLinked = packs.filter(p => p.linkedAdReelId === id);
+  undoRegister({ label: undoAdReel.label || id, kind: 'delete', undo() {
+    if (adReels.includes(undoAdReel)) return false;
+    adReels.splice(Math.min(undoAdReelIndex, adReels.length), 0, undoAdReel);
+    undoLinked.forEach(p => { if (packs.includes(p) && !p.linkedAdReelId) p.linkedAdReelId = id; });
+    renderAdReelSelect(); renderManageAdreels(); renderPacks();
+  } });
   adReels = adReels.filter(a => a.id !== id);
   // Un pack qui renvoyait vers cet AdReel retombe sur "Aucun" plutôt que de garder une référence
   // orpheline silencieusement ignorée à la publication.
@@ -10955,6 +10983,17 @@ document.getElementById('sfxLibraryContainer').addEventListener('click', async e
     const si = parseInt(removeBtn.dataset.si, 10);
     const removedId = sfxLibrary[si].id;
     pendingR2Deletes.set('sfx:' + removedId, sfxRemoteFileKeys(sfxLibrary[si])); // effacés à la publication, voir pendingR2Deletes
+    const undoSfx = sfxLibrary[si], undoSfxIndex = si, undoRefs = [];
+    library.forEach(t => undoRefs.push(...undoCaptureRefs(t.sfxIds, id => id === removedId)));
+    packs.forEach(p => undoRefs.push(...undoCaptureRefs(p.sfxIds, id => id === removedId)));
+    adReels.forEach(ar => ar.blocks.forEach(b => { if (b.type === 'sfx') undoRefs.push(...undoCaptureRefs(b.sfxIds, id => id === removedId)); }));
+    undoRegister({ label: undoSfx.title || undoSfx.id, kind: 'delete', undo() {
+      if (sfxLibrary.includes(undoSfx)) return false;
+      sfxLibrary.splice(Math.min(undoSfxIndex, sfxLibrary.length), 0, undoSfx);
+      pendingR2Deletes.delete('sfx:' + removedId);
+      undoRestoreRefs(undoRefs);
+      renderSfxLibrary(); renderLibrary(); renderPacks(); rebuildAllCards();
+    } });
     sfxLibrary.splice(si, 1);
     // Nettoie toutes les références à ce Sfx désormais supprimé — morceaux, packs, blocs de contenu —
     // sinon un id orphelin resterait silencieusement ignoré à la publication.
@@ -11197,6 +11236,19 @@ document.getElementById('libraryContainer').addEventListener('click', async e =>
     const removedId = library[ti].id;
     // Fichiers R2 effacés seulement après la suppression en base, à la publication (voir pendingR2Deletes).
     pendingR2Deletes.set('tracks:' + removedId, trackRemoteFileKeys(library[ti]));
+    // Annuler (9/12) : places retenues AVANT le retrait, pour tout remettre tel quel.
+    const undoTrack = library[ti], undoRefs = [];
+    adReels.forEach(a => undoRefs.push(...undoCaptureRefs(a.trackIds, id => id === removedId)));
+    packs.forEach(p => undoRefs.push(...undoCaptureRefs(p.trackIds, id => id === removedId)));
+    library.forEach(l => { if (l.mode === 'hybrid-sequential') undoRefs.push(...undoCaptureRefs(l.sections, sec => sec.trackId === removedId)); });
+    const undoIndex = ti;
+    undoRegister({ label: undoTrack.title || undoTrack.id, kind: 'delete', undo() {
+      if (library.includes(undoTrack)) return false;
+      library.splice(Math.min(undoIndex, library.length), 0, undoTrack);
+      pendingR2Deletes.delete('tracks:' + removedId);
+      undoRestoreRefs(undoRefs);
+      renderLibrary(); renderPacks(); rebuildAllCards();
+    } });
     library.splice(ti, 1);
     // Retrait SUR PLACE (removeInPlace) : `trackIds`, la liste affichée de l'AdReel ouvert, est la même
     // liste que `ar.trackIds` ; en créer une nouvelle séparait l'écran de la sauvegarde.
@@ -12520,6 +12572,13 @@ document.getElementById('blocksEditorContainer').addEventListener('click', (e) =
     updateCollapseAllBtn();
   }
   else if (btn.dataset.action === 'remove-block') {
+    const undoBlock = blocks[i], undoBlocks = blocks, undoBlockIndex = i;
+    undoRegister({ label: BLOCK_LABELS[undoBlock.type] || undoBlock.type, kind: 'delete', undo() {
+      if (undoBlocks.includes(undoBlock)) return false;
+      if ((SINGLETON_TYPES.includes(undoBlock.type) || undoBlock.type === 'linkpreview') && undoBlocks.some(b => b.type === undoBlock.type)) return false; // bloc unique déjà recréé
+      undoBlocks.splice(Math.min(undoBlockIndex, undoBlocks.length), 0, undoBlock);
+      rebuildAllCards();
+    } });
     blocks.splice(i, 1);
     delete blockCards[id];
     card.remove();
@@ -12622,6 +12681,17 @@ function releaseDragHandles() {
 }
 document.addEventListener('pointerup', releaseDragHandles);
 document.addEventListener('pointercancel', releaseDragHandles);
+// Déplacement d'un bloc : annulable (le bloc revient à son rang d'avant).
+function undoRegisterBlockMove(moved, fromIdx) {
+  const list = blocks;
+  undoRegister({ label: BLOCK_LABELS[moved.type] || moved.type, kind: 'move', undo() {
+    const now = list.indexOf(moved);
+    if (now < 0) return false;
+    list.splice(now, 1);
+    list.splice(Math.min(fromIdx, list.length), 0, moved);
+    layoutBlocks();
+  } });
+}
 document.getElementById('blocksEditorContainer').addEventListener('dragstart', (e) => {
   const card = e.target.closest('.block-editor-card');
   if (!card || e.target !== card || !card.draggable) return; // drag d'une ligne imbriquée : pas le bloc
@@ -12685,6 +12755,7 @@ document.getElementById('blocksEditorContainer').addEventListener('drop', (e) =>
     const [moved] = blocks.splice(fromIdx, 1);
     const adjustedInsertAt = insertAt > fromIdx ? insertAt - 1 : insertAt;
     blocks.splice(adjustedInsertAt, 0, moved);
+    undoRegisterBlockMove(moved, fromIdx);
     hasUnsavedEdits = true;
     layoutBlocks();
   } else if (!targetCard) {
@@ -12692,6 +12763,7 @@ document.getElementById('blocksEditorContainer').addEventListener('drop', (e) =>
     // toute fin de liste plutôt que de ne rien faire.
     const [moved] = blocks.splice(fromIdx, 1);
     blocks.push(moved);
+    undoRegisterBlockMove(moved, fromIdx);
     hasUnsavedEdits = true;
     layoutBlocks();
   }
@@ -12703,6 +12775,71 @@ document.getElementById('blocksEditorContainer').addEventListener('dragend', (e)
   draggedBlockId = null;
 });
 
+/* ---------------- Annuler la dernière suppression / le dernier déplacement (9/12, feu vert 'alt_drag_delete') ----------------
+ * Une SEULE annulation (pas de pile d'historique). Une bulle « Annuler » reste quelques secondes ; Cmd/Ctrl+Z fait la même chose
+ * tant que la bulle est là, hors d'un champ de texte (dans un champ, l'annulation du navigateur reste intacte).
+ * Pourquoi c'est sans risque pour les données : dans le Backstage, supprimer retire seulement l'élément de la mémoire de la page ;
+ * la base (Supabase) et les fichiers R2 ne sont touchés qu'à « Publier » (deleteRemovedCatalogItems, pendingR2Deletes). Annuler =
+ * remettre l'élément en place dans la page, jamais recréer quoi que ce soit en base. L'annulation est donc coupée dès qu'une
+ * publication démarre ou que les données sont rechargées (undoClear) : après, la base a vraiment effacé.
+ * Chaque suppression appelle undoRegister({ label, kind, undo }) ; undo() renvoie false si l'élément ne peut plus être remis. */
+const UNDO_BUBBLE_MS = 10000;
+let undoPending = null;      // { label, kind, undo } : la dernière action annulable
+let undoBubbleEl = null;
+let undoBubbleTimer = null;
+function undoCaptureRefs(list, match) {
+  // Positions des éléments d'une liste qui répondent à `match` (références retirées d'une liste quand un morceau/Sfx est supprimé).
+  const out = [];
+  if (Array.isArray(list)) list.forEach((item, index) => { if (match(item)) out.push({ list, index, item }); });
+  return out;
+}
+function undoRestoreRefs(refs) {
+  refs.forEach(r => { if (!r.list.includes(r.item)) r.list.splice(Math.min(r.index, r.list.length), 0, r.item); });
+}
+function undoHideBubble() {
+  clearTimeout(undoBubbleTimer); undoBubbleTimer = null;
+  if (undoBubbleEl) { undoBubbleEl.remove(); undoBubbleEl = null; }
+}
+function undoClear() { undoPending = null; undoHideBubble(); }
+function undoRegister(action) {
+  if (!flagOpen('alt_drag_delete')) return; // admin seulement d'ici le feu vert
+  const pub = document.getElementById && document.getElementById('btnPublish');
+  if (pub && pub.disabled) return; // publication en cours : la base peut effacer à tout moment, rien n'est annulable
+  undoPending = action;
+  undoHideBubble();
+  const el = document.createElement('div');
+  el.className = 'lp-undo-bubble';
+  el.setAttribute('role', 'status');
+  const msg = document.createElement('span');
+  msg.textContent = tr(action.kind === 'move' ? 'undoBubbleMoved' : 'undoBubbleDeleted', { name: action.label });
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'lp-undo-btn';
+  btn.textContent = tr('undoBtn');
+  btn.addEventListener('click', () => undoRun());
+  el.append(msg, btn);
+  document.body.appendChild(el);
+  undoBubbleEl = el;
+  undoBubbleTimer = setTimeout(undoClear, UNDO_BUBBLE_MS);
+}
+function undoRun() {
+  const a = undoPending;
+  if (!a) return false;
+  undoClear();
+  let ok = false;
+  try { ok = a.undo() !== false; } catch (err) { console.warn('annulation impossible :', err); }
+  if (ok) { hasUnsavedEdits = true; window.LayerPitchNotify.info(tr('undoDone')); }
+  else window.LayerPitchNotify.error(tr('undoImpossible'));
+  return ok;
+}
+document.addEventListener('keydown', e => {
+  if (!undoPending || e.defaultPrevented) return;
+  if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || String(e.key).toLowerCase() !== 'z') return;
+  const t = e.target;
+  if (t && t.closest && t.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]')) return; // annulation native du champ
+  e.preventDefault();
+  undoRun();
+});
 /* ---------------- Construction des cartes ---------------- */
 function makeCardShell(block) {
   const card = document.createElement('div');
@@ -14490,6 +14627,11 @@ document.getElementById('packsContainer').addEventListener('click', async e => {
   collections.forEach(c => { const i = (c.packIds || []).indexOf(removedId); if (i >= 0) ctx.collections.push({ id: c.id, index: i }); });
   adReels.forEach(ar => (ar.blocks || []).forEach(b => { const i = b.type === 'packs' ? (b.packIds || []).indexOf(removedId) : -1; if (i >= 0) ctx.blocks.push({ adReelId: ar.id, blockId: b.id, index: i }); }));
   removedPackContexts.set(removedId, ctx);
+  // Annuler (9/12) : restoreRemovedPack remet le pack à sa place exacte (liste, collections, blocs « packs »), comme quand la base refuse.
+  undoRegister({ label: packTitle, kind: 'delete', undo() {
+    if (!removedPackContexts.has(removedId) || !restoreRemovedPack(removedId)) return false;
+    renderPacks(); renderCollections(); rebuildAllCards();
+  } });
   packs.splice(pi, 1);
   // Même nettoyage que pour un Sfx retiré : sans ça, une collection ou un bloc "packs" garderait l'id d'un pack
   // désormais supprimé en base, et upsert_collection échouerait à la publication suivante.
@@ -14967,6 +15109,12 @@ document.getElementById('collectionsContainer').addEventListener('click', async 
     ci = collections.findIndex(c => c.id === removedId);
     if (!ok || ci < 0) return;
   }
+  const undoColl = collections[ci], undoCollIndex = ci;
+  undoRegister({ label: collName(undoColl, ci), kind: 'delete', undo() {
+    if (collections.includes(undoColl)) return false;
+    collections.splice(Math.min(undoCollIndex, collections.length), 0, undoColl);
+    renderCollections();
+  } });
   collections.splice(ci, 1);
   hasUnsavedEdits = true;
   trackBackstageEvent('collection_delete', {});
@@ -16806,6 +16954,7 @@ function enablePublishButton() {
   btn.removeAttribute('data-i18n-title'); // sinon un changement de langue la remettrait
 }
 async function loadData(silent) {
+  undoClear(); // les données vont être remplacées : l'annulation ne désignerait plus rien
   if (!silent) log(tr('loadingDataMsg'));
   try {
     const data = await fetchSiteData();
@@ -17396,6 +17545,7 @@ function reconcileDraftWithLive(live, baseline) {
   return { kept, dropped };
 }
 function applyDraftState(d) {
+  undoClear();
   library = d.library || []; libraryFolders = d.libraryFolders || []; sfxLibrary = d.sfxLibrary || []; sfxFolders = d.sfxFolders || [];
   socials = d.socials || []; packs = d.packs || []; collections = d.collections || []; customFonts = d.customFonts || [];
   adReels = (d.adReels && d.adReels.length) ? d.adReels : adReels; adReelFolders = d.adReelFolders || [];
@@ -19270,6 +19420,7 @@ async function publishAll() {
   // écrasant les vraies données par une bibliothèque restée vide.
   if (!dataLoadOk) { log(tr('publishBlockedNoLoadMsg'), 'err'); return; }
   trackBackstageEvent('publish_click', {});
+  undoClear(); // après Publier la base a vraiment effacé : plus d'annulation possible
   const buildVersion = Date.now(); // identifiant unique de cette publication (date de publication figée dans le snapshot)
   document.getElementById('btnPublish').disabled = true;
   log(tr('publicationHeader'));
@@ -19832,6 +19983,7 @@ async function publishAll() {
     // Visible au-delà du journal (audit M3) : un échec ne doit pas ressembler à un succès.
     window.LayerPitchNotify.error(tr('publishFailedAlert', { message: errMsg }));
   } finally {
+    undoClear(); // publication finie (réussie ou non) : la base a pu effacer, plus d'annulation possible
     document.getElementById('btnPublish').disabled = false;
   }
 }

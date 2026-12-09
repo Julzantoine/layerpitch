@@ -243,6 +243,7 @@ function reconcileDraftWithLive(live, baseline) {
   return { kept, dropped };
 }
 function applyDraftState(d) {
+  undoClear();
   library = d.library || []; libraryFolders = d.libraryFolders || []; sfxLibrary = d.sfxLibrary || []; sfxFolders = d.sfxFolders || [];
   socials = d.socials || []; packs = d.packs || []; collections = d.collections || []; customFonts = d.customFonts || [];
   adReels = (d.adReels && d.adReels.length) ? d.adReels : adReels; adReelFolders = d.adReelFolders || [];
