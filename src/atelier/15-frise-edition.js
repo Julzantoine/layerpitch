@@ -479,7 +479,7 @@ function renderCaptureTimeline(container, events, editable, onChange, laneOverri
   container.insertAdjacentHTML('beforeend', `
     <div class="vct-scroll">
     <div class="vct-body" style="width:${(zoom * 100).toFixed(3)}%">
-    <div class="vct-ruler-corner"></div>
+    <div class="vct-ruler-corner"${adminHdr ? ' data-grip' : ''}></div>
     <div class="vct-ruler">${ticksHtml}</div>
     <div class="vct-lanes">${lanesHtml}</div>
     <div class="vct-markers">${markersHtml}</div>

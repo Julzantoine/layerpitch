@@ -1376,6 +1376,8 @@ function openCapturePanel(file, opts) {
     const rb = document.getElementById('videoAltRefBtn'); if (rb) rb.hidden = altList().length === 0;
     altSelect.value = activeAltId || '';
     altSelect.disabled = !!videoCaptureState || altBusy;
+    // Bloqué : on le dit (grisé + info-bulle) au lieu de laisser un menu qui ne répond pas.
+    altSelect.title = altSelect.disabled ? (videoCaptureState ? tr('altBlockedTake') : tr('altBlockedBusy')) : tr('altSelectTitle');
   }
   async function switchAlt(id) {
     id = id || null;
@@ -1486,6 +1488,7 @@ function openCapturePanel(file, opts) {
     if (altBusy) { altSelect.value = activeAltId || ''; return; }
     altBusy = true;
     altSelect.disabled = true;
+    altSelect.title = tr('altBlockedBusy');
     try {
       if (val === '__new') await newAlt();
       else if (val === '__rename') await renameAlt();
