@@ -1,5 +1,6 @@
 // SDK Supabase du navigateur figé (13/11) : `supabase-js@2` flottant laissait chaque navigateur garder une copie en cache de n'importe quelle
 // version 2.x. Jusqu'à la 2.105, deux onglets du même site se bloquaient (verrou de session entre onglets, 5 s d'attente à chaque appel) :
+// (depuis le 9/12 le SDK est servi par vendor/lib/supabase-js@<version>.js, toujours version précise)
 // l'admin restait blanche tant qu'un autre onglet (Backstage) tenait le verrou. Depuis la 2.110 il n'y a plus d'attente (vérifié à la main
 // le 13/11 avec un onglet gardant le verrou : 2.119.0 répond en 2 ms). Toutes les pages doivent donc charger une version précise ≥ 2.110.
 const fs = require('fs');
@@ -14,7 +15,7 @@ const hits = [];
     if (!/\.(html|js|mjs)$/.test(e.name) || /^test[_-]/.test(e.name)) continue;
     const p = path.join(dir, e.name);
     const s = fs.readFileSync(p, 'utf8');
-    for (const m of s.matchAll(/supabase-js@([0-9][0-9.]*)?([^\s"'`]*)/g)) hits.push({ file: path.relative(__dirname, p), version: m[1] || '' });
+    for (const m of s.matchAll(/supabase-js@(\d+(?:\.\d+){0,2})?([^\s"'`]*)/g)) hits.push({ file: path.relative(__dirname, p), version: m[1] || '' });
   }
 })(__dirname);
 check('au moins une page charge le SDK Supabase', hits.length > 0);

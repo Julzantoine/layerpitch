@@ -2,7 +2,7 @@
  * Entrée « Crédits et licences » du menu du compte (roue dentée) -> fenêtre qui liste les logiciels libres utilisés et leur licence.
  * Visible de tous les comptes (mention de licence : pas une fonctionnalité à griser avant feu vert). La liste est dans le HTML
  * (#creditsModalOverlay, src/backstage/03-ecran-et-scripts.html) ; la mettre à jour quand une bibliothèque est ajoutée ou retirée
- * (vendor/mediabunny, vendor/ffmpeg, scripts chargés par unpkg/jsdelivr). Textes dans layerpitch-i18n.js (clés credits*).
+ * (vendor/mediabunny, vendor/ffmpeg, scripts servis par vendor/lib/ et vendor/fonts/google/). Textes dans layerpitch-i18n.js (clés credits*).
  */
 (function initCreditsModal() {
   const overlay = document.getElementById('creditsModalOverlay');

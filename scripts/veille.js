@@ -53,6 +53,13 @@ async function checkLibraries() {
       pinned.get(m[1]).add(m[2]);
     }
   }
+  // Bibliothèques servies par LayerPitch lui-même (vendor/lib/<nom>@<version>.<ext>, audit vie privée du 9/12) : leur version est dans le nom du fichier.
+  const LOCAL_LIB = { 'supabase-js': '@supabase/supabase-js', 'jszip': 'jszip', 'lamejs': 'lamejs', 'ogg-vorbis-decoder': '@wasm-audio-decoders/ogg-vorbis', 'WasmMediaEncoder': 'wasm-media-encoders', 'wasm-media-encoders-ogg': 'wasm-media-encoders' };
+  const libDir = path.join(root, 'vendor/lib');
+  if (fs.existsSync(libDir)) for (const f of fs.readdirSync(libDir)) {
+    const m = f.match(/^(.+?)@(\d+\.\d+\.\d+)/);
+    if (m && LOCAL_LIB[m[1]]) { if (!pinned.has(LOCAL_LIB[m[1]])) pinned.set(LOCAL_LIB[m[1]], new Set()); pinned.get(LOCAL_LIB[m[1]]).add(m[2]); }
+  }
   for (const [name, versions] of [...pinned].sort()) {
     const list = [...versions].sort();
     if (list.length > 1) warn(`${name} : plusieurs versions figées à des endroits différents (${list.join(', ')}) — à harmoniser`);
