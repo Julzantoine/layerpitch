@@ -94,6 +94,14 @@
     const msg = document.createElement('div');
     msg.className = 'lp-toast-msg';
     msg.textContent = String(message == null ? '' : message);
+    // opts.link { href, label } (9/12) : un lien sous le texte, ouvert dans un nouvel onglet pour ne rien perdre de la page en cours.
+    if (opts.link) {
+      const a = document.createElement('a');
+      a.href = opts.link.href; a.target = '_blank'; a.rel = 'noopener';
+      a.textContent = opts.link.label;
+      a.style.cssText = 'display:block;margin-top:4px;color:var(--accent,#2f80c0);font-weight:600;';
+      msg.appendChild(a);
+    }
     const close = document.createElement('button');
     close.type = 'button';
     close.className = 'lp-toast-close';

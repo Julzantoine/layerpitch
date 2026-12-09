@@ -115,10 +115,36 @@
     if (error && error.context && typeof error.context.json === 'function') {
       try {
         const body = await error.context.json();
-        if (body && body.error) return body.error;
+        if (body && body.error) return storageError(body.error);
       } catch (e) { /* corps non-JSON ou déjà consommé : repli sur error.message */ }
     }
-    return error.message;
+    return storageError(error.message);
+  }
+
+  // ---- Plafond de stockage (9/12, migration 20261209100000_storage_cap) ----
+  const pageLang = () => ((document.documentElement && document.documentElement.lang) || 'fr').slice(0, 2) === 'en' ? 'en' : 'fr';
+  // 18 874 368 -> « 18 Mo » / « 18 MB » ; à partir d'1 Go, une décimale.
+  function formatStorageSize(bytes) {
+    const en = pageLang() === 'en';
+    const n = Number(bytes) || 0;
+    if (n < 1073741824) return `${n > 0 ? Math.max(1, Math.round(n / 1048576)) : 0} ${en ? 'MB' : 'Mo'}`;
+    const gb = String(Math.round(n / 1073741824 * 10) / 10);
+    return `${en ? gb : gb.replace('.', ',')} ${en ? 'GB' : 'Go'}`;
+  }
+  // Un refus « plus de place » du serveur porte le marqueur [storage_full|utilisé|plafond] : on le remplace par le texte dans
+  // la langue de la page, et un bandeau propose d'aller voir ce qui prend de la place. Tout autre message passe tel quel.
+  let storageNoticeAt = 0;
+  function storageError(message) {
+    const m = /\[storage_full\|(\d+)\|(\d+)\]/.exec(String(message || ''));
+    if (!m) return message;
+    const dict = window.LAYERPITCH_I18N || {};
+    const t = key => ((dict[pageLang()] || {}).shell || {})[key] || ((dict.fr || {}).shell || {})[key] || key;
+    const text = t('storage_full').split('{used}').join(formatStorageSize(m[1])).split('{limit}').join(formatStorageSize(m[2]));
+    if (window.LayerPitchNotify && Date.now() - storageNoticeAt > 15000) {
+      storageNoticeAt = Date.now();
+      window.LayerPitchNotify.error(text, { link: { href: 'mon-compte.html?section=storage' + (pageLang() === 'en' ? '&lang=en' : ''), label: t('storage_see') } });
+    }
+    return text;
   }
 
   // Id de la ligne composer_profiles du compte connecté, null si personne n'est connecté ou si
@@ -300,6 +326,6 @@
     getMyComposerId, getMyComposerHandle, ensureMyComposerProfile,
     getMyStudioId, getMyLandingSpace, ensureMyStudioProfile, getMyProfile, markOnboardingComplete,
     suspendAccount, reinstateAccount, markAdminMessagesSeen,
-    describeFunctionError,
+    describeFunctionError, storageError, formatStorageSize,
   };
 })();

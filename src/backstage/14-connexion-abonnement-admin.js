@@ -241,6 +241,8 @@ async function renderAdminOnlyPanels(session) {
   if (navShop) navShop.hidden = !flagOpen('shop');
   const navDirectory = document.getElementById('navLinkDirectory');
   if (navDirectory) navDirectory.hidden = !flagOpen('composer_directory');
+  // Jauge de stockage sous « Mon compte » (9/12) : le serveur décide si elle est visible (feu vert « storage_cap » ou admin).
+  if (window.LayerPitchShell) window.LayerPitchShell.storageGauge(document.getElementById('navStorage'), 'composer');
   if (window.LayerPitchAuth && window.LayerPitchAuth.getMyStudioId) {
     window.LayerPitchAuth.getMyStudioId().then(({ studioId }) => {
       const show = !!studioId && flagOpen('studio_space');

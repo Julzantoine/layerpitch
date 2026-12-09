@@ -153,6 +153,62 @@ async function verifyStudioVideo(adminClient: ReturnType<typeof createClient>, p
   return data.owner_studio_id === studioId;
 }
 
+// Plafond de stockage total (9/12, migration 20261209100000_storage_cap) : audio, images et polices sont inscrits au
+// registre media_files AVANT de signer l'envoi, avec la taille exacte verrouillée dans la signature. Renvoie null si
+// l'envoi est autorisé, sinon le message. Si la migration n'est pas encore passée (fonction SQL introuvable), l'envoi
+// passe comme avant ; toute autre erreur refuse.
+const REGISTERED = /^(audio|images|fonts)\//;
+async function reserveMedia(adminClient: ReturnType<typeof createClient>, composerId: string | null, studioId: string | null, path: string, size: number): Promise<{ refusal: string | null; failed: boolean }> {
+  const { data, error } = await adminClient.rpc('reserve_media_files', { p_composer_id: composerId, p_studio_id: studioId, p_files: [{ path, size }] });
+  if (error) {
+    console.error('create-media-signed-url: reserve_media_files', error);
+    return { refusal: null, failed: error.code !== 'PGRST202' };
+  }
+  return { refusal: (data as string | null) || null, failed: false };
+}
+
+// Adresses d'un objet dans les seaux où il peut vivre : le seau public, et pour l'audio aussi le privé (morceau protégé).
+function objectUrls(path: string): string[] {
+  const accountId = Deno.env.get('R2_ACCOUNT_ID')!;
+  const buckets = [Deno.env.get('R2_BUCKET')!];
+  const privateBucket = Deno.env.get('R2_PROJECTS_BUCKET');
+  if (path.startsWith('audio/') && privateBucket) buckets.push(privateBucket);
+  const encoded = path.split('/').map(encodeURIComponent).join('/');
+  return buckets.map((b) => `https://${accountId}.r2.cloudflarestorage.com/${b}/${encoded}`);
+}
+
+// Fichiers effacés alors que leur URL d'envoi vivait encore (release_media_file les a gardés comptés) : l'URL a expiré,
+// on regarde s'ils existent. Au moindre doute, ils restent comptés. Jamais bloquant.
+async function recheckReleased(adminClient: ReturnType<typeof createClient>, client: AwsClient, composerId: string | null, studioId: string | null): Promise<void> {
+  try {
+    const { data } = await adminClient.rpc('media_files_to_recheck', { p_composer_id: composerId, p_studio_id: studioId });
+    for (const path of (data || []) as string[]) {
+      const answers = await Promise.all(objectUrls(path).map((u) => client.fetch(u, { method: 'HEAD' })));
+      const gone = answers.every((r) => r.status === 404);
+      await adminClient.rpc('settle_media_file', { p_path: path, p_still_there: !gone });
+    }
+  } catch (e) {
+    console.error('create-media-signed-url: recheckReleased', e);
+  }
+}
+
+// Effacement fait ICI, pas seulement signé : la place n'est rendue que si le serveur a lui-même effacé le fichier
+// (sinon demander l'URL d'effacement sans jamais s'en servir libérerait du quota). Le navigateur reçoit ensuite son URL
+// comme avant ; effacer une seconde fois un fichier absent ne fait rien.
+async function eraseAndRelease(adminClient: ReturnType<typeof createClient>, client: AwsClient, path: string): Promise<void> {
+  try {
+    const answers = await Promise.all(objectUrls(path).map((u) => client.fetch(u, { method: 'DELETE' })));
+    if (!answers.every((r) => r.ok || r.status === 404)) {
+      console.error('create-media-signed-url: effacement refusé', path, answers.map((r) => r.status));
+      return;
+    }
+    const { error } = await adminClient.rpc('release_media_file', { p_path: path });
+    if (error) console.error('create-media-signed-url: release_media_file', error);
+  } catch (e) {
+    console.error('create-media-signed-url: eraseAndRelease', e);
+  }
+}
+
 Deno.serve(async (req) => {
   const corsHeaders = corsHeadersFor(req);
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
@@ -266,6 +322,12 @@ Deno.serve(async (req) => {
       const { data: refusal, error: reserveError } = videoStudioId
         ? await adminClient.rpc('reserve_video_upload_studio', { p_studio_id: videoStudioId, p_path: path, p_size: size })
         : await adminClient.rpc('reserve_video_upload', { p_composer_id: composerId, p_path: path, p_size: size });
+      // Plafond total atteint : le refus vient du déclencheur sur composer_videos, sous forme d'erreur.
+      if (reserveError && String(reserveError.message || '').includes('[storage_full|')) {
+        return new Response(JSON.stringify({ error: reserveError.message, code: 'storage_full' }), {
+          status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
       if (reserveError) {
         console.error('create-media-signed-url: reserve_video_upload', reserveError);
         return new Response(JSON.stringify({ error: 'Erreur interne. Réessaie dans un instant.' }), {
@@ -296,6 +358,28 @@ Deno.serve(async (req) => {
       }
     }
 
+    const client = new AwsClient({
+      accessKeyId: Deno.env.get('R2_ACCESS_KEY_ID')!,
+      secretAccessKey: Deno.env.get('R2_SECRET_ACCESS_KEY')!,
+      service: 's3',
+      region: 'auto',
+    });
+    if (method === 'PUT' && REGISTERED.test(path)) {
+      const ownerComposer = studioFolderId ? null : (composerId as string);
+      await recheckReleased(adminClient, client, ownerComposer, studioFolderId);
+      const { refusal, failed } = await reserveMedia(adminClient, ownerComposer, studioFolderId, path, size);
+      if (failed) {
+        return new Response(JSON.stringify({ error: 'Erreur interne. Réessaie dans un instant.' }), {
+          status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      if (refusal) {
+        return new Response(JSON.stringify({ error: refusal, code: 'storage_full' }), {
+          status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+    }
+
     const accountId = Deno.env.get('R2_ACCOUNT_ID')!;
     // Morceau ou Sfx PROTÉGÉ (29/09) : ses fichiers audio/<id>/… (audio/sfx-<id>/…) vivent dans le seau privé (R2_PROJECTS_BUCKET), au même chemin.
     // Envoi et effacement y sont donc aiguillés ; la vérification de propriété plus haut reste la même.
@@ -314,12 +398,7 @@ Deno.serve(async (req) => {
         bucket = privateBucket;
       }
     }
-    const client = new AwsClient({
-      accessKeyId: Deno.env.get('R2_ACCESS_KEY_ID')!,
-      secretAccessKey: Deno.env.get('R2_SECRET_ACCESS_KEY')!,
-      service: 's3',
-      region: 'auto',
-    });
+    if (method === 'DELETE' && REGISTERED.test(path)) await eraseAndRelease(adminClient, client, path);
     // X-Amz-Expires posé avant signature (voir get-invoice-download-url pour le pourquoi -- le
     // défaut d'aws4fetch est 24h sans ça, bien trop long pour un lien à usage unique).
     // Envoi : type, taille (et pour un SVG, Content-Disposition) signés -- allHeaders, sinon aws4fetch laisse
