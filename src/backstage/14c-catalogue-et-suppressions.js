@@ -69,6 +69,12 @@ function restoreRemovedPack(id) {
   removedPackContexts.delete(id);
   if (!ctx || !ctx.pack || packs.some(p => p.id === id)) return false;
   const putBack = (list, index) => { if (!list.includes(id)) list.splice(Math.min(index, list.length), 0, id); };
+  // Retraits faits pendant que le pack était de côté (morceau, Sfx, AdReel lié) : les gestes de suppression ne le voyaient pas,
+  // ses liens sont nettoyés ici -- sinon la base refuserait sa réécriture (morceau ou AdReel disparu).
+  const tracksHere = new Set(library.map(t => t.id)), sfxHere = new Set(sfxLibrary.map(x => x.id));
+  if (Array.isArray(ctx.pack.trackIds)) removeInPlace(ctx.pack.trackIds, t => !tracksHere.has(t));
+  if (Array.isArray(ctx.pack.sfxIds)) removeInPlace(ctx.pack.sfxIds, x => !sfxHere.has(x));
+  if (ctx.pack.linkedAdReelId && !adReels.some(a => a.id === ctx.pack.linkedAdReelId)) ctx.pack.linkedAdReelId = '';
   packs.splice(Math.min(ctx.at, packs.length), 0, ctx.pack);
   (ctx.collections || []).forEach(r => { const c = collections.find(x => x.id === r.id); if (c) putBack(c.packIds || (c.packIds = []), r.index); });
   (ctx.blocks || []).forEach(r => {

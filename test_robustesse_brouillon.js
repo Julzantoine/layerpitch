@@ -47,7 +47,8 @@ async function scenario(withBaseline) {
   // 1) Le brouillon, tel qu'il a été enregistré : catalogue d'époque {A, Y, W} (+ le pack P qui contient A et W), puis A modifié
   //    et Y retiré par le vrai geste (ses fichiers mis de côté, comme le bouton « supprimer le morceau »).
   ev(`library = [${track('A', 'A')}, ${track('Y', 'Y')}, ${track('W', 'W supprimé ailleurs')}]; libraryFolders = []; sfxLibrary = []; sfxFolders = []; collections = []; adReels = [${adReel}]; adReelFolders = [];
-      packs = [{ id: 'P', title: 'Pack', trackIds: ['A', 'W'], sfxIds: [] }]; adReels[0].trackIds.push('W');
+      packs = [{ id: 'P', title: 'Pack', trackIds: ['A', 'W'], sfxIds: [], linkedAdReelId: 'AR2' }]; adReels[0].trackIds.push('W');
+      adReels.push(Object.assign(JSON.parse(JSON.stringify(adReels[0])), { id: 'AR2', label: 'AdReel supprimé ailleurs', trackIds: [] }));
       currentAdReelId = 'main'; blocks = adReels[0].blocks; profile = adReels[0].profile; testimonials = adReels[0].testimonials; trackIds = adReels[0].trackIds; trackOverrides = adReels[0].trackOverrides;
       rememberPublishedCatalog();
       pendingR2Deletes.set('tracks:Y', trackRemoteFileKeys(library[1])); library = library.filter(t => t.id !== 'Y'); library[0].title = 'A modifié';`);
@@ -76,6 +77,7 @@ async function scenario(withBaseline) {
   check(`${tag}reprise : Y, retiré dans le brouillon, reste retiré`, !ids.split(',').includes('Y'));
   if (withBaseline) {
     check('reprise (défaut 4) : W, supprimé ailleurs, n\'est pas recréé', !ids.split(',').includes('W'));
+    check('reprise (défaut 4) : l\'AdReel supprimé ailleurs n\'est pas recréé, le pack ne le cite plus', ev(`adReels.map(a => a.id).join()`) === 'main' && !ev(`packs[0].linkedAdReelId`));
     check('reprise (défaut 4) : ses liens sont retirés (pack, AdReel)', ev(`packs[0].trackIds.join()`) === 'A' && !ev(`adReels[0].trackIds`).includes('W'));
     check('reprise (défaut 4) : message qui cite W', errorsSeen.some(m => /supprimés ailleurs depuis/.test(m) && /W supprimé ailleurs/.test(m)));
   } else {

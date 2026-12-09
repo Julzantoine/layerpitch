@@ -195,9 +195,9 @@ function dropDraftItemsDeletedElsewhere(live, catalog) {
     keep(a.trackIds, gone.tracks);
     (a.blocks || []).forEach(b => { if (b.type === 'packs') keep(b.packIds, gone.packs); if (b.type === 'sfx') keep(b.sfxIds, gone.sfx); if (b.type === 'collections') keep(b.collectionIds, gone.collections); });
   });
-  packs.forEach(p => { keep(p.trackIds, gone.tracks); keep(p.sfxIds, gone.sfx); });
+  packs.forEach(p => { keep(p.trackIds, gone.tracks); keep(p.sfxIds, gone.sfx); if (p.linkedAdReelId && gone.adReels.has(p.linkedAdReelId)) p.linkedAdReelId = ''; });
   collections.forEach(c => keep(c.packIds, gone.packs));
-  library.forEach(t => { keep(t.sfxIds, gone.sfx); if (t.mode === 'hybrid-sequential') t.sections = (t.sections || []).filter(sec => !gone.tracks.has(sec.trackId)); });
+  library.forEach(t => { keep(t.sfxIds, gone.sfx); if (t.mode === 'hybrid-sequential' && Array.isArray(t.sections)) removeInPlace(t.sections, sec => gone.tracks.has(sec.trackId)); });
   ['tracks', 'sfx'].forEach(kind => gone[kind].forEach(id => pendingR2Deletes.delete(kind + ':' + id)));
   gone.packs.forEach(id => removedPackContexts.delete(id));
   if (!adReels.some(a => a.id === currentAdReelId)) {

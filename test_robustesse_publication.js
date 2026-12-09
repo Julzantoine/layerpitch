@@ -152,6 +152,20 @@ function check(label, cond) { console.log((cond ? 'OK  ' : 'FAIL') + ' - ' + lab
   check('textes FR et EN présents', /publishStaleTab: 'Ton catalogue a été enregistré ailleurs/.test(i18n) && /publishStaleTab: 'Your catalogue was saved somewhere else/.test(i18n)
     && (i18n.match(/backstageOpenElsewhere:/g) || []).length === 2);
 
+  // ---- Relecture du 9/12, défaut 6 : un chargement qui plante après la lecture ne change pas la date retenue ----
+  const beforeDate = ev('loadedPublishedAt');
+  const beforeTitles = ev('library.map(t => t.title).join()');
+  window.fetchSiteData = async () => ({ publishedAt: 9999, library: [null] }); // version plus récente, illisible
+  await ev('loadData(true)');
+  check('chargement raté : la date retenue reste celle du catalogue en mémoire', ev('loadedPublishedAt') === beforeDate);
+  check('chargement raté : le catalogue en mémoire est inchangé', ev('library.map(t => t.title).join()') === beforeTitles);
+  db.publishedAt = 9999; errors.length = 0; journal.length = 0;
+  await ev('publishAll()');
+  check('chargement raté : enregistrer est bloqué (version plus récente ailleurs)', !journal.some(j => /^(upsert|syncFolders)/.test(j)) && errors.some(m => /enregistré ailleurs/.test(m)));
+  window.fetchSiteData = async () => null; // chargement réussi (premier lancement)
+  await ev('loadData(true)');
+  check('chargement réussi : la date retenue suit', ev('loadedPublishedAt') === null);
+
   console.log('\n' + (failures === 0 ? 'ALL CHECKS PASSED' : failures + ' CHECK(S) FAILED'));
   process.exit(failures === 0 ? 0 : 1);
 })().catch(e => { console.error('TEST THREW:', e); process.exit(1); });

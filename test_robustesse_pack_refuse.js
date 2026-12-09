@@ -32,7 +32,7 @@ function check(label, cond) { console.log((cond ? 'OK  ' : 'FAIL') + ' - ' + lab
   };
   window.LayerPitchAdReels = { upsertAdReel: async a => { journal.push('upsertAdReel'); savedAdReels[a.id] = JSON.parse(JSON.stringify(a)); return ok; }, deleteAdReel: async () => ok };
   window.LayerPitchCollections = { upsertCollection: async c => { journal.push('upsertCollection'); savedCollections[c.id] = JSON.parse(JSON.stringify(c)); return ok; }, deleteCollection: async () => ok };
-  window.finishAtelierMontage = async () => 'nothing';
+  window.finishAtelierMontage = async () => { journal.push('montage'); return 'nothing'; };
   window.r2PutFile = async () => {}; window.r2DeleteFileLogged = () => {};
   window.loadData = async () => { reloads++; };
   const errors = [];
@@ -41,8 +41,8 @@ function check(label, cond) { console.log((cond ? 'OK  ' : 'FAIL') + ' - ' + lab
   window.LayerPitchNotify.confirm = async () => true; // « Supprimer »
   const settle = () => new Promise(r => setTimeout(r, 30));
 
-  ev(`library = []; sfxLibrary = []; customFonts = [];
-      packs = [{ id: 'p-a', title: 'Pack A', trackIds: [], sfxIds: [] }, { id: 'p-video', title: 'Pack vidéo', trackIds: [], sfxIds: [] }, { id: 'p-libre', title: 'Pack libre', trackIds: [], sfxIds: [] }];
+  ev(`library = [{ id: 'T', title: 'Morceau T', mode: 'vertical', duration: 8, layers: [] }]; sfxLibrary = []; customFonts = [];
+      packs = [{ id: 'p-a', title: 'Pack A', trackIds: [], sfxIds: [] }, { id: 'p-video', title: 'Pack vidéo', trackIds: ['T'], sfxIds: [], linkedAdReelId: 'main' }, { id: 'p-libre', title: 'Pack libre', trackIds: [], sfxIds: [] }];
       collections = [{ id: 'c1', title: 'Collection', packIds: ['p-a', 'p-video', 'p-libre'] }];
       adReels = [{ id: 'main', label: 'Main', blocks: [{ id: 'blk', type: 'packs', packIds: ['p-video', 'p-a', 'p-libre'] }], profile: { title: '', theme: Object.assign({}, DEFAULT_THEME) }, testimonials: [], trackIds: [], trackOverrides: {} }];
       currentAdReelId = 'main'; blocks = adReels[0].blocks; profile = adReels[0].profile; testimonials = adReels[0].testimonials; trackIds = adReels[0].trackIds; trackOverrides = adReels[0].trackOverrides;
@@ -57,6 +57,8 @@ function check(label, cond) { console.log((cond ? 'OK  ' : 'FAIL') + ' - ' + lab
   };
   await clickRemove('p-video');
   await clickRemove('p-libre');
+  // Pendant que le pack est de côté, son morceau T est supprimé (le geste de suppression ne voit plus le pack).
+  ev(`library = library.filter(t => t.id !== 'T')`);
   check('au clic : les deux packs sont retirés de la collection et du bloc', ev(`collections[0].packIds.join()`) === 'p-a' && ev(`adReels[0].blocks[0].packIds.join()`) === 'p-a');
 
   deleteAnswer['p-video'] = { ok: false, blocked: true, blockedReason: 'montages', detail: 'Pub Barque', error: 'refus' };
@@ -70,7 +72,9 @@ function check(label, cond) { console.log((cond ? 'OK  ' : 'FAIL') + ' - ' + lab
   check('pack refusé : collection enregistrée AVEC lui, à sa place', savedCollections.c1 && savedCollections.c1.packIds.join() === 'p-a,p-video');
   const savedBlock = savedAdReels.main && (savedAdReels.main.blocks || []).find(b => b.id === 'blk');
   check('pack refusé : bloc « packs » de l\'AdReel enregistré AVEC lui, en tête comme avant', savedBlock && savedBlock.packIds.join() === 'p-video,p-a');
-  check('pack refusé : réécrit tel qu\'il est dans le Backstage', !!savedPacks['p-video']);
+  check('pack refusé : réécrit tel qu\'il est dans le Backstage', !!savedPacks['p-video'] && savedPacks['p-video'].linkedAdReelId === 'main');
+  check('pack refusé : le morceau supprimé entre-temps n\'y est plus (sinon la base refuserait)', savedPacks['p-video'].trackIds.length === 0 && ev(`packs[1].trackIds.length`) === 0);
+  check('suppression des packs APRÈS le montage (un nouveau projet vidéo garde son pack)', journal.indexOf('montage') >= 0 && journal.indexOf('montage') < iDel);
   check('pack accepté : supprimé une seule fois, absent partout', journal.filter(j => j === 'deletePack p-libre').length === 1
     && !savedCollections.c1.packIds.includes('p-libre') && !savedBlock.packIds.includes('p-libre'));
   check('pack refusé : pas de 2e tentative de suppression', journal.filter(j => j === 'deletePack p-video').length === 1);

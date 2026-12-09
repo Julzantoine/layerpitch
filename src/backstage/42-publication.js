@@ -694,7 +694,18 @@ async function publishAll() {
       throw new Error('Écriture Postgres échouée pour ' + pgPackErrors.length + ' pack(s) — publication arrêtée :\n' + pgPackErrors.join('\n'));
     }
     log(`Écriture en base : ${data.packs.length} pack(s) OK.`, 'ok');
-    // Packs retirés : supprimés MAINTENANT, avant le montage, les AdReels et les collections (relecture du lot 1, 9/12). Un pack que
+    // Montage vidéo (06/11) : après les packs (le montage en dépend), avant les AdReels (ils l'affichent) -- l'atelier, s'il est ouvert, publie
+    // le son et les étiquettes du montage retouché. Un échec arrête la publication, avec la raison (jamais d'AdReel à moitié à jour).
+    if (typeof finishAtelierMontage === 'function') {
+      log(tr('montageFinishing'));
+      let montageResult;
+      try { montageResult = await finishAtelierMontage(); }
+      catch (err) { throw new Error(tr('montageFinishFailed', { error: err && err.message ? err.message : String(err) })); }
+      log(tr(montageResult === 'done' ? 'montagePublished' : 'montageNothingToPublish'), 'ok');
+    }
+
+    // Packs retirés : supprimés MAINTENANT, après le montage (un nouveau projet vidéo sur un pack retiré le garde, comme avant) mais
+    // avant les AdReels et les collections (relecture du lot 1, 9/12). Un pack que
     // la base refuse de supprimer (vendu, ou utilisé par un projet vidéo) est remis à sa place dans les collections et les blocs
     // « packs », qui sont donc enregistrés avec lui. Avant, ils l'étaient sans lui : le pack revenait, affiché nulle part.
     // Sans risque pour la base : les liens collection -> pack partent avec le pack (cascade), les blocs sont du texte.
@@ -712,16 +723,7 @@ async function publishAll() {
         const { ok, error } = await window.LayerPitchPacks.upsertPack(pack);
         if (!ok) throw new Error('Écriture Postgres échouée pour le pack ' + (pack.title || pack.id) + ' — publication arrêtée :\n' + error);
       }
-    }
-
-    // Montage vidéo (06/11) : après les packs (le montage en dépend), avant les AdReels (ils l'affichent) -- l'atelier, s'il est ouvert, publie
-    // le son et les étiquettes du montage retouché. Un échec arrête la publication, avec la raison (jamais d'AdReel à moitié à jour).
-    if (typeof finishAtelierMontage === 'function') {
-      log(tr('montageFinishing'));
-      let montageResult;
-      try { montageResult = await finishAtelierMontage(); }
-      catch (err) { throw new Error(tr('montageFinishFailed', { error: err && err.message ? err.message : String(err) })); }
-      log(tr(montageResult === 'done' ? 'montagePublished' : 'montageNothingToPublish'), 'ok');
+      renderPacks(); renderCollections(); rebuildAllCards(); // visible tout de suite, même si la suite de la publication échoue
     }
 
     log('Écriture en base : AdReels...');
