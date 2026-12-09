@@ -1010,11 +1010,50 @@ function openCapturePanel(file, opts) {
     clearTimeout(autosaveTimer);
     autosaveTimer = setTimeout(() => { saveCaptureNow().catch(() => { /* déjà affiché dans la zone d'état */ }); }, 1500);
   }
+  // Enregistrement raté (audit robustesse I4, 8/12) : nouvel essai tout seul, bandeau rouge tant que ce n'est pas enregistré, et question du
+  // navigateur avant de fermer ou de quitter l'onglet tant qu'une retouche (ou une prise en cours) n'est pas en base.
+  const SAVE_RETRY_MS = 10000, SAVE_RETRY_MAX_MS = 60000; // 10 s, puis de plus en plus espacé jusqu'à 1 minute (session expirée, montage supprimé ailleurs : inutile de marteler)
+  let retryDelay = SAVE_RETRY_MS;
+  const inTuto = typeof atelierParams !== 'undefined' && atelierParams.has('tuto');
+  let retryTimer = 0;
+  let unsavedBanner = null;
+  const montageUnsaved = () => captureCanSave && !!packId && !inTuto && (!!videoCaptureState || (lastEvents.length > 0 && captureStateKey() !== lastSavedKey));
+  function clearSaveFailure() {
+    clearTimeout(retryTimer); retryDelay = SAVE_RETRY_MS;
+    if (unsavedBanner) { unsavedBanner.remove(); unsavedBanner = null; }
+  }
+  function retrySave() {
+    clearTimeout(retryTimer);
+    if (disposed) return;
+    if (videoCaptureState) { retryTimer = setTimeout(retrySave, retryDelay); return; } // pas pendant qu'une prise s'écrit
+    saveCaptureNow().catch(() => { /* le bandeau reste, un nouvel essai est programmé */ });
+  }
+  function showSaveFailure(message) {
+    if (disposed || inTuto) return;
+    if (!unsavedBanner) {
+      unsavedBanner = document.createElement('div');
+      unsavedBanner.className = 'atelier-unsaved';
+      unsavedBanner.setAttribute('role', 'alert');
+      unsavedBanner.innerHTML = '<span></span><button type="button"></button>';
+      unsavedBanner.querySelector('button').addEventListener('click', retrySave);
+      document.body.appendChild(unsavedBanner);
+    }
+    unsavedBanner.querySelector('span').textContent = tr('captureUnsavedBanner').replace('{error}', message);
+    unsavedBanner.querySelector('button').textContent = tr('captureRetryNow');
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(retrySave, retryDelay);
+    retryDelay = Math.min(SAVE_RETRY_MAX_MS, retryDelay * 2);
+  }
+  const warnUnsaved = e => { if (montageUnsaved()) { e.preventDefault(); e.returnValue = ''; } };
+  window.addEventListener('beforeunload', warnUnsaved);
+  window.addEventListener('online', onBackOnline);
+  function onBackOnline() { if (unsavedBanner) retrySave(); }
+  cleanups.push(() => { window.removeEventListener('beforeunload', warnUnsaved); window.removeEventListener('online', onBackOnline); clearSaveFailure(); });
   async function saveCaptureNow() {
     if (autosaveRunning) { try { await autosaveRunning; } catch (e) { /* l'erreur a été montrée ; on réessaie ci-dessous */ } }
-    if (!captureCanSave || !packId || !lastEvents.length) return;
+    if (!captureCanSave || !packId || !lastEvents.length) { clearSaveFailure(); return; }
     const key = captureStateKey();
-    if (key === lastSavedKey) return;
+    if (key === lastSavedKey) { clearSaveFailure(); return; }
     autosaveRunning = (async () => {
       setSaveState('saving', tr('captureSaving'));
       try {
@@ -1023,6 +1062,7 @@ function openCapturePanel(file, opts) {
           const altId = activeAltId;
           await versioning.alternatives.saveAlt(altId, { events: lastEvents, laneOverrides, collapsedGroups, markers: timelineMarkers, laneLayout });
           if (altId === activeAltId) lastSavedKey = key;
+          clearSaveFailure();
           setSaveState('saved', tr(hostPublishes ? 'captureSavedAutoHost' : 'captureSavedAutoStudio'));
           return;
         }
@@ -1031,6 +1071,7 @@ function openCapturePanel(file, opts) {
         }
         await saveVideoCapture(packId, currentCaptureId, titleInput.value, file.name, lastEvents, laneOverrides, collapsedGroups, timelineMarkers, laneLayout);
         lastSavedKey = key;
+        clearSaveFailure();
         setSaveState('saved', tr(hostPublishes ? 'captureSavedAutoHost' : 'captureSavedAutoStudio'));
         refreshLoadOptions();
         if (versioning && versioning.syncIngredients) versioning.syncIngredients();
@@ -1041,6 +1082,7 @@ function openCapturePanel(file, opts) {
       } catch (e) {
         console.error(e);
         setSaveState('error', tr('captureSaveFailed').replace('{error}', e.message));
+        showSaveFailure(e.message);
         throw e;
       }
     })();
@@ -1173,6 +1215,8 @@ function openCapturePanel(file, opts) {
   loadBtn.addEventListener('click', async () => {
     if (!loadSelect.value) return;
     loadBtn.disabled = true;
+    try { clearTimeout(autosaveTimer); await saveCaptureNow(); } // la retouche en cours est enregistrée avant d'ouvrir un autre montage
+    catch (e) { loadBtn.disabled = false; window.LayerPitchNotify.error(tr('captureUnsavedKeepOpen')); return; }
     saveStatus.textContent = tr('captureLoading');
     try {
       applyLoadedCapture(await loadVideoCapture(loadSelect.value));
@@ -1493,6 +1537,8 @@ function openCapturePanel(file, opts) {
         && await window.LayerPitchNotify.confirm(tr('captureCloseUnpublishedAsk'), { okLabel: tr('captureClosePublishBtn'), cancelLabel: tr('captureCloseWithoutBtn') })) {
       try { await window.__lpFinishMontage(); } catch (e) { return; } // l'erreur est affichée dans le panneau, qui reste ouvert
     }
+    try { clearTimeout(autosaveTimer); await saveCaptureNow(); } catch (e) { /* affiché ; la question suit */ }
+    if (montageUnsaved() && !(await window.LayerPitchNotify.confirm(tr('captureCloseUnsavedAsk'), { okLabel: tr('captureCloseUnsavedBtn'), danger: true }))) return;
     closeCapturePanel();
   });
   // Trois zones à afficher ou non (09/11), comme les trois boutons de Guitar Pro : gauche = menu du Backstage (si l'atelier y est ouvert),

@@ -12,9 +12,9 @@
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
 <script src="https://unpkg.com/wasm-media-encoders@0.7.0/dist/umd/WasmMediaEncoder.min.js" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796821940626">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796821883302">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&display=swap">
-<link rel="stylesheet" href="layerpitch-logo.css?v=1796821940626">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1796821883302">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -2756,23 +2756,23 @@
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1796821940626"></script>
-<script src="layerpitch-i18n.js?v=1796821940626"></script>
-<script src="layerpitch-import-engine.js?v=1796821940626"></script>
-<script src="layerpitch-appearance.js?v=1796821940626"></script>
-<script src="layerpitch-font-picker.js?v=1796821940626"></script>
-<script src="layerpitch-album-shared.js?v=1796821940626"></script>
-<script src="layerpitch-album-editor.js?v=1796821940626"></script>
-<script src="layerpitch-shell.js?v=1796821940626"></script>
-<script src="layerpitch-social-icons.js?v=1796821940626"></script>
-<script src="layerpitch-notify.js?v=1796821940626"></script>
-<script src="layerpitch-image-resize.js?v=1796821940626"></script>
-<script src="layerpitch-version-check.js?v=1796821940626"></script>
-<script src="layerpitch-guide.js?v=1796821940626"></script>
-<script src="layerpitch-lesson-previews.js?v=1796821940626"></script>
-<script src="layerpitch-help.js?v=1796821940626"></script>
-<script src="player.js?v=1796821940626"></script>
-<script src="layerpitch-review-state.js?v=1796821940626"></script>
+<script src="layerpitch-tuto.js?v=1796821883302"></script>
+<script src="layerpitch-i18n.js?v=1796821883302"></script>
+<script src="layerpitch-import-engine.js?v=1796821883302"></script>
+<script src="layerpitch-appearance.js?v=1796821883302"></script>
+<script src="layerpitch-font-picker.js?v=1796821883302"></script>
+<script src="layerpitch-album-shared.js?v=1796821883302"></script>
+<script src="layerpitch-album-editor.js?v=1796821883302"></script>
+<script src="layerpitch-shell.js?v=1796821883302"></script>
+<script src="layerpitch-social-icons.js?v=1796821883302"></script>
+<script src="layerpitch-notify.js?v=1796821883302"></script>
+<script src="layerpitch-image-resize.js?v=1796821883302"></script>
+<script src="layerpitch-version-check.js?v=1796821883302"></script>
+<script src="layerpitch-guide.js?v=1796821883302"></script>
+<script src="layerpitch-lesson-previews.js?v=1796821883302"></script>
+<script src="layerpitch-help.js?v=1796821883302"></script>
+<script src="player.js?v=1796821883302"></script>
+<script src="layerpitch-review-state.js?v=1796821883302"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -4260,12 +4260,6 @@ function restoreRemovedPack(id) {
   removedPackContexts.delete(id);
   if (!ctx || !ctx.pack || packs.some(p => p.id === id)) return false;
   const putBack = (list, index) => { if (!list.includes(id)) list.splice(Math.min(index, list.length), 0, id); };
-  // Retraits faits pendant que le pack était de côté (morceau, Sfx, AdReel lié) : les gestes de suppression ne le voyaient pas,
-  // ses liens sont nettoyés ici -- sinon la base refuserait sa réécriture (morceau ou AdReel disparu).
-  const tracksHere = new Set(library.map(t => t.id)), sfxHere = new Set(sfxLibrary.map(x => x.id));
-  if (Array.isArray(ctx.pack.trackIds)) removeInPlace(ctx.pack.trackIds, t => !tracksHere.has(t));
-  if (Array.isArray(ctx.pack.sfxIds)) removeInPlace(ctx.pack.sfxIds, x => !sfxHere.has(x));
-  if (ctx.pack.linkedAdReelId && !adReels.some(a => a.id === ctx.pack.linkedAdReelId)) ctx.pack.linkedAdReelId = '';
   packs.splice(Math.min(ctx.at, packs.length), 0, ctx.pack);
   (ctx.collections || []).forEach(r => { const c = collections.find(x => x.id === r.id); if (c) putBack(c.packIds || (c.packIds = []), r.index); });
   (ctx.blocks || []).forEach(r => {
@@ -11173,7 +11167,10 @@ document.getElementById('libraryContainer').addEventListener('click', async e =>
     const usedIn = adReels.filter(a => a.trackIds.includes(tk.id)).length + packs.filter(p => (p.trackIds || []).includes(tk.id)).length
       + library.filter(l => l.mode === 'hybrid-sequential' && (l.sections || []).some(sec => sec.trackId === tk.id)).length;
     const title = tk.title || tr('trackFallback', { n: ti + 1 });
-    if (!(await window.LayerPitchNotify.confirm(tr(usedIn ? 'deleteTrackConfirmUsed' : 'deleteTrackConfirm', { title, n: usedIn }), { danger: true }))) return;
+    // Projets (studio ou à toi) qui contiennent ce morceau : dit avant de supprimer (audit robustesse I5).
+    const inProjects = isTutoMode() || !(window.LayerPitchTracks && window.LayerPitchTracks.countProjectsUsing) ? 0 : await window.LayerPitchTracks.countProjectsUsing('track', tk.id);
+    const question = tr(usedIn ? 'deleteTrackConfirmUsed' : 'deleteTrackConfirm', { title, n: usedIn }) + (inProjects ? ' ' + tr('deleteTrackProjectsNote', { p: inProjects }) : '');
+    if (!(await window.LayerPitchNotify.confirm(question, { danger: true }))) return;
     if (library[ti] !== tk) return; // données rechargées pendant la question : l'index ne désigne plus ce morceau
   }
   hasUnsavedEdits = true;
@@ -14462,7 +14459,10 @@ document.getElementById('packsContainer').addEventListener('click', async e => {
   const nAdReels = adReels.filter(ar => (ar.blocks || []).some(b => b.type === 'packs' && (b.packIds || []).includes(pk.id))).length;
   const nCollections = collections.filter(c => (c.packIds || []).includes(pk.id)).length;
   const packTitle = pk.title || tr('defaultPackTitle');
-  if (!(await window.LayerPitchNotify.confirm(tr('deletePackConfirm', { title: packTitle, adreels: nAdReels, collections: nCollections }), { danger: true }))) return;
+  // Projets (studio ou à toi) qui contiennent ce pack : dit avant de supprimer (audit robustesse I5).
+  const inProjects = isTutoMode() || !(window.LayerPitchTracks && window.LayerPitchTracks.countProjectsUsing) ? 0 : await window.LayerPitchTracks.countProjectsUsing('pack', pk.id);
+  const question = tr('deletePackConfirm', { title: packTitle, adreels: nAdReels, collections: nCollections }) + (inProjects ? ' ' + tr('deletePackProjectsNote', { p: inProjects }) : '');
+  if (!(await window.LayerPitchNotify.confirm(question, { danger: true }))) return;
   const pi = packs.indexOf(pk);
   if (pi < 0) return; // données rechargées pendant la question : ce pack n'est plus là
   const removedId = pk.id;
@@ -16790,10 +16790,7 @@ async function loadData(silent) {
   if (!silent) log(tr('loadingDataMsg'));
   try {
     const data = await fetchSiteData();
-    // Date de la version chargée : retenue seulement une fois le chargement réussi (relecture du lot 1, 9/12, défaut 6). Avant,
-    // elle l'était dès la lecture : un chargement qui plantait ensuite laissait l'ancien catalogue en mémoire avec la NOUVELLE
-    // date, et le contrôle « enregistré ailleurs » (publishAll) laissait alors écraser la version la plus récente.
-    const fetchedPublishedAt = data && data.publishedAt != null ? data.publishedAt : null;
+    loadedPublishedAt = data ? (data.publishedAt != null ? data.publishedAt : null) : null;
     if (!data) {
       log(tr('dataNotFoundMsg'));
       library = []; packs = []; collections = []; customFonts = []; sfxLibrary = []; socials = []; adReelFolders = [];
@@ -16813,7 +16810,6 @@ async function loadData(silent) {
       renderLibrary(); renderSfxLibrary(); renderSocials(); renderPacks(); renderCollections(); renderAdReelSelect(); renderManageAdreels(); fillAppearanceFields(); fillImplementationSkillsFields(); fillNoAiCertifiedGlobalField(); renderEmbedAllowedList(); fillSharePreviewFields(); rebuildAllCards();
       pendingR2Deletes.clear(); pendingOrphanR2Keys.clear(); removedPackContexts.clear();
       rememberPublishedCatalog();
-      loadedPublishedAt = fetchedPublishedAt;
       dataLoadOk = true; // absence légitime de data.json (premier lancement) -- pas un échec, publier est sûr
       syncBackstageWelcome();
       enablePublishButton();
@@ -17097,7 +17093,6 @@ async function loadData(silent) {
     // Suppressions non publiées abandonnées par ce rechargement : les éléments reviennent, leurs fichiers R2 restent.
     pendingR2Deletes.clear(); pendingOrphanR2Keys.clear(); removedPackContexts.clear();
     rememberPublishedCatalog();
-    loadedPublishedAt = fetchedPublishedAt;
     dataLoadOk = true;
     syncBackstageWelcome();
     enablePublishButton();
@@ -17267,25 +17262,14 @@ async function offerDraftRestore() {
     // Catalogue tel qu'il est en base maintenant (tout juste chargé), mis de côté avant que le brouillon ne le remplace.
     const live = { tracks: library, sfx: sfxLibrary, packs, collections, adReels, libraryFolders, sfxFolders, adReelFolders };
     const d = draftDecode(JSON.parse(draft.state), filesById);
-    // Catalogue de référence du brouillon : celui enregistré avec lui. Brouillon d'avant le 23/11 (sans catalogue, relecture du
-    // 9/12, défaut 5) : référence PARTIELLE, tirée des fichiers mis de côté au retrait d'un morceau ou d'un Sfx dans le brouillon
-    // -- ces retraits-là sont gardés. Le catalogue tout juste chargé ne peut pas servir de référence, même sans enregistrement
-    // ailleurs : l'import par l'assistant IA crée des morceaux sans changer la date de publication, ils seraient supprimés.
-    const baseline = d.publishedCatalog ? { catalog: d.publishedCatalog, complete: true }
-      : { catalog: partialBaselineFromPendingDeletes(d.pendingR2Deletes), complete: false };
     applyDraftState(d);
-    const { kept, dropped } = reconcileDraftWithLive(live, baseline);
+    const kept = reintegrateItemsCreatedElsewhere(live, d.publishedCatalog || null);
     draftLastJson = draft.state;
     log(tr('draftRestored', { date: when }), 'ok');
     if (kept.length) {
       const msg = tr('draftKeptCreatedElsewhere', { n: kept.length, list: kept.join('\n') });
       log(msg, 'info');
       window.LayerPitchNotify.info(msg);
-    }
-    if (dropped.length) {
-      const msg = tr('draftDroppedDeletedElsewhere', { n: dropped.length, list: dropped.join('\n') });
-      log(msg, 'warn');
-      window.LayerPitchNotify.error(msg);
     }
   } catch (e) {
     log(tr('draftSaveFailed', { error: e && e.message ? e.message : String(e) }), 'warn');
@@ -17298,60 +17282,17 @@ async function offerDraftRestore() {
 // absent du brouillon, donc vu comme « retiré ici ». Désormais : un élément en base (live) mais absent du brouillon n'est
 // considéré comme supprimé que s'il était déjà dans le catalogue du brouillon (baseline) ; sinon il a été créé ailleurs et il
 // est réintégré tel qu'il est en base. Brouillon ancien (sans catalogue) : rien n'est considéré comme supprimé.
-// Relecture du 9/12 (défaut 4) : l'inverse aussi. Un élément du brouillon qui était dans le catalogue de référence mais n'est
-// plus en base a été SUPPRIMÉ ailleurs depuis : il est retiré du brouillon (avec ses liens), au lieu d'être recréé à
-// l'enregistrement -- peut-être sans ses fichiers, déjà effacés. Seulement avec une référence complète.
-// baseline : { catalog, complete } (voir offerDraftRestore). Renvoie les libellés réintégrés (kept) et retirés (dropped).
-function partialBaselineFromPendingDeletes(pending) {
-  const out = { tracks: new Set(), sfx: new Set() };
-  (pending || new Map()).forEach((v, k) => { const m = /^(tracks|sfx):(.+)$/.exec(k); if (m) out[m[1]].add(m[2]); });
-  return out;
-}
-function dropDraftItemsDeletedElsewhere(live, catalog) {
-  const labelOf = { tracks: x => x.title, sfx: x => x.title, packs: x => x.title, collections: x => x.title, adReels: x => x.label };
-  const arrays = { tracks: library, sfx: sfxLibrary, packs, collections, adReels };
-  const dropped = [], gone = {};
-  Object.keys(arrays).forEach(kind => {
-    const liveIds = new Set((live[kind] || []).map(x => x.id));
-    gone[kind] = new Set();
-    for (let i = arrays[kind].length - 1; i >= 0; i--) {
-      const item = arrays[kind][i];
-      if (!item || liveIds.has(item.id) || !(catalog[kind] && catalog[kind].has(item.id))) continue;
-      if (kind === 'adReels' && arrays.adReels.length === 1) continue; // jamais zéro AdReel
-      arrays[kind].splice(i, 1);
-      gone[kind].add(item.id);
-      dropped.unshift('• ' + (labelOf[kind](item) || item.id));
-    }
-  });
-  // Liens vers ce qui vient d'être retiré : mêmes nettoyages que les boutons de suppression (sinon la base refuserait).
-  const keep = (list, set) => { if (Array.isArray(list)) removeInPlace(list, id => set.has(id)); };
-  adReels.forEach(a => {
-    keep(a.trackIds, gone.tracks);
-    (a.blocks || []).forEach(b => { if (b.type === 'packs') keep(b.packIds, gone.packs); if (b.type === 'sfx') keep(b.sfxIds, gone.sfx); if (b.type === 'collections') keep(b.collectionIds, gone.collections); });
-  });
-  packs.forEach(p => { keep(p.trackIds, gone.tracks); keep(p.sfxIds, gone.sfx); if (p.linkedAdReelId && gone.adReels.has(p.linkedAdReelId)) p.linkedAdReelId = ''; });
-  collections.forEach(c => keep(c.packIds, gone.packs));
-  library.forEach(t => { keep(t.sfxIds, gone.sfx); if (t.mode === 'hybrid-sequential' && Array.isArray(t.sections)) removeInPlace(t.sections, sec => gone.tracks.has(sec.trackId)); });
-  ['tracks', 'sfx'].forEach(kind => gone[kind].forEach(id => pendingR2Deletes.delete(kind + ':' + id)));
-  gone.packs.forEach(id => removedPackContexts.delete(id));
-  if (!adReels.some(a => a.id === currentAdReelId)) {
-    currentAdReelId = adReels[0].id;
-    const cur = adReels[0];
-    blocks = cur.blocks; profile = cur.profile; testimonials = cur.testimonials; trackIds = cur.trackIds; trackOverrides = cur.trackOverrides || (cur.trackOverrides = {});
-  }
-  return dropped;
-}
-function reconcileDraftWithLive(live, baseline) {
-  const dropped = baseline.complete ? dropDraftItemsDeletedElsewhere(live, baseline.catalog) : [];
+// Renvoie les libellés des éléments réintégrés.
+function reintegrateItemsCreatedElsewhere(live, baseline) {
   const current = { tracks: library, sfx: sfxLibrary, packs, collections, adReels, libraryFolders, sfxFolders, adReelFolders };
   const labelOf = { tracks: x => x.title, sfx: x => x.title, packs: x => x.title, collections: x => x.title, adReels: x => x.label };
   const kept = [];
-  let added = dropped.length;
+  let added = 0;
   Object.keys(current).forEach(kind => {
     const have = new Set(current[kind].map(x => x.id));
     (live[kind] || []).forEach(item => {
       if (!item || have.has(item.id)) return;
-      if (baseline.catalog && baseline.catalog[kind] && baseline.catalog[kind].has(item.id)) return; // retiré volontairement dans le brouillon
+      if (baseline && baseline[kind] && baseline[kind].has(item.id)) return; // retiré volontairement dans le brouillon
       current[kind].push(item);
       have.add(item.id);
       added++;
@@ -17374,7 +17315,7 @@ function reconcileDraftWithLive(live, baseline) {
     adReels.forEach(a => (a.blocks || []).forEach(b => collapsedBlockIds.add(b.id)));
     renderLibrary(); renderSfxLibrary(); renderPacks(); renderCollections(); renderAdReelSelect(); renderManageAdreels(); rebuildAllCards();
   }
-  return { kept, dropped };
+  return kept;
 }
 function applyDraftState(d) {
   library = d.library || []; libraryFolders = d.libraryFolders || []; sfxLibrary = d.sfxLibrary || []; sfxFolders = d.sfxFolders || [];
@@ -19283,25 +19224,10 @@ async function publishAll() {
     // Onglet périmé (audit robustesse B1, 23/11) : un 2e onglet (ou un autre appareil) a enregistré le catalogue depuis le
     // chargement de celui-ci. Publier ici réécrirait tout avec une copie ancienne -- et supprimerait ce qui a été créé
     // ailleurs. Vérifié AVANT tout envoi de fichier : rien ne part.
-    // Relecture du 9/12 (défaut 2) : la publication est RÉSERVÉE en base, en une seule opération (claim_my_publication) -- la
-    // date passe tout de suite à celle de cette publication. Deux onglets qui vérifient au même moment ne passent plus tous les
-    // deux, et une publication qui échoue en route laisse quand même l'autre onglet bloqué (il rechargera la version d'ici).
-    // Cet onglet retient la nouvelle date : il peut réessayer après un échec. Sans la migration : ancienne vérification.
-    const claim = typeof window.LayerPitchSettings.claimPublication === 'function'
-      ? await window.LayerPitchSettings.claimPublication(loadedPublishedAt == null ? null : Number(loadedPublishedAt), buildVersion)
-      : { missing: true };
-    let staleTab;
-    if (!claim.missing) {
-      if (claim.error) throw new Error(tr('publishStaleCheckFailed', { error: claim.error }));
-      staleTab = !claim.claimed;
-      if (claim.claimed) loadedPublishedAt = buildVersion;
-    } else {
-      const { settings: liveSettings, error: liveSettingsError } = await window.LayerPitchSettings.getSettings(myComposerId);
-      if (liveSettingsError) throw new Error(tr('publishStaleCheckFailed', { error: liveSettingsError }));
-      const livePublishedAt = liveSettings && liveSettings.publishedAt != null ? liveSettings.publishedAt : null;
-      staleTab = String(livePublishedAt) !== String(loadedPublishedAt);
-    }
-    if (staleTab) {
+    const { settings: liveSettings, error: liveSettingsError } = await window.LayerPitchSettings.getSettings(myComposerId);
+    if (liveSettingsError) throw new Error(tr('publishStaleCheckFailed', { error: liveSettingsError }));
+    const livePublishedAt = liveSettings && liveSettings.publishedAt != null ? liveSettings.publishedAt : null;
+    if (String(livePublishedAt) !== String(loadedPublishedAt)) {
       log(tr('publishStaleTab'), 'err');
       window.LayerPitchNotify.error(tr('publishStaleTab'));
       return;
@@ -19701,18 +19627,7 @@ async function publishAll() {
       throw new Error('Écriture Postgres échouée pour ' + pgPackErrors.length + ' pack(s) — publication arrêtée :\n' + pgPackErrors.join('\n'));
     }
     log(`Écriture en base : ${data.packs.length} pack(s) OK.`, 'ok');
-    // Montage vidéo (06/11) : après les packs (le montage en dépend), avant les AdReels (ils l'affichent) -- l'atelier, s'il est ouvert, publie
-    // le son et les étiquettes du montage retouché. Un échec arrête la publication, avec la raison (jamais d'AdReel à moitié à jour).
-    if (typeof finishAtelierMontage === 'function') {
-      log(tr('montageFinishing'));
-      let montageResult;
-      try { montageResult = await finishAtelierMontage(); }
-      catch (err) { throw new Error(tr('montageFinishFailed', { error: err && err.message ? err.message : String(err) })); }
-      log(tr(montageResult === 'done' ? 'montagePublished' : 'montageNothingToPublish'), 'ok');
-    }
-
-    // Packs retirés : supprimés MAINTENANT, après le montage (un nouveau projet vidéo sur un pack retiré le garde, comme avant) mais
-    // avant les AdReels et les collections (relecture du lot 1, 9/12). Un pack que
+    // Packs retirés : supprimés MAINTENANT, avant le montage, les AdReels et les collections (relecture du lot 1, 9/12). Un pack que
     // la base refuse de supprimer (vendu, ou utilisé par un projet vidéo) est remis à sa place dans les collections et les blocs
     // « packs », qui sont donc enregistrés avec lui. Avant, ils l'étaient sans lui : le pack revenait, affiché nulle part.
     // Sans risque pour la base : les liens collection -> pack partent avec le pack (cascade), les blocs sont du texte.
@@ -19730,7 +19645,16 @@ async function publishAll() {
         const { ok, error } = await window.LayerPitchPacks.upsertPack(pack);
         if (!ok) throw new Error('Écriture Postgres échouée pour le pack ' + (pack.title || pack.id) + ' — publication arrêtée :\n' + error);
       }
-      renderPacks(); renderCollections(); rebuildAllCards(); // visible tout de suite, même si la suite de la publication échoue
+    }
+
+    // Montage vidéo (06/11) : après les packs (le montage en dépend), avant les AdReels (ils l'affichent) -- l'atelier, s'il est ouvert, publie
+    // le son et les étiquettes du montage retouché. Un échec arrête la publication, avec la raison (jamais d'AdReel à moitié à jour).
+    if (typeof finishAtelierMontage === 'function') {
+      log(tr('montageFinishing'));
+      let montageResult;
+      try { montageResult = await finishAtelierMontage(); }
+      catch (err) { throw new Error(tr('montageFinishFailed', { error: err && err.message ? err.message : String(err) })); }
+      log(tr(montageResult === 'done' ? 'montagePublished' : 'montageNothingToPublish'), 'ok');
     }
 
     log('Écriture en base : AdReels...');
@@ -19764,10 +19688,6 @@ async function publishAll() {
     log(tr('deletedRemovedItems', { n: deletedCount + packDeletes.deleted }), 'ok');
 
     log('Écriture en base : réglages...');
-    // Date FINALE, neuve (relecture du 9/12) : la date réservée au début sert aussi de clé de cache (?v=) aux pages publiques,
-    // qui la lisent en direct ; un visiteur passé pendant l'envoi a pu mettre en cache d'anciens fichiers sous cette clé. Une
-    // date nouvelle, écrite une fois tout envoyé, force les pages à tout relire. Aucun autre onglet ne peut l'avoir réservée.
-    data.publishedAt = Math.max(Date.now(), buildVersion + 1);
     const settingsRes = await window.LayerPitchSettings.upsertSettings({
       publishedAt: data.publishedAt, implementationSkills: data.implementationSkills,
       noAiCertifiedGlobal: data.noAiCertifiedGlobal, customFonts: data.customFonts,
@@ -21913,12 +21833,10 @@ document.getElementById('btnRemoveExamples').addEventListener('click', async () 
   btn.disabled = true;
   try {
     await loadPostgresReadScripts();
-    const { data, error } = await window.LayerPitchSupabaseClient.getClient().rpc('remove_my_examples');
+    const { error } = await window.LayerPitchSupabaseClient.getClient().rpc('remove_my_examples');
     if (error) throw new Error(error.message || String(error));
     await loadData(true);
-    // Packs d'exemple utilisés par un projet vidéo : gardés par la base (relecture du lot 1, 9/12, défaut 3).
-    const keptPacks = data && Array.isArray(data.keptPacks) ? data.keptPacks : [];
-    window.LayerPitchNotify.info(keptPacks.length ? tr('removeExamplesKeptPacks', { list: keptPacks.map(t => '• ' + t).join('\n') }) : tr('removeExamplesDone'));
+    window.LayerPitchNotify.info(tr('removeExamplesDone'));
   } catch (e) {
     window.LayerPitchNotify.error(tr('removeExamplesError', { error: e && e.message ? e.message : String(e) }));
   } finally {

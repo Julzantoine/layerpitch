@@ -423,7 +423,10 @@ document.getElementById('packsContainer').addEventListener('click', async e => {
   const nAdReels = adReels.filter(ar => (ar.blocks || []).some(b => b.type === 'packs' && (b.packIds || []).includes(pk.id))).length;
   const nCollections = collections.filter(c => (c.packIds || []).includes(pk.id)).length;
   const packTitle = pk.title || tr('defaultPackTitle');
-  if (!(await window.LayerPitchNotify.confirm(tr('deletePackConfirm', { title: packTitle, adreels: nAdReels, collections: nCollections }), { danger: true }))) return;
+  // Projets (studio ou à toi) qui contiennent ce pack : dit avant de supprimer (audit robustesse I5).
+  const inProjects = isTutoMode() || !(window.LayerPitchTracks && window.LayerPitchTracks.countProjectsUsing) ? 0 : await window.LayerPitchTracks.countProjectsUsing('pack', pk.id);
+  const question = tr('deletePackConfirm', { title: packTitle, adreels: nAdReels, collections: nCollections }) + (inProjects ? ' ' + tr('deletePackProjectsNote', { p: inProjects }) : '');
+  if (!(await window.LayerPitchNotify.confirm(question, { danger: true }))) return;
   const pi = packs.indexOf(pk);
   if (pi < 0) return; // données rechargées pendant la question : ce pack n'est plus là
   const removedId = pk.id;

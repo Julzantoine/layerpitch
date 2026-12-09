@@ -717,7 +717,7 @@
     const ask = ctx.ask || ((m, v) => askText(m, v, { ok: tr('map_ok'), cancel: tr('map_cancel') }));
     const confirmDlg = ctx.confirm || (m => window.LayerPitchNotify.confirm(m, { okLabel: tr('map_delete'), danger: true }));
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const st = { maps: ctx.maps.map(m => ({ id: m.id, title: m.title, data: normalize(m.data) })), current: null, sel: null, view: { x: 0, y: 0, k: 1 }, connecting: false, linkFrom: null,
+    const st = { maps: ctx.maps.map(m => ({ id: m.id, title: m.title, data: normalize(m.data), updatedAt: m.updatedAt || null })), current: null, sel: null, view: { x: 0, y: 0, k: 1 }, connecting: false, linkFrom: null,
       libTab: (ctx.libUi && ctx.libUi.tab) || 'track', libQuery: (ctx.libUi && ctx.libUi.query) || '', libOpen: (ctx.libUi && ctx.libUi.open) || new Set(), status: '', dirty: false, play: false, now: null,
       // Monde ouvert (27/10) : fil d'Ariane des sous-cartes, forme libre en cours de dessin, réglage de l'image de fond, balade libre.
       trail: [], drawing: null, bgEdit: false, avatar: null, dest: null, modeId: null, freeCombat: false, gov: null };
@@ -775,14 +775,24 @@
       }
       audio.refresh();
     }
+    // Renvoie 'conflict' quand quelqu'un d'autre a modifié la carte entre-temps (audit robustesse I3) : le serveur refuse, la page recharge la
+    // carte à jour (ctx.reload) et dit que la dernière retouche n'a pas été enregistrée. La date de dernière modification lue (m.updatedAt)
+    // est renvoyée à chaque enregistrement et remplacée par celle que le serveur répond.
     async function flush() {
       const m = cur();
       if (!m || saving || !ctx.canEdit) return;
       if (!st.dirty) return;
       saving = true; st.dirty = false;
-      const r = await ctx.save({ id: m.isNew ? null : m.id, title: m.title, data: m.data });
+      const r = await ctx.save({ id: m.isNew ? null : m.id, title: m.title, data: m.data, updatedAt: m.isNew ? null : m.updatedAt });
       saving = false;
+      if (r && r.conflict) {
+        clearTimeout(saveTimer); st.dirty = false;
+        setStatus(tr('map_conflict'));
+        if (ctx.reload) ctx.reload(m.id);
+        return 'conflict';
+      }
       if (r && r.error) { st.dirty = true; setStatus(tr('map_saveError', { message: r.error })); return; }
+      if (r && r.updatedAt) m.updatedAt = r.updatedAt;
       if (r && r.id && m.isNew) { const was = m.id; m.id = r.id; m.isNew = false; if (st.current === was) st.current = r.id; }
       setStatus(st.dirty ? tr('map_saving') : tr('map_saved'));
       if (st.dirty) flush(); else renderPublication(); // le repère « modifications non publiées » suit l'enregistrement
@@ -822,7 +832,8 @@
         ${list.length ? `<details${open ? ' open' : ''}><summary style="cursor:pointer">${esc(tr('map_pubVersions', { n: list.length }))}</summary>${list.map(p => `<div class="lm-pubrow" data-pub="${esc(p.id)}"><span class="hint" style="margin:0">${esc(date(p))}</span><input type="text" maxlength="80" value="${esc(p.label)}" placeholder="${esc(tr('map_pubName'))}"${pubInfo.canPublish ? '' : ' disabled'}><label style="margin:0"><input type="checkbox"${p.hidden ? ' checked' : ''}${pubInfo.canPublish ? '' : ' disabled'}> ${esc(tr('map_pubHidden'))}</label></div>`).join('')}</details>` : ''}`;
       const btn = el.querySelector('#lmPublish');
       if (btn) btn.onclick = async () => {
-        btn.disabled = true; clearTimeout(saveTimer); await flush();
+        btn.disabled = true; clearTimeout(saveTimer);
+        if (await flush() === 'conflict') return; // la carte à jour est rechargée : on ne publie pas la version d'un autre à ta place
         const r = await ctx.publication.publish(m.id, '');
         if (r && r.error) setStatus(tr('map_saveError', { message: r.error }));
         renderPublication();
@@ -906,6 +917,7 @@
         st.maps.push(m); st.current = m.id; st.sel = null; st.dirty = true; render();
         const r = await ctx.save({ id: null, title: m.title, data: m.data });
         if (r && r.error) { setStatus(tr('map_saveError', { message: r.error })); return; }
+        m.updatedAt = r.updatedAt || null;
         const was = m.id; m.id = r.id; m.isNew = false; if (st.current === was) st.current = r.id; st.dirty = false; render();
       };
       const rn = host.querySelector('#lmRename');
@@ -1425,7 +1437,7 @@
         const data = emptyMap();
         const r = await ctx.save({ id: null, title: title.trim() || tr('map_defaultName', { n: st.maps.length + 1 }), data });
         if (!r || r.error || !r.id) { setStatus(tr('map_saveError', { message: (r && r.error) || '?' })); renderInspector(); return; }
-        st.maps.push({ id: r.id, title: title.trim() || tr('map_defaultName', { n: st.maps.length + 1 }), data });
+        st.maps.push({ id: r.id, title: title.trim() || tr('map_defaultName', { n: st.maps.length + 1 }), data, updatedAt: r.updatedAt || null });
         setLink(map, target, r.id); touch(); render();
       };
       const open = box.querySelector('#lmLinkOpen'); if (open) open.onclick = () => openSubMap(target);

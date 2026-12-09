@@ -154,7 +154,10 @@ document.getElementById('libraryContainer').addEventListener('click', async e =>
     const usedIn = adReels.filter(a => a.trackIds.includes(tk.id)).length + packs.filter(p => (p.trackIds || []).includes(tk.id)).length
       + library.filter(l => l.mode === 'hybrid-sequential' && (l.sections || []).some(sec => sec.trackId === tk.id)).length;
     const title = tk.title || tr('trackFallback', { n: ti + 1 });
-    if (!(await window.LayerPitchNotify.confirm(tr(usedIn ? 'deleteTrackConfirmUsed' : 'deleteTrackConfirm', { title, n: usedIn }), { danger: true }))) return;
+    // Projets (studio ou à toi) qui contiennent ce morceau : dit avant de supprimer (audit robustesse I5).
+    const inProjects = isTutoMode() || !(window.LayerPitchTracks && window.LayerPitchTracks.countProjectsUsing) ? 0 : await window.LayerPitchTracks.countProjectsUsing('track', tk.id);
+    const question = tr(usedIn ? 'deleteTrackConfirmUsed' : 'deleteTrackConfirm', { title, n: usedIn }) + (inProjects ? ' ' + tr('deleteTrackProjectsNote', { p: inProjects }) : '');
+    if (!(await window.LayerPitchNotify.confirm(question, { danger: true }))) return;
     if (library[ti] !== tk) return; // données rechargées pendant la question : l'index ne désigne plus ce morceau
   }
   hasUnsavedEdits = true;
