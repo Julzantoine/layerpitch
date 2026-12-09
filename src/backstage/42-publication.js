@@ -816,9 +816,10 @@ async function publishAll() {
       await loadData(true);
     }
   } catch (err) {
-    log(tr('errorPrefix', { message: err.message }), 'err');
+    const errMsg = (err && err.message) || String(err);
+    log(tr('errorPrefix', { message: errMsg }), 'err');
     // Visible au-delà du journal (audit M3) : un échec ne doit pas ressembler à un succès.
-    window.LayerPitchNotify.error(tr('publishFailedAlert', { message: err.message }));
+    window.LayerPitchNotify.error(tr('publishFailedAlert', { message: errMsg }));
   } finally {
     document.getElementById('btnPublish').disabled = false;
   }
