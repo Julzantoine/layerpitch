@@ -516,6 +516,24 @@ document.getElementById('btnShareAdReelUrl').addEventListener('click', async () 
 // ordinateur, sans rapport avec l'apparence publique. Depuis le 29/09 le code est dans layerpitch-appearance.js, commun
 // à toutes les pages d'espace (mêmes clés de stockage qu'avant : le réglage existant est conservé).
 window.LayerPitchAppearance.mountPanel(document.getElementById('backstageAppearanceHost'));
+// Bloc repliable (clic ou Entrée/Espace sur le titre) ; l'état est mémorisé sur cet ordinateur, ouvert par défaut.
+(function () {
+  const legend = document.getElementById('backstageAppearanceLegend');
+  const host = document.getElementById('backstageAppearanceHost');
+  if (!legend || !host) return;
+  const KEY = 'layerpitch_backstage_appearance_collapsed';
+  const set = (collapsed, save) => {
+    host.hidden = collapsed;
+    legend.setAttribute('aria-expanded', String(!collapsed));
+    if (save) { try { localStorage.setItem(KEY, collapsed ? '1' : '0'); } catch (e) { /* stockage bloqué */ } }
+  };
+  let initial = false;
+  try { initial = localStorage.getItem(KEY) === '1'; } catch (e) { /* stockage bloqué */ }
+  set(initial, false);
+  const toggle = () => set(!host.hidden, true);
+  legend.addEventListener('click', toggle);
+  legend.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+})();
 
 // Purge ponctuelle (11 septembre, audit sécurité) : le panneau "Stockage média (Cloudflare R2)" qui
 // stockait les clés secrètes R2 maîtresses en clair dans localStorage a été retiré — create-media-signed-url

@@ -12,9 +12,9 @@
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
 <script src="https://unpkg.com/wasm-media-encoders@0.7.0/dist/umd/WasmMediaEncoder.min.js" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796828017428">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796840522869">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&display=swap">
-<link rel="stylesheet" href="layerpitch-logo.css?v=1796828017428">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1796840522869">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -1394,7 +1394,6 @@
   .home-card { background: var(--bg-card); border: 1px solid var(--border); border: 1px solid color-mix(in srgb, var(--text) 18%, transparent); border-radius: 12px; padding: 18px 20px; box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 6px 18px rgba(0,0,0,.10); }
   .home-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
   .home-fold { background: none; border: none; color: var(--text-dim); cursor: pointer; font-size: 14px; padding: 2px 4px; line-height: 1; flex: none; }
-  .sub[data-i18n="introText"] { display: none; }
   .home-fold:hover { color: var(--text); }
   .home-card-head h2, .home-card-head h3 { flex: 1; min-width: 0; }
   .home-card.is-collapsed .home-card-body, .home-question.is-collapsed .home-card-body { display: none; }
@@ -1474,7 +1473,7 @@
   /* Aide contextuelle coupée (Réglages rapides) : petits textes sous les champs masqués, hors Accueil ; les avertissements (classe .hint-keep ou rouge) restent. */
   body.lp-help-off .backstage-content .hint-inline:not(.hint-keep):not(.lp-example-notice),
   body.lp-help-off .backstage-content .hint:not(.hint-keep) { display: none; }
-  body.lp-help-off .backstage-content .sub:not(#themeConflictMessage):not(.hint-keep), body.lp-help-off .sub[data-i18n="introText"] { display: none; }
+  body.lp-help-off .backstage-content .sub:not(#themeConflictMessage):not(.hint-keep) { display: none; }
   body.lp-help-off #homePanel .hint, body.lp-help-off #homePanel .hint-inline, body.lp-help-off #homePanel .sub { display: revert; }
   @media (max-width: 720px) {
     .home-learn-pop { position: fixed; inset: 0; width: auto; max-width: none; border-radius: 0; overflow-y: auto; z-index: 9000; }
@@ -1767,7 +1766,6 @@
       </div>
     </div>
   </div>
-  <div class="sub" data-i18n="introText">Outil local. Ton contenu se charge automatiquement à l'ouverture (lecture publique, pas besoin de token). Le token n'est demandé qu'au moment de publier — ne partage jamais ce fichier une fois rempli.</div>
 
   <button class="btn phone-menu-fab" id="phoneMenuBtn" type="button" data-i18n="phoneMenuBtn">☰ Menu</button>
   <div class="backstage-layout">
@@ -2514,7 +2512,7 @@
   </div>
 
   <fieldset>
-    <legend data-i18n="backstageAppearanceLegend">Apparence du backstage (local à cet ordinateur)</legend>
+    <legend id="backstageAppearanceLegend" role="button" tabindex="0" aria-expanded="true" style="cursor:pointer" data-i18n="backstageAppearanceLegend">Apparence du backstage (local à cet ordinateur)</legend>
     <div id="backstageAppearanceHost"></div>
   </fieldset>
 
@@ -2762,23 +2760,23 @@
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1796828017428"></script>
-<script src="layerpitch-i18n.js?v=1796828017428"></script>
-<script src="layerpitch-import-engine.js?v=1796828017428"></script>
-<script src="layerpitch-appearance.js?v=1796828017428"></script>
-<script src="layerpitch-font-picker.js?v=1796828017428"></script>
-<script src="layerpitch-album-shared.js?v=1796828017428"></script>
-<script src="layerpitch-album-editor.js?v=1796828017428"></script>
-<script src="layerpitch-shell.js?v=1796828017428"></script>
-<script src="layerpitch-social-icons.js?v=1796828017428"></script>
-<script src="layerpitch-notify.js?v=1796828017428"></script>
-<script src="layerpitch-image-resize.js?v=1796828017428"></script>
-<script src="layerpitch-version-check.js?v=1796828017428"></script>
-<script src="layerpitch-guide.js?v=1796828017428"></script>
-<script src="layerpitch-lesson-previews.js?v=1796828017428"></script>
-<script src="layerpitch-help.js?v=1796828017428"></script>
-<script src="player.js?v=1796828017428"></script>
-<script src="layerpitch-review-state.js?v=1796828017428"></script>
+<script src="layerpitch-tuto.js?v=1796840522869"></script>
+<script src="layerpitch-i18n.js?v=1796840522869"></script>
+<script src="layerpitch-import-engine.js?v=1796840522869"></script>
+<script src="layerpitch-appearance.js?v=1796840522869"></script>
+<script src="layerpitch-font-picker.js?v=1796840522869"></script>
+<script src="layerpitch-album-shared.js?v=1796840522869"></script>
+<script src="layerpitch-album-editor.js?v=1796840522869"></script>
+<script src="layerpitch-shell.js?v=1796840522869"></script>
+<script src="layerpitch-social-icons.js?v=1796840522869"></script>
+<script src="layerpitch-notify.js?v=1796840522869"></script>
+<script src="layerpitch-image-resize.js?v=1796840522869"></script>
+<script src="layerpitch-version-check.js?v=1796840522869"></script>
+<script src="layerpitch-guide.js?v=1796840522869"></script>
+<script src="layerpitch-lesson-previews.js?v=1796840522869"></script>
+<script src="layerpitch-help.js?v=1796840522869"></script>
+<script src="player.js?v=1796840522869"></script>
+<script src="layerpitch-review-state.js?v=1796840522869"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -6921,6 +6919,24 @@ document.getElementById('btnShareAdReelUrl').addEventListener('click', async () 
 // ordinateur, sans rapport avec l'apparence publique. Depuis le 29/09 le code est dans layerpitch-appearance.js, commun
 // à toutes les pages d'espace (mêmes clés de stockage qu'avant : le réglage existant est conservé).
 window.LayerPitchAppearance.mountPanel(document.getElementById('backstageAppearanceHost'));
+// Bloc repliable (clic ou Entrée/Espace sur le titre) ; l'état est mémorisé sur cet ordinateur, ouvert par défaut.
+(function () {
+  const legend = document.getElementById('backstageAppearanceLegend');
+  const host = document.getElementById('backstageAppearanceHost');
+  if (!legend || !host) return;
+  const KEY = 'layerpitch_backstage_appearance_collapsed';
+  const set = (collapsed, save) => {
+    host.hidden = collapsed;
+    legend.setAttribute('aria-expanded', String(!collapsed));
+    if (save) { try { localStorage.setItem(KEY, collapsed ? '1' : '0'); } catch (e) { /* stockage bloqué */ } }
+  };
+  let initial = false;
+  try { initial = localStorage.getItem(KEY) === '1'; } catch (e) { /* stockage bloqué */ }
+  set(initial, false);
+  const toggle = () => set(!host.hidden, true);
+  legend.addEventListener('click', toggle);
+  legend.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+})();
 
 // Purge ponctuelle (11 septembre, audit sécurité) : le panneau "Stockage média (Cloudflare R2)" qui
 // stockait les clés secrètes R2 maîtresses en clair dans localStorage a été retiré — create-media-signed-url
