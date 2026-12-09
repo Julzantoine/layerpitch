@@ -212,13 +212,19 @@ Deno.serve(async (req) => {
     // Audit sécurité 16/11 (M6) : sans compte, ce formulaire fait partir un e-mail vers l'adresse saisie. Avec plusieurs
     // adresses IP, quelqu'un pouvait en faire envoyer des centaines à une victime (et autant de notifications à
     // l'admin), ce qui abîme la réputation d'envoi de LayerPitch. Désormais :
-    //  - même adresse déjà reçue dans les dernières 24 h : rien de plus (ni ligne, ni e-mail), réponse identique ;
+    //  - même demande déjà reçue dans les dernières 24 h — même adresse ET même intention (compositeur, studio, liste
+    //    d'attente) ET même provenance (landing, connexion refusée, tutoriel) : rien de plus (ni ligne, ni e-mail), réponse
+    //    identique. Une demande d'une autre nature passe normalement (relecture du 08/12, défaut 2 : la dédup sur l'adresse
+    //    seule jetait sans bruit une demande studio envoyée après une demande compositeur) ;
     //  - plus de 30 demandes en une heure, toutes adresses confondues : la demande est gardée, mais sans e-mails.
+    const fromTutorialNow = !!(v_message && v_message.startsWith('Depuis le tutoriel'));
     const since24h = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
-    const { count: sameEmailCount, error: dupError } = await adminClient.from('access_requests')
-      .select('id', { count: 'exact', head: true }).ilike('email', v_email.replace(/[\\%_]/g, (c) => '\\' + c)).gte('created_at', since24h);
+    const { data: recentSame, error: dupError } = await adminClient.from('access_requests')
+      .select('intent, source, message').ilike('email', v_email.replace(/[\\%_]/g, (c) => '\\' + c)).gte('created_at', since24h).limit(50);
     if (dupError) console.error('submit-access-request: lecture des doublons', dupError);
-    if (!dupError && (sameEmailCount || 0) > 0) {
+    const isSameRequest = (r: { intent: string | null; source: string | null; message: string | null }) =>
+      (r.intent ?? null) === v_intent && r.source === source && !!(r.message && r.message.startsWith('Depuis le tutoriel')) === fromTutorialNow;
+    if (!dupError && (recentSame || []).some(isSameRequest)) {
       return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
     const since1h = new Date(Date.now() - 3600 * 1000).toISOString();
