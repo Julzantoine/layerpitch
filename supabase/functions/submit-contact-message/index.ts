@@ -18,6 +18,7 @@
 // visé, jamais depuis une valeur envoyée par le client (même principe que log_analytics_event()).
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.0';
+import { visitorIp } from '../_shared/client-ip.ts';
 
 // Autorise uniquement les origines LayerPitch connues plutôt que '*' -- ces fonctions manipulent
 // paiement/facturation/média/admin ; un JWT qui fuit ailleurs ne doit pas pouvoir être rejoué
@@ -107,11 +108,10 @@ Deno.serve(async (req) => {
 
     // Limite de fréquence par IP, fenêtre d'une minute — même principe que log_analytics_event(),
     // repli sur l'email du visiteur si l'en-tête n'est pas exposé (jamais un rejet total faute d'IP).
-    // Dernier segment de x-forwarded-for (posé par le proxy de confiance le plus proche), pas le
-    // premier (falsifiable par l'appelant qui peut fixer sa propre valeur sur la requête) -- corrigé
-    // 11 septembre, audit sécurité, même raisonnement que log_analytics_event() côté SQL.
-    const xff = req.headers.get('x-forwarded-for');
-    const ip = (xff ? xff.split(',').map((s) => s.trim()).filter(Boolean).pop() : null) || senderEmail;
+    // Adresse du visiteur : visitorIp() (_shared/client-ip.ts) -- cf-connecting-ip, sinon PREMIER segment de x-forwarded-for.
+    // L'ancienne règle (dernier segment) prenait une adresse d'infrastructure Supabase, commune à tous les visiteurs
+    // (mesuré le 9/12) : un fâcheux épuisait la limite pour tout le monde.
+    const ip = visitorIp(req) || senderEmail;
     const bucketKey = `contact:${ip}:${Math.floor(Date.now() / 60000)}`;
     const { data: withinLimit } = await adminClient.rpc('bump_contact_rate_limit', { p_bucket_key: bucketKey });
     if (withinLimit === false) {
