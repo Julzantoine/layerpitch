@@ -68,7 +68,7 @@ function draftState() {
   return {
     library, libraryFolders, sfxLibrary, sfxFolders, socials, packs, collections, customFonts, adReels, adReelFolders,
     currentAdReelId, implementationSkills, noAiCertifiedGlobal, waveformStyle, seqMapTheme, embedAllowed, sharePreview, sharePreviewPendingFile,
-    pendingR2Deletes, pendingOrphanR2Keys,
+    pendingR2Deletes, pendingOrphanR2Keys, removedPackContexts,
     // Catalogue en base au moment du brouillon (audit robustesse I2, 23/11) : à la reprise, seul un élément présent ICI et
     // retiré dans le brouillon compte comme supprimé ; un élément absent d'ici a été créé ailleurs et il est gardé.
     publishedCatalog,
@@ -133,14 +133,25 @@ async function offerDraftRestore() {
     // Catalogue tel qu'il est en base maintenant (tout juste chargé), mis de côté avant que le brouillon ne le remplace.
     const live = { tracks: library, sfx: sfxLibrary, packs, collections, adReels, libraryFolders, sfxFolders, adReelFolders };
     const d = draftDecode(JSON.parse(draft.state), filesById);
+    // Catalogue de référence du brouillon : celui enregistré avec lui. Brouillon d'avant le 23/11 (sans catalogue, relecture du
+    // 9/12, défaut 5) : référence PARTIELLE, tirée des fichiers mis de côté au retrait d'un morceau ou d'un Sfx dans le brouillon
+    // -- ces retraits-là sont gardés. Le catalogue tout juste chargé ne peut pas servir de référence, même sans enregistrement
+    // ailleurs : l'import par l'assistant IA crée des morceaux sans changer la date de publication, ils seraient supprimés.
+    const baseline = d.publishedCatalog ? { catalog: d.publishedCatalog, complete: true }
+      : { catalog: partialBaselineFromPendingDeletes(d.pendingR2Deletes), complete: false };
     applyDraftState(d);
-    const kept = reintegrateItemsCreatedElsewhere(live, d.publishedCatalog || null);
+    const { kept, dropped } = reconcileDraftWithLive(live, baseline);
     draftLastJson = draft.state;
     log(tr('draftRestored', { date: when }), 'ok');
     if (kept.length) {
       const msg = tr('draftKeptCreatedElsewhere', { n: kept.length, list: kept.join('\n') });
       log(msg, 'info');
       window.LayerPitchNotify.info(msg);
+    }
+    if (dropped.length) {
+      const msg = tr('draftDroppedDeletedElsewhere', { n: dropped.length, list: dropped.join('\n') });
+      log(msg, 'warn');
+      window.LayerPitchNotify.error(msg);
     }
   } catch (e) {
     log(tr('draftSaveFailed', { error: e && e.message ? e.message : String(e) }), 'warn');
@@ -153,17 +164,60 @@ async function offerDraftRestore() {
 // absent du brouillon, donc vu comme « retiré ici ». Désormais : un élément en base (live) mais absent du brouillon n'est
 // considéré comme supprimé que s'il était déjà dans le catalogue du brouillon (baseline) ; sinon il a été créé ailleurs et il
 // est réintégré tel qu'il est en base. Brouillon ancien (sans catalogue) : rien n'est considéré comme supprimé.
-// Renvoie les libellés des éléments réintégrés.
-function reintegrateItemsCreatedElsewhere(live, baseline) {
+// Relecture du 9/12 (défaut 4) : l'inverse aussi. Un élément du brouillon qui était dans le catalogue de référence mais n'est
+// plus en base a été SUPPRIMÉ ailleurs depuis : il est retiré du brouillon (avec ses liens), au lieu d'être recréé à
+// l'enregistrement -- peut-être sans ses fichiers, déjà effacés. Seulement avec une référence complète.
+// baseline : { catalog, complete } (voir offerDraftRestore). Renvoie les libellés réintégrés (kept) et retirés (dropped).
+function partialBaselineFromPendingDeletes(pending) {
+  const out = { tracks: new Set(), sfx: new Set() };
+  (pending || new Map()).forEach((v, k) => { const m = /^(tracks|sfx):(.+)$/.exec(k); if (m) out[m[1]].add(m[2]); });
+  return out;
+}
+function dropDraftItemsDeletedElsewhere(live, catalog) {
+  const labelOf = { tracks: x => x.title, sfx: x => x.title, packs: x => x.title, collections: x => x.title, adReels: x => x.label };
+  const arrays = { tracks: library, sfx: sfxLibrary, packs, collections, adReels };
+  const dropped = [], gone = {};
+  Object.keys(arrays).forEach(kind => {
+    const liveIds = new Set((live[kind] || []).map(x => x.id));
+    gone[kind] = new Set();
+    for (let i = arrays[kind].length - 1; i >= 0; i--) {
+      const item = arrays[kind][i];
+      if (!item || liveIds.has(item.id) || !(catalog[kind] && catalog[kind].has(item.id))) continue;
+      if (kind === 'adReels' && arrays.adReels.length === 1) continue; // jamais zéro AdReel
+      arrays[kind].splice(i, 1);
+      gone[kind].add(item.id);
+      dropped.unshift('• ' + (labelOf[kind](item) || item.id));
+    }
+  });
+  // Liens vers ce qui vient d'être retiré : mêmes nettoyages que les boutons de suppression (sinon la base refuserait).
+  const keep = (list, set) => { if (Array.isArray(list)) removeInPlace(list, id => set.has(id)); };
+  adReels.forEach(a => {
+    keep(a.trackIds, gone.tracks);
+    (a.blocks || []).forEach(b => { if (b.type === 'packs') keep(b.packIds, gone.packs); if (b.type === 'sfx') keep(b.sfxIds, gone.sfx); if (b.type === 'collections') keep(b.collectionIds, gone.collections); });
+  });
+  packs.forEach(p => { keep(p.trackIds, gone.tracks); keep(p.sfxIds, gone.sfx); if (p.linkedAdReelId && gone.adReels.has(p.linkedAdReelId)) p.linkedAdReelId = ''; });
+  collections.forEach(c => keep(c.packIds, gone.packs));
+  library.forEach(t => { keep(t.sfxIds, gone.sfx); if (t.mode === 'hybrid-sequential' && Array.isArray(t.sections)) removeInPlace(t.sections, sec => gone.tracks.has(sec.trackId)); });
+  ['tracks', 'sfx'].forEach(kind => gone[kind].forEach(id => pendingR2Deletes.delete(kind + ':' + id)));
+  gone.packs.forEach(id => removedPackContexts.delete(id));
+  if (!adReels.some(a => a.id === currentAdReelId)) {
+    currentAdReelId = adReels[0].id;
+    const cur = adReels[0];
+    blocks = cur.blocks; profile = cur.profile; testimonials = cur.testimonials; trackIds = cur.trackIds; trackOverrides = cur.trackOverrides || (cur.trackOverrides = {});
+  }
+  return dropped;
+}
+function reconcileDraftWithLive(live, baseline) {
+  const dropped = baseline.complete ? dropDraftItemsDeletedElsewhere(live, baseline.catalog) : [];
   const current = { tracks: library, sfx: sfxLibrary, packs, collections, adReels, libraryFolders, sfxFolders, adReelFolders };
   const labelOf = { tracks: x => x.title, sfx: x => x.title, packs: x => x.title, collections: x => x.title, adReels: x => x.label };
   const kept = [];
-  let added = 0;
+  let added = dropped.length;
   Object.keys(current).forEach(kind => {
     const have = new Set(current[kind].map(x => x.id));
     (live[kind] || []).forEach(item => {
       if (!item || have.has(item.id)) return;
-      if (baseline && baseline[kind] && baseline[kind].has(item.id)) return; // retiré volontairement dans le brouillon
+      if (baseline.catalog && baseline.catalog[kind] && baseline.catalog[kind].has(item.id)) return; // retiré volontairement dans le brouillon
       current[kind].push(item);
       have.add(item.id);
       added++;
@@ -186,7 +240,7 @@ function reintegrateItemsCreatedElsewhere(live, baseline) {
     adReels.forEach(a => (a.blocks || []).forEach(b => collapsedBlockIds.add(b.id)));
     renderLibrary(); renderSfxLibrary(); renderPacks(); renderCollections(); renderAdReelSelect(); renderManageAdreels(); rebuildAllCards();
   }
-  return kept;
+  return { kept, dropped };
 }
 function applyDraftState(d) {
   library = d.library || []; libraryFolders = d.libraryFolders || []; sfxLibrary = d.sfxLibrary || []; sfxFolders = d.sfxFolders || [];
@@ -197,6 +251,7 @@ function applyDraftState(d) {
   sharePreview = Object.assign({}, DEFAULT_SHARE_PREVIEW, d.sharePreview || {}); sharePreviewPendingFile = d.sharePreviewPendingFile || null;
   pendingR2Deletes.clear(); (d.pendingR2Deletes || new Map()).forEach((v, k) => pendingR2Deletes.set(k, v));
   pendingOrphanR2Keys.clear(); (d.pendingOrphanR2Keys || new Set()).forEach(k => pendingOrphanR2Keys.add(k));
+  removedPackContexts.clear(); (d.removedPackContexts || new Map()).forEach((v, k) => removedPackContexts.set(k, v));
   currentAdReelId = adReels.some(a => a.id === d.currentAdReelId) ? d.currentAdReelId : adReels[0].id;
   const cur = adReels.find(a => a.id === currentAdReelId);
   blocks = cur.blocks; profile = cur.profile; testimonials = cur.testimonials; trackIds = cur.trackIds; trackOverrides = cur.trackOverrides || (cur.trackOverrides = {});

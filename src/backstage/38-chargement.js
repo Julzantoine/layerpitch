@@ -11,7 +11,10 @@ async function loadData(silent) {
   if (!silent) log(tr('loadingDataMsg'));
   try {
     const data = await fetchSiteData();
-    loadedPublishedAt = data ? (data.publishedAt != null ? data.publishedAt : null) : null;
+    // Date de la version chargée : retenue seulement une fois le chargement réussi (relecture du lot 1, 9/12, défaut 6). Avant,
+    // elle l'était dès la lecture : un chargement qui plantait ensuite laissait l'ancien catalogue en mémoire avec la NOUVELLE
+    // date, et le contrôle « enregistré ailleurs » (publishAll) laissait alors écraser la version la plus récente.
+    const fetchedPublishedAt = data && data.publishedAt != null ? data.publishedAt : null;
     if (!data) {
       log(tr('dataNotFoundMsg'));
       library = []; packs = []; collections = []; customFonts = []; sfxLibrary = []; socials = []; adReelFolders = [];
@@ -29,8 +32,9 @@ async function loadData(silent) {
       collapsedPackIds.clear(); collapsedBlockIds.clear(); collapsedCollectionIds.clear();
       cur.blocks.forEach(b => collapsedBlockIds.add(b.id));
       renderLibrary(); renderSfxLibrary(); renderSocials(); renderPacks(); renderCollections(); renderAdReelSelect(); renderManageAdreels(); fillAppearanceFields(); fillImplementationSkillsFields(); fillNoAiCertifiedGlobalField(); renderEmbedAllowedList(); fillSharePreviewFields(); rebuildAllCards();
-      pendingR2Deletes.clear(); pendingOrphanR2Keys.clear();
+      pendingR2Deletes.clear(); pendingOrphanR2Keys.clear(); removedPackContexts.clear();
       rememberPublishedCatalog();
+      loadedPublishedAt = fetchedPublishedAt;
       dataLoadOk = true; // absence légitime de data.json (premier lancement) -- pas un échec, publier est sûr
       syncBackstageWelcome();
       enablePublishButton();
@@ -312,8 +316,9 @@ async function loadData(silent) {
     rebuildAllCards();
     hasUnsavedEdits = false;
     // Suppressions non publiées abandonnées par ce rechargement : les éléments reviennent, leurs fichiers R2 restent.
-    pendingR2Deletes.clear(); pendingOrphanR2Keys.clear();
+    pendingR2Deletes.clear(); pendingOrphanR2Keys.clear(); removedPackContexts.clear();
     rememberPublishedCatalog();
+    loadedPublishedAt = fetchedPublishedAt;
     dataLoadOk = true;
     syncBackstageWelcome();
     enablePublishButton();

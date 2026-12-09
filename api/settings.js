@@ -57,5 +57,17 @@
     return { ok: true, data };
   }
 
-  window.LayerPitchSettings = { getSettings, listSocials, upsertSettings, upsertSocials };
+  // Réserve la publication (relecture du lot 1, 9/12, migration 20261209010000) : la date en base passe de `expected` (celle du
+  // chargement) à `newAt` en une seule opération, ou rien ne change si elle a bougé entre-temps. claimed = réservée ;
+  // missing = fonction absente (migration pas encore appliquée) : le Backstage revient alors à l'ancienne vérification.
+  async function claimPublication(expected, newAt) {
+    const { data, error } = await getClient().rpc('claim_my_publication', { p_expected: expected, p_new: newAt });
+    if (error) {
+      const missing = error.code === 'PGRST202' || /claim_my_publication/.test(error.message || '') && /(find|exist)/i.test(error.message || '');
+      return { claimed: false, missing, livePublishedAt: null, error: error.message };
+    }
+    return { claimed: !!(data && data.ok), missing: false, livePublishedAt: data ? data.livePublishedAt : null, error: null };
+  }
+
+  window.LayerPitchSettings = { getSettings, listSocials, upsertSettings, upsertSocials, claimPublication };
 })();

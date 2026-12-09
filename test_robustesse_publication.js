@@ -152,6 +152,51 @@ function check(label, cond) { console.log((cond ? 'OK  ' : 'FAIL') + ' - ' + lab
   check('textes FR et EN présents', /publishStaleTab: 'Ton catalogue a été enregistré ailleurs/.test(i18n) && /publishStaleTab: 'Your catalogue was saved somewhere else/.test(i18n)
     && (i18n.match(/backstageOpenElsewhere:/g) || []).length === 2);
 
+  // ---- Relecture du 9/12, défaut 6 : un chargement qui plante après la lecture ne change pas la date retenue ----
+  const beforeDate = ev('loadedPublishedAt');
+  const beforeTitles = ev('library.map(t => t.title).join()');
+  window.fetchSiteData = async () => ({ publishedAt: 9999, library: [null] }); // version plus récente, illisible
+  await ev('loadData(true)');
+  check('chargement raté : la date retenue reste celle du catalogue en mémoire', ev('loadedPublishedAt') === beforeDate);
+  check('chargement raté : le catalogue en mémoire est inchangé', ev('library.map(t => t.title).join()') === beforeTitles);
+  db.publishedAt = 9999; errors.length = 0; journal.length = 0;
+  await ev('publishAll()');
+  check('chargement raté : enregistrer est bloqué (version plus récente ailleurs)', !journal.some(j => /^(upsert|syncFolders)/.test(j)) && errors.some(m => /enregistré ailleurs/.test(m)));
+  window.fetchSiteData = async () => null; // chargement réussi (premier lancement)
+  await ev('loadData(true)');
+  check('chargement réussi : la date retenue suit', ev('loadedPublishedAt') === null);
+
+  // ---- Relecture du 9/12, défaut 2 : la publication est réservée en base au début (claim_my_publication) ----
+  const claims = [];
+  window.LayerPitchSettings.claimPublication = async (expected, newAt) => {
+    claims.push([expected, newAt]); journal.push('claim');
+    if (db.publishedAt !== expected) return { claimed: false, missing: false, livePublishedAt: db.publishedAt, error: null };
+    db.publishedAt = newAt; return { claimed: true, missing: false, livePublishedAt: newAt, error: null };
+  };
+  ev(`loadedPublishedAt = 9999`); errors.length = 0; journal.length = 0;
+  const realUpsertAdReel = window.LayerPitchAdReels.upsertAdReel;
+  window.LayerPitchAdReels.upsertAdReel = async () => ({ ok: false, error: 'panne au milieu' });
+  await ev('publishAll()');
+  check('réservation : faite avant toute écriture', journal[0] === 'claim' && claims[0][0] === 9999);
+  const reserved = db.publishedAt;
+  check('réservation : la date en base est celle de cette publication, même si elle échoue en route', reserved !== 9999 && ev('loadedPublishedAt') === reserved);
+  // Un 2e onglet resté sur 9999 est refusé, alors que la publication du 1er a échoué.
+  const other = await window.LayerPitchSettings.claimPublication(9999, 12345);
+  check('réservation : un autre onglet parti de l\'ancienne version est refusé', other.claimed === false && db.publishedAt === reserved);
+  window.LayerPitchAdReels.upsertAdReel = realUpsertAdReel;
+  errors.length = 0; journal.length = 0;
+  await ev('publishAll()');
+  check('réservation : cet onglet peut réessayer après l\'échec, et la publication aboutit', journal.includes('upsertSettings') && !errors.some(m => /enregistré ailleurs/.test(m)));
+  const lastClaim = claims[claims.length - 1][1];
+  check('réservation : la date finale est NEUVE (clé de cache des pages publiques), et retenue par l\'onglet', db.publishedAt > lastClaim && ev('loadedPublishedAt') === db.publishedAt);
+  db.publishedAt = 1; errors.length = 0; journal.length = 0;
+  await ev('publishAll()');
+  check('réservation refusée : message « enregistré ailleurs », aucune écriture', errors.some(m => /enregistré ailleurs/.test(m)) && journal.join() === 'claim');
+  window.LayerPitchSettings.claimPublication = async () => ({ claimed: false, missing: false, error: 'réseau coupé' });
+  errors.length = 0; journal.length = 0;
+  await ev('publishAll()');
+  check('réservation impossible (panne) : rien n\'est enregistré', !journal.some(j => /^(upsert|syncFolders)/.test(j)));
+
   console.log('\n' + (failures === 0 ? 'ALL CHECKS PASSED' : failures + ' CHECK(S) FAILED'));
   process.exit(failures === 0 ? 0 : 1);
 })().catch(e => { console.error('TEST THREW:', e); process.exit(1); });

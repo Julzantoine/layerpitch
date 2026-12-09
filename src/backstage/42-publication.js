@@ -291,10 +291,25 @@ async function publishAll() {
     // Onglet périmé (audit robustesse B1, 23/11) : un 2e onglet (ou un autre appareil) a enregistré le catalogue depuis le
     // chargement de celui-ci. Publier ici réécrirait tout avec une copie ancienne -- et supprimerait ce qui a été créé
     // ailleurs. Vérifié AVANT tout envoi de fichier : rien ne part.
-    const { settings: liveSettings, error: liveSettingsError } = await window.LayerPitchSettings.getSettings(myComposerId);
-    if (liveSettingsError) throw new Error(tr('publishStaleCheckFailed', { error: liveSettingsError }));
-    const livePublishedAt = liveSettings && liveSettings.publishedAt != null ? liveSettings.publishedAt : null;
-    if (String(livePublishedAt) !== String(loadedPublishedAt)) {
+    // Relecture du 9/12 (défaut 2) : la publication est RÉSERVÉE en base, en une seule opération (claim_my_publication) -- la
+    // date passe tout de suite à celle de cette publication. Deux onglets qui vérifient au même moment ne passent plus tous les
+    // deux, et une publication qui échoue en route laisse quand même l'autre onglet bloqué (il rechargera la version d'ici).
+    // Cet onglet retient la nouvelle date : il peut réessayer après un échec. Sans la migration : ancienne vérification.
+    const claim = typeof window.LayerPitchSettings.claimPublication === 'function'
+      ? await window.LayerPitchSettings.claimPublication(loadedPublishedAt == null ? null : Number(loadedPublishedAt), buildVersion)
+      : { missing: true };
+    let staleTab;
+    if (!claim.missing) {
+      if (claim.error) throw new Error(tr('publishStaleCheckFailed', { error: claim.error }));
+      staleTab = !claim.claimed;
+      if (claim.claimed) loadedPublishedAt = buildVersion;
+    } else {
+      const { settings: liveSettings, error: liveSettingsError } = await window.LayerPitchSettings.getSettings(myComposerId);
+      if (liveSettingsError) throw new Error(tr('publishStaleCheckFailed', { error: liveSettingsError }));
+      const livePublishedAt = liveSettings && liveSettings.publishedAt != null ? liveSettings.publishedAt : null;
+      staleTab = String(livePublishedAt) !== String(loadedPublishedAt);
+    }
+    if (staleTab) {
       log(tr('publishStaleTab'), 'err');
       window.LayerPitchNotify.error(tr('publishStaleTab'));
       return;
@@ -694,7 +709,6 @@ async function publishAll() {
       throw new Error('Écriture Postgres échouée pour ' + pgPackErrors.length + ' pack(s) — publication arrêtée :\n' + pgPackErrors.join('\n'));
     }
     log(`Écriture en base : ${data.packs.length} pack(s) OK.`, 'ok');
-
     // Montage vidéo (06/11) : après les packs (le montage en dépend), avant les AdReels (ils l'affichent) -- l'atelier, s'il est ouvert, publie
     // le son et les étiquettes du montage retouché. Un échec arrête la publication, avec la raison (jamais d'AdReel à moitié à jour).
     if (typeof finishAtelierMontage === 'function') {
@@ -703,6 +717,28 @@ async function publishAll() {
       try { montageResult = await finishAtelierMontage(); }
       catch (err) { throw new Error(tr('montageFinishFailed', { error: err && err.message ? err.message : String(err) })); }
       log(tr(montageResult === 'done' ? 'montagePublished' : 'montageNothingToPublish'), 'ok');
+    }
+
+    // Packs retirés : supprimés MAINTENANT, après le montage (un nouveau projet vidéo sur un pack retiré le garde, comme avant) mais
+    // avant les AdReels et les collections (relecture du lot 1, 9/12). Un pack que
+    // la base refuse de supprimer (vendu, ou utilisé par un projet vidéo) est remis à sa place dans les collections et les blocs
+    // « packs », qui sont donc enregistrés avec lui. Avant, ils l'étaient sans lui : le pack revenait, affiché nulle part.
+    // Sans risque pour la base : les liens collection -> pack partent avec le pack (cascade), les blocs sont du texte.
+    log(tr('deletingRemovedItems'));
+    const packDeletes = await deleteRemovedCatalogItems({ only: ['packs'] });
+    packDeletes.blocked.forEach(msg => log(msg, 'warn'));
+    packDeletes.kept.forEach(msg => log(msg, 'warn'));
+    if (packDeletes.kept.length) {
+      // Collections et AdReels relus depuis l'état en mémoire, où les packs refusés ont retrouvé leur place (le pack lui-même est
+      // déjà en base, inchangé : rien à réécrire pour lui).
+      const rebuilt = buildDataSnapshot(effectivePlan, buildVersion);
+      data.adReels = rebuilt.adReels; data.collections = rebuilt.collections;
+      // Le pack remis est réécrit tel qu'il est ici (une retouche faite avant de le retirer n'est pas perdue).
+      for (const pack of rebuilt.packs.filter(p => packDeletes.keptIds.includes(p.id))) {
+        const { ok, error } = await window.LayerPitchPacks.upsertPack(pack);
+        if (!ok) throw new Error('Écriture Postgres échouée pour le pack ' + (pack.title || pack.id) + ' — publication arrêtée :\n' + error);
+      }
+      renderPacks(); renderCollections(); rebuildAllCards(); // visible tout de suite, même si la suite de la publication échoue
     }
 
     log('Écriture en base : AdReels...');
@@ -729,12 +765,17 @@ async function publishAll() {
 
     // Après les écritures (les collections/packs mis à jour ne référencent déjà plus ce qui est supprimé ici).
     log(tr('deletingRemovedItems'));
-    const { deleted: deletedCount, blocked: blockedDeletes, retired: retiredDeletes } = await deleteRemovedCatalogItems();
+    const { deleted: deletedCount, blocked: laterBlocked, retired: retiredDeletes } = await deleteRemovedCatalogItems();
+    const blockedDeletes = packDeletes.blocked.concat(laterBlocked);
     blockedDeletes.forEach(msg => log(msg, 'warn'));
     retiredDeletes.forEach(msg => log(msg, 'info'));
-    log(tr('deletedRemovedItems', { n: deletedCount }), 'ok');
+    log(tr('deletedRemovedItems', { n: deletedCount + packDeletes.deleted }), 'ok');
 
     log('Écriture en base : réglages...');
+    // Date FINALE, neuve (relecture du 9/12) : la date réservée au début sert aussi de clé de cache (?v=) aux pages publiques,
+    // qui la lisent en direct ; un visiteur passé pendant l'envoi a pu mettre en cache d'anciens fichiers sous cette clé. Une
+    // date nouvelle, écrite une fois tout envoyé, force les pages à tout relire. Aucun autre onglet ne peut l'avoir réservée.
+    data.publishedAt = Math.max(Date.now(), buildVersion + 1);
     const settingsRes = await window.LayerPitchSettings.upsertSettings({
       publishedAt: data.publishedAt, implementationSkills: data.implementationSkills,
       noAiCertifiedGlobal: data.noAiCertifiedGlobal, customFonts: data.customFonts,
@@ -769,6 +810,7 @@ async function publishAll() {
     // Élément déjà acheté, refusé par la base : il est toujours en ligne -- rechargement pour qu'il réapparaisse ici
     // plutôt que de rester invisible dans le Backstage tout en existant (tout le reste vient d'être publié).
     if (retiredDeletes.length) window.LayerPitchNotify.info(tr('deleteRetiredAlert', { list: retiredDeletes.join('\n') }));
+    if (packDeletes.kept.length) window.LayerPitchNotify.error(tr('deleteBlockedKeptAlert', { list: packDeletes.kept.join('\n') }));
     if (blockedDeletes.length) {
       window.LayerPitchNotify.error(tr('deleteBlockedAlert', { list: blockedDeletes.join('\n') }));
       await loadData(true);
