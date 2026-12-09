@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script src="./affichage.js?v=1796846539629"></script>
+<script src="./affichage.js?v=1796847208282"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- Aperçu des liens (LinkedIn, WhatsApp...) : titre et description de la page ; image provisoire = la carte des chemins (à valider). -->
@@ -200,7 +200,7 @@
   .legal .draft { background: #fff4d6; border: 1px solid #ecd48a; color: #5c4b1e; border-radius: 8px; padding: 12px 14px; font-size: 13.5px; }
   .legal { padding-bottom: 56px; }
 </style>
-<link rel="stylesheet" href="charte-pages.css?v=1796846539629">
+<link rel="stylesheet" href="charte-pages.css?v=1796847208282">
 </head>
 <body>
 
@@ -220,25 +220,59 @@
 
 <main class="wrap legal">
   <h1>Politique de confidentialité</h1>
-  <p class="draft">Brouillon à faire valider avant la mise en ligne. Les passages entre crochets attendent une information ou une vérification. Ce texte n'est pas un conseil juridique.</p>
+  <p>Cette page dit quelles données LayerPitch traite, pourquoi, combien de temps, qui peut les voir et comment exercer vos droits. Elle concerne le site de présentation (layerpitch.com), l'application (beta.layerpitch.com) et les pages que les compositeurs et les studios partagent.</p>
+
   <h2>Qui est responsable</h2>
-  <p>Le responsable du traitement est l'éditeur de LayerPitch (voir les <a href="./mentions-legales">mentions légales</a>). Contact pour toute question sur vos données : <a href="mailto:contact@layerpitch.com">contact@layerpitch.com</a>.</p>
-  <h2>Ce que nous collectons, et pourquoi</h2>
+  <p>Le responsable du traitement est l'éditeur de LayerPitch, Jules-Antoine Escande (coordonnées dans les <a href="./mentions-legales">mentions légales</a>). Pour toute question sur vos données : <a href="mailto:contact@layerpitch.com">contact@layerpitch.com</a>. C'est le seul contact ; nous n'avons pas désigné de délégué à la protection des données.</p>
+  <p>Certaines informations sont saisies par un compositeur ou un studio à propos d'autres personnes (par exemple le nom de la personne à qui il envoie sa page, ou l'adresse d'un collaborateur qu'il invite dans un projet). Il décide de ce qu'il y met ; nous les hébergeons pour faire fonctionner son espace. Vous pouvez aussi nous écrire à leur sujet.</p>
+
+  <h2>Ce que nous collectons, pourquoi et pour combien de temps</h2>
   <ul>
-  <li><b>Formulaires d'invitation et de contact</b> : votre adresse e-mail et le message éventuel, pour vous répondre et vous inviter à la bêta. Base légale : votre demande. Conservation : [À DÉFINIR, par exemple 12 mois après la dernière réponse].</li>
-  <li><b>Compte LayerPitch</b> : adresse e-mail et informations de profil, pour faire fonctionner votre espace. Base légale : exécution du service. Conservation : tant que le compte existe ; vous pouvez le supprimer depuis votre compte, ce qui efface vos données et vos fichiers (hors ce que la loi nous oblige à conserver, par exemple des factures).</li>
-  <li><b>Contenus que vous déposez</b> (musiques, sons, images, textes, projets) : pour les afficher et les partager comme vous le décidez. Ils vous appartiennent.</li>
-  <li><b>Paiements</b> : traités par Stripe ; LayerPitch ne voit ni n'enregistre votre numéro de carte. [À CONFIRMER à l'ouverture des paiements réels.]</li>
-  <li><b>Mesure d'audience</b> : statistiques de fréquentation du site de présentation avec Umami, sans cookie ni profil publicitaire [À VÉRIFIER : configuration Umami], et une mesure interne de la page d'accueil (identifiant tiré au hasard pour la visite, sans cookie ni lien avec un compte ou une adresse e-mail : parties consultées, clics, langue, type d'appareil, étiquette du lien suivi ; conservée 13 mois). Dans l'application, des statistiques d'usage (Microsoft Clarity) ne sont activées qu'avec votre consentement.</li>
-  <li><b>Pages partagées par les compositeurs</b> (AdReels, packs, collections) : pour que leur auteur sache si sa page est consultée, nous enregistrons les ouvertures, les écoutes, les lectures de vidéo et les clics, avec le type d'appareil et le pays. Le pays est déduit par Cloudflare au moment de la visite ; votre adresse IP n'est pas conservée avec ces statistiques. Aucun cookie. Conservation : selon l'abonnement du compositeur.</li>
+  <li><b>Demandes d'accès à la bêta et formulaires du site</b> : votre adresse e-mail, votre message éventuel et l'origine du lien que vous avez suivi, pour vous répondre et vous inviter. Base légale : votre demande. Conservation : 12 mois après votre demande ou notre dernière réponse.</li>
+  <li><b>Compte LayerPitch</b> : votre adresse e-mail (la connexion se fait par lien ou code envoyé par e-mail, sans mot de passe), votre profil, vos réponses aux questions d'accueil, vos réglages et préférences. Base légale : exécution du service. Conservation : tant que le compte existe (voir « Supprimer votre compte »).</li>
+  <li><b>Contenus que vous déposez</b> (musiques, sons, images, vidéos, textes, projets, messages dans un projet) : pour les afficher et les partager comme vous le décidez. Ils vous appartiennent. Ce que vous publiez sur une page partagée est visible de toute personne qui a le lien, sauf protection que vous avez activée ; une page publique peut aussi apparaître dans les moteurs de recherche. Conservation : tant que le compte existe.</li>
+  <li><b>Message envoyé depuis la page d'un compositeur ou d'un studio</b> : votre nom, votre adresse e-mail et votre message sont envoyés par e-mail à son auteur. Quand il s'agit d'un compositeur, nous gardons votre nom et votre adresse e-mail dans son espace, tant que son compte existe. Base légale : votre demande.</li>
+  <li><b>Retour sur la bêta</b> envoyé depuis l'application : votre message, votre adresse e-mail, votre nom public et la capture d'écran si vous en joignez une, pour corriger et améliorer le service. Base légale : votre demande.</li>
+  <li><b>Suivi des envois</b> : un compositeur peut noter à quel studio et à quelle personne il a envoyé sa page, avec une remarque, et voir, quand vous ouvrez la page avec le lien qu'il vous a envoyé, si et quand elle a été ouverte, combien de fois et quels morceaux ont été écoutés. Base légale : son intérêt à suivre ses démarches. Conservation : l'envoi et les visites associées, jusqu'à ce qu'il les supprime ou supprime son compte.</li>
+  <li><b>Relecture d'un morceau ou d'une vidéo</b> : si vous commentez à l'aide d'un lien de relecture, le nom que vous indiquez et vos commentaires sont visibles de l'auteur et des personnes qui utilisent le même lien. Conservation : tant que le lien ou le contenu existe.</li>
+  <li><b>Statistiques des pages partagées</b> (AdReels, packs, collections, vitrines de projet) : ouvertures, écoutes, lectures de vidéo et clics, avec le type d'appareil, le pays et un identifiant tiré au hasard pour la visite. Le pays est déduit au moment de la visite ; votre adresse IP n'est pas conservée avec ces statistiques. Elles permettent à l'auteur de savoir si sa page est consultée. Base légale : intérêt légitime. Conservation : 12 mois au plus (moins selon l'abonnement de l'auteur).</li>
+  <li><b>Mesure d'audience</b> : Umami (sans cookie ni profil publicitaire) sur le site de présentation et sur les pages d'AdReel et de pack ; une mesure interne de la page d'accueil (identifiant tiré au hasard pour la visite, sans cookie ni lien avec un compte : parties consultées, clics, langue, type d'appareil, étiquette du lien suivi), conservée 13 mois ; dans les tutoriels, les étapes suivies, avec un identifiant de visite, conservées 13 mois. Base légale : intérêt légitime.</li>
+  <li><b>Étude de l'usage avec Microsoft Clarity</b> (clics, défilement, enregistrement rejouable de votre visite) : seulement si vous l'acceptez dans le bandeau. Base légale : votre consentement, que vous pouvez retirer à tout moment avec le bouton « Cookies ».</li>
+  <li><b>Sécurité</b> : votre adresse IP sert à limiter les abus (trop de demandes ou de mots de passe erronés en peu de temps). Les adresses enregistrées après un mot de passe erroné sont conservées 30 jours au plus. Nos hébergeurs tiennent aussi des journaux techniques selon leurs propres règles. Base légale : intérêt légitime à protéger le service.</li>
+  <li><b>Paiements</b> : quand un paiement est proposé, il est traité par Stripe ; LayerPitch ne voit ni n'enregistre votre numéro de carte. Nous gardons la trace de l'achat et les factures pendant la durée imposée par la loi (10 ans pour les pièces comptables). Base légale : exécution du contrat et obligation légale.</li>
   </ul>
-  <h2>Qui y a accès</h2>
-  <p>Seuls l'éditeur et les prestataires techniques nécessaires au service : Supabase (base de données, Irlande), Cloudflare (hébergement, fichiers, Europe de l'Ouest), Resend (envoi des e-mails), Stripe (paiements), Umami (mesure d'audience), et, avec votre accord, Microsoft Clarity. Nous ne vendons pas vos données. [À VÉRIFIER : transferts hors Union européenne et garanties (clauses contractuelles types) pour chaque prestataire.]</p>
+  <p>Un annuaire de compositeurs est à l'étude ; il n'est pas ouvert à ce jour. S'il ouvre, vous n'y figurerez que si vous le choisissez.</p>
+  <p>Nous ne vendons pas vos données et nous ne faisons pas de publicité ciblée.</p>
+
+  <h2>Qui peut les voir, et où elles sont</h2>
+  <p>L'éditeur, les personnes avec qui vous partagez (l'auteur d'une page, les membres d'un projet) et les prestataires techniques suivants :</p>
+  <ul>
+  <li><b>Supabase</b> : base de données et comptes, hébergés à Londres (Royaume-Uni), pays reconnu par l'Union européenne comme protégeant suffisamment les données, sous réserve de la décision d'adéquation en vigueur.</li>
+  <li><b>Cloudflare</b> (société américaine) : hébergement du site de présentation, stockage des fichiers (en priorité en Europe de l'Ouest) et acheminement du trafic.</li>
+  <li><b>GitHub</b> (société américaine, service GitHub Pages) : hébergement des pages de l'application ; il reçoit votre adresse IP quand vous les ouvrez.</li>
+  <li><b>Resend</b> : envoi des e-mails.</li>
+  <li><b>Stripe</b> : paiements.</li>
+  <li><b>Formspree</b> (société américaine) : réception des retours sur la bêta.</li>
+  <li><b>Yahoo</b> : messagerie sur laquelle l'éditeur reçoit les demandes d'accès.</li>
+  <li><b>Umami</b> : mesure d'audience.</li>
+  <li><b>Microsoft Clarity</b> : étude de l'usage, avec votre accord seulement.</li>
+  </ul>
+  <p>Certains de ces prestataires peuvent traiter des données hors de l'Union européenne, notamment aux États-Unis. Ces transferts s'appuient sur les garanties prévues par leurs conditions (clauses contractuelles types ou cadre équivalent). Vous pouvez nous demander le détail.</p>
+
+  <h2>Vidéos et lecteurs d'autres services</h2>
+  <p>Une page peut afficher une vidéo YouTube ou Vimeo, ou un lecteur SoundCloud, Spotify, Deezer ou Bandcamp, choisis par son auteur. Le service concerné reçoit alors votre adresse IP, dès l'affichage de l'image d'aperçu ou au moment où vous lancez la lecture, et peut déposer ses propres cookies, selon ses règles.</p>
+
+  <h2>Supprimer votre compte</h2>
+  <p>Vous pouvez demander la suppression depuis la page « Mon compte ». Vos ventes s'arrêtent tout de suite ; la suppression a lieu 30 jours plus tard et vous pouvez l'annuler jusque-là. Sont alors effacés vos pages, morceaux et fichiers non vendus, vos messages reçus, vos suivis d'envois et vos réglages, et votre compte est rendu anonyme.</p>
+  <p>Restent : ce que d'autres vous ont déjà acheté (ils le gardent, sans votre nom), les factures et pièces comptables que la loi impose de garder, ce que vous avez apporté à un projet partagé avec d'autres, ce que vous avez envoyé à d'autres personnes (messages, commentaires), et votre adresse e-mail quand elle figure dans le partage des droits d'un album vendu par quelqu'un d'autre. Si vous avez un compte de paiement Stripe pour recevoir vos ventes, il reste chez Stripe, qui applique ses propres règles. Nous gardons des copies de sauvegarde quotidiennes, les 30 dernières seulement : vos données en disparaissent au fil de ces copies, en 30 jours environ.</p>
+  <p>Dans certains cas (par exemple si votre studio a encore une équipe active), il faut d'abord transférer la responsabilité à quelqu'un d'autre ; la page vous l'indique.</p>
+
+  <h2>Cookies et stockage dans votre navigateur</h2>
+  <p>LayerPitch n'utilise pas de cookie publicitaire. L'application garde dans votre navigateur ce qui lui est nécessaire (votre session, votre langue, vos préférences d'affichage, votre avancement dans les tutoriels) et votre choix sur le bandeau. Pour un simple visiteur, il peut garder le nom saisi sur une page de relecture, l'accès à une page protégée et un identifiant de visite temporaire. Les cookies de Microsoft Clarity ne sont déposés que si vous les acceptez.</p>
+
   <h2>Vos droits</h2>
-  <p>Vous pouvez demander l'accès à vos données, leur rectification, leur effacement, leur portabilité, ou vous opposer à un traitement, en écrivant à <a href="mailto:contact@layerpitch.com">contact@layerpitch.com</a>. Vous pouvez aussi saisir la CNIL (cnil.fr).</p>
-  <h2>Cookies</h2>
-  <p>Le site de présentation n'utilise pas de cookie de suivi [À VÉRIFIER]. L'application utilise le stockage de votre navigateur pour retenir votre session et vos préférences.</p>
-  <p>Dernière mise à jour : [À COMPLÉTER].</p>
+  <p>Vous pouvez demander l'accès à vos données, une copie, leur rectification, leur effacement, la limitation de leur traitement, ou vous opposer à un traitement fondé sur notre intérêt légitime, en écrivant à <a href="mailto:contact@layerpitch.com">contact@layerpitch.com</a>. Nous répondons sous un mois. Vous pouvez aussi saisir la CNIL (<a href="https://www.cnil.fr" rel="noopener">cnil.fr</a>).</p>
+  <p>Dernière mise à jour : 9 décembre 2026.</p>
 </main>
 <footer>LayerPitch, une suite d'outils autour de la musique adaptative pour les compositeurs et les studios de développement de jeu vidéo · <a href="./a-propos">À propos</a> · <a href="./mentions-legales">Mentions légales</a> · <a href="./confidentialite">Confidentialité</a></footer>
 </body></html>

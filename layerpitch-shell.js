@@ -89,6 +89,8 @@
   html.lp-sidebar-collapsed .lp-ap-btn span { display: none; }
   @media (max-width: 860px) { .lp-ap-pop { left: 16px; right: 16px; width: auto; } }
   .lp-nav-foot { margin-top: 18px; padding: 10px; border-top: 1px solid var(--border, #e2e2e6); font-size: 12px; color: var(--text-dim, #5f636b); }
+  .lp-nav-legal { margin-top: 8px; font-size: 11px; opacity: .75; }
+  .lp-nav-legal a { color: inherit; }
   .lp-nav-foot button { background: none; border: 0; padding: 0; color: var(--text-dim, #5f636b); cursor: pointer; font: inherit; text-decoration: underline; }
   .lp-preview { margin: 16px 0 0; padding: 10px; border-radius: 10px; background: var(--bg-card, #ffffff); border: 1px dashed var(--accent, #2f80c0); font-size: 12px; }
   .lp-preview-title { font-weight: 600; color: var(--accent, #2f80c0); margin-bottom: 6px; }
@@ -837,7 +839,10 @@
     if (ctx.isAdmin) html += previewHtml(ctx.preview || {});
     if (window.LayerPitchAppearance) html += `<button type="button" class="lp-ap-btn" id="lpApBtn" title="${esc(tr('appearance'))}">${icon('appearance')}<span>${esc(tr('appearance'))}</span></button>`;
     if (ctx.flags.new_nav && !isDemo()) html += `<button type="button" class="lp-ap-btn lp-nav-switch" id="lpNavSwitch" title="${esc(i18nOf('backstage', 'navSwitchTitle'))}">${icon('swap')}<span>${esc(i18nOf('backstage', fresh ? 'navOldBar' : 'navNewBar'))}</span></button>`;
-    html += `<div class="lp-nav-foot"><button type="button" id="lpSignOut">${esc(tr('signOut'))}</button></div>`;
+    // Confidentialité et mentions légales (audit vie privée du 9/12, B2) : liens discrets en bas de la barre.
+    const legal = lang() === 'en' ? ['https://www.layerpitch.com/en/privacy', 'Privacy', 'https://www.layerpitch.com/en/legal', 'Legal notice']
+      : ['https://www.layerpitch.com/confidentialite', 'Confidentialité', 'https://www.layerpitch.com/mentions-legales', 'Mentions légales'];
+    html += `<div class="lp-nav-foot"><button type="button" id="lpSignOut">${esc(tr('signOut'))}</button><div class="lp-nav-legal"><a href="${legal[0]}" target="_blank" rel="noopener">${legal[1]}</a> · <a href="${legal[2]}" target="_blank" rel="noopener">${legal[3]}</a></div></div>`;
     nav.innerHTML = html;
     nav.querySelector('.lp-nav-top').appendChild(collapseButton());
     mountHelpButton(hb => nav.querySelector('.lp-nav-top').insertBefore(hb, nav.querySelector('.lp-collapse-btn')), state.ctx);
