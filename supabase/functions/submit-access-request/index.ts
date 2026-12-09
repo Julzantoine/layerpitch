@@ -12,6 +12,7 @@
 // panneau admin du backstage, une demande pouvait facilement passer inaperçue plusieurs jours).
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.0';
+import { visitorIp } from '../_shared/client-ip.ts';
 
 // Autorise uniquement les origines LayerPitch connues plutôt que '*' -- ces fonctions manipulent
 // paiement/facturation/média/admin ; un JWT qui fuit ailleurs ne doit pas pouvoir être rejoué
@@ -196,11 +197,10 @@ Deno.serve(async (req) => {
     // Limite de fréquence par IP, même fonction/fenêtre qu'avant (bump_access_request_rate_limit,
     // supabase/migrations/20260906010000_access_requests.sql) -- réutilisée via RPC plutôt que
     // dupliquée, la fonction reste appelable par service_role même si son GRANT vise anon/authenticated.
-    // Dernier segment de x-forwarded-for (posé par le proxy de confiance le plus proche), pas le
-    // premier (falsifiable par l'appelant qui peut fixer sa propre valeur sur la requête) -- corrigé
-    // 11 septembre, audit sécurité, même raisonnement que log_analytics_event() côté SQL.
-    const xff = req.headers.get('x-forwarded-for');
-    const ip = (xff ? xff.split(',').map((s) => s.trim()).filter(Boolean).pop() : null) || v_email;
+    // Adresse du visiteur : visitorIp() (_shared/client-ip.ts) -- cf-connecting-ip, sinon PREMIER segment de x-forwarded-for.
+    // L'ancienne règle (dernier segment) prenait une adresse d'infrastructure Supabase, commune à tous les visiteurs
+    // (mesuré le 9/12) : un fâcheux épuisait la limite pour tout le monde.
+    const ip = visitorIp(req) || v_email;
     const bucketKey = `access_request:${ip}:${Math.floor(Date.now() / 60000)}`;
     const { data: withinLimit } = await adminClient.rpc('bump_access_request_rate_limit', { p_bucket_key: bucketKey });
     if (withinLimit === false) {

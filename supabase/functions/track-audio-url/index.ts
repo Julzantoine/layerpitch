@@ -9,6 +9,7 @@
 // NON TESTÉE EN RÉEL au 29/09 : supabase functions deploy track-audio-url --no-verify-jwt
 import { AwsClient } from 'npm:aws4fetch@1.0.20';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.0';
+import { visitorIp } from '../_shared/client-ip.ts';
 
 const ALLOWED_ORIGINS = new Set(['https://beta.layerpitch.com', 'https://layerpitch.com', 'https://www.layerpitch.com', 'http://localhost:8420']);
 function corsHeadersFor(req: Request): Record<string, string> {
@@ -41,14 +42,13 @@ Deno.serve(async (req) => {
     const adminClient = createClient(supabaseUrl, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
     // Frein par visiteur des liens privés et de relecture (relecture sécurité 08/12, défaut 1) : sans cela, la base voit
     // l'adresse de CETTE fonction pour tous les visiteurs, qui partagent alors un seul compteur d'erreurs. On transmet
-    // l'adresse du visiteur (dernier segment de x-forwarded-for, même règle que submit-contact-message) avec la clé
+    // l'adresse du visiteur (visitorIp, _shared/client-ip.ts : cf-connecting-ip, sinon premier segment de x-forwarded-for) avec la clé
     // interne (table internal_proxy_key, migration 20261209010000) qui prouve à la base que l'adresse vient d'ici.
     const callerHeaders: Record<string, string> = {};
     if (authHeader) callerHeaders.Authorization = authHeader;
-    const xff = req.headers.get('x-forwarded-for');
-    const visitorIp = xff ? xff.split(',').map((s) => s.trim()).filter(Boolean).pop() : null;
+    const clientIp = visitorIp(req);
     const proxyKey = await getProxyKey(adminClient);
-    if (visitorIp && proxyKey) { callerHeaders['x-lp-client-ip'] = visitorIp.slice(0, 64); callerHeaders['x-lp-proxy-key'] = proxyKey; }
+    if (clientIp && proxyKey) { callerHeaders['x-lp-client-ip'] = clientIp; callerHeaders['x-lp-proxy-key'] = proxyKey; }
     const callerClient = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY')!, Object.keys(callerHeaders).length ? { global: { headers: callerHeaders } } : undefined);
     const { trackId, sfxId, proofs, review } = await req.json().catch(() => ({}));
     // AdReels privés (6/10) : secrets déjà ouverts par le visiteur ({ adReelId, secret }), essayés un par un -- can_hear_track / can_hear_sfx
