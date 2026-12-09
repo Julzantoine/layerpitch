@@ -1,6 +1,6 @@
 /* reel.css — styles de la page AdReel et de ses blocs, sortis tels quels de index.html le 28/09 (espace Projet, étape 6)
    pour être partagés avec les vitrines de Projet (vitrine.html). Même ordre que dans la page : chargé juste après player.css. */
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('vendor/fonts/google/ui.css');
 
 :root {
   --bg: #f5f6f8; --bg-card: #ffffff; --border: #e2e2e6;

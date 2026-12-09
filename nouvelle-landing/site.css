@@ -1,4 +1,4 @@
-  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+  @import url('fonts/ui.css');
   :root {
     --bg: #f6f5f3; --bg-card: #ffffff; --bg-dark: #201e1b; --border: #e4e1da;
     --text: #262521; --text-dim: #6f6b62; --text-dimmer: #a8a399;

@@ -112,7 +112,8 @@ function injectFontAssets(usedFontValues, customFonts) {
       const family = val.slice(7);
       const link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(family).replace(/%20/g, '+')}:wght@400;500;600;700&display=swap`;
+      // Polices servies par LayerPitch lui-même (audit vie privée du 9/12, I5) : aucune adresse de visiteur envoyée à Google.
+      link.href = '/vendor/fonts/google/' + family.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.css';
       document.head.appendChild(link);
     } else if (val.startsWith('custom:')) {
       const font = (customFonts || []).find(f => f.id === val.slice(7));
