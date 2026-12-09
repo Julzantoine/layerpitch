@@ -291,10 +291,25 @@ async function publishAll() {
     // Onglet périmé (audit robustesse B1, 23/11) : un 2e onglet (ou un autre appareil) a enregistré le catalogue depuis le
     // chargement de celui-ci. Publier ici réécrirait tout avec une copie ancienne -- et supprimerait ce qui a été créé
     // ailleurs. Vérifié AVANT tout envoi de fichier : rien ne part.
-    const { settings: liveSettings, error: liveSettingsError } = await window.LayerPitchSettings.getSettings(myComposerId);
-    if (liveSettingsError) throw new Error(tr('publishStaleCheckFailed', { error: liveSettingsError }));
-    const livePublishedAt = liveSettings && liveSettings.publishedAt != null ? liveSettings.publishedAt : null;
-    if (String(livePublishedAt) !== String(loadedPublishedAt)) {
+    // Relecture du 9/12 (défaut 2) : la publication est RÉSERVÉE en base, en une seule opération (claim_my_publication) -- la
+    // date passe tout de suite à celle de cette publication. Deux onglets qui vérifient au même moment ne passent plus tous les
+    // deux, et une publication qui échoue en route laisse quand même l'autre onglet bloqué (il rechargera la version d'ici).
+    // Cet onglet retient la nouvelle date : il peut réessayer après un échec. Sans la migration : ancienne vérification.
+    const claim = typeof window.LayerPitchSettings.claimPublication === 'function'
+      ? await window.LayerPitchSettings.claimPublication(loadedPublishedAt == null ? null : Number(loadedPublishedAt), buildVersion)
+      : { missing: true };
+    let staleTab;
+    if (!claim.missing) {
+      if (claim.error) throw new Error(tr('publishStaleCheckFailed', { error: claim.error }));
+      staleTab = !claim.claimed;
+      if (claim.claimed) loadedPublishedAt = buildVersion;
+    } else {
+      const { settings: liveSettings, error: liveSettingsError } = await window.LayerPitchSettings.getSettings(myComposerId);
+      if (liveSettingsError) throw new Error(tr('publishStaleCheckFailed', { error: liveSettingsError }));
+      const livePublishedAt = liveSettings && liveSettings.publishedAt != null ? liveSettings.publishedAt : null;
+      staleTab = String(livePublishedAt) !== String(loadedPublishedAt);
+    }
+    if (staleTab) {
       log(tr('publishStaleTab'), 'err');
       window.LayerPitchNotify.error(tr('publishStaleTab'));
       return;

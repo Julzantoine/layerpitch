@@ -24,6 +24,8 @@ const { loadBackstage } = require('./scripts/test-harness.js');
   // Réglages : la date de publication « en base » est celle que l'onglet connaît (contrôle d'onglet périmé, B1), puis suit les enregistrements.
   const settingsOverrides = {
     getSettings: async () => ({ settings: { publishedAt: ev('loadedPublishedAt') }, error: null }),
+    // Réservation de la publication (claim_my_publication, 9/12) : la base est toujours à la date que l'onglet connaît.
+    claimPublication: async (expected, newAt) => ({ claimed: true, missing: false, livePublishedAt: newAt, error: null }),
   };
   w.LayerPitchSettings = new Proxy({}, { get: (_, k) => settingsOverrides[k] || ok });
   w.LayerPitchSubscriptions = { getTrialStatus: async () => ({ status: { plan: 'pro' }, error: null }) };

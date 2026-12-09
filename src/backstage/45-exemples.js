@@ -127,10 +127,12 @@ document.getElementById('btnRemoveExamples').addEventListener('click', async () 
   btn.disabled = true;
   try {
     await loadPostgresReadScripts();
-    const { error } = await window.LayerPitchSupabaseClient.getClient().rpc('remove_my_examples');
+    const { data, error } = await window.LayerPitchSupabaseClient.getClient().rpc('remove_my_examples');
     if (error) throw new Error(error.message || String(error));
     await loadData(true);
-    window.LayerPitchNotify.info(tr('removeExamplesDone'));
+    // Packs d'exemple utilisés par un projet vidéo : gardés par la base (relecture du lot 1, 9/12, défaut 3).
+    const keptPacks = data && Array.isArray(data.keptPacks) ? data.keptPacks : [];
+    window.LayerPitchNotify.info(keptPacks.length ? tr('removeExamplesKeptPacks', { list: keptPacks.map(t => '• ' + t).join('\n') }) : tr('removeExamplesDone'));
   } catch (e) {
     window.LayerPitchNotify.error(tr('removeExamplesError', { error: e && e.message ? e.message : String(e) }));
   } finally {
