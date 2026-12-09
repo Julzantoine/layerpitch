@@ -243,6 +243,11 @@ const pendingR2Deletes = new Map();
 // laissait la version en ligne muette, et depuis la duplication (Alt + glisser) une copie partage les fichiers
 // de l'original. Effacés à la publication, et seulement si plus rien ne les utilise (allReferencedR2Keys).
 const pendingOrphanR2Keys = new Set();
+// Pack retiré au clic (relecture du lot 1 robustesse, 9/12) : sa place dans les collections et les blocs « packs », retenue
+// pour le remettre exactement là si la base refuse sa suppression (pack vendu, ou utilisé par un projet vidéo). Sans ça, le
+// pack refusé revenait au rechargement, mais plus aucun AdReel ni aucune collection ne l'affichait. id -> { pack, at,
+// collections: [{ id, index }], blocks: [{ adReelId, blockId, index }] }.
+const removedPackContexts = new Map();
 
 // Téléphone (25/10) : le bouton « Menu » ramène aux entrées de la barre (descendues sous le contenu), un clic sur une entrée remonte au contenu.
 (function setupPhoneMenu() {

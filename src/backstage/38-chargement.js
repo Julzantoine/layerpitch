@@ -29,7 +29,7 @@ async function loadData(silent) {
       collapsedPackIds.clear(); collapsedBlockIds.clear(); collapsedCollectionIds.clear();
       cur.blocks.forEach(b => collapsedBlockIds.add(b.id));
       renderLibrary(); renderSfxLibrary(); renderSocials(); renderPacks(); renderCollections(); renderAdReelSelect(); renderManageAdreels(); fillAppearanceFields(); fillImplementationSkillsFields(); fillNoAiCertifiedGlobalField(); renderEmbedAllowedList(); fillSharePreviewFields(); rebuildAllCards();
-      pendingR2Deletes.clear(); pendingOrphanR2Keys.clear();
+      pendingR2Deletes.clear(); pendingOrphanR2Keys.clear(); removedPackContexts.clear();
       rememberPublishedCatalog();
       dataLoadOk = true; // absence légitime de data.json (premier lancement) -- pas un échec, publier est sûr
       syncBackstageWelcome();
@@ -312,7 +312,7 @@ async function loadData(silent) {
     rebuildAllCards();
     hasUnsavedEdits = false;
     // Suppressions non publiées abandonnées par ce rechargement : les éléments reviennent, leurs fichiers R2 restent.
-    pendingR2Deletes.clear(); pendingOrphanR2Keys.clear();
+    pendingR2Deletes.clear(); pendingOrphanR2Keys.clear(); removedPackContexts.clear();
     rememberPublishedCatalog();
     dataLoadOk = true;
     syncBackstageWelcome();

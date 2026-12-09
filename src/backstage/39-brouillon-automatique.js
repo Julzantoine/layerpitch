@@ -68,7 +68,7 @@ function draftState() {
   return {
     library, libraryFolders, sfxLibrary, sfxFolders, socials, packs, collections, customFonts, adReels, adReelFolders,
     currentAdReelId, implementationSkills, noAiCertifiedGlobal, waveformStyle, seqMapTheme, embedAllowed, sharePreview, sharePreviewPendingFile,
-    pendingR2Deletes, pendingOrphanR2Keys,
+    pendingR2Deletes, pendingOrphanR2Keys, removedPackContexts,
     // Catalogue en base au moment du brouillon (audit robustesse I2, 23/11) : à la reprise, seul un élément présent ICI et
     // retiré dans le brouillon compte comme supprimé ; un élément absent d'ici a été créé ailleurs et il est gardé.
     publishedCatalog,
@@ -197,6 +197,7 @@ function applyDraftState(d) {
   sharePreview = Object.assign({}, DEFAULT_SHARE_PREVIEW, d.sharePreview || {}); sharePreviewPendingFile = d.sharePreviewPendingFile || null;
   pendingR2Deletes.clear(); (d.pendingR2Deletes || new Map()).forEach((v, k) => pendingR2Deletes.set(k, v));
   pendingOrphanR2Keys.clear(); (d.pendingOrphanR2Keys || new Set()).forEach(k => pendingOrphanR2Keys.add(k));
+  removedPackContexts.clear(); (d.removedPackContexts || new Map()).forEach((v, k) => removedPackContexts.set(k, v));
   currentAdReelId = adReels.some(a => a.id === d.currentAdReelId) ? d.currentAdReelId : adReels[0].id;
   const cur = adReels.find(a => a.id === currentAdReelId);
   blocks = cur.blocks; profile = cur.profile; testimonials = cur.testimonials; trackIds = cur.trackIds; trackOverrides = cur.trackOverrides || (cur.trackOverrides = {});
