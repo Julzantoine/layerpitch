@@ -47,6 +47,13 @@
   await as(1);
   check('et la première personne, restée sur son ancienne date, est refusée à son tour', await fails(`select public.save_project_map($1, $2::jsonb)`, [pid, JSON.stringify({ id, title: 'x', data: one('D'), updatedAt: second.updatedAt })], /map_conflict/));
 
+  // Réponse perdue : le serveur avait enregistré, la page réessaie avec l'ancienne date et le même contenu
+  const before = (await listed()).updatedAt;
+  const lost = await save(id, 'Niveau 1', one('G'), before);
+  const retried = await save(id, 'Niveau 1', one('G'), before);
+  check('réponse perdue : le même contenu réessayé avec l’ancienne date est accepté, sans réécriture', retried.updatedAt === lost.updatedAt && (await listed()).updatedAt === lost.updatedAt);
+  check('contenu différent avec l’ancienne date : toujours refusé', await fails(`select public.save_project_map($1, $2::jsonb)`, [pid, JSON.stringify({ id, title: 'Niveau 1', data: one('H'), updatedAt: before })], /map_conflict/));
+
   // Compatibilité : sans date (ancienne page, import), comportement d'avant
   const legacy = await save(id, 'Niveau 1', one('E'));
   check('sans date (ancienne page) : enregistrement comme avant, dernier gagnant', (await listed()).data.nodes[0].label === 'E' && !!legacy.updatedAt);
@@ -64,8 +71,8 @@
   const page = fs.readFileSync(require('path').join(__dirname, 'projet.html'), 'utf8');
   check('l’éditeur garde la date de chaque carte et la renvoie à l’enregistrement', /updatedAt: m\.updatedAt \|\| null/.test(carte) && /updatedAt: m\.isNew \? null : m\.updatedAt/.test(carte));
   check('l’éditeur retient la nouvelle date répondue par le serveur', /if \(r && r\.updatedAt\) m\.updatedAt = r\.updatedAt/.test(carte));
-  check('conflit : l’éditeur recharge la carte et ne republie pas à la place d’un autre', /r\.conflict/.test(carte) && /ctx\.reload\(\)/.test(carte) && /=== 'conflict'\) return/.test(carte));
-  check('la page reconnaît map_conflict et recharge la carte à jour', /map_conflict\/\.test\(res\.error\)/.test(page) && /reload: \(\) =>/.test(page));
+  check('conflit : l’éditeur recharge la carte et ne republie pas à la place d’un autre', /r\.conflict/.test(carte) && /ctx\.reload\(m\.id\)/.test(carte) && /=== 'conflict'\) return/.test(carte));
+  check('la page reconnaît map_conflict et recharge la carte à jour', /map_conflict\/\.test\(res\.error\)/.test(page) && /reload: id =>/.test(page));
   check('la page prévient avant de fermer sur une retouche de carte non envoyée', /mapUnsaved/.test(page) && /beforeunload/.test(page));
   const i18n = fs.readFileSync(require('path').join(__dirname, 'layerpitch-i18n.js'), 'utf8');
   check('textes du conflit en français et en anglais', (i18n.match(/map_conflict:/g) || []).length === 2 && (i18n.match(/map_conflictToast:/g) || []).length === 2);

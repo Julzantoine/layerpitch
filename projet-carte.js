@@ -788,7 +788,7 @@
       if (r && r.conflict) {
         clearTimeout(saveTimer); st.dirty = false;
         setStatus(tr('map_conflict'));
-        if (ctx.reload) ctx.reload();
+        if (ctx.reload) ctx.reload(m.id);
         return 'conflict';
       }
       if (r && r.error) { st.dirty = true; setStatus(tr('map_saveError', { message: r.error })); return; }

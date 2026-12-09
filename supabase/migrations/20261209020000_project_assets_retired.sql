@@ -13,8 +13,8 @@
 -- Et my_catalog_item_projects(kind, id) : combien de Projets contiennent ce morceau / ce pack (question avant suppression, Backstage).
 
 alter table public.project_assets
-  add column retired_at timestamptz,
-  add column retired_kind text check (retired_kind in ('track', 'pack'));
+  add column if not exists retired_at timestamptz,
+  add column if not exists retired_kind text check (retired_kind in ('track', 'pack'));
 
 insert into public.feature_flags (key, description) values
   ('project_retired_trace', 'Trace « Retiré par le compositeur » dans les Projets quand un morceau ou un pack est supprimé (9/12) — get_project_content.')
@@ -35,6 +35,7 @@ begin
 end;
 $$;
 revoke execute on function public.retire_project_assets_of_track() from public, anon, authenticated;
+drop trigger if exists retire_project_assets_before_track_delete on public.tracks;
 create trigger retire_project_assets_before_track_delete before delete on public.tracks
   for each row execute function public.retire_project_assets_of_track();
 
@@ -53,6 +54,7 @@ begin
 end;
 $$;
 revoke execute on function public.retire_project_assets_of_pack() from public, anon, authenticated;
+drop trigger if exists retire_project_assets_before_pack_delete on public.packs;
 create trigger retire_project_assets_before_pack_delete before delete on public.packs
   for each row execute function public.retire_project_assets_of_pack();
 

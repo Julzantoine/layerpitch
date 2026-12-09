@@ -1012,23 +1012,24 @@ function openCapturePanel(file, opts) {
   }
   // Enregistrement raté (audit robustesse I4, 8/12) : nouvel essai tout seul, bandeau rouge tant que ce n'est pas enregistré, et question du
   // navigateur avant de fermer ou de quitter l'onglet tant qu'une retouche (ou une prise en cours) n'est pas en base.
-  const SAVE_RETRY_MS = 10000;
+  const SAVE_RETRY_MS = 10000, SAVE_RETRY_MAX_MS = 60000; // 10 s, puis de plus en plus espacé jusqu'à 1 minute (session expirée, montage supprimé ailleurs : inutile de marteler)
+  let retryDelay = SAVE_RETRY_MS;
   const inTuto = typeof atelierParams !== 'undefined' && atelierParams.has('tuto');
   let retryTimer = 0;
   let unsavedBanner = null;
   const montageUnsaved = () => captureCanSave && !!packId && !inTuto && (!!videoCaptureState || (lastEvents.length > 0 && captureStateKey() !== lastSavedKey));
   function clearSaveFailure() {
-    clearTimeout(retryTimer);
+    clearTimeout(retryTimer); retryDelay = SAVE_RETRY_MS;
     if (unsavedBanner) { unsavedBanner.remove(); unsavedBanner = null; }
   }
   function retrySave() {
     clearTimeout(retryTimer);
     if (disposed) return;
-    if (videoCaptureState) { retryTimer = setTimeout(retrySave, SAVE_RETRY_MS); return; } // pas pendant qu'une prise s'écrit
+    if (videoCaptureState) { retryTimer = setTimeout(retrySave, retryDelay); return; } // pas pendant qu'une prise s'écrit
     saveCaptureNow().catch(() => { /* le bandeau reste, un nouvel essai est programmé */ });
   }
   function showSaveFailure(message) {
-    if (disposed) return;
+    if (disposed || inTuto) return;
     if (!unsavedBanner) {
       unsavedBanner = document.createElement('div');
       unsavedBanner.className = 'atelier-unsaved';
@@ -1040,7 +1041,8 @@ function openCapturePanel(file, opts) {
     unsavedBanner.querySelector('span').textContent = tr('captureUnsavedBanner').replace('{error}', message);
     unsavedBanner.querySelector('button').textContent = tr('captureRetryNow');
     clearTimeout(retryTimer);
-    retryTimer = setTimeout(retrySave, SAVE_RETRY_MS);
+    retryTimer = setTimeout(retrySave, retryDelay);
+    retryDelay = Math.min(SAVE_RETRY_MAX_MS, retryDelay * 2);
   }
   const warnUnsaved = e => { if (montageUnsaved()) { e.preventDefault(); e.returnValue = ''; } };
   window.addEventListener('beforeunload', warnUnsaved);

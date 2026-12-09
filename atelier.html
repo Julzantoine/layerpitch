@@ -8,8 +8,8 @@
 <base href="/">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="atelierPageTitle">LayerPitch — Atelier vidéo</title>
-<link rel="stylesheet" href="player.css?v=1796805719746">
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796805719746">
+<link rel="stylesheet" href="player.css?v=1796806500566">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796806500566">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 
@@ -690,21 +690,21 @@ body.lp-ui-simple [data-adv], body.lp-ui-simple .vct-track-group-head { display:
 </dialog>
 
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-i18n.js?v=1796805719746"></script>
-<script src="layerpitch-help.js?v=1796805719746"></script>
-<script src="layerpitch-help-engine.js?v=1796805719746"></script>
-<script src="layerpitch-notify.js?v=1796805719746"></script>
-<script src="layerpitch-image-resize.js?v=1796805719746"></script>
-<script src="layerpitch-version-check.js?v=1796805719746"></script>
-<script src="public-page.js?v=1796805719746"></script>
-<script src="player.js?v=1796805719746"></script>
-<script src="capture-plan.js?v=1796805719746"></script>
-<script src="capture-render.js?v=1796805719746"></script>
-<script src="capture-retarget.js?v=1796805719746"></script>
-<script src="layerpitch-av-sync.js?v=1796805719746"></script>
-<script src="capture-versioning.js?v=1796805719746"></script>
-<script src="layerpitch-guide.js?v=1796805719746"></script>
-<script src="atelier-lecons.js?v=1796805719746"></script>
+<script src="layerpitch-i18n.js?v=1796806500566"></script>
+<script src="layerpitch-help.js?v=1796806500566"></script>
+<script src="layerpitch-help-engine.js?v=1796806500566"></script>
+<script src="layerpitch-notify.js?v=1796806500566"></script>
+<script src="layerpitch-image-resize.js?v=1796806500566"></script>
+<script src="layerpitch-version-check.js?v=1796806500566"></script>
+<script src="public-page.js?v=1796806500566"></script>
+<script src="player.js?v=1796806500566"></script>
+<script src="capture-plan.js?v=1796806500566"></script>
+<script src="capture-render.js?v=1796806500566"></script>
+<script src="capture-retarget.js?v=1796806500566"></script>
+<script src="layerpitch-av-sync.js?v=1796806500566"></script>
+<script src="capture-versioning.js?v=1796806500566"></script>
+<script src="layerpitch-guide.js?v=1796806500566"></script>
+<script src="atelier-lecons.js?v=1796806500566"></script>
 <script>
 const { escapeHtml, linkify, renderTracksBlock, setupContrastToggle, setupNightModeToggle, section } = window.LayerPlayerCore;
 
@@ -4037,23 +4037,24 @@ function openCapturePanel(file, opts) {
   }
   // Enregistrement raté (audit robustesse I4, 8/12) : nouvel essai tout seul, bandeau rouge tant que ce n'est pas enregistré, et question du
   // navigateur avant de fermer ou de quitter l'onglet tant qu'une retouche (ou une prise en cours) n'est pas en base.
-  const SAVE_RETRY_MS = 10000;
+  const SAVE_RETRY_MS = 10000, SAVE_RETRY_MAX_MS = 60000; // 10 s, puis de plus en plus espacé jusqu'à 1 minute (session expirée, montage supprimé ailleurs : inutile de marteler)
+  let retryDelay = SAVE_RETRY_MS;
   const inTuto = typeof atelierParams !== 'undefined' && atelierParams.has('tuto');
   let retryTimer = 0;
   let unsavedBanner = null;
   const montageUnsaved = () => captureCanSave && !!packId && !inTuto && (!!videoCaptureState || (lastEvents.length > 0 && captureStateKey() !== lastSavedKey));
   function clearSaveFailure() {
-    clearTimeout(retryTimer);
+    clearTimeout(retryTimer); retryDelay = SAVE_RETRY_MS;
     if (unsavedBanner) { unsavedBanner.remove(); unsavedBanner = null; }
   }
   function retrySave() {
     clearTimeout(retryTimer);
     if (disposed) return;
-    if (videoCaptureState) { retryTimer = setTimeout(retrySave, SAVE_RETRY_MS); return; } // pas pendant qu'une prise s'écrit
+    if (videoCaptureState) { retryTimer = setTimeout(retrySave, retryDelay); return; } // pas pendant qu'une prise s'écrit
     saveCaptureNow().catch(() => { /* le bandeau reste, un nouvel essai est programmé */ });
   }
   function showSaveFailure(message) {
-    if (disposed) return;
+    if (disposed || inTuto) return;
     if (!unsavedBanner) {
       unsavedBanner = document.createElement('div');
       unsavedBanner.className = 'atelier-unsaved';
@@ -4065,7 +4066,8 @@ function openCapturePanel(file, opts) {
     unsavedBanner.querySelector('span').textContent = tr('captureUnsavedBanner').replace('{error}', message);
     unsavedBanner.querySelector('button').textContent = tr('captureRetryNow');
     clearTimeout(retryTimer);
-    retryTimer = setTimeout(retrySave, SAVE_RETRY_MS);
+    retryTimer = setTimeout(retrySave, retryDelay);
+    retryDelay = Math.min(SAVE_RETRY_MAX_MS, retryDelay * 2);
   }
   const warnUnsaved = e => { if (montageUnsaved()) { e.preventDefault(); e.returnValue = ''; } };
   window.addEventListener('beforeunload', warnUnsaved);
