@@ -662,6 +662,12 @@
   .block-editor-body.collapsed { display: none; }
   .list-block-head-left { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
   .list-block-head-left strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Nom d'un AdReel dans « Gérer les AdReels » (admin, 09/12) : cadre au survol et à la saisie + crayon, pour qu'on voie qu'il se modifie. */
+  .manage-adreel-name-input { border-radius: 4px; cursor: text; }
+  .manage-adreel-name-input:hover { border-color: var(--border) !important; }
+  .manage-adreel-name-input:focus { border-color: var(--accent) !important; background: var(--bg) !important; outline: none; }
+  .manage-adreel-rename-btn { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; flex-shrink: 0; padding: 0; border: none; border-radius: 4px; background: transparent; color: var(--text-dimmer); cursor: pointer; }
+  .manage-adreel-rename-btn:hover { color: var(--text); background: var(--bg-hover, rgba(127,127,127,.12)); }
   .list-block-body.collapsed { display: none; }
 
   #log { font-family: monospace; font-size: 11px; color: var(--text-dim); border: 1px solid #e2e2e6; border-radius: 6px; padding: 12px 14px; max-height: 220px; overflow-y: auto; white-space: pre-wrap; margin-top: 20px; background: var(--bg-card); }
