@@ -772,6 +772,10 @@ async function publishAll() {
     log(tr('deletedRemovedItems', { n: deletedCount + packDeletes.deleted }), 'ok');
 
     log('Écriture en base : réglages...');
+    // Date FINALE, neuve (relecture du 9/12) : la date réservée au début sert aussi de clé de cache (?v=) aux pages publiques,
+    // qui la lisent en direct ; un visiteur passé pendant l'envoi a pu mettre en cache d'anciens fichiers sous cette clé. Une
+    // date nouvelle, écrite une fois tout envoyé, force les pages à tout relire. Aucun autre onglet ne peut l'avoir réservée.
+    data.publishedAt = Math.max(Date.now(), buildVersion + 1);
     const settingsRes = await window.LayerPitchSettings.upsertSettings({
       publishedAt: data.publishedAt, implementationSkills: data.implementationSkills,
       noAiCertifiedGlobal: data.noAiCertifiedGlobal, customFonts: data.customFonts,

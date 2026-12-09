@@ -187,6 +187,8 @@ function check(label, cond) { console.log((cond ? 'OK  ' : 'FAIL') + ' - ' + lab
   errors.length = 0; journal.length = 0;
   await ev('publishAll()');
   check('réservation : cet onglet peut réessayer après l\'échec, et la publication aboutit', journal.includes('upsertSettings') && !errors.some(m => /enregistré ailleurs/.test(m)));
+  const lastClaim = claims[claims.length - 1][1];
+  check('réservation : la date finale est NEUVE (clé de cache des pages publiques), et retenue par l\'onglet', db.publishedAt > lastClaim && ev('loadedPublishedAt') === db.publishedAt);
   db.publishedAt = 1; errors.length = 0; journal.length = 0;
   await ev('publishAll()');
   check('réservation refusée : message « enregistré ailleurs », aucune écriture', errors.some(m => /enregistré ailleurs/.test(m)) && journal.join() === 'claim');
