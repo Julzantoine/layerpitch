@@ -155,6 +155,7 @@ const read = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
   check('bloc vidéo : le menu « Montage » affiche le montage retrouvé', /msel\.value = v\.montageId/.test(read('src/backstage/29-selecteur-de-sfx.js')));
   check('tutoriel : le panneau des versions n’est pas caché', /if \(isTutoMode\(\)\) return;/.test(read('src/backstage/41-envoi-r2-et-bibliotheque-video.js')));
   check('panneau des versions : suit les pistes ajoutées au montage', /versioning\.syncIngredients\(\)/.test(read('src/atelier/18-panneau-de-capture.js')));
+  check('frise : la règle et les fanions suivent la barre de zoom collante au défilement', /__vctStickRuler/.test(read('src/atelier/15-frise-edition.js')) && /\.vct-ruler, \.vct-ruler-corner, \.vct-marker-flag \{ transform: translateY\(var\(--vct-stick/.test(read('src/atelier/02b-styles-atelier.css')));
   console.log(failures ? failures + ' échec(s)' : 'Tout est OK');
   process.exit(failures ? 1 : 0);
 })();

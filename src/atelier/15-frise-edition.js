@@ -494,6 +494,22 @@ function renderCaptureTimeline(container, events, editable, onChange, laneOverri
   positionCapturePlayhead(container, videoEl);
   scroller.addEventListener('scroll', () => positionCapturePlayhead(container, videoEl), { passive: true }); // cache/montre la tête quand on défile
   drawSnapGuide();
+  // La règle des temps (et les fanions des repères) restent visibles sous la barre de zoom collante quand on fait défiler la page. Pas de `sticky` :
+  // la frise défile en largeur (overflow-x), ce qui l'empêche. On décale donc règle, coin et fanions du recouvrement, en JS (une fois par frise).
+  if (!container.__vctStickRuler) {
+    container.__vctStickRuler = true;
+    const keepRuler = () => {
+      if (!container.isConnected) { window.removeEventListener('scroll', keepRuler); window.removeEventListener('resize', keepRuler); return; }
+      const bar = container.querySelector(':scope > .vct-zoombar'), body = container.querySelector('.vct-body');
+      if (!bar || !body) return;
+      const over = bar.getBoundingClientRect().bottom - body.getBoundingClientRect().top; // ce que la barre recouvre du haut de la frise
+      container.style.setProperty('--vct-stick', (over > 1 ? Math.min(over, Math.max(0, body.offsetHeight - 24)) : 0) + 'px');
+    };
+    window.addEventListener('scroll', keepRuler, { passive: true });
+    window.addEventListener('resize', keepRuler);
+    container.__vctKeepRuler = keepRuler;
+  }
+  if (container.__vctKeepRuler) container.__vctKeepRuler();
   // Zoom : boutons, Ctrl/Cmd + molette (et pincement du pavé tactile), ancré sous le curseur.
   const setZoom = (z, anchorX) => {
     const rr = container.querySelector('.vct-ruler').getBoundingClientRect();
