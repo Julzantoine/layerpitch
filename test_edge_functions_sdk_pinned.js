@@ -20,7 +20,8 @@ const files = [];
 const hits = [];
 for (const p of files) {
   const s = fs.readFileSync(p, 'utf8');
-  for (const m of s.matchAll(/supabase-js@([0-9][0-9.]*)?([^\s'"`]*)/g)) hits.push({ file: path.relative(__dirname, p), version: m[1] || '' });
+  // Toute mention du SDK, avec ou sans version : « supabase-js » sans @ est aussi flottant, donc détecté (version vide).
+  for (const m of s.matchAll(/supabase-js(?:@([0-9][0-9.]*))?([^\s'"`]*)/g)) hits.push({ file: path.relative(__dirname, p), version: m[1] || '' });
 }
 check('au moins 20 fonctions chargent le SDK Supabase (' + hits.length + ')', hits.length >= 20);
 const floating = hits.filter(h => !/^\d+\.\d+\.\d+$/.test(h.version));
@@ -38,8 +39,14 @@ const pageVersions = new Set();
 })(__dirname);
 check('même version que les pages (' + [...pageVersions].join(', ') + ')', pageVersions.size === 1 && hits.every(h => pageVersions.has(h.version)));
 
-// Les autres imports distants restent figés (stripe, aws4fetch, pdf-lib) : une version exacte x.y.z.
-const npmImports = [];
-for (const p of files) for (const m of fs.readFileSync(p, 'utf8').matchAll(/from '(npm:[^']+)'/g)) npmImports.push(m[1]);
-check('les imports npm: sont à version exacte : ' + (npmImports.filter(i => !/@\d+\.\d+\.\d+$/.test(i)).join(', ') || 'ok'), npmImports.every(i => /@\d+\.\d+\.\d+$/.test(i)));
+// Tous les imports distants (npm:, jsr:, esm.sh, deno.land, https), guillemets simples OU doubles, import statique,
+// « export … from » ou import() dynamique : une version exacte x.y.z (stripe, aws4fetch, pdf-lib, …).
+const remote = [];
+for (const p of files) {
+  const s = fs.readFileSync(p, 'utf8');
+  for (const m of s.matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(['"])((?:npm:|jsr:|https?:)[^'"]+)\1/g)) remote.push({ file: path.relative(__dirname, p), spec: m[2] });
+}
+const exact = (spec) => /@\d+\.\d+\.\d+(?:[/?][^\s]*)?$/.test(spec);
+check('au moins 20 imports distants repérés (' + remote.length + ')', remote.length >= 20);
+check('les imports distants sont à version exacte : ' + (remote.filter(r => !exact(r.spec)).map(r => r.file + ' ' + r.spec).join(', ') || 'ok'), remote.every(r => exact(r.spec)));
 process.exit(failures ? 1 : 0);
