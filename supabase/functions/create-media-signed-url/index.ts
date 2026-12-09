@@ -177,15 +177,19 @@ function objectUrls(path: string): string[] {
   return buckets.map((b) => `https://${accountId}.r2.cloudflarestorage.com/${b}/${encoded}`);
 }
 
-// Fichiers effacés alors que leur URL d'envoi vivait encore (release_media_file les a gardés comptés) : l'URL a expiré,
-// on regarde s'ils existent. Au moindre doute, ils restent comptés. Jamais bloquant.
+// Lignes du registre à confronter au stockage (fichier effacé alors que son URL d'envoi vivait encore, ou envoi jamais
+// confirmé) : absent partout = retiré du compte ; présent = sa vraie taille. Au moindre doute, on ne touche à rien.
+// Jamais bloquant.
 async function recheckReleased(adminClient: ReturnType<typeof createClient>, client: AwsClient, composerId: string | null, studioId: string | null): Promise<void> {
   try {
     const { data } = await adminClient.rpc('media_files_to_recheck', { p_composer_id: composerId, p_studio_id: studioId });
     for (const path of (data || []) as string[]) {
       const answers = await Promise.all(objectUrls(path).map((u) => client.fetch(u, { method: 'HEAD' })));
-      const gone = answers.every((r) => r.status === 404);
-      await adminClient.rpc('settle_media_file', { p_path: path, p_still_there: !gone });
+      const found = answers.find((r) => r.ok);
+      if (!found && !answers.every((r) => r.status === 404)) continue;
+      const size = found ? Number(found.headers.get('content-length')) : null;
+      if (found && !Number.isFinite(size)) continue;
+      await adminClient.rpc('settle_media_file', { p_path: path, p_size: size });
     }
   } catch (e) {
     console.error('create-media-signed-url: recheckReleased', e);

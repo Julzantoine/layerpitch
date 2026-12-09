@@ -87,8 +87,8 @@ async function main() {
     console.log(`${orphans.length} fichiers sans propriétaire retrouvé (${mo(orphans)}) : comptés à personne.`);
     if (!apply) { console.log('Rien écrit (relancer avec --apply).'); return; }
     // Date de réservation dans le passé : un fichier repris peut être effacé et libéré tout de suite.
-    const res = await db.query(`insert into public.media_files (path, owner_composer_id, owner_studio_id, size_bytes, reserved_at)
-      select path, composer, studio, size, now() - interval '1 day' from jsonb_to_recordset($1::jsonb) r(path text, composer uuid, studio uuid, size bigint)
+    const res = await db.query(`insert into public.media_files (path, owner_composer_id, owner_studio_id, size_bytes, reserved_at, verified_at)
+      select path, composer, studio, size, now() - interval '1 day', now() from jsonb_to_recordset($1::jsonb) r(path text, composer uuid, studio uuid, size bigint)
       on conflict (path) do nothing`, [JSON.stringify(rows)]);
     console.log(`${res.rowCount} lignes ajoutées au registre.`);
   } finally {

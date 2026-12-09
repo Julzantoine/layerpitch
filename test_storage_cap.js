@@ -68,6 +68,7 @@ const { stripTypeScriptTypes } = require('module');
   check('un refus n’inscrit rien', await used(1) === GB);
   check('renvoyer un fichier déjà là (même taille) : accepté même plein', await reserve(c1, 'audio/t1/a.ogg', 900 * MB) === null);
   check('le remplacer par plus petit : accepté', await reserve(c1, 'audio/t1/a.ogg', 800 * MB) === null);
+  check('… mais « réserver un octet » par-dessus ne fait pas oublier le gros fichier', await reserve(c1, 'audio/t1/a.ogg', 1) === null && await used(1) === GB);
   check('le plafond d’un compte ne touche pas un autre', await reserve(c2, 'audio/t2/a.ogg', 500 * MB) === null);
   check('admin : 500 Go acceptés', await reserve(cAdmin, `images/${cAdmin}/x.png`, 500 * GB) === null);
   await q(`update public.media_files set size_bytes = $1 where path = 'audio/t1/a.ogg'`, [3 * GB]);
@@ -85,6 +86,8 @@ const { stripTypeScriptTypes } = require('module');
   check('vidéo qui tient dans le total : acceptée', await video(GB / 2) === null);
   check('la même vidéo renvoyée : acceptée (on ne la compte pas deux fois)', await video(GB / 2) === null);
   check('vidéo qui dépasse le total (mais pas le quota vidéo) : refusée par la base', await fails(`select public.reserve_video_upload($1, 'video/vid2/export.mp4', $2)`, [c1, 2 * GB], FULL));
+  await video(1);
+  check('vidéo : réserver « un octet » par-dessus ne fait pas baisser le total', Number(await one(`select size_bytes from public.composer_videos where id = 'vid1'`)) === GB / 2);
   check('… et aucune ligne vidéo n’est créée', await one(`select count(*)::int from public.composer_videos where id = 'vid2'`) === 0);
   const PROJ = '11111111-1111-1111-1111-111111111111';
   await q(`insert into public.projects (id, title, owner_kind, owner_profile_id, created_by) values ($1, 'P', 'composer', $2, $2)`, [PROJ, U(1)]);
@@ -96,7 +99,7 @@ const { stripTypeScriptTypes } = require('module');
   await q(`delete from public.media_files`);
 
   // ---- Droits : rien n'est appelable depuis le navigateur sauf my_storage_usage ----
-  for (const fn of ['reserve_media_files(uuid,uuid,jsonb)', 'release_media_file(text)', 'settle_media_file(text,boolean)', 'media_files_to_recheck(uuid,uuid)', 'storage_total_used(text,uuid)', 'storage_limit_bytes(uuid,text,boolean)', 'storage_items(text,uuid)', 'storage_refusal(text,uuid,uuid,bigint)']) {
+  for (const fn of ['reserve_media_files(uuid,uuid,jsonb)', 'release_media_file(text)', 'settle_media_file(text,bigint)', 'media_files_to_recheck(uuid,uuid)', 'storage_total_used(text,uuid)', 'storage_limit_bytes(uuid,text,boolean)', 'storage_items(text,uuid)', 'storage_refusal(text,uuid,uuid,bigint)']) {
     check(`${fn} : fermée aux visiteurs et aux comptes`, await one(`select not has_function_privilege('anon', 'public.${fn}', 'execute') and not has_function_privilege('authenticated', 'public.${fn}', 'execute')`));
   }
   check('registre illisible depuis le navigateur', await one(`select not has_table_privilege('authenticated', 'public.media_files', 'select') and not has_table_privilege('anon', 'public.media_files', 'delete')`));
@@ -112,8 +115,17 @@ const { stripTypeScriptTypes } = require('module');
   check('effacé pendant que l’URL d’envoi vit encore : reste compté, à revérifier', await one(`select delete_requested_at is not null from public.media_files where path = 'audio/t1/neuf.ogg'`));
   await q(`update public.media_files set reserved_at = now() - interval '1 hour'`);
   check('… puis proposé à la revérification', (await q(`select * from public.media_files_to_recheck($1, null)`, [c1])).length === 1);
-  await q(`select public.settle_media_file('audio/t1/neuf.ogg', false)`);
+  await q(`select public.settle_media_file('audio/t1/neuf.ogg', null)`);
   check('fichier vraiment absent : retiré du compte', await one(`select count(*)::int from public.media_files`) === 0);
+  await reserve(c1, 'audio/t1/rate.ogg', 100);
+  check('envoi tout juste autorisé : pas encore revérifié', (await q(`select * from public.media_files_to_recheck($1, null)`, [c1])).length === 0);
+  await q(`select public.settle_media_file('audio/t1/rate.ogg', null)`);
+  check('… et impossible à retirer tant que son URL vit', await one(`select count(*)::int from public.media_files`) === 1);
+  await q(`update public.media_files set reserved_at = now() - interval '2 hours'`);
+  check('une heure après, un envoi jamais confirmé est revérifié', (await q(`select * from public.media_files_to_recheck($1, null)`, [c1])).length === 1);
+  await q(`select public.settle_media_file('audio/t1/rate.ogg', 40)`);
+  check('fichier présent : sa vraie taille est retenue, et on ne le revérifie plus', Number(await one(`select size_bytes from public.media_files`)) === 40 && (await q(`select * from public.media_files_to_recheck($1, null)`, [c1])).length === 0);
+  await q(`delete from public.media_files`);
 
   // ---- « Place utilisée » ----
   await q(`insert into public.tracks (id, owner_id, title, mode) values ('tA', $1, 'Gros morceau', 'static'), ('tB', $1, 'Petit', 'static')`, [c1]);
@@ -146,13 +158,16 @@ const { stripTypeScriptTypes } = require('module');
   // ---- Les vraies Edge Functions, sur cette base, avec un faux R2 ----
   await q(`delete from public.media_files`);
   await q(`update public.composer_profiles set plan = 'free' where id = $1`, [c2]);
-  const r2 = { calls: [], listing: '', failCopy: false };
+  const r2 = { calls: [], listing: '', present: new Map() };
   class AwsClient {
     async sign(url, o) { return { url: url + '&sig=1', method: o.method }; }
     async fetch(url, o = {}) {
       r2.calls.push((o.method || 'GET') + ' ' + url);
       if (url.includes('list-type=2')) return { ok: true, status: 200, text: async () => r2.listing };
-      if (o.method === 'HEAD') return { ok: false, status: 404 };
+      if (o.method === 'HEAD') {
+        const hit = [...r2.present].find(([p]) => url.endsWith('/' + p));
+        return hit ? { ok: true, status: 200, headers: { get: () => String(hit[1]) } } : { ok: false, status: 404 };
+      }
       return { ok: true, status: 204 };
     }
   }
@@ -206,6 +221,16 @@ const { stripTypeScriptTypes } = require('module');
   check('… la place est rendue, et le navigateur reçoit toujours son URL', res.status === 200 && !!res.body.url && await one(`select count(*)::int from public.media_files where path = 'audio/neuf/0.ogg'`) === 0);
   res = await sign({ path: 'audio/neuf/1.ogg', method: 'PUT', size: MB });
   check('après avoir libéré de la place, l’envoi repasse', res.status === 200);
+
+  // Un envoi autorisé mais jamais arrivé ne reste pas compté ; un fichier bien arrivé, si.
+  await q(`delete from public.media_files`);
+  await reserve(c2, 'audio/neuf/rate.ogg', 900 * MB);
+  await reserve(c2, `images/${c2}/arrive.png`, 100 * MB);
+  r2.present.set(`images/${c2}/arrive.png`, 100 * MB);
+  await q(`update public.media_files set reserved_at = now() - interval '2 hours'`);
+  res = await sign({ path: 'audio/neuf/3.ogg', method: 'PUT', size: 150 * MB });
+  check('fonction : un envoi raté d’il y a une heure ne bloque plus les suivants', res.status === 200 && await one(`select count(*)::int from public.media_files where path = 'audio/neuf/rate.ogg'`) === 0);
+  check('… et le fichier réellement présent reste compté', await one(`select count(*)::int from public.media_files where path like 'images/%'`) === 1);
 
   rpcMissing = true;
   res = await sign({ path: 'audio/neuf/2.ogg', method: 'PUT', size: MB });

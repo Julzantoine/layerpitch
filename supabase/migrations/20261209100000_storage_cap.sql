@@ -58,6 +58,7 @@ create table public.media_files (
   size_bytes bigint not null check (size_bytes >= 0),
   reserved_at timestamptz not null default now(),     -- dernière autorisation d'envoi (l'URL signée vit 5 minutes)
   delete_requested_at timestamptz,                    -- effacé pendant que l'URL d'envoi vivait encore : à revérifier
+  verified_at timestamptz,                            -- fichier vu sur R2 (NULL = envoi pas encore confirmé)
   check ((owner_composer_id is null) <> (owner_studio_id is null))
 );
 create index media_files_composer_idx on public.media_files (owner_composer_id) where owner_composer_id is not null;
@@ -188,10 +189,16 @@ begin
   v_refusal := public.storage_refusal(v_kind, v_owner, v_profile, v_extra);
   if v_refusal is not null then return v_refusal; end if;
 
-  insert into public.media_files (path, owner_composer_id, owner_studio_id, size_bytes)
+  -- Même nom, même compte : on garde la PLUS GRANDE taille. Sinon redemander l'envoi « d'un octet » sans jamais s'en
+  -- servir ferait oublier le gros fichier déjà en place. La vraie taille est relue sur R2 ensuite (settle_media_file).
+  insert into public.media_files as m (path, owner_composer_id, owner_studio_id, size_bytes)
   select f.path, p_composer_id, p_studio_id, f.size from jsonb_to_recordset(p_files) f(path text, size bigint)
-  on conflict (path) do update set owner_composer_id = excluded.owner_composer_id, owner_studio_id = excluded.owner_studio_id,
-    size_bytes = excluded.size_bytes, reserved_at = now(), delete_requested_at = null;
+  on conflict (path) do update set
+    size_bytes = case when m.owner_composer_id is not distinct from excluded.owner_composer_id
+                       and m.owner_studio_id is not distinct from excluded.owner_studio_id
+                      then greatest(m.size_bytes, excluded.size_bytes) else excluded.size_bytes end,
+    owner_composer_id = excluded.owner_composer_id, owner_studio_id = excluded.owner_studio_id,
+    reserved_at = now(), delete_requested_at = null, verified_at = null;
   return null;
 end;
 $$;
@@ -206,18 +213,24 @@ begin
 end;
 $$;
 
--- Lignes effacées « trop tôt » dont l'URL d'envoi a expiré : la fonction regarde si le fichier existe, puis tranche.
+-- Lignes à vérifier sur R2 : effacées « trop tôt » (URL d'envoi expirée depuis), ou réservées il y a plus d'une heure et
+-- jamais vues (envoi raté : sans cela il resterait compté pour toujours).
 create or replace function public.media_files_to_recheck(p_composer_id uuid, p_studio_id uuid)
 returns setof text language sql stable security definer set search_path = public as $$
   select path from public.media_files
-  where delete_requested_at is not null and reserved_at < now() - interval '6 minutes'
-    and owner_composer_id is not distinct from p_composer_id and owner_studio_id is not distinct from p_studio_id
+  where owner_composer_id is not distinct from p_composer_id and owner_studio_id is not distinct from p_studio_id
+    and ((delete_requested_at is not null and reserved_at < now() - interval '6 minutes')
+      or (verified_at is null and reserved_at < now() - interval '1 hour'))
+  order by reserved_at
   limit 20;
 $$;
-create or replace function public.settle_media_file(p_path text, p_still_there boolean)
+
+-- p_size : taille réelle lue sur R2 ; NULL = le fichier n'y est pas. Sans effet sur une réservation encore fraîche.
+create or replace function public.settle_media_file(p_path text, p_size bigint)
 returns void language sql security definer set search_path = public as $$
-  delete from public.media_files where path = p_path and delete_requested_at is not null and not p_still_there;
-  update public.media_files set delete_requested_at = null where path = p_path and p_still_there;
+  delete from public.media_files where path = p_path and p_size is null and reserved_at < now() - interval '6 minutes';
+  update public.media_files set size_bytes = p_size, verified_at = now(), delete_requested_at = null
+   where path = p_path and p_size is not null and reserved_at < now() - interval '6 minutes';
 $$;
 
 -- ============================================================================
@@ -231,6 +244,8 @@ returns trigger language plpgsql security definer set search_path = public as $$
 declare
   v_kind text; v_owner uuid; v_profile uuid; v_old bigint; v_msg text;
 begin
+  -- Une taille déjà comptée ne redescend pas (même contournement que pour le registre : réserver « un octet » par-dessus).
+  if tg_op = 'UPDATE' and new.size_bytes < old.size_bytes then new.size_bytes := old.size_bytes; end if;
   -- Aussi pour un « insert … on conflict » sur une vidéo existante : on ne compte que la différence.
   if tg_op = 'UPDATE' then v_old := old.size_bytes;
   else select size_bytes into v_old from public.composer_videos where id = new.id;
@@ -378,10 +393,10 @@ $$;
 revoke execute on function public.media_files_forget_deleted_account(), public.storage_total_used(text, uuid),
   public.storage_limit_bytes(uuid, text, boolean), public.storage_size_label(bigint), public.storage_refusal(text, uuid, uuid, bigint),
   public.reserve_media_files(uuid, uuid, jsonb), public.release_media_file(text), public.media_files_to_recheck(uuid, uuid),
-  public.settle_media_file(text, boolean), public.composer_videos_storage_cap(), public.project_files_storage_cap(),
+  public.settle_media_file(text, bigint), public.composer_videos_storage_cap(), public.project_files_storage_cap(),
   public.storage_items(text, uuid) from public, anon, authenticated;
 grant execute on function public.storage_total_used(text, uuid), public.storage_limit_bytes(uuid, text, boolean),
   public.reserve_media_files(uuid, uuid, jsonb), public.release_media_file(text), public.media_files_to_recheck(uuid, uuid),
-  public.settle_media_file(text, boolean) to service_role;
+  public.settle_media_file(text, bigint) to service_role;
 revoke execute on function public.my_storage_usage(boolean) from public, anon;
 grant execute on function public.my_storage_usage(boolean) to authenticated;
