@@ -427,6 +427,11 @@ document.getElementById('packsContainer').addEventListener('click', async e => {
   const pi = packs.indexOf(pk);
   if (pi < 0) return; // données rechargées pendant la question : ce pack n'est plus là
   const removedId = pk.id;
+  // Place du pack retenue AVANT le nettoyage : remise telle quelle si la base refuse la suppression (restoreRemovedPack).
+  const ctx = { pack: pk, at: pi, collections: [], blocks: [] };
+  collections.forEach(c => { const i = (c.packIds || []).indexOf(removedId); if (i >= 0) ctx.collections.push({ id: c.id, index: i }); });
+  adReels.forEach(ar => (ar.blocks || []).forEach(b => { const i = b.type === 'packs' ? (b.packIds || []).indexOf(removedId) : -1; if (i >= 0) ctx.blocks.push({ adReelId: ar.id, blockId: b.id, index: i }); }));
+  removedPackContexts.set(removedId, ctx);
   packs.splice(pi, 1);
   // Même nettoyage que pour un Sfx retiré : sans ça, une collection ou un bloc "packs" garderait l'id d'un pack
   // désormais supprimé en base, et upsert_collection échouerait à la publication suivante.

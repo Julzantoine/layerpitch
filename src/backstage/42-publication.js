@@ -694,6 +694,25 @@ async function publishAll() {
       throw new Error('Écriture Postgres échouée pour ' + pgPackErrors.length + ' pack(s) — publication arrêtée :\n' + pgPackErrors.join('\n'));
     }
     log(`Écriture en base : ${data.packs.length} pack(s) OK.`, 'ok');
+    // Packs retirés : supprimés MAINTENANT, avant le montage, les AdReels et les collections (relecture du lot 1, 9/12). Un pack que
+    // la base refuse de supprimer (vendu, ou utilisé par un projet vidéo) est remis à sa place dans les collections et les blocs
+    // « packs », qui sont donc enregistrés avec lui. Avant, ils l'étaient sans lui : le pack revenait, affiché nulle part.
+    // Sans risque pour la base : les liens collection -> pack partent avec le pack (cascade), les blocs sont du texte.
+    log(tr('deletingRemovedItems'));
+    const packDeletes = await deleteRemovedCatalogItems({ only: ['packs'] });
+    packDeletes.blocked.forEach(msg => log(msg, 'warn'));
+    packDeletes.kept.forEach(msg => log(msg, 'warn'));
+    if (packDeletes.kept.length) {
+      // Collections et AdReels relus depuis l'état en mémoire, où les packs refusés ont retrouvé leur place (le pack lui-même est
+      // déjà en base, inchangé : rien à réécrire pour lui).
+      const rebuilt = buildDataSnapshot(effectivePlan, buildVersion);
+      data.adReels = rebuilt.adReels; data.collections = rebuilt.collections;
+      // Le pack remis est réécrit tel qu'il est ici (une retouche faite avant de le retirer n'est pas perdue).
+      for (const pack of rebuilt.packs.filter(p => packDeletes.keptIds.includes(p.id))) {
+        const { ok, error } = await window.LayerPitchPacks.upsertPack(pack);
+        if (!ok) throw new Error('Écriture Postgres échouée pour le pack ' + (pack.title || pack.id) + ' — publication arrêtée :\n' + error);
+      }
+    }
 
     // Montage vidéo (06/11) : après les packs (le montage en dépend), avant les AdReels (ils l'affichent) -- l'atelier, s'il est ouvert, publie
     // le son et les étiquettes du montage retouché. Un échec arrête la publication, avec la raison (jamais d'AdReel à moitié à jour).
@@ -729,10 +748,11 @@ async function publishAll() {
 
     // Après les écritures (les collections/packs mis à jour ne référencent déjà plus ce qui est supprimé ici).
     log(tr('deletingRemovedItems'));
-    const { deleted: deletedCount, blocked: blockedDeletes, retired: retiredDeletes } = await deleteRemovedCatalogItems();
+    const { deleted: deletedCount, blocked: laterBlocked, retired: retiredDeletes } = await deleteRemovedCatalogItems();
+    const blockedDeletes = packDeletes.blocked.concat(laterBlocked);
     blockedDeletes.forEach(msg => log(msg, 'warn'));
     retiredDeletes.forEach(msg => log(msg, 'info'));
-    log(tr('deletedRemovedItems', { n: deletedCount }), 'ok');
+    log(tr('deletedRemovedItems', { n: deletedCount + packDeletes.deleted }), 'ok');
 
     log('Écriture en base : réglages...');
     const settingsRes = await window.LayerPitchSettings.upsertSettings({
@@ -769,6 +789,7 @@ async function publishAll() {
     // Élément déjà acheté, refusé par la base : il est toujours en ligne -- rechargement pour qu'il réapparaisse ici
     // plutôt que de rester invisible dans le Backstage tout en existant (tout le reste vient d'être publié).
     if (retiredDeletes.length) window.LayerPitchNotify.info(tr('deleteRetiredAlert', { list: retiredDeletes.join('\n') }));
+    if (packDeletes.kept.length) window.LayerPitchNotify.error(tr('deleteBlockedKeptAlert', { list: packDeletes.kept.join('\n') }));
     if (blockedDeletes.length) {
       window.LayerPitchNotify.error(tr('deleteBlockedAlert', { list: blockedDeletes.join('\n') }));
       await loadData(true);
