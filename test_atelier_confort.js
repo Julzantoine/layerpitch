@@ -14,4 +14,28 @@ check('textes d’explication en français ET en anglais', (i18n.match(/altBlock
 // La règle collante de la frise (09a7b783) n'est pas touchée
 check('règle des temps collante : toujours là', /\.vct-ruler, \.vct-ruler-corner, \.vct-marker-flag \{ transform: translateY\(var\(--vct-stick/.test(css));
 
+// Lot B : fenêtre détachée
+const demarrage = r('src/atelier/20-demarrage-atelier.js');
+check('détaché : les listes déroulantes sont dessinées dans la page', /installDetachedSelectMenus\(win\);/.test(panneau));
+check('détaché : le ↻ est écouté dans la fenêtre détachée', /win\.document\.addEventListener\('click', atelierRefreshClick\)/.test(panneau) && /async function atelierRefreshClick\(ev\)/.test(demarrage));
+check('↻ : la fenêtre détachée est fermée avant de recharger la page', /function atelierReloadPage\(\)[^}]*capturePanelDetachedWindow\.close\(\)/.test(demarrage) && !/[^.]location\.reload\(\); return;/.test(demarrage.split('async function atelierRefreshClick')[1].split('document.addEventListener')[0]));
+{
+  // Le menu dessiné : choisir une ligne pose la valeur sur le <select> et émet « change » (rien à réécrire côté gestionnaires).
+  const { JSDOM } = require('jsdom');
+  const a = panneau.indexOf('function openDomSelectMenu'), b = panneau.indexOf('// Déplace le VRAI contenu');
+  const dom = new JSDOM('<body><select id="s"><option value="a">A</option><option value="b">B</option><option disabled>--</option><option value="c">C</option></select></body>', { runScripts: 'outside-only' });
+  const win = dom.window;
+  win.eval(panneau.slice(a, b) + '\nwindow.__t = { openDomSelectMenu, installDetachedSelectMenus };');
+  win.__t.installDetachedSelectMenus(win);
+  const sel = win.document.getElementById('s');
+  let changed = null; sel.addEventListener('change', () => { changed = sel.value; });
+  sel.dispatchEvent(new win.MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }));
+  const items = win.document.querySelectorAll('.lp-selmenu > *');
+  check('détaché : un clic sur la liste ouvre le menu dessiné (une ligne par option)', items.length === 4 && items[2].tagName === 'DIV');
+  items[3].click();
+  check('détaché : choisir une ligne change la valeur et émet « change »', changed === 'c' && sel.value === 'c' && !win.document.querySelector('.lp-selmenu'));
+  sel.disabled = true; changed = null;
+  sel.dispatchEvent(new win.MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }));
+  check('détaché : une liste grisée ne s’ouvre pas', !win.document.querySelector('.lp-selmenu'));
+}
 process.exit(failures ? 1 : 0);
