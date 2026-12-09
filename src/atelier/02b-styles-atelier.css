@@ -33,6 +33,8 @@
   .video-capture-dock.video-capture-pinned { border-radius: 0 0 8px 8px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); }
   .vct-lane-nested .vct-lane-label.vct-lane-label-solo { padding-left: 6px; font-weight: 600; color: #7fb0e8; text-transform: uppercase; letter-spacing: 0.03em; font-size: 10px; }
   /* Règle des temps de la frise : on y déplace la tête de lecture (05/11, voir renderCaptureTimeline). */
+  /* Règle et fanions suivent la barre de zoom collante (--vct-stick posé en JS, voir renderCaptureTimeline). */
+  .vct-ruler, .vct-ruler-corner, .vct-marker-flag { transform: translateY(var(--vct-stick, 0px)); }
   .vct-ruler.vct-scrub { cursor: ew-resize; touch-action: none; }
   /* Marqueurs de la frise (05/11, voir renderCaptureTimeline) : calque aligné sur la règle (même marge de 96px), une ligne pointillée à
      travers les pistes + un fanion nommé sur la règle, seul élément cliquable (le reste laisse passer les clics vers les blocs). */

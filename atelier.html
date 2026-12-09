@@ -8,8 +8,8 @@
 <base href="/">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="atelierPageTitle">LayerPitch — Atelier vidéo</title>
-<link rel="stylesheet" href="player.css?v=1796822562752">
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796822562752">
+<link rel="stylesheet" href="player.css?v=1796827320819">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796827320819">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 
@@ -475,6 +475,8 @@
   .video-capture-dock.video-capture-pinned { border-radius: 0 0 8px 8px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); }
   .vct-lane-nested .vct-lane-label.vct-lane-label-solo { padding-left: 6px; font-weight: 600; color: #7fb0e8; text-transform: uppercase; letter-spacing: 0.03em; font-size: 10px; }
   /* Règle des temps de la frise : on y déplace la tête de lecture (05/11, voir renderCaptureTimeline). */
+  /* Règle et fanions suivent la barre de zoom collante (--vct-stick posé en JS, voir renderCaptureTimeline). */
+  .vct-ruler, .vct-ruler-corner, .vct-marker-flag { transform: translateY(var(--vct-stick, 0px)); }
   .vct-ruler.vct-scrub { cursor: ew-resize; touch-action: none; }
   /* Marqueurs de la frise (05/11, voir renderCaptureTimeline) : calque aligné sur la règle (même marge de 96px), une ligne pointillée à
      travers les pistes + un fanion nommé sur la règle, seul élément cliquable (le reste laisse passer les clics vers les blocs). */
@@ -690,21 +692,21 @@ body.lp-ui-simple [data-adv], body.lp-ui-simple .vct-track-group-head { display:
 </dialog>
 
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-i18n.js?v=1796822562752"></script>
-<script src="layerpitch-help.js?v=1796822562752"></script>
-<script src="layerpitch-help-engine.js?v=1796822562752"></script>
-<script src="layerpitch-notify.js?v=1796822562752"></script>
-<script src="layerpitch-image-resize.js?v=1796822562752"></script>
-<script src="layerpitch-version-check.js?v=1796822562752"></script>
-<script src="public-page.js?v=1796822562752"></script>
-<script src="player.js?v=1796822562752"></script>
-<script src="capture-plan.js?v=1796822562752"></script>
-<script src="capture-render.js?v=1796822562752"></script>
-<script src="capture-retarget.js?v=1796822562752"></script>
-<script src="layerpitch-av-sync.js?v=1796822562752"></script>
-<script src="capture-versioning.js?v=1796822562752"></script>
-<script src="layerpitch-guide.js?v=1796822562752"></script>
-<script src="atelier-lecons.js?v=1796822562752"></script>
+<script src="layerpitch-i18n.js?v=1796827320819"></script>
+<script src="layerpitch-help.js?v=1796827320819"></script>
+<script src="layerpitch-help-engine.js?v=1796827320819"></script>
+<script src="layerpitch-notify.js?v=1796827320819"></script>
+<script src="layerpitch-image-resize.js?v=1796827320819"></script>
+<script src="layerpitch-version-check.js?v=1796827320819"></script>
+<script src="public-page.js?v=1796827320819"></script>
+<script src="player.js?v=1796827320819"></script>
+<script src="capture-plan.js?v=1796827320819"></script>
+<script src="capture-render.js?v=1796827320819"></script>
+<script src="capture-retarget.js?v=1796827320819"></script>
+<script src="layerpitch-av-sync.js?v=1796827320819"></script>
+<script src="capture-versioning.js?v=1796827320819"></script>
+<script src="layerpitch-guide.js?v=1796827320819"></script>
+<script src="atelier-lecons.js?v=1796827320819"></script>
 <script>
 const { escapeHtml, linkify, renderTracksBlock, setupContrastToggle, setupNightModeToggle, section } = window.LayerPlayerCore;
 
@@ -1689,6 +1691,22 @@ function renderCaptureTimeline(container, events, editable, onChange, laneOverri
   positionCapturePlayhead(container, videoEl);
   scroller.addEventListener('scroll', () => positionCapturePlayhead(container, videoEl), { passive: true }); // cache/montre la tête quand on défile
   drawSnapGuide();
+  // La règle des temps (et les fanions des repères) restent visibles sous la barre de zoom collante quand on fait défiler la page. Pas de `sticky` :
+  // la frise défile en largeur (overflow-x), ce qui l'empêche. On décale donc règle, coin et fanions du recouvrement, en JS (une fois par frise).
+  if (!container.__vctStickRuler) {
+    container.__vctStickRuler = true;
+    const keepRuler = () => {
+      if (!container.isConnected) { window.removeEventListener('scroll', keepRuler); window.removeEventListener('resize', keepRuler); return; }
+      const bar = container.querySelector(':scope > .vct-zoombar'), body = container.querySelector('.vct-body');
+      if (!bar || !body) return;
+      const over = bar.getBoundingClientRect().bottom - body.getBoundingClientRect().top; // ce que la barre recouvre du haut de la frise
+      container.style.setProperty('--vct-stick', (over > 1 ? Math.min(over, Math.max(0, body.offsetHeight - 24)) : 0) + 'px');
+    };
+    window.addEventListener('scroll', keepRuler, { passive: true });
+    window.addEventListener('resize', keepRuler);
+    container.__vctKeepRuler = keepRuler;
+  }
+  if (container.__vctKeepRuler) container.__vctKeepRuler();
   // Zoom : boutons, Ctrl/Cmd + molette (et pincement du pavé tactile), ancré sous le curseur.
   const setZoom = (z, anchorX) => {
     const rr = container.querySelector('.vct-ruler').getBoundingClientRect();
