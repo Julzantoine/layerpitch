@@ -15,7 +15,7 @@
  */
 (function () {
   // Vidéo muette du gameplay de « Joris » (copie allégée sans son, déposée le 06/11 dans media.layerpitch.com/tuto/Joris/).
-  const KIT = { video: { label: 'joris-gameplay-muette.mp4', name: 'joris-gameplay-muette.mp4', url: 'https://media.layerpitch.com/tuto/Joris/joris-gameplay-muette.mp4' } };
+  const KIT = { video: { label: 'dernier-etage-gameplay-muet.mp4', name: 'dernier-etage-gameplay-muet.mp4', url: 'https://media.layerpitch.com/tuto/Joris/joris-gameplay-muette.mp4' } };
   const ready = () => !!KIT.video.url;
 
   function init(ctx) {
@@ -52,7 +52,7 @@
     const lessonId = new URLSearchParams(location.search).get('lesson') === 'versioning-pas' ? 'versioning-pas' : 'versioning';
     const PAS = lessonId === 'versioning-pas';
     // Montage ouvert avec la vidéo : « Les pas » = montage prêt ; « Versioning » = vide, avec le seul repère de la photocopieuse (03/12).
-    window.__lpTutoMontageId = PAS ? 'cap-joris-pas' : 'cap-joris-debut';
+    window.__lpTutoMontageId = PAS ? 'cap-dernier-etage-pas' : 'cap-dernier-etage-debut';
     const isFull = () => typeof atelierIsFullscreen === 'function' && atelierIsFullscreen();
     const fullStep = { selector: '.video-test-panel-btn.atelier-fullscreen-toggle', titleKey: 'pvFullTitle', textKey: 'pvFullText', skip: isFull, done: isFull };
     const atPhoto = () => { const v = $('#videoCaptureEl'); return !!v && Math.abs(v.currentTime - T_PHOTO) <= 1.5; };
@@ -107,7 +107,7 @@
       { selector: () => layerLane(0, D1), titleKey: 'pvDroneTitle', textKey: 'pvDroneText', done: () => blockIn(layerLane(0, D1), 52.5, 57) },
       { selector: '#videoCaptureListenBtn', titleKey: 'pvHearTitle', textKey: 'pvHearText', allow: HEAR_ALSO, clickDone: true },
       { selector: '#videoCaptureTitleInput', titleKey: 'pvNameTitle', textKey: 'pvNameText', done: () => { const v = $('#videoCaptureTitleInput') ? $('#videoCaptureTitleInput').value.trim() : ''; return v.length > 2 && v !== KIT.video.name.replace(/\.[^.]+$/, ''); }, // le champ porte d'office le nom de la vidéo
-        drops: [{ kind: 'text', label: 'Joris : du bureau à l’ascenseur', value: 'Joris : du bureau à l’ascenseur' }] },
+        drops: [{ kind: 'text', label: 'Du bureau à l’ascenseur', value: 'Du bureau à l’ascenseur' }] },
       { selector: '#videoCaptureSaveStatus', titleKey: 'pvSaveTitle', textKey: 'pvSaveText', done: () => !!($('#videoCaptureSaveStatus') && $('#videoCaptureSaveStatus').dataset.state === 'saved') }, // enregistrement automatique (06/11)
       // La version : la musique 1 devient « Alt2 », le drone n°1 le drone n°2.
       { selector: () => document.querySelector('#videoCaptureVersioning [data-act="new"]'), titleKey: 'pvNewTitle', textKey: 'pvNewText', clickDone: true },

@@ -38,7 +38,8 @@
   function restoreTitle(el) { if (el && el.dataset && el.dataset.lpTitle != null) { el.setAttribute('title', el.dataset.lpTitle); delete el.dataset.lpTitle; } }
   function hide() { clearTimeout(timer); if (tip) tip.classList.remove('visible'); restoreTitle(current); current = null; }
   function show(target) {
-    if (isOff()) return;
+    // Pendant une visite ou une leçon, la bulle d'aide recouvrirait celle du guide (8/12, comme au Backstage).
+    if (isOff() || document.body.classList.contains('lp-guide-active')) return;
     const msg = text(target.dataset.help); if (!msg) return;
     const t = ensureTip(); t.textContent = msg; t.classList.add('visible');
     const r = target.getBoundingClientRect(), tr = t.getBoundingClientRect(), m = 8;
