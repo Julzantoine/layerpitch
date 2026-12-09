@@ -259,6 +259,7 @@ async function publishAll() {
   // écrasant les vraies données par une bibliothèque restée vide.
   if (!dataLoadOk) { log(tr('publishBlockedNoLoadMsg'), 'err'); return; }
   trackBackstageEvent('publish_click', {});
+  undoClear(); // après Publier la base a vraiment effacé : plus d'annulation possible
   const buildVersion = Date.now(); // identifiant unique de cette publication (date de publication figée dans le snapshot)
   document.getElementById('btnPublish').disabled = true;
   log(tr('publicationHeader'));
@@ -821,6 +822,7 @@ async function publishAll() {
     // Visible au-delà du journal (audit M3) : un échec ne doit pas ressembler à un succès.
     window.LayerPitchNotify.error(tr('publishFailedAlert', { message: errMsg }));
   } finally {
+    undoClear(); // publication finie (réussie ou non) : la base a pu effacer, plus d'annulation possible
     document.getElementById('btnPublish').disabled = false;
   }
 }

@@ -73,6 +73,17 @@ document.getElementById('sfxLibraryContainer').addEventListener('click', async e
     const si = parseInt(removeBtn.dataset.si, 10);
     const removedId = sfxLibrary[si].id;
     pendingR2Deletes.set('sfx:' + removedId, sfxRemoteFileKeys(sfxLibrary[si])); // effacés à la publication, voir pendingR2Deletes
+    const undoSfx = sfxLibrary[si], undoSfxIndex = si, undoRefs = [];
+    library.forEach(t => undoRefs.push(...undoCaptureRefs(t.sfxIds, id => id === removedId)));
+    packs.forEach(p => undoRefs.push(...undoCaptureRefs(p.sfxIds, id => id === removedId)));
+    adReels.forEach(ar => ar.blocks.forEach(b => { if (b.type === 'sfx') undoRefs.push(...undoCaptureRefs(b.sfxIds, id => id === removedId)); }));
+    undoRegister({ label: undoSfx.title || undoSfx.id, kind: 'delete', undo() {
+      if (sfxLibrary.includes(undoSfx)) return false;
+      sfxLibrary.splice(Math.min(undoSfxIndex, sfxLibrary.length), 0, undoSfx);
+      pendingR2Deletes.delete('sfx:' + removedId);
+      undoRestoreRefs(undoRefs);
+      renderSfxLibrary(); renderLibrary(); renderPacks(); rebuildAllCards();
+    } });
     sfxLibrary.splice(si, 1);
     // Nettoie toutes les références à ce Sfx désormais supprimé — morceaux, packs, blocs de contenu —
     // sinon un id orphelin resterait silencieusement ignoré à la publication.

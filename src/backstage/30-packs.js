@@ -435,6 +435,11 @@ document.getElementById('packsContainer').addEventListener('click', async e => {
   collections.forEach(c => { const i = (c.packIds || []).indexOf(removedId); if (i >= 0) ctx.collections.push({ id: c.id, index: i }); });
   adReels.forEach(ar => (ar.blocks || []).forEach(b => { const i = b.type === 'packs' ? (b.packIds || []).indexOf(removedId) : -1; if (i >= 0) ctx.blocks.push({ adReelId: ar.id, blockId: b.id, index: i }); }));
   removedPackContexts.set(removedId, ctx);
+  // Annuler (9/12) : restoreRemovedPack remet le pack à sa place exacte (liste, collections, blocs « packs »), comme quand la base refuse.
+  undoRegister({ label: packTitle, kind: 'delete', undo() {
+    if (!removedPackContexts.has(removedId) || !restoreRemovedPack(removedId)) return false;
+    renderPacks(); renderCollections(); rebuildAllCards();
+  } });
   packs.splice(pi, 1);
   // Même nettoyage que pour un Sfx retiré : sans ça, une collection ou un bloc "packs" garderait l'id d'un pack
   // désormais supprimé en base, et upsert_collection échouerait à la publication suivante.

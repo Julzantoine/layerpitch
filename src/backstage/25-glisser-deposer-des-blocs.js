@@ -79,6 +79,17 @@ function releaseDragHandles() {
 }
 document.addEventListener('pointerup', releaseDragHandles);
 document.addEventListener('pointercancel', releaseDragHandles);
+// Déplacement d'un bloc : annulable (le bloc revient à son rang d'avant).
+function undoRegisterBlockMove(moved, fromIdx) {
+  const list = blocks;
+  undoRegister({ label: BLOCK_LABELS[moved.type] || moved.type, kind: 'move', undo() {
+    const now = list.indexOf(moved);
+    if (now < 0) return false;
+    list.splice(now, 1);
+    list.splice(Math.min(fromIdx, list.length), 0, moved);
+    layoutBlocks();
+  } });
+}
 document.getElementById('blocksEditorContainer').addEventListener('dragstart', (e) => {
   const card = e.target.closest('.block-editor-card');
   if (!card || e.target !== card || !card.draggable) return; // drag d'une ligne imbriquée : pas le bloc
@@ -142,6 +153,7 @@ document.getElementById('blocksEditorContainer').addEventListener('drop', (e) =>
     const [moved] = blocks.splice(fromIdx, 1);
     const adjustedInsertAt = insertAt > fromIdx ? insertAt - 1 : insertAt;
     blocks.splice(adjustedInsertAt, 0, moved);
+    undoRegisterBlockMove(moved, fromIdx);
     hasUnsavedEdits = true;
     layoutBlocks();
   } else if (!targetCard) {
@@ -149,6 +161,7 @@ document.getElementById('blocksEditorContainer').addEventListener('drop', (e) =>
     // toute fin de liste plutôt que de ne rien faire.
     const [moved] = blocks.splice(fromIdx, 1);
     blocks.push(moved);
+    undoRegisterBlockMove(moved, fromIdx);
     hasUnsavedEdits = true;
     layoutBlocks();
   }

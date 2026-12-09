@@ -8,6 +8,7 @@ function enablePublishButton() {
   btn.removeAttribute('data-i18n-title'); // sinon un changement de langue la remettrait
 }
 async function loadData(silent) {
+  undoClear(); // les données vont être remplacées : l'annulation ne désignerait plus rien
   if (!silent) log(tr('loadingDataMsg'));
   try {
     const data = await fetchSiteData();

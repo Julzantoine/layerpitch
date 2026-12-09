@@ -293,6 +293,12 @@ document.getElementById('collectionsContainer').addEventListener('click', async 
     ci = collections.findIndex(c => c.id === removedId);
     if (!ok || ci < 0) return;
   }
+  const undoColl = collections[ci], undoCollIndex = ci;
+  undoRegister({ label: collName(undoColl, ci), kind: 'delete', undo() {
+    if (collections.includes(undoColl)) return false;
+    collections.splice(Math.min(undoCollIndex, collections.length), 0, undoColl);
+    renderCollections();
+  } });
   collections.splice(ci, 1);
   hasUnsavedEdits = true;
   trackBackstageEvent('collection_delete', {});

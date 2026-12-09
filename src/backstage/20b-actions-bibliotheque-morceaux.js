@@ -165,6 +165,19 @@ document.getElementById('libraryContainer').addEventListener('click', async e =>
     const removedId = library[ti].id;
     // Fichiers R2 effacés seulement après la suppression en base, à la publication (voir pendingR2Deletes).
     pendingR2Deletes.set('tracks:' + removedId, trackRemoteFileKeys(library[ti]));
+    // Annuler (9/12) : places retenues AVANT le retrait, pour tout remettre tel quel.
+    const undoTrack = library[ti], undoRefs = [];
+    adReels.forEach(a => undoRefs.push(...undoCaptureRefs(a.trackIds, id => id === removedId)));
+    packs.forEach(p => undoRefs.push(...undoCaptureRefs(p.trackIds, id => id === removedId)));
+    library.forEach(l => { if (l.mode === 'hybrid-sequential') undoRefs.push(...undoCaptureRefs(l.sections, sec => sec.trackId === removedId)); });
+    const undoIndex = ti;
+    undoRegister({ label: undoTrack.title || undoTrack.id, kind: 'delete', undo() {
+      if (library.includes(undoTrack)) return false;
+      library.splice(Math.min(undoIndex, library.length), 0, undoTrack);
+      pendingR2Deletes.delete('tracks:' + removedId);
+      undoRestoreRefs(undoRefs);
+      renderLibrary(); renderPacks(); rebuildAllCards();
+    } });
     library.splice(ti, 1);
     // Retrait SUR PLACE (removeInPlace) : `trackIds`, la liste affichée de l'AdReel ouvert, est la même
     // liste que `ar.trackIds` ; en créer une nouvelle séparait l'écran de la sauvegarde.
