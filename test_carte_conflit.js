@@ -1,4 +1,4 @@
-// Carte de Projet : détecter qu'une autre personne l'a modifiée (audit robustesse I3, migration 20261209010000). Base jetable PGlite.
+// Carte de Projet : détecter qu'une autre personne l'a modifiée (audit robustesse I3, migration 20261209040000). Base jetable PGlite.
 (async () => {
   process.on('unhandledRejection', e => { console.log('FAIL - erreur inattendue : ' + (e && e.message)); process.exit(1); });
   let freshDb;

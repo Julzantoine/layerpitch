@@ -1,4 +1,4 @@
-// Trace « Retiré par le compositeur » (audit robustesse I5, migration 20261209020000) : un morceau ou un pack supprimé reste dans la réserve du
+// Trace « Retiré par le compositeur » (audit robustesse I5, migration 20261209050000) : un morceau ou un pack supprimé reste dans la réserve du
 // Projet, converti en objet « note » marqué retiré (notes et épingles gardées) ; caché tant que le feu vert est fermé. Base jetable PGlite.
 (async () => {
   process.on('unhandledRejection', e => { console.log('FAIL - erreur inattendue : ' + (e && e.message)); process.exit(1); });

@@ -151,7 +151,7 @@
     return { ok: true, blocked: false, retired: data === 'retired', error: null };
   }
 
-  // Combien de Projets contiennent ce morceau ou ce pack (migration 20261209020000) : sert à la question avant suppression. 0 si on ne sait pas.
+  // Combien de Projets contiennent ce morceau ou ce pack (migration 20261209050000) : sert à la question avant suppression. 0 si on ne sait pas.
   async function countProjectsUsing(kind, id) {
     try {
       const { data, error } = await getClient().rpc('my_catalog_item_projects', { p_kind: kind, p_id: id });
