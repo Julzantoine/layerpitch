@@ -1,0 +1,28 @@
+# Tests automatiques (27/10, repris le 9/12) : à chaque envoi sur main et à chaque pull request, une machine de GitHub lance
+# `npm test` (les tests hors base de données, ~280 en décembre). L'envoi lui-même n'attend pas : les tests tournent ensuite, en
+# arrière-plan, et le résultat s'affiche sur GitHub (coche verte ou croix rouge à côté du commit). Compter plusieurs minutes.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Deux envois rapprochés sur la même branche : seul le plus récent compte, le précédent est annulé.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
