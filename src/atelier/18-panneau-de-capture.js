@@ -1017,7 +1017,7 @@ function openCapturePanel(file, opts) {
   const inTuto = typeof atelierParams !== 'undefined' && atelierParams.has('tuto');
   let retryTimer = 0;
   let unsavedBanner = null;
-  const montageUnsaved = () => captureCanSave && !!packId && !inTuto && (!!videoCaptureState || (lastEvents.length > 0 && captureStateKey() !== lastSavedKey));
+  const montageUnsaved = () => captureCanSave && !!packId && !inTuto && (!!videoCaptureState || ((lastEvents.length > 0 || !!savedCaptureId) && captureStateKey() !== lastSavedKey));
   function clearSaveFailure() {
     clearTimeout(retryTimer); retryDelay = SAVE_RETRY_MS;
     if (unsavedBanner) { unsavedBanner.remove(); unsavedBanner = null; }
@@ -1051,7 +1051,8 @@ function openCapturePanel(file, opts) {
   cleanups.push(() => { window.removeEventListener('beforeunload', warnUnsaved); window.removeEventListener('online', onBackOnline); clearSaveFailure(); });
   async function saveCaptureNow() {
     if (autosaveRunning) { try { await autosaveRunning; } catch (e) { /* l'erreur a été montrée ; on réessaie ci-dessous */ } }
-    if (!captureCanSave || !packId || !lastEvents.length) { clearSaveFailure(); return; }
+    // Frise vidée (audit M6) : enregistrée si le montage existe déjà en base, sinon rien à enregistrer.
+    if (!captureCanSave || !packId || (!lastEvents.length && !savedCaptureId)) { clearSaveFailure(); return; }
     const key = captureStateKey();
     if (key === lastSavedKey) { clearSaveFailure(); return; }
     autosaveRunning = (async () => {

@@ -12,9 +12,9 @@
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
 <script src="https://unpkg.com/wasm-media-encoders@0.7.0/dist/umd/WasmMediaEncoder.min.js" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796822562752">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796826781022">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&display=swap">
-<link rel="stylesheet" href="layerpitch-logo.css?v=1796822562752">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1796826781022">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -2762,23 +2762,23 @@
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
 <script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1796822562752"></script>
-<script src="layerpitch-i18n.js?v=1796822562752"></script>
-<script src="layerpitch-import-engine.js?v=1796822562752"></script>
-<script src="layerpitch-appearance.js?v=1796822562752"></script>
-<script src="layerpitch-font-picker.js?v=1796822562752"></script>
-<script src="layerpitch-album-shared.js?v=1796822562752"></script>
-<script src="layerpitch-album-editor.js?v=1796822562752"></script>
-<script src="layerpitch-shell.js?v=1796822562752"></script>
-<script src="layerpitch-social-icons.js?v=1796822562752"></script>
-<script src="layerpitch-notify.js?v=1796822562752"></script>
-<script src="layerpitch-image-resize.js?v=1796822562752"></script>
-<script src="layerpitch-version-check.js?v=1796822562752"></script>
-<script src="layerpitch-guide.js?v=1796822562752"></script>
-<script src="layerpitch-lesson-previews.js?v=1796822562752"></script>
-<script src="layerpitch-help.js?v=1796822562752"></script>
-<script src="player.js?v=1796822562752"></script>
-<script src="layerpitch-review-state.js?v=1796822562752"></script>
+<script src="layerpitch-tuto.js?v=1796826781022"></script>
+<script src="layerpitch-i18n.js?v=1796826781022"></script>
+<script src="layerpitch-import-engine.js?v=1796826781022"></script>
+<script src="layerpitch-appearance.js?v=1796826781022"></script>
+<script src="layerpitch-font-picker.js?v=1796826781022"></script>
+<script src="layerpitch-album-shared.js?v=1796826781022"></script>
+<script src="layerpitch-album-editor.js?v=1796826781022"></script>
+<script src="layerpitch-shell.js?v=1796826781022"></script>
+<script src="layerpitch-social-icons.js?v=1796826781022"></script>
+<script src="layerpitch-notify.js?v=1796826781022"></script>
+<script src="layerpitch-image-resize.js?v=1796826781022"></script>
+<script src="layerpitch-version-check.js?v=1796826781022"></script>
+<script src="layerpitch-guide.js?v=1796826781022"></script>
+<script src="layerpitch-lesson-previews.js?v=1796826781022"></script>
+<script src="layerpitch-help.js?v=1796826781022"></script>
+<script src="player.js?v=1796826781022"></script>
+<script src="layerpitch-review-state.js?v=1796826781022"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -16855,9 +16855,9 @@ async function loadData(silent) {
         sections = (t.sections || []).map(sec => ({
           id: sec.id || genId(), label: sec.label || '', trackId: sec.trackId || null, maxLoops: sec.maxLoops != null ? sec.maxLoops : null,
           switchMode: sec.switchMode || 'end', transitionPoints: sec.transitionPoints || [], fadeSec: sec.fadeSec != null ? sec.fadeSec : 0.5,
-          transition: sec.transition ? { remoteFile: sec.transition.file || null, originalFileName: sec.transition.originalFileName || null, pendingFile: null, bars: sec.transition.bars || null } : null,
+          transition: sec.transition ? { remoteFile: sec.transition.file || null, originalFileName: sec.transition.originalFileName || null, pendingFile: null, gain: sec.transition.gain || 1, bars: sec.transition.bars || null } : null,
           branches: (sec.branches || []).map(b => ({ id: b.id || genId(), targetId: b.targetId || null, label: b.label || '', switchMode: b.switchMode === 'point' ? 'point' : 'end',
-            transition: b.transition ? { remoteFile: b.transition.file || null, originalFileName: b.transition.originalFileName || null, pendingFile: null, bars: b.transition.bars || null } : null })),
+            transition: b.transition ? { remoteFile: b.transition.file || null, originalFileName: b.transition.originalFileName || null, pendingFile: null, gain: b.transition.gain || 1, bars: b.transition.bars || null } : null })),
           defaultNext: sec.defaultNext || null,
           keepIntro: !!sec.keepIntro,
           freeReturn: !!sec.freeReturn,
@@ -16886,13 +16886,13 @@ async function loadData(silent) {
         const migratedPools = [];
         (t.fixedLayers ? t.fixedLayers : (t.fixedLayer ? [t.fixedLayer] : [])).forEach(f => {
           migratedPools.push({ id: genId(), label: f.label || '', avoidImmediateRepeat: true, referencesPoolId: null,
-            alternatives: [{ label: f.label || '', remoteFile: f.file || null, pendingFile: null, gain: f.gain || 1 }] });
+            alternatives: [{ label: f.label || '', remoteFile: f.file || null, originalFileName: f.originalFileName || null, pendingFile: null, gain: f.gain || 1 }] });
         });
         (t.randomGroups || []).forEach(g => {
           migratedPools.push({
             id: g.id || genId(), label: g.label || '', avoidImmediateRepeat: g.avoidImmediateRepeat !== false,
             referencesPoolId: g.referencesGroupId || null,
-            alternatives: (g.alternatives || []).map(a => ({ label: a.label || '', remoteFile: a.file || null, pendingFile: null, gain: a.gain || 1, volumeDb: a.volumeDb || 0 }))
+            alternatives: (g.alternatives || []).map(a => ({ label: a.label || '', remoteFile: a.file || null, originalFileName: a.originalFileName || null, pendingFile: null, gain: a.gain || 1, volumeDb: a.volumeDb || 0 }))
           });
         });
         sections = migratedPools.length ? [{
@@ -16927,9 +16927,9 @@ async function loadData(silent) {
         fx: t.fx || null,
         fxTriggers: (t.fxTriggers || []).map(x => ({ id: x.id, label: x.label || '', target: x.target || null, fx: x.fx || {}, visible: !!x.visible, fadeSec: x.fadeSec != null ? x.fadeSec : null, fadeOutSec: x.fadeOutSec != null ? x.fadeOutSec : null, relations: fxRelationsClean(x.relations), steps: fxStepsClean(x.steps), showEffects: x.showEffects !== false, showIn: x.showIn || undefined, targets: Array.isArray(x.targets) && x.targets.length ? x.targets.map(t => Object.assign({}, t)) : undefined })),
         fxSliders: fxSlidersClean(t.fxSliders),
-        layers: (t.layers || []).map(l => ({ label: l.label, remoteFile: l.file, pendingFile: null, gain: l.gain || 1, duration: l.duration || 0, fx: l.fx || null })),
-        intro: t.intro ? { label: t.intro.label || 'Intro', bars: t.intro.bars || 8, remoteFile: t.intro.file || null, pendingFile: null, gain: t.intro.gain || 1, descriptionFr: t.intro.descriptionFr || '', descriptionEn: t.intro.descriptionEn || '', bpm: t.intro.bpm || null, beatsPerBar: t.intro.beatsPerBar || null, timingOwn: !!t.intro.timingOwn, fx: t.intro.fx || null } : null,
-        outro: t.outro ? { label: t.outro.label || 'Outro', remoteFile: t.outro.file || null, pendingFile: null, gain: t.outro.gain || 1, descriptionFr: t.outro.descriptionFr || '', descriptionEn: t.outro.descriptionEn || '', fx: t.outro.fx || null } : null,
+        layers: (t.layers || []).map(l => ({ label: l.label, remoteFile: l.file, originalFileName: l.originalFileName || null, pendingFile: null, gain: l.gain || 1, duration: l.duration || 0, fx: l.fx || null })),
+        intro: t.intro ? { label: t.intro.label || 'Intro', bars: t.intro.bars || 8, remoteFile: t.intro.file || null, originalFileName: t.intro.originalFileName || null, pendingFile: null, gain: t.intro.gain || 1, descriptionFr: t.intro.descriptionFr || '', descriptionEn: t.intro.descriptionEn || '', bpm: t.intro.bpm || null, beatsPerBar: t.intro.beatsPerBar || null, timingOwn: !!t.intro.timingOwn, fx: t.intro.fx || null } : null,
+        outro: t.outro ? { label: t.outro.label || 'Outro', remoteFile: t.outro.file || null, originalFileName: t.outro.originalFileName || null, pendingFile: null, gain: t.outro.gain || 1, descriptionFr: t.outro.descriptionFr || '', descriptionEn: t.outro.descriptionEn || '', fx: t.outro.fx || null } : null,
         // Migration douce : les morceaux séquentiels publiés avant l'architecture à emplacements avaient un
         // pool de segments plat (un seul groupe, anti-répétition au niveau du morceau) — repris tel quel comme
         // unique emplacement, comportement de lecture strictement identique à avant (même ordre de tirage
@@ -16949,7 +16949,7 @@ async function loadData(silent) {
           fx: sl.fx || null
         })) : ((t.segments && t.segments.length) ? [{
           id: genId(), label: '', avoidImmediateRepeat: t.avoidImmediateRepeat !== false, repeatCount: 1,
-          alternatives: t.segments.map(s => ({ label: s.label || '', bars: s.bars || 8, remoteFile: s.file || null, pendingFile: null, gain: s.gain || 1 }))
+          alternatives: t.segments.map(s => ({ label: s.label || '', bars: s.bars || 8, remoteFile: s.file || null, originalFileName: s.originalFileName || null, pendingFile: null, gain: s.gain || 1 }))
         }] : []),
         // Embranchement-vertical : une entrée par boucle déclarée, id conservé pour que les cibles
         // d'embranchement séquentiel d'autres morceaux (sans rapport ici, mais même principe partout dans
@@ -16986,7 +16986,7 @@ async function loadData(silent) {
               label: l.transition.label || '', durationUnit: l.transition.durationUnit || null,
               bars: l.transition.bars, durationBeats: l.transition.durationBeats, durationSeconds: l.transition.durationSeconds,
               bpm: l.transition.bpm, beatsPerBar: l.transition.beatsPerBar, fadeOutBeat: l.transition.fadeOutBeat, nextInBeat: l.transition.nextInBeat, duration: l.transition.duration,
-              remoteFile: l.transition.file || null, originalFileName: l.transition.originalFileName || null, pendingFile: null,
+              remoteFile: l.transition.file || null, originalFileName: l.transition.originalFileName || null, pendingFile: null, gain: l.transition.gain || 1,
               fx: l.transition.fx || null
             } : null,
             fx: l.fx || null,
@@ -19083,7 +19083,7 @@ function buildDataSnapshot(effectivePlan, publishedAt) {
       // note dans buildPreviewTrackObject, l'index doit rester aligné avec data-loop-idx côté lecteur).
       loops: (t.loops || []).map(l => ({
         id: l.id, label: l.label || '', bars: l.bars || 8, isInitial: !!l.isInitial,
-        file: l.remoteFile || null, localUrl: l.remoteFile ? null : pendingPreviewUrl(l.pendingFile), gain: l.gain || 1,
+        file: l.remoteFile || null, localUrl: l.remoteFile ? null : pendingPreviewUrl(l.pendingFile), originalFileName: l.originalFileName || null, gain: l.gain || 1,
         switchQuantize: l.switchQuantize || 'immediate',
         autoReturnEnabled: !!l.autoReturnEnabled, autoReturnValue: l.autoReturnValue || 4, autoReturnUnit: l.autoReturnUnit || 'bars',
         detourMode: l.detourMode || 'once', endLoopButtonLabel: l.endLoopButtonLabel || '',
@@ -19095,7 +19095,7 @@ function buildDataSnapshot(effectivePlan, publishedAt) {
           label: l.transition.label || '', durationUnit: l.transition.durationUnit || null,
           bars: l.transition.bars, durationBeats: l.transition.durationBeats, durationSeconds: l.transition.durationSeconds,
           bpm: l.transition.bpm, beatsPerBar: l.transition.beatsPerBar, fadeOutBeat: l.transition.fadeOutBeat, nextInBeat: l.transition.nextInBeat, duration: l.transition.duration,
-          file: l.transition.remoteFile || null, localUrl: l.transition.remoteFile ? null : pendingPreviewUrl(l.transition.pendingFile), originalFileName: l.transition.originalFileName || null,
+          file: l.transition.remoteFile || null, localUrl: l.transition.remoteFile ? null : pendingPreviewUrl(l.transition.pendingFile), originalFileName: l.transition.originalFileName || null, gain: l.transition.gain || 1,
           fx: l.transition.fx || null
         } : null,
         fx: l.fx || null,
@@ -19108,9 +19108,9 @@ function buildDataSnapshot(effectivePlan, publishedAt) {
       sections: t.mode === 'hybrid-sequential' ? (t.sections || []).map(sec => ({
         id: sec.id, label: sec.label || '', trackId: sec.trackId || null, maxLoops: sec.maxLoops != null ? sec.maxLoops : null,
         switchMode: sec.switchMode || 'end', transitionPoints: sec.transitionPoints || [], fadeSec: sec.fadeSec != null ? sec.fadeSec : 0.5,
-        transition: (sec.transition && (sec.transition.remoteFile || sec.transition.pendingFile)) ? { file: sec.transition.remoteFile || null, localUrl: sec.transition.remoteFile ? null : pendingPreviewUrl(sec.transition.pendingFile), originalFileName: sec.transition.originalFileName || null, bars: sec.transition.bars || null } : null,
+        transition: (sec.transition && (sec.transition.remoteFile || sec.transition.pendingFile)) ? { file: sec.transition.remoteFile || null, localUrl: sec.transition.remoteFile ? null : pendingPreviewUrl(sec.transition.pendingFile), originalFileName: sec.transition.originalFileName || null, gain: sec.transition.gain || 1, bars: sec.transition.bars || null } : null,
         branches: (sec.branches || []).filter(b => b.targetId).map(b => ({ id: b.id, targetId: b.targetId, label: b.label || '', switchMode: b.switchMode === 'point' ? 'point' : 'end',
-          transition: (b.transition && (b.transition.remoteFile || b.transition.pendingFile)) ? { file: b.transition.remoteFile || null, localUrl: b.transition.remoteFile ? null : pendingPreviewUrl(b.transition.pendingFile), originalFileName: b.transition.originalFileName || null, bars: b.transition.bars || null } : null })),
+          transition: (b.transition && (b.transition.remoteFile || b.transition.pendingFile)) ? { file: b.transition.remoteFile || null, localUrl: b.transition.remoteFile ? null : pendingPreviewUrl(b.transition.pendingFile), originalFileName: b.transition.originalFileName || null, gain: b.transition.gain || 1, bars: b.transition.bars || null } : null })),
         defaultNext: sec.defaultNext || null,
         keepIntro: !!sec.keepIntro,
         freeReturn: !!sec.freeReturn,
@@ -19828,6 +19828,8 @@ async function publishAll() {
     }
   } catch (err) {
     log(tr('errorPrefix', { message: err.message }), 'err');
+    // Visible au-delà du journal (audit M3) : un échec ne doit pas ressembler à un succès.
+    window.LayerPitchNotify.error(tr('publishFailedAlert', { message: err.message }));
   } finally {
     document.getElementById('btnPublish').disabled = false;
   }

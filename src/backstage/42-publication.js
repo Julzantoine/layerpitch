@@ -72,7 +72,7 @@ function buildDataSnapshot(effectivePlan, publishedAt) {
       // note dans buildPreviewTrackObject, l'index doit rester aligné avec data-loop-idx côté lecteur).
       loops: (t.loops || []).map(l => ({
         id: l.id, label: l.label || '', bars: l.bars || 8, isInitial: !!l.isInitial,
-        file: l.remoteFile || null, localUrl: l.remoteFile ? null : pendingPreviewUrl(l.pendingFile), gain: l.gain || 1,
+        file: l.remoteFile || null, localUrl: l.remoteFile ? null : pendingPreviewUrl(l.pendingFile), originalFileName: l.originalFileName || null, gain: l.gain || 1,
         switchQuantize: l.switchQuantize || 'immediate',
         autoReturnEnabled: !!l.autoReturnEnabled, autoReturnValue: l.autoReturnValue || 4, autoReturnUnit: l.autoReturnUnit || 'bars',
         detourMode: l.detourMode || 'once', endLoopButtonLabel: l.endLoopButtonLabel || '',
@@ -84,7 +84,7 @@ function buildDataSnapshot(effectivePlan, publishedAt) {
           label: l.transition.label || '', durationUnit: l.transition.durationUnit || null,
           bars: l.transition.bars, durationBeats: l.transition.durationBeats, durationSeconds: l.transition.durationSeconds,
           bpm: l.transition.bpm, beatsPerBar: l.transition.beatsPerBar, fadeOutBeat: l.transition.fadeOutBeat, nextInBeat: l.transition.nextInBeat, duration: l.transition.duration,
-          file: l.transition.remoteFile || null, localUrl: l.transition.remoteFile ? null : pendingPreviewUrl(l.transition.pendingFile), originalFileName: l.transition.originalFileName || null,
+          file: l.transition.remoteFile || null, localUrl: l.transition.remoteFile ? null : pendingPreviewUrl(l.transition.pendingFile), originalFileName: l.transition.originalFileName || null, gain: l.transition.gain || 1,
           fx: l.transition.fx || null
         } : null,
         fx: l.fx || null,
@@ -97,9 +97,9 @@ function buildDataSnapshot(effectivePlan, publishedAt) {
       sections: t.mode === 'hybrid-sequential' ? (t.sections || []).map(sec => ({
         id: sec.id, label: sec.label || '', trackId: sec.trackId || null, maxLoops: sec.maxLoops != null ? sec.maxLoops : null,
         switchMode: sec.switchMode || 'end', transitionPoints: sec.transitionPoints || [], fadeSec: sec.fadeSec != null ? sec.fadeSec : 0.5,
-        transition: (sec.transition && (sec.transition.remoteFile || sec.transition.pendingFile)) ? { file: sec.transition.remoteFile || null, localUrl: sec.transition.remoteFile ? null : pendingPreviewUrl(sec.transition.pendingFile), originalFileName: sec.transition.originalFileName || null, bars: sec.transition.bars || null } : null,
+        transition: (sec.transition && (sec.transition.remoteFile || sec.transition.pendingFile)) ? { file: sec.transition.remoteFile || null, localUrl: sec.transition.remoteFile ? null : pendingPreviewUrl(sec.transition.pendingFile), originalFileName: sec.transition.originalFileName || null, gain: sec.transition.gain || 1, bars: sec.transition.bars || null } : null,
         branches: (sec.branches || []).filter(b => b.targetId).map(b => ({ id: b.id, targetId: b.targetId, label: b.label || '', switchMode: b.switchMode === 'point' ? 'point' : 'end',
-          transition: (b.transition && (b.transition.remoteFile || b.transition.pendingFile)) ? { file: b.transition.remoteFile || null, localUrl: b.transition.remoteFile ? null : pendingPreviewUrl(b.transition.pendingFile), originalFileName: b.transition.originalFileName || null, bars: b.transition.bars || null } : null })),
+          transition: (b.transition && (b.transition.remoteFile || b.transition.pendingFile)) ? { file: b.transition.remoteFile || null, localUrl: b.transition.remoteFile ? null : pendingPreviewUrl(b.transition.pendingFile), originalFileName: b.transition.originalFileName || null, gain: b.transition.gain || 1, bars: b.transition.bars || null } : null })),
         defaultNext: sec.defaultNext || null,
         keepIntro: !!sec.keepIntro,
         freeReturn: !!sec.freeReturn,
@@ -817,6 +817,8 @@ async function publishAll() {
     }
   } catch (err) {
     log(tr('errorPrefix', { message: err.message }), 'err');
+    // Visible au-delà du journal (audit M3) : un échec ne doit pas ressembler à un succès.
+    window.LayerPitchNotify.error(tr('publishFailedAlert', { message: err.message }));
   } finally {
     document.getElementById('btnPublish').disabled = false;
   }
