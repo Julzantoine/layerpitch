@@ -151,6 +151,14 @@
     return { ok: true, blocked: false, retired: data === 'retired', error: null };
   }
 
+  // Combien de Projets contiennent ce morceau ou ce pack (migration 20261209020000) : sert à la question avant suppression. 0 si on ne sait pas.
+  async function countProjectsUsing(kind, id) {
+    try {
+      const { data, error } = await getClient().rpc('my_catalog_item_projects', { p_kind: kind, p_id: id });
+      return error ? 0 : (Number(data) || 0);
+    } catch (e) { return 0; }
+  }
+
   // Protéger un morceau (fichiers dans le seau privé) ou le rendre public : Edge Function set-track-protection, qui déplace
   // les fichiers puis règle tracks.protected (29/09, migration 20260929050000). Réservé au compositeur du morceau.
   async function setTrackProtected(trackId, isProtected) {
@@ -175,5 +183,5 @@
     return data && data.ok ? { ok: true, files: data.files } : { ok: false, error: (data && data.error) || 'Réponse inattendue.' };
   }
 
-  window.LayerPitchTracks = { syncFolders, copyTrackFiles, setTrackProtected, listTracks, getTrack, upsertTrack, deleteTrack, listTrackFolders, listTracksByIds };
+  window.LayerPitchTracks = { syncFolders, copyTrackFiles, setTrackProtected, listTracks, getTrack, upsertTrack, deleteTrack, countProjectsUsing, listTrackFolders, listTracksByIds };
 })();

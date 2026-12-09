@@ -11,6 +11,9 @@
   .atelier-pack-name { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px; margin: 0 0 4px; }
   .atelier-steps { font-size: 13px; line-height: 1.6; color: var(--text-dim); margin: 0 0 18px; padding-left: 18px; }
   body.atelier-embedded { padding-top: 16px; }
+  /* Montage pas enregistré (audit robustesse I4) : bandeau rouge bien visible, quelle que soit l'étape affichée. */
+  .atelier-unsaved { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 10000; display: flex; gap: 12px; align-items: center; justify-content: center; flex-wrap: wrap; padding: 12px 16px; border-radius: 8px; background: #b3261e; color: #fff; font-size: 13.5px; font-weight: 600; box-shadow: 0 4px 18px rgba(0,0,0,0.35); }
+  .atelier-unsaved button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid #fff; background: transparent; color: #fff; cursor: pointer; }
   /* « Choisir la vidéo » : l'action principale de l'atelier (sur la page pack, c'était un bouton discret réservé au compositeur). */
   #content .video-capture-trigger-btn { margin: 0 0 24px; border: 1px solid var(--accent); background: var(--accent); color: #fff; }
   #content .video-capture-trigger-btn:hover { opacity: 0.9; color: #fff; }

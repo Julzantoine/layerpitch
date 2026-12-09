@@ -11,7 +11,7 @@ const read = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
   // Atelier : enregistrement automatique
   check('atelier : plus de bouton « Sauvegarder » (« Ajouter à la bibliothèque », avec son nom demandé, reste : demande du 06/11)', !/id="videoCaptureSaveBtn"/.test(atelier) && /id="videoCaptureAddToLibraryBtn"/.test(atelier) && /captureExportNamePrompt/.test(atelier));
   check('atelier : toute retouche planifie l\'enregistrement automatique (1,5 s), sans renvoyer ce qui n\'a pas changé',
-    /scheduleAutosave\(\); \/\/ toute retouche/.test(atelier) && /setTimeout\(\(\) => \{ saveCaptureNow\(\)/.test(atelier, 1500) && /if \(key === lastSavedKey\) return;/.test(atelier) && /\}, 1500\);/.test(atelier));
+    /scheduleAutosave\(\); \/\/ toute retouche/.test(atelier) && /setTimeout\(\(\) => \{ saveCaptureNow\(\)/.test(atelier, 1500) && /if \(key === lastSavedKey\) \{ clearSaveFailure\(\); return; \}/.test(atelier) && /\}, 1500\);/.test(atelier));
   check('atelier : titre retouché = enregistrement automatique', /titleInput\.addEventListener\('input', scheduleAutosave\)/.test(atelier));
   check('atelier : prise chargée = rien à enregistrer (clé posée au chargement)', /lastSavedKey = captureStateKey\(\);\s*lastPublishedKey = null;/.test(atelier));
   check('atelier : nouvelle prise = ni enregistrée ni publiée', /lastSavedKey = null; lastPublishedKey = null;/.test(atelier));

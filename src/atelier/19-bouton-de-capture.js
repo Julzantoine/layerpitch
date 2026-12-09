@@ -118,6 +118,8 @@ let openVideoCaptureDialog = () => {};
   // la bibliothèque vidéo du compositeur, la vidéo d'origine présélectionnée si elle s'y trouve.
   openVideoCaptureDialog = async (montageId, opts) => {
     const pickByHand = !!(opts && opts.pick); // « Changer de vidéo » : rien n'est chargé d'office
+    // Panneau ouvert avec une retouche pas encore enregistrée (réseau coupé) : choisir une autre vidéo la perdrait.
+    try { if (window.__lpFlushAutosave) await window.__lpFlushAutosave(); } catch (e) { window.LayerPitchNotify.error(tr('captureUnsavedKeepOpen')); return; }
     pendingMontageId = montageId || window.__lpTutoMontageId || null; // __lpTutoMontageId : leçon « Les pas » (atelier-lecons.js), montage déjà prêt à ouvrir avec la vidéo
     pendingMontage = null;
     montageBaseId = null;

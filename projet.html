@@ -6,8 +6,8 @@
 <title data-i18n="pageTitle">LayerPitch — Projet</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796756013682">
-<link rel="stylesheet" href="player.css?v=1796756013682">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796805719746">
+<link rel="stylesheet" href="player.css?v=1796805719746">
 <style>
   :root {
     --bg: #f5f6f8; --bg-card: #ffffff; --border: #e2e2e6;
@@ -192,6 +192,7 @@
   /* Montages vidéo : un lecteur par ligne, grand (retour Joris : « au moins à cette taille »). */
   .grid.grid-wide { grid-template-columns: minmax(0, 1fr); max-width: 880px; }
   .grid.grid-wide .item { padding: 16px; gap: 10px; }
+  .item.retired { opacity: 0.65; border-style: dashed; }
   .item { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .item.pitch { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
   .item-kind { font-family: var(--font-mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dimmer); }
@@ -283,7 +284,7 @@ body.lp-ui-simple [data-adv] { display: none !important; }
 .lp-adv-hint { margin: 12px 0 4px; font-size: 11px; opacity: .75; }
 .lp-adv-hint .lp-adv-show { background: none; border: 0; padding: 0; margin-left: 4px; font: inherit; color: #2f80c0; cursor: pointer; text-decoration: underline; }
 </style>
-<link rel="stylesheet" href="layerpitch-logo.css?v=1796756013682">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1796805719746">
 </head>
 <body>
 <div class="page">
@@ -292,33 +293,33 @@ body.lp-ui-simple [data-adv] { display: none !important; }
 </div>
 <script src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script src="layerpitch-i18n.js?v=1796756013682"></script>
-<script src="layerpitch-notify.js?v=1796756013682"></script>
-<script src="player.js?v=1796756013682"></script>
-<script src="api/supabase-client.js?v=1796756013682"></script>
-<script src="api/auth.js?v=1796756013682"></script>
-<script src="layerpitch-appearance.js?v=1796756013682"></script>
-<script src="layerpitch-font-picker.js?v=1796756013682"></script>
-<script src="layerpitch-help.js?v=1796756013682"></script>
-<script src="layerpitch-help-engine.js?v=1796756013682"></script>
-<script src="layerpitch-shell.js?v=1796756013682"></script>
-<script src="api/tracks.js?v=1796756013682"></script>
-<script src="api/packs.js?v=1796756013682"></script>
-<script src="api/albums.js?v=1796756013682"></script>
-<script src="api/studio.js?v=1796756013682"></script>
-<script src="api/adreels.js?v=1796756013682"></script>
-<script src="api/demo-client.js?v=1796756013682"></script>
-<script src="api/demo-projects.js?v=1796756013682"></script>
-<script src="layerpitch-tuto.js?v=1796756013682"></script>
-<script src="layerpitch-guide.js?v=1796756013682"></script>
-<script src="layerpitch-lesson-previews.js?v=1796756013682"></script>
-<script src="projet-lecons.js?v=1796756013682"></script>
-<script src="projet-demo-en.js?v=1796756013682"></script>
-<script src="layerpitch-video-versions.js?v=1796756013682"></script>
-<script src="api/projects.js?v=1796756013682"></script>
-<script src="api/sfx.js?v=1796756013682"></script>
-<script src="projet-carte-audio.js?v=1796756013682"></script>
-<script src="projet-carte.js?v=1796756013682"></script>
+<script src="layerpitch-i18n.js?v=1796805719746"></script>
+<script src="layerpitch-notify.js?v=1796805719746"></script>
+<script src="player.js?v=1796805719746"></script>
+<script src="api/supabase-client.js?v=1796805719746"></script>
+<script src="api/auth.js?v=1796805719746"></script>
+<script src="layerpitch-appearance.js?v=1796805719746"></script>
+<script src="layerpitch-font-picker.js?v=1796805719746"></script>
+<script src="layerpitch-help.js?v=1796805719746"></script>
+<script src="layerpitch-help-engine.js?v=1796805719746"></script>
+<script src="layerpitch-shell.js?v=1796805719746"></script>
+<script src="api/tracks.js?v=1796805719746"></script>
+<script src="api/packs.js?v=1796805719746"></script>
+<script src="api/albums.js?v=1796805719746"></script>
+<script src="api/studio.js?v=1796805719746"></script>
+<script src="api/adreels.js?v=1796805719746"></script>
+<script src="api/demo-client.js?v=1796805719746"></script>
+<script src="api/demo-projects.js?v=1796805719746"></script>
+<script src="layerpitch-tuto.js?v=1796805719746"></script>
+<script src="layerpitch-guide.js?v=1796805719746"></script>
+<script src="layerpitch-lesson-previews.js?v=1796805719746"></script>
+<script src="projet-lecons.js?v=1796805719746"></script>
+<script src="projet-demo-en.js?v=1796805719746"></script>
+<script src="layerpitch-video-versions.js?v=1796805719746"></script>
+<script src="api/projects.js?v=1796805719746"></script>
+<script src="api/sfx.js?v=1796805719746"></script>
+<script src="projet-carte-audio.js?v=1796805719746"></script>
+<script src="projet-carte.js?v=1796805719746"></script>
 <script>
 const shellTr = k => (window.LayerPitchShell ? window.LayerPitchShell.tr(k) : k); // libellés de la barre commune
 // projet.html — espace de travail d'un Projet (chantier profils et permissions, étape 5, 28/09 ; cadrage du 11/09 et D35-D39).
@@ -453,7 +454,7 @@ function renderSecNav() {
   const board = S.tab === 'board';
   // Objets de l'onglet, pour les compteurs : le Moodboard compte ses épingles, les autres onglets leurs objets.
   const tabAssets = board ? (S.content.moodboard || []).map(assetById).filter(Boolean)
-    : (S.content.assets || []).filter(a => (S.tab === 'images' && a.kind === 'image') || (S.tab === 'videos' && (a.kind === 'video' || a.kind === 'montage')) || (S.tab === 'music' && (a.kind === 'track' || a.kind === 'audio')));
+    : (S.content.assets || []).filter(a => (S.tab === 'images' && a.kind === 'image') || (S.tab === 'videos' && (a.kind === 'video' || a.kind === 'montage')) || (S.tab === 'music' && (a.kind === 'track' || a.kind === 'audio' || a.retiredAt)));
   const tagCount = id => tabAssets.filter(a => assetSectionIds(a.id).includes(id)).length;
   const noneCount = tabAssets.filter(a => !assetSectionIds(a.id).length).length;
   const picked = S.fTags.size === 1 && S.sel !== 'none' ? secById(S.sel) : null;
@@ -959,7 +960,12 @@ function markProjectSeen(force) {
   if (!force && Date.now() - lastSeenPush < 30000) return;
   lastSeenPush = Date.now(); PJ.markSeen(projectId);
 }
+// Carte de niveau : une retouche part 0,7 s après le geste. Onglet masqué = on l'envoie tout de suite ; fermeture dans ce délai = question
+// du navigateur (audit robustesse I3). Hors démonstration et tutoriel (rien n'y est enregistré).
+const mapUnsaved = () => !DEMO && !TUTO && !!(S.mapView && S.mapView.state && S.mapView.state.dirty);
+window.addEventListener('beforeunload', e => { if (mapUnsaved()) { e.preventDefault(); e.returnValue = ''; } });
 document.addEventListener('visibilitychange', () => {
+  if (document.hidden && mapUnsaved() && S.mapView.flush) Promise.resolve(S.mapView.flush()).catch(() => {});
   if (document.hidden) return markProjectSeen(true);
   markProjectSeen();
   refreshAfterReturn();
@@ -1480,6 +1486,8 @@ function wireComposer(aside) {
 // d'épingles (S.content.moodboard, ordre compris), l'onglet Vidéos montre tous les objets vidéo, d'où qu'ils viennent.
 // Les notes pointent vers l'objet : elles le suivent d'une section à l'autre.
 const assetById = id => (S.content.assets || []).find(a => a.id === id);
+// Nature affichée d'un objet : « Retiré par le compositeur » pour un morceau ou un pack supprimé (trace gardée dans la réserve).
+const assetKindLabel = a => a.retiredAt ? tr('retiredByComposer') : tr('kind_' + a.kind);
 const assetTitle = a => a.title || (a.preview && a.preview.title) || a.trackTitle || a.packTitle || a.albumTitle || a.montageTitle || a.fileName || a.url || '';
 // Tout ce que le Projet lit chez le compositeur (ses packs, morceaux, Sfx, dossiers ; le contenu des packs partagés) est gardé en mémoire
 // pour ne pas tout relire à chaque clic. Quand le contenu a pu changer ailleurs (ajout d'un morceau à un pack dans le Backstage), on
@@ -1729,6 +1737,7 @@ function youtubeId(url) { const m = String(url || '').match(/(?:youtube\.com\/wa
 const MOOD_FILTERS = ['all', 'music', 'images', 'videos', 'links', 'notes'];
 const MUSIC_PROVIDERS = ['soundcloud', 'spotify', 'deezer', 'bandcamp'];
 function moodCategory(a) {
+  if (a.retiredAt) return 'music'; // morceau ou pack supprimé par le compositeur : trace gardée (migration 20261209020000)
   if (a.kind === 'track' || a.kind === 'audio' || a.kind === 'pack') return 'music';
   if (a.kind === 'image') return 'images';
   if (a.kind === 'video' || a.kind === 'montage') return 'videos';
@@ -1757,7 +1766,7 @@ async function setCover(a, fileId, after) {
 }
 async function assetCard(a, pins) {
   const el = document.createElement('div');
-  el.className = 'item' + (a.starred ? ' pitch' : '');
+  el.className = 'item' + (a.starred ? ' pitch' : '') + (a.retiredAt ? ' retired' : '');
   let media = '';
   if (a.kind === 'image') { const u = await fileUrl(a.fileId); media = u ? `<img src="${esc(u)}" alt="">` : ''; }
   if (a.kind === 'audio') { const u = await fileUrl(a.fileId); media = u ? `<audio controls preload="none" src="${esc(u)}"></audio>` : ''; }
@@ -1779,7 +1788,7 @@ async function assetCard(a, pins) {
   const topVisual = coverSrc ? `<div class="item-visual"><img src="${esc(coverSrc)}" alt=""></div>`
     : visual ? `<div class="item-visual">${media}</div>`
     : canCover ? `<div class="item-visual item-ph" aria-hidden="false"><span aria-hidden="true">${MOOD_ICONS[cat]}</span><button class="ph-add" type="button" data-act="cover">${esc(tr('coverAdd'))}</button></div>` : '';
-  el.innerHTML = `${topVisual}<div class="item-kind">${MOOD_ICONS[cat]} ${esc(tr('kind_' + a.kind))} · ${esc(tr('origin_' + a.origin))}${a.starred ? ' · ★ ' + esc(tr('inPitch')) : ''}</div>
+  el.innerHTML = `${topVisual}<div class="item-kind">${MOOD_ICONS[cat]} ${esc(assetKindLabel(a))} · ${esc(tr('origin_' + a.origin))}${a.starred ? ' · ★ ' + esc(tr('inPitch')) : ''}</div>
     <div class="item-title">${esc(assetTitle(a))}</div>
     ${visual ? '' : media}
     ${a.body ? `<div class="item-body">${esc(a.body)}</div>` : ''}
@@ -1788,7 +1797,7 @@ async function assetCard(a, pins) {
       <button class="icon-btn${a.starred ? ' on' : ''}" type="button" data-act="star" title="${esc(tr('pitchToggle'))}">★</button>
       ${pins.length > 1 ? dragHandle() : ''}
       ${secBtn(a)}${S.sections && S.sections.sections.length ? `<button class="icon-btn" type="button" data-act="moodcopy" title="${esc(tr('moodCopy'))}">⎘</button>` : ''}
-      ${['note', 'link', 'image', 'video', 'file', 'audio'].includes(a.kind) ? `<button class="icon-btn" type="button" data-act="edit" title="${esc(tr('edit'))}">✎</button>` : ''}
+      ${['note', 'link', 'image', 'video', 'file', 'audio'].includes(a.kind) && !a.retiredAt ? `<button class="icon-btn" type="button" data-act="edit" title="${esc(tr('edit'))}">✎</button>` : ''}
       <button class="icon-btn" type="button" data-act="notes" title="${esc(tr('notesToggle'))}">💬${a.notes ? ' ' + esc(a.notes) : ''}</button>
       <button class="icon-btn" type="button" data-act="unpin" title="${esc(tr('unpin'))}">⊖</button>
       <button class="icon-btn" type="button" data-act="del" title="${esc(tr('deleteFromProject'))}">✕</button>
@@ -2318,11 +2327,13 @@ async function renderMap(panel) {
     maps: r.data || [], lang: pageLang,
     publication: DEMO ? null : { list: id => PJ.mapPublications(id), publish: (id, label) => PJ.publishMap(id, label), set: (id, label, hidden) => PJ.setMapPublication(id, label, hidden) },
     save: async m => {
-      const res = await PJ.saveMap(projectId, { id: m.id, title: m.title, data: m.data });
-      if (res.error) return { error: res.error };
+      const res = await PJ.saveMap(projectId, { id: m.id, title: m.title, data: m.data, updatedAt: m.updatedAt || undefined });
+      if (res.error) return /map_conflict/.test(res.error) ? { error: res.error, conflict: true } : { error: res.error };
       broadcast('maps');
-      return { id: res.data.id };
+      return { id: res.data.id, updatedAt: res.data.updatedAt };
     },
+    // Carte modifiée par quelqu'un d'autre entre-temps : on relit la carte à jour (la dernière retouche n'a pas été enregistrée).
+    reload: () => { window.LayerPitchNotify.info(tr('map_conflictToast')); renderMap(panel); },
     remove: async m => { const res = await PJ.deleteMap(m.id); if (res.error) return { error: res.error }; broadcast('maps'); return {}; },
   });
 }
@@ -2333,7 +2344,7 @@ async function renderMusic(panel) {
   const shared = S.content.packs || [];
   const albums = S.content.albums || [];
   const studioProject = S.project.ownerKind === 'studio';
-  const musicAssets = forSel((S.content.assets || []).filter(a => a.kind === 'track' || a.kind === 'audio'));
+  const musicAssets = forSel((S.content.assets || []).filter(a => a.kind === 'track' || a.kind === 'audio' || a.retiredAt));
   panel.innerHTML = `<div class="card"><h2>${esc(tr('packsTitle'))}</h2>${shared.length ? '' : `<p class="hint">${esc(tr('packsIntro'))}</p>`}
       ${shared.length ? shared.map(p => `<div class="list-row"><div class="list-main">${esc(p.title)} <span class="pill">${esc(tr('mode_' + p.mode))}</span>
           <span class="meta">· ${esc(tr('sharedBy', { email: p.sharedByEmail || '' }))}</span></div>
@@ -2350,7 +2361,7 @@ async function renderMusic(panel) {
       ${S.myAlbums.filter(m => !albums.some(a => a.albumId === m.id)).length ? `<label>${esc(tr('linkAlbum'))}</label><div class="bar"><select id="myAlbum" style="flex:1 1 200px">${S.myAlbums.filter(m => !albums.some(a => a.albumId === m.id)).map(a => `<option value="${esc(a.id)}">${esc(a.title)}</option>`).join('')}</select><button class="btn" id="linkAlbumBtn" type="button">${esc(tr('link'))}</button></div>` : ''}
       <div class="msg" id="albumMsg"></div></div>
     <div class="card"><h2>${esc(tr('musicAssetsTitle'))}</h2>
-      ${musicAssets.length ? musicAssets.map(a => `<div class="list-row"${S.sections ? ` draggable="true" data-dragasset="${esc(a.id)}"` : ''}><div class="list-main">${esc(assetTitle(a))} <span class="meta">· ${esc(tr('kind_' + a.kind))} · ${esc(tr('noteCount', { n: a.notes }))}</span>${a.pinned ? ` <span class="pill">${esc(tr('pinnedPill'))}</span>` : ''}</div>
+      ${musicAssets.length ? musicAssets.map(a => `<div class="list-row"${S.sections ? ` draggable="true" data-dragasset="${esc(a.id)}"` : ''}><div class="list-main">${esc(assetTitle(a))} <span class="meta">· ${esc(assetKindLabel(a))} · ${esc(tr('noteCount', { n: a.notes }))}</span>${a.pinned ? ` <span class="pill">${esc(tr('pinnedPill'))}</span>` : ''}</div>
           ${secBtn(a, 'btn')}<button class="btn" type="button" data-pin="${esc(a.id)}">${esc(tr(a.pinned ? 'unpin' : 'pinBtn'))}</button></div>`).join('') : `<div class="empty">${esc(tr('musicAssetsNone'))}</div>`}</div>`;
   const share = async mode => {
     if (mode === 'offer' && !(await window.LayerPitchNotify.confirm(tr('offerConfirm'), { okLabel: tr('offerPack') }))) return;
