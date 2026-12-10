@@ -45,7 +45,7 @@
   check('demandes d\'accès : plus de 12 mois sans réponse -> effacées ; récentes ou invitées il y a peu -> gardées',
     (await list(`select email from public.access_requests order by email`)) === 'invitee-recemment@x.test,recente@x.test');
   check('l\'invitation liée à une demande effacée reste (le lien devient vide)', (await q(`select access_request_id from public.invites where email = 'vieille@x.test'`))[0].access_request_id === null);
-  check('invitations : jamais suivie d\'une connexion depuis 12 mois -> effacée ; personne venue ou invitation récente -> gardée',
+  check('invitations de plus de 12 mois sans compte -> effacées ; avec un compte, ou récentes -> gardées',
     (await list(`select email from public.invites order by email`)) === 'pas-encore-venue@x.test,venue-compositeur@x.test,venue-sans-profil@x.test,vieille@x.test');
   check('IP après mot de passe erroné (AdReel) : plus d\'un jour -> effacée, récente -> gardée (le frein continue de compter)', (await list(`select ip from public.ad_reel_access_failures`)) === 'fraiche');
   check('IP après mot de passe erroné (relecture) : idem', (await list(`select ip from public.review_access_failures`)) === 'fraiche');
