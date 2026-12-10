@@ -146,6 +146,9 @@
   .row { display: flex; gap: 12px; }
   .row > div { flex: 1; }
   .hint-inline { color: var(--text-dimmer); font-size: 10px; margin-top: 3px; }
+  .theme-contrast-box { margin-top: 8px; font-size: 12px; line-height: 1.5; }
+  .theme-contrast-box .theme-contrast-warn { color: #c0392b; }
+  .theme-contrast-box .theme-contrast-note { color: var(--text-dim, inherit); }
   [data-role="poolAlternatives"], [data-role="slotAlternatives"], [data-role="staticFileCtrl"], [data-role="modeMaster"] { border-radius: 6px; transition: background 0.15s, outline 0.15s; }
   [data-role="poolAlternatives"]:empty, [data-role="slotAlternatives"]:empty {
     border: 1px dashed #d5d5da; min-height: 44px; display: flex; align-items: center; justify-content: center;

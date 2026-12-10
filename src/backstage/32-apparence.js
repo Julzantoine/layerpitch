@@ -32,7 +32,7 @@ function fillAppearanceFields() {
   const refreshRemoveBg = () => { removeBgBtn.hidden = !(themeBgImagePendingFile || profile.theme.bgImage); };
   wireFileControl(bgImageCtrl, 'image/*',
     () => themeBgImagePendingFile, () => profile.theme.bgImage,
-    f => { themeBgImagePendingFile = f; hasUnsavedEdits = true; refreshRemoveBg(); }, () => profile.theme.bgImageOriginalName);
+    f => { themeBgImagePendingFile = f; hasUnsavedEdits = true; refreshRemoveBg(); themeAutoTextNote = ''; onNewThemeBgImage(f); }, () => profile.theme.bgImageOriginalName);
   refreshRemoveBg();
   removeBgBtn.addEventListener('click', () => {
     if (profile.theme.bgImage) queueR2Delete('images/' + profile.theme.bgImage);
@@ -56,6 +56,8 @@ function fillAppearanceFields() {
   document.getElementById('appSeparatorColor').value = sep.color;
   document.getElementById('appSeparatorThickness').value = sep.thickness;
   renderAppearancePanelForTier();
+  themeAutoTextNote = '';
+  updateThemeContrastWarning(); // contraste des titres et du contenu avec le fond visible, image comprise (32a)
 }
 // Réglage des séparateurs (Starter et au-dessus) : au même niveau que le thème général, jamais par bloc.
 function handleSeparatorFieldChange(field, value) {
