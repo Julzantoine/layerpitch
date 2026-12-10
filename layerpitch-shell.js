@@ -844,7 +844,7 @@
       : ['https://www.layerpitch.com/confidentialite', 'Confidentialité', 'https://www.layerpitch.com/mentions-legales', 'Mentions légales'];
     html += `<div class="lp-nav-foot"><button type="button" id="lpSignOut">${esc(tr('signOut'))}</button><div class="lp-nav-legal"><a href="${legal[0]}" target="_blank" rel="noopener">${legal[1]}</a> · <a href="${legal[2]}" target="_blank" rel="noopener">${legal[3]}</a></div></div>`;
     nav.innerHTML = html;
-    // Jauge de stockage (9/12) : une fine ligne juste sous « Mon compte ».
+    // Jauge de stockage (9/12) : une barre juste sous « Mon compte ».
     const accountLink = nav.querySelector('a.lp-item[data-nav="account"]');
     if (accountLink) {
       const gauge = document.createElement('a');
@@ -874,12 +874,15 @@
   // ouvert (sauf admin), en tutoriel, ou si le serveur ne répond pas. Sert aussi à la barre du Backstage.
   let storagePromise = null;
   const STORAGE_CSS = `
-  .lp-storage { display: block; margin: 0 8px 6px 34px; font-size: 11px; line-height: 1.3; color: var(--text-dim, #5f636b); text-decoration: none; white-space: nowrap; overflow: hidden; }
+  .lp-storage { display: block; margin: 2px 8px 8px; font-size: 11px; line-height: 1.3; color: var(--text-dim, #5f636b); text-decoration: none; white-space: nowrap; overflow: hidden; }
   .lp-storage[hidden] { display: none; }
   .lp-storage:hover { color: var(--text, #24262b); }
-  .lp-storage-bar { display: block; height: 3px; border-radius: 2px; background: var(--border, #e2e2e6); margin-bottom: 3px; overflow: hidden; }
-  .lp-storage-bar i { display: block; height: 100%; background: var(--accent, #2f80c0); }
-  .lp-storage.lp-storage-high .lp-storage-bar i { background: #d0433a; }
+  .lp-storage-bar { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 8px; height: 22px; padding: 0 8px; border-radius: 4px; background: #b5d4f4; color: #042c53; font-weight: 600; overflow: hidden; }
+  .lp-storage-bar i { position: absolute; top: 0; bottom: 0; left: 0; background: #5ea4e8; }
+  .lp-storage-bar span { position: relative; }
+  .lp-storage-detail { display: block; margin-top: 3px; padding: 0 2px; overflow: hidden; text-overflow: ellipsis; }
+  .lp-storage.lp-storage-high .lp-storage-bar { background: #f7c1c1; color: #501313; }
+  .lp-storage.lp-storage-high .lp-storage-bar i { background: #f09595; }
   .lp-sidebar-collapsed .lp-storage { display: none; }`;
   async function storageGauge(el, space) {
     if (!el || isDemo()) return;
@@ -901,8 +904,10 @@
     el.href = withLang('mon-compte.html?section=storage');
     el.title = tr('storage_gaugeTitle');
     el.classList.toggle('lp-storage-high', ratio >= 0.9);
-    el.innerHTML = (limit == null ? '' : `<span class="lp-storage-bar"><i style="width:${Math.round(ratio * 100)}%"></i></span>`)
-      + `<span>${esc(limit == null ? tr('storage_gaugeUnlimited', { used: size(account.usedBytes) }) : tr('storage_gauge', { used: size(account.usedBytes), limit: size(limit) }))}</span>`;
+    // Barre épaisse : « Stockage » à gauche, le pourcentage à droite. Sans limite (admin) : la place utilisée à la place du pourcentage.
+    const percent = Math.round(ratio * 100);
+    el.innerHTML = `<span class="lp-storage-bar">${limit == null ? '' : `<i style="width:${percent}%"></i>`}<span>${esc(tr('storage_gaugeLabel'))}</span><span>${esc(limit == null ? size(account.usedBytes) : tr('storage_gaugePercent', { n: percent }))}</span></span>`
+      + `<span class="lp-storage-detail">${esc(limit == null ? tr('storage_gaugeUnlimited') : tr('storage_gauge', { used: size(account.usedBytes), limit: size(limit) }))}</span>`;
     el.hidden = false;
   }
 
