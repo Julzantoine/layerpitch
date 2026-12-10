@@ -4,7 +4,7 @@
 // Sécurité (audit 16/11, I3) : la bibliothèque d'encodage télécharge son moteur (ogg.wasm) à part, hors du contrôle
 // d'empreinte de la balise <script>. On le télécharge nous-mêmes, on vérifie son empreinte, puis on le lui donne.
 // Version et empreinte à changer EN MÊME TEMPS que la balise de src/backstage/01-tete.html.
-const OGG_WASM_URL = 'https://unpkg.com/wasm-media-encoders@0.7.0/wasm/ogg.wasm';
+const OGG_WASM_URL = './vendor/lib/wasm-media-encoders-ogg@0.7.0.wasm';
 const OGG_WASM_SHA384 = 'ppdbvMbJ0Kpo809cSarkc3X2O26gmL9RXsO8Nd0B/mxVn4pZVoZjjjie2lhcIE8S';
 async function loadVerifiedOggWasm() {
   const res = await fetch(OGG_WASM_URL);

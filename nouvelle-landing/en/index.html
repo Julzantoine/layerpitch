@@ -26,7 +26,7 @@
 if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='night';if(!c&&matchMedia('(prefers-contrast: more)').matches)c='high';
 if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute('data-contrast','high');}catch(e){}})();</script>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=Caveat:wght@700&display=swap');
+  @import url('../fonts/ui.css');
   /* Mise en page : titre + mini-lecteur côte à côte, puis les étapes numérotées dans l'ordre d'usage. Thème clair assumé, couleurs du Backstage. */
   :root {
     color-scheme: light;
@@ -657,7 +657,7 @@ if(t==='night')d.setAttribute('data-theme','night');if(c==='high')d.setAttribute
   .try-more a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
   @media (max-width: 760px) { .try-grid { grid-template-columns: minmax(0,1fr); } .try-card { margin-right: 14px; } }
 </style>
-<link rel="stylesheet" href="../charte.css?v=1796849103145">
+<link rel="stylesheet" href="../charte.css?v=1796901415783">
 <!-- ld:start (généré par scripts/landing-structured-data.js, ne pas modifier à la main) -->
 <script type="application/ld+json">
 {

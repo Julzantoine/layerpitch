@@ -49,7 +49,7 @@ function loadPostgresReadScripts() {
   const v = (document.querySelector('script[src*="layerpitch-i18n.js?v="]') || {}).src;
   const version = v ? new URL(v).searchParams.get('v') : '';
   const srcs = [
-    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js',
+    './vendor/lib/supabase-js@2.119.0.js',
     './api/supabase-client.js', './api/auth.js', './api/tracks.js', './api/packs.js', './api/albums.js',
     './api/collections.js', './api/sfx.js', './api/settings.js', './api/adreels.js', './api/site-data.js',
     './api/subscriptions.js', './api/admin.js', './api/analytics.js', './api/access-requests.js', './api/invites.js',
@@ -63,13 +63,13 @@ function loadPostgresReadScripts() {
   // Le feu vert « public_tutorial » (lecture asynchrone) est lu avant de décider quoi charger.
   postgresReadScriptsLoaded = (tuto ? window.LayerPitchTuto.ready : Promise.resolve()).then(() => {
   const needRealSdk = !tuto || !tutoPublicOpen() || storedSession;
-  const list = (needRealSdk ? srcs : srcs.filter(src => !src.startsWith('http')));
+  const list = (needRealSdk ? srcs : srcs.filter(src => !src.includes('vendor/lib/supabase-js')));
   if (tuto) list.push('./api/demo-client.js');
   return Promise.all(list.map(src => new Promise((resolve, reject) => {
     const s = document.createElement('script');
-    s.src = (src.startsWith('http') || !version) ? src : src + '?v=' + version;
-    // Sécurité (audit 16/11, I3) : empreinte attendue du SDK Supabase (test_cdn_integrity.js vérifie la cohérence).
-    const integrity = { 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js': 'sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O' }[src];
+    s.src = !version ? src : src + '?v=' + version;
+    // Sécurité (audit 16/11, I3) : empreinte attendue du SDK Supabase, désormais servi par LayerPitch (vendor/lib/, audit vie privée 9/12) ; test_cdn_integrity.js vérifie la cohérence.
+    const integrity = { './vendor/lib/supabase-js@2.119.0.js': 'sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O' }[src];
     if (integrity) { s.integrity = integrity; s.crossOrigin = 'anonymous'; }
     s.async = false;
     s.onload = resolve;

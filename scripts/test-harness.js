@@ -34,7 +34,7 @@ function inlineLocalScripts(html, only) {
 async function loadBackstage(opts) {
   opts = opts || {};
   const html = inlineLocalScripts(readLocal('layerpitch-backstage.html')
-    .replace(/<script[^>]*src="https:\/\/unpkg\.com[^"]*"[^>]*><\/script>\s*/g, ''),
+    .replace(/<script[^>]*src="(?:https:\/\/unpkg\.com|vendor\/lib\/)[^"]*"[^>]*><\/script>\s*/g, ''), // bibliothèques lourdes (décodeur/encodeur WASM) : pas utiles aux tests, jamais recopiées
     // layerpitch-appearance.js (apparence commune) , layerpitch-album-shared.js et layerpitch-album-editor.js (éditeurs d'album) : le Backstage en dépend au démarrage, toujours recopiés.
     opts.scripts && opts.scripts.concat('layerpitch-guide.js', 'layerpitch-lesson-previews.js', 'layerpitch-import-engine.js', 'layerpitch-appearance.js', 'layerpitch-album-shared.js', 'layerpitch-album-editor.js'));
   const dom = new JSDOM(html, {

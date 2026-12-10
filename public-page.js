@@ -25,7 +25,7 @@ function lpVersioned(src) {
 // Sécurité (audit 16/11, I3) : empreinte attendue des bibliothèques externes — si le CDN servait un autre fichier,
 // le navigateur refuserait de l'exécuter. À mettre à jour avec la version (test_cdn_integrity.js vérifie la cohérence).
 const LP_CDN_INTEGRITY = {
-  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js': 'sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O',
+  './vendor/lib/supabase-js@2.119.0.js': 'sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O',
 };
 function lpLoadScriptsInOrder(srcs) {
   return Promise.all(srcs.map(src => new Promise((resolve, reject) => {
@@ -49,7 +49,7 @@ function loadPostgresReadScripts() {
     // layerpitch-tuto.js (admins seulement tant que le tutoriel n'est pas ouvert au public). Sans ?tuto : rien ne change.
     const tuto = new URLSearchParams(location.search).has('tuto');
     postgresReadScriptsLoaded = lpLoadScriptsInOrder((tuto ? ['./layerpitch-tuto.js', './api/demo-client.js', './api/auth.js'] : []).concat([
-      'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js',
+      './vendor/lib/supabase-js@2.119.0.js',
       './api/supabase-client.js',
       './api/tracks.js',
       './api/packs.js',
@@ -112,7 +112,8 @@ function injectFontAssets(usedFontValues, customFonts) {
       const family = val.slice(7);
       const link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(family).replace(/%20/g, '+')}:wght@400;500;600;700&display=swap`;
+      // Polices servies par LayerPitch lui-même (audit vie privée du 9/12, I5) : aucune adresse de visiteur envoyée à Google.
+      link.href = '/vendor/fonts/google/' + family.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.css';
       document.head.appendChild(link);
     } else if (val.startsWith('custom:')) {
       const font = (customFonts || []).find(f => f.id === val.slice(7));

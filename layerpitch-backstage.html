@@ -11,10 +11,10 @@
      avant tout autre script ; le paramètre est ensuite retiré de l'adresse, pour qu'un rechargement (bouton FR/EN) ne le réimpose pas.
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
-<script src="https://unpkg.com/wasm-media-encoders@0.7.0/dist/umd/WasmMediaEncoder.min.js" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796849103145">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&display=swap">
-<link rel="stylesheet" href="layerpitch-logo.css?v=1796849103145">
+<script src="vendor/lib/WasmMediaEncoder@0.7.0.min.js?v=1796901415783" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796901415783">
+<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1796901415783">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1796901415783">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -2683,7 +2683,8 @@
       <li><a href="https://github.com/eshaz/wasm-audio-decoders" target="_blank" rel="noopener">wasm-audio-decoders (ogg-vorbis)</a> — <span data-i18n="creditsOgg">lecture des fichiers audio Ogg Vorbis</span> <span class="credits-lic">MIT</span></li>
       <li><a href="https://github.com/arseneyr/wasm-media-encoders" target="_blank" rel="noopener">wasm-media-encoders</a> — <span data-i18n="creditsEncoders">encodage audio MP3 et Ogg Vorbis</span> <span class="credits-lic">MIT</span></li>
       <li><a href="https://stuk.github.io/jszip/" target="_blank" rel="noopener">JSZip</a> — <span data-i18n="creditsJszip">création des archives ZIP</span> <span class="credits-lic">MIT ou GPL-3.0+</span></li>
-      <li>Space Grotesk, Inter, JetBrains Mono — <span data-i18n="creditsFonts">polices de caractères</span> <span class="credits-lic">SIL OFL 1.1</span></li>
+      <li><a href="https://github.com/zhuker/lamejs" target="_blank" rel="noopener">lamejs</a> (d'après <a href="https://lame.sourceforge.io/" target="_blank" rel="noopener">LAME</a>) — <span data-i18n="creditsMp3">encodage audio MP3</span> <span class="credits-lic">LGPL-3.0</span></li>
+      <li>Space Grotesk, Inter, JetBrains Mono, Caveat, Poppins, Sora, Manrope, Playfair Display, Fraunces, DM Serif Display, Spectral, Zilla Slab, IBM Plex Mono — <span data-i18n="creditsFonts">polices de caractères</span> <span class="credits-lic">SIL OFL 1.1</span></li>
     </ul>
     <div class="actions">
       <button class="btn btn-small btn-primary" id="creditsClose" type="button" data-i18n="creditsClose">Fermer</button>
@@ -2729,24 +2730,24 @@
 
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
-<script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1796849103145"></script>
-<script src="layerpitch-i18n.js?v=1796849103145"></script>
-<script src="layerpitch-import-engine.js?v=1796849103145"></script>
-<script src="layerpitch-appearance.js?v=1796849103145"></script>
-<script src="layerpitch-font-picker.js?v=1796849103145"></script>
-<script src="layerpitch-album-shared.js?v=1796849103145"></script>
-<script src="layerpitch-album-editor.js?v=1796849103145"></script>
-<script src="layerpitch-shell.js?v=1796849103145"></script>
-<script src="layerpitch-social-icons.js?v=1796849103145"></script>
-<script src="layerpitch-notify.js?v=1796849103145"></script>
-<script src="layerpitch-image-resize.js?v=1796849103145"></script>
-<script src="layerpitch-version-check.js?v=1796849103145"></script>
-<script src="layerpitch-guide.js?v=1796849103145"></script>
-<script src="layerpitch-lesson-previews.js?v=1796849103145"></script>
-<script src="layerpitch-help.js?v=1796849103145"></script>
-<script src="player.js?v=1796849103145"></script>
-<script src="layerpitch-review-state.js?v=1796849103145"></script>
+<script defer src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1796901415783" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
+<script src="layerpitch-tuto.js?v=1796901415783"></script>
+<script src="layerpitch-i18n.js?v=1796901415783"></script>
+<script src="layerpitch-import-engine.js?v=1796901415783"></script>
+<script src="layerpitch-appearance.js?v=1796901415783"></script>
+<script src="layerpitch-font-picker.js?v=1796901415783"></script>
+<script src="layerpitch-album-shared.js?v=1796901415783"></script>
+<script src="layerpitch-album-editor.js?v=1796901415783"></script>
+<script src="layerpitch-shell.js?v=1796901415783"></script>
+<script src="layerpitch-social-icons.js?v=1796901415783"></script>
+<script src="layerpitch-notify.js?v=1796901415783"></script>
+<script src="layerpitch-image-resize.js?v=1796901415783"></script>
+<script src="layerpitch-version-check.js?v=1796901415783"></script>
+<script src="layerpitch-guide.js?v=1796901415783"></script>
+<script src="layerpitch-lesson-previews.js?v=1796901415783"></script>
+<script src="layerpitch-help.js?v=1796901415783"></script>
+<script src="player.js?v=1796901415783"></script>
+<script src="layerpitch-review-state.js?v=1796901415783"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -2970,7 +2971,7 @@ function loadPostgresReadScripts() {
   const v = (document.querySelector('script[src*="layerpitch-i18n.js?v="]') || {}).src;
   const version = v ? new URL(v).searchParams.get('v') : '';
   const srcs = [
-    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js',
+    './vendor/lib/supabase-js@2.119.0.js',
     './api/supabase-client.js', './api/auth.js', './api/tracks.js', './api/packs.js', './api/albums.js',
     './api/collections.js', './api/sfx.js', './api/settings.js', './api/adreels.js', './api/site-data.js',
     './api/subscriptions.js', './api/admin.js', './api/analytics.js', './api/access-requests.js', './api/invites.js',
@@ -2984,13 +2985,13 @@ function loadPostgresReadScripts() {
   // Le feu vert « public_tutorial » (lecture asynchrone) est lu avant de décider quoi charger.
   postgresReadScriptsLoaded = (tuto ? window.LayerPitchTuto.ready : Promise.resolve()).then(() => {
   const needRealSdk = !tuto || !tutoPublicOpen() || storedSession;
-  const list = (needRealSdk ? srcs : srcs.filter(src => !src.startsWith('http')));
+  const list = (needRealSdk ? srcs : srcs.filter(src => !src.includes('vendor/lib/supabase-js')));
   if (tuto) list.push('./api/demo-client.js');
   return Promise.all(list.map(src => new Promise((resolve, reject) => {
     const s = document.createElement('script');
-    s.src = (src.startsWith('http') || !version) ? src : src + '?v=' + version;
-    // Sécurité (audit 16/11, I3) : empreinte attendue du SDK Supabase (test_cdn_integrity.js vérifie la cohérence).
-    const integrity = { 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js': 'sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O' }[src];
+    s.src = !version ? src : src + '?v=' + version;
+    // Sécurité (audit 16/11, I3) : empreinte attendue du SDK Supabase, désormais servi par LayerPitch (vendor/lib/, audit vie privée 9/12) ; test_cdn_integrity.js vérifie la cohérence.
+    const integrity = { './vendor/lib/supabase-js@2.119.0.js': 'sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O' }[src];
     if (integrity) { s.integrity = integrity; s.crossOrigin = 'anonymous'; }
     s.async = false;
     s.onload = resolve;
@@ -13670,7 +13671,7 @@ function ensureFontPreviewsLoaded() {
   const link = document.createElement('link');
   link.id = 'fontPreviewsLink';
   link.rel = 'stylesheet';
-  link.href = 'https://fonts.googleapis.com/css2?' + GOOGLE_FONTS_PRESET.map(n => 'family=' + n.replace(/ /g, '+')).join('&') + '&display=swap';
+  link.href = 'vendor/fonts/google/presets.css'; // polices servies par LayerPitch (audit vie privée du 9/12, I5) ; contient les familles de GOOGLE_FONTS_PRESET
   document.head.appendChild(link);
 }
 // Polices téléversées : enregistrées comme FontFace sous un nom interne (lp-preview-<id>) pour que leurs
@@ -17550,7 +17551,7 @@ document.getElementById('btnView').addEventListener('click', () => {
 // Sécurité (audit 16/11, I3) : la bibliothèque d'encodage télécharge son moteur (ogg.wasm) à part, hors du contrôle
 // d'empreinte de la balise <script>. On le télécharge nous-mêmes, on vérifie son empreinte, puis on le lui donne.
 // Version et empreinte à changer EN MÊME TEMPS que la balise de src/backstage/01-tete.html.
-const OGG_WASM_URL = 'https://unpkg.com/wasm-media-encoders@0.7.0/wasm/ogg.wasm';
+const OGG_WASM_URL = './vendor/lib/wasm-media-encoders-ogg@0.7.0.wasm';
 const OGG_WASM_SHA384 = 'ppdbvMbJ0Kpo809cSarkc3X2O26gmL9RXsO8Nd0B/mxVn4pZVoZjjjie2lhcIE8S';
 async function loadVerifiedOggWasm() {
   const res = await fetch(OGG_WASM_URL);
@@ -22232,7 +22233,7 @@ function switchEssentialsPath(path) {
  * Entrée « Crédits et licences » du menu du compte (roue dentée) -> fenêtre qui liste les logiciels libres utilisés et leur licence.
  * Visible de tous les comptes (mention de licence : pas une fonctionnalité à griser avant feu vert). La liste est dans le HTML
  * (#creditsModalOverlay, src/backstage/03-ecran-et-scripts.html) ; la mettre à jour quand une bibliothèque est ajoutée ou retirée
- * (vendor/mediabunny, vendor/ffmpeg, scripts chargés par unpkg/jsdelivr). Textes dans layerpitch-i18n.js (clés credits*).
+ * (vendor/mediabunny, vendor/ffmpeg, scripts servis par vendor/lib/ et vendor/fonts/google/). Textes dans layerpitch-i18n.js (clés credits*).
  */
 (function initCreditsModal() {
   const overlay = document.getElementById('creditsModalOverlay');

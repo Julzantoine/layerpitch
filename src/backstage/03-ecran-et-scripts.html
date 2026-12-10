@@ -1074,7 +1074,8 @@
       <li><a href="https://github.com/eshaz/wasm-audio-decoders" target="_blank" rel="noopener">wasm-audio-decoders (ogg-vorbis)</a> — <span data-i18n="creditsOgg">lecture des fichiers audio Ogg Vorbis</span> <span class="credits-lic">MIT</span></li>
       <li><a href="https://github.com/arseneyr/wasm-media-encoders" target="_blank" rel="noopener">wasm-media-encoders</a> — <span data-i18n="creditsEncoders">encodage audio MP3 et Ogg Vorbis</span> <span class="credits-lic">MIT</span></li>
       <li><a href="https://stuk.github.io/jszip/" target="_blank" rel="noopener">JSZip</a> — <span data-i18n="creditsJszip">création des archives ZIP</span> <span class="credits-lic">MIT ou GPL-3.0+</span></li>
-      <li>Space Grotesk, Inter, JetBrains Mono — <span data-i18n="creditsFonts">polices de caractères</span> <span class="credits-lic">SIL OFL 1.1</span></li>
+      <li><a href="https://github.com/zhuker/lamejs" target="_blank" rel="noopener">lamejs</a> (d'après <a href="https://lame.sourceforge.io/" target="_blank" rel="noopener">LAME</a>) — <span data-i18n="creditsMp3">encodage audio MP3</span> <span class="credits-lic">LGPL-3.0</span></li>
+      <li>Space Grotesk, Inter, JetBrains Mono, Caveat, Poppins, Sora, Manrope, Playfair Display, Fraunces, DM Serif Display, Spectral, Zilla Slab, IBM Plex Mono — <span data-i18n="creditsFonts">polices de caractères</span> <span class="credits-lic">SIL OFL 1.1</span></li>
     </ul>
     <div class="actions">
       <button class="btn btn-small btn-primary" id="creditsClose" type="button" data-i18n="creditsClose">Fermer</button>
@@ -1120,22 +1121,22 @@
 
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
-<script defer src="https://unpkg.com/@wasm-audio-decoders/ogg-vorbis@0.1.20/dist/ogg-vorbis-decoder.min.js" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1796849103145"></script>
-<script src="layerpitch-i18n.js?v=1796849103145"></script>
-<script src="layerpitch-import-engine.js?v=1796849103145"></script>
-<script src="layerpitch-appearance.js?v=1796849103145"></script>
-<script src="layerpitch-font-picker.js?v=1796849103145"></script>
-<script src="layerpitch-album-shared.js?v=1796849103145"></script>
-<script src="layerpitch-album-editor.js?v=1796849103145"></script>
-<script src="layerpitch-shell.js?v=1796849103145"></script>
-<script src="layerpitch-social-icons.js?v=1796849103145"></script>
-<script src="layerpitch-notify.js?v=1796849103145"></script>
-<script src="layerpitch-image-resize.js?v=1796849103145"></script>
-<script src="layerpitch-version-check.js?v=1796849103145"></script>
-<script src="layerpitch-guide.js?v=1796849103145"></script>
-<script src="layerpitch-lesson-previews.js?v=1796849103145"></script>
-<script src="layerpitch-help.js?v=1796849103145"></script>
-<script src="player.js?v=1796849103145"></script>
-<script src="layerpitch-review-state.js?v=1796849103145"></script>
+<script defer src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1796901415783" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
+<script src="layerpitch-tuto.js?v=1796901415783"></script>
+<script src="layerpitch-i18n.js?v=1796901415783"></script>
+<script src="layerpitch-import-engine.js?v=1796901415783"></script>
+<script src="layerpitch-appearance.js?v=1796901415783"></script>
+<script src="layerpitch-font-picker.js?v=1796901415783"></script>
+<script src="layerpitch-album-shared.js?v=1796901415783"></script>
+<script src="layerpitch-album-editor.js?v=1796901415783"></script>
+<script src="layerpitch-shell.js?v=1796901415783"></script>
+<script src="layerpitch-social-icons.js?v=1796901415783"></script>
+<script src="layerpitch-notify.js?v=1796901415783"></script>
+<script src="layerpitch-image-resize.js?v=1796901415783"></script>
+<script src="layerpitch-version-check.js?v=1796901415783"></script>
+<script src="layerpitch-guide.js?v=1796901415783"></script>
+<script src="layerpitch-lesson-previews.js?v=1796901415783"></script>
+<script src="layerpitch-help.js?v=1796901415783"></script>
+<script src="player.js?v=1796901415783"></script>
+<script src="layerpitch-review-state.js?v=1796901415783"></script>
 <script>

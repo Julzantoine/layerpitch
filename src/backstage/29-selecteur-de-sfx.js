@@ -512,7 +512,7 @@ function ensureFontPreviewsLoaded() {
   const link = document.createElement('link');
   link.id = 'fontPreviewsLink';
   link.rel = 'stylesheet';
-  link.href = 'https://fonts.googleapis.com/css2?' + GOOGLE_FONTS_PRESET.map(n => 'family=' + n.replace(/ /g, '+')).join('&') + '&display=swap';
+  link.href = 'vendor/fonts/google/presets.css'; // polices servies par LayerPitch (audit vie privée du 9/12, I5) ; contient les familles de GOOGLE_FONTS_PRESET
   document.head.appendChild(link);
 }
 // Polices téléversées : enregistrées comme FontFace sous un nom interne (lp-preview-<id>) pour que leurs
