@@ -38,6 +38,16 @@
   const content = async n => { await as(n); return (await q(`select public.get_project_content($1) as c`, [pid]))[0].c; };
   const find = (c, id) => c.assets.find(a => a.id === id);
 
+  await q(`update public.feature_flags set released = true where key = 'level_map'`);
+  const mapData = refs => ({ nodes: [{ id: 'n1', type: 'start', x: 0, y: 0, sounds: { main: refs.map(id => ({ kind: 'asset', id })) } }], edges: [] });
+  const saveMap = (p, data, id) => val(`select public.save_project_map($1, $2::jsonb)`, [p, JSON.stringify({ id, title: 'Niveau', data })]);
+  const vit = blocks => ({ title: 'OST', published: false, blocks });
+  const saveVit = (p, v) => val(`select public.save_project_vitrine($1, $2::jsonb)`, [p, JSON.stringify(v)]);
+  const refused = async f => { try { await f(); return false; } catch (e) { return /pas dans ce Projet/.test(e.message); } };
+  const mapId = (await saveMap(pid, mapData([a1, a2]))).id;
+  const blocks = [{ id: 't', type: 'tracks', assetIds: [a1, a2] }, { id: 'p', type: 'packs', assetIds: [ap] }];
+  const vid = (await saveVit(pid, vit(blocks))).id;
+
   check('avant suppression : le morceau compte pour 1 Projet', await val(`select public.my_catalog_item_projects('track', 't1')`) === 1);
   check('avant suppression : le pack compte pour 1 Projet', await val(`select public.my_catalog_item_projects('pack', 'pk1')`) === 1);
   await as(2);
@@ -67,10 +77,23 @@
   const rp = (await q(`select kind, retired_kind, pack_id, title from public.project_assets where id = $1`, [ap]))[0];
   check('pack supprimé : trace gardée (titre du Projet conservé)', !!rp && rp.kind === 'note' && rp.retired_kind === 'pack' && rp.pack_id === null && rp.title === 'Mon pack');
 
+  check('carte qui cite le morceau retiré : toujours enregistrable', !!(await saveMap(pid, mapData([a1, a2]), mapId)).id);
+  check('vitrine qui cite le morceau et le pack retirés : toujours enregistrable', !!(await saveVit(pid, Object.assign(vit(blocks), { id: vid, subtitle: 'retouche' }))).id);
+  const shown = (await val(`select public.get_vitrine(p_id => $1)`, [vid])).assets;
+  check('la page de la vitrine ne renvoie rien des objets retirés', !shown[a1] && !shown[ap] && !!shown[a2]);
+  const ghost = U(999);
+  check('carte : une nouvelle référence inconnue reste refusée', await refused(() => saveMap(pid, mapData([a1, ghost]), mapId)));
+  check('vitrine : une nouvelle référence inconnue reste refusée', await refused(() => saveVit(pid, Object.assign(vit([{ id: 't', type: 'tracks', assetIds: [ghost] }]), { id: vid }))));
+  check('vitrine : un objet retiré ne passe pas dans un bloc d’un autre type', await refused(() => saveVit(pid, Object.assign(vit([{ id: 'ph', type: 'photo', assetIds: [a1] }]), { id: vid }))));
+  const other = await val(`select public.create_project('Autre jeu')`);
+  check('un autre Projet ne peut pas citer l’objet retiré', await refused(() => saveMap(other, mapData([a1]))) && await refused(() => saveVit(other, vit(blocks))));
+
   await as(2);
   await q(`select public.delete_project_asset($1)`, [a1]);
   check('un membre peut supprimer la trace', (await q(`select 1 from public.project_assets where id = $1`, [a1])).length === 0);
   check('plus aucun lien vers le morceau ni le pack supprimés', (await q(`select 1 from public.project_assets where track_id = 't1' or pack_id = 'pk1'`)).length === 0);
+
+  check('trace effacée : la carte et la vitrine restent enregistrables', !!(await saveMap(pid, mapData([a1, a2]), mapId)).id && !!(await saveVit(pid, Object.assign(vit(blocks), { id: vid }))).id);
 
   console.log(failures ? failures + ' échec(s)' : 'Tous les tests passent.');
   process.exit(failures ? 1 : 0);
