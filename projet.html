@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="pageTitle">LayerPitch — Projet</title>
-<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1796903629796">
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796903629796">
-<link rel="stylesheet" href="player.css?v=1796903629796">
+<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1796939043026">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796939043026">
+<link rel="stylesheet" href="player.css?v=1796939043026">
 <style>
   :root {
     --bg: #f5f6f8; --bg-card: #ffffff; --border: #e2e2e6;
@@ -77,6 +77,7 @@
   .att-audio { width: 100%; margin-top: 6px; }
   .chip-btn { border: 1px solid var(--border); background: var(--bg-card); border-radius: 999px; padding: 3px 10px; font-size: 12px; cursor: pointer; color: var(--text); margin: 4px 4px 0 0; }
   .chip-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .chip-btn.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
   .new-divider { align-self: stretch; text-align: center; font-size: 11px; color: var(--accent); border-top: 1px solid var(--accent); padding-top: 3px; margin: 4px 0; }
   .rangebar { border-top: 1px dashed var(--border); margin-top: 6px; padding-top: 4px; }
   .range-row { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; font-size: 12px; }
@@ -283,42 +284,42 @@ body.lp-ui-simple [data-adv] { display: none !important; }
 .lp-adv-hint { margin: 12px 0 4px; font-size: 11px; opacity: .75; }
 .lp-adv-hint .lp-adv-show { background: none; border: 0; padding: 0; margin-left: 4px; font: inherit; color: #2f80c0; cursor: pointer; text-decoration: underline; }
 </style>
-<link rel="stylesheet" href="layerpitch-logo.css?v=1796903629796">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1796939043026">
 </head>
 <body>
 <div class="page">
   <div class="top"><div class="presence" id="presence" style="margin-left:auto"></div></div>
   <div id="content"></div>
 </div>
-<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1796903629796" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="vendor/lib/supabase-js@2.119.0.js?v=1796903629796" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script src="layerpitch-i18n.js?v=1796903629796"></script>
-<script src="layerpitch-notify.js?v=1796903629796"></script>
-<script src="player.js?v=1796903629796"></script>
-<script src="api/supabase-client.js?v=1796903629796"></script>
-<script src="api/auth.js?v=1796903629796"></script>
-<script src="layerpitch-appearance.js?v=1796903629796"></script>
-<script src="layerpitch-font-picker.js?v=1796903629796"></script>
-<script src="layerpitch-help.js?v=1796903629796"></script>
-<script src="layerpitch-help-engine.js?v=1796903629796"></script>
-<script src="layerpitch-shell.js?v=1796903629796"></script>
-<script src="api/tracks.js?v=1796903629796"></script>
-<script src="api/packs.js?v=1796903629796"></script>
-<script src="api/albums.js?v=1796903629796"></script>
-<script src="api/studio.js?v=1796903629796"></script>
-<script src="api/adreels.js?v=1796903629796"></script>
-<script src="api/demo-client.js?v=1796903629796"></script>
-<script src="api/demo-projects.js?v=1796903629796"></script>
-<script src="layerpitch-tuto.js?v=1796903629796"></script>
-<script src="layerpitch-guide.js?v=1796903629796"></script>
-<script src="layerpitch-lesson-previews.js?v=1796903629796"></script>
-<script src="projet-lecons.js?v=1796903629796"></script>
-<script src="projet-demo-en.js?v=1796903629796"></script>
-<script src="layerpitch-video-versions.js?v=1796903629796"></script>
-<script src="api/projects.js?v=1796903629796"></script>
-<script src="api/sfx.js?v=1796903629796"></script>
-<script src="projet-carte-audio.js?v=1796903629796"></script>
-<script src="projet-carte.js?v=1796903629796"></script>
+<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1796939043026" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
+<script src="vendor/lib/supabase-js@2.119.0.js?v=1796939043026" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+<script src="layerpitch-i18n.js?v=1796939043026"></script>
+<script src="layerpitch-notify.js?v=1796939043026"></script>
+<script src="player.js?v=1796939043026"></script>
+<script src="api/supabase-client.js?v=1796939043026"></script>
+<script src="api/auth.js?v=1796939043026"></script>
+<script src="layerpitch-appearance.js?v=1796939043026"></script>
+<script src="layerpitch-font-picker.js?v=1796939043026"></script>
+<script src="layerpitch-help.js?v=1796939043026"></script>
+<script src="layerpitch-help-engine.js?v=1796939043026"></script>
+<script src="layerpitch-shell.js?v=1796939043026"></script>
+<script src="api/tracks.js?v=1796939043026"></script>
+<script src="api/packs.js?v=1796939043026"></script>
+<script src="api/albums.js?v=1796939043026"></script>
+<script src="api/studio.js?v=1796939043026"></script>
+<script src="api/adreels.js?v=1796939043026"></script>
+<script src="api/demo-client.js?v=1796939043026"></script>
+<script src="api/demo-projects.js?v=1796939043026"></script>
+<script src="layerpitch-tuto.js?v=1796939043026"></script>
+<script src="layerpitch-guide.js?v=1796939043026"></script>
+<script src="layerpitch-lesson-previews.js?v=1796939043026"></script>
+<script src="projet-lecons.js?v=1796939043026"></script>
+<script src="projet-demo-en.js?v=1796939043026"></script>
+<script src="layerpitch-video-versions.js?v=1796939043026"></script>
+<script src="api/projects.js?v=1796939043026"></script>
+<script src="api/sfx.js?v=1796939043026"></script>
+<script src="projet-carte-audio.js?v=1796939043026"></script>
+<script src="projet-carte.js?v=1796939043026"></script>
 <script>
 const shellTr = k => (window.LayerPitchShell ? window.LayerPitchShell.tr(k) : k); // libellés de la barre commune
 // projet.html — espace de travail d'un Projet (chantier profils et permissions, étape 5, 28/09 ; cadrage du 11/09 et D35-D39).
@@ -453,7 +454,7 @@ function renderSecNav() {
   const board = S.tab === 'board';
   // Objets de l'onglet, pour les compteurs : le Moodboard compte ses épingles, les autres onglets leurs objets.
   const tabAssets = board ? (S.content.moodboard || []).map(assetById).filter(Boolean)
-    : (S.content.assets || []).filter(a => (S.tab === 'images' && a.kind === 'image') || (S.tab === 'videos' && (a.kind === 'video' || a.kind === 'montage')) || (S.tab === 'music' && (a.kind === 'track' || a.kind === 'audio' || a.retiredAt)));
+    : (S.content.assets || []).filter(a => (S.tab === 'images' && a.kind === 'image') || (S.tab === 'videos' && (a.kind === 'video' || a.kind === 'montage')) || (S.tab === 'music' && inMusicTab(a)));
   const tagCount = id => tabAssets.filter(a => assetSectionIds(a.id).includes(id)).length;
   const noneCount = tabAssets.filter(a => !assetSectionIds(a.id).length).length;
   const picked = S.fTags.size === 1 && S.sel !== 'none' ? secById(S.sel) : null;
@@ -1649,9 +1650,11 @@ const PROVIDER_NAMES = { youtube: 'YouTube', vimeo: 'Vimeo', soundcloud: 'SoundC
 S.previewTried = new Set();
 // Objet avec lien d'un service connu mais sans aperçu : on le demande une fois par visite, puis on rafraîchit.
 function requestPreview(a) {
-  if (!a.url || a.preview || S.previewTried.has(a.id) || !PREVIEW_HOSTS.test(a.url)) return;
+  // Échec : redemandé seulement s'il vient d'une ancienne version de link-preview (sans v) ou date de plus d'un jour.
+  const stale = p => p.failed && (Number(p.v || 1) < 2 || !(Date.now() - Date.parse(p.fetchedAt) < 864e5));
+  if (!a.url || (a.preview && !stale(a.preview)) || S.previewTried.has(a.id) || !PREVIEW_HOSTS.test(a.url)) return;
   S.previewTried.add(a.id);
-  PJ.preview(a.id).then(async r => { if (!r.error && r.data && r.data.preview && !r.data.preview.failed) { await reloadContent(); if (S.tab === 'board') renderPanel(); broadcast('content'); } });
+  PJ.preview(a.id).then(async r => { if (!r.error && r.data && r.data.preview && !r.data.preview.failed) { await reloadContent(); if (S.tab === 'board' || S.tab === 'music') renderPanel(); broadcast('content'); } });
 }
 function previewHtml(a) {
   const p = a.preview;
@@ -1735,12 +1738,18 @@ function youtubeId(url) { const m = String(url || '').match(/(?:youtube\.com\/wa
 // Catégories du Moodboard (filtres par icône) : musique, images, vidéos, liens, notes et documents.
 const MOOD_FILTERS = ['all', 'music', 'images', 'videos', 'links', 'notes'];
 const MUSIC_PROVIDERS = ['soundcloud', 'spotify', 'deezer', 'bandcamp'];
+// Lien d'un service de musique : d'après l'aperçu, ou d'après l'adresse tant que l'aperçu manque ou a échoué.
+const MUSIC_LINK_HOSTS = /^https?:\/\/([a-z0-9-]+\.)*(soundcloud\.com|spotify\.com|deezer\.com|deezer\.page\.link|bandcamp\.com)\//i;
+const isMusicLink = a => a.kind === 'link' && ((a.preview && MUSIC_PROVIDERS.includes(a.preview.provider)) || MUSIC_LINK_HOSTS.test(a.url || ''));
+// Onglet Musique : morceaux, fichiers audio, traces de morceaux supprimés ; les liens de musique en plus (admin d'abord, 10/12).
+const musicServiceName = a => PROVIDER_NAMES[(a.preview || {}).provider] || ((String(a.url || '').match(/(soundcloud|spotify|deezer|bandcamp)\./i) || [])[1] || '').replace(/^./, c => c.toUpperCase()).replace('Soundcloud', 'SoundCloud');
+const inMusicTab = a => a.kind === 'track' || a.kind === 'audio' || !!a.retiredAt || (!!S.platformAdmin && isMusicLink(a));
 function moodCategory(a) {
   if (a.retiredAt) return 'music'; // morceau ou pack supprimé par le compositeur : trace gardée (migration 20261209050000)
   if (a.kind === 'track' || a.kind === 'audio' || a.kind === 'pack') return 'music';
   if (a.kind === 'image') return 'images';
   if (a.kind === 'video' || a.kind === 'montage') return 'videos';
-  if (a.kind === 'link') return a.preview && MUSIC_PROVIDERS.includes(a.preview.provider) ? 'music' : a.preview && ['youtube', 'vimeo'].includes(a.preview.provider) ? 'videos' : 'links';
+  if (a.kind === 'link') return isMusicLink(a) ? 'music' : a.preview && ['youtube', 'vimeo'].includes(a.preview.provider) ? 'videos' : 'links';
   return 'notes';
 }
 const MOOD_ICONS = { music: '♪', images: '🖼', videos: '🎬', links: '🔗', notes: '📝' };
@@ -2343,7 +2352,12 @@ async function renderMusic(panel) {
   const shared = S.content.packs || [];
   const albums = S.content.albums || [];
   const studioProject = S.project.ownerKind === 'studio';
-  const musicAssets = forSel((S.content.assets || []).filter(a => a.kind === 'track' || a.kind === 'audio' || a.retiredAt));
+  if (S.platformAdmin === undefined) { try { S.platformAdmin = (await window.LayerPitchSupabaseClient.getClient().rpc('is_admin')).data === true; } catch (e) { S.platformAdmin = false; } }
+  // Tri (10/12, admin tant que pas de feu vert) : tout, la musique du Projet (maison ou LayerPitch), ou les références (origin external).
+  const musicSort = S.platformAdmin ? (S.musicOrigin || 'all') : 'all';
+  const allMusic = forSel((S.content.assets || []).filter(inMusicTab));
+  const musicAssets = allMusic.filter(a => musicSort === 'all' || (musicSort === 'refs' ? a.origin === 'external' : a.origin !== 'external'));
+  const musicSortBar = S.platformAdmin ? `<div class="bar" role="group" aria-label="${esc(tr('musicSortLabel'))}">${['all', 'project', 'refs'].map(k => `<button class="chip-btn${musicSort === k ? ' on' : ''}" type="button" data-musicsort="${k}" aria-pressed="${musicSort === k}">${esc(tr('musicSort_' + k))}</button>`).join('')}</div><p class="hint">${esc(tr('musicAdminHint'))}</p>` : '';
   panel.innerHTML = `<div class="card"><h2>${esc(tr('packsTitle'))}</h2>${shared.length ? '' : `<p class="hint">${esc(tr('packsIntro'))}</p>`}
       ${shared.length ? shared.map(p => `<div class="list-row"><div class="list-main">${esc(p.title)} <span class="pill">${esc(tr('mode_' + p.mode))}</span>
           <span class="meta">· ${esc(tr('sharedBy', { email: p.sharedByEmail || '' }))}</span></div>
@@ -2359,9 +2373,11 @@ async function renderMusic(panel) {
           ${S.myAlbums.some(m => m.id === a.albumId) ? `<button class="btn" type="button" data-unlink="${esc(a.albumId)}">${esc(tr('unlinkAlbum'))}</button>` : ''}</div>`).join('') : `<div class="empty">${esc(tr('noAlbums'))}</div>`}
       ${S.myAlbums.filter(m => !albums.some(a => a.albumId === m.id)).length ? `<label>${esc(tr('linkAlbum'))}</label><div class="bar"><select id="myAlbum" style="flex:1 1 200px">${S.myAlbums.filter(m => !albums.some(a => a.albumId === m.id)).map(a => `<option value="${esc(a.id)}">${esc(a.title)}</option>`).join('')}</select><button class="btn" id="linkAlbumBtn" type="button">${esc(tr('link'))}</button></div>` : ''}
       <div class="msg" id="albumMsg"></div></div>
-    <div class="card"><h2>${esc(tr('musicAssetsTitle'))}</h2>
-      ${musicAssets.length ? musicAssets.map(a => `<div class="list-row"${S.sections ? ` draggable="true" data-dragasset="${esc(a.id)}"` : ''}><div class="list-main">${esc(assetTitle(a))} <span class="meta">· ${esc(assetKindLabel(a))} · ${esc(tr('noteCount', { n: a.notes }))}</span>${a.pinned ? ` <span class="pill">${esc(tr('pinnedPill'))}</span>` : ''}</div>
-          ${secBtn(a, 'btn')}<button class="btn" type="button" data-pin="${esc(a.id)}">${esc(tr(a.pinned ? 'unpin' : 'pinBtn'))}</button></div>`).join('') : `<div class="empty">${esc(tr('musicAssetsNone'))}</div>`}</div>`;
+    <div class="card"><h2>${esc(tr(S.platformAdmin ? 'musicAssetsTitleLinks' : 'musicAssetsTitle'))}</h2>${musicSortBar}
+      ${musicAssets.length ? musicAssets.map(a => `<div class="list-row"${S.sections ? ` draggable="true" data-dragasset="${esc(a.id)}"` : ''}>${a.kind === 'link' ? assetThumbHtml(a) : ''}<div class="list-main">${esc(assetTitle(a))} <span class="meta">· ${esc(assetKindLabel(a))}${S.platformAdmin && a.origin ? ' · ' + esc(tr('origin_' + a.origin)) : ''} · ${esc(tr('noteCount', { n: a.notes }))}</span>${a.pinned ? ` <span class="pill">${esc(tr('pinnedPill'))}</span>` : ''}</div>
+          ${a.kind === 'link' && /^https?:\/\//i.test(a.url || '') ? `<a class="btn" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(tr('openOn', { service: musicServiceName(a) }))} ↗</a>` : ''}${secBtn(a, 'btn')}<button class="btn" type="button" data-pin="${esc(a.id)}">${esc(tr(a.pinned ? 'unpin' : 'pinBtn'))}</button></div>`).join('') : `<div class="empty">${esc(tr(allMusic.length ? 'musicSortNone' : S.platformAdmin ? 'musicAssetsNoneLinks' : 'musicAssetsNone'))}</div>`}</div>`;
+  musicAssets.forEach(requestPreview);
+  panel.querySelectorAll('[data-musicsort]').forEach(b => b.onclick = () => { S.musicOrigin = b.dataset.musicsort; renderMusic(panel); });
   const share = async mode => {
     if (mode === 'offer' && !(await window.LayerPitchNotify.confirm(tr('offerConfirm'), { okLabel: tr('offerPack') }))) return;
     const r = await PJ.sharePack(projectId, $('myPack').value, mode);

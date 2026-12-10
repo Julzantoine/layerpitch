@@ -28,6 +28,9 @@ function corsHeadersFor(req: Request): Record<string, string> {
   };
 }
 
+// À augmenter quand la récupération s'améliore : les échecs plus anciens sont alors retentés sans attendre (2 = liens courts Deezer, 10/12).
+const PREVIEW_VERSION = 2;
+
 type Provider = 'youtube' | 'vimeo' | 'soundcloud' | 'spotify' | 'deezer' | 'bandcamp';
 const OEMBED: Record<Exclude<Provider, 'bandcamp'>, string> = {
   youtube: 'https://www.youtube.com/oembed?format=json&url=',
@@ -84,6 +87,46 @@ async function fetchLimited(url: string, maxBytes: number, accept: string): Prom
   }
 }
 
+// Lien court Deezer (link.deezer.com/s/…, deezer.page.link/…, celui du bouton « Partager ») : l'oEmbed de Deezer le refuse
+// (« Bad Request », constaté le 10/12). On suit ses redirections SANS les laisser sortir des hôtes Deezer, jusqu'à l'adresse
+// longue (www.deezer.com/<type>/<numéro>), lue dans l'en-tête Location ou dans son paramètre dest. null = introuvable.
+const DEEZER_SHORT_HOSTS = new Set(['link.deezer.com', 'deezer.page.link']);
+const DEEZER_CANONICAL = /^https:\/\/(?:www\.)?deezer\.com\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(track|album|playlist|artist|show|episode)\/(\d+)/i;
+function deezerCanonical(u: string): string | null {
+  const m = u.match(DEEZER_CANONICAL);
+  return m ? `https://www.deezer.com/${m[1].toLowerCase()}/${m[2]}` : null;
+}
+async function resolveDeezerShort(url: URL): Promise<string | null> {
+  let current = url.href;
+  for (let hop = 0; hop < 4; hop++) {
+    let next: URL;
+    try { next = new URL(current); } catch (_) { return null; }
+    if (next.protocol !== 'https:' && next.protocol !== 'http:') return null;
+    const direct = deezerCanonical(next.href);
+    if (direct) return direct;
+    for (const key of ['dest', 'awf', 'gwf', 'iwf', 'link']) {
+      const v = next.searchParams.get(key);
+      const found = v ? deezerCanonical(v) : null;
+      if (found) return found;
+    }
+    if (!DEEZER_SHORT_HOSTS.has(next.hostname.toLowerCase())) return null; // jamais d'hôte hors Deezer
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    try {
+      const res = await fetch('https://' + next.hostname.toLowerCase() + next.pathname + next.search, { signal: ctrl.signal, redirect: 'manual', headers: { 'user-agent': 'LayerPitch link preview (+https://layerpitch.com)' } });
+      await res.body?.cancel();
+      const loc = res.headers.get('location');
+      if (!loc) return null;
+      current = new URL(loc, next.href).href;
+    } catch (_) {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  return null;
+}
+
 const httpsOrNull = (u: unknown) => {
   try { const x = new URL(String(u)); return x.protocol === 'https:' ? x.href : null; } catch (_) { return null; }
 };
@@ -106,7 +149,13 @@ async function previewFor(p: Provider, url: URL) {
       embedUrl: id ? `https://bandcamp.com/EmbeddedPlayer/${id[1]}=${id[2]}/size=large/bgcol=ffffff/linkcol=2f80c0/tracklist=false/artwork=small/transparent=true/` : null,
     };
   }
-  const text = await fetchLimited(OEMBED[p] + encodeURIComponent(url.href), 200_000, 'application/json');
+  let target = url.href;
+  if (p === 'deezer' && DEEZER_SHORT_HOSTS.has(url.hostname.toLowerCase())) {
+    const long = await resolveDeezerShort(url);
+    if (!long) return null;
+    target = long;
+  }
+  const text = await fetchLimited(OEMBED[p] + encodeURIComponent(target), 200_000, 'application/json');
   if (!text) return null;
   let o: Record<string, unknown>;
   try { o = JSON.parse(text); } catch (_) { return null; }
@@ -142,7 +191,9 @@ Deno.serve(async (req) => {
     if (accessError) return json({ error: 'Objet introuvable.' }, 404);
 
     // Déjà récupéré il y a moins de 7 jours (1 jour si le service n'avait pas répondu) : on renvoie l'aperçu gardé.
-    const fetchedAt = asset.preview && Date.parse(asset.preview.fetchedAt);
+    // Un échec enregistré par une version plus ancienne de cette fonction est redemandé tout de suite (PREVIEW_VERSION).
+    const oldFailure = asset.preview && asset.preview.failed && Number(asset.preview.v || 1) < PREVIEW_VERSION;
+    const fetchedAt = !oldFailure && asset.preview && Date.parse(asset.preview.fetchedAt);
     const ttl = (asset.preview && asset.preview.failed ? 1 : 7) * 24 * 3600 * 1000;
     if (fetchedAt && Date.now() - fetchedAt < ttl) return json({ ok: true, preview: asset.preview });
 
@@ -156,7 +207,7 @@ Deno.serve(async (req) => {
     const preview = found ? {
       provider, title: found.title, author: found.author, thumbnail: found.thumbnail,
       embedUrl: safeEmbed(provider, found.embedUrl), embedHeight: EMBED_HEIGHT[provider], fetchedAt: new Date().toISOString(),
-    } : { provider, failed: true, fetchedAt: new Date().toISOString() };
+    } : { provider, failed: true, v: PREVIEW_VERSION, fetchedAt: new Date().toISOString() };
     const patch: Record<string, unknown> = { preview };
     if (found && !asset.title && found.title) patch.title = found.title;
     await adminClient.from('project_assets').update(patch).eq('id', asset.id);
