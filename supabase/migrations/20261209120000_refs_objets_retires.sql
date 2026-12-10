@@ -6,7 +6,7 @@
 -- Maintenant : une référence cassée DÉJÀ enregistrée dans le même Projet est tolérée. Une nouvelle référence cassée, ou vers un objet d'un
 -- autre Projet, reste refusée. La page publique d'une vitrine (get_vitrine) ne renvoie rien d'un objet retiré (ni son titre).
 -- Fonctions recopiées de 20261006020000 (validate_map_ref) et 20261118010000 (vitrines) ; seules les lignes ci-dessus changent.
--- À appliquer après 20261209020000 (colonne retired_at).
+-- À appliquer après 20261209050000 (colonne retired_at).
 
 create or replace function public.validate_map_ref(p_project_id uuid, r jsonb)
 returns void
