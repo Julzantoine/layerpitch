@@ -2854,7 +2854,8 @@ function renderMembers(panel) {
         ${m.id && (admin || m.me) ? `<button class="btn danger" type="button" data-act="remove">${esc(tr(m.me ? 'leave' : 'remove'))}</button>` : ''}</div>`).join('')}
     ${admin ? `<label>${esc(tr('inviteLabel'))}</label><div class="bar"><input type="email" id="invEmail" placeholder="${esc(tr('emailPlaceholder'))}" style="flex:1 1 220px"><button class="btn primary" id="invBtn" type="button">${esc(tr('invite'))}</button></div>
       <p class="hint" style="margin-top:6px">${esc(tr('inviteFreeHint'))}</p>` : ''}
-    <div class="msg" id="memMsg"></div></div>`;
+    <div class="msg" id="memMsg"></div></div><div id="transferBox"></div>`;
+  renderTransfer();
   if ($('invBtn')) $('invBtn').onclick = async () => {
     const email = $('invEmail').value.trim(); if (!email) return;
     const r = await PJ.invite(projectId, email, redirect);
@@ -2873,6 +2874,45 @@ function renderMembers(panel) {
       const g = await PJ.get(projectId); if (!g.error) { S.project = g.data; renderMembers(panel); }
     };
   });
+}
+
+// Transfert au studio (11/12, feu vert « project_transfer » pour PROPOSER ; répondre est toujours possible) : sous les Membres.
+// Le compositeur propriétaire choisit un membre ; cette personne accepte (le Projet passe à son studio, créé si besoin) ou refuse.
+async function renderTransfer() {
+  const box = $('transferBox'); if (!box || DEMO || TUTO || !PJ.transferState) return;
+  const r = await PJ.transferState(projectId);
+  if (r.error || !r.data) { box.innerHTML = ''; return; }
+  const t = r.data, pend = t.pending;
+  let html = '';
+  if (pend && pend.mine) {
+    html = `<div class="card"><h2>${esc(tr('transferTitle'))}</h2><p class="hint">${esc(tr('transferOfferedToYou', { email: pend.fromEmail || '' }))}</p>
+      <div class="bar"><button class="btn primary" type="button" id="trAccept">${esc(tr('transferAccept'))}</button>
+      <button class="btn" type="button" id="trDecline">${esc(tr('transferDecline'))}</button></div><div class="msg" id="trMsg"></div></div>`;
+  } else if (t.canOffer) {
+    html = `<div class="card"><h2>${esc(tr('transferTitle'))}</h2><p class="hint">${esc(tr('transferIntro'))}</p>`
+      + (pend ? `<p class="hint">${esc(tr('transferPending', { email: pend.email || '' }))}</p><div class="bar"><button class="btn" type="button" id="trCancel">${esc(tr('transferCancel'))}</button></div>`
+        : (t.candidates || []).length ? `<div class="bar"><select id="trTo" style="flex:1 1 220px">${t.candidates.map(c => `<option value="${esc(c.profileId)}">${esc(c.email)}</option>`).join('')}</select>
+            <button class="btn primary" type="button" id="trOffer">${esc(tr('transferOffer'))}</button></div>`
+        : `<p class="hint">${esc(tr('transferNoCandidate'))}</p>`)
+      + `<div class="msg" id="trMsg"></div></div>`;
+  }
+  box.innerHTML = html;
+  const done = async () => { const g = await PJ.get(projectId); if (!g.error) S.project = g.data; render(); };
+  if ($('trOffer')) $('trOffer').onclick = async () => {
+    const sel = $('trTo'), email = sel.options[sel.selectedIndex].textContent;
+    if (!(await window.LayerPitchNotify.confirm(tr('transferOfferConfirm', { email }), { okLabel: tr('transferOffer') }))) return;
+    const x = await PJ.offerTransfer(projectId, sel.value);
+    if (x.error) return say('trMsg', tr('errorPrefix', { message: x.error }));
+    renderTransfer();
+  };
+  if ($('trCancel')) $('trCancel').onclick = async () => { const x = await PJ.cancelTransfer(projectId); if (x.error) return say('trMsg', tr('errorPrefix', { message: x.error })); renderTransfer(); };
+  if ($('trAccept')) $('trAccept').onclick = async () => {
+    if (!(await window.LayerPitchNotify.confirm(tr('transferAcceptConfirm'), { okLabel: tr('transferAccept') }))) return;
+    const x = await PJ.respondTransfer(projectId, true);
+    if (x.error) return say('trMsg', tr('errorPrefix', { message: x.error }));
+    window.LayerPitchNotify.info(tr('transferDone')); done();
+  };
+  if ($('trDecline')) $('trDecline').onclick = async () => { const x = await PJ.respondTransfer(projectId, false); if (x.error) return say('trMsg', tr('errorPrefix', { message: x.error })); renderTransfer(); };
 }
 
 if (!DEMO && !TUTO && !SOLO_MAP) window.LayerPitchShell && window.LayerPitchShell.mount({ active: 'projects', header: 'headerProject', crumbs: [{ label: shellTr('item_projects'), href: 'projets.html' }, { label: '…' }] });

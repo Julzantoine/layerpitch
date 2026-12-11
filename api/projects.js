@@ -99,6 +99,11 @@
     removeMember: memberId => rpc('remove_project_member', { p_member_id: memberId }),
     myInvitations: () => rpc('my_project_invitations'),
     respondInvitation: (memberId, accept) => rpc('respond_project_invitation', { p_member_id: memberId, p_accept: !!accept }),
+    // Transfert d'un Projet de compositeur à un studio (11/12) : proposé par le compositeur propriétaire, accepté par la personne.
+    transferState: id => rpc('project_transfer_state', { p_project_id: id }),
+    offerTransfer: (id, profileId) => rpc('offer_project_transfer', { p_project_id: id, p_to: profileId }),
+    cancelTransfer: id => rpc('cancel_project_transfer', { p_project_id: id }),
+    respondTransfer: (id, accept) => rpc('respond_project_transfer', { p_project_id: id, p_accept: !!accept }),
     // Discussion, activité, notifications
     messages: (id, before, query) => rpc('list_project_messages', { p_project_id: id, p_before: before || null, p_limit: 50, p_query: query || null }),
     // attachments : [{ fileId, title }] — fichiers déjà envoyés (upload), qui deviennent des objets du Projet (étape 3).

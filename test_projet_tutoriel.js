@@ -181,7 +181,7 @@ const { JSDOM } = require('jsdom');
     check('vitrine.html?tuto : lue depuis le navigateur, ni statistiques ni message envoyé', /TUTO_KEY = 'layerpitch_tuto_vitrine_v1'/.test(vhtml) && /if \(!TUTO\) startVitrineStats/.test(vhtml) && /if \(TUTO\) return \{ ok: true \}/.test(vhtml) && DPr.TUTO_VITRINE_KEY === 'layerpitch_tuto_vitrine_v1');
     const bs = read('src/backstage/43-visite-guidee.js');
     check('page Projets : « leçon suivante » recharge la page (étape « Ouvre le projet ») au lieu de jouer le tchat sur la liste', /startLesson: id => \{\s*if \(\/\\\/projets\(\?:\\\.html\)\?\$\/\.test\(location\.pathname\) && id !== 'pj-create'\) \{ location\.href = '\.\/projets\.html\?tuto&lesson='/.test(read('projet-lecons.js')));
-    check('vitrine : deux leçons en fin de menu, ouvertes à tous depuis l’accord de Protocol Interactive (19/11)', /pj-vitrine', theme: 'preprod', public: true, page: 'projet'/.test(bs) && /pj-vitrine-look', theme: 'preprod', public: true, page: 'projet'/.test(bs));
+    check('vitrine : deux leçons en fin de menu, réservées aux studios depuis le 11/12 (grisées pour les compositeurs)', /pj-vitrine', theme: 'preprod', public: true, studioOnly: true, page: 'projet'/.test(bs) && /pj-vitrine-look', theme: 'preprod', public: true, studioOnly: true, page: 'projet'/.test(bs));
     const pl = read('projet.html');
     check('éditeur de vitrine : le texte des blocs est gardé quand on ajoute un bloc', /collect\(\); syncVitrineBlocks\(panel\);\n    const k = b\.dataset\.addblock/.test(pl));
   }
