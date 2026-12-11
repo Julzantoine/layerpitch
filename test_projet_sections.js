@@ -35,12 +35,10 @@
 
   // Feu vert
   await db.query(`update public.feature_flags set released = false where key = 'project_sections'`);
-  await q(`delete from public.admins`); // 11/12 : sans admin, personne n'a le feu vert (ni le membre, ni le créateur du Projet)
   await as(2);
   check('feu vert fermé : un membre non admin ne voit pas les sections', await fails(`select public.list_project_sections($1)`, [pid], /pas encore ouvertes/));
   check('feu vert fermé : ni ne crée', await fails(`select public.create_project_section($1, 'x')`, [pid], /pas encore ouvertes/));
   await as(1);
-  await q(`insert into public.admins (profile_id) values ($1)`, [U(1)]);
   const niv1 = await sec(pid, 'Niveau 1');
   check('admin : section créée malgré le feu vert fermé', !!niv1);
   await db.query(`update public.feature_flags set released = true where key = 'project_sections'`);
@@ -162,9 +160,7 @@
   check('ne plus suivre', (await val(`select public.section_chat_state($1)`, [pid])).length === 0);
   await db.query(`update public.feature_flags set released = false where key = 'project_sections'`);
   await as(2);
-  await q(`delete from public.admins`); // 11/12 : sans admin, personne n'a le feu vert (ni le membre, ni le créateur du Projet)
   check('feu vert fermé : canal de section fermé aussi', await fails(`select public.list_section_messages($1)`, [chat], /pas encore ouvertes/));
-  await q(`insert into public.admins (profile_id) values ($1)`, [U(1)]);
   await db.query(`update public.feature_flags set released = true where key = 'project_sections'`);
   await as(3);
   check('un intrus ne lit ni n\'écrit dans un canal', await fails(`select public.list_section_messages($1)`, [chat], /introuvable/) && await fails(`select public.post_section_message($1, 'x')`, [chat], /introuvable/));

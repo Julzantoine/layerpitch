@@ -37,12 +37,10 @@
 
   // Feu vert
   await q(`update public.feature_flags set released = false where key = 'project_tasks'`);
-  await q(`delete from public.admins`); // 11/12 : sans admin, personne n'a le feu vert (ni le membre, ni le créateur du Projet)
   await as(2);
   check('feu vert fermé : un membre ne voit pas les tâches', await fails(`select public.list_project_tasks($1)`, [pid], /pas encore ouvertes/));
   check('feu vert fermé : ni n\'en crée', await fails(`select public.create_project_task($1, '{"title":"x"}'::jsonb)`, [pid], /pas encore ouvertes/));
   await as(1);
-  await q(`insert into public.admins (profile_id) values ($1)`, [U(1)]);
   const t0 = await create(pid, { title: 'Tâche de l\'admin' });
   check('admin LayerPitch : tâche créée malgré le feu vert fermé', !!t0);
   await q(`update public.feature_flags set released = true where key = 'project_tasks'`);

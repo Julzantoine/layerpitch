@@ -1,5 +1,5 @@
-// Transfert d'un Projet du compositeur à un studio (migration 20261211040000, 11/12) et studios au plus gros plan en bêta
-// (20261211030000). Base jetable PGlite : proposer, refuser, accepter, quotas, rôles après transfert, stockage qui suit.
+// Transfert d'un Projet du compositeur à un studio (migration 20261211030000, 11/12) et studios au plus gros plan en bêta
+// (20261211020000). Les feux verts s'appliquent sans contournement (« projects », « studio_space »). Base jetable PGlite : proposer, refuser, accepter, quotas, rôles après transfert, stockage qui suit.
 const fs = require('fs');
 const path = require('path');
 
@@ -25,17 +25,21 @@ const path = require('path');
   await mk(2, 'studio@x.test', false);  // invitée, sans studio au départ
   await mk(3, 'equipe@x.test', false);  // membre de l'équipe d'un autre studio (pas propriétaire)
   await mk(4, 'chef@x.test', false);    // propriétaire de ce studio-là
+  await mk(5, 'compo2@x.test', true);   // compositeur ordinaire (pour comparer les plafonds de bêta)
   await q(`insert into public.admins (profile_id) values ($1)`, [U(1)]);
-  await q(`update public.feature_flags set released = false where key in ('projects', 'project_transfer')`);
+  await q(`update public.feature_flags set released = false where key = 'project_transfer'`);
+  await q(`update public.feature_flags set released = true where key in ('projects', 'studio_space')`);
   const otherStudio = await one(`insert into public.studio_profiles (profile_id) values ($1) returning id`, [U(4)]);
   await q(`insert into public.studio_members (studio_id, email, profile_id, status) values ($1, 'equipe@x.test', $2, 'active')`, [otherStudio, U(3)]);
 
   // ---- Bêta : studios au plus gros plan ----
   await q(`update public.beta_program set full_access = true`);
   check('bêta : un studio est au palier AAA', await one(`select plan from public.profile_plan($1, 'studio', false)`, [U(4)]) === 'aaa');
-  check('bêta : Projets de studio illimités (palier, hors feu vert)', await one(`select amount from public.entitlement_unflagged($1, 'studio_projects', false)`, [U(4)]) === null);
-  check('feu vert « projects » fermé : créer reste interdit au studio', await one(`select allowed from public.entitlement($1, 'studio_projects', false)`, [U(4)]) === false);
-  check('bêta : stockage des fichiers du studio gardé à 100 Go', Number(await one(`select amount from public.entitlement_unflagged($1, 'studio_storage_gb', false)`, [U(4)])) === 100);
+  check('bêta : Projets de studio illimités', await one(`select amount from public.entitlement($1, 'studio_projects', false)`, [U(4)]) === null);
+  check('bêta : fichiers du studio à 100 Go, comme le stockage vidéo d’un compositeur Pro', Number(await one(`select amount from public.entitlement($1, 'studio_storage_gb', false)`, [U(4)])) === 100
+    && Number(await one(`select amount from public.entitlement($1, 'video_storage_gb', false)`, [U(1)])) === 100);
+  check('bêta : plafond total de 5 Go, le même pour un studio et un compositeur', Number(await one(`select public.storage_limit_bytes($1, 'studio')`, [U(4)])) === 5 * GB
+    && Number(await one(`select public.storage_limit_bytes($1, 'composer')`, [U(5)])) === 5 * GB);
   check('bêta : un compositeur reste Pro', await one(`select plan from public.profile_plan($1, 'composer', false)`, [U(1)]) === 'pro');
 
   // ---- Mise en place : Projet, invitations, un fichier ----
@@ -86,6 +90,11 @@ const path = require('path');
     && await one(`select count(*)::int from public.studio_profiles where profile_id = $1`, [U(2)]) === 0);
   await q(`update public.beta_program set full_access = true`);
 
+  // ---- Feu vert « studio_space » fermé : le stockage du studio est fermé, le transfert d'un Projet avec fichiers aussi ----
+  await q(`update public.feature_flags set released = false where key = 'studio_space'`);
+  check('studio_space fermé : transfert refusé (pas de stockage pour les fichiers), sans contournement', /ne comprend pas de stockage/.test(await err(`select public.respond_project_transfer($1, true)`, [pid])));
+  await q(`update public.feature_flags set released = true where key = 'studio_space'`);
+
   // ---- Accepter ----
   const sid = await one(`select public.respond_project_transfer($1, true)`, [pid]);
   const proj = (await q(`select * from public.projects where id = $1`, [pid]))[0];
@@ -96,11 +105,13 @@ const path = require('path');
   check('le compositeur reste administrateur', await one(`select public.project_role($1, $2)`, [pid, U(1)]) === 'admin');
   check('l’autre membre garde son accès', await one(`select public.project_role($1, $2)`, [pid, U(3)]) === 'member');
   await as(2);
-  check('feu vert fermé pour elle : elle entre quand même (Projet créé par un compte autorisé)', (await one(`select public.get_project($1)`, [pid])).role === 'admin');
+  check('elle entre dans le Projet reçu en administratrice', (await one(`select public.get_project($1)`, [pid])).role === 'admin');
   check('… et le voit dans sa liste', (await one(`select public.list_my_projects()`)).some(p => p.id === pid));
-  check('… et ne peut toujours pas créer de Projet', !!(await err(`select public.create_project('Autre', '', true)`)));
   check('… et, administratrice du Projet reçu, peut y inviter son équipe (choix assumé)', !(await err(`select public.invite_project_member($1, 'collegue@x.test')`, [pid])));
   check('… et peut déposer un fichier dans le Projet reçu', !(await err(`select public.reserve_project_file($1, 'a.png', 1000)`, [pid])));
+  await q(`update public.feature_flags set released = true where key = 'storage_cap'`);
+  check('plafond de bêta ouvert : au-delà de 5 Go pour le studio, l’envoi est refusé', /storage_full|place/i.test(await err(`insert into public.project_files (project_id, path, mime_type, size_bytes, status) values ($1, 'projects/x/b.png', 'image/png', $2, 'ready')`, [pid, 4 * GB])));
+  await q(`update public.feature_flags set released = false where key = 'storage_cap'`);
   await as(1);
   check('après transfert : plus rien à proposer', (await one(`select public.project_transfer_state($1)`, [pid])).canOffer === false);
   check('le quota du compositeur est libéré', await one(`select count(*)::int from public.projects where owner_kind = 'composer' and owner_profile_id = $1`, [U(1)]) === 0);

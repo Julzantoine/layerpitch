@@ -633,6 +633,8 @@
     (flagsRes.data || []).forEach(f => { flags[f.key] = !!f.allowed; });
     if (!flagsRes.error && window.LayerPitchAppearance && window.LayerPitchAppearance.setCharte) window.LayerPitchAppearance.setCharte(!!flags.charte_jour_nuit); // charte jour / nuit (08/12)
     const ctx = { composerId, studioId, flags, isAdmin: !!adminRes.data, preview, invitations: 0, deletion };
+    // Leçons réservées aux studios (11/12) : le tutoriel (faux compte) relit ce souvenir pour savoir si le vrai compte a un studio.
+    try { localStorage.setItem('lp_has_studio', studioId ? '1' : '0'); } catch (e) { /* stockage indisponible */ }
     // Invitations en attente : pastille sur « Invitations ».
     try { ctx.invitations = await countInvitations(client); } catch (e) { /* compteur facultatif */ }
     return ctx;
@@ -669,8 +671,7 @@
     if (ctx.flags.shop) common.push({ id: 'shop', icon: 'catalog', href: 'shop.html' });
     // Annuaire des compositeurs (23/10) : feu vert « composer_directory » (admin seulement pendant la bêta).
     if (ctx.flags.composer_directory) common.push({ id: 'directory', icon: 'directory', href: 'annuaire.html' });
-    // Invités (11/12) : un membre d'un Projet le retrouve même si le feu vert « projects » est fermé pour son compte.
-    if (ctx.flags.projects || ctx.flags.project_member) common.push({ id: 'projects', icon: 'projects', href: 'projets.html' });
+    if (ctx.flags.projects) common.push({ id: 'projects', icon: 'projects', href: 'projets.html' });
     // Page « Inviter » (17/11) : saisie d'e-mails + choix de la destination (Projet ou équipe studio) ; même feu vert que les Projets.
     if (ctx.flags.projects) common.push({ id: 'inviter', icon: 'inviter', href: 'inviter.html' });
     common.push({ id: 'invitations', icon: 'invitations', href: 'invitation.html', badge: ctx.invitations });

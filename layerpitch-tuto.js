@@ -49,12 +49,20 @@
   // `opts.adminOnly` : page réservée aux admins même quand le tutoriel public est ouvert (leçons « Préproduction » pas encore vérifiées, 26/10).
   // Leçons jouées hors du Backstage et réservées aux admins jusqu'à leur feu vert, quelle que soit la page qui les accueille (05/11 :
   // « Jouer en direct sur une vidéo », sur la page du pack). À retirer de cette liste à l'ouverture de la leçon.
-  const ADMIN_ONLY_LESSONS = ['live-play', 'versioning', 'versioning-adreel', 'versioning-pas', 'pj-annotate', 'pj-vitrine', 'pj-vitrine-look']; // 12/11 : leçons Versioning vidéo refermées le temps de les refaire
+  const ADMIN_ONLY_LESSONS = ['live-play', 'versioning', 'versioning-adreel', 'versioning-pas', 'pj-annotate']; // 12/11 : leçons Versioning vidéo refermées le temps de les refaire
   const lessonAdminOnly = () => ADMIN_ONLY_LESSONS.includes(new URLSearchParams(window.location.search).get('lesson'));
+  // Leçons réservées aux studios (11/12 : les vitrines de Projet sont réservées aux studios). Visibles mais grisées pour les
+  // compositeurs (« Réservé aux studios »). Le tutoriel joue sur un faux compte : on se souvient, dans ce navigateur, si le vrai
+  // compte connecté a un studio (écrit par la barre commune et le Backstage). Pas un contrôle de sécurité : rien n'est enregistré.
+  const STUDIO_ONLY_LESSONS = ['pj-vitrine', 'pj-vitrine-look'];
+  const STUDIO_KEY = 'lp_has_studio';
+  function hasStudio() { try { return localStorage.getItem(STUDIO_KEY) === '1'; } catch (e) { return false; } }
+  function rememberStudio(yes) { try { localStorage.setItem(STUDIO_KEY, yes ? '1' : '0'); } catch (e) { /* stockage indisponible */ } }
+  const lessonStudioOnly = () => STUDIO_ONLY_LESSONS.includes(new URLSearchParams(window.location.search).get('lesson'));
   async function enter(leaveTo, opts) {
     if (!isOn()) return false;
     await ready;
-    if ((!publicOpen() || (opts && opts.adminOnly) || lessonAdminOnly()) && !(await adminGate())) { window.location.replace(leaveTo || window.location.pathname); await new Promise(() => {}); }
+    if ((!publicOpen() || (opts && opts.adminOnly) || lessonAdminOnly() || (lessonStudioOnly() && !hasStudio())) && !(await adminGate())) { window.location.replace(leaveTo || window.location.pathname); await new Promise(() => {}); }
     switchToDemo();
     return true;
   }
@@ -115,5 +123,5 @@
     document.head.appendChild(s);
   }
   loadUmami();
-  window.LayerPitchTuto = { track, ready, publicOpen, isOn, adminGate, accessLevel, switchToDemo, enter, ADMIN_ONLY_LESSONS };
+  window.LayerPitchTuto = { track, ready, publicOpen, isOn, adminGate, accessLevel, switchToDemo, enter, ADMIN_ONLY_LESSONS, STUDIO_ONLY_LESSONS, hasStudio, rememberStudio };
 })();

@@ -231,11 +231,11 @@ async function renderAdminOnlyPanels(session) {
   if (directoryLink) directoryLink.hidden = !flagOpen('composer_directory');
   if (directoryOff) directoryOff.hidden = flagOpen('composer_directory');
   const projectsLink = document.getElementById('accountMenuProjects');
-  if (projectsLink) projectsLink.hidden = !(flagOpen('projects') || flagOpen('project_member')); // invités (11/12)
+  if (projectsLink) projectsLink.hidden = !flagOpen('projects');
   // Navigation commune de la barre (28/09) : Projets selon le feu vert ; rubrique Studio si le compte a un studio
   // (le sien ou celui de son équipe, casquette non masquée par « Voir en tant que ») et que l'espace studio est ouvert.
   const navProjects = document.getElementById('navLinkProjects');
-  if (navProjects) navProjects.hidden = !(flagOpen('projects') || flagOpen('project_member'));
+  if (navProjects) navProjects.hidden = !flagOpen('projects');
   // Shop public (29/09) : lien dans la rubrique Compte, feu vert « shop » (admin seulement pendant la bêta).
   const navShop = document.getElementById('navLinkCatalog');
   if (navShop) navShop.hidden = !flagOpen('shop');
@@ -245,6 +245,7 @@ async function renderAdminOnlyPanels(session) {
   if (window.LayerPitchShell) window.LayerPitchShell.storageGauge(document.getElementById('navStorage'), 'composer');
   if (window.LayerPitchAuth && window.LayerPitchAuth.getMyStudioId) {
     window.LayerPitchAuth.getMyStudioId().then(({ studioId }) => {
+      if (!isTutoMode() && window.LayerPitchTuto && window.LayerPitchTuto.rememberStudio) window.LayerPitchTuto.rememberStudio(!!studioId); // leçons réservées aux studios (11/12)
       const show = !!studioId && flagOpen('studio_space');
       ['navSectionStudio', 'navLinkStudioLibrary', 'navLinkStudioTeam', 'navLinkStudioPlan'].forEach(id => {
         const el = document.getElementById(id); if (el) el.hidden = !show;

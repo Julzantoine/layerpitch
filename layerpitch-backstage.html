@@ -11,10 +11,10 @@
      avant tout autre script ; le paramètre est ensuite retiré de l'adresse, pour qu'un rechargement (bouton FR/EN) ne le réimpose pas.
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
-<script src="vendor/lib/WasmMediaEncoder@0.7.0.min.js?v=1797023803013" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1797023803013">
-<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797023803013">
-<link rel="stylesheet" href="layerpitch-logo.css?v=1797023803013">
+<script src="vendor/lib/WasmMediaEncoder@0.7.0.min.js?v=1797024769957" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="layerpitch-guide.css?v=1797024769957">
+<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797024769957">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1797024769957">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -2735,24 +2735,24 @@
 
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
-<script defer src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797023803013" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1797023803013"></script>
-<script src="layerpitch-i18n.js?v=1797023803013"></script>
-<script src="layerpitch-import-engine.js?v=1797023803013"></script>
-<script src="layerpitch-appearance.js?v=1797023803013"></script>
-<script src="layerpitch-font-picker.js?v=1797023803013"></script>
-<script src="layerpitch-album-shared.js?v=1797023803013"></script>
-<script src="layerpitch-album-editor.js?v=1797023803013"></script>
-<script src="layerpitch-shell.js?v=1797023803013"></script>
-<script src="layerpitch-social-icons.js?v=1797023803013"></script>
-<script src="layerpitch-notify.js?v=1797023803013"></script>
-<script src="layerpitch-image-resize.js?v=1797023803013"></script>
-<script src="layerpitch-version-check.js?v=1797023803013"></script>
-<script src="layerpitch-guide.js?v=1797023803013"></script>
-<script src="layerpitch-lesson-previews.js?v=1797023803013"></script>
-<script src="layerpitch-help.js?v=1797023803013"></script>
-<script src="player.js?v=1797023803013"></script>
-<script src="layerpitch-review-state.js?v=1797023803013"></script>
+<script defer src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797024769957" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
+<script src="layerpitch-tuto.js?v=1797024769957"></script>
+<script src="layerpitch-i18n.js?v=1797024769957"></script>
+<script src="layerpitch-import-engine.js?v=1797024769957"></script>
+<script src="layerpitch-appearance.js?v=1797024769957"></script>
+<script src="layerpitch-font-picker.js?v=1797024769957"></script>
+<script src="layerpitch-album-shared.js?v=1797024769957"></script>
+<script src="layerpitch-album-editor.js?v=1797024769957"></script>
+<script src="layerpitch-shell.js?v=1797024769957"></script>
+<script src="layerpitch-social-icons.js?v=1797024769957"></script>
+<script src="layerpitch-notify.js?v=1797024769957"></script>
+<script src="layerpitch-image-resize.js?v=1797024769957"></script>
+<script src="layerpitch-version-check.js?v=1797024769957"></script>
+<script src="layerpitch-guide.js?v=1797024769957"></script>
+<script src="layerpitch-lesson-previews.js?v=1797024769957"></script>
+<script src="layerpitch-help.js?v=1797024769957"></script>
+<script src="player.js?v=1797024769957"></script>
+<script src="layerpitch-review-state.js?v=1797024769957"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -3259,11 +3259,11 @@ async function renderAdminOnlyPanels(session) {
   if (directoryLink) directoryLink.hidden = !flagOpen('composer_directory');
   if (directoryOff) directoryOff.hidden = flagOpen('composer_directory');
   const projectsLink = document.getElementById('accountMenuProjects');
-  if (projectsLink) projectsLink.hidden = !(flagOpen('projects') || flagOpen('project_member')); // invités (11/12)
+  if (projectsLink) projectsLink.hidden = !flagOpen('projects');
   // Navigation commune de la barre (28/09) : Projets selon le feu vert ; rubrique Studio si le compte a un studio
   // (le sien ou celui de son équipe, casquette non masquée par « Voir en tant que ») et que l'espace studio est ouvert.
   const navProjects = document.getElementById('navLinkProjects');
-  if (navProjects) navProjects.hidden = !(flagOpen('projects') || flagOpen('project_member'));
+  if (navProjects) navProjects.hidden = !flagOpen('projects');
   // Shop public (29/09) : lien dans la rubrique Compte, feu vert « shop » (admin seulement pendant la bêta).
   const navShop = document.getElementById('navLinkCatalog');
   if (navShop) navShop.hidden = !flagOpen('shop');
@@ -3273,6 +3273,7 @@ async function renderAdminOnlyPanels(session) {
   if (window.LayerPitchShell) window.LayerPitchShell.storageGauge(document.getElementById('navStorage'), 'composer');
   if (window.LayerPitchAuth && window.LayerPitchAuth.getMyStudioId) {
     window.LayerPitchAuth.getMyStudioId().then(({ studioId }) => {
+      if (!isTutoMode() && window.LayerPitchTuto && window.LayerPitchTuto.rememberStudio) window.LayerPitchTuto.rememberStudio(!!studioId); // leçons réservées aux studios (11/12)
       const show = !!studioId && flagOpen('studio_space');
       ['navSectionStudio', 'navLinkStudioLibrary', 'navLinkStudioTeam', 'navLinkStudioPlan'].forEach(id => {
         const el = document.getElementById(id); if (el) el.hidden = !show;
@@ -20139,12 +20140,15 @@ function lessonsAccessOpen() { return flagOpen('in_app_lessons'); }
 // avec la mention « le tuto complet nécessite un compte ». Un admin (tutoFullAccess) a tout.
 // Thèmes de leçons ouverts à tous les bêta-testeurs (23/10) : les autres restent grisés (« bientôt »), jouables par les admins seulement.
 // Pour débloquer un thème (par exemple « pitch », quand les leçons AdReel seront refaites) : l'ajouter à cette liste.
-const LESSON_THEMES_OPEN = ['engine', 'pitch', 'preprod']; // 'preprod' (leçons Projet sur « Dernier Étage ») refermé le 19/11, rouvert au public le 11/12 à sa demande (Versioning vidéo, annotations et vitrines restent admin : adminOnly)
+const LESSON_THEMES_OPEN = ['engine', 'pitch', 'preprod']; // 'preprod' (leçons Projet sur « Dernier Étage ») refermé le 19/11, rouvert au public le 11/12 à sa demande (Versioning vidéo et annotations restent admin : adminOnly ; vitrines grisées « Réservé aux studios » pour les compositeurs : studioOnly)
 // `adminOnly` (sur une leçon) : réservée aux admins même dans un thème ouvert, le temps que sa fonction ait son feu vert (leçon « hybrid »).
 // Leçons ouvertes une par une alors que leur thème reste fermé (03/12 : la balade dans la carte, liée depuis la page Tutoriels du site).
 const LESSONS_OPEN_ALONE = ['pj-map-walk'];
 function lessonOpenToMe(lesson) { return !lesson || (((LESSON_THEMES_OPEN.includes(lesson.theme) || LESSONS_OPEN_ALONE.includes(lesson.id)) && !lesson.adminOnly) || (isTutoMode() ? tutoFullAccess : currentUserIsAdmin)); }
-function lessonPlayable(lesson) { return lessonOpenToMe(lesson) && (!isTutoMode() || tutoFullAccess || lessonIsPublic(lesson)); }
+// `studioOnly` (11/12) : leçon visible mais grisée « Réservé aux studios » pour un compte sans studio (vitrines de Projet). Un admin a tout.
+function hasStudioAccount() { return !!(window.LayerPitchTuto && window.LayerPitchTuto.hasStudio && window.LayerPitchTuto.hasStudio()); }
+function lessonStudioLocked(lesson) { return !!(lesson && lesson.studioOnly) && !hasStudioAccount() && !(isTutoMode() ? tutoFullAccess : currentUserIsAdmin); }
+function lessonPlayable(lesson) { return lessonOpenToMe(lesson) && !lessonStudioLocked(lesson) && (!isTutoMode() || tutoFullAccess || lessonIsPublic(lesson)); }
 // URL de chaque fichier d'exemple (nom de fichier -> URL), à renseigner quand les fichiers seront en ligne (stockage
 // des médias, avec CORS ouvert à l'origine du Backstage). Tant qu'un nom manque, le bouton « Utiliser » n'apparaît pas.
 const LESSON_SAMPLE_URLS = {
@@ -21418,8 +21422,8 @@ const LESSONS = [
   { id: 'pj-annotate', theme: 'preprod', public: true, adminOnly: true, page: 'projet', titleKey: 'plAnnTitle', descKey: 'plAnnDesc', steps: preprodEntrySteps('pj-annotate', 'plEntryIntroText') },
   // Vitrine (02/11), tout à la fin : la construire, puis son apparence (projet-lecons.js). Ouvertes à tous le 19/11 (accord de Protocol Interactive
   // reçu pour les images de « Something Is Wrong » : media.layerpitch.com/tuto/, captures PNG).
-  { id: 'pj-vitrine', theme: 'preprod', public: true, adminOnly: true, page: 'projet', titleKey: 'plVitTitle', descKey: 'plVitDesc', steps: preprodEntrySteps('pj-vitrine', 'plEntryIntroText') },
-  { id: 'pj-vitrine-look', theme: 'preprod', public: true, adminOnly: true, page: 'projet', titleKey: 'plLookTitle', descKey: 'plLookDesc', steps: preprodEntrySteps('pj-vitrine-look', 'plEntryIntroText') },
+  { id: 'pj-vitrine', theme: 'preprod', public: true, studioOnly: true, page: 'projet', titleKey: 'plVitTitle', descKey: 'plVitDesc', steps: preprodEntrySteps('pj-vitrine', 'plEntryIntroText') },
+  { id: 'pj-vitrine-look', theme: 'preprod', public: true, studioOnly: true, page: 'projet', titleKey: 'plLookTitle', descKey: 'plLookDesc', steps: preprodEntrySteps('pj-vitrine-look', 'plEntryIntroText') },
 ];
 // 2e bulle de chaque leçon (02/11) : « Ce qu’on va construire », le schéma du résultat final (layerpitch-lesson-previews.js), juste après l’accueil.
 // Les leçons « Préproduction » l’ont sur la page du Projet (projet-lecons.js) ; la leçon hybride a déjà sa carte (lhMapPreviewHtml).
@@ -21434,7 +21438,7 @@ function tourAlreadyDone() { try { return localStorage.getItem(TOUR_DONE_STORAGE
 function lessonsDone() { try { return JSON.parse(localStorage.getItem(LESSONS_DONE_STORAGE) || '{}') || {}; } catch (e) { return {}; } }
 // Leçons à faire (23/10) : celles ouvertes à tous, disponibles, pas encore terminées dans ce navigateur. Tant qu'il en reste, la pastille
 // de l'icône « Tutoriel » ne disparaît pas ; chacune a aussi sa propre pastille dans le menu.
-function lessonAvailable(l) { return lessonOpenToMe(l) && LESSON_THEMES_OPEN.includes(l.theme) && !l.soon && !l.adminOnly && !(l.needs && !flagOpen(l.needs)); } // pastilles : leçons ouvertes à tous seulement
+function lessonAvailable(l) { return lessonOpenToMe(l) && !(l.studioOnly && !hasStudioAccount()) && LESSON_THEMES_OPEN.includes(l.theme) && !l.soon && !l.adminOnly && !(l.needs && !flagOpen(l.needs)); } // pastilles : leçons ouvertes à tous seulement
 function lessonsToDo() { const done = lessonsDone(); return LESSONS.filter(l => lessonAvailable(l) && !done[l.id]); }
 function syncTutorialBadge() {
   const badge = document.getElementById('tutorialMenuBadge');
@@ -21631,8 +21635,8 @@ function renderTutorialMenu() {
       const toDoBadge = toDo ? ` <span class="tutorial-section-badge" title="${escapeAttr(tr('tutorialToDoBadge'))}" aria-label="${escapeAttr(tr('tutorialToDoBadge'))}">${toDo}</span>` : '';
       return `<button type="button" class="tutorial-menu-section" data-fold-theme="${th.id}" aria-expanded="${!folded}"><span class="tutorial-menu-section-text"><strong>${escapeHtml(thMain)}${toDoBadge}</strong>${thRest.length ? `<small>${escapeHtml(capitalizeFirst(thRest.join(' : ')))}</small>` : ''}</span><svg class="tutorial-menu-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="tutorial-menu-group"${folded ? ' hidden' : ''}>` + (items.length ? items.map(l => `
       <button class="account-menu-item tutorial-menu-lesson" type="button" data-tutorial="${l.id}" ${(l.soon || !lessonPlayable(l) || (l.needs && !flagOpen(l.needs))) ? 'disabled' : ''}>
-        <span class="account-menu-item-label"><span class="tutorial-menu-text"><b>${escapeHtml(tr(l.titleKey))}</b><small>${escapeHtml(!lessonOpenToMe(l) || lessonPlayable(l) ? tr(l.descKey) : tr('tutoNeedsAccount'))}</small></span></span>
-        ${!lessonOpenToMe(l) ? `<span class="nav-badge">${escapeHtml(tr('comingSoonBadge'))}</span>` : !lessonPlayable(l) ? `<span class="nav-badge">${escapeHtml(tr('tutoAccountBadge'))}</span>` : (l.soon || (l.needs && !flagOpen(l.needs))) ? `<span class="nav-badge">${escapeHtml(tr('comingSoonBadge'))}</span>` : (done[l.id] ? tick : (lessonAvailable(l) ? `<span class="tutorial-todo-dot" title="${escapeAttr(tr('tutorialToDoBadge'))}" aria-label="${escapeAttr(tr('tutorialToDoBadge'))}"></span>` : ''))}
+        <span class="account-menu-item-label"><span class="tutorial-menu-text"><b>${escapeHtml(tr(l.titleKey))}</b><small>${escapeHtml(!lessonOpenToMe(l) || lessonPlayable(l) || lessonStudioLocked(l) ? tr(l.descKey) : tr('tutoNeedsAccount'))}</small></span></span>
+        ${!lessonOpenToMe(l) ? `<span class="nav-badge">${escapeHtml(tr('comingSoonBadge'))}</span>` : lessonStudioLocked(l) ? `<span class="nav-badge">${escapeHtml(tr('tutoStudioOnlyBadge'))}</span>` : !lessonPlayable(l) ? `<span class="nav-badge">${escapeHtml(tr('tutoAccountBadge'))}</span>` : (l.soon || (l.needs && !flagOpen(l.needs))) ? `<span class="nav-badge">${escapeHtml(tr('comingSoonBadge'))}</span>` : (done[l.id] ? tick : (lessonAvailable(l) ? `<span class="tutorial-todo-dot" title="${escapeAttr(tr('tutorialToDoBadge'))}" aria-label="${escapeAttr(tr('tutorialToDoBadge'))}"></span>` : ''))}
       </button>`).join('') : `<div class="tutorial-menu-empty">${escapeHtml(tr('lessonThemeSoon'))}</div>`) + '</div>';
     }).join('')}`;
   syncTutorialBadge();
