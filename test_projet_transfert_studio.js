@@ -1,5 +1,5 @@
-// Transfert d'un Projet du compositeur à un studio (migration 20261211030000, 11/12) et studios au plus gros plan en bêta
-// (20261211020000). Base jetable PGlite : proposer, refuser, accepter, quotas, rôles après transfert, stockage qui suit.
+// Transfert d'un Projet du compositeur à un studio (migration 20261211040000, 11/12) et studios au plus gros plan en bêta
+// (20261211030000). Base jetable PGlite : proposer, refuser, accepter, quotas, rôles après transfert, stockage qui suit.
 const fs = require('fs');
 const path = require('path');
 

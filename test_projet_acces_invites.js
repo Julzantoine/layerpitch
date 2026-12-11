@@ -1,4 +1,4 @@
-// Accès des invités aux Projets (migration 20261211010000, 11/12) : une personne invitée retrouve le Projet dans sa liste,
+// Accès des invités aux Projets (migration 20261211020000, 11/12) : une personne invitée retrouve le Projet dans sa liste,
 // son Accueil et son menu même quand le feu vert « projects » est fermé pour son compte ; créer ou inviter reste fermé.
 // Base jetable PGlite + garde-fous sur les pages.
 const fs = require('fs');
