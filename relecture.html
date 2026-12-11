@@ -90,12 +90,12 @@
 </head>
 <body>
 <div class="page" id="page"><div class="empty">…</div></div>
-<script src="vendor/lib/supabase-js@2.119.0.js?v=1797030772507" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script defer src="layerpitch-legal-links.js?v=1797030772507"></script>
-<script src="layerpitch-i18n.js?v=1797030772507"></script>
-<script src="api/supabase-client.js?v=1797030772507"></script>
-<script src="layerpitch-video-versions.js?v=1797030772507"></script>
-<script src="layerpitch-review-state.js?v=1797030772507"></script>
+<script src="vendor/lib/supabase-js@2.119.0.js?v=1797032962535" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+<script defer src="layerpitch-legal-links.js?v=1797032962535"></script>
+<script src="layerpitch-i18n.js?v=1797032962535"></script>
+<script src="api/supabase-client.js?v=1797032962535"></script>
+<script src="layerpitch-video-versions.js?v=1797032962535"></script>
+<script src="layerpitch-review-state.js?v=1797032962535"></script>
 <script>
 // relecture.html — page de relecture d'un montage vidéo pour un CLIENT, sans compte (9/11/2026, idée Pibox ; décisions de Jules-Antoine :
 // un lien par montage, tout porteur du lien peut commenter en donnant un prénom, le client peut valider ou demander des modifs).
@@ -188,18 +188,24 @@ function askPassword(msg) {
   });
 }
 
+// Message à la place de la page. Une panne (réseau, serveur, lecteur) a son propre texte : « lien plus actif » est réservé à un lien
+// réellement refusé. La cause technique va dans la console.
+function unavailable(key, err) {
+  if (err) console.error('relecture :', key, err);
+  root.innerHTML = `<div class="empty">${esc(tr(key || 'reviewUnavailable'))}</div>`;
+}
+
 async function start() {
   document.title = 'LayerPitch';
-  const unavailable = key => { root.innerHTML = `<div class="empty">${esc(tr(key || 'reviewUnavailable'))}</div>`; };
   if (!SLUG) { unavailable(); return; }
   let access = null;
   try { access = await rpc('get_review_access', { p_slug: SLUG }); }
-  catch (e) { try { access = await rpc('get_video_review_access', { p_slug: SLUG }); } catch (e2) { access = null; } } // base pas encore migrée
+  catch (e) { try { access = await rpc('get_video_review_access', { p_slug: SLUG }); } catch (e2) { unavailable('reviewLoadFailed', e2); return; } } // base pas encore migrée
   if (!access) { unavailable(); return; }
   KIND = access.kind === 'track' ? 'track' : 'video';
   if (access.mode === 'password') { askPassword(); return; }
   if (!SECRET) { unavailable('reviewKeyMissing'); return; }
-  try { data = await load(); } catch (e) { data = null; }
+  try { data = await load(); } catch (e) { unavailable('reviewLoadFailed', e); return; }
   if (!loaded(data)) { unavailable(); return; }
   await showKind();
 }
@@ -510,12 +516,13 @@ function renderList() {
 // ===================== Relecture d'un MORCEAU (23/11) =====================
 let row = null, snap = null, posted = false;
 const lang = () => document.documentElement.lang || 'fr';
-// Fichiers du lecteur, chargés seulement pour un morceau, à côté des scripts déjà présents (même version ?v=).
+// Fichiers du lecteur, chargés seulement pour un morceau, à côté des scripts déjà présents (même version ?v=). Toujours depuis la racine
+// du site : l'adresse de la page devient /relecture/<nom> (replaceState), et un chemin relatif irait alors chercher /relecture/player.js.
 function assetUrl(file) {
   const ref = document.querySelector('script[src*="layerpitch-i18n.js"]');
-  const v = ((ref && ref.src) || '').match(/[?&]v=([^&]+)/);
-  const u = new URL(file, (ref && ref.src) || location.href);
-  if (v && !/^https?:/.test(file)) u.searchParams.set('v', v[1]);
+  const v = ((ref && ref.getAttribute('src')) || '').match(/[?&]v=([^&]+)/);
+  const u = new URL('/' + file, location.origin);
+  if (v) u.searchParams.set('v', v[1]);
   return u.href;
 }
 function loadScript(src, integrity) {
@@ -551,11 +558,11 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 async function showTrack() {
   root.innerHTML = `<div class="empty">…</div>`;
-  try { await loadPlayer(); } catch (e) { root.innerHTML = `<div class="empty">${esc(tr('reviewUnavailable'))}</div>`; return; }
+  try { await loadPlayer(); } catch (e) { unavailable('reviewPlayerFailed', e); return; }
   window.LpReviewProof = { slug: SLUG, secret: SECRET }; // écoute des morceaux protégés (track-audio-url)
-  const got = await window.LayerPitchTracks.getTrack(data.trackId);
-  const track = got && got.track;
-  if (!track) { root.innerHTML = `<div class="empty">${esc(tr('reviewUnavailable'))}</div>`; return; }
+  const got = await window.LayerPitchTracks.getTrack(data.trackId).catch(e => ({ track: null, error: e.message }));
+  const track = got.track;
+  if (!track) { unavailable('reviewPlayerFailed', got.error); return; }
   // Effets sonores attachés au morceau (et aux morceaux des sections d'un hybride).
   const sfxIds = [...new Set([track, ...((track.sections || []).map(s => s.track).filter(Boolean))].flatMap(t => t.sfxIds || []))];
   if (sfxIds.length) {

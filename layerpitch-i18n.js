@@ -6208,6 +6208,8 @@ window.LAYERPITCH_I18N = {
     review: {
       reviewPageTitle: "Relecture — {title}",
       reviewUnavailable: "Ce lien de relecture n’est plus actif. Demandez-en un nouveau à la personne qui vous l’a envoyé.",
+      reviewLoadFailed: "Impossible de charger cette relecture pour le moment (connexion ou serveur). Rechargez la page ; si cela persiste, prévenez la personne qui vous a envoyé le lien.",
+      reviewPlayerFailed: "Ce morceau n’a pas pu être chargé dans le lecteur. Rechargez la page ; si cela persiste, prévenez la personne qui vous a envoyé le lien.",
       reviewIntro: "Regardez les versions, puis laissez vos remarques à l’instant exact de la vidéo. Choisissez la version dans le menu sous la vidéo.",
       reviewOriginalNote: "Musique d’origine : vous pouvez laisser des remarques, la validation se fait sur les versions.",
       reviewStatus_sent: "À relire",
@@ -12622,6 +12624,8 @@ window.LAYERPITCH_I18N = {
     review: {
       reviewPageTitle: "Review — {title}",
       reviewUnavailable: "This review link is no longer active. Ask the person who sent it for a new one.",
+      reviewLoadFailed: "This review could not be loaded right now (connection or server). Reload the page; if it keeps happening, tell the person who sent you the link.",
+      reviewPlayerFailed: "This track could not be loaded in the player. Reload the page; if it keeps happening, tell the person who sent you the link.",
       reviewIntro: "Watch the versions, then leave your notes at the exact moment of the video. Pick the version in the menu under the video.",
       reviewOriginalNote: "Original music: you can leave notes here, approval is given on the versions.",
       reviewStatus_sent: "To review",
