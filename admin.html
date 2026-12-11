@@ -84,7 +84,7 @@
   @media (max-width: 1100px) { .access-cols { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 760px) { .admin-layout { grid-template-columns: minmax(0, 1fr); } .admin-nav { position: static; flex-direction: row; flex-wrap: wrap; } }
 </style>
-<link rel="stylesheet" href="layerpitch-logo.css?v=1796943534266">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1797008823716">
 </head>
 <body>
 <div class="page">
@@ -378,15 +378,15 @@
   </div>
 </div>
 
-<script src="vendor/lib/supabase-js@2.119.0.js?v=1796943534266" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script src="api/supabase-client.js?v=1796943534266"></script>
-<script src="api/auth.js?v=1796943534266"></script>
-<script src="layerpitch-admin-report.js?v=1796943534266"></script>
-<script src="api/admin.js?v=1796943534266"></script>
-<script src="api/access-requests.js?v=1796943534266"></script>
-<script src="api/invites.js?v=1796943534266"></script>
-<script src="layerpitch-i18n.js?v=1796943534266"></script>
-<script src="layerpitch-notify.js?v=1796943534266"></script>
+<script src="vendor/lib/supabase-js@2.119.0.js?v=1797008823716" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+<script src="api/supabase-client.js?v=1797008823716"></script>
+<script src="api/auth.js?v=1797008823716"></script>
+<script src="layerpitch-admin-report.js?v=1797008823716"></script>
+<script src="api/admin.js?v=1797008823716"></script>
+<script src="api/access-requests.js?v=1797008823716"></script>
+<script src="api/invites.js?v=1797008823716"></script>
+<script src="layerpitch-i18n.js?v=1797008823716"></script>
+<script src="layerpitch-notify.js?v=1797008823716"></script>
 <script>
 // i18n minimal (zone "admin" + repli "shared") — même patron que layerpitch-backstage.html.
 function currentLang() { return localStorage.getItem('layerpitch_lang') || 'fr'; }
@@ -923,7 +923,7 @@ async function loadAccounts(search) {
   if (error || !accounts) { msg.textContent = tr('actionErrorPrefix') + (error || ''); return; }
   tbody.innerHTML = accounts.map(acc => {
     const badges = [
-      acc.isComposer ? `<span class="badge">${acc.composerHandle || 'compositeur'}</span>` : '',
+      acc.isComposer ? `<span class="badge">${escapeHtml(acc.composerHandle || 'compositeur')}</span>` : '',
       acc.isStudio ? '<span class="badge">studio</span>' : '',
       acc.isFan ? '<span class="badge">fan</span>' : '',
     ].join('');
@@ -931,14 +931,14 @@ async function loadAccounts(search) {
       ? `<span class="badge suspended">${tr('statusSuspended')}</span>`
       : `<span class="badge">${tr('statusActive')}</span>`;
     const actionCell = acc.suspended
-      ? `<button class="secondary reinstate-btn" data-id="${acc.profileId}" data-email="${acc.email}">${tr('reinstateBtn')}</button>`
-      : `<input type="number" class="duration-input" value="720" data-id="${acc.profileId}"> <button class="danger suspend-btn" data-id="${acc.profileId}" data-email="${acc.email}">${tr('suspendBtn')}</button>`;
+      ? `<button class="secondary reinstate-btn" data-id="${acc.profileId}" data-email="${escapeHtml(acc.email || '')}">${tr('reinstateBtn')}</button>`
+      : `<input type="number" class="duration-input" value="720" data-id="${acc.profileId}"> <button class="danger suspend-btn" data-id="${acc.profileId}" data-email="${escapeHtml(acc.email || '')}">${tr('suspendBtn')}</button>`;
     return `<tr>
-      <td>${acc.email}</td>
+      <td>${escapeHtml(acc.email || '')}</td>
       <td>${new Date(acc.createdAt).toLocaleDateString()}</td>
       <td>${badges}</td>
       <td>${statusBadge}</td>
-      <td>${actionCell}</td>
+      <td>${actionCell} <button class="danger delete-account-btn" data-id="${acc.profileId}" data-email="${escapeHtml(acc.email || '')}" title="${tr('deleteAccountTitle')}">${tr('deleteAccountBtn')}</button></td>
     </tr>`;
   }).join('');
 
@@ -963,6 +963,26 @@ async function loadAccounts(search) {
     msg.className = ok ? 'msg ok' : 'msg err';
     if (ok) loadAccounts(document.getElementById('searchInput').value.trim());
     else btn.disabled = false;
+  }));
+  // Suppression définitive (11/12) : on fait retaper l'adresse, l'opération ne peut pas être annulée.
+  tbody.querySelectorAll('.delete-account-btn').forEach(btn => btn.addEventListener('click', async () => {
+    const id = btn.dataset.id, email = btn.dataset.email;
+    const typed = await window.LayerPitchNotify.prompt(tr('deleteAccountConfirm', { email }), { okLabel: tr('deleteAccountBtn') });
+    if (typed === null) return;
+    if (typed.trim().toLowerCase() !== String(email).toLowerCase()) {
+      msg.textContent = tr('deleteAccountMismatch'); msg.className = 'msg err'; return;
+    }
+    btn.disabled = true;
+    msg.textContent = tr('deleteAccountRunning'); msg.className = 'msg';
+    const { ok, error, scheduled, warnings, authFailed, others } = await window.LayerPitchAdmin.deleteAccountNow(id);
+    // Liste rechargée AVANT d'écrire le résultat (loadAccounts vide la zone de message).
+    if (ok || scheduled || authFailed) await loadAccounts(document.getElementById('searchInput').value.trim());
+    else btn.disabled = false;
+    msg.textContent = ok
+      ? tr('deleteAccountDone', { email }) + (warnings && warnings.length ? ' ' + tr('deleteAccountWarnings') + warnings.join(' ; ') : '')
+      : (tr('actionErrorPrefix') + error + (authFailed ? ' ' + tr('deleteAccountAuthFailed') : scheduled ? ' ' + tr('deleteAccountScheduled') : ''));
+    if (others) msg.textContent += ' ' + tr('deleteAccountOthers', { n: others });
+    msg.className = ok ? 'msg ok' : 'msg err';
   }));
 }
 document.getElementById('searchBtn').addEventListener('click', () => {

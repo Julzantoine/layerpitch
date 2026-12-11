@@ -25,13 +25,15 @@ const { JSDOM } = require('jsdom');
   const dom = new JSDOM(html.replace(/<script[\s\S]*?<\/script>/g, ''), { url: 'https://beta.layerpitch.com/admin.html', runScripts: 'outside-only', pretendToBeVisual: true });
   const w = dom.window, doc = w.document;
   w.eval(read('layerpitch-i18n.js'));
-  const calls = { invite: [], rpc: [], marked: [], deletedReq: [], deletedInv: [] };
+  let accountsList = [{ profileId: 'p1', email: 'test1@x.test', createdAt: '2026-10-01T08:00:00Z', isFan: true, suspended: true }];
+  let promptAnswer = null;
+  const calls = { deletedAcc: [], invite: [], rpc: [], marked: [], deletedReq: [], deletedInv: [] };
   let flags = [{ key: 'projects', released: true, description: 'Espace Projet' }, { key: 'level_map', released: false, description: 'Carte de niveau' }];
   const tbl = rows => { const o = { select: () => o, order: () => Promise.resolve({ data: rows, error: null }) }; return o; };
   w.LayerPitchSupabaseClient = { getClient: () => ({ rpc: async (name, args) => { calls.rpc.push([name, args]); if (name === 'set_feature_released') { flags = flags.map(f => f.key === args.p_key ? Object.assign({}, f, { released: args.p_released }) : f); return { data: null, error: null }; } return { data: name === 'is_admin' ? true : [], error: null }; }, from: t => (t === 'feature_flags' ? { select: () => ({ order: async () => ({ data: flags, error: null }) }) } : tbl([])) }) };
   let authCb = null;
   w.LayerPitchAuth = { onAuthStateChange: cb => { authCb = cb; }, signOut: async () => {}, signInWithMagicLink: async () => ({ ok: true }), inviteTester: async (...a) => { calls.invite.push(a); return { ok: true }; }, suspendAccount: async () => ({ ok: true }), reinstateAccount: async () => ({ ok: true }) };
-  w.LayerPitchAdmin = { getStats: async () => ({ stats: null }), getGrowthSeries: async () => ({ growth: null }), getTutorialStats: async () => ({ stats: null, error: 'test' }), getLandingStats: async () => ({ stats: null, error: 'test' }), listAccounts: async () => ({ accounts: [] }), listAdminMessages: async () => ({ messages: [] }), listNativeMessages: async () => ({ messages: [] }), getAdReelsReport: async () => ({ report: [] }) };
+  w.LayerPitchAdmin = { getStats: async () => ({ stats: null }), getGrowthSeries: async () => ({ growth: null }), getTutorialStats: async () => ({ stats: null, error: 'test' }), getLandingStats: async () => ({ stats: null, error: 'test' }), listAccounts: async () => ({ accounts: accountsList }), deleteAccountNow: async id => { calls.deletedAcc.push(id); accountsList = accountsList.filter(a => a.profileId !== id); return { ok: true, warnings: [] }; }, listAdminMessages: async () => ({ messages: [] }), listNativeMessages: async () => ({ messages: [] }), getAdReelsReport: async () => ({ report: [] }) };
   w.LayerPitchAdminReport = { filterRows: r => r, reportHtml: () => '', reportCsv: () => '' };
   let requests = [
     { id: 1, email: 'compo@x.test', source: 'landing', intent: 'beta', created_at: '2026-10-07T08:00:00Z', message: null },
@@ -39,7 +41,7 @@ const { JSDOM } = require('jsdom');
   w.LayerPitchAccessRequests = { getPendingAccessRequests: async () => ({ requests }), markAccessRequestInvited: async id => { calls.marked.push(id); requests = requests.filter(r => r.id !== id); return { ok: true }; }, deleteAccessRequest: async id => { calls.deletedReq.push(id); requests = requests.filter(r => r.id !== id); return { ok: true }; } };
   let invites = [{ id: 7, email: 'ancien@x.test', lang: 'fr', created_at: '2026-10-01T08:00:00Z', accepted_at: null }];
   w.LayerPitchInvites = { getInvites: async () => ({ invites }), deleteInvite: async id => { calls.deletedInv.push(id); invites = invites.filter(i => i.id !== id); return { ok: true }; } };
-  w.LayerPitchNotify = { success() {}, info() {}, error() {}, confirm: async () => true };
+  w.LayerPitchNotify = { success() {}, info() {}, error() {}, confirm: async () => true, prompt: async () => promptAnswer };
   w.Element.prototype.scrollIntoView = () => {};
   w.eval(inline);
   authCb('SIGNED_IN', { user: { email: 'admin@x.test' } });
@@ -99,6 +101,15 @@ const { JSDOM } = require('jsdom');
   const mt = doc.getElementById('modeTestToggle');
   mt.checked = true; mt.dispatchEvent(new w.Event('change'));
   check('mode test : mémorisé sous la clé du Backstage (isModeTest() la relit)', w.localStorage.getItem('layerpitch_backstage_mode_test') === '1');
+
+  // ---- Comptes : suppression définitive (11/12) — il faut retaper l'adresse
+  doc.getElementById('searchBtn').click(); await wait(40);
+  const delBtn = () => doc.querySelector('.delete-account-btn[data-id="p1"]');
+  check('comptes : bouton « Supprimer » à côté de « Réintégrer » (compte suspendu)', !!delBtn() && !!doc.querySelector('.reinstate-btn[data-id="p1"]'));
+  promptAnswer = 'autre@x.test'; delBtn().click(); await wait(40);
+  check('suppression : adresse mal retapée, rien n\'est supprimé', calls.deletedAcc.length === 0 && /rien n’a été supprimé/.test(doc.getElementById('accountsMsg').textContent));
+  promptAnswer = ' TEST1@x.test '; delBtn().click(); await wait(80);
+  check('suppression : adresse retapée (casse et espaces ignorés), compte supprimé et retiré de la liste', calls.deletedAcc.join() === 'p1' && !delBtn() && /l’adresse est libre/.test(doc.getElementById('accountsMsg').textContent));
 
   console.log(failures ? `\n${failures} échec(s)` : '\nTout est bon');
   process.exit(failures ? 1 : 0);
