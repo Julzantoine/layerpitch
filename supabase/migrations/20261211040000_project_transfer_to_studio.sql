@@ -61,6 +61,12 @@ begin
     if found then allowed := r.allowed; amount := r.amount; level := r.level; end if;
   end if;
 
+  -- Bêta (11/12, relecture) : les studios sont traités en AAA (migration 20261211030000), sauf le stockage des fichiers,
+  -- gardé à 100 Go (valeur AA) tant qu'il n'y a pas de palier sans limite sûr (plafond storage_cap encore fermé).
+  if v_source = 'beta' and p_feature = 'studio_storage_gb' and allowed and (amount is null or amount > 100) then
+    amount := 100;
+  end if;
+
   return next;
 end;
 $$;

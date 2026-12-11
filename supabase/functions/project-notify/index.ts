@@ -22,8 +22,9 @@ function corsHeadersFor(req: Request): Record<string, string> {
     'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   };
 }
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const safeUrl = (u: unknown, fallback: string) => (typeof u === 'string' && /^https:\/\/(beta\.|www\.)?layerpitch\.com\//.test(u) ? u : fallback);
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+// Adresse fournie par la page : seulement layerpitch.com, et sans guillemet, chevron ni espace (11/12, relecture).
+const safeUrl = (u: unknown, fallback: string) => (typeof u === 'string' && /^https:\/\/(beta\.|www\.)?layerpitch\.com\/[^\s"'<>]*$/.test(u) ? u : fallback);
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 type Txt = { fr: string; en: string };
@@ -37,7 +38,7 @@ async function send(to: string, subject: Txt, intro: Txt, button: Txt, link: str
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       from: fromAddress, to, subject: `${subject.fr} / ${subject.en}`, ...(replyTo ? { reply_to: replyTo } : {}),
-      html: `<div style="font-family:sans-serif;color:#24262b;max-width:520px;">${para(intro.fr)}<p style="color:#5f636b;font-style:italic;">${esc(intro.en).replace(/\n/g, '<br>')}</p><p><a href="${link}" style="display:inline-block;padding:10px 24px;background:#2f80c0;color:#fff;text-decoration:none;border-radius:4px;">${esc(button.fr)} / ${esc(button.en)}</a></p><p style="font-size:12px;color:#5f636b;">Si le bouton ne fonctionne pas / If the button doesn't work: ${link}</p></div>`,
+      html: `<div style="font-family:sans-serif;color:#24262b;max-width:520px;">${para(intro.fr)}<p style="color:#5f636b;font-style:italic;">${esc(intro.en).replace(/\n/g, '<br>')}</p><p><a href="${esc(link)}" style="display:inline-block;padding:10px 24px;background:#2f80c0;color:#fff;text-decoration:none;border-radius:4px;">${esc(button.fr)} / ${esc(button.en)}</a></p><p style="font-size:12px;color:#5f636b;">Si le bouton ne fonctionne pas / If the button doesn't work: ${esc(link)}</p></div>`,
       text: [intro.fr, '', intro.en, '', `${button.fr} / ${button.en} :`, link].join('\n'),
     }),
   }).catch(() => null);

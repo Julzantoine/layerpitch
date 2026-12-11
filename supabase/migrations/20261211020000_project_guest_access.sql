@@ -1,8 +1,11 @@
 -- LayerPitch — accès des invités aux Projets (11/12).
 -- Une personne invitée dans un Projet (membre actif, ou équipe d'un studio propriétaire) doit entrer dans ce Projet et le
 -- retrouver même quand le feu vert « projects » est fermé pour son compte : accès (assert_project_role), liste « Projets », dernières discussions de l'Accueil,
--- messages de section non lus, et entrée de menu. Créer un Projet ou inviter reste derrière le feu vert (rien ne change
--- pour create_project ni invite_project_member). Les invités ne paient jamais (cadrage 11/09).
+-- messages de section non lus, et entrée de menu. Créer un Projet reste derrière le feu vert (create_project inchangé).
+-- Inviter (invite_project_member) reste réservé à un ADMINISTRATEUR du Projet, et suit la même règle d'entrée : il est
+-- possible dès que le Projet est ouvert (feu vert ouvert pour l'admin OU pour le créateur). Choix assumé : un studio qui
+-- a reçu le Projet par transfert peut y inviter son équipe, même si le feu vert est fermé pour son compte. Un simple
+-- invité (membre) ne peut jamais inviter. Les invités ne paient jamais (cadrage 11/09).
 --
 -- Côté pages : my_feature_flags renvoie une ligne de plus, « project_member » (pas un vrai feu vert, released = false),
 -- vraie quand le compte a accès à au moins un Projet créé par quelqu'un d'autre (invité, équipe d'un studio propriétaire).

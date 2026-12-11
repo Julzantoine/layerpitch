@@ -1,8 +1,9 @@
 -- LayerPitch — bêta : les studios ont le plus gros plan (11/12, décision de Jules-Antoine).
 -- Comme les compositeurs (tous Pro pendant la bêta, beta_program.full_access), tout studio est traité en AAA — le plus gros
--- palier, toutes les fonctions (Projets illimités, stockage d'équipe illimité, etc.) — au lieu de AA. Les vrais plans et
--- Stripe ne changent pas ; à la fin de la bêta (full_access = false), chaque studio retrouve son palier réel. Le plafond de
--- stockage de la bêta (storage_cap, beta_program.storage_cap_gb) continue de s'appliquer, comme pour les compositeurs.
+-- palier, toutes les fonctions (Projets illimités, etc.) — au lieu de AA. Les vrais plans et
+-- Stripe ne changent pas ; à la fin de la bêta (full_access = false), chaque studio retrouve son palier réel. Exception :
+-- le stockage des fichiers du studio (studio_storage_gb) reste à 100 Go pendant la bêta (voir entitlement_unflagged,
+-- migration 20261211040000). Le plafond de stockage de la bêta (storage_cap) s'applique aussi, comme pour les compositeurs.
 create or replace function public.profile_plan(p_profile_id uuid, p_kind text, p_with_preview boolean default true)
 returns table (plan text, source text)
 language sql

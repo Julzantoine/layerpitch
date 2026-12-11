@@ -35,6 +35,7 @@ const path = require('path');
   check('bêta : un studio est au palier AAA', await one(`select plan from public.profile_plan($1, 'studio', false)`, [U(4)]) === 'aaa');
   check('bêta : Projets de studio illimités (palier, hors feu vert)', await one(`select amount from public.entitlement_unflagged($1, 'studio_projects', false)`, [U(4)]) === null);
   check('feu vert « projects » fermé : créer reste interdit au studio', await one(`select allowed from public.entitlement($1, 'studio_projects', false)`, [U(4)]) === false);
+  check('bêta : stockage des fichiers du studio gardé à 100 Go', Number(await one(`select amount from public.entitlement_unflagged($1, 'studio_storage_gb', false)`, [U(4)])) === 100);
   check('bêta : un compositeur reste Pro', await one(`select plan from public.profile_plan($1, 'composer', false)`, [U(1)]) === 'pro');
 
   // ---- Mise en place : Projet, invitations, un fichier ----
@@ -98,6 +99,7 @@ const path = require('path');
   check('feu vert fermé pour elle : elle entre quand même (Projet créé par un compte autorisé)', (await one(`select public.get_project($1)`, [pid])).role === 'admin');
   check('… et le voit dans sa liste', (await one(`select public.list_my_projects()`)).some(p => p.id === pid));
   check('… et ne peut toujours pas créer de Projet', !!(await err(`select public.create_project('Autre', '', true)`)));
+  check('… et, administratrice du Projet reçu, peut y inviter son équipe (choix assumé)', !(await err(`select public.invite_project_member($1, 'collegue@x.test')`, [pid])));
   check('… et peut déposer un fichier dans le Projet reçu', !(await err(`select public.reserve_project_file($1, 'a.png', 1000)`, [pid])));
   await as(1);
   check('après transfert : plus rien à proposer', (await one(`select public.project_transfer_state($1)`, [pid])).canOffer === false);

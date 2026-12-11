@@ -23,6 +23,7 @@ function check(label, cond) { console.log((cond ? 'OK  ' : 'FAIL') + ' - ' + lab
   check('bêta-testeur : aucune de ces leçons n’est jouable', others.every(id => w.eval(`lessonPlayable(LESSONS.find(l => l.id === '${id}'))`) === false) && engine.every(id => w.eval(`lessonPlayable(LESSONS.find(l => l.id === '${id}'))`) === true));
 
   // Préproduction rouverte au public le 11/12 : la balade (ouverte seule depuis le 03/12) et ses voisines sont jouables.
+  check('vitrines (réservées aux studios) : leçons grisées pour un bêta-testeur', ['pj-vitrine', 'pj-vitrine-look'].every(id => lessonBtn(id).disabled && w.eval(`lessonPlayable(LESSONS.find(l => l.id === '${id}'))`) === false));
   check('thème Préproduction ouvert : balade et musique de la carte jouables', w.eval(`lessonPlayable(LESSONS.find(l => l.id === 'pj-map-walk'))`) === true && !lessonBtn('pj-map-walk').disabled && !lessonBtn('pj-map-music').disabled);
 
   const sectionBadge = th => doc.querySelector('#tutorialMenuList [data-fold-theme="' + th + '"] .tutorial-section-badge');

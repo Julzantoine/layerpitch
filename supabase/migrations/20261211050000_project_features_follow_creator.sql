@@ -178,7 +178,7 @@ begin
 end;
 $$;
 
--- my_section_updates : repris de 20261211010000_project_guest_access.sql, seul le feu vert change.
+-- my_section_updates : repris de 20261211020000_project_guest_access.sql, seul le feu vert change.
 create or replace function public.my_section_updates()
 returns jsonb
 language plpgsql
