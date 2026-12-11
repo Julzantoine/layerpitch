@@ -2298,10 +2298,10 @@ async function renderMap(panel) {
   S.mapView = null;
   if (mapPopupOpen()) return renderMapDetached(panel);
   const openId = S.openMapId, openNode = S.openMapNode; S.openMapId = null; S.openMapNode = null;
-  // « Suivre les parcours » : réglage montré aux seuls administrateurs tant qu'il n'a pas son feu vert (7/12).
+  // « Suivre les parcours » : ouvert à tous (11/12) ; S.platformAdmin reste chargé ici pour le reste de la page.
   if (S.platformAdmin === undefined) { try { S.platformAdmin = (await window.LayerPitchSupabaseClient.getClient().rpc('is_admin')).data === true; } catch (e) { S.platformAdmin = false; } }
   S.mapView = LayerPitchLevelMap.mount(panel, {
-    pathOptions: S.platformAdmin,
+    pathOptions: true,
     tr, canEdit: true, libraries, audio: mapAudioEnv(), openId, openNode, downloadFiles: downloadMapFiles,
     // Fenêtre à part : « Détacher » ici ; dans la fenêtre détachée, la carte remplit la fenêtre et « Rattacher » la ferme.
     libUi: (S.mapLibUi = S.mapLibUi || { tab: 'track', query: '', open: new Set() }),
