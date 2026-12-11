@@ -80,7 +80,7 @@ const read = (f) => fs.readFileSync(path.join(__dirname, f), 'utf8');
   check('publication simulée en mode tutoriel', /async function publishAll\(\) \{[^\n]*\n[^\n]*\n?\s*if \(isTutoMode\(\)\)/.test(read('src/backstage/42-publication.js')));
   const page = read('layerpitch-backstage.html');
   check('bandeau + bouton Quitter dans la page', page.includes('id="tutoBanner"') && page.includes('id="btnTutoQuit"'));
-  check('lecture publique : leçons limitées aux leçons publiques, et aux thèmes ouverts hors admin', /function lessonPlayable\(lesson\) \{ return lessonOpenToMe\(lesson\) && \(!isTutoMode\(\) \|\| tutoFullAccess \|\| lessonIsPublic\(lesson\)\); \}/.test(read('src/backstage/43-visite-guidee.js')));
+  check('lecture publique : leçons limitées aux leçons publiques, et aux thèmes ouverts hors admin', /function lessonPlayable\(lesson\) \{ return lessonOpenToMe\(lesson\) && !lessonStudioLocked\(lesson\) && \(!isTutoMode\(\) \|\| tutoFullAccess \|\| lessonIsPublic\(lesson\)\); \}/.test(read('src/backstage/43-visite-guidee.js')));
 
   const sel = read('src/backstage/15-selecteur-de-morceaux.js');
   check('aucun lien public réel en mode tutoriel', /function computeAdReelUrl\(adReelId\) \{\n  if \(isTutoMode\(\)\) return null;/.test(sel) && /linkButtons\.hidden = isTutoMode\(\)/.test(sel));
