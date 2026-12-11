@@ -300,7 +300,7 @@
     font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #ccc; position: relative;
   }
   .vct-empty { padding: 10px; color: #777; }
-  .vct-playhead { position: absolute; top: 0; bottom: 0; width: 1px; background: #ff4444; pointer-events: none; z-index: 14; }
+  .vct-playhead { position: absolute; top: 0; bottom: 0; width: 1px; background: #ff4444; pointer-events: none; z-index: 17; } /* au-dessus des noms de pistes (16) : à 0 s sa pointe ne passe plus dessous ; JS la cache dès qu'elle passe réellement sous la colonne */
   /* Trait d'aimantation (09/11) : montre le repère auquel le point glissé vient de s'accrocher. */
   .vct-snap-guide { display: none; position: absolute; top: 0; bottom: 0; width: 1px; background: #2f80c0; box-shadow: 0 0 4px #2f80c0; pointer-events: none; z-index: 13; }
   /* Zoom de la frise (06/11) : la frise défile à l'horizontale, les noms de pistes restent collés à gauche. */
@@ -1240,7 +1240,9 @@ function positionCapturePlayhead(container, videoEl) {
   // petits tirets rouges dans les interstices entre pistes -> on la cache tant qu'elle est sous cette colonne.
   if (scroller) {
     const sr2 = scroller.getBoundingClientRect(), pr2 = ph.getBoundingClientRect();
-    ph.style.display = (pr2.left < sr2.left + 95 || pr2.left > sr2.right) ? 'none' : '';
+    // Seuil = largeur RÉELLE de la colonne (96 px, ou celle réglée en en-tête avancé), moins 1 px de tolérance : à 0 s la tête touche exactement
+    // le bord de la colonne et doit rester visible (11/12 : le seuil fixe à 95 px la cachait à moitié sous les noms dès que la colonne était plus large).
+    ph.style.display = (pr2.left < sr2.left + (container.__vctLabelW || 96) - 1 || pr2.left > sr2.right) ? 'none' : '';
   }
 }
 
