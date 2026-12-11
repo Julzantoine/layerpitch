@@ -2,8 +2,8 @@
 -- Comme les compositeurs (tous Pro pendant la bêta, beta_program.full_access), tout studio est traité en AAA — le plus gros
 -- palier, toutes les fonctions — au lieu de AA. Les vrais plans et Stripe ne changent pas ; à la fin de la bêta
 -- (full_access = false), chaque studio retrouve son palier réel.
--- Stockage, aligné sur les compositeurs : (1) quota du palier : 100 Go de fichiers d'équipe (studio_storage_gb), comme le
--- stockage vidéo d'un compositeur Pro, au lieu de « sans limite » en AAA (clause bêta dans entitlement ci-dessous) ;
+-- Stockage, aligné sur les compositeurs : (1) quota du palier : 5 Go de fichiers d'équipe (studio_storage_gb, décision de Jules-Antoine du 11/12), au lieu de
+-- « sans limite » en AAA (clause bêta dans entitlement ci-dessous) ;
 -- (2) plafond total de la bêta : 5 Go par compte (beta_program.storage_cap_gb, storage_limit_bytes), le même pour un
 -- compositeur et un studio, actif quand le feu vert « storage_cap » est ouvert.
 
@@ -91,11 +91,11 @@ begin
     if found then allowed := r.allowed; amount := r.amount; level := r.level; end if;
   end if;
 
-  -- Bêta (11/12) : un studio est traité en AAA, mais le stockage des fichiers de son équipe est aligné sur un compositeur
-  -- Pro de la bêta (video_storage_gb Pro = 100 Go) au lieu d'être sans limite. Le plafond total de la bêta (storage_cap,
+  -- Bêta (11/12) : un studio est traité en AAA, mais le stockage des fichiers de son équipe est limité à 5 Go (décision du 11/12)
+  -- au lieu d'être sans limite. Le plafond total de la bêta (storage_cap,
   -- beta_program.storage_cap_gb = 5 Go) s'applique ensuite aux deux de la même façon, dès que son feu vert est ouvert.
-  if v_source = 'beta' and p_feature = 'studio_storage_gb' and allowed and (amount is null or amount > 100) then
-    amount := 100;
+  if v_source = 'beta' and p_feature = 'studio_storage_gb' and allowed and (amount is null or amount > 5) then
+    amount := 5;
   end if;
 
   if (select f.flag_key from public.features f where f.key = p_feature) is not null

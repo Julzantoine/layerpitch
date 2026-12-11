@@ -36,8 +36,7 @@ const path = require('path');
   await q(`update public.beta_program set full_access = true`);
   check('bêta : un studio est au palier AAA', await one(`select plan from public.profile_plan($1, 'studio', false)`, [U(4)]) === 'aaa');
   check('bêta : Projets de studio illimités', await one(`select amount from public.entitlement($1, 'studio_projects', false)`, [U(4)]) === null);
-  check('bêta : fichiers du studio à 100 Go, comme le stockage vidéo d’un compositeur Pro', Number(await one(`select amount from public.entitlement($1, 'studio_storage_gb', false)`, [U(4)])) === 100
-    && Number(await one(`select amount from public.entitlement($1, 'video_storage_gb', false)`, [U(1)])) === 100);
+  check('bêta : fichiers du studio à 5 Go (palier), pas « sans limite »', Number(await one(`select amount from public.entitlement($1, 'studio_storage_gb', false)`, [U(4)])) === 5);
   check('bêta : plafond total de 5 Go, le même pour un studio et un compositeur', Number(await one(`select public.storage_limit_bytes($1, 'studio')`, [U(4)])) === 5 * GB
     && Number(await one(`select public.storage_limit_bytes($1, 'composer')`, [U(5)])) === 5 * GB);
   check('bêta : un compositeur reste Pro', await one(`select plan from public.profile_plan($1, 'composer', false)`, [U(1)]) === 'pro');
