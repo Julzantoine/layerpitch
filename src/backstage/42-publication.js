@@ -1,9 +1,10 @@
 /* ---------------- Publication ---------------- */
 // URL locale temporaire (blob:) pour un fichier tout juste choisi mais pas encore publié -- utilisée
-// UNIQUEMENT par pendingPreviewUrl() ci-dessous (images d'AdReel en Aperçu, 18/09). Sans effet en
-// vraie publication : publishAll() a déjà uploadé puis vidé tous les pendingXxxFile avant d'appeler
-// buildDataSnapshot() (voir plus bas), ce repli est donc systématiquement un no-op à ce moment-là --
-// jamais de blob: dans les données réellement publiées.
+// UNIQUEMENT par pendingPreviewUrl() ci-dessous (images d'AdReel en Aperçu, 18/09). Jamais en vraie publication :
+// publishAll() appelle buildDataSnapshot(..., { forPublish: true }), qui ne fabrique alors aucune adresse blob:.
+// Avant le 10/12 on comptait sur le fait que publishAll() avait vidé tous les fichiers en attente : faux quand le
+// brouillon automatique, pendant les envois, recopiait dans l'AdReel le fichier resté dans la variable de travail
+// (themeBgImagePendingFile…) -> « blob:… » envoyé en base, refusé (« Nom d'image refusé (fond du thème) »).
 // Une seule adresse par fichier (04/12) : l'aperçu en direct reconstruit les données toutes les secondes ; une adresse
 // neuve à chaque fois ferait croire à un changement (rechargement sans fin) et garderait chaque fichier en mémoire.
 const pendingPreviewUrls = new WeakMap();
@@ -15,6 +16,15 @@ function pendingPreviewUrl(file) {
 }
 // Nom neuf à chaque envoi d'image (01/12) : réutiliser le nom de l'image remplacée faisait resservir l'ancienne par le
 // cache du navigateur et du serveur de médias.
+// Fichier d'AdReel envoyé : l'AdReel affiché garde aussi ce fichier dans sa variable de travail (logoPendingFile…), recopiée
+// dans l'AdReel par saveWorkingPendingIntoCurrent() (brouillon automatique, publication suivante). On la vide aussi, sinon
+// le fichier reviendrait en attente après l'envoi. Seulement si c'est bien ce fichier (un autre choisi entre-temps reste).
+function dropUploadedWorkingFile(ar, file) {
+  if (!ar || ar.id !== currentAdReelId) return;
+  if (logoPendingFile === file) logoPendingFile = null;
+  if (photoPendingFile === file) photoPendingFile = null;
+  if (themeBgImagePendingFile === file) themeBgImagePendingFile = null;
+}
 function freshImageName(base, file) { return `${base}-${Date.now().toString(36)}.${extOf(file.name)}`; }
 // Nom neuf à chaque envoi audio (01/12) : remplacer un fichier ne doit jamais écraser l'ancien, qui peut servir à la version d'un
 // fan (et à l'historique des versions audio, à construire). Il reste stocké : rien n'est effacé au remplacement. Le « _ » (jamais
@@ -28,7 +38,10 @@ function freshAudioName(stem) { return `${stem}_${Date.now().toString(36)}.ogg`;
 // ni publié. L'audio suit le même principe mais via un mécanisme différent (localFile/localUrl,
 // consommé directement par player.js -- voir plus loin dans cette fonction). Pistes/packs/collections
 // jamais encore publiés une seule fois restent, eux, en null/absents ici comme avant ce changement.
-function buildDataSnapshot(effectivePlan, publishedAt) {
+function buildDataSnapshot(effectivePlan, publishedAt, opts) {
+  // En publication : un fichier encore en attente ici a été choisi pendant la publication ; il reste en attente pour la
+  // suivante et c'est la version déjà publiée qui part, jamais une adresse locale.
+  const previewUrl = (opts && opts.forPublish) ? () => null : pendingPreviewUrl;
   return {
     publishedAt,
     library: library.map(t => ({
@@ -47,13 +60,13 @@ function buildDataSnapshot(effectivePlan, publishedAt) {
       fxSliders: fxSlidersClean(t.fxSliders),
       duration: Math.round(t.duration * 100) / 100, base: t.base,
       // file/localUrl (18/09) : un fichier tout juste choisi mais pas encore publié n'a pas de
-      // remoteFile -- localUrl porte alors une URL locale temporaire (pendingPreviewUrl(), blob:),
+      // remoteFile -- localUrl porte alors une URL locale temporaire (previewUrl(), blob:),
       // lue directement par player.js (loadArrayBuffer()) sans jamais passer par track.base. file
       // reste null dans ce cas (jamais un blob: -- track.base+file resterait un vrai chemin distant
       // invalide). Même repli partout ci-dessous (layers/intro/outro/segmentSlots/loops/sections).
-      layers: (t.mode === 'static' ? (t.layers || []).slice(0, 1) : (t.layers || [])).map(l => ({ label: l.label, file: l.remoteFile || null, localUrl: l.remoteFile ? null : pendingPreviewUrl(l.pendingFile), originalFileName: l.originalFileName || null, gain: l.gain || 1, duration: Math.round((l.duration || 0) * 100) / 100, fx: l.fx || null })),
-      intro: (t.intro && (t.intro.remoteFile || t.intro.pendingFile)) ? { label: t.intro.label || 'Intro', bars: t.intro.bars || 8, file: t.intro.remoteFile || null, localUrl: t.intro.remoteFile ? null : pendingPreviewUrl(t.intro.pendingFile), originalFileName: t.intro.originalFileName || null, gain: t.intro.gain || 1, descriptionFr: t.intro.descriptionFr || '', descriptionEn: t.intro.descriptionEn || '', bpm: t.intro.bpm || null, beatsPerBar: t.intro.beatsPerBar || null, timingOwn: !!t.intro.timingOwn, fx: t.intro.fx || null } : null,
-      outro: (t.outro && (t.outro.remoteFile || t.outro.pendingFile)) ? { label: t.outro.label || 'Outro', file: t.outro.remoteFile || null, localUrl: t.outro.remoteFile ? null : pendingPreviewUrl(t.outro.pendingFile), originalFileName: t.outro.originalFileName || null, gain: t.outro.gain || 1, descriptionFr: t.outro.descriptionFr || '', descriptionEn: t.outro.descriptionEn || '', fx: t.outro.fx || null } : null,
+      layers: (t.mode === 'static' ? (t.layers || []).slice(0, 1) : (t.layers || [])).map(l => ({ label: l.label, file: l.remoteFile || null, localUrl: l.remoteFile ? null : previewUrl(l.pendingFile), originalFileName: l.originalFileName || null, gain: l.gain || 1, duration: Math.round((l.duration || 0) * 100) / 100, fx: l.fx || null })),
+      intro: (t.intro && (t.intro.remoteFile || t.intro.pendingFile)) ? { label: t.intro.label || 'Intro', bars: t.intro.bars || 8, file: t.intro.remoteFile || null, localUrl: t.intro.remoteFile ? null : previewUrl(t.intro.pendingFile), originalFileName: t.intro.originalFileName || null, gain: t.intro.gain || 1, descriptionFr: t.intro.descriptionFr || '', descriptionEn: t.intro.descriptionEn || '', bpm: t.intro.bpm || null, beatsPerBar: t.intro.beatsPerBar || null, timingOwn: !!t.intro.timingOwn, fx: t.intro.fx || null } : null,
+      outro: (t.outro && (t.outro.remoteFile || t.outro.pendingFile)) ? { label: t.outro.label || 'Outro', file: t.outro.remoteFile || null, localUrl: t.outro.remoteFile ? null : previewUrl(t.outro.pendingFile), originalFileName: t.outro.originalFileName || null, gain: t.outro.gain || 1, descriptionFr: t.outro.descriptionFr || '', descriptionEn: t.outro.descriptionEn || '', fx: t.outro.fx || null } : null,
       segmentSlots: (t.segmentSlots || []).map(sl => ({
         id: sl.id, label: sl.label || '', avoidImmediateRepeat: sl.avoidImmediateRepeat !== false,
         referencesSlotId: sl.referencesSlotId || null, repeatCount: sl.repeatCount || 1,
@@ -62,17 +75,17 @@ function buildDataSnapshot(effectivePlan, publishedAt) {
         descriptionFr: sl.descriptionFr || '', descriptionEn: sl.descriptionEn || '',
         nextOptions: (sl.nextOptions && sl.nextOptions.length) ? sl.nextOptions.map(opt => ({
           targetId: opt.targetId, label: opt.label || '',
-          transition: (opt.transition && (opt.transition.remoteFile || opt.transition.pendingFile)) ? { label: opt.transition.label || '', bars: opt.transition.bars || 4, durationUnit: opt.transition.durationUnit || null, bpm: opt.transition.bpm, beatsPerBar: opt.transition.beatsPerBar, fadeOutBeat: opt.transition.fadeOutBeat, nextInBeat: opt.transition.nextInBeat, duration: opt.transition.duration, durationSeconds: opt.transition.durationSeconds, durationBeats: opt.transition.durationBeats, file: opt.transition.remoteFile || null, localUrl: opt.transition.remoteFile ? null : pendingPreviewUrl(opt.transition.pendingFile), originalFileName: opt.transition.originalFileName || null, gain: opt.transition.gain || 1, descriptionFr: opt.transition.descriptionFr || '', descriptionEn: opt.transition.descriptionEn || '', fx: opt.transition.fx || null } : null,
+          transition: (opt.transition && (opt.transition.remoteFile || opt.transition.pendingFile)) ? { label: opt.transition.label || '', bars: opt.transition.bars || 4, durationUnit: opt.transition.durationUnit || null, bpm: opt.transition.bpm, beatsPerBar: opt.transition.beatsPerBar, fadeOutBeat: opt.transition.fadeOutBeat, nextInBeat: opt.transition.nextInBeat, duration: opt.transition.duration, durationSeconds: opt.transition.durationSeconds, durationBeats: opt.transition.durationBeats, file: opt.transition.remoteFile || null, localUrl: opt.transition.remoteFile ? null : previewUrl(opt.transition.pendingFile), originalFileName: opt.transition.originalFileName || null, gain: opt.transition.gain || 1, descriptionFr: opt.transition.descriptionFr || '', descriptionEn: opt.transition.descriptionEn || '', fx: opt.transition.fx || null } : null,
           fxActions: opt.fxActions || null
         })) : null,
-        alternatives: sl.referencesSlotId ? [] : (sl.alternatives || []).map(a => ({ label: a.label || '', bars: a.bars || 8, file: a.remoteFile || null, localUrl: a.remoteFile ? null : pendingPreviewUrl(a.pendingFile), originalFileName: a.originalFileName || null, gain: a.gain || 1, volumeDb: a.volumeDb || 0 })),
+        alternatives: sl.referencesSlotId ? [] : (sl.alternatives || []).map(a => ({ label: a.label || '', bars: a.bars || 8, file: a.remoteFile || null, localUrl: a.remoteFile ? null : previewUrl(a.pendingFile), originalFileName: a.originalFileName || null, gain: a.gain || 1, volumeDb: a.volumeDb || 0 })),
         fx: sl.fx || null
       })),
       // Embranchement-vertical : une entrée par boucle déclarée (même les boucles sans fichier — voir
       // note dans buildPreviewTrackObject, l'index doit rester aligné avec data-loop-idx côté lecteur).
       loops: (t.loops || []).map(l => ({
         id: l.id, label: l.label || '', bars: l.bars || 8, isInitial: !!l.isInitial,
-        file: l.remoteFile || null, localUrl: l.remoteFile ? null : pendingPreviewUrl(l.pendingFile), originalFileName: l.originalFileName || null, gain: l.gain || 1,
+        file: l.remoteFile || null, localUrl: l.remoteFile ? null : previewUrl(l.pendingFile), originalFileName: l.originalFileName || null, gain: l.gain || 1,
         switchQuantize: l.switchQuantize || 'immediate',
         autoReturnEnabled: !!l.autoReturnEnabled, autoReturnValue: l.autoReturnValue || 4, autoReturnUnit: l.autoReturnUnit || 'bars',
         detourMode: l.detourMode || 'once', endLoopButtonLabel: l.endLoopButtonLabel || '',
@@ -84,7 +97,7 @@ function buildDataSnapshot(effectivePlan, publishedAt) {
           label: l.transition.label || '', durationUnit: l.transition.durationUnit || null,
           bars: l.transition.bars, durationBeats: l.transition.durationBeats, durationSeconds: l.transition.durationSeconds,
           bpm: l.transition.bpm, beatsPerBar: l.transition.beatsPerBar, fadeOutBeat: l.transition.fadeOutBeat, nextInBeat: l.transition.nextInBeat, duration: l.transition.duration,
-          file: l.transition.remoteFile || null, localUrl: l.transition.remoteFile ? null : pendingPreviewUrl(l.transition.pendingFile), originalFileName: l.transition.originalFileName || null, gain: l.transition.gain || 1,
+          file: l.transition.remoteFile || null, localUrl: l.transition.remoteFile ? null : previewUrl(l.transition.pendingFile), originalFileName: l.transition.originalFileName || null, gain: l.transition.gain || 1,
           fx: l.transition.fx || null
         } : null,
         fx: l.fx || null,
@@ -97,9 +110,9 @@ function buildDataSnapshot(effectivePlan, publishedAt) {
       sections: t.mode === 'hybrid-sequential' ? (t.sections || []).map(sec => ({
         id: sec.id, label: sec.label || '', trackId: sec.trackId || null, maxLoops: sec.maxLoops != null ? sec.maxLoops : null,
         switchMode: sec.switchMode || 'end', transitionPoints: sec.transitionPoints || [], fadeSec: sec.fadeSec != null ? sec.fadeSec : 0.5,
-        transition: (sec.transition && (sec.transition.remoteFile || sec.transition.pendingFile)) ? { file: sec.transition.remoteFile || null, localUrl: sec.transition.remoteFile ? null : pendingPreviewUrl(sec.transition.pendingFile), originalFileName: sec.transition.originalFileName || null, gain: sec.transition.gain || 1, bars: sec.transition.bars || null } : null,
+        transition: (sec.transition && (sec.transition.remoteFile || sec.transition.pendingFile)) ? { file: sec.transition.remoteFile || null, localUrl: sec.transition.remoteFile ? null : previewUrl(sec.transition.pendingFile), originalFileName: sec.transition.originalFileName || null, gain: sec.transition.gain || 1, bars: sec.transition.bars || null } : null,
         branches: (sec.branches || []).filter(b => b.targetId).map(b => ({ id: b.id, targetId: b.targetId, label: b.label || '', switchMode: b.switchMode === 'point' ? 'point' : 'end',
-          transition: (b.transition && (b.transition.remoteFile || b.transition.pendingFile)) ? { file: b.transition.remoteFile || null, localUrl: b.transition.remoteFile ? null : pendingPreviewUrl(b.transition.pendingFile), originalFileName: b.transition.originalFileName || null, gain: b.transition.gain || 1, bars: b.transition.bars || null } : null })),
+          transition: (b.transition && (b.transition.remoteFile || b.transition.pendingFile)) ? { file: b.transition.remoteFile || null, localUrl: b.transition.remoteFile ? null : previewUrl(b.transition.pendingFile), originalFileName: b.transition.originalFileName || null, gain: b.transition.gain || 1, bars: b.transition.bars || null } : null })),
         defaultNext: sec.defaultNext || null,
         keepIntro: !!sec.keepIntro,
         freeReturn: !!sec.freeReturn,
@@ -115,7 +128,7 @@ function buildDataSnapshot(effectivePlan, publishedAt) {
         pools: sec.referencesSectionId ? [] : (sec.pools || []).map(p => ({
           id: p.id, label: p.label || '', avoidImmediateRepeat: p.avoidImmediateRepeat !== false,
           referencesPoolId: p.referencesPoolId || null,
-          alternatives: p.referencesPoolId ? [] : (p.alternatives || []).map(a => ({ label: a.label || '', file: a.remoteFile || null, localUrl: a.remoteFile ? null : pendingPreviewUrl(a.pendingFile), originalFileName: a.originalFileName || null, gain: a.gain || 1, volumeDb: a.volumeDb || 0, silence: a.silence || null, weight: a.weight || null })),
+          alternatives: p.referencesPoolId ? [] : (p.alternatives || []).map(a => ({ label: a.label || '', file: a.remoteFile || null, localUrl: a.remoteFile ? null : previewUrl(a.pendingFile), originalFileName: a.originalFileName || null, gain: a.gain || 1, volumeDb: a.volumeDb || 0, silence: a.silence || null, weight: a.weight || null })),
           fx: p.fx || null
         }))
       })),
@@ -128,7 +141,7 @@ function buildDataSnapshot(effectivePlan, publishedAt) {
       rrMode: s.rrMode === 'sequential' ? 'sequential' : 'random',
       duckMainTrack: !!s.duckMainTrack, duckLevel: s.duckLevel != null && s.duckLevel !== '' ? +s.duckLevel : null, base: s.base || '',
       spatial: s.spatial || null,
-      alternatives: (s.alternatives || []).filter(a => a.remoteFile || a.pendingFile).map(a => ({ label: a.label || '', file: a.remoteFile || null, localUrl: a.remoteFile ? null : pendingPreviewUrl(a.pendingFile), originalFileName: a.originalFileName || null })),
+      alternatives: (s.alternatives || []).filter(a => a.remoteFile || a.pendingFile).map(a => ({ label: a.label || '', file: a.remoteFile || null, localUrl: a.remoteFile ? null : previewUrl(a.pendingFile), originalFileName: a.originalFileName || null })),
       folderId: s.folderId || null
     })),
     sfxFolders: sfxFolders.map(f => ({ id: f.id, label: f.label || '' })),
@@ -140,14 +153,14 @@ function buildDataSnapshot(effectivePlan, publishedAt) {
     // choisie, url ou non.
     socials: socials.map(s => ({ id: s.id, platform: s.platform, url: s.url || '' })),
     adReelFolders: adReelFolders.map(f => ({ id: f.id, label: f.label || '' })),
-    packs: packs.map(p => ({ id: p.id, title: p.title, illustration: pendingPreviewUrl(p.pendingIllustration) || p.illustration || null, illustrationOriginalName: p.illustrationOriginalName || null, watermark: pendingPreviewUrl(p.pendingWatermark) || p.watermark || null, watermarkOriginalName: p.watermarkOriginalName || null, presentationFr: p.presentationFr || '', presentationEn: p.presentationEn || '', buyable: !!p.buyable, buyUrl: p.buyUrl || '', priceEurCents: p.priceEurCents == null ? null : p.priceEurCents, subscriberCredits: p.subscriberCredits == null ? null : p.subscriberCredits, catalogListed: p.catalogListed !== false, freeDownloadEnabled: !!p.freeDownloadEnabled, videoTestModeEnabled: !!p.videoTestModeEnabled, bgColor: p.bgColor || '#f6f5f3', textColor: p.textColor || '#262521', font: p.font || 'default', presetId: p.presetId || null, separator: p.separator || null, effectivePlan, trackIds: p.trackIds || [], sfxIds: p.sfxIds || [], linkedAdReelId: p.linkedAdReelId || null })),
+    packs: packs.map(p => ({ id: p.id, title: p.title, illustration: previewUrl(p.pendingIllustration) || p.illustration || null, illustrationOriginalName: p.illustrationOriginalName || null, watermark: previewUrl(p.pendingWatermark) || p.watermark || null, watermarkOriginalName: p.watermarkOriginalName || null, presentationFr: p.presentationFr || '', presentationEn: p.presentationEn || '', buyable: !!p.buyable, buyUrl: p.buyUrl || '', priceEurCents: p.priceEurCents == null ? null : p.priceEurCents, subscriberCredits: p.subscriberCredits == null ? null : p.subscriberCredits, catalogListed: p.catalogListed !== false, freeDownloadEnabled: !!p.freeDownloadEnabled, videoTestModeEnabled: !!p.videoTestModeEnabled, bgColor: p.bgColor || '#f6f5f3', textColor: p.textColor || '#262521', font: p.font || 'default', presetId: p.presetId || null, separator: p.separator || null, effectivePlan, trackIds: p.trackIds || [], sfxIds: p.sfxIds || [], linkedAdReelId: p.linkedAdReelId || null })),
     implementationSkills: { wwise: !!implementationSkills.wwise, fmod: !!implementationSkills.fmod, unity: !!implementationSkills.unity, unreal: !!implementationSkills.unreal },
     noAiCertifiedGlobal: !!noAiCertifiedGlobal,
     waveformStyle: window.LayerPlayerCore.WAVEFORM_STYLES.includes(waveformStyle) ? waveformStyle : 'bars',
     seqMapTheme: window.LayerPlayerCore.SEQ_MAP_THEMES.includes(seqMapTheme) ? seqMapTheme : 'light',
     embedAllowed: cleanEmbedAllowed(),
     sharePreview: { title: (sharePreview.title || '').trim(), description: (sharePreview.description || '').trim(), image: sharePreview.image || null, imageOriginalName: sharePreview.imageOriginalName || null, autoFit: sharePreview.autoFit !== false, fitMode: sharePreview.fitMode === 'contain' ? 'contain' : 'fill', fitColor: /^#[0-9a-f]{6}$/i.test(sharePreview.fitColor || '') ? sharePreview.fitColor : '#ffffff' },
-    collections: collections.map(c => ({ id: c.id, title: c.title, illustration: pendingPreviewUrl(c.pendingIllustration) || c.illustration || null, illustrationOriginalName: c.illustrationOriginalName || null, presentationFr: c.presentationFr || '', presentationEn: c.presentationEn || '', bgColor: c.bgColor || '#f6f5f3', textColor: c.textColor || '#262521', font: c.font || 'default', presetId: c.presetId || null, separator: c.separator || null, effectivePlan, buyable: !!c.buyable, buyUrl: c.buyUrl || '', freeDownloadEnabled: !!c.freeDownloadEnabled, packIds: c.packIds || [] })),
+    collections: collections.map(c => ({ id: c.id, title: c.title, illustration: previewUrl(c.pendingIllustration) || c.illustration || null, illustrationOriginalName: c.illustrationOriginalName || null, presentationFr: c.presentationFr || '', presentationEn: c.presentationEn || '', bgColor: c.bgColor || '#f6f5f3', textColor: c.textColor || '#262521', font: c.font || 'default', presetId: c.presetId || null, separator: c.separator || null, effectivePlan, buyable: !!c.buyable, buyUrl: c.buyUrl || '', freeDownloadEnabled: !!c.freeDownloadEnabled, packIds: c.packIds || [] })),
     customFonts: customFonts.filter(f => f.remoteFile).map(f => ({ id: f.id, name: f.name || '', file: f.remoteFile, originalFileName: f.originalFileName || null })),
     adReels: adReels.map(ar => ({
       id: ar.id,
@@ -156,8 +169,8 @@ function buildDataSnapshot(effectivePlan, publishedAt) {
       blocks: ar.blocks.map(b => {
         let out;
         if (b.type === 'text') out = { id: b.id, type: 'text', title: b.title || '', content: b.content || '', align: b.align || 'left' };
-        else if (b.type === 'photo') out = { id: b.id, type: 'photo', align: b.align || 'left', ...(b.size ? { size: b.size } : {}), caption: b.caption || '', images: b.images.filter(i => i.file || i.pendingFile).map(i => ({ file: pendingPreviewUrl(i.pendingFile) || i.file, originalFileName: i.originalFileName || null })) };
-        else if (b.type === 'video') out = { id: b.id, type: 'video', videos: b.videos.map(v => ({ title: v.title || '', url: v.url || '', comment: v.comment || '', thumbnail: pendingPreviewUrl(v.pendingThumbnail) || v.thumbnail || null, thumbnailOriginalName: v.thumbnailOriginalName || null, source: v.source === 'library' ? 'library' : 'url', libraryVideoId: v.libraryVideoId || null, ...videoMontageFields(v) })) };
+        else if (b.type === 'photo') out = { id: b.id, type: 'photo', align: b.align || 'left', ...(b.size ? { size: b.size } : {}), caption: b.caption || '', images: b.images.filter(i => i.file || i.pendingFile).map(i => ({ file: previewUrl(i.pendingFile) || i.file, originalFileName: i.originalFileName || null })) };
+        else if (b.type === 'video') out = { id: b.id, type: 'video', videos: b.videos.map(v => ({ title: v.title || '', url: v.url || '', comment: v.comment || '', thumbnail: previewUrl(v.pendingThumbnail) || v.thumbnail || null, thumbnailOriginalName: v.thumbnailOriginalName || null, source: v.source === 'library' ? 'library' : 'url', libraryVideoId: v.libraryVideoId || null, ...videoMontageFields(v) })) };
         else if (b.type === 'packs') out = { id: b.id, type: 'packs', presentation: b.presentation || '', packIds: b.packIds || [] };
         else if (b.type === 'collections') out = { id: b.id, type: 'collections', presentation: b.presentation || '', collectionIds: b.collectionIds || [] };
         else if (b.type === 'sfx') out = { id: b.id, type: 'sfx', sfxIds: b.sfxIds || [] };
@@ -172,7 +185,7 @@ function buildDataSnapshot(effectivePlan, publishedAt) {
         if (b.appearance && Object.keys(b.appearance).length) out.appearance = Object.assign({}, b.appearance);
         if (b._pending_bgImage) {
           if (!out.appearance) out.appearance = {};
-          out.appearance.bgImage = pendingPreviewUrl(b._pending_bgImage) || out.appearance.bgImage;
+          out.appearance.bgImage = previewUrl(b._pending_bgImage) || out.appearance.bgImage;
         }
         // Réglage par élément (Chantier Apparence, palier Pro, 05/09) : toujours écrit tel quel, même si
         // le compositeur n'est plus Pro au moment de PUBLIER -- le gating à l'application se fait côté
@@ -185,14 +198,14 @@ function buildDataSnapshot(effectivePlan, publishedAt) {
         // Admin seulement : palier de publication forcé pour CET AdReel (vérifier son rendu public sous un
         // autre palier). Sans override : le palier passé en paramètre (réel à la publication, affiché à l'aperçu).
         effectivePlan: (currentUserIsAdmin && ar.profile && ar.profile.adminTierOverride) || effectivePlan,
-        logo: pendingPreviewUrl(ar.logoPendingFile) || ar.profile.logo,
-        photo: pendingPreviewUrl(ar.photoPendingFile) || ar.profile.photo,
+        logo: previewUrl(ar.logoPendingFile) || ar.profile.logo,
+        photo: previewUrl(ar.photoPendingFile) || ar.profile.photo,
         theme: ar.profile.theme
-          ? Object.assign({}, ar.profile.theme, { bgImage: pendingPreviewUrl(ar.themeBgImagePendingFile) || ar.profile.theme.bgImage })
+          ? Object.assign({}, ar.profile.theme, { bgImage: previewUrl(ar.themeBgImagePendingFile) || ar.profile.theme.bgImage })
           : ar.profile.theme
       }),
       testimonials: ar.testimonials.map(tm => {
-        const out = Object.assign({}, tm, { avatar: pendingPreviewUrl(tm.avatarPendingFile) || tm.avatar });
+        const out = Object.assign({}, tm, { avatar: previewUrl(tm.avatarPendingFile) || tm.avatar });
         delete out.avatarPendingFile;
         return out;
       }),
@@ -338,7 +351,7 @@ async function publishAll() {
         const bytes = new Uint8Array(await ar.logoPendingFile.arrayBuffer());
         const fileName = freshImageName(`${myComposerId}/logo-${ar.id}`, ar.logoPendingFile);
         await r2PutFile(`images/${fileName}`, bytes, imageContentType(extOf(fileName)));
-        ar.profile.logo = fileName; ar.profile.logoOriginalName = ar.logoPendingFile.name; ar.logoPendingFile = null;
+        ar.profile.logo = fileName; ar.profile.logoOriginalName = ar.logoPendingFile.name; dropUploadedWorkingFile(ar, ar.logoPendingFile); ar.logoPendingFile = null;
         log(tr('uploadedImageGeneric', { file: fileName }), 'ok');
       }
       if (ar.photoPendingFile) {
@@ -346,7 +359,7 @@ async function publishAll() {
         const bytes = new Uint8Array(await ar.photoPendingFile.arrayBuffer());
         const fileName = freshImageName(`${myComposerId}/photo-${ar.id}`, ar.photoPendingFile);
         await r2PutFile(`images/${fileName}`, bytes, imageContentType(extOf(fileName)));
-        ar.profile.photo = fileName; ar.profile.photoOriginalName = ar.photoPendingFile.name; ar.photoPendingFile = null;
+        ar.profile.photo = fileName; ar.profile.photoOriginalName = ar.photoPendingFile.name; dropUploadedWorkingFile(ar, ar.photoPendingFile); ar.photoPendingFile = null;
         log(tr('uploadedImageGeneric', { file: fileName }), 'ok');
       }
       if (ar.themeBgImagePendingFile) {
@@ -355,7 +368,7 @@ async function publishAll() {
         const fileName = freshImageName(`${myComposerId}/theme-bg-${ar.id}`, ar.themeBgImagePendingFile);
         await r2PutFile(`images/${fileName}`, bytes, imageContentType(extOf(fileName)));
         if (!ar.profile.theme) ar.profile.theme = Object.assign({}, DEFAULT_THEME);
-        ar.profile.theme.bgImage = fileName; ar.profile.theme.bgImageOriginalName = ar.themeBgImagePendingFile.name; ar.themeBgImagePendingFile = null;
+        ar.profile.theme.bgImage = fileName; ar.profile.theme.bgImageOriginalName = ar.themeBgImagePendingFile.name; dropUploadedWorkingFile(ar, ar.themeBgImagePendingFile); ar.themeBgImagePendingFile = null;
         log(tr('uploadedImageGeneric', { file: fileName }), 'ok');
       }
       for (let i = 0; i < (ar.testimonials || []).length; i++) {
@@ -645,7 +658,7 @@ async function publishAll() {
     }
 
     await noteRestoredAudioVersions();
-    const data = buildDataSnapshot(effectivePlan, buildVersion);
+    const data = buildDataSnapshot(effectivePlan, buildVersion, { forPublish: true });
     // Écriture en base : la seule source de vérité du site public. Si une écriture échoue, la publication s'arrête
     // là (l'exception remonte au catch de publishAll()) avec la liste des éléments en échec.
     // Dossiers d'abord (21/10) : un élément rangé dans un dossier absent de la base est refusé, et un dossier jamais écrit
@@ -732,7 +745,7 @@ async function publishAll() {
     if (packDeletes.kept.length) {
       // Collections et AdReels relus depuis l'état en mémoire, où les packs refusés ont retrouvé leur place (le pack lui-même est
       // déjà en base, inchangé : rien à réécrire pour lui).
-      const rebuilt = buildDataSnapshot(effectivePlan, buildVersion);
+      const rebuilt = buildDataSnapshot(effectivePlan, buildVersion, { forPublish: true });
       data.adReels = rebuilt.adReels; data.collections = rebuilt.collections;
       // Le pack remis est réécrit tel qu'il est ici (une retouche faite avant de le retirer n'est pas perdue).
       for (const pack of rebuilt.packs.filter(p => packDeletes.keptIds.includes(p.id))) {
