@@ -11,10 +11,10 @@
      avant tout autre script ; le paramètre est ensuite retiré de l'adresse, pour qu'un rechargement (bouton FR/EN) ne le réimpose pas.
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
-<script src="vendor/lib/WasmMediaEncoder@0.7.0.min.js?v=1796903629796" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1796903629796">
-<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1796903629796">
-<link rel="stylesheet" href="layerpitch-logo.css?v=1796903629796">
+<script src="vendor/lib/WasmMediaEncoder@0.7.0.min.js?v=1796943534266" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="layerpitch-guide.css?v=1796943534266">
+<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1796943534266">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1796943534266">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -164,6 +164,9 @@
   .row { display: flex; gap: 12px; }
   .row > div { flex: 1; }
   .hint-inline { color: var(--text-dimmer); font-size: 10px; margin-top: 3px; }
+  .theme-contrast-box { margin-top: 8px; font-size: 12px; line-height: 1.5; }
+  .theme-contrast-box .theme-contrast-warn { color: #c0392b; }
+  .theme-contrast-box .theme-contrast-note { color: var(--text-dim, inherit); }
   [data-role="poolAlternatives"], [data-role="slotAlternatives"], [data-role="staticFileCtrl"], [data-role="modeMaster"] { border-radius: 6px; transition: background 0.15s, outline 0.15s; }
   [data-role="poolAlternatives"]:empty, [data-role="slotAlternatives"]:empty {
     border: 1px dashed #d5d5da; min-height: 44px; display: flex; align-items: center; justify-content: center;
@@ -2449,6 +2452,7 @@
                 <input type="color" id="appThemeAccentColor">
               </div>
             </div>
+            <div id="appThemeContrastWarn" class="hint-inline theme-contrast-box" hidden></div>
             <div style="margin-top:14px">
               <label data-i18n="themeFontLabel" data-help="fontAppearance">Police</label>
               <select id="appThemeFont"></select>
@@ -2730,24 +2734,24 @@
 
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
-<script defer src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1796903629796" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1796903629796"></script>
-<script src="layerpitch-i18n.js?v=1796903629796"></script>
-<script src="layerpitch-import-engine.js?v=1796903629796"></script>
-<script src="layerpitch-appearance.js?v=1796903629796"></script>
-<script src="layerpitch-font-picker.js?v=1796903629796"></script>
-<script src="layerpitch-album-shared.js?v=1796903629796"></script>
-<script src="layerpitch-album-editor.js?v=1796903629796"></script>
-<script src="layerpitch-shell.js?v=1796903629796"></script>
-<script src="layerpitch-social-icons.js?v=1796903629796"></script>
-<script src="layerpitch-notify.js?v=1796903629796"></script>
-<script src="layerpitch-image-resize.js?v=1796903629796"></script>
-<script src="layerpitch-version-check.js?v=1796903629796"></script>
-<script src="layerpitch-guide.js?v=1796903629796"></script>
-<script src="layerpitch-lesson-previews.js?v=1796903629796"></script>
-<script src="layerpitch-help.js?v=1796903629796"></script>
-<script src="player.js?v=1796903629796"></script>
-<script src="layerpitch-review-state.js?v=1796903629796"></script>
+<script defer src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1796943534266" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
+<script src="layerpitch-tuto.js?v=1796943534266"></script>
+<script src="layerpitch-i18n.js?v=1796943534266"></script>
+<script src="layerpitch-import-engine.js?v=1796943534266"></script>
+<script src="layerpitch-appearance.js?v=1796943534266"></script>
+<script src="layerpitch-font-picker.js?v=1796943534266"></script>
+<script src="layerpitch-album-shared.js?v=1796943534266"></script>
+<script src="layerpitch-album-editor.js?v=1796943534266"></script>
+<script src="layerpitch-shell.js?v=1796943534266"></script>
+<script src="layerpitch-social-icons.js?v=1796943534266"></script>
+<script src="layerpitch-notify.js?v=1796943534266"></script>
+<script src="layerpitch-image-resize.js?v=1796943534266"></script>
+<script src="layerpitch-version-check.js?v=1796943534266"></script>
+<script src="layerpitch-guide.js?v=1796943534266"></script>
+<script src="layerpitch-lesson-previews.js?v=1796943534266"></script>
+<script src="layerpitch-help.js?v=1796943534266"></script>
+<script src="player.js?v=1796943534266"></script>
+<script src="layerpitch-review-state.js?v=1796943534266"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -13882,19 +13886,27 @@ function appendElementAppearanceSection(body, block) {
   if (isPro) renderElementAppearanceFields(wrap.querySelector('[data-role="elementAppearanceFields"]'), block, registry);
 }
 // Avertissement de contraste WCAG AA en direct (pas un blocage) pour un élément de type 'text' -- compare
-// la couleur choisie à la couleur de fond effective du thème (AdReel ou preset Free, cf. effectiveThemeValue).
+// la couleur choisie au fond réellement visible derrière le bloc : sa propre couleur/image s'il en a, sinon
+// celles de la page, image de fond et opacité comprises (blockBgContext / visibleContrastRatio, 32a, 10/12 :
+// avant, seule la couleur de fond du thème comptait et le ratio était faux dès qu'il y avait une image).
 function updateElementContrastWarning(host, block, key) {
   const warnEl = host.querySelector(`[data-role="elContrastWarning"][data-el-key="${key}"]`);
   if (!warnEl) return;
   const ov = block.elementAppearance && block.elementAppearance[key];
   if (!ov || !ov.color) { warnEl.textContent = ''; return; }
-  const ratio = contrastRatio(ov.color, effectiveThemeValue('bgColor'));
-  if (ratio < WCAG_AA_TEXT_RATIO) {
-    warnEl.textContent = tr('elementContrastWarning', { ratio: ratio.toFixed(2) });
-    warnEl.style.color = '#c0392b';
-  } else {
-    warnEl.textContent = '';
-  }
+  const ctx = blockBgContext(block);
+  const color = ov.color;
+  const seq = warnEl._contrastSeq = (warnEl._contrastSeq || 0) + 1;
+  sampleBgImage(ctx.source).then(pixels => {
+    if (warnEl._contrastSeq !== seq) return; // couleur changée entre-temps
+    const ratio = visibleContrastRatio(color, ctx.bgColor, ctx.source ? ctx.opacity : 0, pixels);
+    if (ratio < WCAG_AA_TEXT_RATIO) {
+      warnEl.textContent = tr(ctx.source && pixels ? 'elementContrastWarningWithImage' : 'elementContrastWarning', { ratio: ratio.toFixed(2) });
+      warnEl.style.color = '#c0392b';
+    } else {
+      warnEl.textContent = '';
+    }
+  });
 }
 function renderElementAppearanceFields(host, block, registry) {
   host.innerHTML = registry.map(entry => {
@@ -15221,7 +15233,7 @@ function fillAppearanceFields() {
   const refreshRemoveBg = () => { removeBgBtn.hidden = !(themeBgImagePendingFile || profile.theme.bgImage); };
   wireFileControl(bgImageCtrl, 'image/*',
     () => themeBgImagePendingFile, () => profile.theme.bgImage,
-    f => { themeBgImagePendingFile = f; hasUnsavedEdits = true; refreshRemoveBg(); }, () => profile.theme.bgImageOriginalName);
+    f => { themeBgImagePendingFile = f; hasUnsavedEdits = true; refreshRemoveBg(); themeAutoTextNote = ''; onNewThemeBgImage(f); }, () => profile.theme.bgImageOriginalName);
   refreshRemoveBg();
   removeBgBtn.addEventListener('click', () => {
     if (profile.theme.bgImage) queueR2Delete('images/' + profile.theme.bgImage);
@@ -15245,6 +15257,8 @@ function fillAppearanceFields() {
   document.getElementById('appSeparatorColor').value = sep.color;
   document.getElementById('appSeparatorThickness').value = sep.thickness;
   renderAppearancePanelForTier();
+  themeAutoTextNote = '';
+  updateThemeContrastWarning(); // contraste des titres et du contenu avec le fond visible, image comprise (32a)
 }
 // Réglage des séparateurs (Starter et au-dessus) : au même niveau que le thème général, jamais par bloc.
 function handleSeparatorFieldChange(field, value) {
@@ -15400,6 +15414,158 @@ function renderAnalyticsPanelForTier() {
   if (analyticsOverview && analyticsLoadedForTier === currentEffectivePlan) renderAnalyticsView();
 }
 
+/* ---------------- Contraste avec le fond réellement visible (10/12) ---------------- */
+// Avant, les avertissements de contraste comparaient la couleur du texte à la seule couleur de fond du
+// thème, en ignorant l'image de fond : avec une image, le ratio affiché ne correspondait à rien de visible
+// (retour de Jules-Antoine). Ici on reconstitue ce que la page publique affiche vraiment : l'image est
+// posée PAR-DESSUS la couleur de fond avec l'opacité choisie (src/reel/40-moteur.js et
+// 30-themes-et-apparence.js), donc chaque point visible = fond × (1 − opacité) + pixel × opacité.
+// On lit l'image en petit (48 × 48), on calcule le contraste du texte sur chaque point, et on retient le
+// cas défavorable en ignorant les 10 % de points les pires (une petite tache isolée ne doit pas tout
+// condamner, mais une grande zone claire derrière un texte clair, si).
+
+const BG_SAMPLE_SIZE = 48;
+const BG_WORST_PERCENTILE = 0.1;
+const bgImageSampleCache = new Map(); // clé (objet File ou nom de fichier publié) -> Promise<[{r,g,b}] | null>
+
+// Lit l'image (fichier choisi pas encore publié, ou fichier publié sur media.layerpitch.com, servi avec
+// Access-Control-Allow-Origin: *) et renvoie ses pixels réduits. null si illisible : on retombe alors sur
+// la seule couleur de fond, comme avant.
+function sampleBgImage(source) {
+  if (!source) return Promise.resolve(null);
+  if (bgImageSampleCache.has(source)) return bgImageSampleCache.get(source);
+  const p = new Promise(resolve => {
+    const img = new Image();
+    let objectUrl = null;
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        const c = document.createElement('canvas');
+        c.width = BG_SAMPLE_SIZE; c.height = BG_SAMPLE_SIZE;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0, BG_SAMPLE_SIZE, BG_SAMPLE_SIZE);
+        const d = ctx.getImageData(0, 0, BG_SAMPLE_SIZE, BG_SAMPLE_SIZE).data;
+        const px = [];
+        // Un pixel transparent de l'image laisse voir la couleur de fond : on le pondère par son alpha.
+        for (let i = 0; i < d.length; i += 4) px.push({ r: d[i], g: d[i + 1], b: d[i + 2], a: d[i + 3] / 255 });
+        resolve(px);
+      } catch (e) { resolve(null); }
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+    img.onerror = () => { if (objectUrl) URL.revokeObjectURL(objectUrl); resolve(null); };
+    if (typeof source === 'string') img.src = MEDIA_BASE + 'images/' + source;
+    else { objectUrl = URL.createObjectURL(source); img.src = objectUrl; }
+  });
+  bgImageSampleCache.set(source, p);
+  return p;
+}
+
+const rgbToHex = ({ r, g, b }) => '#' + [r, g, b].map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+
+// Ratio de contraste « défavorable » d'une couleur de texte sur un fond = couleur + image éventuelle.
+// pixels : résultat de sampleBgImage (ou null = pas d'image / pas encore lue).
+function visibleContrastRatio(textHex, bgHex, opacity, pixels) {
+  if (!pixels || !pixels.length || !(opacity > 0)) return contrastRatio(textHex, bgHex);
+  const bg = hexToRgb(bgHex);
+  const ratios = pixels.map(p => {
+    const k = opacity * p.a;
+    return contrastRatio(textHex, rgbToHex({ r: bg.r * (1 - k) + p.r * k, g: bg.g * (1 - k) + p.g * k, b: bg.b * (1 - k) + p.b * k }));
+  }).sort((a, b) => a - b);
+  return ratios[Math.floor(ratios.length * BG_WORST_PERCENTILE)];
+}
+
+// Fond de la page entière : source de l'image (fichier en attente d'abord, sinon fichier publié).
+function themeBgImageSource() {
+  return themeBgImagePendingFile || (profile.theme && profile.theme.bgImage) || null;
+}
+function themeBgOpacity() {
+  const v = profile.theme && profile.theme.bgImageOpacity;
+  return (v != null) ? Number(v) : DEFAULT_THEME.bgImageOpacity;
+}
+
+// Fond derrière un bloc : sa propre couleur/image s'il en a, sinon celles de la page. Un bloc qui a sa
+// propre couleur de fond cache l'image de la page (il est opaque).
+function blockBgContext(block) {
+  const ap = (block && block.appearance) || {};
+  const ownImage = block && (block._pending_bgImage || ap.bgImage);
+  if (ownImage) {
+    return { bgColor: ap.bgColor || effectiveThemeValue('bgColor'), source: ownImage, opacity: ap.bgImageOpacity != null ? Number(ap.bgImageOpacity) : 1 };
+  }
+  if (ap.bgColor) return { bgColor: ap.bgColor, source: null, opacity: 0 };
+  return { bgColor: effectiveThemeValue('bgColor'), source: themeBgImageSource(), opacity: themeBgOpacity() };
+}
+
+// ---- Avertissements sous les couleurs générales (Titres, Contenu) -- admin seulement tant que pas de feu vert
+const THEME_CONTRAST_FIELDS = [
+  { key: 'titleColor', labelKey: 'themeContrastTitles' },
+  { key: 'contentColor', labelKey: 'themeContrastContent' }
+];
+let themeContrastSeq = 0;
+let themeAutoTextNote = ''; // phrase « couleurs foncées automatiquement », effacée dès qu'il retouche ces couleurs
+function updateThemeContrastWarning() {
+  const host = document.getElementById('appThemeContrastWarn');
+  if (!host) return;
+  if (!currentUserIsAdmin || !profile.theme) { host.hidden = true; host.textContent = ''; return; }
+  const seq = ++themeContrastSeq;
+  const source = themeBgImageSource();
+  sampleBgImage(source).then(pixels => {
+    if (seq !== themeContrastSeq) return; // un réglage plus récent est passé entre-temps
+    const bgHex = effectiveThemeValue('bgColor');
+    const lines = [];
+    THEME_CONTRAST_FIELDS.forEach(f => {
+      const color = effectiveThemeValue(f.key);
+      const ratio = visibleContrastRatio(color, bgHex, source ? themeBgOpacity() : 0, pixels);
+      if (ratio < WCAG_AA_TEXT_RATIO) lines.push(tr(source ? 'themeContrastWarnWithImage' : 'themeContrastWarn', { what: tr(f.labelKey), ratio: ratio.toFixed(2) }));
+    });
+    host.hidden = !lines.length && !themeAutoTextNote;
+    host.innerHTML = (themeAutoTextNote ? `<div class="theme-contrast-note">${escapeHtml(themeAutoTextNote)}</div>` : '')
+      + lines.map(l => `<div class="theme-contrast-warn">${escapeHtml(l)}</div>`).join('');
+  });
+}
+
+// ---- Nouvelle image de fond de la page (admin seulement tant que pas de feu vert) ----------------------
+// 1) opacité mise à 15 % (le réglage qui réussit le mieux à Jules-Antoine) ; les AdReels déjà en ligne ne
+//    bougent pas, seul le choix d'une nouvelle image déclenche ce réglage.
+// 2) si les titres ou le contenu deviennent difficiles à lire, ils passent à un quasi-noir (ou quasi-blanc
+//    si c'est plus lisible, cas d'un fond sombre), visiblement dans les cases couleur : il peut revenir dessus.
+// Jamais pendant un tutoriel : les leçons font faire ces gestes à la main.
+const NEW_BG_IMAGE_OPACITY = 0.15;
+const AUTO_DARK_TEXT = '#111111';
+const AUTO_LIGHT_TEXT = '#f5f5f5';
+function onNewThemeBgImage(file) {
+  if (!file || !currentUserIsAdmin || (typeof isTutoMode === 'function' && isTutoMode())) { updateThemeContrastWarning(); return; }
+  const opacityInput = document.getElementById('appThemeBgImageOpacity');
+  opacityInput.value = NEW_BG_IMAGE_OPACITY;
+  document.getElementById('appThemeBgImageOpacityValue').textContent = Math.round(NEW_BG_IMAGE_OPACITY * 100) + '%';
+  handleThemeFieldChange('bgImageOpacity', NEW_BG_IMAGE_OPACITY);
+  sampleBgImage(file).then(pixels => {
+    if (themeBgImagePendingFile !== file) return; // une autre image a été choisie entre-temps
+    const bgHex = effectiveThemeValue('bgColor');
+    const darkR = visibleContrastRatio(AUTO_DARK_TEXT, bgHex, NEW_BG_IMAGE_OPACITY, pixels);
+    const lightR = visibleContrastRatio(AUTO_LIGHT_TEXT, bgHex, NEW_BG_IMAGE_OPACITY, pixels);
+    const target = darkR >= lightR ? AUTO_DARK_TEXT : AUTO_LIGHT_TEXT;
+    const changed = [];
+    THEME_CONTRAST_FIELDS.forEach(f => {
+      const color = effectiveThemeValue(f.key);
+      if (visibleContrastRatio(color, bgHex, NEW_BG_IMAGE_OPACITY, pixels) >= WCAG_AA_TEXT_RATIO) return;
+      handleThemeFieldChange(f.key, target);
+      changed.push(tr(f.labelKey));
+    });
+    if (changed.length) {
+      document.getElementById('appThemeTitleColor').value = effectiveThemeValue('titleColor');
+      document.getElementById('appThemeContentColor').value = effectiveThemeValue('contentColor');
+      themeAutoTextNote = tr(target === AUTO_DARK_TEXT ? 'themeAutoDarkened' : 'themeAutoLightened', { what: changed.join(', ') });
+    }
+    updateThemeContrastWarning();
+  });
+}
+
+['appThemeBgColor', 'appThemeTitleColor', 'appThemeContentColor', 'appThemeBgImageOpacity'].forEach(id => {
+  document.getElementById(id).addEventListener('input', () => {
+    if (id === 'appThemeTitleColor' || id === 'appThemeContentColor') themeAutoTextNote = '';
+    updateThemeContrastWarning();
+  });
+});
 /* ---------------- Onglet Albums : vente d'Adaptive OST (21 septembre) ----------------
  * Volontairement autonome (pas branché sur l'état `packs`/`publishAll()`) : un album s'enregistre
  * directement en base par la RPC upsert_album (api/albums.js), pas via la publication GitHub que

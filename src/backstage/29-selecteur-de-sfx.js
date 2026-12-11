@@ -723,19 +723,27 @@ function appendElementAppearanceSection(body, block) {
   if (isPro) renderElementAppearanceFields(wrap.querySelector('[data-role="elementAppearanceFields"]'), block, registry);
 }
 // Avertissement de contraste WCAG AA en direct (pas un blocage) pour un élément de type 'text' -- compare
-// la couleur choisie à la couleur de fond effective du thème (AdReel ou preset Free, cf. effectiveThemeValue).
+// la couleur choisie au fond réellement visible derrière le bloc : sa propre couleur/image s'il en a, sinon
+// celles de la page, image de fond et opacité comprises (blockBgContext / visibleContrastRatio, 32a, 10/12 :
+// avant, seule la couleur de fond du thème comptait et le ratio était faux dès qu'il y avait une image).
 function updateElementContrastWarning(host, block, key) {
   const warnEl = host.querySelector(`[data-role="elContrastWarning"][data-el-key="${key}"]`);
   if (!warnEl) return;
   const ov = block.elementAppearance && block.elementAppearance[key];
   if (!ov || !ov.color) { warnEl.textContent = ''; return; }
-  const ratio = contrastRatio(ov.color, effectiveThemeValue('bgColor'));
-  if (ratio < WCAG_AA_TEXT_RATIO) {
-    warnEl.textContent = tr('elementContrastWarning', { ratio: ratio.toFixed(2) });
-    warnEl.style.color = '#c0392b';
-  } else {
-    warnEl.textContent = '';
-  }
+  const ctx = blockBgContext(block);
+  const color = ov.color;
+  const seq = warnEl._contrastSeq = (warnEl._contrastSeq || 0) + 1;
+  sampleBgImage(ctx.source).then(pixels => {
+    if (warnEl._contrastSeq !== seq) return; // couleur changée entre-temps
+    const ratio = visibleContrastRatio(color, ctx.bgColor, ctx.source ? ctx.opacity : 0, pixels);
+    if (ratio < WCAG_AA_TEXT_RATIO) {
+      warnEl.textContent = tr(ctx.source && pixels ? 'elementContrastWarningWithImage' : 'elementContrastWarning', { ratio: ratio.toFixed(2) });
+      warnEl.style.color = '#c0392b';
+    } else {
+      warnEl.textContent = '';
+    }
+  });
 }
 function renderElementAppearanceFields(host, block, registry) {
   host.innerHTML = registry.map(entry => {
