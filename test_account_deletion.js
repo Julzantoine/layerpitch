@@ -194,6 +194,30 @@
   check('compte déjà supprimé : l\'état se lit sans erreur et signale le blocage', (await blockers()) === 'already_deleted');
   await as(2);
   check('acheteur simple (sans contenu) : peut demander', !!(await one(`select public.request_account_deletion('SUPPRIMER')`)));
+
+  // ---- Suppression immédiate par un admin (11/12, migration 20261211010000) ----
+  await q(`alter table auth.users add column if not exists banned_until timestamptz`); // colonne Supabase absente de la base d'essai
+  await mk(9, 'jetable');
+  const c9 = (await q(`insert into public.composer_profiles (profile_id, handle) values ($1, 'jetable') returning id`, [U(9)]))[0].id;
+  await q(`insert into public.albums (id, seller_id, seller_role, title, buyable, price_eur_cents) values ('al7', $1, 'composer', 'Album jetable', true, 500)`, [U(9)]);
+  await as(3);
+  check('admin : un compte non admin ne peut pas supprimer un autre compte', await fails(`select public.admin_schedule_account_deletion($1)`, [U(9)], /réservé aux admins/));
+  await as(5);
+  check('admin : ne peut pas se supprimer lui-même par cette voie', await fails(`select public.admin_schedule_account_deletion($1)`, [U(5)], /propre compte/));
+  check('admin : mêmes blocages que la demande normale (studio avec équipe)', await fails(`select public.admin_schedule_account_deletion($1)`, [U(4)], /^Suppression impossible : studio_team$/));
+  check('admin : compte déjà supprimé refusé', await fails(`select public.admin_schedule_account_deletion($1)`, [U(1)], /déjà supprimé/));
+  await q(`select public.admin_schedule_account_deletion($1)`, [U(9)]);
+  check('admin : la suppression est échue tout de suite (pas de délai de 30 jours)', (await q(`select 1 from public.due_account_deletions() d where d = $1`, [U(9)])).length === 1);
+  check('admin : ventes arrêtées tout de suite', (await one(`select buyable from public.albums where id = 'al7'`)) === false);
+  check('admin : le compte apparaît encore dans la liste avant le traitement', (await q(`select 1 from public.admin_list_accounts('jetable')`)).length === 1);
+  await as(null);
+  await q(`select public.finalize_account_deletion($1)`, [U(9)]);
+  check('admin : la finalisation efface le compte (date de suppression posée, album invendu effacé)', !!(await one(`select deleted_at from public.profiles where id = $1`, [U(9)])) && (await count('albums', `id = 'al7'`)) === 0);
+  await as(5);
+  check('admin : la liste des comptes ne montre plus les comptes supprimés', (await q(`select 1 from public.admin_list_accounts(null) where profile_id in ($1, $2)`, [U(9), U(1)])).length === 0);
+  check('admin : la liste montre toujours les autres comptes', (await q(`select 1 from public.admin_list_accounts(null) where profile_id = $1`, [U(2)])).length === 1);
+  void c9;
+
   console.log(failures ? `\n${failures} échec(s)` : '\nTout est bon.');
   process.exit(failures ? 1 : 0);
 })();

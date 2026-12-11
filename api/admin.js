@@ -164,5 +164,27 @@
     return { report: data || [], error: null };
   }
 
-  window.LayerPitchAdmin = { getAdReelsReport, getStats, getOnboardingProfileStats, getGrowthSeries, getTutorialStats, getLandingStats, listAccounts, listAdminMessages, sendAdminMessage, deleteAdminMessage, updateAdminMessage, listNativeMessages, updateNativeMessage, deleteNativeMessage };
+  // Suppression définitive et immédiate d'un compte (11/12, migration 20261211010000) : avance l'échéance de suppression
+  // à maintenant (admin_schedule_account_deletion, mêmes blocages que la suppression demandée par le compte), puis lance
+  // process-account-deletions, qui efface tout ce qui n'est pas vendu et supprime l'identité de connexion (l'adresse e-mail
+  // redevient libre). Si l'appel de la fonction échoue, la suppression reste échue : la tâche quotidienne la reprendra.
+  async function deleteAccountNow(profileId) {
+    const { error } = await getClient().rpc('admin_schedule_account_deletion', { p_profile: profileId });
+    if (error) return { ok: false, error: error.message };
+    const { data, error: fnError } = await getClient().functions.invoke('process-account-deletions', { body: {} });
+    if (fnError) return { ok: false, scheduled: true, error: await window.LayerPitchAuth.describeFunctionError(fnError) };
+    const allErrors = ((data && data.errors) || []).map(String);
+    const errors = allErrors.filter(e => e.startsWith(profileId));
+    const deletedIds = (data && data.deleted) || [];
+    // La fonction traite TOUS les comptes échus : on signale ceux qui sont partis en même temps.
+    const others = deletedIds.filter(id => id !== profileId).length;
+    if (!deletedIds.includes(profileId)) return { ok: false, scheduled: true, others, error: errors.join(' ; ') || 'compte non traité' };
+    // Base effacée mais identité de connexion restée : l'adresse n'est PAS libre, et la tâche de nuit ne la reprendra pas
+    // (le compte n'est plus « échu ») : à supprimer à la main dans Supabase → Authentication → Users.
+    const authFailed = errors.some(e => e.includes('identité de connexion'));
+    if (authFailed) return { ok: false, authFailed: true, others, error: errors.join(' ; ') };
+    return { ok: true, others, warnings: errors.concat(allErrors.filter(e => !e.startsWith(profileId) && !e.startsWith('file '))), error: null };
+  }
+
+  window.LayerPitchAdmin = { getAdReelsReport, getStats, getOnboardingProfileStats, getGrowthSeries, getTutorialStats, getLandingStats, listAccounts, deleteAccountNow, listAdminMessages, sendAdminMessage, deleteAdminMessage, updateAdminMessage, listNativeMessages, updateNativeMessage, deleteNativeMessage };
 })();
