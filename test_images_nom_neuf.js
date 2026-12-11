@@ -8,7 +8,7 @@ const check = (label, ok) => { console.log((ok ? 'OK   - ' : 'FAIL - ') + label)
 const pub = read('src/backstage/42-publication.js');
 const fixed = pub.split('\n').filter(l => /const fileName = `\$\{myComposerId\}\//.test(l) && !/Date\.now\(\)|font\.id/.test(l));
 check('publication : aucun nom d\'image fixe', fixed.length === 0);
-check('publication : aucun « image publiée || fichier en attente » dans l\'aperçu', !/[A-Za-z]\.(logo|photo|bgImage|avatar|thumbnail|file|illustration) \|\| pendingPreviewUrl/.test(pub));
+check('publication : aucun « image publiée || fichier en attente » dans l\'aperçu', !/[A-Za-z]\.(logo|photo|bgImage|avatar|thumbnail|file|illustration) \|\| (pendingPreviewUrl|previewUrl)/.test(pub));
 check('pochette d\'album : nom neuf', read('src/backstage/33-onglet-albums.js').includes('freshImageName(`${composerId}/album-${a.id}`'));
 check('pochette d\'album de studio : nom neuf', /album-\$\{al\.id\}-\$\{Date\.now\(\)/.test(read('layerpitch-studio-albums.js')));
 if (failed) { console.log(failed + ' CHECK(S) FAILED'); process.exit(1); }
