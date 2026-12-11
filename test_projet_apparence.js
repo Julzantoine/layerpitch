@@ -29,8 +29,10 @@
 
   // feu vert fermé
   await db.query(`update public.feature_flags set released = false where key = 'project_appearance'`);
+  await q(`delete from public.admins`); // 11/12 : sans admin, personne n'a le feu vert (ni le membre, ni le créateur du Projet)
   check('feu vert fermé : un membre non admin ne lit pas l\'apparence', await fails(`select public.get_project_appearance($1)`, [pid], /pas encore ouverte/));
   await as(1);
+  await q(`insert into public.admins (profile_id) values ($1)`, [U(1)]);
   await set({ bg: '#223344', image: null, opacity: 20, fixed: true });
   check('feu vert fermé : l\'admin LayerPitch règle quand même', (await get()).bg === '#223344');
   await db.query(`update public.feature_flags set released = true where key = 'project_appearance'`);

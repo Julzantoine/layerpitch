@@ -156,7 +156,6 @@ function buildNewNav() {
   navMove(feedback, foot); navRelabel(feedback, 'navFeedbackShort');
   const account = byId('navLinkAccount');
   navMove(account, foot); navRelabel(account, 'navAccountShort');
-  navMove(byId('navStorage'), foot);
 
   // L'annuaire sort de la barre (rangé hors de vue, son feu vert continue de le piloter ; il reste dans le menu du compte).
   const parked = navCreate(nav, navEl('<div class="nav-parked" hidden></div>'));
@@ -167,6 +166,7 @@ function buildNewNav() {
 
   const sw = byId('navSwitchBtn');
   if (sw) { navMove(sw, root); }
+  navMove(byId('navStorage'), nav); // reste en dernier, après la nouvelle barre : c'est ce qui la colle en bas
   navApplyCounts();
 }
 

@@ -42,9 +42,12 @@
   };
   // Feu vert
   await db.query(`update public.feature_flags set released = false where key = 'level_map'`);
+  await q(`delete from public.admins`); // 11/12 : sans admin, personne n'a le feu vert (ni le membre, ni le créateur du Projet)
   await as(2);
   check('feu vert fermé : un membre non admin ne voit pas les cartes', await fails(`select public.list_project_maps($1)`, [pid], /pas encore ouverte/));
   check('feu vert fermé : ni n\'enregistre', await fails(`select public.save_project_map($1, $2)`, [pid, JSON.stringify({ title: 'x', data: map })]));
+  await q(`insert into public.admins (profile_id) values ($1)`, [U(1)]);
+  check('feu vert fermé, Projet créé par un admin : le membre voit les cartes (fonctions du créateur, 11/12)', !(await fails(`select public.list_project_maps($1)`, [pid])));
   await as(1);
   const id = await val(`select (public.save_project_map($1, $2::jsonb))->>'id'`, [pid, JSON.stringify({ title: 'Niveau 1', data: map })]);
   check('admin : carte enregistrée malgré le feu vert fermé', !!id);

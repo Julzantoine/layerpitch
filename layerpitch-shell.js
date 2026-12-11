@@ -174,7 +174,7 @@
     .lp-shell.lp-framed { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; align-content: start; gap: 20px 28px;
       width: min(1400px, 92vw); margin: 0 auto; padding: 28px 0 0; }
     .lp-framed .lp-header { grid-column: 1 / -1; }
-    .lp-framed .lp-nav { width: 196px; flex: none; align-self: start; top: 84px; height: auto; max-height: calc(100vh - 104px); border: 0; border-radius: 10px; padding: 16px 14px; scrollbar-width: thin; }
+    .lp-framed .lp-nav { width: 196px; flex: none; align-self: start; top: 84px; height: auto; max-height: calc(100vh - 124px); border: 0; border-radius: 10px; padding: 16px 14px; scrollbar-width: thin; }
     .lp-framed .lp-main { padding: 0 0 80px; }
     .lp-framed .lp-nav-brand { display: none; }
     .lp-framed .lp-nav-top { justify-content: flex-end; margin: -6px -4px 8px 0; }
@@ -845,14 +845,6 @@
       : ['https://www.layerpitch.com/confidentialite', 'Confidentialité', 'https://www.layerpitch.com/mentions-legales', 'Mentions légales'];
     html += `<div class="lp-nav-foot"><button type="button" id="lpSignOut">${esc(tr('signOut'))}</button><div class="lp-nav-legal"><a href="${legal[0]}" target="_blank" rel="noopener">${legal[1]}</a> · <a href="${legal[2]}" target="_blank" rel="noopener">${legal[3]}</a></div></div>`;
     nav.innerHTML = html;
-    // Jauge de stockage (9/12) : une barre juste sous « Mon compte ».
-    const accountLink = nav.querySelector('a.lp-item[data-nav="account"]');
-    if (accountLink) {
-      const gauge = document.createElement('a');
-      gauge.className = 'lp-storage'; gauge.hidden = true;
-      accountLink.after(gauge);
-      storageGauge(gauge, currentSpace(ctx));
-    }
     nav.querySelector('.lp-nav-top').appendChild(collapseButton());
     mountHelpButton(hb => nav.querySelector('.lp-nav-top').insertBefore(hb, nav.querySelector('.lp-collapse-btn')), state.ctx);
     if (fresh) wireNewNav(nav);
@@ -869,6 +861,13 @@
     const so = nav.querySelector('#lpSignOut');
     if (so) so.onclick = async () => { await window.LayerPitchAuth.signOut(); location.href = withLang('mon-compte.html'); };
     wirePreview(nav);
+    // Jauge de stockage (9/12) : en dernier dans la barre, pour rester collée en bas (10/12).
+    if (nav.querySelector('a.lp-item[data-nav="account"]')) {
+      const gauge = document.createElement('a');
+      gauge.className = 'lp-storage'; gauge.hidden = true;
+      nav.appendChild(gauge);
+      storageGauge(gauge, currentSpace(ctx));
+    }
   }
 
   // ---- Jauge de stockage (9/12) : « 18 Mo sur 5 Go », clic = page « Place utilisée ». Invisible tant que le plafond n'est pas
@@ -884,7 +883,18 @@
   .lp-storage-detail { display: block; margin-top: 3px; padding: 0 2px; overflow: hidden; text-overflow: ellipsis; }
   .lp-storage.lp-storage-high .lp-storage-bar { background: #f7c1c1; color: #501313; }
   .lp-storage.lp-storage-high .lp-storage-bar i { background: #f09595; }
-  .lp-sidebar-collapsed .lp-storage { display: none; }`;
+  .lp-sidebar-collapsed .lp-storage { display: none; }
+  /* Toujours visible (10/12) : dernier élément de la barre, collé en bas pendant qu'elle défile. En fin de défilement il reprend
+     sa place après le dernier lien, donc il n'en cache aucun. Sur téléphone, pas collé. */
+  @media (min-width: 721px) {
+    .backstage-sidebar { scroll-padding-bottom: 64px; }
+    .backstage-sidebar > .lp-storage { position: sticky; bottom: -16px; z-index: 20; margin: 8px 0 -16px; padding: 10px 0 12px; background: var(--bg-sidebar, #eef0f3); border-top: 1px solid var(--border, #e2e2e6); }
+  }
+  @media (min-width: 821px) {
+    .lp-nav { scroll-padding-bottom: 64px; }
+    .lp-nav > .lp-storage { position: sticky; bottom: -24px; z-index: 20; margin: 8px 0 -24px; padding: 10px 8px 12px; background: var(--bg-sidebar, #eef0f3); border-top: 1px solid var(--border, #e2e2e6); }
+    .lp-framed .lp-nav > .lp-storage { bottom: -16px; margin-bottom: -16px; padding-left: 0; padding-right: 0; }
+  }`;
   async function storageGauge(el, space) {
     if (!el || isDemo()) return;
     if (!storagePromise) {
