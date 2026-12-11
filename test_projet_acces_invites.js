@@ -49,10 +49,26 @@ const path = require('path');
   check('elle ne peut pas créer de Projet', await fails(`select public.create_project('Le mien', '', false)`));
   check('elle ne peut pas inviter', await fails(`select public.invite_project_member($1, 'x@x.test')`, [pid]));
 
+  // Fonctions du Projet (11/12) : elles suivent les feux verts du créateur (ici un admin LayerPitch), pas ceux de l'invitée.
+  await q(`update public.feature_flags set released = false where key in ('level_map', 'project_sections', 'project_tasks', 'project_appearance', 'project_retired_trace')`);
+  await as(2);
+  for (const [fn, label] of [['list_project_maps', 'carte de niveau'], ['list_project_sections', 'sections'], ['list_project_tasks', 'tâches'], ['get_project_appearance', 'apparence']]) {
+    check(`feux verts fermés pour elle : ${label} visible dans le Projet de l’admin`, !(await fails(`select public.${fn}($1)`, [pid])));
+  }
+  check('… et la trace des objets retirés aussi', await one(`select public.project_feature_released($1, 'project_retired_trace', $2)`, [pid, U(2)]) === true);
+  check('hors Projet, ses feux verts restent fermés', await flag(2, 'project_tasks') === false);
   check('une personne sans lien ne voit rien', (await listed(3)).length === 0 && await flag(3, 'project_member') === false);
   check('l’administrateur voit toujours son Projet', (await listed(1)).includes(pid));
   check('« project_member » faux pour l’administrateur seul', await flag(1, 'project_member') === false);
 
+  // Un Projet créé par un compte sans ces feux verts ne les ouvre pas à ses membres.
+  await q(`update public.feature_flags set released = true where key = 'projects'`);
+  await as(3);
+  const pOther = await one(`select public.create_project('Sans feux', '', false)`);
+  const mOther = await one(`select public.invite_project_member($1, 'studio@x.test')`, [pOther]);
+  await as(2); await q(`select public.respond_project_invitation($1, true)`, [mOther]);
+  check('Projet d’un compte ordinaire : les tâches restent fermées pour ses membres', await fails(`select public.list_project_tasks($1)`, [pOther]));
+  await q(`update public.feature_flags set released = false where key = 'projects'`);
   // Retirée du Projet : plus rien.
   await as(1);
   await q(`select public.remove_project_member($1)`, [mid]);

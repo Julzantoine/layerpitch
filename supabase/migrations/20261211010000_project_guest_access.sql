@@ -7,21 +7,6 @@
 -- Côté pages : my_feature_flags renvoie une ligne de plus, « project_member » (pas un vrai feu vert, released = false),
 -- vraie quand le compte a accès à au moins un Projet créé par quelqu'un d'autre (invité, équipe d'un studio propriétaire).
 
--- Le compte a-t-il accès à au moins un Projet créé par quelqu'un d'autre ?
-create or replace function public.has_project_membership(p_profile_id uuid)
-returns boolean
-language sql
-stable
-security definer
-set search_path = public
-as $$
-  select p_profile_id is not null and (
-    exists (select 1 from public.project_members m where m.profile_id = p_profile_id and m.status = 'active')
-    or exists (select 1 from public.projects p where p.owner_kind = 'studio' and p.created_by <> p_profile_id
-               and p.owner_studio_id = public.account_studio_id(p_profile_id)));
-$$;
-revoke execute on function public.has_project_membership(uuid) from public, anon, authenticated;
-grant execute on function public.has_project_membership(uuid) to service_role;
 
 -- Entrer dans un Projet : jusqu'ici, le feu vert fermé refusait TOUT le monde sauf l'admin LayerPitch, invités compris
 -- (« Les Projets ne sont pas encore ouverts »). Règle désormais : on entre si le feu vert est ouvert pour soi OU pour la
@@ -72,6 +57,25 @@ as $$
 $$;
 revoke execute on function public.project_listed_for(uuid, uuid) from public, anon, authenticated;
 grant execute on function public.project_listed_for(uuid, uuid) to service_role;
+
+-- Le compte a-t-il accès à au moins un Projet créé par quelqu'un d'autre ?
+create or replace function public.has_project_membership(p_profile_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  -- Même règle que les listes (project_listed_for, plus bas) : un Projet où il a un rôle et où il peut entrer.
+  select p_profile_id is not null and exists (
+    select 1 from public.projects p
+    where p.created_by <> p_profile_id
+      and (exists (select 1 from public.project_members m where m.project_id = p.id and m.profile_id = p_profile_id and m.status = 'active')
+           or (p.owner_kind = 'studio' and p.owner_studio_id = public.account_studio_id(p_profile_id)))
+      and public.project_listed_for(p.id, p_profile_id));
+$$;
+revoke execute on function public.has_project_membership(uuid) from public, anon, authenticated;
+grant execute on function public.has_project_membership(uuid) to service_role;
 
 create or replace function public.my_feature_flags()
 returns table (key text, released boolean, allowed boolean)
