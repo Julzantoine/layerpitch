@@ -50,7 +50,7 @@ function lessonsAccessOpen() { return flagOpen('in_app_lessons'); }
 // avec la mention « le tuto complet nécessite un compte ». Un admin (tutoFullAccess) a tout.
 // Thèmes de leçons ouverts à tous les bêta-testeurs (23/10) : les autres restent grisés (« bientôt »), jouables par les admins seulement.
 // Pour débloquer un thème (par exemple « pitch », quand les leçons AdReel seront refaites) : l'ajouter à cette liste.
-const LESSON_THEMES_OPEN = ['engine', 'pitch']; // 'preprod' (leçons Projet sur « Dernier Étage ») refermé le 19/11 le temps que Jules-Antoine les vérifie ; accord Protocol Interactive reçu
+const LESSON_THEMES_OPEN = ['engine', 'pitch', 'preprod']; // 'preprod' (leçons Projet sur « Dernier Étage ») refermé le 19/11, rouvert au public le 11/12 à sa demande (Versioning vidéo et annotations restent admin : adminOnly)
 // `adminOnly` (sur une leçon) : réservée aux admins même dans un thème ouvert, le temps que sa fonction ait son feu vert (leçon « hybrid »).
 // Leçons ouvertes une par une alors que leur thème reste fermé (03/12 : la balade dans la carte, liée depuis la page Tutoriels du site).
 const LESSONS_OPEN_ALONE = ['pj-map-walk'];

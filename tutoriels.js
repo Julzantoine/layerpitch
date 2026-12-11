@@ -6,7 +6,7 @@
   const THEMES = [
     { id: 'engine', titleKey: 'themeEngineTitle', subKey: 'themeEngineSub', open: true },
     { id: 'pitch', titleKey: 'themePitchTitle', subKey: 'themePitchSub', open: true },
-    { id: 'preprod', titleKey: 'themePreprodTitle', subKey: 'themePreprodSub', open: false },
+    { id: 'preprod', titleKey: 'themePreprodTitle', subKey: 'themePreprodSub', open: true }, // rouvert le 11/12
   ];
   // [id, thème, clé du titre, clé de la description, réservée aux admins]
   const LESSONS = [

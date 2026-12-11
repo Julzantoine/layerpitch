@@ -231,11 +231,11 @@ async function renderAdminOnlyPanels(session) {
   if (directoryLink) directoryLink.hidden = !flagOpen('composer_directory');
   if (directoryOff) directoryOff.hidden = flagOpen('composer_directory');
   const projectsLink = document.getElementById('accountMenuProjects');
-  if (projectsLink) projectsLink.hidden = !flagOpen('projects');
+  if (projectsLink) projectsLink.hidden = !(flagOpen('projects') || flagOpen('project_member')); // invités (11/12)
   // Navigation commune de la barre (28/09) : Projets selon le feu vert ; rubrique Studio si le compte a un studio
   // (le sien ou celui de son équipe, casquette non masquée par « Voir en tant que ») et que l'espace studio est ouvert.
   const navProjects = document.getElementById('navLinkProjects');
-  if (navProjects) navProjects.hidden = !flagOpen('projects');
+  if (navProjects) navProjects.hidden = !(flagOpen('projects') || flagOpen('project_member'));
   // Shop public (29/09) : lien dans la rubrique Compte, feu vert « shop » (admin seulement pendant la bêta).
   const navShop = document.getElementById('navLinkCatalog');
   if (navShop) navShop.hidden = !flagOpen('shop');
