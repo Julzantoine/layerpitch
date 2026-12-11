@@ -171,14 +171,22 @@ document.getElementById('libraryContainer').addEventListener('click', async e =>
     packs.forEach(p => undoRefs.push(...undoCaptureRefs(p.trackIds, id => id === removedId)));
     library.forEach(l => { if (l.mode === 'hybrid-sequential') undoRefs.push(...undoCaptureRefs(l.sections, sec => sec.trackId === removedId)); });
     const undoIndex = ti;
+    // Après le retrait, la sélection passe au voisin affiché (suivant, sinon précédent) : avant, elle sautait au 1er morceau du
+    // tableau (« Dungeon crawler » après « Badlands »), et un 2e clic sur Supprimer / la touche Suppr aurait retiré CELUI-LÀ.
+    const wasSelected = manageLibrarySelectedId === removedId;
+    const shownIds = [...document.querySelectorAll('#libraryMaster .org-row')].map(r => r.dataset.dragId);
+    const shownAt = shownIds.indexOf(removedId);
+    const neighbourId = shownAt < 0 ? null : (shownIds[shownAt + 1] || shownIds[shownAt - 1] || null);
     undoRegister({ label: undoTrack.title || undoTrack.id, kind: 'delete', undo() {
       if (library.includes(undoTrack)) return false;
       library.splice(Math.min(undoIndex, library.length), 0, undoTrack);
       pendingR2Deletes.delete('tracks:' + removedId);
+      if (wasSelected) manageLibrarySelectedId = removedId;
       undoRestoreRefs(undoRefs);
       renderLibrary(); renderPacks(); rebuildAllCards();
     } });
     library.splice(ti, 1);
+    if (wasSelected) manageLibrarySelectedId = neighbourId; // renderLibrary() retombe sur le 1er morceau seulement si cet id n'existe plus
     // Retrait SUR PLACE (removeInPlace) : `trackIds`, la liste affichée de l'AdReel ouvert, est la même
     // liste que `ar.trackIds` ; en créer une nouvelle séparait l'écran de la sauvegarde.
     adReels.forEach(a => removeInPlace(a.trackIds, id => id === removedId));
