@@ -399,7 +399,7 @@
   .backstage-layout { display: flex; gap: 28px; align-items: flex-start; margin-top: 20px; margin-bottom: 48px; }
   /* Barre de gauche : fixe sous la barre d'actions, et elle défile TOUTE SEULE quand elle est plus haute que l'écran (7/10) -- sinon
      ses derniers éléments (Studio, Commun...) restaient hors de portée pendant que la page défilait derrière. */
-  .backstage-sidebar { width: 196px; flex-shrink: 0; position: sticky; top: 84px; max-height: calc(100vh - 104px); overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin; background: var(--bg-sidebar); border-radius: 10px; padding: 16px 14px; }
+  .backstage-sidebar { width: 196px; flex-shrink: 0; position: sticky; top: 84px; max-height: calc(100vh - 124px); overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin; background: var(--bg-sidebar); border-radius: 10px; padding: 16px 14px; }
   .nav-section-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dimmer); margin: 20px 0 8px; }
   .nav-section-label:first-child { margin-top: 0; }
   .nav-item {
@@ -1929,7 +1929,6 @@
       <a class="nav-item" id="navLinkAccount" href="mon-compte.html">
         <span class="nav-item-label"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8"/></svg><span data-i18n="navMyAccount">Mon compte</span></span>
       </a>
-      <a class="lp-storage" id="navStorage" href="mon-compte.html?section=storage" hidden></a>
 
       <button class="nav-item nav-feedback-btn" id="btnOpenFeedback" type="button" data-help="feedbackBtn">
         <span class="nav-item-label">
@@ -1942,6 +1941,8 @@
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13l-3-3M17 17H4l3 3"/></svg>
         <span data-i18n="navNewBar">Essayer la nouvelle barre</span>
       </button>
+      <!-- Jauge de stockage : en dernier dans la barre, collée en bas (style dans layerpitch-shell.js). -->
+      <a class="lp-storage" id="navStorage" href="mon-compte.html?section=storage" hidden></a>
     </nav>
 
     <div class="backstage-content">
@@ -23426,7 +23427,6 @@ function buildNewNav() {
   navMove(feedback, foot); navRelabel(feedback, 'navFeedbackShort');
   const account = byId('navLinkAccount');
   navMove(account, foot); navRelabel(account, 'navAccountShort');
-  navMove(byId('navStorage'), foot);
 
   // L'annuaire sort de la barre (rangé hors de vue, son feu vert continue de le piloter ; il reste dans le menu du compte).
   const parked = navCreate(nav, navEl('<div class="nav-parked" hidden></div>'));
@@ -23437,6 +23437,7 @@ function buildNewNav() {
 
   const sw = byId('navSwitchBtn');
   if (sw) { navMove(sw, root); }
+  navMove(byId('navStorage'), nav); // reste en dernier, après la nouvelle barre : c'est ce qui la colle en bas
   navApplyCounts();
 }
 
