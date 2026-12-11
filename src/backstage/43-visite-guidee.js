@@ -8,6 +8,10 @@ const LESSONS_DONE_STORAGE = 'layerpitch_lessons_done_v1';
 // si l'Accueil est ouvert pour la personne (feu vert « home_dashboard », jamais en mode tutoriel). Ordre = celui du menu, de haut en bas.
 const openHomeForTour = () => { if (typeof openTab === 'function') openTab('home'); };
 const TOUR_STEPS = [
+  // À quoi sert LayerPitch (12/12, texte de Jules-Antoine) : trois bulles avant le tour du Backstage lui-même.
+  { titleKey: 'tourPitchLibraryTitle', textKey: 'tourPitchLibraryText', intro: true, enter: () => { if (homeOpen()) openHomeForTour(); } },
+  { titleKey: 'tourPitchProjectTitle', textKey: 'tourPitchProjectText', intro: true },
+  { titleKey: 'tourPitchOneTitle', textKey: 'tourPitchOneText', intro: true },
   { titleKey: 'tourWelcomeTitle', textKey: 'tourWelcomeText', enter: () => { if (homeOpen()) openHomeForTour(); } },
   { selector: '.nav-item[data-tab="home"]', titleKey: 'tourHomeTitle', textKey: 'tourHomeText', home: true, enter: openHomeForTour },
   { selector: '.home-question', titleKey: 'tourHomeQuestionTitle', textKey: 'tourHomeQuestionText', home: true, enter: openHomeForTour },
@@ -1382,8 +1386,8 @@ const GUIDE = window.LayerPitchGuide.create({
   startChoice: id => { const l = LESSONS.find(x => x.id === id); if (!isTutoMode() && l && !l.soon) window.open(lessonTutoUrl(l, id), '_blank', 'noopener'); else startLesson(id); },
   onLessonDone: lessonMarkDone,
   onTourDone: () => { if (!sectionTourOpen) tourMarkDone(); }, // une mini-visite de section (43a-visites-de-section.js) ne vaut pas « visite générale faite »
-  choiceAction: action => { if (action.startsWith('example:')) sectionTourRunExample(action.slice(8)); },
-  onClose: () => { sectionTourOpen = false; hideDirectoryBackdrop(); profileQuizClosed(); renderTutorialMenu(); },
+  choiceAction: action => { if (action.startsWith('example:')) sectionTourRunExample(action.slice(8)); else if (action.startsWith('invited-')) invitedChoice(action); },
+  onClose: () => { sectionTourOpen = false; hideDirectoryBackdrop(); profileQuizClosed(); renderTutorialMenu(); invitedAfterClose(); },
   onOpen: () => { const helpTip = document.getElementById('helpTooltip'); if (helpTip) helpTip.classList.remove('visible'); },
   // Vignettes d'exemple : lot à télécharger, bouton « Utiliser » (étapes useSample dont les URL sont connues), et « bientôt
   // disponible » seulement sur les étapes qui annoncent un lot (sampleKey).
@@ -1458,7 +1462,8 @@ function startBackstageTour() {
   if (profileQuizOpen() && myOnboardingProfile === undefined && !tourProfileWaited) { tourProfileWaited = true; loadMyOnboardingProfile().then(startBackstageTour); return; }
   // Seules les zones réellement présentes à l'écran sont visitées (onglets réservés aux admins, bouton « Tutoriel » encore fermé, menu replié sur téléphone…).
   const steps = navTourVisible(newNav ? navTourSteps() : TOUR_STEPS); // nouvelle barre : son propre ordre
-  const choice = tourFinalStep(); // questions de profil / tes essentiels, ou le double choix d'avant (46-questions-de-profil.js)
+  // Compositeur arrivé par l'invitation à un Projet (12/12) : la visite finit sur le retour au Projet et l'invitation à revenir au Backstage.
+  const choice = invitedTourActive && invitedProject() ? invitedTourEndStep() : tourFinalStep(); // sinon : questions de profil / tes essentiels, ou le double choix d'avant (46-questions-de-profil.js)
   openGuide('tour', choice ? steps.concat(choice) : steps);
 }
 // Leçons du thème « pitch » : elles partent toujours de l'onglet Contenu, sur le Main AdReel (on peut avoir laissé le tutoriel sur un autre onglet ou un autre AdReel).
@@ -1593,6 +1598,43 @@ function initTutorialMenuUi() {
   });
 }
 // Première connexion (30/10, retours de bêta : visite passée inaperçue) : une vraie fenêtre propose la visite, au lieu d'une bulle qui part seule.
+// ---- Compositeur arrivé par l'invitation à un Projet (12/12, demande de Jules-Antoine) ----
+// projet.html l'envoie ici (?welcome=invited) après son choix « Je suis compositeur », avec le Projet en mémoire (lp_invited_project).
+// Ordre : questions de profil, puis proposition de la visite générale ; la visite finit sur « Retourner au Projet » ou « Rester »,
+// avec l'invitation à s'approprier le Backstage plus tard. Le rappel de l'Accueil (48-accueil.js) ramène au Projet à tout moment.
+function invitedProject() { try { const p = JSON.parse(localStorage.getItem('lp_invited_project') || 'null'); return p && p.id ? p : null; } catch (e) { return null; } }
+let invitedTourActive = false, invitedQuizPending = false;
+function invitedBackUrl() { const p = invitedProject(); return p ? './projet.html?id=' + encodeURIComponent(p.id) + '&lang=' + currentLang() : './projets.html'; }
+function invitedOfferStep() {
+  const p = invitedProject();
+  return { titleKey: 'invitedOfferTitle', textKey: 'invitedOfferText', vars: { title: p ? p.title : '' },
+    choices: [{ labelKey: 'invitedOfferTour', action: 'invited-tour' }, { labelKey: 'invitedBack', action: 'invited-back' }] };
+}
+function invitedTourEndStep() {
+  return { titleKey: 'invitedEndTitle', textKey: 'invitedEndText', choices: [{ labelKey: 'invitedBack', action: 'invited-back' }, { labelKey: 'invitedStay', action: 'invited-stay' }] };
+}
+function invitedChoice(action) {
+  if (action === 'invited-tour') { invitedTourActive = true; setTimeout(startBackstageTour, 300); }
+  else if (action === 'invited-back') window.location.href = invitedBackUrl();
+}
+function invitedAfterClose() {
+  if (!invitedQuizPending) return;
+  invitedQuizPending = false;
+  setTimeout(() => { if (!guide) openGuide('tour', [invitedOfferStep()]); }, 500);
+}
+// Renvoie vrai si l'accueil de l'invité prend la main (l'offre de visite habituelle n'est alors pas faite).
+function startInvitedWelcome() {
+  const params = new URLSearchParams(window.location.search);
+  if (isTutoMode() || params.get('welcome') !== 'invited' || !invitedProject() || guide || window.__invitedWelcomeStarted) return false;
+  window.__invitedWelcomeStarted = true;
+  params.delete('welcome');
+  try { history.replaceState(null, '', window.location.pathname + (params.toString() ? '?' + params : '') + window.location.hash); } catch (e) { /* adresse inchangée */ }
+  (async () => {
+    if (profileQuizOpen() && (await loadMyOnboardingProfile()) === null) { invitedQuizPending = true; setTimeout(() => openGuide('tour', [profileQuizStep({ alone: true })]), 700); }
+    else setTimeout(() => openGuide('tour', [invitedOfferStep()]), 700);
+  })();
+  return true;
+}
 // Une seule fois par navigateur : refuser vaut « déjà proposée » ; le bouton Tutoriel et le menu du compte la relancent ensuite.
 let tourOffered = false;
 function offerBackstageTour() {
@@ -1624,7 +1666,8 @@ function syncBackstageTour() {
   // ouverture (le compte fictif repart de zéro), même si le feu vert in_app_tour du faux serveur est fermé ; elle finit sur le double choix.
   if (isTutoMode() && !wanted) { if (!guide && !window.__tutoTourAutoStarted) { window.__tutoTourAutoStarted = true; setTimeout(startBackstageTour, 600); } return; }
   // Accueil ouvert (13/11) : plus de fenêtre ni de bulle à l'arrivée ; la visite et le profil sont rappelés, discrètement, sur l'Accueil (48-accueil.js).
-  if (homeOpen()) { /* rappels de l'Accueil */ }
+  if (startInvitedWelcome()) { /* compositeur arrivé par un Projet : son propre accueil */ }
+  else if (homeOpen()) { /* rappels de l'Accueil */ }
   else if (open && !tourAlreadyDone() && !guide) offerBackstageTour();
   else offerProfileQuizIfNeeded(); // comptes déjà inscrits : les questions de profil seules, une fois (46-questions-de-profil.js)
   if (profileQuizOpen() && myOnboardingProfile === undefined) loadMyOnboardingProfile().then(() => { if (lessonsOpen) renderTutorialMenu(); });
