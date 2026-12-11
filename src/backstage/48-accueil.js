@@ -194,6 +194,9 @@ function homeCard(cls, title, body, extra) {
 function homeRemindersHtml() {
   const rows = [];
   if (homeTourReminderShown()) rows.push(`<div class="home-reminder" data-home-reminder="tour"><span class="home-reminder-ico" aria-hidden="true">◎</span><span class="home-reminder-text">${escapeHtml(tr('homeTourReminder'))}</span><button class="btn btn-small btn-primary" type="button" data-home-act="tour-start">${escapeHtml(tr('homeTourStart'))}</button><button class="home-x" type="button" data-home-act="tour-dismiss" title="${escapeAttr(tr('homeTourDismiss'))}" aria-label="${escapeAttr(tr('homeTourDismiss'))}">×</button></div>`);
+  // Arrivé par l'invitation à un Projet (12/12, projet.html) : rappel pour y revenir après l'accueil des compositeurs.
+  let invited = null; try { invited = JSON.parse(localStorage.getItem('lp_invited_project') || 'null'); } catch (e) { invited = null; }
+  if (invited && invited.id) rows.push(`<div class="home-reminder" data-home-reminder="invited"><span class="home-reminder-ico" aria-hidden="true">◈</span><span class="home-reminder-text">${escapeHtml(tr('homeInvitedProject').replace('{title}', invited.title || ''))}</span><a class="btn btn-small btn-primary" href="./projet.html?id=${encodeURIComponent(invited.id)}">${escapeHtml(tr('homeInvitedOpen'))}</a><button class="home-x" type="button" data-home-act="invited-dismiss" title="${escapeAttr(tr('homeTourDismiss'))}" aria-label="${escapeAttr(tr('homeTourDismiss'))}">×</button></div>`);
   if (homeProfileReminderShown()) rows.push(`<div class="home-reminder" data-home-reminder="profile"><span class="home-reminder-ico" aria-hidden="true">☺</span><span class="home-reminder-text">${escapeHtml(tr('homeProfileReminder'))}</span><button class="btn btn-small btn-primary" type="button" data-home-act="profile-start">${escapeHtml(tr('homeProfileStart'))}</button></div>`);
   return rows.length ? `<div class="home-reminders">${rows.join('')}</div>` : '';
 }
@@ -378,6 +381,7 @@ function homeDo(act) {
       if (a === 'tour-start') startBackstageTour();
       else if (a === 'tour-dismiss') homeSavePrefs({ tour_dismissed: true }).then(() => renderHome());
       else if (a === 'profile-start') homeStartProfileQuiz();
+      else if (a === 'invited-dismiss') { try { localStorage.removeItem('lp_invited_project'); } catch (err) { /* stockage indisponible */ } renderHome(); }
       return;
     }
     const doBtn = e.target.closest('[data-home-do]');

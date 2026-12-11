@@ -57,7 +57,7 @@
   const STUDIO_ONLY_LESSONS = ['pj-vitrine', 'pj-vitrine-look'];
   const STUDIO_KEY = 'lp_has_studio';
   function hasStudio() { try { return localStorage.getItem(STUDIO_KEY) === '1'; } catch (e) { return false; } }
-  function rememberStudio(yes) { try { localStorage.setItem(STUDIO_KEY, yes ? '1' : '0'); } catch (e) { /* stockage indisponible */ } }
+  function rememberStudio(yes) { try { localStorage.setItem(STUDIO_KEY, yes ? '1' : '0'); localStorage.setItem('lp_studio_only', '0'); /* appelé depuis le Backstage : profil compositeur */ } catch (e) { /* stockage indisponible */ } }
   const lessonStudioOnly = () => STUDIO_ONLY_LESSONS.includes(new URLSearchParams(window.location.search).get('lesson'));
   async function enter(leaveTo, opts) {
     if (!isOn()) return false;

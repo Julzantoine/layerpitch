@@ -634,7 +634,7 @@
     if (!flagsRes.error && window.LayerPitchAppearance && window.LayerPitchAppearance.setCharte) window.LayerPitchAppearance.setCharte(!!flags.charte_jour_nuit); // charte jour / nuit (08/12)
     const ctx = { composerId, studioId, flags, isAdmin: !!adminRes.data, preview, invitations: 0, deletion };
     // Leçons réservées aux studios (11/12) : le tutoriel (faux compte) relit ce souvenir pour savoir si le vrai compte a un studio.
-    try { localStorage.setItem('lp_has_studio', studioId ? '1' : '0'); } catch (e) { /* stockage indisponible */ }
+    try { localStorage.setItem('lp_has_studio', studioId ? '1' : '0'); localStorage.setItem('lp_studio_only', studioId && !composerId ? '1' : '0'); } catch (e) { /* stockage indisponible */ }
     // Invitations en attente : pastille sur « Invitations ».
     try { ctx.invitations = await countInvitations(client); } catch (e) { /* compteur facultatif */ }
     return ctx;
