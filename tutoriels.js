@@ -7,6 +7,7 @@
     { id: 'engine', titleKey: 'themeEngineTitle', subKey: 'themeEngineSub', open: true },
     { id: 'pitch', titleKey: 'themePitchTitle', subKey: 'themePitchSub', open: true },
     { id: 'preprod', titleKey: 'themePreprodTitle', studioTitleKey: 'themePreprodStudioTitle', subKey: 'themePreprodSub', open: true }, // rouvert le 11/12
+    { id: 'basics', titleKey: 'themeBasicsTitle', subKey: 'themeBasicsSub', open: false }, // 12/12 : « Prise en main », leçon admin seulement : section masquée tant qu'elle n'a aucune leçon visible
   ];
   // [id, thème, clé du titre, clé de la description, réservée aux admins]
   const LESSONS = [
@@ -44,6 +45,7 @@
     // Vitrines réservées aux studios (10/12) : visibles, grisées « Réservé aux studios » pour un compte sans studio (11/12).
     ['pj-vitrine', 'preprod', 'plVitTitle', 'plVitDesc', 'studio'],
     ['pj-vitrine-look', 'preprod', 'plLookTitle', 'plLookDesc', 'studio'],
+    ['shortcuts', 'basics', 'lkTitle', 'lkDesc', true],
   ].map(a => ({ id: a[0], theme: a[1], titleKey: a[2], descKey: a[3], adminOnly: a[4] === true, studioOnly: a[4] === 'studio' }));
   const DONE_STORAGE = 'layerpitch_lessons_done_v1'; // même clé que le menu du Backstage : les leçons faites s'y retrouvent cochées
 
@@ -59,7 +61,7 @@
     const url = l => './layerpitch-backstage.html?tuto&lesson=' + encodeURIComponent(l.id) + '&lang=' + lang;
     const fill = (t, n) => t.replace('{n}', n);
     // Sections repliables (<details>), toutes repliées au départ ; l'état n'est pas mémorisé (chaque visite repart repliée).
-    root.innerHTML = `<div class="bar"><button type="button" data-all="open">${esc(tr('expandAll'))}</button><button type="button" data-all="close">${esc(tr('collapseAll'))}</button></div>` + THEMES.filter(th => !studioOnly() || th.id === 'preprod').map(th => {
+    root.innerHTML = `<div class="bar"><button type="button" data-all="open">${esc(tr('expandAll'))}</button><button type="button" data-all="close">${esc(tr('collapseAll'))}</button></div>` + THEMES.filter(th => (!studioOnly() || th.id === 'preprod') && LESSONS.some(l => l.theme === th.id && !l.adminOnly)).map(th => {
       const items = LESSONS.filter(l => l.theme === th.id && !l.adminOnly);
       const nDone = th.open ? items.filter(l => done[l.id]).length : 0;
       const parts = [items.length === 1 ? tr('countLesson1') : fill(tr('countLessons'), items.length)];
