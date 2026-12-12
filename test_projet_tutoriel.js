@@ -79,7 +79,7 @@ const { JSDOM } = require('jsdom');
 
   // ---- Leçon « Moodboard » : dépôt d’un lien dans le tableau (vrai « drop »)
   again.w.LayerPitchTutoLessons.start('pj-moodboard'); await wait(100);
-  check('leçon Moodboard ouverte', /^1 \/ 9\b/.test(countText(again.d))); // 9 : l’étape « image » est sautée (kit vide), elle n’est plus comptée
+  check('leçon Moodboard ouverte, étape « image » comprise (10 étapes)', /^1 \/ 10\b/.test(countText(again.d))); // 12/12 : image « Dernier Etage.jpg » en ligne
   const L = again.w.LayerPitchProjetLessons.LESSON_LINKS; check('kit de liens : un lien YouTube et un lien Spotify', L.length === 2 && /youtube\.com/.test(L[0].value) && /open\.spotify\.com/.test(L[1].value));
   // ---- Leçon « la musique du projet »
   {

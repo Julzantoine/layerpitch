@@ -15,7 +15,8 @@
     { label: 'Chernobyl : « Bridge of Death » (YouTube)', value: 'https://www.youtube.com/watch?v=aM_HhU_CV44' },
     { label: 'Silent Hill 2 : bande originale (Spotify)', value: 'https://open.spotify.com/album/5XjZ6xhbPbALPVGd5Zx0Cw' },
   ];
-  const LESSON_IMAGES = []; // [{ label, name, url }]
+  // Image du Moodboard (12/12) : bureau de nuit de « Dernier Étage », générée pour la leçon et téléversée par Jules-Antoine.
+  const LESSON_IMAGES = [{ label: 'Dernier Etage.jpg', name: 'Dernier Etage.jpg', url: 'https://media.layerpitch.com/tuto/Dernier%20Etage.jpg' }];
 
   // Sons d'exemple de la carte : { label, name, url }. Fond d'ambiance général : les étapes sont sautées si la liste est vide.
   // Musique de la carte (02/11) : celle que Jules-Antoine a posée sur sa carte « Music City » (WALK_MAP dans api/demo-projects.js).

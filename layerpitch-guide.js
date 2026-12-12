@@ -59,7 +59,7 @@
     const DROP_GLYPH = { link: '↗', text: '¶', file: '♪' };
     function dropsHtml(step) {
       if (!step.drops || !step.drops.length) return '';
-      return step.drops.map((d, i) => `<div class="tour-chip tour-chip-${esc(d.kind)}" data-tour-drop="${i}" role="button" tabindex="0" aria-label="${esc(tr('lessonDropHint'))}"><span class="tour-chip-note">${DROP_GLYPH[d.kind] || '♪'}</span><span class="tour-chip-name">${esc(d.label || d.value)}</span></div>`).join('')
+      return step.drops.map((d, i) => `<div class="tour-chip tour-chip-${esc(d.kind)}" data-tour-drop="${i}" role="button" tabindex="0" aria-label="${esc(tr('lessonDropHint'))}"><span class="tour-chip-note">${(d.kind === 'file' && /\.(jpe?g|png|gif|webp)$/i.test(d.name || '')) ? '🖼' : (DROP_GLYPH[d.kind] || '♪')}</span><span class="tour-chip-name">${esc(d.label || d.value)}</span></div>`).join('')
         + `<div class="tour-sample-hint">${esc(tr('lessonDropHint'))}</div>`;
     }
     // Fichier d'exemple : téléchargé (reprise possible, comme les leçons du Backstage), puis déposé sur la zone comme un vrai
