@@ -102,7 +102,8 @@ Deno.serve(async (req) => {
         { fr: `${me} t'invite à rejoindre le Projet « ${project.title} » sur LayerPitch : un espace de travail partagé pour la musique du jeu (références, vidéos annotées, discussion). C'est gratuit pour toi.`,
           en: `${me} invites you to join the “${project.title}” Project on LayerPitch: a shared workspace for the game's music (references, annotated videos, discussion). It's free for you.` },
         { fr: 'Voir l\'invitation', en: 'See the invitation' }, actionLink, me);
-      return sent.ok ? json({ ok: true }) : json({ error: sent.error, actionLink }, 502);
+      // Jamais de lien renvoyé à l'administrateur (12/12) : pour un compte existant, c'est un lien de connexion à CE compte.
+      return sent.ok ? json({ ok: true }) : json({ error: sent.error }, 502);
     }
 
     if (body.action === 'annotation') {

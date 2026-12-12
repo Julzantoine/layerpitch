@@ -87,7 +87,7 @@ Deno.serve(async (req) => {
     if (link.error || !actionLink) return json({ error: 'Lien d\'invitation impossible : ' + (link.error?.message || 'réponse vide') }, 400);
 
     const sent = await sendEmail(contributor.email, album?.title || 'album', studio?.display_name || callerData.user.email || 'Un studio', callerData.user.email || '', actionLink);
-    if (!sent.ok) return json({ error: 'Invitation prête, mais l\'e-mail n\'est pas parti : ' + sent.error, actionLink }, 502);
+    if (!sent.ok) return json({ error: 'Invitation prête, mais l\'e-mail n\'est pas parti : ' + sent.error }, 502); // jamais de lien renvoyé (12/12) : pour un compte existant, c'est un lien de connexion à ce compte
     return json({ ok: true });
   } catch (e) {
     console.error('invite-album-contributor:', e);
