@@ -212,10 +212,20 @@ function wireAssistantCard() {
       <textarea id="assistantPromptText" rows="7" readonly></textarea>
       <div class="actions"><button class="btn btn-small" id="btnCopyPrompt" type="button">${escapeHtml(tr('assistantCopyBtn'))}</button></div></div>`;
     document.getElementById('assistantPromptText').value = prompt;
-    document.getElementById('btnCopyPrompt').addEventListener('click', async (e2) => {
-      try { await navigator.clipboard.writeText(prompt); } catch { const t = document.getElementById('assistantPromptText'); t.select(); document.execCommand('copy'); }
-      e2.currentTarget.textContent = tr('assistantCopied');
+    // Le bouton ne dit « Copié » que si la copie a vraiment réussi ; il revient à « Copier » après quelques secondes.
+    const copyBtn = document.getElementById('btnCopyPrompt'), copyArea = document.getElementById('assistantPromptText');
+    let copyTimer = null;
+    copyBtn.addEventListener('click', async () => {
+      let ok = false;
+      try { await navigator.clipboard.writeText(prompt); ok = true; }
+      catch { copyArea.focus(); copyArea.select(); try { ok = document.execCommand('copy'); } catch { ok = false; } }
+      clearTimeout(copyTimer);
+      copyBtn.textContent = tr(ok ? 'assistantCopied' : 'assistantCopyFailed');
+      copyBtn.style.background = ok ? '#2a7' : '';
+      if (!ok) { copyArea.focus(); copyArea.select(); } // à copier à la main
+      copyTimer = setTimeout(() => { copyBtn.textContent = tr('assistantCopyBtn'); copyBtn.style.background = ''; }, ok ? 2500 : 5000);
     });
+    copyBtn.setAttribute('aria-live', 'polite');
   });
   document.querySelectorAll('[data-revoke-token]').forEach(b => b.addEventListener('click', async () => {
     if (!await window.LayerPitchNotify.confirm(tr('assistantRevokeConfirm'), { okLabel: tr('assistantRevokeBtn'), danger: true })) return;
