@@ -99,6 +99,12 @@
   const evil = await begin(c1, 'x', plan, [{ name: '../../etc/pass\u0007wd\u001b/..\\x.WAV', size: MB }]);
   check('nom piégé : séparateurs et caractères de contrôle retirés, chemin intact', !/[\\/\u0001-\u001f]/.test(evil.files[0].name) && evil.files[0].path.startsWith(`incoming/${c1}/`) && !evil.files[0].path.includes('..'));
   const bad = async (files, p, re) => fails(`select public.assistant_begin_import($1, null, 't', $2::jsonb, $3::jsonb)`, [c1, JSON.stringify(p || plan), JSON.stringify(files)], re);
+  check('images : png/jpg/jpeg/webp acceptées à côté des .wav, chemin à la bonne extension', await (async () => {
+    const r = await begin(c1, 'Avec images', plan, [{ name: 'a.wav', size: MB }, { name: 'Logo.PNG', size: MB }, { name: 'p.jpeg', size: MB }, { name: 'w.webp', size: MB }]);
+    const ext = f => f.path.split('.').pop();
+    return r.files.map(ext).join() === 'wav,png,jpg,webp';
+  })());
+  check('images : 10 Mo au plus, et jamais d\'import sans son', await bad([{ name: 'a.wav', size: MB }, { name: 'i.png', size: 11 * MB }], null, /image_too_big/) && await bad([{ name: 'i.png', size: MB }], null, /no_files/));
   check('refus : fichier qui n\'est pas un WAV', await bad([{ name: 'virus.exe', size: MB }], null, /bad_file_name/));
   check('refus : nom vide ou réduit à l\'extension', await bad([{ name: '.wav', size: MB }], null, /bad_file_name/));
   check('refus : taille nulle ou négative', await bad([{ name: 'a.wav', size: 0 }], null, /file_too_big/) && await bad([{ name: 'a.wav', size: -5 }], null, /file_too_big/));

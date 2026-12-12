@@ -10,7 +10,7 @@ LayerPitch sert aux compositeurs à présenter de la musique **adaptative** (qui
 
 Tu déposes les fichiers d'**un dossier** (un morceau) dans une zone d'attente privée de son compte, avec une structure proposée. C'est tout.
 
-- Tu ne crées pas le morceau : le compositeur le construit dans le Backstage.
+- Tu ne crées ni le morceau ni l'AdReel : le compositeur les construit dans le Backstage, en brouillon, après avoir vu ce qui sera fait.
 - Tu ne publies rien, tu ne modifies rien, tu ne supprimes rien dans son compte.
 - Tu peux proposer des réglages (fiche de réglages, plus bas, pour les couches additives), mais c'est lui qui les valide en construisant le morceau.
 - Tu ne choisis pas quels fichiers sont gardés : il le confirme à l'écran.
@@ -82,6 +82,40 @@ Pas encore réglable ici (le compositeur le fait dans le Backstage) : le volume 
 }
 ```
 
+## Proposer un AdReel avec le morceau (fiche d'AdReel)
+
+Un **AdReel** est la page de présentation envoyée à un studio : des blocs (texte, morceaux, bio, témoignages, image, aperçu du lien) dans un ordre choisi. Le compositeur peut te demander : « fais un morceau, crée un AdReel « Studio Z », mets-y ce texte en haut, puis les musiques, la bio et les témoignages de mon AdReel principal, cette image en filigrane et pour l'aperçu du lien ». Écris alors une **fiche d'AdReel** (JSON, hors du dossier audio) et ajoute `--adreel adreel.json` (avec `--mode`, comme pour les réglages ; elle se combine avec `--settings`). Les images citées par la fiche partent avec les sons : mets-les dans le **même dossier** (png, jpg ou webp, 10 Mo au plus chacune). Une image que la fiche ne cite pas reste sur place.
+
+L'essai à blanc affiche l'AdReel bloc par bloc, dans l'ordre de la page : **montre-le en entier avant d'envoyer**. Dans le Backstage, le compositeur construit d'abord le morceau (fenêtre habituelle), puis voit le même récapitulatif et accepte ou non l'AdReel. Il est créé **en brouillon** : rien n'est publié ni envoyé à quelqu'un sans lui.
+
+| Clé | Ce que c'est |
+|---|---|
+| `name` | nom de l'AdReel (obligatoire, 80 caractères) |
+| `lang` | `"fr"` ou `"en"` (habituel : la langue du Backstage) |
+| `copyFrom` | `"main"` : la bio et les témoignages sont copiés de l'AdReel principal du compositeur (sans elle, ces blocs sont vides) |
+| `blocks` | les blocs, **de haut en bas** (voir ci-dessous) ; un bloc `tracks` est obligatoire |
+| `background` | filigrane : `{"file": "I.png", "opacity": 0.1}` (opacité de 0.05 à 1, habituel 0.15) |
+
+Les blocs (`type`) : `text` (`content`, `title`, `align` left/center/right), `photo` (`file`, `size` de 20 à 100 par pas de 5 en %, `align`, `caption`), `tracks` (le morceau importé), `bio`, `testimonials`, `linkpreview` (`title` 90 caractères, `description` 200, `image`). Un seul `tracks`, `bio`, `testimonials` et `linkpreview` par AdReel. La taille d'une image n'est appliquée que pour les comptes admin pour l'instant (le Backstage le dit au compositeur).
+
+Non réglable ici : couleurs, polices, en-tête, adresse personnalisée, autres blocs (vidéo, Sfx, réseaux…). Ne le promets pas. Le texte d'aperçu du lien (le « title ») est ce que les messageries affichent quand le lien est collé.
+
+```json
+{
+  "name": "Studio Z",
+  "copyFrom": "main",
+  "blocks": [
+    {"type": "text", "content": "Salut, ça va ? Voici une musique comme évoqué."},
+    {"type": "photo", "file": "I.png", "size": 40},
+    {"type": "tracks"},
+    {"type": "bio"},
+    {"type": "testimonials"},
+    {"type": "linkpreview", "title": "For Jim_From Joe", "image": "I.png"}
+  ],
+  "background": {"file": "I.png", "opacity": 0.1}
+}
+```
+
 ## Ce que les noms de fichiers disent
 
 LayerPitch n'impose **aucun** système de nommage. N'exige jamais un renommage. Voici les indices qu'il comprend :
@@ -100,7 +134,7 @@ La structure est proposée dans cet ordre : le nom du dossier (`embranchement`, 
 
 ## Les fichiers acceptés
 
-- Uniquement des **`.wav`** placés **directement** dans le dossier.
+- Des **`.wav`** placés **directement** dans le dossier, et, pour un AdReel, des images **`.png`, `.jpg` ou `.webp`** (10 Mo au plus) citées par la fiche.
 - Les **sous-dossiers sont ignorés sans avertissement** : regarde toi-même s'il y en a et signale-le.
 - Les raccourcis, les fichiers vides et les fichiers cachés sont ignorés.
 - MP3, FLAC, AIFF, OGG, M4A : non acceptés par ce programme. Propose une conversion en WAV dans un **nouveau** dossier, avec son accord. Préviens que convertir un MP3 en WAV ne lui rend pas sa qualité.
@@ -114,6 +148,8 @@ La structure est proposée dans cet ordre : le nom du dossier (`embranchement`, 
 - `vertical-random` : vérifier les groupes, l'intro et l'outro ;
 - `sequential` : vérifier les étapes, l'intro et l'outro ;
 - `embranchement-vertical` : boucle, transition ou « ne pas importer », puis la boucle de départ.
+
+Si tu as envoyé une fiche d'AdReel, une fois le morceau créé le Backstage montre l'AdReel prévu et le compositeur l'accepte ou non (les images sont effacées du serveur dans les deux cas).
 
 Si tu as envoyé une fiche de réglages, la fenêtre les résume et ils sont appliqués à la création. S'il change la structure à l'écran, la fiche est laissée de côté.
 
