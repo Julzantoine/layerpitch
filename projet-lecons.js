@@ -303,7 +303,8 @@
 
     const G = window.LayerPitchGuide.create({
       tr,
-      cardExtras: step => (step.preview && PV ? PV.html(step.preview, tr) : ''),
+      cardExtras: step => (step.emptyTab ? `<p class="tour-empty-note">${tr('stPjEmptyNote')}</p>` : '') + (step.preview && PV ? PV.html(step.preview, tr) : '')
+        + (step.emptyTab ? `<p><a class="tour-demo-link" href="./projet.html?demo&tab=${encodeURIComponent(step.emptyTab)}&lang=${encodeURIComponent(ctx.lang || 'fr')}" target="_blank" rel="noopener">${tr('stPjDemoLink')} ↗</a></p>` : ''),
       textVars: step => step.textVars || {},
       nextLesson: lessonId => {
         const i = LESSON_LIST.findIndex(l => l.id === lessonId), next = i >= 0 ? LESSON_LIST[i + 1] : null;
@@ -359,16 +360,25 @@
     if (ctx.guest) {
       const TAB_STEP = { board: 'stPjBoardTitle', map: 'stPjMapTitle', music: 'stPjMusicTitle', videos: 'stPjVideosTitle', showcase: 'stPjShowcaseTitle', members: 'stPjMembersTitle' };
       const hasTab = name => !!document.querySelector('.tab[data-tab="' + name + '"]');
-      lessons['pj-tour'] = () => [
+      // Onglet encore vide (12/12, reco validée par Jules-Antoine) : la bulle montre le schéma du projet de démo et un lien pour l'y voir.
+      // ctx.emptyTabs() est calculé par projet.html juste avant la visite (moodboard, cartes, musique, vidéos, vitrines).
+      const EMPTY_PREVIEW = { board: 'pj-moodboard', map: 'pj-map-music', music: 'pj-music' };
+      lessons['pj-tour'] = () => {
+        const empty = (ctx.emptyTabs && ctx.emptyTabs()) || {};
+        return [
         { titleKey: 'stPjGuestTourTitle', textKey: 'stPjGuestTourText' },
         { selector: '.tabs', titleKey: 'stPjTabsTitle', textKey: 'stPjTabsText', enter: openTab('board') },
         ...base.filter(st => {
           const tab = Object.keys(TAB_STEP).find(k => TAB_STEP[k] === st.titleKey);
           if (st.titleKey === 'stPjChatTitle') return !!document.getElementById('chat');
           return tab && hasTab(tab);
+        }).map(st => {
+          const tab = Object.keys(TAB_STEP).find(k => TAB_STEP[k] === st.titleKey);
+          return tab && empty[tab] ? Object.assign({}, st, { emptyTab: tab, preview: EMPTY_PREVIEW[tab] || null }) : st;
         }),
         { titleKey: 'stEndTitle', textKey: 'stPjGuestEndText', enter: openTab('board'), choices: [{ labelKey: 'stPjGuestLearn', action: 'tuto' }] },
-      ];
+        ];
+      };
     }
     // Compteur sur toute la leçon (12/12) : une leçon du projet passe par le Backstage, la liste des projets puis le projet.
     // ?lstep=<n> = étapes déjà vues sur les pages d'avant ; « Ouvre le projet » (pj-open) ajoute celles du projet qui suivent.
