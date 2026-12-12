@@ -11,10 +11,10 @@
      avant tout autre script ; le paramètre est ensuite retiré de l'adresse, pour qu'un rechargement (bouton FR/EN) ne le réimpose pas.
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
-<script src="vendor/lib/WasmMediaEncoder@0.7.0.min.js?v=1797093074333" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1797093074333">
-<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797093074333">
-<link rel="stylesheet" href="layerpitch-logo.css?v=1797093074333">
+<script src="vendor/lib/WasmMediaEncoder@0.7.0.min.js?v=1797103362630" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="layerpitch-guide.css?v=1797103362630">
+<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797103362630">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1797103362630">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -2735,24 +2735,24 @@
 
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
-<script defer src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797093074333" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1797093074333"></script>
-<script src="layerpitch-i18n.js?v=1797093074333"></script>
-<script src="layerpitch-import-engine.js?v=1797093074333"></script>
-<script src="layerpitch-appearance.js?v=1797093074333"></script>
-<script src="layerpitch-font-picker.js?v=1797093074333"></script>
-<script src="layerpitch-album-shared.js?v=1797093074333"></script>
-<script src="layerpitch-album-editor.js?v=1797093074333"></script>
-<script src="layerpitch-shell.js?v=1797093074333"></script>
-<script src="layerpitch-social-icons.js?v=1797093074333"></script>
-<script src="layerpitch-notify.js?v=1797093074333"></script>
-<script src="layerpitch-image-resize.js?v=1797093074333"></script>
-<script src="layerpitch-version-check.js?v=1797093074333"></script>
-<script src="layerpitch-guide.js?v=1797093074333"></script>
-<script src="layerpitch-lesson-previews.js?v=1797093074333"></script>
-<script src="layerpitch-help.js?v=1797093074333"></script>
-<script src="player.js?v=1797093074333"></script>
-<script src="layerpitch-review-state.js?v=1797093074333"></script>
+<script defer src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797103362630" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
+<script src="layerpitch-tuto.js?v=1797103362630"></script>
+<script src="layerpitch-i18n.js?v=1797103362630"></script>
+<script src="layerpitch-import-engine.js?v=1797103362630"></script>
+<script src="layerpitch-appearance.js?v=1797103362630"></script>
+<script src="layerpitch-font-picker.js?v=1797103362630"></script>
+<script src="layerpitch-album-shared.js?v=1797103362630"></script>
+<script src="layerpitch-album-editor.js?v=1797103362630"></script>
+<script src="layerpitch-shell.js?v=1797103362630"></script>
+<script src="layerpitch-social-icons.js?v=1797103362630"></script>
+<script src="layerpitch-notify.js?v=1797103362630"></script>
+<script src="layerpitch-image-resize.js?v=1797103362630"></script>
+<script src="layerpitch-version-check.js?v=1797103362630"></script>
+<script src="layerpitch-guide.js?v=1797103362630"></script>
+<script src="layerpitch-lesson-previews.js?v=1797103362630"></script>
+<script src="layerpitch-help.js?v=1797103362630"></script>
+<script src="player.js?v=1797103362630"></script>
+<script src="layerpitch-review-state.js?v=1797103362630"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -3292,8 +3292,6 @@ async function renderAdminOnlyPanels(session) {
   // Suivi des envois (23/11) : bouton « Envoyer à… » et onglet Envois, admin seulement jusqu'au feu vert (50-envois.js).
   const sendsOn = flagOpen('sends_tracking');
   ['navItemSends', 'btnSendAdReel'].forEach(id => { const el = document.getElementById(id); if (el) el.hidden = !sendsOn; });
-  // Taille des images d'un bloc Photo (7/12) : admin seulement. Une taille déjà publiée s'affiche pour tout le monde.
-  document.querySelectorAll('input[data-photo-size]').forEach(el => { el.disabled = !isAdmin; });
   // Bloc « Carte interactive » (5/12) : admin seulement jusqu'au feu vert 'adreel_map'.
   const mapBlockBtn = document.getElementById('btnAddMapBlock');
   if (mapBlockBtn) mapBlockBtn.hidden = !flagOpen('adreel_map');
@@ -12984,7 +12982,7 @@ function buildPhotoCard(block) {
     </select>
     <div class="hint-inline">${tr('photoAlignHint')}</div>
     <label>${tr('photoSizeLabel')} <span data-role="sizeValue">${block.size || 100} %</span></label>
-    <input type="range" data-role="size" data-photo-size min="20" max="100" step="5" value="${block.size || 100}" ${currentUserIsAdmin ? '' : 'disabled'}>
+    <input type="range" data-role="size" data-photo-size min="20" max="100" step="5" value="${block.size || 100}">
     <label>${tr('photoBlockCaptionLabel')}</label>
     <input type="text" data-role="caption" value="${escapeAttr(block.caption || '')}">
     <div data-role="list" style="margin-top:10px"></div>
@@ -12992,7 +12990,7 @@ function buildPhotoCard(block) {
   `;
   body.querySelector('[data-role="align"]').value = block.align || 'left';
   body.querySelector('[data-role="align"]').addEventListener('change', e => { block.align = e.target.value; hasUnsavedEdits = true; });
-  // Taille (7/12) : admin seulement jusqu'au feu vert (voir renderAdminOnlyPanels, qui réactive les curseurs déjà dessinés).
+  // Taille (7/12) : ouverte à tous le 12/12.
   body.querySelector('[data-role="size"]').addEventListener('input', e => {
     const size = Number(e.target.value);
     if (size < 100) block.size = size; else delete block.size;
@@ -22588,6 +22586,7 @@ function switchEssentialsPath(path) {
 const HOME_PREFS_LOCAL = 'lp_home_prefs_v1'; // repli (navigateur) : mêmes clés que profiles.home_prefs
 const HOME_ON_HINT = 'lp_home_on'; // « l'Accueil est ouvert pour moi » : choisit le bon onglet dès le chargement, avant que les feux verts soient connus
 const HOME_NEWS = [ // Nouveautés : { date: 'AAAA-MM-JJ', fr: { title, text }, en: { title, text }, tab? } — CHAQUE entrée est validée par Jules-Antoine avant d'être ajoutée
+  { date: "2026-12-12", fr: { title: "Taille des images dans un AdReel", text: "Règle la largeur d'une image ou d'une grille du bloc Photo, de 20 à 100 %, avec le curseur « Taille »." }, en: { title: "Image size in an AdReel", text: "Set the width of an image or grid in the Photo block, from 20 to 100%, with the “Size” slider." } },
   { date: "2026-12-08", fr: { title: "Nouvelle barre latérale", text: "Tes outils sont rangés par sections (Ressources, Créations, Commun, Audience et revenus) ; un bouton permet de revenir à l'ancienne barre." }, en: { title: "New sidebar", text: "Your tools are grouped into sections (Resources, Creations, Common, Audience and revenue), with a button to go back to the old sidebar." } },
   { date: "2026-12-08", fr: { title: "Nouvelles couleurs jour et nuit", text: "Le Backstage prend les couleurs de LayerPitch : bleu le jour, graphite et vert la nuit." }, en: { title: "New day and night colours", text: "Backstage now wears the LayerPitch colours: blue by day, graphite and green by night." } },
   { date: "2026-12-08", fr: { title: "Épingle tes outils favoris", text: "Garde jusqu'à 5 entrées de la nouvelle barre juste sous l'Accueil." }, en: { title: "Pin your favourite tools", text: "Keep up to 5 entries from the new sidebar right under Home." } },
