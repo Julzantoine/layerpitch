@@ -5,8 +5,8 @@
 //   * { action: 'annotation', annotationId, projectUrl } : une note ADRESSÉE prévient son destinataire par e-mail (la
 //     notification dans la page est déjà écrite par add_project_annotation). Appelant = auteur de la note.
 //   * { action: 'recap-due' } (notes de morceau, 11-12/12, migrations 20261211070000 et 20261212090000, feu vert
-//     project_track_notes) : e-mails RÉCAPITULATIFS groupés, un par destinataire et par Projet, pour les notes qui attendent
-//     depuis au moins 10 minutes (claim_due_project_note_emails ; au plus un e-mail toutes les 10 minutes). Appelant = la tâche
+//     project_track_notes) : e-mails RÉCAPITULATIFS groupés, un par destinataire et par Projet, avec toutes les notes
+//     arrivées depuis l'envoi précédent (claim_due_project_note_emails ; envois à 8 h et 13 h, heure de Paris). Appelant = la tâche
 //     pg_cron project-notes-digest (en-tête x-cron-secret = CRON_SECRET, ou clé service_role), jamais le navigateur.
 //     Échec d'envoi : release_project_note_emails rend les notes pour le prochain passage.
 // Envoi via Resend (RESEND_API_KEY, RESEND_FROM_ADDRESS). NON TESTÉE EN RÉEL au 28/09 (supabase functions deploy project-notify).

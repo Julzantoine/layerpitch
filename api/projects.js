@@ -150,7 +150,7 @@
     PRIVATE: '__me',
     // opts (notes de morceau, 11/12, feu vert project_track_notes) : { state } = état du lecteur (wrapper.lpReview.state()),
     // gardé avec la note ; { recap: true } = pas d'e-mail tout de suite : le serveur envoie le récapitulatif groupé (tâche
-    // project-notes-digest, une note attend au moins 10 minutes, migration 20261212090000).
+    // project-notes-digest, envois à 8 h et 13 h heure de Paris, migration 20261212090000).
     async annotate(id, targetType, targetId, atSeconds, body, addresseeId, projectUrl, atPart, opts) {
       opts = opts || {};
       const priv = addresseeId === P.PRIVATE;

@@ -2,14 +2,13 @@
 -- Avant (20261211070000) : la première note partait tout de suite par e-mail, puis au plus un e-mail toutes les 10 minutes, et
 -- tout ce qui attendait partait quand l'auteur quittait la page : plusieurs e-mails pour quelqu'un qui annote en plusieurs fois,
 -- un par auteur quand plusieurs personnes annotent. Jules-Antoine préfère un e-mail en retard à plusieurs e-mails.
--- Maintenant :
---   * une note attend au moins 10 minutes : toutes celles écrites pendant ce temps, par une ou plusieurs personnes, partent
---     dans UN seul e-mail par destinataire et par Projet ;
---   * au plus un e-mail toutes les 10 minutes par destinataire et par Projet ;
+-- Maintenant (choix du 12/12 : deux envois fixes par jour, 8 h et 13 h, heure de Paris) :
+--   * à 8 h et à 13 h (heure de Paris, été comme hiver), chaque destinataire reçoit UN seul e-mail par Projet, qui regroupe
+--     toutes les notes arrivées depuis l'envoi précédent, quel que soit le nombre d'auteurs ; rien de neuf, aucun e-mail ;
 --   * une note vue dans le Projet avant l'envoi ne part jamais (inchangé) ;
---   * la tâche project-notes-digest (pg_cron, toutes les 5 minutes) n'appelle project-notify que s'il y a quelque chose à
---     envoyer (aucun appel réseau sinon). Elle passe la clé service_role (pour la passerelle, verify_jwt) et le secret
---     cron_secret du coffre, comme la suppression de comptes.
+--   * la tâche project-notes-digest (pg_cron, à chaque heure pile) ne fait rien en dehors de 8 h et 13 h à Paris, et
+--     n'appelle project-notify que s'il y a quelque chose à envoyer. Elle passe la clé service_role (pour la passerelle,
+--     verify_jwt) et le secret cron_secret du coffre, comme la suppression de comptes.
 -- L'ancienne fonction claim_project_note_emails (appelée depuis le navigateur via project-notify, action recap) disparaît.
 
 drop function if exists public.claim_project_note_emails(uuid, uuid, boolean);
@@ -27,11 +26,16 @@ as $$
    where n.kind = 'annotation' and n.read_at is null and n.emailed_at is null
      and coalesce((n.payload->>'recap')::boolean, false) and n.created_at > now() - interval '7 days'
      and public.project_role(n.project_id, n.profile_id) is not null
-   group by n.profile_id, n.project_id
-  having min(n.created_at) <= now() - interval '10 minutes'
-     and not exists (select 1 from public.project_notifications m
-                      where m.project_id = n.project_id and m.profile_id = n.profile_id
-                        and m.emailed_at > now() - interval '10 minutes');
+   group by n.profile_id, n.project_id;
+$$;
+
+-- Vrai à 8 h et à 13 h, heure de Paris (le passage à l'heure d'été et d'hiver est suivi).
+create or replace function public.project_note_digest_hour(p_at timestamptz)
+returns boolean
+language sql
+immutable
+as $$
+  select extract(hour from p_at at time zone 'Europe/Paris') in (8, 13);
 $$;
 
 -- Prend (marque emailed_at) tout ce qui est dû et le renvoie groupé : un élément par destinataire et par Projet.
@@ -63,7 +67,7 @@ begin
 end;
 $$;
 
--- Appelée par pg_cron : un appel à project-notify seulement s'il y a des e-mails dus.
+-- Appelée par pg_cron à chaque heure pile : rien hors 8 h et 13 h à Paris ; un appel à project-notify seulement s'il y a des e-mails dus.
 create or replace function public.project_note_digest_tick()
 returns void
 language plpgsql
@@ -71,6 +75,7 @@ security definer
 set search_path = public
 as $$
 begin
+  if not public.project_note_digest_hour(now()) then return; end if;
   if not exists (select 1 from public.project_note_digest_due()) then return; end if;
   perform net.http_post(
     url := 'https://ypygllyjfynrnvapufow.supabase.co/functions/v1/project-notify',
@@ -85,4 +90,4 @@ $$;
 revoke all on function public.project_note_digest_due(), public.claim_due_project_note_emails(), public.project_note_digest_tick() from public, anon, authenticated;
 grant execute on function public.claim_due_project_note_emails() to service_role;
 
-select cron.schedule('project-notes-digest', '*/5 * * * *', 'select public.project_note_digest_tick();');
+select cron.schedule('project-notes-digest', '0 * * * *', 'select public.project_note_digest_tick();');
