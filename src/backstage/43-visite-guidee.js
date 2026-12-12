@@ -475,6 +475,8 @@ const LESSON_THEMES = [
   { id: 'engine', titleKey: 'lessonThemeEngine' },
   { id: 'pitch', titleKey: 'lessonThemePitch' },
   { id: 'preprod', titleKey: 'lessonThemePreprod' },
+  // « Prise en main » (12/12) : ce qui sert partout dans le Backstage, hors métier (raccourcis clavier ; d'autres astuces plus tard).
+  { id: 'basics', titleKey: 'lessonThemeBasics' },
 ];
 // Page où se joue une leçon : le Backstage lui-même, ou une autre page du mode tutoriel (liste des projets, espace Projet).
 // `page: 'pack'` (05/11, leçon « Jouer en direct sur une vidéo ») : la page publique du pack d'exemple « Music City » (pack-lecons.js).
@@ -1338,7 +1340,42 @@ const LESSONS = [
   // reçu pour les images de « Something Is Wrong » : media.layerpitch.com/tuto/, captures PNG).
   { id: 'pj-vitrine', theme: 'preprod', public: true, studioOnly: true, page: 'projet', titleKey: 'plVitTitle', descKey: 'plVitDesc', steps: preprodEntrySteps('pj-vitrine', 'plEntryIntroText') },
   { id: 'pj-vitrine-look', theme: 'preprod', public: true, studioOnly: true, page: 'projet', titleKey: 'plLookTitle', descKey: 'plLookDesc', steps: preprodEntrySteps('pj-vitrine-look', 'plEntryIntroText') },
+  // Leçon « Raccourcis clavier » (12/12, refaite sur le Backstage actuel d'après la branche du 27/10 ; ?tuto&lesson=shortcuts, rechargement d'où `reload`).
+  // Admin seulement (adminOnly ici ET ADMIN_ONLY_LESSONS dans layerpitch-tuto.js). Faux serveur : morceaux Jazz + Main AdReel, feux verts quick_search et
+  // alt_drag_delete. Chaque étape attend le geste au CLAVIER (un clic sur le bouton ne compte pas) ; une étape dont le feu vert est fermé est sautée.
+  { id: 'shortcuts', theme: 'basics', public: true, adminOnly: true, reload: true, titleKey: 'lkTitle', descKey: 'lkDesc', steps: [
+    { titleKey: 'lkWelcomeTitle', textKey: 'lkWelcomeText' },
+    { titleKey: 'lkSearchTitle', textKey: 'lkSearchText', done: () => lessonShortcutsUsed.search && !!document.querySelector('.backstage-panel[data-panel="library"].active'), skip: () => !flagOpen('quick_search') },
+    { selector: '.nav-item[data-tab="library"]', titleKey: 'lsLibTitle', textKey: 'lsLibText', done: () => !!document.querySelector('.backstage-panel[data-panel="library"].active'), skip: () => flagOpen('quick_search') },
+    { selector: '#libraryMaster', titleKey: 'lkCopyTitle', textKey: 'lkCopyText', done: () => library.length > lessonShortcutsBase, skip: () => !flagOpen('alt_drag_delete') },
+    { selector: '#btnPublish', titleKey: 'lkSaveTitle', textKey: 'lkSaveText', done: () => lessonShortcutsUsed.save },
+    { selector: '.nav-item[data-tab="content"]', titleKey: 'lkContentTitle', textKey: 'lkContentText', done: () => !!document.querySelector('.backstage-panel[data-panel="content"].active') },
+    { selector: '.block-editor-card[data-type="text"] [data-action="remove-block"]', titleKey: 'lkUndoTitle', textKey: 'lkUndoText', done: () => lessonShortcutsUsed.undo, skip: () => !flagOpen('alt_drag_delete') },
+    { selector: '.block-editor-card[data-type="text"] .block-editor-head [data-action="toggle-collapse"]', titleKey: 'lkBlockTitle', textKey: 'lkBlockText',
+      done: () => !!document.querySelector('.block-editor-card[data-type="text"] .block-editor-body:not(.collapsed)') },
+    { selector: lessonShortcutsLinkField, titleKey: 'lkLinkTitle', textKey: 'lkLinkText', done: () => { const f = lessonShortcutsLinkField(); return !!f && /\]\([^)\s]+\)/.test(f.value || ''); } },
+    { titleKey: 'lkEndTitle', textKey: 'lkEndText', final: true },
+  ] },
 ];
+// Leçon « Raccourcis clavier » : gestes faits au CLAVIER pendant la leçon (pas les clics sur les boutons), et nombre de morceaux au départ
+// (une copie par Option/Alt + glisser en ajoute un). Écoute en phase de capture, avant les raccourcis eux-mêmes. Cmd/Ctrl+Z ne compte que si
+// une annulation est vraiment en attente (undoPending, 25a-annuler-derniere-action.js) : la bulle « Annuler » ne reste que 10 secondes.
+const lessonShortcutsUsed = { search: false, save: false, undo: false };
+let lessonShortcutsBase = Infinity;
+document.addEventListener('keydown', e => {
+  if (!guide || guide.lessonId !== 'shortcuts' || !(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return;
+  const k = (e.key || '').toLowerCase();
+  if (k === 'p') lessonShortcutsUsed.search = true;
+  if (k === 's') lessonShortcutsUsed.save = true;
+  if (k === 'z' && typeof undoPending !== 'undefined' && undoPending && !(e.target && e.target.closest && e.target.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]'))) lessonShortcutsUsed.undo = true;
+}, true);
+// Champ de texte de la leçon (Cmd/Ctrl+K) : le texte du bloc « Ma façon de travailler » du Main AdReel (faux serveur), une fois le bloc déplié.
+function lessonShortcutsLinkField() {
+  const f = document.querySelector('.backstage-panel[data-panel="content"].active .block-editor-card[data-type="text"] textarea[data-role="content"]');
+  return f && f.offsetParent ? f : null;
+}
+// Touches affichées dans les bulles : Cmd / Option sur Mac, Ctrl / Alt ailleurs.
+const LESSON_IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
 // 2e bulle de chaque leçon (02/11) : « Ce qu’on va construire », le schéma du résultat final (layerpitch-lesson-previews.js), juste après l’accueil.
 // Les leçons « Préproduction » l’ont sur la page du Projet (projet-lecons.js) ; la leçon hybride a déjà sa carte (lhMapPreviewHtml).
 LESSONS.forEach(l => { if (l.steps && !l.page && window.LayerPitchLessonPreviews && window.LayerPitchLessonPreviews.has(l.id)) l.steps.splice(1, 0, window.LayerPitchLessonPreviews.step(l.id)); });
@@ -1429,7 +1466,7 @@ const GUIDE = window.LayerPitchGuide.create({
       lessonUseSample(step).catch(err => window.LayerPitchNotify.error(tr('lessonSampleError', { error: err.message || String(err) })));
     });
   },
-  textVars: (step, st) => Object.assign({ file: LESSON_SAMPLE_NAMES[step.names || st.lessonId] || '', n: st.steps.length }, step.vars || {}),
+  textVars: (step, st) => Object.assign({ file: LESSON_SAMPLE_NAMES[step.names || st.lessonId] || '', n: st.steps.length, mod: LESSON_IS_MAC ? 'Cmd' : 'Ctrl', alt: LESSON_IS_MAC ? 'Option' : 'Alt' }, step.vars || {}),
   adminTools: lessonAdminTools,
   autoSample: step => lessonUseSample(step),
   arrowPoint: lessonArrowPoint,
@@ -1481,6 +1518,13 @@ function showDirectoryBackdrop() {
   directoryBackdrop = f;
 }
 function resetLessonView(lesson) {
+  // Raccourcis clavier : on part de l'onglet Contenu (Cmd/Ctrl+P mène ensuite à la Bibliothèque), compteurs remis à zéro.
+  if (lesson && lesson.id === 'shortcuts') {
+    lessonShortcutsUsed.search = lessonShortcutsUsed.save = lessonShortcutsUsed.undo = false;
+    lessonShortcutsBase = library.length;
+    try { if (typeof switchTab === 'function') switchTab('content'); } catch (e) { /* la leçon se déroule quand même */ }
+    return;
+  }
   if (!lesson || lesson.theme !== 'pitch' || !isTutoMode()) return;
   try {
     if (document.getElementById('btnPublish')) enablePublishButton(); // rien n'est réel en tutoriel : « Sauvegarder / publier » reste cliquable
@@ -1532,7 +1576,8 @@ function renderTutorialMenu() {
   if (!list) return;
   const done = lessonsDone();
   const tick = '<svg class="account-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-  list.innerHTML = `${essentialsMenuHtml(tick)}
+  // Phrase en tête du menu (12/12, demande de Jules-Antoine) : les tutoriels sont eux-mêmes en bêta, un lien mène au formulaire de retour.
+  list.innerHTML = `<div class="tutorial-menu-beta">${escapeHtml(tr('tutorialBetaNote'))} <button type="button" class="tutorial-menu-beta-link" data-tuto-feedback>${escapeHtml(tr('tutorialBetaLink'))}</button></div>${essentialsMenuHtml(tick)}
     <button class="account-menu-item" type="button" data-tutorial="tour">
       <span class="account-menu-item-label"><span class="tutorial-menu-text"><b>${escapeHtml(tr('accountMenuTour'))}</b><small>${escapeHtml(tr('tutorialTourDesc'))}</small></span></span>
       ${tourAlreadyDone() ? tick : ''}
@@ -1576,6 +1621,7 @@ function initTutorialMenuUi() {
   document.addEventListener('click', (e) => { if (!dropdown.hidden && !dropdown.contains(e.target) && e.target !== btn) closeMenu(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
   dropdown.addEventListener('click', (e) => {
+    if (e.target.closest('[data-tuto-feedback]')) { e.stopPropagation(); closeMenu(); if (typeof openFeedbackModal === 'function') openFeedbackModal(); return; }
     const sw = e.target.closest('[data-essentials-switch]');
     if (sw) { e.stopPropagation(); switchEssentialsPath(sw.dataset.essentialsSwitch); if (guide) closeMenu(); return; }
     const fold = e.target.closest('[data-fold-theme]');
