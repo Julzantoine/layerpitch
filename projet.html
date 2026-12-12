@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="pageTitle">LayerPitch — Projet</title>
-<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797009979881">
-<link rel="stylesheet" href="layerpitch-guide.css?v=1797009979881">
-<link rel="stylesheet" href="player.css?v=1797009979881">
+<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797011474529">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1797011474529">
+<link rel="stylesheet" href="player.css?v=1797011474529">
 <style>
   :root {
     --bg: #f5f6f8; --bg-card: #ffffff; --border: #e2e2e6;
@@ -226,6 +226,9 @@
   .note.resolved { opacity: .55; }
   .note-head { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
   .time-chip { font-family: var(--font-mono); font-size: 11px; color: var(--accent); background: var(--accent-soft); border: none; border-radius: 999px; padding: 1px 7px; cursor: pointer; }
+  /* Notes de morceau (11/12) : ce que changeait le lecteur au moment de la note (intensité, couches coupées…). */
+  .note-chips { display: flex; gap: 4px; flex-wrap: wrap; margin: 2px 0; }
+  .note-chip { font-size: 11px; color: var(--text-dim); border: 1px solid var(--border); border-radius: 999px; padding: 0 7px; }
   /* Vidéos */
   .video-wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #111; border-radius: 8px; overflow: hidden; }
   .video-wrap video, .video-wrap iframe, .video-wrap > div { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
@@ -284,42 +287,43 @@ body.lp-ui-simple [data-adv] { display: none !important; }
 .lp-adv-hint { margin: 12px 0 4px; font-size: 11px; opacity: .75; }
 .lp-adv-hint .lp-adv-show { background: none; border: 0; padding: 0; margin-left: 4px; font: inherit; color: #2f80c0; cursor: pointer; text-decoration: underline; }
 </style>
-<link rel="stylesheet" href="layerpitch-logo.css?v=1797009979881">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1797011474529">
 </head>
 <body>
 <div class="page">
   <div class="top"><div class="presence" id="presence" style="margin-left:auto"></div></div>
   <div id="content"></div>
 </div>
-<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797009979881" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="vendor/lib/supabase-js@2.119.0.js?v=1797009979881" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script src="layerpitch-i18n.js?v=1797009979881"></script>
-<script src="layerpitch-notify.js?v=1797009979881"></script>
-<script src="player.js?v=1797009979881"></script>
-<script src="api/supabase-client.js?v=1797009979881"></script>
-<script src="api/auth.js?v=1797009979881"></script>
-<script src="layerpitch-appearance.js?v=1797009979881"></script>
-<script src="layerpitch-font-picker.js?v=1797009979881"></script>
-<script src="layerpitch-help.js?v=1797009979881"></script>
-<script src="layerpitch-help-engine.js?v=1797009979881"></script>
-<script src="layerpitch-shell.js?v=1797009979881"></script>
-<script src="api/tracks.js?v=1797009979881"></script>
-<script src="api/packs.js?v=1797009979881"></script>
-<script src="api/albums.js?v=1797009979881"></script>
-<script src="api/studio.js?v=1797009979881"></script>
-<script src="api/adreels.js?v=1797009979881"></script>
-<script src="api/demo-client.js?v=1797009979881"></script>
-<script src="api/demo-projects.js?v=1797009979881"></script>
-<script src="layerpitch-tuto.js?v=1797009979881"></script>
-<script src="layerpitch-guide.js?v=1797009979881"></script>
-<script src="layerpitch-lesson-previews.js?v=1797009979881"></script>
-<script src="projet-lecons.js?v=1797009979881"></script>
-<script src="projet-demo-en.js?v=1797009979881"></script>
-<script src="layerpitch-video-versions.js?v=1797009979881"></script>
-<script src="api/projects.js?v=1797009979881"></script>
-<script src="api/sfx.js?v=1797009979881"></script>
-<script src="projet-carte-audio.js?v=1797009979881"></script>
-<script src="projet-carte.js?v=1797009979881"></script>
+<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797011474529" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
+<script src="vendor/lib/supabase-js@2.119.0.js?v=1797011474529" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+<script src="layerpitch-i18n.js?v=1797011474529"></script>
+<script src="layerpitch-notify.js?v=1797011474529"></script>
+<script src="player.js?v=1797011474529"></script>
+<script src="layerpitch-review-state.js?v=1797011474529"></script>
+<script src="api/supabase-client.js?v=1797011474529"></script>
+<script src="api/auth.js?v=1797011474529"></script>
+<script src="layerpitch-appearance.js?v=1797011474529"></script>
+<script src="layerpitch-font-picker.js?v=1797011474529"></script>
+<script src="layerpitch-help.js?v=1797011474529"></script>
+<script src="layerpitch-help-engine.js?v=1797011474529"></script>
+<script src="layerpitch-shell.js?v=1797011474529"></script>
+<script src="api/tracks.js?v=1797011474529"></script>
+<script src="api/packs.js?v=1797011474529"></script>
+<script src="api/albums.js?v=1797011474529"></script>
+<script src="api/studio.js?v=1797011474529"></script>
+<script src="api/adreels.js?v=1797011474529"></script>
+<script src="api/demo-client.js?v=1797011474529"></script>
+<script src="api/demo-projects.js?v=1797011474529"></script>
+<script src="layerpitch-tuto.js?v=1797011474529"></script>
+<script src="layerpitch-guide.js?v=1797011474529"></script>
+<script src="layerpitch-lesson-previews.js?v=1797011474529"></script>
+<script src="projet-lecons.js?v=1797011474529"></script>
+<script src="projet-demo-en.js?v=1797011474529"></script>
+<script src="layerpitch-video-versions.js?v=1797011474529"></script>
+<script src="api/projects.js?v=1797011474529"></script>
+<script src="api/sfx.js?v=1797011474529"></script>
+<script src="projet-carte-audio.js?v=1797011474529"></script>
+<script src="projet-carte.js?v=1797011474529"></script>
 <script>
 const shellTr = k => (window.LayerPitchShell ? window.LayerPitchShell.tr(k) : k); // libellés de la barre commune
 // projet.html — espace de travail d'un Projet (chantier profils et permissions, étape 5, 28/09 ; cadrage du 11/09 et D35-D39).
@@ -913,6 +917,8 @@ async function load() {
   await loadUiLevel();
   const ap = await PJ.appearance(projectId); S.appearance = ap.error ? null : (ap.data || {}); applyProjectAppearance(); // null = pas ouvert
   S.demoStatus = (await PJ.demoStatus()).data || { eligible: false }; // interrupteur « Démo publique » (admins et compte de démo)
+  // Notes de morceau (11/12, feu vert project_track_notes, ouvert pour moi OU pour le créateur du Projet) : état du lecteur.
+  S.trackNotes = !DEMO && !TUTO && !!window.LayerPitchReviewState && PJ.trackNotesOpen ? await PJ.trackNotesOpen(projectId) : false;
   PJ.markRead(projectId);
   markProjectSeen();
   await loadMessages();
@@ -1892,7 +1898,7 @@ async function mountTrack(host, trackId) {
 async function renderNotes(box, targetType, targetId, media) {
   const r = await PJ.annotations(projectId, targetType, targetId);
   const list = r.data || [];
-  box.innerHTML = list.map(n => noteHtml(n, !!media, media && media.seek)).join('') + `
+  box.innerHTML = list.map(n => noteHtml(n, !!media, media && media.seek, !!(media && media.applyState))).join('') + `
     ${media ? `<div class="bar"><button class="btn" type="button" data-role="noteHere">${esc(tr('noteHere'))}</button>
       <span class="meta" data-role="noteAtLabel"></span><input type="text" data-role="notePart" placeholder="${esc(tr('notePartPlaceholder'))}" maxlength="80" hidden style="flex:1 1 120px"></div>` : ''}
     <textarea data-role="noteBody" placeholder="${esc(tr('notePlaceholder'))}" style="min-height:48px"></textarea>
@@ -1900,32 +1906,53 @@ async function renderNotes(box, targetType, targetId, media) {
   wireNotes(box, list, () => renderNotes(box, targetType, targetId, media));
   let at = null;
   const here = box.querySelector('[data-role="noteHere"]');
-  if (here) here.onclick = () => {
+  // Retient l'instant (et, pour un morceau quand la fonction est ouverte, l'état complet du lecteur : media.now().state).
+  const capture = () => {
     const now = media.now() || {};
-    at = { seconds: Math.round((Number(now.seconds) || 0) * 10) / 10, part: now.part || '' };
+    at = { seconds: Math.round((Number(now.seconds) || 0) * 10) / 10, part: now.part || '', state: now.state || null };
     box.querySelector('[data-role="noteAtLabel"]').textContent = tr('noteAt', { t: clock(at.seconds) });
     const partInput = box.querySelector('[data-role="notePart"]');
     if (media.hasParts) { partInput.hidden = false; partInput.value = at.part; }
-    box.querySelector('[data-role="noteBody"]').focus();
   };
+  if (here) here.onclick = () => { capture(); box.querySelector('[data-role="noteBody"]').focus(); };
+  // Notes de morceau (11/12) : comme la relecture client, l'instant est retenu dès qu'on commence à écrire (la musique peut
+  // continuer, la note garde ce qu'on entendait) ; « Noter à cet instant » le reprend à l'instant présent.
+  if (media && media.applyState) box.querySelector('[data-role="noteBody"]').addEventListener('focus', () => { if (!at) capture(); });
   box.querySelectorAll('[data-seek]').forEach(b => b.onclick = () => media && media.seek && media.seek(Number(b.dataset.seek)));
+  box.querySelectorAll('[data-listen]').forEach(b => b.onclick = async () => {
+    const n = list.find(x => x.id === b.dataset.listen);
+    if (!n || !n.state || !media || !media.applyState) return;
+    b.disabled = true;
+    try { if (!(await media.applyState(n.state))) window.LayerPitchNotify.info(tr('noteListenFailed')); } finally { b.disabled = false; }
+  });
   box.querySelector('[data-role="noteAdd"]').onclick = async () => {
     const body = box.querySelector('[data-role="noteBody"]').value.trim(); if (!body) return;
     const to = box.querySelector('[data-role="noteTo"]').value || null;
     const part = at && media.hasParts ? box.querySelector('[data-role="notePart"]').value.trim() : null;
-    const res = await PJ.annotate(projectId, targetType, targetId, at ? at.seconds : null, body, to, location.href, part);
+    const res = await PJ.annotate(projectId, targetType, targetId, at ? at.seconds : null, body, to, location.href, part,
+      { state: at && at.state ? at.state : null, recap: !!S.trackNotes });
     if (res.error) return window.LayerPitchNotify.error(tr('errorPrefix', { message: res.error }));
+    if (S.trackNotes) S.notesPosted = true; // en quittant la page, le récapitulatif e-mail part sans attendre
     renderNotes(box, targetType, targetId, media); broadcast('notes');
   };
 }
-function noteHtml(n, withTime, canSeek) {
+// Notes de morceau (11/12) : au départ de la page, les e-mails récapitulatifs qui attendaient partent.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && S.notesPosted && PJ.noteRecap) { S.notesPosted = false; PJ.noteRecap(projectId, true); }
+});
+// canListen : la note garde l'état du lecteur d'un morceau → « Écouter dans cet état » et la description de cet état.
+function noteHtml(n, withTime, canSeek, canListen) {
   const label = [n.atPart, n.atSeconds != null ? clock(n.atSeconds) : null].filter(Boolean).join(' · ');
-  const chip = withTime && label ? ((canSeek === undefined || !!canSeek) && n.atSeconds != null ? `<button class="time-chip" type="button" data-seek="${esc(n.atSeconds)}">${esc(label)}</button>` : `<span class="time-chip">${esc(label)}</span>`) : '';
+  const listen = !!(canListen && n.state);
+  const chip = withTime && label ? (listen ? `<button class="time-chip" type="button" data-listen="${esc(n.id)}" title="${esc(tr('noteListen'))}">▶ ${esc(label)}</button>`
+    : (canSeek === undefined || !!canSeek) && n.atSeconds != null ? `<button class="time-chip" type="button" data-seek="${esc(n.atSeconds)}">${esc(label)}</button>` : `<span class="time-chip">${esc(label)}</span>`) : '';
+  const chips = listen && window.LayerPitchReviewState ? window.LayerPitchReviewState.describe(n.state, document.documentElement.lang || 'fr').chips : [];
   return `<div class="note${n.resolved ? ' resolved' : ''}" data-note="${esc(n.id)}">
     <div class="note-head">${chip}
       <strong>${esc(n.authorEmail || '')}</strong>${n.addresseeEmail ? ` → ${esc(n.addresseeEmail)}` : ''}${n.private ? ` <span class="meta">🔒 ${esc(tr('notePrivateShort'))}</span>` : ''}
       <label class="choice" style="margin:0 0 0 auto"><input type="checkbox" data-role="resolve" ${n.resolved ? 'checked' : ''}> ${esc(tr('resolved'))}</label>
       ${n.mine ? `<button class="icon-btn" type="button" data-role="delNote" title="${esc(tr('delete'))}">✕</button>` : ''}</div>
+    ${chips.length ? `<div class="note-chips">${chips.map(c => `<span class="note-chip">${esc(c)}</span>`).join('')}</div>` : ''}
     <div>${esc(n.body)}</div></div>`;
 }
 // Instant et partie affichés par le lecteur LayerPitch d'un morceau (compteur de temps, partie en cours : carte des
@@ -1944,6 +1971,21 @@ function mediaFor(el, a) {
   }
   if (a.kind === 'track') {
     const host = el.querySelector('[data-role="player"]');
+    // Notes de morceau (11/12, feu vert project_track_notes) : l'état complet du lecteur (wrapper.lpReview, comme la relecture
+    // client) est gardé avec la note, et « ▶ » sur une note remet le lecteur dans cet état.
+    const wrapper = () => { const r = host && host.querySelector('.track-row-wrapper'); return r && r.lpReview ? r : null; };
+    if (S.trackNotes) return {
+      now: () => {
+        const w = wrapper(), pos = trackPosition(host);
+        if (!w) return pos;
+        const st = w.lpReview.state();
+        const where = window.LayerPitchReviewState.describe(st, document.documentElement.lang || 'fr').where;
+        return { seconds: Number(st.t) || 0, part: where || pos.part, state: st };
+      },
+      seek: null,
+      applyState: async st => { const w = wrapper(); if (!w) return false; const ok = await w.lpReview.apply(st); if (host.scrollIntoView) host.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return ok; },
+      hasParts: true,
+    };
     return { now: () => trackPosition(host), seek: null, hasParts: true };
   }
   // Montage vidéo (21/10) : la note retient l'instant ET la version regardée (« Musique 2 · 0:42 »), comme la partie d'un morceau.

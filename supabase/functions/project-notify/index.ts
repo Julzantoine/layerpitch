@@ -4,7 +4,13 @@
 //     créé si besoin (type 'invite', sinon 'magiclink'), lien vers invitation.html.
 //   * { action: 'annotation', annotationId, projectUrl } : une note ADRESSÉE prévient son destinataire par e-mail (la
 //     notification dans la page est déjà écrite par add_project_annotation). Appelant = auteur de la note.
+//   * { action: 'recap', projectId, leaving } (notes de morceau, 11/12, migration 20261211070000, feu vert project_track_notes) :
+//     e-mail RÉCAPITULATIF groupé des notes non lues de ce Projet, un par destinataire (claim_project_note_emails : au plus un
+//     e-mail toutes les 10 minutes par personne et par Projet, sauf leaving = l'auteur quitte la page). Appelant = membre du Projet
+//     (vérifié : get_project avec SON jeton). Échec d'envoi : release_project_note_emails rend les notes pour le prochain e-mail.
 // Envoi via Resend (RESEND_API_KEY, RESEND_FROM_ADDRESS). NON TESTÉE EN RÉEL au 28/09 (supabase functions deploy project-notify).
+// E-mails bilingues (11/12) : on ne connaît pas la langue d'une personne invitée (souvent sans compte) ; chaque e-mail porte
+// le texte en français puis en anglais, un seul bouton. Couleurs de la charte (bleu), plus d'orange.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.0';
 
 const ALLOWED_ORIGINS = new Set([
@@ -20,24 +26,50 @@ function corsHeadersFor(req: Request): Record<string, string> {
     'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   };
 }
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const safeUrl = (u: unknown, fallback: string) => (typeof u === 'string' && /^https:\/\/(beta\.|www\.)?layerpitch\.com\//.test(u) ? u : fallback);
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+// Adresse fournie par la page : seulement layerpitch.com, et sans guillemet, chevron ni espace (11/12, relecture).
+const safeUrl = (u: unknown, fallback: string) => (typeof u === 'string' && /^https:\/\/(beta\.|www\.)?layerpitch\.com\/[^\s"'<>]*$/.test(u) ? u : fallback);
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-async function send(to: string, subject: string, intro: string, button: string, link: string, replyTo?: string) {
+type Txt = { fr: string; en: string };
+async function send(to: string, subject: Txt, intro: Txt, button: Txt, link: string, replyTo?: string) {
   const apiKey = Deno.env.get('RESEND_API_KEY');
   const fromAddress = Deno.env.get('RESEND_FROM_ADDRESS');
   if (!apiKey || !fromAddress) return { ok: false, error: 'Secrets Resend non configurés.' };
+  const para = (t: string) => `<p>${esc(t).replace(/\n/g, '<br>')}</p>`;
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      from: fromAddress, to, subject, ...(replyTo ? { reply_to: replyTo } : {}),
-      html: `<div style="font-family:sans-serif;color:#262521;max-width:520px;"><p>${esc(intro).replace(/\n/g, '<br>')}</p><p><a href="${link}" style="display:inline-block;padding:10px 24px;background:#c9713c;color:#fff;text-decoration:none;border-radius:4px;">${esc(button)}</a></p><p style="font-size:12px;color:#6f6b62;">Si le bouton ne fonctionne pas : ${link}</p></div>`,
-      text: [intro, '', button + ' :', link].join('\n'),
+      from: fromAddress, to, subject: `${subject.fr} / ${subject.en}`, ...(replyTo ? { reply_to: replyTo } : {}),
+      html: `<div style="font-family:sans-serif;color:#24262b;max-width:520px;">${para(intro.fr)}<p style="color:#5f636b;font-style:italic;">${esc(intro.en).replace(/\n/g, '<br>')}</p><p><a href="${esc(link)}" style="display:inline-block;padding:10px 24px;background:#2f80c0;color:#fff;text-decoration:none;border-radius:4px;">${esc(button.fr)} / ${esc(button.en)}</a></p><p style="font-size:12px;color:#5f636b;">Si le bouton ne fonctionne pas / If the button doesn't work: ${esc(link)}</p></div>`,
+      text: [intro.fr, '', intro.en, '', `${button.fr} / ${button.en} :`, link].join('\n'),
     }),
   }).catch(() => null);
   return res && res.ok ? { ok: true } : { ok: false, error: 'L\'e-mail n\'est pas parti.' };
+}
+
+type RecapNotice = { id: number; authorEmail: string | null; excerpt: string | null; atSeconds: number | null; atPart: string | null; onYourTrack: boolean };
+type Recap = { profileId: string; lang: string | null; projectId: string; projectTitle: string | null; notices: RecapNotice[] };
+function composeRecap(r: Recap) {
+  const en = r.lang === 'en';
+  const title = r.projectTitle || (en ? 'your Project' : 'ton Projet');
+  const lines = r.notices.map(n => {
+    const at = [n.atPart, n.atSeconds != null ? clock(Number(n.atSeconds)) : null].filter(Boolean).join(' · ');
+    const mine = n.onYourTrack ? (en ? ' (on your track)' : ' (sur ton morceau)') : '';
+    return `${n.authorEmail || (en ? 'A member' : 'Un membre')}${at ? ` · ${at}` : ''}${mine} : « ${String(n.excerpt || '').slice(0, 300)} »`;
+  });
+  const subject = en ? `“${title}”: ${lines.length} new note(s)` : `« ${title} » : ${lines.length} nouvelle(s) note(s)`;
+  const intro = en ? `New notes in the Project “${title}” on LayerPitch:` : `Nouvelles notes dans le Projet « ${title} » sur LayerPitch :`;
+  const button = en ? 'Open the Project' : 'Ouvrir le Projet';
+  const link = `https://beta.layerpitch.com/projet.html?id=${encodeURIComponent(r.projectId)}`;
+  const tip = en ? 'On a track, “▶” replays it exactly as the author heard it.' : 'Sur un morceau, « ▶ » le rejoue tel que l’auteur l’entendait.';
+  const html = `<div style="font-family:sans-serif;color:#1d2026;max-width:520px;"><p>${esc(intro)}</p>
+    <ul style="padding-left:18px">${lines.map(l => `<li style="margin:4px 0;white-space:pre-wrap">${esc(l)}</li>`).join('')}</ul>
+    <p><a href="${link}" style="display:inline-block;padding:10px 24px;background:#2f80c0;color:#fff;text-decoration:none;border-radius:6px;">${esc(button)}</a></p>
+    <p style="font-size:12px;color:#667">${esc(tip)}</p></div>`;
+  const text = [intro, '', ...lines.map(l => '- ' + l), '', button + ' : ' + link].join('\n');
+  return { subject, html, text };
 }
 
 Deno.serve(async (req) => {
@@ -65,9 +97,11 @@ Deno.serve(async (req) => {
       if (link.error) link = await adminClient.auth.admin.generateLink({ type: 'magiclink', email: memberRow.email, options: { redirectTo: target } });
       const actionLink = link.data?.properties?.action_link;
       if (!actionLink) return json({ error: 'Lien d\'invitation impossible.' }, 400);
-      const sent = await send(memberRow.email, `Invitation au Projet « ${project.title} » — LayerPitch`,
-        `${me} t'invite à rejoindre le Projet « ${project.title} » sur LayerPitch : un espace de travail partagé pour la musique du jeu (références, vidéos annotées, discussion). C'est gratuit pour toi.`,
-        'Voir l\'invitation', actionLink, me);
+      const sent = await send(memberRow.email,
+        { fr: `Invitation au Projet « ${project.title} » — LayerPitch`, en: `Invitation to the “${project.title}” Project` },
+        { fr: `${me} t'invite à rejoindre le Projet « ${project.title} » sur LayerPitch : un espace de travail partagé pour la musique du jeu (références, vidéos annotées, discussion). C'est gratuit pour toi.`,
+          en: `${me} invites you to join the “${project.title}” Project on LayerPitch: a shared workspace for the game's music (references, annotated videos, discussion). It's free for you.` },
+        { fr: 'Voir l\'invitation', en: 'See the invitation' }, actionLink, me);
       return sent.ok ? json({ ok: true }) : json({ error: sent.error, actionLink }, 502);
     }
 
@@ -80,11 +114,39 @@ Deno.serve(async (req) => {
       const { data: project } = await adminClient.from('projects').select('title').eq('id', a.project_id).maybeSingle();
       const where = a.at_seconds != null ? ` (à ${clock(Number(a.at_seconds))})` : '';
       const link = safeUrl(body.projectUrl, `https://beta.layerpitch.com/projet.html?id=${a.project_id}`);
-      const sent = await send(to, `Une note pour toi dans « ${project?.title || 'ton Projet'} »`,
-        `${me} t'a laissé une note${where} :\n« ${String(a.body).slice(0, 400)} »`, 'Ouvrir le Projet', link, me);
+      const note = String(a.body).slice(0, 400);
+      const sent = await send(to,
+        { fr: `Une note pour toi dans « ${project?.title || 'ton Projet'} »`, en: `A note for you in “${project?.title || 'your Project'}”` },
+        { fr: `${me} t'a laissé une note${where} :\n« ${note} »`, en: `${me} left you a note${where.replace('à ', 'at ')}:\n“${note}”` },
+        { fr: 'Ouvrir le Projet', en: 'Open the Project' }, link, me);
       return sent.ok ? json({ ok: true }) : json({ error: sent.error }, 502);
     }
-    return json({ error: 'Action inconnue (invite ou annotation).' }, 400);
+    if (body.action === 'recap') {
+      const projectId = typeof body.projectId === 'string' ? body.projectId : '';
+      const { data: project, error } = await callerClient.rpc('get_project', { p_project_id: projectId });
+      if (error || !project) return json({ error: 'Projet introuvable.' }, 404); // l'appelant doit être membre
+      const { data: claims, error: claimError } = await adminClient.rpc('claim_project_note_emails', { p_project_id: projectId, p_caller: callerData.user.id, p_leaving: !!body.leaving });
+      if (claimError) { console.error('project-notify: recap', claimError); return json({ error: 'Récapitulatif impossible.' }, 500); }
+      const apiKey = Deno.env.get('RESEND_API_KEY');
+      const fromAddress = Deno.env.get('RESEND_FROM_ADDRESS');
+      let sent = 0;
+      for (const r of (claims || []) as Recap[]) {
+        const release = () => adminClient.rpc('release_project_note_emails', { p_ids: r.notices.map(n => n.id) });
+        const { data: who } = await adminClient.auth.admin.getUserById(r.profileId);
+        const to = who?.user?.email;
+        if (!to || !apiKey || !fromAddress) { await release(); continue; }
+        const mail = composeRecap(r);
+        const res = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ from: fromAddress, to, subject: mail.subject, html: mail.html, text: mail.text }),
+        }).catch(() => null);
+        if (!res || !res.ok) { await release(); continue; }
+        sent++;
+      }
+      return json({ ok: true, sent });
+    }
+    return json({ error: 'Action inconnue (invite, annotation ou recap).' }, 400);
   } catch (e) {
     console.error('project-notify:', e);
     return json({ error: 'Erreur interne. Réessaie dans un instant.' }, 500);
