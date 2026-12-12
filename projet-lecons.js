@@ -320,7 +320,7 @@
     // Visite du projet d'exemple « Music City » (14/11) : proposée en fin de la visite de la page Projets (projets.html). Onglet par onglet, sans
     // geste obligatoire ; mêmes bulles que les visites de section du Backstage (kind « tour »), elle finit sur « suivre le tutoriel ».
     const openTab = name => () => { const b = document.querySelector('.tab[data-tab="' + name + '"]'); if (b) b.click(); };
-    lessons['pj-tour'] = [
+    const base = lessons['pj-tour'] = [
       { titleKey: ctx.demo ? 'stPjDemoTourTitle' : 'stPjTourTitle', textKey: ctx.demo ? 'stPjDemoTourText' : 'stPjTourText' },
       { selector: '.tabs', titleKey: 'stPjTabsTitle', textKey: 'stPjTabsText', enter: openTab('board') },
       { selector: '#panel', titleKey: 'stPjBoardTitle', textKey: 'stPjBoardText', enter: openTab('board') },
@@ -352,8 +352,24 @@
         { titleKey: 'stEndTitle', textKey: 'stPjCopyEndText', enter: () => { openTab('board')(); panels(false, false)(); }, choices: [{ labelKey: 'stPjDemoLearn', action: 'tuto' }] },
       ];
     }
+    // Visite d'un VRAI Projet par une personne invitée (12/12) : mêmes bulles, sans « projet d'exemple ». On ne garde que les onglets que
+    // cette personne voit vraiment (feux verts, vitrine réservée aux studios…), calculés au lancement ; fin sur la page des tutoriels.
+    if (ctx.guest) {
+      const TAB_STEP = { board: 'stPjBoardTitle', map: 'stPjMapTitle', music: 'stPjMusicTitle', videos: 'stPjVideosTitle', showcase: 'stPjShowcaseTitle', members: 'stPjMembersTitle' };
+      const hasTab = name => !!document.querySelector('.tab[data-tab="' + name + '"]');
+      lessons['pj-tour'] = () => [
+        { titleKey: 'stPjGuestTourTitle', textKey: 'stPjGuestTourText' },
+        { selector: '.tabs', titleKey: 'stPjTabsTitle', textKey: 'stPjTabsText', enter: openTab('board') },
+        ...base.filter(st => {
+          const tab = Object.keys(TAB_STEP).find(k => TAB_STEP[k] === st.titleKey);
+          if (st.titleKey === 'stPjChatTitle') return !!document.getElementById('chat');
+          return tab && hasTab(tab);
+        }),
+        { titleKey: 'stEndTitle', textKey: 'stPjGuestEndText', enter: openTab('board'), choices: [{ labelKey: 'stPjGuestLearn', action: 'tuto' }] },
+      ];
+    }
     function start(id) {
-      const steps = lessons[id];
+      const steps = typeof lessons[id] === 'function' ? lessons[id]() : lessons[id];
       const meta = LESSON_LIST.find(l => l.id === id);
       if (!steps || (meta && meta.soon)) return false;
       G.open(id === 'pj-tour' ? 'tour' : 'lesson', steps, id === 'pj-tour' ? 'section:project-tour' : id);

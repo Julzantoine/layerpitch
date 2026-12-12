@@ -8,6 +8,10 @@ const LESSONS_DONE_STORAGE = 'layerpitch_lessons_done_v1';
 // si l'Accueil est ouvert pour la personne (feu vert « home_dashboard », jamais en mode tutoriel). Ordre = celui du menu, de haut en bas.
 const openHomeForTour = () => { if (typeof openTab === 'function') openTab('home'); };
 const TOUR_STEPS = [
+  // À quoi sert LayerPitch (12/12, texte de Jules-Antoine) : trois bulles avant le tour du Backstage lui-même.
+  { titleKey: 'tourPitchLibraryTitle', textKey: 'tourPitchLibraryText', intro: true, enter: () => { if (homeOpen()) openHomeForTour(); } },
+  { titleKey: 'tourPitchProjectTitle', textKey: 'tourPitchProjectText', intro: true },
+  { titleKey: 'tourPitchOneTitle', textKey: 'tourPitchOneText', intro: true },
   { titleKey: 'tourWelcomeTitle', textKey: 'tourWelcomeText', enter: () => { if (homeOpen()) openHomeForTour(); } },
   { selector: '.nav-item[data-tab="home"]', titleKey: 'tourHomeTitle', textKey: 'tourHomeText', home: true, enter: openHomeForTour },
   { selector: '.home-question', titleKey: 'tourHomeQuestionTitle', textKey: 'tourHomeQuestionText', home: true, enter: openHomeForTour },
@@ -50,12 +54,15 @@ function lessonsAccessOpen() { return flagOpen('in_app_lessons'); }
 // avec la mention « le tuto complet nécessite un compte ». Un admin (tutoFullAccess) a tout.
 // Thèmes de leçons ouverts à tous les bêta-testeurs (23/10) : les autres restent grisés (« bientôt »), jouables par les admins seulement.
 // Pour débloquer un thème (par exemple « pitch », quand les leçons AdReel seront refaites) : l'ajouter à cette liste.
-const LESSON_THEMES_OPEN = ['engine', 'pitch']; // 'preprod' (leçons Projet sur « Dernier Étage ») refermé le 19/11 le temps que Jules-Antoine les vérifie ; accord Protocol Interactive reçu
+const LESSON_THEMES_OPEN = ['engine', 'pitch', 'preprod']; // 'preprod' (leçons Projet sur « Dernier Étage ») refermé le 19/11, rouvert au public le 11/12 à sa demande (Versioning vidéo et annotations restent admin : adminOnly ; vitrines grisées « Réservé aux studios » pour les compositeurs : studioOnly)
 // `adminOnly` (sur une leçon) : réservée aux admins même dans un thème ouvert, le temps que sa fonction ait son feu vert (leçon « hybrid »).
 // Leçons ouvertes une par une alors que leur thème reste fermé (03/12 : la balade dans la carte, liée depuis la page Tutoriels du site).
 const LESSONS_OPEN_ALONE = ['pj-map-walk'];
 function lessonOpenToMe(lesson) { return !lesson || (((LESSON_THEMES_OPEN.includes(lesson.theme) || LESSONS_OPEN_ALONE.includes(lesson.id)) && !lesson.adminOnly) || (isTutoMode() ? tutoFullAccess : currentUserIsAdmin)); }
-function lessonPlayable(lesson) { return lessonOpenToMe(lesson) && (!isTutoMode() || tutoFullAccess || lessonIsPublic(lesson)); }
+// `studioOnly` (11/12) : leçon visible mais grisée « Réservé aux studios » pour un compte sans studio (vitrines de Projet). Un admin a tout.
+function hasStudioAccount() { return !!(window.LayerPitchTuto && window.LayerPitchTuto.hasStudio && window.LayerPitchTuto.hasStudio()); }
+function lessonStudioLocked(lesson) { return !!(lesson && lesson.studioOnly) && !hasStudioAccount() && !(isTutoMode() ? tutoFullAccess : currentUserIsAdmin); }
+function lessonPlayable(lesson) { return lessonOpenToMe(lesson) && !lessonStudioLocked(lesson) && (!isTutoMode() || tutoFullAccess || lessonIsPublic(lesson)); }
 // URL de chaque fichier d'exemple (nom de fichier -> URL), à renseigner quand les fichiers seront en ligne (stockage
 // des médias, avec CORS ouvert à l'origine du Backstage). Tant qu'un nom manque, le bouton « Utiliser » n'apparaît pas.
 const LESSON_SAMPLE_URLS = {
@@ -1329,8 +1336,8 @@ const LESSONS = [
   { id: 'pj-annotate', theme: 'preprod', public: true, adminOnly: true, page: 'projet', titleKey: 'plAnnTitle', descKey: 'plAnnDesc', steps: preprodEntrySteps('pj-annotate', 'plEntryIntroText') },
   // Vitrine (02/11), tout à la fin : la construire, puis son apparence (projet-lecons.js). Ouvertes à tous le 19/11 (accord de Protocol Interactive
   // reçu pour les images de « Something Is Wrong » : media.layerpitch.com/tuto/, captures PNG).
-  { id: 'pj-vitrine', theme: 'preprod', public: true, page: 'projet', titleKey: 'plVitTitle', descKey: 'plVitDesc', steps: preprodEntrySteps('pj-vitrine', 'plEntryIntroText') },
-  { id: 'pj-vitrine-look', theme: 'preprod', public: true, page: 'projet', titleKey: 'plLookTitle', descKey: 'plLookDesc', steps: preprodEntrySteps('pj-vitrine-look', 'plEntryIntroText') },
+  { id: 'pj-vitrine', theme: 'preprod', public: true, studioOnly: true, page: 'projet', titleKey: 'plVitTitle', descKey: 'plVitDesc', steps: preprodEntrySteps('pj-vitrine', 'plEntryIntroText') },
+  { id: 'pj-vitrine-look', theme: 'preprod', public: true, studioOnly: true, page: 'projet', titleKey: 'plLookTitle', descKey: 'plLookDesc', steps: preprodEntrySteps('pj-vitrine-look', 'plEntryIntroText') },
 ];
 // 2e bulle de chaque leçon (02/11) : « Ce qu’on va construire », le schéma du résultat final (layerpitch-lesson-previews.js), juste après l’accueil.
 // Les leçons « Préproduction » l’ont sur la page du Projet (projet-lecons.js) ; la leçon hybride a déjà sa carte (lhMapPreviewHtml).
@@ -1345,7 +1352,7 @@ function tourAlreadyDone() { try { return localStorage.getItem(TOUR_DONE_STORAGE
 function lessonsDone() { try { return JSON.parse(localStorage.getItem(LESSONS_DONE_STORAGE) || '{}') || {}; } catch (e) { return {}; } }
 // Leçons à faire (23/10) : celles ouvertes à tous, disponibles, pas encore terminées dans ce navigateur. Tant qu'il en reste, la pastille
 // de l'icône « Tutoriel » ne disparaît pas ; chacune a aussi sa propre pastille dans le menu.
-function lessonAvailable(l) { return lessonOpenToMe(l) && LESSON_THEMES_OPEN.includes(l.theme) && !l.soon && !l.adminOnly && !(l.needs && !flagOpen(l.needs)); } // pastilles : leçons ouvertes à tous seulement
+function lessonAvailable(l) { return lessonOpenToMe(l) && !(l.studioOnly && !hasStudioAccount()) && LESSON_THEMES_OPEN.includes(l.theme) && !l.soon && !l.adminOnly && !(l.needs && !flagOpen(l.needs)); } // pastilles : leçons ouvertes à tous seulement
 function lessonsToDo() { const done = lessonsDone(); return LESSONS.filter(l => lessonAvailable(l) && !done[l.id]); }
 function syncTutorialBadge() {
   const badge = document.getElementById('tutorialMenuBadge');
@@ -1379,8 +1386,8 @@ const GUIDE = window.LayerPitchGuide.create({
   startChoice: id => { const l = LESSONS.find(x => x.id === id); if (!isTutoMode() && l && !l.soon) window.open(lessonTutoUrl(l, id), '_blank', 'noopener'); else startLesson(id); },
   onLessonDone: lessonMarkDone,
   onTourDone: () => { if (!sectionTourOpen) tourMarkDone(); }, // une mini-visite de section (43a-visites-de-section.js) ne vaut pas « visite générale faite »
-  choiceAction: action => { if (action.startsWith('example:')) sectionTourRunExample(action.slice(8)); },
-  onClose: () => { sectionTourOpen = false; hideDirectoryBackdrop(); profileQuizClosed(); renderTutorialMenu(); },
+  choiceAction: action => { if (action.startsWith('example:')) sectionTourRunExample(action.slice(8)); else if (action.startsWith('invited-')) invitedChoice(action); },
+  onClose: () => { sectionTourOpen = false; hideDirectoryBackdrop(); profileQuizClosed(); renderTutorialMenu(); invitedAfterClose(); },
   onOpen: () => { const helpTip = document.getElementById('helpTooltip'); if (helpTip) helpTip.classList.remove('visible'); },
   // Vignettes d'exemple : lot à télécharger, bouton « Utiliser » (étapes useSample dont les URL sont connues), et « bientôt
   // disponible » seulement sur les étapes qui annoncent un lot (sampleKey).
@@ -1455,7 +1462,8 @@ function startBackstageTour() {
   if (profileQuizOpen() && myOnboardingProfile === undefined && !tourProfileWaited) { tourProfileWaited = true; loadMyOnboardingProfile().then(startBackstageTour); return; }
   // Seules les zones réellement présentes à l'écran sont visitées (onglets réservés aux admins, bouton « Tutoriel » encore fermé, menu replié sur téléphone…).
   const steps = navTourVisible(newNav ? navTourSteps() : TOUR_STEPS); // nouvelle barre : son propre ordre
-  const choice = tourFinalStep(); // questions de profil / tes essentiels, ou le double choix d'avant (46-questions-de-profil.js)
+  // Compositeur arrivé par l'invitation à un Projet (12/12) : la visite finit sur le retour au Projet et l'invitation à revenir au Backstage.
+  const choice = invitedTourActive && invitedProject() ? invitedTourEndStep() : tourFinalStep(); // sinon : questions de profil / tes essentiels, ou le double choix d'avant (46-questions-de-profil.js)
   openGuide('tour', choice ? steps.concat(choice) : steps);
 }
 // Leçons du thème « pitch » : elles partent toujours de l'onglet Contenu, sur le Main AdReel (on peut avoir laissé le tutoriel sur un autre onglet ou un autre AdReel).
@@ -1542,8 +1550,8 @@ function renderTutorialMenu() {
       const toDoBadge = toDo ? ` <span class="tutorial-section-badge" title="${escapeAttr(tr('tutorialToDoBadge'))}" aria-label="${escapeAttr(tr('tutorialToDoBadge'))}">${toDo}</span>` : '';
       return `<button type="button" class="tutorial-menu-section" data-fold-theme="${th.id}" aria-expanded="${!folded}"><span class="tutorial-menu-section-text"><strong>${escapeHtml(thMain)}${toDoBadge}</strong>${thRest.length ? `<small>${escapeHtml(capitalizeFirst(thRest.join(' : ')))}</small>` : ''}</span><svg class="tutorial-menu-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="tutorial-menu-group"${folded ? ' hidden' : ''}>` + (items.length ? items.map(l => `
       <button class="account-menu-item tutorial-menu-lesson" type="button" data-tutorial="${l.id}" ${(l.soon || !lessonPlayable(l) || (l.needs && !flagOpen(l.needs))) ? 'disabled' : ''}>
-        <span class="account-menu-item-label"><span class="tutorial-menu-text"><b>${escapeHtml(tr(l.titleKey))}</b><small>${escapeHtml(!lessonOpenToMe(l) || lessonPlayable(l) ? tr(l.descKey) : tr('tutoNeedsAccount'))}</small></span></span>
-        ${!lessonOpenToMe(l) ? `<span class="nav-badge">${escapeHtml(tr('comingSoonBadge'))}</span>` : !lessonPlayable(l) ? `<span class="nav-badge">${escapeHtml(tr('tutoAccountBadge'))}</span>` : (l.soon || (l.needs && !flagOpen(l.needs))) ? `<span class="nav-badge">${escapeHtml(tr('comingSoonBadge'))}</span>` : (done[l.id] ? tick : (lessonAvailable(l) ? `<span class="tutorial-todo-dot" title="${escapeAttr(tr('tutorialToDoBadge'))}" aria-label="${escapeAttr(tr('tutorialToDoBadge'))}"></span>` : ''))}
+        <span class="account-menu-item-label"><span class="tutorial-menu-text"><b>${escapeHtml(tr(l.titleKey))}</b><small>${escapeHtml(!lessonOpenToMe(l) || lessonPlayable(l) || lessonStudioLocked(l) ? tr(l.descKey) : tr('tutoNeedsAccount'))}</small></span></span>
+        ${!lessonOpenToMe(l) ? `<span class="nav-badge">${escapeHtml(tr('comingSoonBadge'))}</span>` : lessonStudioLocked(l) ? `<span class="nav-badge">${escapeHtml(tr('tutoStudioOnlyBadge'))}</span>` : !lessonPlayable(l) ? `<span class="nav-badge">${escapeHtml(tr('tutoAccountBadge'))}</span>` : (l.soon || (l.needs && !flagOpen(l.needs))) ? `<span class="nav-badge">${escapeHtml(tr('comingSoonBadge'))}</span>` : (done[l.id] ? tick : (lessonAvailable(l) ? `<span class="tutorial-todo-dot" title="${escapeAttr(tr('tutorialToDoBadge'))}" aria-label="${escapeAttr(tr('tutorialToDoBadge'))}"></span>` : ''))}
       </button>`).join('') : `<div class="tutorial-menu-empty">${escapeHtml(tr('lessonThemeSoon'))}</div>`) + '</div>';
     }).join('')}`;
   syncTutorialBadge();
@@ -1590,6 +1598,44 @@ function initTutorialMenuUi() {
   });
 }
 // Première connexion (30/10, retours de bêta : visite passée inaperçue) : une vraie fenêtre propose la visite, au lieu d'une bulle qui part seule.
+// ---- Compositeur arrivé par l'invitation à un Projet (12/12, demande de Jules-Antoine) ----
+// projet.html l'envoie ici (?welcome=invited) après son choix « Je suis compositeur », avec le Projet en mémoire (lp_invited_project).
+// Ordre : questions de profil, puis proposition de la visite générale ; la visite finit sur « Retourner au Projet » ou « Rester »,
+// avec l'invitation à s'approprier le Backstage plus tard. Le rappel de l'Accueil (48-accueil.js) ramène au Projet à tout moment.
+function invitedProject() { try { const p = JSON.parse(localStorage.getItem('lp_invited_project') || 'null'); return p && p.id ? p : null; } catch (e) { return null; } }
+let invitedTourActive = false, invitedQuizPending = false;
+function invitedBackUrl() { const p = invitedProject(); return p ? './projet.html?id=' + encodeURIComponent(p.id) + '&lang=' + currentLang() : './projets.html'; }
+function invitedOfferStep() {
+  const p = invitedProject();
+  return { titleKey: 'invitedOfferTitle', textKey: 'invitedOfferText', vars: { title: p ? p.title : '' },
+    // Visite proposée seulement si son feu vert est ouvert pour ce compte (aucun contournement par ce parcours).
+    choices: (flagOpen('in_app_tour') ? [{ labelKey: 'invitedOfferTour', action: 'invited-tour' }] : []).concat([{ labelKey: 'invitedBack', action: 'invited-back' }]) };
+}
+function invitedTourEndStep() {
+  return { titleKey: 'invitedEndTitle', textKey: 'invitedEndText', choices: [{ labelKey: 'invitedBack', action: 'invited-back' }, { labelKey: 'invitedStay', action: 'invited-stay' }] };
+}
+function invitedChoice(action) {
+  if (action === 'invited-tour' && flagOpen('in_app_tour')) { invitedTourActive = true; setTimeout(startBackstageTour, 300); }
+  else if (action === 'invited-back') window.location.href = invitedBackUrl();
+}
+function invitedAfterClose() {
+  if (!invitedQuizPending) return;
+  invitedQuizPending = false;
+  setTimeout(() => { if (!guide) openGuide('tour', [invitedOfferStep()]); }, 500);
+}
+// Renvoie vrai si l'accueil de l'invité prend la main (l'offre de visite habituelle n'est alors pas faite).
+function startInvitedWelcome() {
+  const params = new URLSearchParams(window.location.search);
+  if (isTutoMode() || params.get('welcome') !== 'invited' || !invitedProject() || guide || window.__invitedWelcomeStarted) return false;
+  window.__invitedWelcomeStarted = true;
+  params.delete('welcome');
+  try { history.replaceState(null, '', window.location.pathname + (params.toString() ? '?' + params : '') + window.location.hash); } catch (e) { /* adresse inchangée */ }
+  (async () => {
+    if (profileQuizOpen() && (await loadMyOnboardingProfile()) === null) { invitedQuizPending = true; setTimeout(() => openGuide('tour', [profileQuizStep({ alone: true })]), 700); }
+    else setTimeout(() => openGuide('tour', [invitedOfferStep()]), 700);
+  })();
+  return true;
+}
 // Une seule fois par navigateur : refuser vaut « déjà proposée » ; le bouton Tutoriel et le menu du compte la relancent ensuite.
 let tourOffered = false;
 function offerBackstageTour() {
@@ -1621,7 +1667,8 @@ function syncBackstageTour() {
   // ouverture (le compte fictif repart de zéro), même si le feu vert in_app_tour du faux serveur est fermé ; elle finit sur le double choix.
   if (isTutoMode() && !wanted) { if (!guide && !window.__tutoTourAutoStarted) { window.__tutoTourAutoStarted = true; setTimeout(startBackstageTour, 600); } return; }
   // Accueil ouvert (13/11) : plus de fenêtre ni de bulle à l'arrivée ; la visite et le profil sont rappelés, discrètement, sur l'Accueil (48-accueil.js).
-  if (homeOpen()) { /* rappels de l'Accueil */ }
+  if (startInvitedWelcome()) { /* compositeur arrivé par un Projet : son propre accueil */ }
+  else if (homeOpen()) { /* rappels de l'Accueil */ }
   else if (open && !tourAlreadyDone() && !guide) offerBackstageTour();
   else offerProfileQuizIfNeeded(); // comptes déjà inscrits : les questions de profil seules, une fois (46-questions-de-profil.js)
   if (profileQuizOpen() && myOnboardingProfile === undefined) loadMyOnboardingProfile().then(() => { if (lessonsOpen) renderTutorialMenu(); });

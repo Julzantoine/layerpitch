@@ -245,6 +245,7 @@ async function renderAdminOnlyPanels(session) {
   if (window.LayerPitchShell) window.LayerPitchShell.storageGauge(document.getElementById('navStorage'), 'composer');
   if (window.LayerPitchAuth && window.LayerPitchAuth.getMyStudioId) {
     window.LayerPitchAuth.getMyStudioId().then(({ studioId }) => {
+      if (!isTutoMode() && window.LayerPitchTuto && window.LayerPitchTuto.rememberStudio) window.LayerPitchTuto.rememberStudio(!!studioId); // leçons réservées aux studios (11/12)
       const show = !!studioId && flagOpen('studio_space');
       ['navSectionStudio', 'navLinkStudioLibrary', 'navLinkStudioTeam', 'navLinkStudioPlan'].forEach(id => {
         const el = document.getElementById(id); if (el) el.hidden = !show;

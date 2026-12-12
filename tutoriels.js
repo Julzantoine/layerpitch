@@ -6,7 +6,7 @@
   const THEMES = [
     { id: 'engine', titleKey: 'themeEngineTitle', subKey: 'themeEngineSub', open: true },
     { id: 'pitch', titleKey: 'themePitchTitle', subKey: 'themePitchSub', open: true },
-    { id: 'preprod', titleKey: 'themePreprodTitle', subKey: 'themePreprodSub', open: false },
+    { id: 'preprod', titleKey: 'themePreprodTitle', studioTitleKey: 'themePreprodStudioTitle', subKey: 'themePreprodSub', open: true }, // rouvert le 11/12
   ];
   // [id, thème, clé du titre, clé de la description, réservée aux admins]
   const LESSONS = [
@@ -41,11 +41,17 @@
     ['versioning-adreel', 'preprod', 'lvaTitle', 'lvaDesc', true],
     ['versioning-pas', 'preprod', 'lvpTitle', 'lvpDesc', true],
     ['pj-annotate', 'preprod', 'plAnnTitle', 'plAnnDesc', true],
-    ['pj-vitrine', 'preprod', 'plVitTitle', 'plVitDesc'],
-    ['pj-vitrine-look', 'preprod', 'plLookTitle', 'plLookDesc'],
-  ].map(a => ({ id: a[0], theme: a[1], titleKey: a[2], descKey: a[3], adminOnly: !!a[4] }));
+    // Vitrines réservées aux studios (10/12) : visibles, grisées « Réservé aux studios » pour un compte sans studio (11/12).
+    ['pj-vitrine', 'preprod', 'plVitTitle', 'plVitDesc', 'studio'],
+    ['pj-vitrine-look', 'preprod', 'plLookTitle', 'plLookDesc', 'studio'],
+  ].map(a => ({ id: a[0], theme: a[1], titleKey: a[2], descKey: a[3], adminOnly: a[4] === true, studioOnly: a[4] === 'studio' }));
   const DONE_STORAGE = 'layerpitch_lessons_done_v1'; // même clé que le menu du Backstage : les leçons faites s'y retrouvent cochées
 
+  // Compte avec un studio ? Souvenir écrit par la barre commune et le Backstage (même clé que layerpitch-tuto.js).
+  function hasStudio() { try { return localStorage.getItem('lp_has_studio') === '1'; } catch (e) { return false; } }
+  // Compte studio sans profil compositeur (12/12) : il n'a que le mode Projet à apprendre. Seul le chapitre « preprod » est montré,
+  // titré « Comment travailler avec un compositeur ». Même souvenir que hasStudio (barre commune, page Projet).
+  function studioOnly() { try { return localStorage.getItem('lp_studio_only') === '1'; } catch (e) { return false; } }
   function init(opts) {
     const lang = opts.lang, tr = opts.tr, esc = opts.esc, root = opts.root;
     let done = {};
@@ -53,7 +59,7 @@
     const url = l => './layerpitch-backstage.html?tuto&lesson=' + encodeURIComponent(l.id) + '&lang=' + lang;
     const fill = (t, n) => t.replace('{n}', n);
     // Sections repliables (<details>), toutes repliées au départ ; l'état n'est pas mémorisé (chaque visite repart repliée).
-    root.innerHTML = `<div class="bar"><button type="button" data-all="open">${esc(tr('expandAll'))}</button><button type="button" data-all="close">${esc(tr('collapseAll'))}</button></div>` + THEMES.map(th => {
+    root.innerHTML = `<div class="bar"><button type="button" data-all="open">${esc(tr('expandAll'))}</button><button type="button" data-all="close">${esc(tr('collapseAll'))}</button></div>` + THEMES.filter(th => !studioOnly() || th.id === 'preprod').map(th => {
       const items = LESSONS.filter(l => l.theme === th.id && !l.adminOnly);
       const nDone = th.open ? items.filter(l => done[l.id]).length : 0;
       const parts = [items.length === 1 ? tr('countLesson1') : fill(tr('countLessons'), items.length)];
@@ -61,13 +67,14 @@
       const rows = items.length ? items.map(l => {
         const body = `<div class="row-main"><div class="row-title">${esc(tr(l.titleKey))}</div><div class="row-sub">${esc(tr(l.descKey))}</div></div>`;
         if (!th.open) return `<div class="row is-soon">${body}<span class="pill">${esc(tr('soonBadge'))}</span></div>`;
+        if (l.studioOnly && !hasStudio()) return `<div class="row is-soon" data-lesson="${esc(l.id)}">${body}<span class="pill">${esc(tr('studioOnlyBadge'))}</span></div>`;
         return `<a class="row" href="${esc(url(l))}" data-lesson="${esc(l.id)}">${body}${done[l.id] ? `<span class="pill">${esc(tr('doneBadge'))}</span><span class="btn">${esc(tr('redo'))}</span>` : `<span class="btn">${esc(tr('start'))}</span>`}</a>`;
       }).join('') : `<p class="hint">${esc(tr('themeSoon'))}</p>`;
-      return `<details class="card theme${th.open ? '' : ' is-soon'}" data-theme="${th.id}"><summary><span class="chev" aria-hidden="true"></span><span class="sum-main"><b>${esc(tr(th.titleKey))}</b><small>${esc(tr(th.subKey))}</small></span><span class="count">${esc(parts.join(' · '))}</span></summary><div class="rows">${rows}</div></details>`;
+      return `<details class="card theme${th.open ? '' : ' is-soon'}" data-theme="${th.id}"><summary><span class="chev" aria-hidden="true"></span><span class="sum-main"><b>${esc(tr(studioOnly() && th.studioTitleKey ? th.studioTitleKey : th.titleKey))}</b><small>${esc(tr(th.subKey))}</small></span><span class="count">${esc(parts.join(' · '))}</span></summary><div class="rows">${rows}</div></details>`;
     }).join('');
     root.querySelectorAll('[data-all]').forEach(b => b.addEventListener('click', () => {
       root.querySelectorAll('details.theme').forEach(d => { d.open = b.dataset.all === 'open'; });
     }));
   }
-  window.LayerPitchTutorialsHub = { THEMES, LESSONS, init };
+  window.LayerPitchTutorialsHub = { THEMES, LESSONS, init, studioOnly };
 })();

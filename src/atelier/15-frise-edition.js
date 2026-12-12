@@ -37,7 +37,9 @@ function positionCapturePlayhead(container, videoEl) {
   // petits tirets rouges dans les interstices entre pistes -> on la cache tant qu'elle est sous cette colonne.
   if (scroller) {
     const sr2 = scroller.getBoundingClientRect(), pr2 = ph.getBoundingClientRect();
-    ph.style.display = (pr2.left < sr2.left + 95 || pr2.left > sr2.right) ? 'none' : '';
+    // Seuil = largeur RÉELLE de la colonne (96 px, ou celle réglée en en-tête avancé), moins 1 px de tolérance : à 0 s la tête touche exactement
+    // le bord de la colonne et doit rester visible (11/12 : le seuil fixe à 95 px la cachait à moitié sous les noms dès que la colonne était plus large).
+    ph.style.display = (pr2.left < sr2.left + (container.__vctLabelW || 96) - 1 || pr2.left > sr2.right) ? 'none' : '';
   }
 }
 

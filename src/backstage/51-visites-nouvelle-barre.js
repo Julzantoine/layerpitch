@@ -80,7 +80,7 @@ function navTourSteps() {
   const sec = (key, name) => ({ selector: '.nn-section[data-nav-section="' + key + '"]', titleKey: 'tourSec' + name + 'Title', textKey: 'tourSec' + name + 'Text', enter: () => navSetSectionOpen(key, true) });
   const onAdreel = step => Object.assign({}, step, { enter: () => openTab('content') });
   return [
-    ...TOUR_STEPS.filter(s => s.titleKey === 'tourWelcomeTitle' || s.home),
+    ...TOUR_STEPS.filter(s => s.intro || s.titleKey === 'tourWelcomeTitle' || s.home),
     { selector: '.lp-help-btn', titleKey: 'tourHelpBtnTitle', textKey: 'tourHelpBtnText' },
     sec('resources', 'Resources'),
     old('tourLibraryTitle'), old('tourSfxTitle'),
