@@ -43,7 +43,7 @@ const { loadBackstage } = require('./scripts/test-harness.js');
   check('rappel du profil', !!root().querySelector('[data-home-reminder="profile"]'));
   check('boîte aux lettres : vide au départ', /Aucun message/.test(txt()));
   check('5 cartes', root().querySelectorAll('.home-cards .home-card').length === 5);
-  check('Nouveautés : toutes les entrées, la plus récente en tête, date courte', root().querySelectorAll('.home-news-item').length === 41 && /Nouvelle barre latérale/.test(root().querySelector('.home-news-item b').textContent) && /8/.test(root().querySelector('.home-news-item small').textContent));
+  check('Nouveautés : toutes les entrées, la plus récente en tête, date courte', root().querySelectorAll('.home-news-item').length === 42 && /Taille des images/.test(root().querySelector('.home-news-item b').textContent) && /12/.test(root().querySelector('.home-news-item small').textContent));
 
   // Croix de la visite : le rappel disparaît, sur le compte (ici repli navigateur).
   root().querySelector('[data-home-act="tour-dismiss"]').click();
