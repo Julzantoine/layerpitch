@@ -465,13 +465,16 @@ async function call(u, token, body) {
 }
 
 // Envoi d'un fichier vers l'adresse pré-signée, en flux (le fichier n'est jamais chargé entièrement en mémoire).
-function putFile(uploadUrl, file, size, localDoor) {
+// Le type est SIGNÉ dans l'adresse d'envoi : il doit être celui que la porte a signé (selon l'extension), sinon le stockage refuse (403).
+const CONTENT_TYPES = { wav: 'audio/wav', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' };
+const contentTypeOf = (name) => CONTENT_TYPES[String(name).split('.').pop().toLowerCase()] || 'audio/wav';
+function putFile(uploadUrl, file, size, localDoor, contentType) {
   return new Promise((resolve, reject) => {
     const u = new URL(uploadUrl);
     // http : seulement pour des essais sur la machine, porte et adresse d'envoi toutes deux locales.
     const local = localDoor && u.protocol === 'http:' && isLocalHost(u.hostname);
     if (u.protocol !== 'https:' && !local) return reject(new Error('adresse d\'envoi non sécurisée, refusée'));
-    const req = (local ? require('http') : https).request(u, { method: 'PUT', headers: { 'Content-Type': 'audio/wav', 'Content-Length': size } }, (res) => { res.resume(); res.on('end', () => resolve(res.statusCode)); });
+    const req = (local ? require('http') : https).request(u, { method: 'PUT', headers: { 'Content-Type': contentType || 'audio/wav', 'Content-Length': size } }, (res) => { res.resume(); res.on('end', () => resolve(res.statusCode)); });
     req.on('error', reject); req.setTimeout(30 * 60 * 1000, () => req.destroy(new Error('délai dépassé')));
     const rs = fs.createReadStream(file); rs.on('error', reject); rs.pipe(req);
   });
@@ -663,7 +666,7 @@ async function cmdImport(args) {
       const f = uploadList[i], up = uploads[i];
       if (!up || up.size !== f.size) return await giveUp('Réponse de la porte inattendue.');
       process.stdout.write(`  ↑ ${clean(f.name)} … `);
-      const code = await putFile(up.upload_url, f.full, f.size, isLocalHost(u.hostname));
+      const code = await putFile(up.upload_url, f.full, f.size, isLocalHost(u.hostname), contentTypeOf(f.name));
       if (code < 200 || code >= 300) return await giveUp(`Envoi refusé (${code}).`);
       const done = await call(u, token, { action: 'complete_file', import_id: importId, file_id: up.file_id });
       if (done.status !== 200) { console.log('✗'); return await giveUp((done.body && done.body.error) || 'Erreur ' + done.status); }

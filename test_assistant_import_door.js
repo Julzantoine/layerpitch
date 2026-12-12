@@ -183,6 +183,10 @@
   check('écarter : chemins d\'un import complet ou incomplet, pour son propriétaire seulement', (await forDiscard(c1, half[1].import_id)) === 1 && (await forDiscard(c1, half[2].import_id)) === 1 && (await forDiscard(c2, half[2].import_id)) === 0);
   check('écarter un envoi incomplet : accepté', (await one(`select public.discard_pending_import($1)`, [half[2].import_id])) === true);
   await q(`delete from public.pending_imports where composer_id = $1`, [c1]);
+  const failedOne = await begin(c1, 'avec un faux', plan, [{ name: 'a.wav', size: MB }, { name: 'faux.png', size: MB }]);
+  await q(`update public.pending_imports set status = 'failed' where id = $1`, [failedOne.import_id]);
+  check('annulation : un envoi jugé invalide par la porte (« failed ») peut aussi être annulé par le programme', (await cancel(c1, failedOne.import_id)).length === 2 && (await cancel(c1, failedOne.import_id)) === null);
+  await q(`delete from public.pending_imports where composer_id = $1`, [c1]);
 
   // ---- Journal : jamais de secret ----
   await q(`select public.assistant_log($1, null, 'begin_import', true, '{"files":2}'::jsonb)`, [c1]);

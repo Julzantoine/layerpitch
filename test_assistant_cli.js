@@ -53,7 +53,7 @@ const server = http.createServer((req, res) => {
   const chunks = []; req.on('data', (c) => chunks.push(c));
   req.on('end', () => {
     const send = (code, body, headers) => { res.writeHead(code, headers || {}); res.end(JSON.stringify(body || {})); };
-    if (req.method === 'PUT') { seen.push('PUT'); return send(behaviour.put || 200); }
+    if (req.method === 'PUT') { seen.push('PUT'); (behaviour.types = behaviour.types || []).push(req.headers['content-type']); return send(behaviour.put || 200); }
     const b = JSON.parse(Buffer.concat(chunks)); seen.push(b.action);
     const base = 'http://127.0.0.1:' + server.address().port;
     if (b.action === 'begin_import') { behaviour.plan = b.plan; return send(200, { import_id: 'i', uploads: b.files.map((f, i) => ({ file_id: 'f' + i, size: f.size, upload_url: base + '/put/' + i })) }); }
@@ -90,6 +90,7 @@ server.listen(0, '127.0.0.1', async () => {
   fs.writeFileSync(sheetAd, JSON.stringify(adreelSheet));
   x = await send([plain, '--mode', 'vertical', '--adreel', sheetAd]);
   check('AdReel : récapitulatif bloc par bloc, image envoyée avec les sons, fiche jointe au plan', x.status === 0 && /AdReel « Studio Z » \(créé en brouillon/.test(x.out) && /aperçu du lien : titre « For Jim_From Joe »/.test(x.out) && /filigrane.*I\.png à 10 %/.test(x.out) && /sera envoyée/.test(x.out) && /pas utilisée par la fiche/.test(x.out) && seen.filter((a) => a === 'PUT').length === 3 && behaviour.plan.adreel.name === 'Studio Z' && !seen.includes('cancel_import'));
+  check('AdReel : chaque fichier part avec son vrai type (le stockage refuse un type différent de celui signé)', behaviour.types.filter((t) => t === 'audio/wav').length === 2 && behaviour.types.includes('image/png'));
   fs.writeFileSync(sheetAd, JSON.stringify(Object.assign({}, adreelSheet, { blocks: [{ type: 'photo', file: 'fantome.png' }] })));
   x = await send([plain, '--mode', 'vertical', '--adreel', sheetAd]);
   check('AdReel : image absente du dossier ou pas de bloc morceaux = fiche refusée, rien envoyé', x.status !== 0 && /image inconnue/.test(x.out) && /bloc « tracks »/.test(x.out) && seen.length === 0);
