@@ -23,6 +23,19 @@ export function isWavHeader(bytes: Uint8Array): boolean {
   return (tag(0) === 'RIFF' || tag(0) === 'RF64') && tag(8) === 'WAVE';
 }
 
+// Images acceptées (habillage d'un AdReel) : PNG, JPEG ou WebP, reconnus à leur signature, pas à leur nom.
+export const IMAGE_CONTENT_TYPES: Record<string, string> = { wav: 'audio/wav', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp' };
+export const fileExt = (path: string): string => (/\.([a-z0-9]{1,5})$/.exec(String(path || '').toLowerCase()) || [])[1] || '';
+export function isImageHeader(bytes: Uint8Array, ext: string): boolean {
+  const at = (o: number, s: string) => bytes.length >= o + s.length && s.split('').every((c, i) => bytes[o + i] === c.charCodeAt(0));
+  if (ext === 'png') return bytes.length >= 8 && [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a].every((b, i) => bytes[i] === b);
+  if (ext === 'jpg') return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  if (ext === 'webp') return at(0, 'RIFF') && at(8, 'WEBP');
+  return false;
+}
+// Contrôle d'un fichier reçu selon son type (l'extension vient du chemin que la base a fabriqué, jamais du programme).
+export const isValidFileHeader = (bytes: Uint8Array, ext: string): boolean => (ext === 'wav' ? isWavHeader(bytes) : isImageHeader(bytes, ext));
+
 // Compare deux versions « x.y.z » : -1, 0 ou 1. Une version illisible est considérée comme la plus ancienne (donc refusée).
 export function compareVersions(a: string, b: string): number {
   const parse = (v: string) => { const m = /^(\d{1,4})\.(\d{1,4})\.(\d{1,4})$/.exec(v || ''); return m ? [+m[1], +m[2], +m[3]] : [-1, 0, 0]; };
@@ -42,8 +55,9 @@ const DB_MESSAGES: Record<string, string> = {
   no_files: "Aucun fichier à importer.",
   bad_plan: "Le plan envoyé n'est pas valide.",
   bad_file: 'Un des fichiers est mal décrit.',
-  bad_file_name: "Un nom de fichier n'est pas acceptable (il doit finir par .wav).",
+  bad_file_name: "Un nom de fichier n'est pas acceptable (il doit finir par .wav, .png, .jpg, .jpeg ou .webp).",
   file_too_big: 'Un fichier dépasse la taille maximale (150 Mo).',
+  image_too_big: 'Une image dépasse la taille maximale (10 Mo).',
   import_too_big: 'Cet import dépasse la taille maximale (1 Go).',
   account_quota: "L'espace d'attente du compte est plein (3 Go) : traite les imports en attente d'abord.",
   too_many_tokens: 'Trop de jetons actifs.',

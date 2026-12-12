@@ -40,7 +40,7 @@
   .checkbox-row span { font-size: 12px; color: var(--text-dim); }
   .btn.danger { border-color: #b23; color: #b23; }
 </style>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1797103454540">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1797115789088">
 </head>
 <body>
 <div class="page">
@@ -48,25 +48,25 @@
   <div id="content"></div>
 </div>
 
-<script src="layerpitch-i18n.js?v=1797103454540"></script>
-<script src="layerpitch-notify.js?v=1797103454540"></script>
-<script src="vendor/lib/supabase-js@2.119.0.js?v=1797103454540" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script src="api/supabase-client.js?v=1797103454540"></script>
-<script src="layerpitch-tuto.js?v=1797103454540"></script>
-<script src="api/demo-client.js?v=1797103454540"></script>
-<script src="api/auth.js?v=1797103454540"></script>
-<script src="layerpitch-appearance.js?v=1797103454540"></script>
-<script src="layerpitch-guide.js?v=1797103454540"></script>
-<script src="layerpitch-shell.js?v=1797103454540"></script>
-<script src="api/subscriptions.js?v=1797103454540"></script>
-<script src="api/notification-prefs.js?v=1797103454540"></script>
-<script src="api/composers.js?v=1797103454540"></script>
-<script src="layerpitch-photo-frame.js?v=1797103454540"></script>
-<script src="layerpitch-tag-picker.js?v=1797103454540"></script>
-<script src="api/studio.js?v=1797103454540"></script>
-<script src="api/connect.js?v=1797103454540"></script>
-<script src="api/invoices.js?v=1797103454540"></script>
-<script src="layerpitch-storage.js?v=1797103454540"></script>
+<script src="layerpitch-i18n.js?v=1797115789088"></script>
+<script src="layerpitch-notify.js?v=1797115789088"></script>
+<script src="vendor/lib/supabase-js@2.119.0.js?v=1797115789088" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+<script src="api/supabase-client.js?v=1797115789088"></script>
+<script src="layerpitch-tuto.js?v=1797115789088"></script>
+<script src="api/demo-client.js?v=1797115789088"></script>
+<script src="api/auth.js?v=1797115789088"></script>
+<script src="layerpitch-appearance.js?v=1797115789088"></script>
+<script src="layerpitch-guide.js?v=1797115789088"></script>
+<script src="layerpitch-shell.js?v=1797115789088"></script>
+<script src="api/subscriptions.js?v=1797115789088"></script>
+<script src="api/notification-prefs.js?v=1797115789088"></script>
+<script src="api/composers.js?v=1797115789088"></script>
+<script src="layerpitch-photo-frame.js?v=1797115789088"></script>
+<script src="layerpitch-tag-picker.js?v=1797115789088"></script>
+<script src="api/studio.js?v=1797115789088"></script>
+<script src="api/connect.js?v=1797115789088"></script>
+<script src="api/invoices.js?v=1797115789088"></script>
+<script src="layerpitch-storage.js?v=1797115789088"></script>
 <script>
 const shellTr = k => (window.LayerPitchShell ? window.LayerPitchShell.tr(k) : k); // libellés de la barre commune
 const content = document.getElementById('content');
@@ -212,10 +212,20 @@ function wireAssistantCard() {
       <textarea id="assistantPromptText" rows="7" readonly></textarea>
       <div class="actions"><button class="btn btn-small" id="btnCopyPrompt" type="button">${escapeHtml(tr('assistantCopyBtn'))}</button></div></div>`;
     document.getElementById('assistantPromptText').value = prompt;
-    document.getElementById('btnCopyPrompt').addEventListener('click', async (e2) => {
-      try { await navigator.clipboard.writeText(prompt); } catch { const t = document.getElementById('assistantPromptText'); t.select(); document.execCommand('copy'); }
-      e2.currentTarget.textContent = tr('assistantCopied');
+    // Le bouton ne dit « Copié » que si la copie a vraiment réussi ; il revient à « Copier » après quelques secondes.
+    const copyBtn = document.getElementById('btnCopyPrompt'), copyArea = document.getElementById('assistantPromptText');
+    let copyTimer = null;
+    copyBtn.addEventListener('click', async () => {
+      let ok = false;
+      try { await navigator.clipboard.writeText(prompt); ok = true; }
+      catch { copyArea.focus(); copyArea.select(); try { ok = document.execCommand('copy'); } catch { ok = false; } }
+      clearTimeout(copyTimer);
+      copyBtn.textContent = tr(ok ? 'assistantCopied' : 'assistantCopyFailed');
+      copyBtn.style.background = ok ? '#2a7' : '';
+      if (!ok) { copyArea.focus(); copyArea.select(); } // à copier à la main
+      copyTimer = setTimeout(() => { copyBtn.textContent = tr('assistantCopyBtn'); copyBtn.style.background = ''; }, ok ? 2500 : 5000);
     });
+    copyBtn.setAttribute('aria-live', 'polite');
   });
   document.querySelectorAll('[data-revoke-token]').forEach(b => b.addEventListener('click', async () => {
     if (!await window.LayerPitchNotify.confirm(tr('assistantRevokeConfirm'), { okLabel: tr('assistantRevokeBtn'), danger: true })) return;

@@ -10,7 +10,7 @@ LayerPitch lets composers showcase **adaptive** music (music that reacts to a ga
 
 You drop the files of **one folder** (one track) into a private waiting area of their account, with a suggested structure. That is all.
 
-- You do not create the track: the composer builds it in the Backstage.
+- You create neither the track nor the AdReel: the composer builds them in the Backstage, as drafts, after seeing what will be done.
 - You publish nothing, change nothing and delete nothing in their account.
 - You can suggest settings (settings sheet below, for additive layers), but the composer validates them when building the track.
 - You do not decide which files are kept: they confirm that on screen.
@@ -82,6 +82,40 @@ Not settable here yet (the composer does it in the Backstage): a layer's volume,
 }
 ```
 
+## Suggesting an AdReel with the track (AdReel sheet)
+
+An **AdReel** is the presentation page sent to a studio: blocks (text, tracks, bio, testimonials, image, link preview) in a chosen order. The composer may ask: "make a track, create an AdReel "Studio Z", put this text on top, then the music, the bio and the testimonials from my main AdReel, this image as a watermark and for the link preview". Write an **AdReel sheet** (JSON, outside the audio folder) and add `--adreel adreel.json` (with `--mode`, like settings; it combines with `--settings`). The images the sheet names are uploaded with the sounds: put them in the **same folder** (png, jpg or webp, 10 MB max each). An image the sheet does not name stays where it is.
+
+The dry run prints the AdReel block by block, in page order: **show it all before sending**. In the Backstage the composer first builds the track (usual window), then sees the same summary and accepts the AdReel or not. It is created **as a draft**: nothing is published or sent to anyone without them.
+
+| Key | Meaning |
+|---|---|
+| `name` | AdReel name (required, 80 characters) |
+| `lang` | `"fr"` or `"en"` (usual: the Backstage language) |
+| `copyFrom` | `"main"`: bio and testimonials are copied from the composer's main AdReel (without it these blocks are empty) |
+| `blocks` | the blocks, **top to bottom** (see below); one `tracks` block is required |
+| `background` | watermark: `{"file": "I.png", "opacity": 0.1}` (opacity 0.05 to 1, usual 0.15) |
+
+Blocks (`type`): `text` (`content`, `title`, `align` left/center/right), `photo` (`file`, `size` 20 to 100 in steps of 5, in %, `align`, `caption`), `tracks` (the imported track), `bio`, `testimonials`, `linkpreview` (`title` 90 characters, `description` 200, `image`). One each of `tracks`, `bio`, `testimonials` and `linkpreview` per AdReel. An image's size is only applied for admin accounts for now (the Backstage tells the composer).
+
+Not settable here: colours, fonts, header, custom address, other blocks (video, Sfx, socials…). Do not promise it. The link preview `title` is what messaging apps show when the link is pasted.
+
+```json
+{
+  "name": "Studio Z",
+  "copyFrom": "main",
+  "blocks": [
+    {"type": "text", "content": "Hi, how are you? Here is a piece of music, as discussed."},
+    {"type": "photo", "file": "I.png", "size": 40},
+    {"type": "tracks"},
+    {"type": "bio"},
+    {"type": "testimonials"},
+    {"type": "linkpreview", "title": "For Jim_From Joe", "image": "I.png"}
+  ],
+  "background": {"file": "I.png", "opacity": 0.1}
+}
+```
+
 ## What file names say
 
 LayerPitch imposes **no** naming system. Never require renaming. These are the clues it understands:
@@ -100,7 +134,7 @@ The structure is suggested in this order: the folder name (`embranchement`, `bra
 
 ## Accepted files
 
-- Only **`.wav`** files placed **directly** in the folder.
+- **`.wav`** files placed **directly** in the folder and, for an AdReel, **`.png`, `.jpg` or `.webp`** images (10 MB max) named by the sheet.
 - **Subfolders are skipped without warning**: check for them yourself and mention it.
 - Shortcuts, empty files and hidden files are skipped.
 - MP3, FLAC, AIFF, OGG, M4A: not accepted by this program. Offer to convert to WAV in a **new** folder, with their agreement. Warn that converting an MP3 to WAV does not restore its quality.
@@ -114,6 +148,8 @@ The structure is suggested in this order: the folder name (`embranchement`, `bra
 - `vertical-random`: check the groups, intro and outro;
 - `sequential`: check the steps, intro and outro;
 - `embranchement-vertical`: loop, transition or "do not import", then the starting loop.
+
+If you sent an AdReel sheet, once the track is created the Backstage shows the planned AdReel and the composer accepts it or not (the images are deleted from the server either way).
 
 If you sent a settings sheet, the window summarises it and the settings are applied on creation. If they change the structure on screen, the sheet is set aside.
 
