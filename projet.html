@@ -2420,15 +2420,30 @@ async function renderMap(panel) {
 
 async function renderMusic(panel) {
   await ensureMyPacks();
+  if (S.platformAdmin === undefined) { try { S.platformAdmin = (await window.LayerPitchSupabaseClient.getClient().rpc('is_admin')).data === true; } catch (e) { S.platformAdmin = false; } }
+  // Ajouter ses morceaux et importer ceux d'un AdReel (12/12, admin tant que pas de feu vert) : la musique entre sans passer par un pack.
+  if (S.platformAdmin && !TUTO) await Promise.all([ensureMyTracks(), ensureMyAdReels()]);
   if (!S.myAlbumsLoaded) { const r = await LayerPitchAlbums.listAlbums({ sellerId: S.me.id }); S.myAlbums = (r.albums || []); S.myAlbumsLoaded = true; }
   const shared = S.content.packs || [];
   const albums = S.content.albums || [];
   const studioProject = S.project.ownerKind === 'studio';
-  if (S.platformAdmin === undefined) { try { S.platformAdmin = (await window.LayerPitchSupabaseClient.getClient().rpc('is_admin')).data === true; } catch (e) { S.platformAdmin = false; } }
   // Tri (10/12, admin tant que pas de feu vert) : tout, la musique du Projet (maison ou LayerPitch), ou les références (origin external).
   const musicSort = S.platformAdmin ? (S.musicOrigin || 'all') : 'all';
   const allMusic = forSel((S.content.assets || []).filter(inMusicTab));
   const musicAssets = allMusic.filter(a => musicSort === 'all' || (musicSort === 'refs' ? a.origin === 'external' : a.origin !== 'external'));
+  // Bloc d'ajout : mes morceaux pas encore dans le Projet (cases à cocher), et mes AdReels qui ont des morceaux à moi.
+  const inProject = new Set((S.content.assets || []).filter(a => a.kind === 'track').map(a => a.trackId));
+  const myTrackIds = new Set((S.myTracks || []).map(t => t.id));
+  const addableTracks = (S.myTracks || []).filter(t => !inProject.has(t.id));
+  const importReels = (S.myAdReelsAll || []).filter(ar => adReelTrackIds(ar).some(id => myTrackIds.has(id)));
+  const addMusicHtml = S.platformAdmin && !TUTO && (addableTracks.length || importReels.length) ? `<div class="add-music" style="margin-top:14px">
+      <h3 style="margin:0 0 6px;font-size:14px">${esc(tr('addMusicTitle'))}</h3>
+      ${importReels.length ? `<label for="importReel">${esc(tr('importFromAdReel'))}</label><div class="bar"><select id="importReel" style="flex:1 1 200px">${importReels.map(ar => { const n = adReelTrackIds(ar).filter(id => myTrackIds.has(id)).length; return `<option value="${esc(ar.id)}">${esc(ar.label || ar.id)} (${esc(tr('addTrackCount', { n }))})</option>`; }).join('')}</select><button class="btn" id="importReelBtn" type="button">${esc(tr('importAdReelBtn'))}</button></div><p class="hint">${esc(tr('importAdReelHint'))}</p>` : ''}
+      ${addableTracks.length ? `<details id="addTracksBox"${S.addTracksOpen ? ' open' : ''}><summary>${esc(tr('addMyTracks', { n: addableTracks.length }))}</summary>
+        ${addableTracks.length > 8 ? `<input type="search" id="addTracksFilter" placeholder="${esc(tr('addTracksFilter'))}" style="margin:6px 0">` : ''}
+        <div class="scroll-list" id="addTracksList" style="max-height:16rem">${addableTracks.map(t => `<label class="choice" data-trackrow="${esc((t.title || '').toLowerCase())}"><input type="checkbox" value="${esc(t.id)}"> ${esc(t.title || t.id)}</label>`).join('')}</div>
+        <div class="bar"><button class="btn" id="addTracksBtn" type="button" disabled>${esc(tr('addTracksBtn'))}</button></div></details>` : ''}
+      <p class="hint">${esc(tr('addMusicAdminHint'))}</p><div class="msg" id="addMusicMsg"></div></div>` : '';
   const musicSortBar = S.platformAdmin ? `<div class="bar" role="group" aria-label="${esc(tr('musicSortLabel'))}">${['all', 'project', 'refs'].map(k => `<button class="chip-btn${musicSort === k ? ' on' : ''}" type="button" data-musicsort="${k}" aria-pressed="${musicSort === k}">${esc(tr('musicSort_' + k))}</button>`).join('')}</div><p class="hint">${esc(tr('musicAdminHint'))}</p>` : '';
   panel.innerHTML = `<div class="card"><h2>${esc(tr('packsTitle'))}</h2>${shared.length ? '' : `<p class="hint">${esc(tr('packsIntro'))}</p>`}
       ${shared.length ? shared.map(p => `<div class="list-row"><div class="list-main">${esc(p.title)} <span class="pill">${esc(tr('mode_' + p.mode))}</span>
@@ -2447,8 +2462,36 @@ async function renderMusic(panel) {
       <div class="msg" id="albumMsg"></div></div>
     <div class="card"><h2>${esc(tr(S.platformAdmin ? 'musicAssetsTitleLinks' : 'musicAssetsTitle'))}</h2>${musicSortBar}
       ${musicAssets.length ? musicAssets.map(a => `<div class="list-row"${S.sections ? ` draggable="true" data-dragasset="${esc(a.id)}"` : ''}>${a.kind === 'link' ? assetThumbHtml(a) : ''}<div class="list-main">${esc(assetTitle(a))} <span class="meta">· ${esc(assetKindLabel(a))}${S.platformAdmin && a.origin ? ' · ' + esc(tr('origin_' + a.origin)) : ''} · ${esc(tr('noteCount', { n: a.notes }))}</span>${a.pinned ? ` <span class="pill">${esc(tr('pinnedPill'))}</span>` : ''}</div>
-          ${a.kind === 'link' && /^https?:\/\//i.test(a.url || '') ? `<a class="btn" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(tr('openOn', { service: musicServiceName(a) }))} ↗</a>` : ''}${secBtn(a, 'btn')}<button class="btn" type="button" data-pin="${esc(a.id)}">${esc(tr(a.pinned ? 'unpin' : 'pinBtn'))}</button></div>`).join('') : `<div class="empty">${esc(tr(allMusic.length ? 'musicSortNone' : S.platformAdmin ? 'musicAssetsNoneLinks' : 'musicAssetsNone'))}</div>`}</div>`;
+          ${a.kind === 'link' && /^https?:\/\//i.test(a.url || '') ? `<a class="btn" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(tr('openOn', { service: musicServiceName(a) }))} ↗</a>` : ''}${secBtn(a, 'btn')}<button class="btn" type="button" data-pin="${esc(a.id)}">${esc(tr(a.pinned ? 'unpin' : 'pinBtn'))}</button></div>`).join('') : `<div class="empty">${esc(tr(allMusic.length ? 'musicSortNone' : S.platformAdmin ? 'musicAssetsNoneLinks' : 'musicAssetsNone'))}</div>`}${addMusicHtml}</div>`;
   musicAssets.forEach(requestPreview);
+  // Ajout groupé : un objet « morceau » par morceau (le serveur vérifie qu'il est à moi et renvoie l'existant s'il y est déjà).
+  // Pas épinglés au Moodboard ; rangés dans la section choisie, comme tout ajout (addAsset).
+  const addTracks = async (ids, btn) => {
+    if (!ids.length) return;
+    btn.disabled = true; say('addMusicMsg', tr('addingTracks'), true);
+    let added = 0, existed = 0, failed = 0, lastError = '';
+    for (const trackId of ids) {
+      const r = await addAsset(projectId, { kind: 'track', trackId, body: '' }, false);
+      if (r.error) { failed++; lastError = r.error; } else if (r.data && r.data.existed) existed++; else added++;
+    }
+    await reloadContent(); renderMusic(panel); broadcast('content');
+    const parts = [tr('tracksAdded', { n: added })];
+    if (existed) parts.push(tr('tracksAlreadyIn', { n: existed }));
+    if (failed) parts.push(tr('tracksFailed', { n: failed, message: lastError }));
+    window.LayerPitchNotify[failed ? 'error' : 'info'](parts.join(' · '));
+  };
+  if ($('importReelBtn')) $('importReelBtn').onclick = () => {
+    const ar = (S.myAdReelsAll || []).find(x => x.id === $('importReel').value); if (!ar) return;
+    addTracks(adReelTrackIds(ar).filter(id => myTrackIds.has(id)), $('importReelBtn'));
+  };
+  if ($('addTracksBox')) {
+    const box = $('addTracksBox'), btn = $('addTracksBtn');
+    const checked = () => [...box.querySelectorAll('#addTracksList input:checked')].map(i => i.value);
+    box.addEventListener('toggle', () => { S.addTracksOpen = box.open; });
+    box.addEventListener('change', () => { const n = checked().length; btn.disabled = !n; btn.textContent = n ? tr('addTracksBtnN', { n }) : tr('addTracksBtn'); });
+    if ($('addTracksFilter')) $('addTracksFilter').oninput = e => { const q = e.target.value.trim().toLowerCase(); box.querySelectorAll('[data-trackrow]').forEach(l => { l.hidden = !!q && !l.dataset.trackrow.includes(q); }); };
+    btn.onclick = () => addTracks(checked(), btn);
+  }
   panel.querySelectorAll('[data-musicsort]').forEach(b => b.onclick = () => { S.musicOrigin = b.dataset.musicsort; renderMusic(panel); });
   const share = async mode => {
     if (mode === 'offer' && !(await window.LayerPitchNotify.confirm(tr('offerConfirm'), { okLabel: tr('offerPack') }))) return;
@@ -2573,7 +2616,14 @@ async function renderVitrineStats(box, vitrineId) {
 async function ensureMyAdReels() {
   if (S.myAdReelsLoaded || !S.myComposerId || !window.LayerPitchAdReels) return;
   const r = await window.LayerPitchAdReels.listAdReels({ ownerId: S.myComposerId });
-  S.myAdReels = (r.adReels || []).filter(a => a.profile && a.profile.theme); S.myAdReelsLoaded = true;
+  S.myAdReelsAll = r.adReels || []; // tous (import de morceaux, onglet Musique)
+  S.myAdReels = S.myAdReelsAll.filter(a => a.profile && a.profile.theme); S.myAdReelsLoaded = true; // avec apparence (vitrines)
+}
+// Morceaux d'un AdReel, dans l'ordre : sa liste, puis ceux de ses blocs « Morceaux » (même règle que Backstage).
+function adReelTrackIds(ar) {
+  const ids = [...(ar.trackIds || [])];
+  (ar.blocks || []).forEach(b => { if (b && b.type === 'tracks') (b.trackIds || []).forEach(id => { if (!ids.includes(id)) ids.push(id); }); });
+  return ids;
 }
 async function renderVitrineEditor(panel) {
   await ensureMyAdReels();
