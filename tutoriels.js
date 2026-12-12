@@ -12,6 +12,7 @@
   const LESSONS = [
     ['static', 'engine', 'lessonStaticTitle', 'lessonStaticDesc'],
     ['embranchement', 'engine', 'lessonEmbrTitle', 'lessonEmbrDesc'],
+    ['replace', 'engine', 'lessonReplaceTitle', 'lessonReplaceDesc'],
     ['additive', 'engine', 'lessonAdditiveTitle', 'lessonAdditiveDesc'],
     ['random', 'engine', 'lessonRandomTitle', 'lessonRandomDesc'],
     ['sequential', 'engine', 'lessonSequentialTitle', 'lessonSequentialDesc'],

@@ -79,7 +79,7 @@ const { JSDOM } = require('jsdom');
 
   // ---- Leçon « Moodboard » : dépôt d’un lien dans le tableau (vrai « drop »)
   again.w.LayerPitchTutoLessons.start('pj-moodboard'); await wait(100);
-  check('leçon Moodboard ouverte', /1 \/ 10/.test(countText(again.d)));
+  check('leçon Moodboard ouverte', /^1 \/ 9\b/.test(countText(again.d))); // 9 : l’étape « image » est sautée (kit vide), elle n’est plus comptée
   const L = again.w.LayerPitchProjetLessons.LESSON_LINKS; check('kit de liens : un lien YouTube et un lien Spotify', L.length === 2 && /youtube\.com/.test(L[0].value) && /open\.spotify\.com/.test(L[1].value));
   // ---- Leçon « la musique du projet »
   {
@@ -102,7 +102,7 @@ const { JSDOM } = require('jsdom');
   m.w.LayerPitchTutoLessons.start('pj-map-build'); await wait(100);
   const N = m.d, W = m.w;
   const next = async () => { click(W, N.querySelector('[data-tour="next"]')); await wait(100); };
-  check('leçon carte ouverte (étapes sautées sans fichier d’ambiance)', /1 \/ 2\d/.test(countText(N)) || /1 \/ 1\d/.test(countText(N)));
+  check('leçon carte ouverte', /^1 \/ 2\d\b/.test(countText(N)));
   await next();
   click(W, N.querySelector('.tab[data-tab="map"]')); await wait(400);
   check('onglet Carte ouvert, étape « nouvelle carte »', await untilCount(N, /3 \/ /));
@@ -113,7 +113,19 @@ const { JSDOM } = require('jsdom');
   check('le nom arrive dans le dialogue', /Niveau 1/.test(N.querySelector('#lmAskOverlay input').value));
   await wait(500);
   click(W, N.querySelector('#lmAskOverlay [type="submit"]')); await wait(600);
-  check('la carte est créée (réglages visibles) et la leçon passe au point de départ', !!N.getElementById('lmSettings') && await untilCount(N, /\d+ \/ /));
+  const ttl = () => (N.querySelector('.tour-title') || {}).textContent || '';
+  const I = W.LAYERPITCH_I18N.fr, txt = key => ['projects', 'shared', 'backstage'].map(z => I[z] && I[z][key]).find(v => v != null);
+  const untilTtl = async key => { const t = txt(key); for (let i = 0; i < 40 && ttl() !== t; i++) await wait(100); return ttl() === t; };
+  check('la carte est créée : étape « réglages de la carte »', !!N.getElementById('lmSettings') && await untilTtl('plMapSettingsTitle'));
+  // Fond d'ambiance (12/12, « RoomTone ») : ouvrir les réglages, puis déposer le fichier (dépôt simulé : jsdom n'a pas de DataTransfer).
+  N.querySelector('#lmSettings').open = true; await wait(400);
+  check('étape « fond d’ambiance » avec la vignette RoomTone.wav', await untilTtl('plMapAmbianceTitle') && /RoomTone\.wav/.test(N.querySelector('.tour-card').textContent));
+  if (!W.URL.createObjectURL) W.URL.createObjectURL = () => 'blob:test'; // absent de jsdom (faux serveur du tutoriel)
+  const room = new W.File(['RIFF'], 'RoomTone.wav', { type: 'audio/wav' });
+  const ev = new W.Event('drop', { bubbles: true, cancelable: true });
+  Object.defineProperty(ev, 'dataTransfer', { value: { getData: () => '', files: [room], types: ['Files'] } });
+  N.querySelector('#lmRoomZone').parentElement.dispatchEvent(ev); await wait(800);
+  check('RoomTone posé en fond d’ambiance, la leçon passe au point de départ', !!N.querySelector('#lmRoomZone .lm-sound') && await untilTtl('plMapStartTitle'));
   const addAndName = async (kind, name) => {
     click(W, N.querySelector('[data-add="' + kind + '"]'));
     for (let i = 0; i < 60 && !(N.querySelector('.tour-chip-name') && N.querySelector('.tour-chip-name').textContent === name); i++) await wait(100);
@@ -136,11 +148,17 @@ const { JSDOM } = require('jsdom');
   for (const [a, b] of [['Bureau', 'Ascenseur'], ['Ascenseur', 'Couloir'], ['Couloir', "Salle d'archives"]]) { down(nodeG(a)); await wait(150); down(nodeG(b)); await wait(300); }
   check('trois parcours tracés', N.querySelectorAll('#lmSvg [data-edge]').length === 3);
   click(W, N.querySelector('#lmConnect')); await wait(300);
+  // On suit la leçon pas à pas (12/12) : l’ancien test allait plus vite qu’elle et ne la finissait pas ; « 22 / 24 » passait par hasard
+  // (« 2 / 2 » au milieu). Le compteur est maintenant ancré au début.
+  const title = () => (N.querySelector('.tour-title') || {}).textContent || '';
+  const untilTitle = async re => { for (let i = 0; i < 40 && !re.test(title()); i++) await wait(100); return re.test(title()); };
+  await untilTitle(/Choisis un parcours/);
   down(N.querySelector('#lmSvg [data-edge]')); await wait(300);
   check('parcours choisi : bouton de transition proposé', !!N.querySelector('#lmSplitT'));
+  await untilTitle(new RegExp(W.LAYERPITCH_I18N.fr.projects.plMapTransitionTitle));
   click(W, N.querySelector('#lmSplitT')); await wait(400);
   check('point de transition ajouté sur le parcours', [...N.querySelectorAll('#lmSvg [data-node]')].some(g => g.textContent.includes('⇢')) && N.querySelectorAll('#lmSvg [data-edge]').length === 4);
-  check('leçon terminée sur le message final', await untilCount(N, /(\d+) \/ \1/));
+  check('leçon terminée sur le message final', await untilCount(N, /^(\d+) \/ \1\b/));
 
   // ---- Leçons « musique » et « balade » (02/11, refaites le 18/11) : le niveau 1 de « Dernier Étage », la balade part d'une carte déjà sonorisée
   check('musique et balade ouvertes dans le menu du Backstage', /pj-map-music', theme: 'preprod', public: true, page: 'projet', titleKey/.test(read('src/backstage/43-visite-guidee.js')) && /pj-map-walk', theme: 'preprod', public: true, page: 'projet', titleKey/.test(read('src/backstage/43-visite-guidee.js')));

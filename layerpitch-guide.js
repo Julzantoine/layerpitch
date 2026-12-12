@@ -22,6 +22,10 @@
  *   });
  *   G.open('lesson', steps, 'static'); G.state(); G.close(); G.go(1); G.stepIsDone(step); …
  *
+ * Leçon sur PLUSIEURS pages (12/12) : G.open(kind, steps, id, { before, after }) — `before` = étapes déjà vues sur les pages
+ * précédentes, `after` = étapes qui restent sur les pages suivantes. Le compteur affiche alors la leçon entière (« 3 / 11 »)
+ * au lieu de repartir à 1 sur chaque page. Les étapes sautées (skip) ne sont pas comptées.
+ *
  * Vignettes de LIENS, de TEXTE et de FICHIERS (20/10) : une étape peut porter `drops: [{ kind: 'link' | 'text', label, value }]`
  * ou { kind: 'file', label, url, name } (fichier téléchargé puis déposé comme un vrai fichier glissé). Chaque
  * vignette se glisse (ou s'active au clavier / au clic) vers la zone en surbrillance : champ de saisie -> la valeur y est
@@ -390,6 +394,13 @@
       }
       render(true);
     }
+    // « n / total » sur toute la leçon, pages précédentes et suivantes comprises ; sans les étapes sautées.
+    function stepCounter() {
+      const shown = st => { try { return !(st.skip && st.skip(guide.ctx)); } catch (e) { return true; } };
+      const upTo = guide.steps.slice(0, guide.index + 1).filter(shown).length;
+      const all = guide.steps.filter(shown).length;
+      return (guide.before + Math.max(1, upTo)) + ' / ' + (guide.before + all + guide.after);
+    }
     function render(positionOnly) {
       if (!guide) return;
       const step = guide.steps[guide.index];
@@ -420,12 +431,12 @@
         <button class="btn btn-small" type="button" data-tour="adm-auto" title="${esc(tr('tourAdminAutoTitle'))}">${esc(tr(guide.autoRunning ? 'tourAdminStop' : 'tourAdminAuto'))}</button>
         <span class="tour-admin-msg" data-tour="adm-msg">${esc(guide.adminMsg || '')}</span></div>` : '';
         card.innerHTML = `
-      <div class="tour-count"><span>${guide.index + 1} / ${guide.steps.length}</span><span class="tour-grip" title="${esc(tr('lessonMoveHint'))}" aria-hidden="true">⠿</span></div>
+      <div class="tour-count"><span>${stepCounter()}</span><span class="tour-grip" title="${esc(tr('lessonMoveHint'))}" aria-hidden="true">⠿</span></div>
       <div class="tour-title">${esc(tr(step.titleKey, vars))}</div>
       <div class="tour-move-note">${esc(tr('lessonMoveNote'))}</div>
       <div class="tour-text">${esc(tr(step.textKey, vars).replace(/\n/g, '\n\n'))}</div>
       ${extras}
-      ${guide.kind === 'lesson' && guide.index === 0 ? `<div class="tour-desktop">${esc(tr('lessonDesktopNote'))}</div>` : ''}
+      ${guide.kind === 'lesson' && guide.index === 0 && !guide.before ? `<div class="tour-desktop">${esc(tr('lessonDesktopNote'))}</div>` : ''}
       ${guide.kind === 'lesson' && step.final ? `<div class="tour-free">${esc(tr('lessonFreePlay'))}</div>` : ''}
       ${(guide.kind === 'lesson' && step.final) || step.beta ? `<div class="tour-ps">${esc(tr(step.betaPsKey || 'lessonBetaPs'))} <a href="#" data-tour="beta">${esc(tr(step.betaLinkKey || 'lessonBetaLink'))}</a></div>` : ''}
       ${auto || (listening && !guide.clicked && !revisiting) ? `<div class="tour-waiting">${esc(tr('lessonDoIt'))}</div>` : ''}
@@ -553,7 +564,7 @@
         document.addEventListener('pointercancel', end, true);
       });
     }
-    function open(kind, steps, lessonId) {
+    function open(kind, steps, lessonId, span) {
       if (guide) close();
       if (!steps.length) return;
       const root = document.createElement('div');
@@ -564,7 +575,8 @@
       document.body.classList.add('lp-guide-active'); // masque les bulles d'aide au survol (voir 12-bulles-d-aide.js)
       if (host.onOpen) host.onOpen();
       track(kind === 'lesson' ? 'lesson_open' : 'tour_open', { lesson: lessonId || undefined, steps: steps.length });
-      guide = { root, kind, lessonId, steps, index: 0, maxIndex: 0, ctx: {}, timer: null, advancing: false, clicked: false, cardKey: '', userMoved: false };
+      const num = v => Math.max(0, Math.floor(Number(v) || 0));
+      guide = { before: num(span && span.before), after: num(span && span.after), root, kind, lessonId, steps, index: 0, maxIndex: 0, ctx: {}, timer: null, advancing: false, clicked: false, cardKey: '', userMoved: false };
       enableCardDrag(root.querySelector('.tour-card'));
       if (steps[0].enter) steps[0].enter(guide.ctx);
       window.addEventListener('resize', render);

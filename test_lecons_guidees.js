@@ -32,7 +32,7 @@ const read = (f) => fs.readFileSync(path.join(__dirname, f), 'utf8');
   check('menu Tutoriel piloté par in_app_lessons, visite par in_app_tour', /function lessonsAccessOpen\(\) \{ return flagOpen\('in_app_lessons'\)/.test(src) && /lessonsOpen = lessonsAccessOpen\(\)/.test(src) && /flagOpen\('in_app_tour'\)/.test(src));
   check('menu Tutoriel caché par défaut', /id="tutorialMenuWrap" hidden/.test(page));
   ['btnTutorialMenu', 'tutorialMenuDropdown', 'tutorialMenuList', 'btnAddLibraryTrack', 'btnPublish', 'libraryDetail'].forEach(id => check('élément ' + id + ' présent', page.includes('id="' + id + '"')));
-  ['data-field="mode"', 'data-role="staticFileCtrl"', 'data-field="loopable"', 'data-field="loopEngine"', 'data-role="loopTimelineHost"', 'data-action="preview-track"', 'data-role="modeMaster"', 'data-role="previewHost"', 'data-role="fxSlidersHost"', 'data-role="vrsPools"', 'data-action="add-pool"', 'data-section-field="bpm"', 'data-seq-key="seqIntro"', 'data-seq-key="seqOutro"', 'data-seq-key="trackinfo"', 'data-action="add-segment-slot"', 'data-role="segmentSlotsMaster"', 'data-field="introBars"', 'data-field="introBeatsPerBar"', 'data-slot-field="repeatCount"', 'data-slot-field="hasBranches"', 'data-slot-field="quantization"', 'data-branch-field="targetId"', 'data-branch-field="label"', 'data-branch-field="hasTransition"', 'data-action="add-branch-option"', 'branch-option-card', 'data-embr-loop-field="label"', 'data-embr-loop-field="switchQuantize"', 'data-embr-loop-field="hasTransition"', 'data-role="embrLoopTimelineHost"', 'data-action="add-embr-loop"', 'data-role="embrLoopFileCtrl"', 'data-embr-loop-field="isDetour"', 'data-embr-loop-field="bars"', 'id="libraryFolderDrop"', 'vrs-batch-modal', 'data-fi="mode"', 'data-fi-btn="go"', 'data-vbd="confirm"', 'data-vbd-file', 'vrs-batch-group']
+  ['data-field="mode"', 'data-role="staticFileCtrl"', 'data-field="loopable"', 'data-field="loopEngine"', 'data-role="loopTimelineHost"', 'data-action="preview-track"', 'data-role="modeMaster"', 'data-role="previewHost"', 'data-role="fxSlidersHost"', 'data-role="vrsPools"', 'data-action="add-pool"', 'data-section-field="bpm"', 'data-seq-key="trackinfo"', 'data-role="segmentSlotsMaster"', 'data-field="introBars"', 'data-field="introBeatsPerBar"', 'data-slot-field="repeatCount"', 'data-slot-field="hasBranches"', 'data-slot-field="quantization"', 'data-branch-field="targetId"', 'data-branch-field="label"', 'data-branch-field="hasTransition"', 'data-action="add-branch-option"', 'branch-option-card', 'data-embr-loop-field="label"', 'data-embr-loop-field="switchQuantize"', 'data-embr-loop-field="hasTransition"', 'data-role="embrLoopTimelineHost"', 'data-action="add-embr-loop"', 'data-role="embrLoopFileCtrl"', 'data-embr-loop-field="isDetour"', 'data-embr-loop-field="bars"', 'id="libraryFolderDrop"', 'vrs-batch-modal', 'data-fi="mode"', 'data-fi-btn="go"', 'data-vbd="confirm"', 'data-vbd-file', 'vrs-batch-group', 'data-rg-btn="ok"', 'data-fi-btn="suggest"']
     .forEach(a => check('cible de leçon ' + a + ' présente dans les sources', page.includes(a)));
 
   // Moteur : la leçon avance toute seule quand le geste est fait.
@@ -45,19 +45,19 @@ const read = (f) => fs.readFileSync(path.join(__dirname, f), 'utf8');
     myFlags = { in_app_lessons: true };
     document.querySelector('.nav-item[data-tab="library"]').hidden = false;
     var __r = { lessons: LESSONS.filter(l => l.theme === 'engine').length, soon: LESSONS.filter(l => l.theme === 'engine' && l.soon).length, add: (LESSONS.find(l => l.id === 'additive').steps || []).length, rnd: (LESSONS.find(l => l.id === 'random').steps || []).length, seq: (LESSONS.find(l => l.id === 'sequential').steps || []).length, br: (LESSONS.find(l => l.id === 'branching').steps || []).length, emb: (LESSONS.find(l => l.id === 'embranchement').steps || []).length, seqSkip: (LESSONS.find(l => l.id === 'sequential').steps || []).filter(s2 => s2.skip).length, brSkip: (LESSONS.find(l => l.id === 'branching').steps || []).filter(s2 => s2.skip).length };
+    __r.useSample = LESSONS.reduce((n, l) => n + (l.steps || []).filter(x => x.useSample).length, 0);
     startLesson('static');
     window.__r = __r;
   `);
   check('leçon refusée tant que in_app_lessons est fermé', w.__closed === true);
-  check('10 leçons déclarées, aucune « bientôt »', w.__r.lessons === 10 && w.__r.soon === 0);
-  check('séquentiel simple : 23 étapes (deux sections de quatre alternatives, duplication en AABA, case de mélange présentée), sans raccourci d’import', w.__r.seq === 23 && w.__r.seqSkip === 0);
-  // 06/11 : les trois autres villes ont chacune leurs 5 étapes (dont le dépôt de « Trans Rock City ») : 41 -> 56.
-  check('séquentiel à embranchement : raccourci d’import (56 étapes dont 9 sautées sans bulk_drop)', w.__r.br === 56 && w.__r.brSkip === 9);
-  check('embranchement vertical : 25 étapes', w.__r.emb === 25);
-  
-  
-  check('couches aléatoires : 20 étapes (dépôt direct dans la fenêtre d’import, compresseur sur la basse)', w.__r.rnd === 20);
-  check('couches additives : 24 étapes', w.__r.add === 24);
+  check('11 leçons déclarées, aucune « bientôt »', w.__r.lessons === 11 && w.__r.soon === 0);
+  // 12/12 : toutes les leçons du moteur créent leur morceau en déposant un dossier (dépôt, structure, continuer, rangement, créer).
+  check('séquentiel simple : 20 étapes (dossier au nom flou, duplication en AABA)', w.__r.seq === 20 && w.__r.seqSkip === 0);
+  check('séquentiel à embranchement : 46 étapes, plus de raccourci d’import en fin de leçon', w.__r.br === 46 && w.__r.brSkip === 0);
+  check('embranchement vertical : 27 étapes', w.__r.emb === 27);
+  check('couches aléatoires : 20 étapes (dossier, compresseur sur la basse)', w.__r.rnd === 20);
+  check('couches additives : 26 étapes', w.__r.add === 26);
+  check('chaque leçon du moteur commence par le dépôt d’un dossier', w.eval(`['static', 'embranchement', 'additive', 'random', 'sequential', 'branching'].every(id => { const st = LESSONS.find(l => l.id === id).steps; return st.some(x => x.folder && x.selector === '#libraryFolderDrop') && !st.some(x => x.selector === '#btnAddLibraryTrack'); })`));
   check('la leçon ouvre une bulle', !!w.document.querySelector('.tour-root-lesson .tour-card'));
   check('la leçon démarre sur le message de bienvenue (étape 1 sur 13)', /1 \/ 13/.test(w.document.querySelector('.tour-count').textContent) && /Bienvenue/.test(w.document.querySelector('.tour-title').textContent));
   check('message de bienvenue : étape manuelle avec « Suivant »', !!w.document.querySelector('[data-tour="next"]'));
@@ -80,7 +80,7 @@ const read = (f) => fs.readFileSync(path.join(__dirname, f), 'utf8');
   check('moteur Quantifié : avance à l’étape 9', /9 \/ 13/.test((w.document.querySelector('.tour-count') || {}).textContent || ''));
   // Fichiers d'exemple : le bouton « Utiliser » n'apparaît que lorsque toutes les URL sont connues.
   const sampleOk = w.eval(`(function () {
-    const st = LESSONS.find(l => l.id === 'static').steps.find(x => x.sampleKey);
+    const st = LESSONS.find(l => l.id === 'static').steps.find(x => x.useSample);
     guide.lessonId = 'static';
     const nm = LESSON_SAMPLE_NAMES.static;
     const saved = LESSON_SAMPLE_URLS[nm];
@@ -89,13 +89,13 @@ const read = (f) => fs.readFileSync(path.join(__dirname, f), 'utf8');
     LESSON_SAMPLE_URLS[nm] = 'https://example.test/' + nm;
     const after = lessonSampleReady(st);
     if (saved) LESSON_SAMPLE_URLS[nm] = saved; else delete LESSON_SAMPLE_URLS[nm];
-    const multi = LESSONS.find(l => l.id === 'additive').steps.find(x => x.sampleKey);
+    const multi = LESSONS.find(l => l.id === 'additive').steps.find(x => x.useSample);
     guide.lessonId = 'additive';
     return { before, after, names: lessonStepFileNames(multi).length, flagged: LESSONS.reduce((n, l) => n + (l.steps || []).filter(x => x.useSample).length, 0) };
   })()`);
   check('fichier d’exemple : bouton absent sans URL, présent avec', sampleOk.before === false && sampleOk.after === true);
   check('fichiers d’exemple : 3 noms pour les couches additives', sampleOk.names === 3);
-  check('22 étapes de dépôt acceptent l’exemple', sampleOk.flagged === 22); // +3 dépôts de « Trans Rock City » (06/11)
+  check('17 étapes de dépôt acceptent l’exemple', sampleOk.flagged === 17); // 12/12 : un dossier par leçon au lieu d'un dépôt par fichier
   // Dépôt réel d'un exemple : un événement « drop » transporte les fichiers jusqu'au gestionnaire de la zone.
   w.DataTransfer = class { constructor() { this.files = []; this.items = { add: f => this.files.push(f) }; } };
   w.DragEvent = class extends w.Event { constructor(t, o) { super(t, o); this.dataTransfer = o.dataTransfer; } };
@@ -109,6 +109,14 @@ const read = (f) => fs.readFileSync(path.join(__dirname, f), 'utf8');
   })()`);
   const expected = w.eval('LESSON_SAMPLE_NAMES.static');
   check('« Utiliser l’exemple » dépose le fichier nommé sur la zone', received.length === 1 && received[0].name === expected);
+  // Dossier d'exemple : la fenêtre d'import s'ouvre avec le nom du dossier de la leçon et ses fichiers, rangés comme un vrai dossier.
+  const folderGot = await w.eval(`(async () => {
+    let got = null; const real = openFolderImportDialog; openFolderImportDialog = f => { got = f; };
+    try { await lessonUseSample({ selector: '#__sampleZone', useSample: true, folder: 'Jazz Hi villes séquentiel', names: 'cityFolder' }); } finally { openFolderImportDialog = real; }
+    return got && { name: got.name, files: got.files.map(f => f.name) };
+  })()`);
+  check('dossier d’exemple : fenêtre d’import ouverte avec le nom du dossier', !!folderGot && folderGot.name === 'Jazz Hi villes séquentiel' && folderGot.files.length === 5);
+  check('dossier d’exemple : villes numérotées, rangées dans l’ordre du morceau', !!folderGot && /^1 Jazz City_/.test(folderGot.files[0]) && /^2 Rock/.test(folderGot.files[2]) && /^4 Synth/.test(folderGot.files[4]));
   // Une étape à geste n'a pas de bouton « Passer l'étape » tant qu'on est sur la dernière étape atteinte.
   w.eval(`guide.maxIndex = 5; guide.index = 5; guide.advancing = false; guide.cardKey = ''; renderGuideStep();`);
   check('étape à geste (la plus avancée) : aucun bouton « Passer l’étape »', !w.document.querySelector('[data-tour="next"]'));
@@ -125,7 +133,7 @@ const read = (f) => fs.readFileSync(path.join(__dirname, f), 'utf8');
   check('bulle finale : bouton vers la leçon suivante', !!nl && /Passer à la leçon 2 : Mode embranchement vertical/.test(nl.textContent));
   w.eval(`guide.lessonId = 'events'; guide.cardKey = ''; renderGuideStep();`);
   const nl8 = w.document.querySelector('[data-tour="nextlesson"]');
-  check('leçon 8 (FX) : propose la leçon 9, hybride à sections', !!nl8 && /9 : Mode hybride à sections/.test(nl8.textContent));
+  check('leçon 9 (FX) : propose la leçon 10, hybride à sections', !!nl8 && /10 : Mode hybride à sections/.test(nl8.textContent));
   w.eval(`guide.lessonId = 'hybrid'; guide.cardKey = ''; renderGuideStep();`);
   check('dernière leçon : pas de bouton « leçon suivante »', !w.document.querySelector('[data-tour="nextlesson"]'));
   // Glisser simulé : relâcher sur la zone dépose ; la vignette apparaît quand l'exemple est prêt.
@@ -133,8 +141,8 @@ const read = (f) => fs.readFileSync(path.join(__dirname, f), 'utf8');
   const inside = w.eval(`lessonPointInZone({ selector: '#__sampleZone' }, 150, 120)`);
   const outside = w.eval(`lessonPointInZone({ selector: '#__sampleZone' }, 500, 500)`);
   check('zone de dépôt : point dedans / dehors', inside === true && outside === false);
-  w.eval(`guide.lessonId = 'static'; guide.index = 5; guide.maxIndex = 5; guide.cardKey = ''; renderGuideStep();`);
-  check('étape de dépôt : vignette du fichier d’exemple présente', !!w.document.querySelector('[data-tour="chip"]'));
+  w.eval(`guide.lessonId = 'static'; guide.index = 3; guide.maxIndex = 3; guide.cardKey = ''; renderGuideStep();`);
+  check('étape de dépôt : vignette du dossier d’exemple présente', !!w.document.querySelector('[data-tour="chip"]') && /Dossier « Jazz Lo »/.test(w.document.querySelector('[data-tour="chip"]').textContent));
   check('étape de dépôt : plus de bouton « Utiliser le fichier d’exemple »', !w.document.querySelector('[data-tour="sample"]'));
   check('étape de dépôt : la vignette est atteignable au clavier', w.document.querySelector('[data-tour="chip"]').getAttribute('tabindex') === '0');
   check('pendant une leçon : bulles d’aide au survol masquées', w.document.body.classList.contains('lp-guide-active'));

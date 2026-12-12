@@ -298,6 +298,8 @@
     if (table === 'tracks' && projectPage) return ['pj-map-music', 'pj-map-walk', 'pj-vitrine', 'pj-vitrine-look'].includes(lessonParam()) ? DEMO_TRACKS_LEVEL_MAP : DEMO_TRACKS; // sans doublon de titre (« Jazz Lo Static »)
     if (table === 'tracks' && ['hybrid', 'hybrid-seq'].includes(lessonParam())) return DEMO_TRACKS_HYBRID;
     if (table === 'tracks' && lessonParam() === 'sfx') return [DEMO_TRACK_JAZZ_SFX];
+    // Leçon « Remplacer un fichier » (12/12) : le morceau à embranchement de la leçon 2, déjà réglé, dont on remplace le fichier de « Jazz Hi ».
+    if (table === 'tracks' && lessonParam() === 'replace') return DEMO_TRACKS_JAZZ.filter(t => t.mode === 'embranchement-vertical');
     if (table === 'tracks' && lessonParam() === 'events') return [Object.assign({}, DEMO_TRACK_JAZZ_SFX, { track_sfx: DEMO_SFX.map((x, i) => ({ sfx_id: x.id, position: i })) })];
     if (table === 'sfx_library' && lessonParam() === 'events') return DEMO_SFX;
     if (table === 'sfx_library' && projectPage && ['pj-map-music', 'pj-map-walk'].includes(lessonParam())) return DEMO_SFX_JORIS.filter(x => x.id === 'bmw40wgx1bwy7y'); // « Short Elevator » (carte)

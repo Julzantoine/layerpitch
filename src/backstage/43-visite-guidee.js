@@ -94,6 +94,15 @@ Object.keys(LESSON_SAMPLE_FOLDERS).forEach(dir => LESSON_SAMPLE_FOLDERS[dir].for
 const LESSON_SAMPLE_ALIASES = {
   'Jazz 1 Lo_Intro1M_9M_110bpm.wav': ['Jazz Hi-Lo Vert. Branch.', 'Jazz Lo_Intro1M_9M_110bpm.wav'],
   'Jazz 2 Hi_Intro1M_9M_110bpm.wav': ['Jazz Hi-Lo Vert. Branch.', 'Jazz Hi_Intro1M_9M_110bpm.wav'],
+  // Leçon « Remplacer un fichier » : la « v2 » retouchée de Jazz Hi (même fichier en réalité, faute d'une vraie seconde version).
+  'Jazz Hi v2_Intro1M_9M_110bpm.wav': ['Jazz Hi-Lo Vert. Branch.', 'Jazz Hi_Intro1M_9M_110bpm.wav'],
+  // Leçon séquentiel à embranchement (12/12) : les villes numérotées dans l'ordre du morceau (le dossier se range par nom ; « Disco » passerait
+  // sinon avant « Jazz »). « Jazz City.2 » reste à ranger à la main avec « Jazz City » : c'est une étape de la leçon.
+  '1 Jazz City_4M_110bpm.wav': ['Jazz Hi Seq. Branch.', 'Jazz Hi_Jazz City_4M_110bpm.wav'],
+  '1 Jazz City.2_4M_110bpm.wav': ['Jazz Hi Seq. Branch.', 'Jazz Hi Jazz City.2_4M_110bpm.wav'],
+  '2 Rock City_4M_110bpm.wav': ['Jazz Hi Seq. Branch.', 'Jazz Hi_Rock City_4M_110bpm.wav'],
+  '3 Disco City_4M_110bpm.wav': ['Jazz Hi Seq. Branch.', 'Jazz Hi_Disco City_4M_110bpm.wav'],
+  '4 Synth City_4M_110bpm.wav': ['Jazz Hi Seq. Branch.', 'Jazz Hi_Synth city_4M_110bpm.wav'],
 };
 Object.keys(LESSON_SAMPLE_ALIASES).forEach(n => { const [dir, real] = LESSON_SAMPLE_ALIASES[n]; LESSON_SAMPLE_URLS[n] = 'https://media.layerpitch.com/tuto/' + encodeURIComponent(dir) + '/' + encodeURIComponent(real); });
 function lessonStepFileNames(step) {
@@ -127,10 +136,10 @@ async function lessonUseSample(step) {
   if (window.LayerPitchTuto && guide) window.LayerPitchTuto.track('sample_use', { lesson: guide.lessonId, step: guide.index + 1, files: lessonStepFileNames(step).length });
   const target = guideStepTarget(step);
   if (!target) throw new Error('zone introuvable');
-  if (typeof DataTransfer === 'undefined' || typeof DragEvent === 'undefined') throw new Error('dépôt non pris en charge par ce navigateur');
+  if (!step.folder && (typeof DataTransfer === 'undefined' || typeof DragEvent === 'undefined')) throw new Error('dépôt non pris en charge par ce navigateur');
   if (guide && guide.sampleLoading) return; // un chargement est déjà en cours
   if (guide) guide.sampleLoading = true;
-  const dt = new DataTransfer();
+  const loaded = []; // fichiers téléchargés, dans l'ordre
   try {
     const names = lessonStepFileNames(step);
     for (let i = 0; i < names.length; i++) {
@@ -169,12 +178,17 @@ async function lessonUseSample(step) {
         }
       }
       const blob = new Blob(chunks, { type: mime });
-      dt.items.add(new File([blob], name, { type: blob.type || 'audio/wav' }));
+      loaded.push(new File([blob], name, { type: blob.type || 'audio/wav' }));
     }
   } finally {
     if (guide) guide.sampleLoading = false;
     lessonShowLoading(null);
   }
+  // Dossier d'exemple (12/12, toutes les leçons du moteur passent par l'import d'un dossier) : un navigateur ne sait pas fabriquer un
+  // vrai dossier glissé ; on ouvre donc la même fenêtre d'import que pour un dossier déposé, avec le nom de dossier de la leçon.
+  if (step.folder) { openFolderImportDialog({ name: step.folder, files: loaded.slice().sort(folderImportByName), ignored: [] }); return; }
+  const dt = new DataTransfer();
+  loaded.forEach(f => dt.items.add(f));
   const zone = target.querySelector('.file-ctrl') || target;
   const ev = new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true });
   if (ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files.length === dt.files.length) { zone.dispatchEvent(ev); return; }
@@ -304,13 +318,11 @@ function lessonOtherCitySteps(c) {
 }
 function lessonSlot(i) { const t = lessonTrack(); return (t && t.segmentSlots && t.segmentSlots[i]) || null; }
 function lessonLoopFileCount() { const t = lessonTrack(); return t ? (t.loops || []).filter(lessonHasFile).length : 0; }
-// Raccourci « Importer un dossier » (fin de la leçon d'embranchement) : joué seulement si le feu vert est ouvert ET si le dossier d'exemple est en ligne.
-function lessonImportSkipped() { return !flagOpen('bulk_drop') || !lessonSampleReady({ useSample: true, names: 'import' }); }
 function lessonFolderDialogOpen() { return !!document.querySelector('.vrs-batch-modal [data-fi="mode"]'); }
 function lessonDialogText() { const m = document.querySelector('.vrs-batch-modal'); return m ? m.textContent : ''; }
 function lessonTrack() { return (typeof library !== 'undefined' && library.find(t => t.id === manageLibrarySelectedId)) || null; }
 // Fichiers d'exemple de chaque leçon : null tant qu'ils n'existent pas (la bulle dit alors « bientôt disponible »).
-const LESSON_SAMPLE_FILES = { static: null, additive: null, random: null, sequential: null, branching: null, embranchement: null, import: null };
+const LESSON_SAMPLE_FILES = { static: null, additive: null, random: null, sequential: null, branching: null, embranchement: null };
 // Nom du fichier d'exemple cité dans la consigne de dépôt (il porte le tempo : ambiance_120bpm).
 const LESSON_SAMPLE_NAMES = {
   static: 'Jazz Lo_No Intro_110bpm.wav',
@@ -337,7 +349,11 @@ const LESSON_SAMPLE_NAMES = {
   // (boucle de référence inversée, retour d'un testeur 18/11). Les fichiers restent ceux du dossier (voir LESSON_SAMPLE_ALIASES).
   embrLoops: 'Jazz 1 Lo_Intro1M_9M_110bpm.wav, Jazz 2 Hi_Intro1M_9M_110bpm.wav',
   embrDetour: 'detour_120bpm_4M.wav',
-  import: 'Tuto séquentiel - raccourci',
+  replaceV2: 'Jazz Hi v2_Intro1M_9M_110bpm.wav',
+  // Dossiers déposés d'un coup (12/12) : séquentiel = intro + Alt1 + Alt2 + outro ; séquentiel à embranchement = les quatre villes (les transitions
+  // se déposent à la main, sur chaque sortie).
+  seqFolder: 'Jazz Hi Intro 2bts.wav, Jazz Hi Alt1.1_4M_110bpm.wav, Jazz Hi Alt1.2_4M_110bpm.wav, Jazz Hi Alt1.3_4M_110bpm.wav, Jazz Hi Alt1.4_4M_110bpm.wav, Jazz Hi Alt2.1_4M_110bpm.wav, Jazz Hi Alt2.2_4M_110bpm.wav, Jazz Hi Alt2.3_4M_110bpm.wav, Jazz Hi Alt2.4_4M_110bpm.wav, Jazz Hi Outro_4M.wav',
+  cityFolder: '1 Jazz City_4M_110bpm.wav, 1 Jazz City.2_4M_110bpm.wav, 2 Rock City_4M_110bpm.wav, 3 Disco City_4M_110bpm.wav, 4 Synth City_4M_110bpm.wav',
 };
 // Leçon « Hybride à sections » : les 6 morceaux Jazz de la bibliothèque du faux serveur (identifiants de la base de Jules-Antoine, api/demo-client.js)
 // et les noms des 7 sections de son morceau « A little walk in Music City », dans l'ordre où la leçon les crée.
@@ -437,6 +453,35 @@ function lessonDetourReady() { return lessonStepFileNames({ names: 'embrDetour' 
 // Après un dépôt de plusieurs fichiers dont les noms portent le tempo / la longueur (« _120bpm », « _64M »), le moteur
 // ouvre une petite fenêtre de confirmation : la leçon la met en surbrillance et attend le clic sur « Appliquer ».
 // Sans fenêtre (rien à proposer, ou fonction fermée) l'étape est sautée.
+// ---- Début commun des leçons du moteur (12/12, décision de Jules-Antoine) : un morceau se crée TOUJOURS en déposant le dossier de ses fichiers.
+// Même geste dans chaque leçon : déposer le dossier, lire la structure proposée, continuer, vérifier le rangement, créer le morceau.
+// o : { folder, names, mode, preset (le nom du dossier dit le mode : étape de lecture) ou non (à choisir : étape imposée),
+//       readKey (texte de l'étape « structure »), dialog: 'grid' | 'grouped' | null (statique : créé dès « Continuer »), dialogSteps: [...] }
+function lessonFolderOf(st) { const x = st && st.steps && st.steps.find(y => y.folder); return x ? x.folder : ''; }
+function lessonImportMode() { const m = document.querySelector('.vrs-batch-modal [data-fi="mode"]'); return m ? m.value : null; }
+function lessonImportSteps(o) {
+  const second = '.vrs-batch-modal [data-vbd-file], .vrs-batch-modal [data-rg]';
+  const steps = [
+    { useSample: true, folder: o.folder, names: o.names, selector: '#libraryFolderDrop', titleKey: 'lmDropTitle', textKey: 'lmDropText',
+      enter: (c) => { c.baseLen = library.length; }, done: () => lessonFolderDialogOpen() },
+    o.preset
+      ? { selector: '.vrs-batch-modal [data-fi="mode"]', titleKey: 'lmReadTitle', textKey: o.readKey }
+      : { selector: '.vrs-batch-modal [data-fi="mode"]', titleKey: 'lmChooseTitle', textKey: o.readKey, required: true, done: () => lessonImportMode() === o.mode },
+    { selector: '.vrs-batch-modal [data-fi-btn="go"]', titleKey: 'lfGoTitle', textKey: o.dialog ? 'lfGoText' : 'lmGoStaticText',
+      done: (c) => (o.dialog ? !!document.querySelector(second) : library.length > c.baseLen) },
+    ...(o.dialogSteps || []),
+  ];
+  if (o.dialog) steps.push({ selector: o.dialog === 'grid' ? '.vrs-batch-modal [data-rg-btn="ok"]' : '.vrs-batch-modal [data-vbd="confirm"]', titleKey: 'lfCreateTitle', textKey: 'lfCreateText',
+    // Le morceau existe : on avance, même si la fenêtre « tempo repéré » s'ouvre ensuite (HINTS_DIALOG_STEP la prend en charge).
+    done: (c) => library.length > c.baseLen });
+  return steps;
+}
+// Menu d'un fichier dans la fenêtre de rangement (son nom commence par `start`).
+function lessonDialogFileSelect(start) {
+  const row = [...document.querySelectorAll('.vrs-batch-modal .vrs-batch-file')].find(r => { const n = r.querySelector('span[title]'); return n && n.title.startsWith(start); });
+  return row ? row.querySelector('select[data-vbd-file]') : null;
+}
+const lessonOpenItem = key => () => { const t = lessonTrack(); if (t && seqSelectedSlotIndex.get(t.id) !== key) { seqSelectedSlotIndex.set(t.id, key); renderLibrary(); } };
 const HINTS_DIALOG_STEP = { selector: '.vrs-batch-overlay .vrs-batch-modal', titleKey: 'lsHintsTitle', textKey: 'lsHintsText',
   skip: () => !document.querySelector('.vrs-batch-overlay'),
   done: () => !document.querySelector('.vrs-batch-overlay'),
@@ -484,11 +529,19 @@ function lessonTutoUrl(l, id) { const base = lessonPageUrl(l); return base + (ba
 function lessonIsPublic(lesson) { return !!(lesson && lesson.public); }
 // Départ des leçons « Préproduction » dans le Backstage (26/10) : on montre le lien « Projets » de la barre latérale, puis la leçon continue sur
 // projets.html (qui mène au projet pour les leçons du projet) ; voir projet-lecons.js.
+// Compteur sur toute la leçon (12/12) : les leçons « Préproduction » commencent ici puis continuent sur la liste des projets et dans le
+// projet (projet-lecons.js). La bulle affiche le total de la leçon entière (« 1 / 11 ») ; ?lstep dit à la page suivante où on en est.
+function preprodShownSteps() { const st = GUIDE.state(); return st ? st.steps.filter(x => !(x.skip && x.skip(st.ctx))).length : 2; }
+function preprodRemainingSteps(id) {
+  const P = window.LayerPitchProjetLessons;
+  if (!P || !P.countSteps) return 0;
+  return id === 'pj-create' ? P.countSteps('pj-create') : P.countSteps('pj-open') + P.countSteps(id);
+}
 function preprodEntrySteps(id, introTextKey) {
   return [
     { titleKey: 'plCreateIntroTitle', textKey: introTextKey },
     { selector: '#navLinkProjects', titleKey: 'plCreateNavTitle', textKey: 'plCreateNavText', clickDone: true,
-      enter: () => { const a = document.getElementById('navLinkProjects'); if (a) a.setAttribute('href', 'projets.html?tuto&lesson=' + id + '&lang=' + currentLang()); } },
+      enter: () => { const a = document.getElementById('navLinkProjects'); if (a) a.setAttribute('href', 'projets.html?tuto&lesson=' + id + '&lstep=' + preprodShownSteps() + '&lang=' + currentLang()); } },
   ];
 }
 const LESSONS = [
@@ -497,14 +550,8 @@ const LESSONS = [
     { titleKey: 'lsWelcomeTitle', textKey: 'lsWelcomeText' },
     { selector: '.nav-item[data-tab="library"]', titleKey: 'lsLibTitle', textKey: 'lsLibText',
       done: () => { const p = document.querySelector('.backstage-panel[data-panel="library"]'); return !!(p && p.classList.contains('active')); } },
-    { selector: '#btnAddLibraryTrack', titleKey: 'lsAddTitle', textKey: 'lsAddText',
-      enter: (c) => { c.baseLen = library.length; }, done: (c) => library.length > c.baseLen },
-    { selector: '#libraryDetail select[data-field="mode"]', titleKey: 'lsModeTitle', textKey: 'lsModeText',
-      done: () => { const t = lessonTrack(); return !!t && t.mode === 'static'; } },
-    { useSample: true, selector: '#libraryDetail [data-role="staticFileCtrl"]', titleKey: 'lsFileTitle', textKey: 'lsFileText', sampleKey: 'static', downloadSample: true,
-      // Le bouton « Choisir un WAV ou MP3 » est grisé pendant cette étape : la leçon utilise les fichiers d'exemple (le texte l'explique).
-      enter: () => { const b = document.querySelector('#libraryDetail [data-role="staticFileCtrl"] [data-role="pickBtn"]'); if (b) b.disabled = true; },
-      done: () => { const t = lessonTrack(); const l = t && t.layers && t.layers[0]; return !!(l && (l.pendingFile || l.remoteFile)); } },
+    // Dossier d'un seul fichier : LayerPitch PROPOSE « statique » (sans le choisir : le nom du dossier ne le dit pas) ; on accepte la proposition.
+    ...lessonImportSteps({ folder: 'Jazz Lo', names: 'static', mode: 'static', preset: false, readKey: 'lsReadText', dialog: null }),
     { selector: '#libraryDetail input[data-field="loopable"]', titleKey: 'lsLoopTitle', textKey: 'lsLoopText',
       done: () => { const t = lessonTrack(); return !!t && !!t.loopable; } },
     // Le fichier d'exemple n'est pas préparé pour boucler seul : la leçon exige « Quantifié » (required : pas de « Passer
@@ -535,12 +582,8 @@ const LESSONS = [
     { titleKey: 'leWelcomeTitle', textKey: 'leWelcomeText' },
     { selector: '.nav-item[data-tab="library"]', titleKey: 'lsLibTitle', textKey: 'lsLibText',
       done: () => { const p = document.querySelector('.backstage-panel[data-panel="library"]'); return !!(p && p.classList.contains('active')); } },
-    { selector: '#btnAddLibraryTrack', titleKey: 'lsAddTitle', textKey: 'lsAddText',
-      enter: (c) => { c.baseLen = library.length; }, done: (c) => library.length > c.baseLen },
-    { selector: '#libraryDetail select[data-field="mode"]', titleKey: 'leModeTitle', textKey: 'leModeText',
-      done: () => { const t = lessonTrack(); return !!t && t.mode === 'embranchement-vertical'; } },
-    { useSample: true, selector: '#libraryDetail [data-role="modeMaster"]', titleKey: 'leDropTitle', textKey: 'leDropText', sampleKey: 'embranchement', names: 'embrLoops',
-      done: () => lessonLoopFileCount() >= 2 },
+    ...lessonImportSteps({ folder: 'Jazz Hi-Lo embranchement', names: 'embrLoops', mode: 'embranchement-vertical', preset: true, readKey: 'leReadText', dialog: 'grid',
+      dialogSteps: [{ selector: '.vrs-batch-modal .vrs-batch-body', titleKey: 'leGridTitle', textKey: 'leGridText' }] }),
     HINTS_DIALOG_STEP,
     { selector: '#libraryDetail [data-role="modeMaster"]', titleKey: 'leCheckTitle', textKey: 'leCheckText' },
     { selector: '#libraryDetail .seq-master-item[data-si="0"]', titleKey: 'leRefTitle', textKey: 'leRefText',
@@ -571,17 +614,31 @@ const LESSONS = [
     { selector: '#btnPublish', titleKey: 'lsSaveTitle', textKey: 'lsSaveText', clickDone: true },
     { titleKey: 'leEndTitle', textKey: 'leEndText', final: true },
   ] },
+  // Leçon 3 (12/12) : remplacer le fichier d'une boucle sans perdre ses réglages. Une seule habitude dans toutes les leçons :
+  // un fichier se dépose (dossier pour créer un morceau, fichier sur la place de l'ancien pour le remplacer). Le morceau à embranchement
+  // de la leçon 2 est déjà dans la bibliothèque (api/demo-client.js).
+  { id: 'replace', theme: 'engine', public: true, titleKey: 'lessonReplaceTitle', descKey: 'lessonReplaceDesc', steps: [
+    { titleKey: 'lrepWelcomeTitle', textKey: 'lrepWelcomeText' },
+    { selector: '.nav-item[data-tab="library"]', titleKey: 'lsLibTitle', textKey: 'lsLibText',
+      done: () => { const p = document.querySelector('.backstage-panel[data-panel="library"]'); return !!(p && p.classList.contains('active')); } },
+    { selector: '#libraryDetail .seq-master-item[data-si="1"]', titleKey: 'lrepOpenTitle', textKey: 'lrepOpenText',
+      done: () => { const t = lessonTrack(); return !!t && seqSelectedSlotIndex.get(t.id) === 1; } },
+    { selector: '#libraryDetail .row:has([data-embr-loop-field="label"])', titleKey: 'lrepKeepTitle', textKey: 'lrepKeepText' },
+    { useSample: true, selector: '#libraryDetail [data-role="embrLoopFileCtrl"]', titleKey: 'lrepDropTitle', textKey: 'lrepDropText', names: 'replaceV2',
+      done: () => { const t = lessonTrack(); const l = t && (t.loops || [])[1]; return !!(l && l.pendingFile && /v2/.test(l.pendingFile.name)); } },
+    { selector: '#libraryDetail input[data-embr-loop-field="label"]', titleKey: 'lrepCheckTitle', textKey: 'lrepCheckText' },
+    { selector: '#libraryDetail [data-action="remove-embr-loop"][data-li="1"]', titleKey: 'lrepNoDeleteTitle', textKey: 'lrepNoDeleteText' },
+    { selector: '#libraryDetail [data-action="preview-track"]', titleKey: 'leListenTitle', textKey: 'lrepListenText', listen: true, listenTarget: '#libraryDetail [data-role="previewHost"]' },
+    { selector: '#btnPublish', titleKey: 'lsSaveTitle', textKey: 'lsSaveText', clickDone: true },
+    { titleKey: 'lrepEndTitle', textKey: 'lrepEndText', final: true },
+  ] },
   { id: 'additive', theme: 'engine', public: true, titleKey: 'lessonAdditiveTitle', descKey: 'lessonAdditiveDesc', steps: [
     // Message d'accueil : premier écran de la leçon (étape manuelle, sans zone en surbrillance).
     { titleKey: 'laWelcomeTitle', textKey: 'laWelcomeText' },
     { selector: '.nav-item[data-tab="library"]', titleKey: 'lsLibTitle', textKey: 'lsLibText',
       done: () => { const p = document.querySelector('.backstage-panel[data-panel="library"]'); return !!(p && p.classList.contains('active')); } },
-    { selector: '#btnAddLibraryTrack', titleKey: 'lsAddTitle', textKey: 'lsAddText',
-      enter: (c) => { c.baseLen = library.length; }, done: (c) => library.length > c.baseLen },
-    // Un nouveau morceau est déjà en « vertical » : étape de lecture (« Suivant »), pas de geste à détecter.
-    { selector: '#libraryDetail select[data-field="mode"]', titleKey: 'laModeTitle', textKey: 'laModeText' },
-    { useSample: true, selector: '#libraryDetail [data-role="modeMaster"] .seq-master-item[data-si="0"]', titleKey: 'laDropTitle', textKey: 'laDropText', sampleKey: 'additive',
-      done: () => { const t = lessonTrack(); return !!t && (t.layers || []).filter(l => l.pendingFile || l.remoteFile).length >= 2; } },
+    ...lessonImportSteps({ folder: 'Jazz Hi couches', names: 'additive', mode: 'vertical', preset: true, readKey: 'laReadText', dialog: 'grid',
+      dialogSteps: [{ selector: '.vrs-batch-modal .vrs-batch-body', titleKey: 'laGridTitle', textKey: 'laGridText' }] }),
     HINTS_DIALOG_STEP,
     { selector: '#libraryDetail [data-role="modeMaster"]', titleKey: 'laCheckTitle', textKey: 'laCheckText' },
     // Si la confirmation « tempo et mesures repérés » a déjà passé le moteur en « Quantifié », la leçon le dit (étape de
@@ -631,19 +688,12 @@ const LESSONS = [
     { titleKey: 'lrWelcomeTitle', textKey: 'lrWelcomeText' },
     { selector: '.nav-item[data-tab="library"]', titleKey: 'lsLibTitle', textKey: 'lsLibText',
       done: () => { const p = document.querySelector('.backstage-panel[data-panel="library"]'); return !!(p && p.classList.contains('active')); } },
-    // Pas de « + Morceau » (22/10) : on dépose tous les fichiers dans la zone d'import, ce qui crée le morceau. Une fenêtre demande
-    // la structure (aucun mot-clé dans un lot de fichiers seuls : le choix est à faire), puis la fenêtre de rangement en pools.
-    { useSample: true, selector: '#libraryFolderDrop', titleKey: 'lrBatchTitle', textKey: 'lrBatchText', sampleKey: 'random', names: 'randAll',
-      enter: (c) => { c.baseLen = library.length; }, done: () => lessonFolderDialogOpen() },
-    { selector: '.vrs-batch-modal [data-fi="mode"]', titleKey: 'lrModeTitle', textKey: 'lrModeText',
-      done: () => { const m = document.querySelector('.vrs-batch-modal [data-fi="mode"]'); return !!m && m.value === 'vertical-random'; } },
-    { selector: '.vrs-batch-modal [data-fi-btn="go"]', titleKey: 'lfGoTitle', textKey: 'lfGoText',
-      done: () => !!document.querySelector('.vrs-batch-modal [data-vbd-file]') },
-    { selector: '.vrs-batch-modal .vrs-batch-body', titleKey: 'lrReadTitle', textKey: 'lrReadText' },
-    { selector: () => lessonDialogPoolSilent('Jazz Lo KB'), titleKey: 'lrSilentTitle', textKey: 'lrSilentText',
-      done: () => { const c = lessonDialogPoolSilent('Jazz Lo KB'); return !!c && c.checked; } },
-    { selector: '.vrs-batch-modal [data-vbd="confirm"]', titleKey: 'lrConfirmTitle', textKey: 'lrConfirmText',
-      done: (c) => library.length > c.baseLen && !document.querySelector('.vrs-batch-modal') && (lessonSection() || { pools: [] }).pools.length >= 3 },
+    ...lessonImportSteps({ folder: 'Jazz Lo couches aléatoires', names: 'randAll', mode: 'vertical-random', preset: true, readKey: 'lrModeText', dialog: 'grouped',
+      dialogSteps: [
+        { selector: '.vrs-batch-modal .vrs-batch-body', titleKey: 'lrReadTitle', textKey: 'lrReadText' },
+        { selector: () => lessonDialogPoolSilent('Jazz Lo KB'), titleKey: 'lrSilentTitle', textKey: 'lrSilentText',
+          done: () => { const c = lessonDialogPoolSilent('Jazz Lo KB'); return !!c && c.checked; } },
+      ] }),
     // Le morceau vient d'être créé par l'import : son écran s'ouvre sur « Infos du morceau », on affiche la section pour voir ses pools.
     { selector: '#libraryDetail [data-role="vrsPools"]', titleKey: 'lrCheckTitle', textKey: 'lrCheckText',
       enter: () => { const t = lessonTrack(); if (t && (t.sections || []).length && seqSelectedSlotIndex.get(t.id) !== 0) { seqSelectedSlotIndex.set(t.id, 0); renderLibrary(); } } },
@@ -672,25 +722,14 @@ const LESSONS = [
     { titleKey: 'lqWelcomeTitle', textKey: 'lqWelcomeText' },
     { selector: '.nav-item[data-tab="library"]', titleKey: 'lsLibTitle', textKey: 'lsLibText',
       done: () => { const p = document.querySelector('.backstage-panel[data-panel="library"]'); return !!(p && p.classList.contains('active')); } },
-    { selector: '#btnAddLibraryTrack', titleKey: 'lsAddTitle', textKey: 'lsAddText',
-      enter: (c) => { c.baseLen = library.length; }, done: (c) => library.length > c.baseLen },
-    { selector: '#libraryDetail select[data-field="mode"]', titleKey: 'lqModeTitle', textKey: 'lqModeText',
-      done: () => { const t = lessonTrack(); return !!t && t.mode === 'sequential'; } },
-    { useSample: true, selector: '#libraryDetail .seq-master-item[data-seq-key="seqIntro"]', titleKey: 'lqIntroTitle', textKey: 'lqIntroText', sampleKey: 'sequential', names: 'seqIntro',
-      done: () => { const t = lessonTrack(); return !!t && lessonHasFile(t.intro); } },
+    // Le dossier « Jazz Hi Seq. Rand. » garde un nom FLOU (12/12, voulu par Jules-Antoine) : LayerPitch ne présélectionne rien et sa suggestion
+    // (« randomisé », à cause des familles Alt1.1, Alt1.2…) est fausse : c'est la leçon qui montre quoi faire dans ce cas.
+    ...lessonImportSteps({ folder: 'Jazz Hi Seq. Rand.', names: 'seqFolder', mode: 'sequential', preset: false, readKey: 'lqReadText', dialog: 'grouped',
+      dialogSteps: [{ selector: '.vrs-batch-modal .vrs-batch-body', titleKey: 'lqGroupsTitle', textKey: 'lqGroupsText' }] }),
     // L'intro de l'exemple dure 2 temps (moins d'une mesure) et son nom ne porte aucun tempo : réglage manuel (BPM = 110, mesures = 1, temps par mesure = 2).
-    { selector: '#libraryDetail .row:has([data-field="introBars"])', titleKey: 'lqIntroSetTitle', textKey: 'lqIntroSetText',
+    { selector: '#libraryDetail .row:has([data-field="introBars"])', titleKey: 'lqIntroSetTitle', textKey: 'lqIntroSetText', enter: lessonOpenItem('seqIntro'),
       done: () => { const t = lessonTrack(); return !!t && !!t.intro && Number(t.intro.bars) === 1 && Number(t.intro.beatsPerBar) === 2 && Number(t.intro.bpm) === 110; } },
-    { selector: '#libraryDetail [data-action="add-segment-slot"]', titleKey: 'lqSlotTitle', textKey: 'lqSlotText',
-      done: () => { const t = lessonTrack(); return !!t && (t.segmentSlots || []).length >= 1; } },
-    { useSample: true, selector: '#libraryDetail .seq-master-item[data-si="0"]', titleKey: 'lqSegTitle', textKey: 'lqSegText', names: 'seqAlt1',
-      done: () => lessonSlotFileCount(0) >= 4 },
-    { selector: '#libraryDetail [data-role="slotSettings"]', titleKey: 'lqSlotCheckTitle', textKey: 'lqSlotCheckText' },
-    // Répétition des opérations pour une nouvelle section.
-    { selector: '#libraryDetail [data-action="add-segment-slot"]', titleKey: 'lqSlot2Title', textKey: 'lqSlot2Text',
-      done: () => { const t = lessonTrack(); return !!t && (t.segmentSlots || []).length >= 2; } },
-    { useSample: true, selector: '#libraryDetail .seq-master-item[data-si="1"]', titleKey: 'lqSeg2Title', textKey: 'lqSeg2Text', names: 'seqAlt2',
-      done: () => lessonSlotFileCount(1) >= 4 },
+    { selector: '#libraryDetail [data-role="slotSettings"]', titleKey: 'lqSlotCheckTitle', textKey: 'lqSlotCheckText', enter: lessonOpenItem(0) },
     // Dupliquer une section (22/10) : structure AABA = A, copie de A, B, copie de A (morceau « Jazz Hi Seq. Rand. » de Jules-Antoine). Le bouton
     // « Dupliquer cette section » (ou Alt + glisser, feu vert alt_drag_delete) crée une copie indépendante, juste après l'original.
     { selector: '#libraryDetail [data-action="duplicate-segment-slot"]', titleKey: 'lqDupTitle', textKey: 'lqDupText',
@@ -699,14 +738,11 @@ const LESSONS = [
     // La 2e copie de A va APRÈS B : Alt + glisser la section A sous B (ou « Dupliquer » puis glisser la copie par n'importe où sur sa ligne).
     { selector: '#libraryDetail [data-role="segmentSlotsMaster"]', titleKey: 'lqDup2Title', textKey: 'lqDup2Text',
       done: () => { const t = lessonTrack(); const n = t && (t.segmentSlots || []).length; return n >= 4 && lessonSlotFileCount(n - 1) >= 4 && lessonSlotFirstName(n - 1) === lessonSlotFirstName(0) && lessonSlotFirstName(n - 2) !== lessonSlotFirstName(0); } },
-    { useSample: true, selector: '#libraryDetail .seq-master-item[data-seq-key="seqOutro"]', titleKey: 'lqOutroTitle', textKey: 'lqOutroText', names: 'seqOutro',
-      done: () => { const t = lessonTrack(); return !!t && lessonHasFile(t.outro); } },
     { selector: '#libraryDetail [data-role="segmentSlotsMaster"]', titleKey: 'lqCheckTitle', textKey: 'lqCheckText' },
     { selector: '#libraryDetail .seq-master-item[data-seq-key="trackinfo"]', titleKey: 'lqInfoTitle', textKey: 'lqInfoText',
       done: () => { const t = lessonTrack(); return !!t && seqSelectedSlotIndex.get(t.id) === 'trackinfo'; } },
-    // Le dépôt d'un fichier daté (« 110bpm ») règle le tempo de CHAQUE section, pas celui du morceau : on saisit celui-ci à la main (110).
-    { selector: '#libraryDetail input[data-field="bpm"]', titleKey: 'lqBpmTitle', textKey: 'lqBpmText', enter: lessonSelectTrackInfo,
-      done: () => { const t = lessonTrack(); return !!t && Number(t.bpm) === 110; } },
+    // Tempo du morceau : réglé par l'import (case « 110 BPM » de la fenêtre de rangement). Vérification ; si la case a été décochée, on tape 110.
+    { selector: '#libraryDetail input[data-field="bpm"]', titleKey: 'lqBpmTitle', textKey: 'lqBpmImportText', enter: lessonSelectTrackInfo },
     // Case « ordre aléatoire » : simplement présentée (étape manuelle, rien à cocher) — le morceau garde l'ordre A, A, B, A.
     { selector: '#libraryDetail input[data-field="seqSlotOrder"]', titleKey: 'lqRandomTitle', textKey: 'lqRandomText', enter: lessonSelectTrackInfo },
     { selector: '#libraryDetail select[data-field="maxChainLoops"]', titleKey: 'lqCyclesTitle', textKey: 'lqCyclesText', enter: lessonSelectTrackInfo },
@@ -719,22 +755,15 @@ const LESSONS = [
     { titleKey: 'lbWelcomeTitle', textKey: 'lbWelcomeText' },
     { selector: '.nav-item[data-tab="library"]', titleKey: 'lsLibTitle', textKey: 'lsLibText',
       done: () => { const p = document.querySelector('.backstage-panel[data-panel="library"]'); return !!(p && p.classList.contains('active')); } },
-    { selector: '#btnAddLibraryTrack', titleKey: 'lsAddTitle', textKey: 'lsAddText',
-      enter: (c) => { c.baseLen = library.length; }, done: (c) => library.length > c.baseLen },
-    { selector: '#libraryDetail select[data-field="mode"]', titleKey: 'lbModeTitle', textKey: 'lbModeText',
-      done: () => { const t = lessonTrack(); return !!t && t.mode === 'sequential'; } },
-    { selector: '#libraryDetail [data-action="add-segment-slot"]', titleKey: 'lbSlot3Title', textKey: 'lbSlot3Text',
-      done: () => { const t = lessonTrack(); return !!t && (t.segmentSlots || []).length >= 4; } },
     // Structure du morceau « Jazz Hi Seq. Branch. » (22/10) : quatre villes, Rock City au centre (emplacement 2) ; elle mène aux trois autres,
     // qui n'ont chacune qu'une sortie, vers Rock City. Emplacements : 0 Jazz City, 1 Rock City, 2 Disco City, 3 Synth City.
-    { useSample: true, selector: '#libraryDetail .seq-master-item[data-si="0"]', titleKey: 'lbCity1Title', textKey: 'lbCity1Text', sampleKey: 'branching', names: 'cityJazz',
-      done: () => lessonSlotFileCount(0) >= 2 },
-    { useSample: true, selector: '#libraryDetail .seq-master-item[data-si="1"]', titleKey: 'lbCity2Title', textKey: 'lbCity2Text', names: 'cityRock',
-      done: () => lessonSlotFileCount(1) >= 1 },
-    { useSample: true, selector: '#libraryDetail .seq-master-item[data-si="2"]', titleKey: 'lbCity3Title', textKey: 'lbCity3Text', names: 'cityDisco',
-      done: () => lessonSlotFileCount(2) >= 1 },
-    { useSample: true, selector: '#libraryDetail .seq-master-item[data-si="3"]', titleKey: 'lbCity4Title', textKey: 'lbCity4Text', names: 'citySynth',
-      done: () => lessonSlotFileCount(3) >= 1 },
+    // 12/12 : le dossier ne contient que les villes (numérotées : leur ordre) ; les transitions se déposent ensuite sur chaque sortie.
+    ...lessonImportSteps({ folder: 'Jazz Hi villes séquentiel', names: 'cityFolder', mode: 'sequential', preset: true, readKey: 'lbReadText', dialog: 'grouped',
+      dialogSteps: [
+        { selector: '.vrs-batch-modal .vrs-batch-body', titleKey: 'lbGroupsTitle', textKey: 'lbGroupsText' },
+        { selector: () => lessonDialogFileSelect('1 Jazz City.2'), titleKey: 'lbMoveTitle', textKey: 'lbMoveText', required: true,
+          done: () => { const a = lessonDialogFileSelect('1 Jazz City.2'), b = lessonDialogFileSelect('1 Jazz City_'); return !!a && !!b && a.value === b.value; } },
+      ] }),
     { selector: '#libraryDetail .seq-master-item[data-si="1"]', titleKey: 'lbPickTitle', textKey: 'lbPickText',
       done: () => { const t = lessonTrack(); return !!t && seqSelectedSlotIndex.get(t.id) === 1; } },
     { selector: '#libraryDetail input[data-slot-field="hasBranches"]', titleKey: 'lbEnableTitle', textKey: 'lbEnableText',
@@ -770,26 +799,8 @@ const LESSONS = [
     ...LESSON_OTHER_CITIES.flatMap(lessonOtherCitySteps),
     { selector: '#libraryDetail .seq-master-item[data-seq-key="trackinfo"]', titleKey: 'lqInfoTitle', textKey: 'lqInfoText',
       done: () => { const t = lessonTrack(); return !!t && seqSelectedSlotIndex.get(t.id) === 'trackinfo'; } },
-    { selector: '#libraryDetail input[data-field="bpm"]', titleKey: 'lqBpmTitle', textKey: 'lqBpmText', enter: lessonSelectTrackInfo,
-      done: () => { const t = lessonTrack(); return !!t && Number(t.bpm) === 110; } },
+    { selector: '#libraryDetail input[data-field="bpm"]', titleKey: 'lqBpmTitle', textKey: 'lqBpmImportText', enter: lessonSelectTrackInfo },
     { selector: '#libraryDetail [data-action="preview-track"]', titleKey: 'lbListenTitle', textKey: 'lbListenText', listen: true, listenTarget: '#libraryDetail [data-role="previewHost"]' },
-    // Raccourci (feu vert « bulk_drop ») : après la construction à la main (leçons 4 et 5), le même résultat en déposant un dossier. L'import crée la chaîne mais pas les embranchements, qui se relient à la main.
-    // L'import tourne entièrement dans le navigateur. Étapes ignorées tant que le feu vert est fermé.
-    { titleKey: 'lfIntroTitle', textKey: 'lfIntroText', skip: lessonImportSkipped },
-    { selector: '#libraryFolderDrop', titleKey: 'lfDropTitle', textKey: 'lfDropText', sampleKey: 'import', names: 'import', skip: lessonImportSkipped,
-      enter: (c) => { c.baseLen = library.length; }, done: () => lessonFolderDialogOpen() },
-    { selector: '.vrs-batch-modal [data-fi="mode"]', titleKey: 'lfReadTitle', textKey: 'lfReadText', skip: lessonImportSkipped },
-    { selector: '.vrs-batch-modal [data-fi-btn="go"]', titleKey: 'lfGoTitle', textKey: 'lfGoText', skip: lessonImportSkipped,
-      done: () => !!document.querySelector('.vrs-batch-modal [data-vbd-file]') },
-    // Le piège : « Ouverture.wav » n'est pas reconnue comme intro et aucun nom ne porte de tempo. L'apprenant la
-    // renomme chez lui (mot « Intro » + « _120bpm »), puis redépose le dossier.
-    { selector: '.vrs-batch-modal .vrs-batch-body', titleKey: 'lfRolesTitle', textKey: 'lfRolesText', skip: lessonImportSkipped },
-    { selector: '.vrs-batch-modal .vrs-batch-body', titleKey: 'lfRenameTitle', textKey: 'lfRenameText', required: true, skip: lessonImportSkipped,
-      done: () => /120\s*BPM/i.test(lessonDialogText()) && !!document.querySelector('.vrs-batch-modal [data-vbd-check="hints"]') },
-    { selector: '.vrs-batch-modal .vrs-batch-group', titleKey: 'lfCheckTitle', textKey: 'lfCheckText', skip: lessonImportSkipped },
-    { selector: '.vrs-batch-modal [data-vbd="confirm"]', titleKey: 'lfCreateTitle', textKey: 'lfCreateText', skip: lessonImportSkipped,
-      done: (c) => library.length > c.baseLen },
-    { selector: '#libraryMaster', titleKey: 'lfDraftTitle', textKey: 'lfDraftText', skip: lessonImportSkipped },
     { selector: '#btnPublish', titleKey: 'lsSaveTitle', textKey: 'lsSaveText', clickDone: true },
     { titleKey: 'lbEndTitle', textKey: 'lbEndText', final: true },
   ] },
@@ -1401,7 +1412,7 @@ const GUIDE = window.LayerPitchGuide.create({
     const many = lessonStepFileNames(step).length > 1;
     return (sample ? `<a class="tour-sample" href="${escapeAttr(sample)}" download>${escapeHtml(tr('lessonSampleDownload'))}</a>` : '')
       + (canUse && step.downloadSample ? `<a class="tour-sample" href="#" data-tour="download">${escapeHtml(tr('lessonSampleDownload'))}</a>` : '')
-      + (canUse ? `<div class="tour-chip" data-tour="chip" role="button" tabindex="0" aria-label="${escapeAttr(tr('lessonChipHint'))}"><span class="tour-chip-note">♪</span><span class="tour-chip-name">${escapeHtml(many ? tr('lessonChipMany', { n: lessonStepFileNames(step).length }) : lessonStepFileNames(step)[0])}</span></div><div class="tour-sample-hint">${escapeHtml(tr('lessonChipHint'))}</div>` : '')
+      + (canUse ? `<div class="tour-chip" data-tour="chip" role="button" tabindex="0" aria-label="${escapeAttr(tr('lessonChipHint'))}"><span class="tour-chip-note">${step.folder ? '📁' : '♪'}</span><span class="tour-chip-name">${escapeHtml(step.folder ? tr('lessonChipFolder', { folder: step.folder, n: lessonStepFileNames(step).length }) : (many ? tr('lessonChipMany', { n: lessonStepFileNames(step).length }) : lessonStepFileNames(step)[0]))}</span></div><div class="tour-sample-hint">${escapeHtml(tr(step.folder ? 'lessonChipFolderHint' : 'lessonChipHint'))}</div>` : '')
       + (step.sampleKey && !sample && !canUse ? `<div class="tour-sample tour-sample-soon">${escapeHtml(tr('lessonSampleSoon'))}</div>` : '');
   },
   wireCard(card, step) {
@@ -1429,7 +1440,7 @@ const GUIDE = window.LayerPitchGuide.create({
       lessonUseSample(step).catch(err => window.LayerPitchNotify.error(tr('lessonSampleError', { error: err.message || String(err) })));
     });
   },
-  textVars: (step, st) => Object.assign({ file: LESSON_SAMPLE_NAMES[step.names || st.lessonId] || '', n: st.steps.length }, step.vars || {}),
+  textVars: (step, st) => Object.assign({ file: LESSON_SAMPLE_NAMES[step.names || st.lessonId] || '', n: st.steps.length, folder: step.folder || lessonFolderOf(st) }, step.vars || {}),
   adminTools: lessonAdminTools,
   autoSample: step => lessonUseSample(step),
   arrowPoint: lessonArrowPoint,
@@ -1445,7 +1456,11 @@ const GUIDE = window.LayerPitchGuide.create({
 // `guide` (état de la bulle en cours, ou null) reste lisible partout dans ce fichier comme avant.
 Object.defineProperty(window, 'guide', { get: () => GUIDE.state(), configurable: true });
 const guideStepTarget = GUIDE.stepTarget, guideStepIsDone = GUIDE.stepIsDone, guideGo = GUIDE.go, finishGuide = GUIDE.finish, renderGuideStep = GUIDE.render, guideTick = GUIDE.tick;
-function openGuide(kind, steps, lessonId) { GUIDE.open(kind, navAdaptSteps(kind, steps, lessonId), lessonId); }
+function openGuide(kind, steps, lessonId) {
+  const meta = kind === 'lesson' ? LESSONS.find(l => l.id === lessonId) : null;
+  const span = meta && meta.theme === 'preprod' && meta.page ? { before: 0, after: preprodRemainingSteps(lessonId) } : null;
+  GUIDE.open(kind, navAdaptSteps(kind, steps, lessonId), lessonId, span);
+}
 function closeBackstageTour() { GUIDE.close(); }
 // Fin de la visite, dans le mode tutoriel comme dans le vrai compte (27/10, demande de Jules-Antoine) : double choix, enchaîner sur la première leçon du moteur audio
 // ou sur celle de « Pitcher et vendre ». Chaque choix n'apparaît que si sa leçon est jouable ici.

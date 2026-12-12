@@ -17,9 +17,10 @@
   ];
   const LESSON_IMAGES = []; // [{ label, name, url }]
 
-  // Sons d'exemple de la carte : { label, name, url }. Fond d'ambiance général : VIDE tant qu'aucun fichier n'est choisi (étapes sautées).
+  // Sons d'exemple de la carte : { label, name, url }. Fond d'ambiance général : les étapes sont sautées si la liste est vide.
   // Musique de la carte (02/11) : celle que Jules-Antoine a posée sur sa carte « Music City » (WALK_MAP dans api/demo-projects.js).
-  const MAP_AMBIANCE = [];
+  // 12/12 : « RoomTone », déjà l'ambiance de fond de la carte du projet de démo « Dernier Étage » (media.layerpitch.com/tuto/RoomTone.wav).
+  const MAP_AMBIANCE = [{ label: 'RoomTone.wav', name: 'RoomTone.wav', url: 'https://media.layerpitch.com/tuto/RoomTone.wav' }];
   const WALK_MAP = (window.LayerPitchDemoProjects && window.LayerPitchDemoProjects.WALK_MAP) || null;
 
   const LESSON_THEME_ID = 'preprod';
@@ -368,15 +369,34 @@
         { titleKey: 'stEndTitle', textKey: 'stPjGuestEndText', enter: openTab('board'), choices: [{ labelKey: 'stPjGuestLearn', action: 'tuto' }] },
       ];
     }
+    // Compteur sur toute la leçon (12/12) : une leçon du projet passe par le Backstage, la liste des projets puis le projet.
+    // ?lstep=<n> = étapes déjà vues sur les pages d'avant ; « Ouvre le projet » (pj-open) ajoute celles du projet qui suivent.
+    const lstep = () => Math.max(0, Number(new URLSearchParams(location.search).get('lstep')) || 0);
     function start(id) {
       const steps = typeof lessons[id] === 'function' ? lessons[id]() : lessons[id];
       const meta = LESSON_LIST.find(l => l.id === id);
       if (!steps || (meta && meta.soon)) return false;
-      G.open(id === 'pj-tour' ? 'tour' : 'lesson', steps, id === 'pj-tour' ? 'section:project-tour' : id);
+      const target = new URLSearchParams(location.search).get('lesson');
+      const span = id === 'pj-tour' ? null : { before: lstep(), after: id === 'pj-open' ? countSteps(target) : 0 };
+      G.open(id === 'pj-tour' ? 'tour' : 'lesson', steps, id === 'pj-tour' ? 'section:project-tour' : id, span);
       return true;
     }
-    return { start, close: () => G.close(), list: LESSON_LIST, guide: G, tr };
+    // Valeur de ?lstep à passer au projet quand on l'ouvre depuis la liste (pj-open).
+    const nextLstep = () => lstep() + countSteps('pj-open');
+    return { start, close: () => G.close(), list: LESSON_LIST, guide: G, tr, nextLstep, lessons };
   }
 
-  window.LayerPitchProjetLessons = { init, LESSON_LIST, LESSON_LINKS, LESSON_IMAGES, MAP_AMBIANCE };
+  // Nombre d'étapes affichées d'une leçon (sans les étapes sautées), sans rien ouvrir : sert au compteur « n / total »
+  // des pages qui précèdent (Backstage, liste des projets). Les leçons sont construites une fois, hors page, puis gardées.
+  let countCache = null;
+  function countSteps(id) {
+    try {
+      if (!countCache) countCache = init({ lang: 'fr', S: {}, $: () => null }).lessons;
+      const steps = countCache[id];
+      if (!Array.isArray(steps)) return 0;
+      return steps.filter(st => { try { return !(st.skip && st.skip({})); } catch (e) { return true; } }).length;
+    } catch (e) { return 0; }
+  }
+
+  window.LayerPitchProjetLessons = { init, countSteps, LESSON_LIST, LESSON_LINKS, LESSON_IMAGES, MAP_AMBIANCE };
 })();
