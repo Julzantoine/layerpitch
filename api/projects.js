@@ -148,12 +148,35 @@
     annotations: (id, targetType, targetId) => rpc('list_project_annotations', { p_project_id: id, p_target_type: targetType || null, p_target_id: targetId || null }),
     // addresseeId = un membre, null = pour tout le monde, P.PRIVATE = « juste pour moi » (visible par son seul auteur).
     PRIVATE: '__me',
-    async annotate(id, targetType, targetId, atSeconds, body, addresseeId, projectUrl, atPart) {
+    // opts (notes de morceau, 11/12, feu vert project_track_notes) : { state } = état du lecteur (wrapper.lpReview.state()),
+    // gardé avec la note ; { recap: true } = l'e-mail part dans le récapitulatif groupé au lieu de partir tout de suite.
+    async annotate(id, targetType, targetId, atSeconds, body, addresseeId, projectUrl, atPart, opts) {
+      opts = opts || {};
       const priv = addresseeId === P.PRIVATE;
       const to = priv ? null : (addresseeId || null);
-      const r = await rpc('add_project_annotation', { p_project_id: id, p_target_type: targetType, p_target_id: targetId, p_at_seconds: atSeconds == null ? null : atSeconds, p_body: body, p_addressee: to, p_at_part: atPart || null, p_private: priv });
-      if (!r.error && to) invoke('project-notify', { action: 'annotation', annotationId: r.data, projectUrl }); // e-mail en arrière-plan
+      const args = { p_project_id: id, p_target_type: targetType, p_target_id: targetId, p_at_seconds: atSeconds == null ? null : atSeconds, p_body: body, p_addressee: to, p_at_part: atPart || null, p_private: priv };
+      if (opts.state) args.p_state = opts.state; // envoyé seulement quand il existe (ancienne base : signature sans p_state)
+      const r = await rpc('add_project_annotation', args);
+      if (!r.error && opts.recap) P.noteRecap(id, false);
+      else if (!r.error && to) invoke('project-notify', { action: 'annotation', annotationId: r.data, projectUrl }); // e-mail en arrière-plan
       return r;
+    },
+    // Notes de morceau (11/12) : la fonction est-elle ouverte dans ce Projet (pour moi OU pour son créateur) ? Base sans la
+    // migration 20261211070000 : non.
+    trackNotesOpen: async id => { const r = await rpc('project_track_notes_open', { p_project_id: id }); return r.data === true; },
+    // E-mail récapitulatif des notes : juste après une note (un e-mail au plus toutes les 10 minutes par personne, le reste attend)
+    // et en quittant la page (leaving : tout ce qui attend part ; fetch keepalive, l'envoi survit à la fermeture de l'onglet).
+    async noteRecap(id, leaving) {
+      if (!leaving) { invoke('project-notify', { action: 'recap', projectId: id, leaving: false }); return; }
+      const sb = window.LayerPitchSupabaseClient;
+      try {
+        const { data } = await getClient().auth.getSession();
+        const token = data && data.session && data.session.access_token;
+        if (!token || !sb || !sb.url) return;
+        fetch(sb.url + '/functions/v1/project-notify', { method: 'POST', keepalive: true,
+          headers: { 'Content-Type': 'application/json', apikey: sb.publishableKey, Authorization: 'Bearer ' + token },
+          body: JSON.stringify({ action: 'recap', projectId: id, leaving: true }) }).catch(() => {});
+      } catch (e) { /* tant pis : la cloche l'affiche quand même */ }
     },
     resolve: (annotationId, resolved) => rpc('resolve_project_annotation', { p_annotation_id: annotationId, p_resolved: !!resolved }),
     deleteAnnotation: annotationId => rpc('delete_project_annotation', { p_annotation_id: annotationId }),

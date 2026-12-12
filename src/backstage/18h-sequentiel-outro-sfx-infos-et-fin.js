@@ -85,6 +85,7 @@
 
     detailHost.appendChild(el);
     if (trackReviewOpen.has(track.id)) trackReviewRender(track, ti, el); // panneau « Relecture client » resté ouvert (23/11)
+    if (projectNotesOpen.has(track.id)) projectNotesRender(track, ti, el); // panneau « Notes des Projets » resté ouvert (11/12)
   });
 }
 

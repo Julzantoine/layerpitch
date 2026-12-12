@@ -11,10 +11,10 @@
      avant tout autre script ; le paramètre est ensuite retiré de l'adresse, pour qu'un rechargement (bouton FR/EN) ne le réimpose pas.
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
-<script src="vendor/lib/WasmMediaEncoder@0.7.0.min.js?v=1797065127507" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1797065127507">
-<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797065127507">
-<link rel="stylesheet" href="layerpitch-logo.css?v=1797065127507">
+<script src="vendor/lib/WasmMediaEncoder@0.7.0.min.js?v=1797072850680" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="layerpitch-guide.css?v=1797072850680">
+<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797072850680">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1797072850680">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -2735,24 +2735,24 @@
 
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
-<script defer src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797065127507" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1797065127507"></script>
-<script src="layerpitch-i18n.js?v=1797065127507"></script>
-<script src="layerpitch-import-engine.js?v=1797065127507"></script>
-<script src="layerpitch-appearance.js?v=1797065127507"></script>
-<script src="layerpitch-font-picker.js?v=1797065127507"></script>
-<script src="layerpitch-album-shared.js?v=1797065127507"></script>
-<script src="layerpitch-album-editor.js?v=1797065127507"></script>
-<script src="layerpitch-shell.js?v=1797065127507"></script>
-<script src="layerpitch-social-icons.js?v=1797065127507"></script>
-<script src="layerpitch-notify.js?v=1797065127507"></script>
-<script src="layerpitch-image-resize.js?v=1797065127507"></script>
-<script src="layerpitch-version-check.js?v=1797065127507"></script>
-<script src="layerpitch-guide.js?v=1797065127507"></script>
-<script src="layerpitch-lesson-previews.js?v=1797065127507"></script>
-<script src="layerpitch-help.js?v=1797065127507"></script>
-<script src="player.js?v=1797065127507"></script>
-<script src="layerpitch-review-state.js?v=1797065127507"></script>
+<script defer src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797072850680" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
+<script src="layerpitch-tuto.js?v=1797072850680"></script>
+<script src="layerpitch-i18n.js?v=1797072850680"></script>
+<script src="layerpitch-import-engine.js?v=1797072850680"></script>
+<script src="layerpitch-appearance.js?v=1797072850680"></script>
+<script src="layerpitch-font-picker.js?v=1797072850680"></script>
+<script src="layerpitch-album-shared.js?v=1797072850680"></script>
+<script src="layerpitch-album-editor.js?v=1797072850680"></script>
+<script src="layerpitch-shell.js?v=1797072850680"></script>
+<script src="layerpitch-social-icons.js?v=1797072850680"></script>
+<script src="layerpitch-notify.js?v=1797072850680"></script>
+<script src="layerpitch-image-resize.js?v=1797072850680"></script>
+<script src="layerpitch-version-check.js?v=1797072850680"></script>
+<script src="layerpitch-guide.js?v=1797072850680"></script>
+<script src="layerpitch-lesson-previews.js?v=1797072850680"></script>
+<script src="layerpitch-help.js?v=1797072850680"></script>
+<script src="player.js?v=1797072850680"></script>
+<script src="layerpitch-review-state.js?v=1797072850680"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -8778,6 +8778,7 @@ function renderLibrary() {
         <div style="display:flex; gap:6px;">
           <button class="btn btn-small" data-action="preview-track" data-ti="${ti}" type="button">${tr('previewBtn')}</button>
           ${trackReviewButtonHtml(track, ti)}
+          ${projectNotesButtonHtml(track, ti)}
           ${isExample(track) ? exampleBadgeHtml() : ''}
           ${flagOpen('alt_drag_delete') && !isExample(track) ? `<button class="btn btn-small" data-action="duplicate-track" data-ti="${ti}" type="button" title="${escapeAttr(tr('trackCopyTitle'))}">${tr('trackCopyBtn')}</button>` : ''}
           <button class="btn btn-small btn-danger" data-action="remove-track" data-ti="${ti}">${tr('deleteBtn')}</button>
@@ -8785,6 +8786,7 @@ function renderLibrary() {
       </div>
       <div data-role="previewHost"></div>
       <div data-role="reviewHost"></div>
+      <div data-role="projectNotesHost"></div>
       ${isExample(track) ? `<div class="hint-inline lp-example-notice">${escapeHtml(tr('exampleTrackNotice'))}</div>` : ''}
       <div class="list-block-body" data-role="trackBody">
       ${isSequential ? `
@@ -10043,6 +10045,7 @@ function renderLibrary() {
 
     detailHost.appendChild(el);
     if (trackReviewOpen.has(track.id)) trackReviewRender(track, ti, el); // panneau « Relecture client » resté ouvert (23/11)
+    if (projectNotesOpen.has(track.id)) projectNotesRender(track, ti, el); // panneau « Notes des Projets » resté ouvert (11/12)
   });
 }
 
@@ -11138,6 +11141,10 @@ document.getElementById('libraryContainer').addEventListener('click', async e =>
       } catch (e) { window.LayerPitchNotify.error(tr('trackProtectError', { error: e.message })); }
       renderLibrary();
     });
+    return;
+  }
+  if (btn.dataset.action === 'project-notes') { // notes laissées dans les Projets sur ce morceau (11/12)
+    projectNotesToggle(ti, btn.closest('.list-block'));
     return;
   }
   if (btn.dataset.action === 'track-review') { // relecture client (23/11) : panneau des liens et commentaires
@@ -16946,6 +16953,88 @@ async function trackReviewListen(ti, cardEl, comment) {
     renderLibrary();
     trackReviewLoad(id).then(() => renderLibrary());
   }, 200);
+})();
+// ---- Notes des Projets sur mes morceaux (11/12, migration 20261211070000, feu vert project_track_notes) ----
+// Sur la fiche d'un morceau : « Notes des Projets » apparaît quand des membres d'un Projet (dont je suis encore membre) ont
+// annoté ce morceau. Le panneau les range par Projet : instant + état du lecteur, « Écouter dans cet état » (même remise en
+// place que la relecture client : trackReviewListen), « Réglée / À régler », lien vers le Projet. Les notes privées des autres
+// n'y sont jamais. La fonction suit le feu vert dans le Projet (ouvert pour moi OU pour le créateur du Projet), vérifié en base :
+// le bouton n'apparaît que si la base renvoie des notes.
+const projectNotesOpen = new Set();    // morceaux dont le panneau est ouvert
+const projectNotesData = {};           // id du morceau -> { notes, error }
+let projectNotesSummary = null;        // { idDuMorceau: { total, open } }, null tant que pas chargé
+function projectNotesAdminOnly() { return typeof myFlagsReleased !== 'undefined' && myFlagsReleased.project_track_notes === false; }
+async function projectNotesLoadSummary() {
+  try { projectNotesSummary = (await trackReviewRpc('list_my_track_project_notes', { p_track_id: null })) || {}; }
+  catch (e) { projectNotesSummary = {}; } // base sans la migration : pas de bouton
+}
+function projectNotesButtonHtml(track, ti) {
+  const s = projectNotesSummary && projectNotesSummary[track.id];
+  if (!s || !s.total || isExample(track)) return '';
+  return `<button class="btn btn-small${projectNotesAdminOnly() ? ' lp-admin-only' : ''}" data-action="project-notes" data-ti="${ti}" type="button" title="${escapeAttr(tr('pnBtnTitle'))}"${projectNotesAdminOnly() ? ' data-admin-only-flag="project_track_notes"' : ''}>${tr('pnBtn')}${s.open ? ` <span class="badge">${s.open}</span>` : ''}</button>`;
+}
+async function projectNotesLoad(trackId) {
+  try { projectNotesData[trackId] = { notes: (await trackReviewRpc('list_my_track_project_notes', { p_track_id: trackId })) || [], error: null }; }
+  catch (e) { projectNotesData[trackId] = { notes: (projectNotesData[trackId] || {}).notes || [], error: e.message }; }
+  const notes = projectNotesData[trackId].notes;
+  if (projectNotesSummary) projectNotesSummary[trackId] = { total: notes.length, open: notes.filter(n => !n.resolved).length };
+}
+function projectNotesToggle(ti, cardEl) {
+  const track = library[ti];
+  if (!track) return;
+  if (projectNotesOpen.has(track.id)) projectNotesOpen.delete(track.id); else projectNotesOpen.add(track.id);
+  projectNotesRender(track, ti, cardEl);
+  if (projectNotesOpen.has(track.id)) projectNotesLoad(track.id).then(() => projectNotesRender(track, ti, cardEl));
+}
+function projectNotesRender(track, ti, cardEl) {
+  const host = cardEl && cardEl.querySelector('[data-role="projectNotesHost"]');
+  if (!host) return;
+  if (!projectNotesOpen.has(track.id)) { host.innerHTML = ''; return; }
+  const d = projectNotesData[track.id];
+  if (!d) { host.innerHTML = `<div class="tr-panel"><div class="hint-inline">…</div></div>`; return; }
+  const lang = currentLang();
+  const groups = [];
+  d.notes.forEach(n => { let g = groups.find(x => x.id === n.projectId); if (!g) groups.push(g = { id: n.projectId, title: n.projectTitle, notes: [] }); g.notes.push(n); });
+  const noteHtml = n => {
+    const desc = n.state ? window.LayerPitchReviewState.describe(n.state, lang) : { at: n.atSeconds != null ? window.LayerPitchReviewState.clock(n.atSeconds) : '', where: n.atPart || '', chips: [] };
+    const at = [desc.at, desc.where].filter(Boolean).join(' · ');
+    return `<div class="tr-comment${n.resolved ? ' tr-resolved' : ''}">
+      <div class="tr-comment-meta">${at ? `<strong>${escapeHtml(at)}</strong> · ` : ''}${escapeHtml(n.authorEmail || '')}${n.addresseeEmail ? ' → ' + escapeHtml(n.addresseeEmail) : ''}${n.private ? ' · 🔒' : ''}${n.resolved ? ' · ✓ ' + escapeHtml(tr('trResolved')) : ''}</div>
+      ${desc.chips.length ? `<div class="tr-chips">${desc.chips.map(x => `<span class="tr-chip">${escapeHtml(x)}</span>`).join('')}</div>` : ''}
+      <div class="tr-body">${escapeHtml(n.body)}</div>
+      <div class="tr-actions">
+        ${n.state ? `<button class="btn btn-small" type="button" data-pn-listen="${escapeAttr(n.id)}">▶ ${escapeHtml(tr('trListen'))}</button>` : ''}
+        <button class="btn btn-small" type="button" data-pn-resolve="${escapeAttr(n.id)}">${escapeHtml(tr(n.resolved ? 'trUnresolve' : 'trResolve'))}</button>
+      </div>
+    </div>`;
+  };
+  host.innerHTML = `<div class="tr-panel">
+    <div class="tr-title">${escapeHtml(tr('pnTitle'))}</div>
+    <div class="hint-inline">${escapeHtml(tr('pnIntro'))}</div>
+    ${d.error ? `<div class="hint-inline" style="color:#b45309">${escapeHtml(d.error)}</div>` : ''}
+    ${groups.map(g => `<div class="tr-group"><div class="tr-group-title">${escapeHtml(g.title || '')}
+        <a class="btn btn-small" href="projet.html?id=${encodeURIComponent(g.id)}" target="_blank" rel="noopener">${escapeHtml(tr('pnOpenProject'))}</a></div>
+      ${g.notes.map(noteHtml).join('')}</div>`).join('') || `<div class="hint-inline">${escapeHtml(tr('pnNone'))}</div>`}
+  </div>`;
+  const fail = e => window.LayerPitchNotify.error(tr('trError', { error: e.message || e }));
+  const reload = async () => { await projectNotesLoad(track.id); renderLibrary(); };
+  host.querySelectorAll('[data-pn-listen]').forEach(b => b.addEventListener('click', () => trackReviewListen(ti, cardEl, d.notes.find(x => x.id === b.dataset.pnListen))));
+  host.querySelectorAll('[data-pn-resolve]').forEach(b => b.addEventListener('click', async () => {
+    const n = d.notes.find(x => x.id === b.dataset.pnResolve); if (!n) return;
+    try { await trackReviewRpc('resolve_project_annotation', { p_annotation_id: n.id, p_resolved: !n.resolved }); await reload(); } catch (e) { fail(e); }
+  }));
+}
+// Résumé chargé une fois les données du Backstage prêtes ; s'il y a des notes, la bibliothèque est redessinée avec les boutons.
+(function loadProjectNotesSummaryWhenReady() {
+  let waited = 0;
+  const timer = setInterval(async () => {
+    waited += 300;
+    if (waited > 60000) { clearInterval(timer); return; }
+    if (!dataLoadOk || !Array.isArray(library)) return;
+    clearInterval(timer);
+    await projectNotesLoadSummary();
+    if (Object.keys(projectNotesSummary).length && typeof renderLibrary === 'function') renderLibrary();
+  }, 300);
 })();
 /* ---------------- Style de forme d'onde (réglage global, palier Pro) ---------------- */
 // Clé i18n dérivée du nom du style ('mirror' -> 'waveformStyleMirror') plutôt qu'une table de
