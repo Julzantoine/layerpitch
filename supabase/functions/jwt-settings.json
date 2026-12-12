@@ -30,6 +30,7 @@
     "pending-import-files": "Compte connecté.",
     "project-notify": "Compte connecté.",
     "set-track-protection": "Compositeur connecté.",
-    "notify-admin-message": "En ligne avec vérification : le déclencheur de base envoie la clé « publishable », acceptée par la passerelle (testé le 7/12) ; la vraie barrière est x-webhook-secret."
+    "notify-admin-message": "En ligne avec vérification : le déclencheur de base envoie la clé « publishable », acceptée par la passerelle (testé le 7/12) ; la vraie barrière est x-webhook-secret.",
+    "clean-unused-files": "Compte connecté (compositeur ou propriétaire de studio) : efface seulement les fichiers inutilisés de SON compte."
   }
 }
