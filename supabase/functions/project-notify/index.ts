@@ -4,10 +4,11 @@
 //     créé si besoin (type 'invite', sinon 'magiclink'), lien vers invitation.html.
 //   * { action: 'annotation', annotationId, projectUrl } : une note ADRESSÉE prévient son destinataire par e-mail (la
 //     notification dans la page est déjà écrite par add_project_annotation). Appelant = auteur de la note.
-//   * { action: 'recap', projectId, leaving } (notes de morceau, 11/12, migration 20261211070000, feu vert project_track_notes) :
-//     e-mail RÉCAPITULATIF groupé des notes non lues de ce Projet, un par destinataire (claim_project_note_emails : au plus un
-//     e-mail toutes les 10 minutes par personne et par Projet, sauf leaving = l'auteur quitte la page). Appelant = membre du Projet
-//     (vérifié : get_project avec SON jeton). Échec d'envoi : release_project_note_emails rend les notes pour le prochain e-mail.
+//   * { action: 'recap-due' } (notes de morceau, 11-12/12, migrations 20261211070000 et 20261212090000, feu vert
+//     project_track_notes) : e-mails RÉCAPITULATIFS groupés, un par destinataire et par Projet, pour les notes qui attendent
+//     depuis au moins 10 minutes (claim_due_project_note_emails ; au plus un e-mail toutes les 10 minutes). Appelant = la tâche
+//     pg_cron project-notes-digest (en-tête x-cron-secret = CRON_SECRET, ou clé service_role), jamais le navigateur.
+//     Échec d'envoi : release_project_note_emails rend les notes pour le prochain passage.
 // Envoi via Resend (RESEND_API_KEY, RESEND_FROM_ADDRESS). NON TESTÉE EN RÉEL au 28/09 (supabase functions deploy project-notify).
 // E-mails bilingues (11/12) : on ne connaît pas la langue d'une personne invitée (souvent sans compte) ; chaque e-mail porte
 // le texte en français puis en anglais, un seul bouton. Couleurs de la charte (bleu), plus d'orange.
@@ -72,6 +73,31 @@ function composeRecap(r: Recap) {
   return { subject, html, text };
 }
 
+// Envoie les récapitulatifs dus (appelé par la tâche programmée). Un e-mail par destinataire et par Projet.
+// deno-lint-ignore no-explicit-any
+async function sendDueRecaps(adminClient: any) {
+  const { data: claims, error } = await adminClient.rpc('claim_due_project_note_emails');
+  if (error) { console.error('project-notify: recap-due', error); return { ok: false, error: 'Récapitulatif impossible.' }; }
+  const apiKey = Deno.env.get('RESEND_API_KEY');
+  const fromAddress = Deno.env.get('RESEND_FROM_ADDRESS');
+  let sent = 0;
+  for (const r of (claims || []) as Recap[]) {
+    const release = () => adminClient.rpc('release_project_note_emails', { p_ids: r.notices.map(n => n.id) });
+    const { data: who } = await adminClient.auth.admin.getUserById(r.profileId);
+    const to = who?.user?.email;
+    if (!to || !apiKey || !fromAddress) { await release(); continue; }
+    const mail = composeRecap(r);
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: fromAddress, to, subject: mail.subject, html: mail.html, text: mail.text }),
+    }).catch(() => null);
+    if (!res || !res.ok) { await release(); continue; }
+    sent++;
+  }
+  return { ok: true, sent };
+}
+
 Deno.serve(async (req) => {
   const corsHeaders = corsHeadersFor(req);
   const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
@@ -80,11 +106,20 @@ Deno.serve(async (req) => {
     const authHeader = req.headers.get('Authorization') || '';
     if (!authHeader) return json({ error: 'Non authentifié.' }, 401);
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const body = await req.json().catch(() => ({}));
+    if (body.action === 'recap-due') {
+      // Tâche programmée seulement : son code dédié (x-cron-secret) ou la clé service_role, comparés à temps constant.
+      const same = (a: string, b: string) => { if (a.length < 32 || a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
+      const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
+      if (!same(Deno.env.get('CRON_SECRET') || '', req.headers.get('x-cron-secret') || '') && !same(serviceKey, authHeader.replace(/^Bearer\s+/i, ''))) {
+        return json({ error: 'Non autorisé.' }, 403);
+      }
+      return json(await sendDueRecaps(createClient(supabaseUrl, serviceKey)));
+    }
     const callerClient = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: authHeader } } });
     const { data: callerData, error: callerError } = await callerClient.auth.getUser(authHeader.replace(/^Bearer\s+/i, ''));
     if (callerError || !callerData.user) return json({ error: 'Jeton invalide.' }, 401);
     const adminClient = createClient(supabaseUrl, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-    const body = await req.json().catch(() => ({}));
     const me = callerData.user.email || 'Un membre';
 
     if (body.action === 'invite') {
@@ -122,32 +157,7 @@ Deno.serve(async (req) => {
         { fr: 'Ouvrir le Projet', en: 'Open the Project' }, link, me);
       return sent.ok ? json({ ok: true }) : json({ error: sent.error }, 502);
     }
-    if (body.action === 'recap') {
-      const projectId = typeof body.projectId === 'string' ? body.projectId : '';
-      const { data: project, error } = await callerClient.rpc('get_project', { p_project_id: projectId });
-      if (error || !project) return json({ error: 'Projet introuvable.' }, 404); // l'appelant doit être membre
-      const { data: claims, error: claimError } = await adminClient.rpc('claim_project_note_emails', { p_project_id: projectId, p_caller: callerData.user.id, p_leaving: !!body.leaving });
-      if (claimError) { console.error('project-notify: recap', claimError); return json({ error: 'Récapitulatif impossible.' }, 500); }
-      const apiKey = Deno.env.get('RESEND_API_KEY');
-      const fromAddress = Deno.env.get('RESEND_FROM_ADDRESS');
-      let sent = 0;
-      for (const r of (claims || []) as Recap[]) {
-        const release = () => adminClient.rpc('release_project_note_emails', { p_ids: r.notices.map(n => n.id) });
-        const { data: who } = await adminClient.auth.admin.getUserById(r.profileId);
-        const to = who?.user?.email;
-        if (!to || !apiKey || !fromAddress) { await release(); continue; }
-        const mail = composeRecap(r);
-        const res = await fetch('https://api.resend.com/emails', {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ from: fromAddress, to, subject: mail.subject, html: mail.html, text: mail.text }),
-        }).catch(() => null);
-        if (!res || !res.ok) { await release(); continue; }
-        sent++;
-      }
-      return json({ ok: true, sent });
-    }
-    return json({ error: 'Action inconnue (invite, annotation ou recap).' }, 400);
+    return json({ error: 'Action inconnue (invite ou annotation).' }, 400);
   } catch (e) {
     console.error('project-notify:', e);
     return json({ error: 'Erreur interne. Réessaie dans un instant.' }, 500);
