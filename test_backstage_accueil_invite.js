@@ -37,6 +37,11 @@ const { loadBackstage } = require('./scripts/test-harness.js');
   ev('invitedTourActive = false');
   check('visite ordinaire (sans invitation en cours) : aussi les trois bulles d’introduction, fin habituelle', (() => { ev('startBackstageTour()'); const k = ev('guide ? guide.steps.map(s => s.titleKey) : []'); const l = ev('guide ? guide.steps[guide.steps.length - 1].titleKey : ""'); ev('closeBackstageTour()'); return k[0] === 'tourPitchLibraryTitle' && l !== 'invitedEndTitle'; })());
 
+  ev("myFlags = new Proxy({}, { get: (t, k) => k !== 'home_dashboard' && k !== 'in_app_tour' })");
+  check('feu vert in_app_tour fermé : seulement « Retourner au Projet », pas de visite', (() => { const st = ev('invitedOfferStep()'); return st.choices.map(c => c.action).join() === 'invited-back'; })());
+  ev("invitedChoice('invited-tour')");
+  check('… et le choix « visite » ne lance rien', ev('invitedTourActive') === false);
+
   if (failures) { console.log(`\n${failures} échec(s)`); process.exit(1); }
   console.log('\nTout est OK');
   process.exit(0);

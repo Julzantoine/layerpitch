@@ -1608,13 +1608,14 @@ function invitedBackUrl() { const p = invitedProject(); return p ? './projet.htm
 function invitedOfferStep() {
   const p = invitedProject();
   return { titleKey: 'invitedOfferTitle', textKey: 'invitedOfferText', vars: { title: p ? p.title : '' },
-    choices: [{ labelKey: 'invitedOfferTour', action: 'invited-tour' }, { labelKey: 'invitedBack', action: 'invited-back' }] };
+    // Visite proposée seulement si son feu vert est ouvert pour ce compte (aucun contournement par ce parcours).
+    choices: (flagOpen('in_app_tour') ? [{ labelKey: 'invitedOfferTour', action: 'invited-tour' }] : []).concat([{ labelKey: 'invitedBack', action: 'invited-back' }]) };
 }
 function invitedTourEndStep() {
   return { titleKey: 'invitedEndTitle', textKey: 'invitedEndText', choices: [{ labelKey: 'invitedBack', action: 'invited-back' }, { labelKey: 'invitedStay', action: 'invited-stay' }] };
 }
 function invitedChoice(action) {
-  if (action === 'invited-tour') { invitedTourActive = true; setTimeout(startBackstageTour, 300); }
+  if (action === 'invited-tour' && flagOpen('in_app_tour')) { invitedTourActive = true; setTimeout(startBackstageTour, 300); }
   else if (action === 'invited-back') window.location.href = invitedBackUrl();
 }
 function invitedAfterClose() {
