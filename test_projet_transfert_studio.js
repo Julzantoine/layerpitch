@@ -116,6 +116,65 @@ const path = require('path');
   check('le quota du compositeur est libéré', await one(`select count(*)::int from public.projects where owner_kind = 'composer' and owner_profile_id = $1`, [U(1)]) === 0);
   check('l’activité raconte le transfert', (await q(`select kind from public.project_activity where project_id = $1`, [pid])).map(r => r.kind).join(',').includes('project_transferred'));
 
+  // ---- Corrections du 12/12 (20261212010000) : ancien propriétaire visible et retirable ----
+  const mem = async n => { await as(n); return (await one(`select public.get_project($1)`, [pid])).members; };
+  let ms = await mem(2);
+  check('membres : le compositeur apparaît comme ancien propriétaire, administrateur', ms.some(m => m.source === 'former_owner' && m.profileId === U(1) && m.role === 'admin'));
+  check('membres : la personne qui a reçu n’apparaît plus aussi comme invitée', !ms.some(m => m.source === 'guest' && m.profileId === U(2)));
+  await as(3);
+  check('un simple membre ne peut pas retirer l’ancien propriétaire', /Réservé/.test(await err(`select public.remove_project_former_owner($1)`, [pid])));
+  await as(2);
+  await q(`select public.remove_project_former_owner($1)`, [pid]);
+  check('le studio retire l’ancien propriétaire : il n’a plus aucun rôle (son statut de créateur ne compte plus)', await one(`select public.project_role($1, $2)`, [pid, U(1)]) === null);
+  ms = await mem(2);
+  check('… et il disparaît de la liste', !ms.some(m => m.profileId === U(1)));
+  await q(`update public.projects set former_owner_id = $2 where id = $1`, [pid, U(1)]);
+  await as(1); await q(`select public.remove_project_former_owner($1)`, [pid]);
+  check('l’ancien propriétaire peut aussi partir de lui-même', await one(`select former_owner_id from public.projects where id = $1`, [pid]) === null);
+  await q(`update public.projects set former_owner_id = $2 where id = $1`, [pid, U(1)]);
+  await q(`update public.profiles set deleted_at = now() where id = $1`, [U(1)]);
+  check('ancien propriétaire dont le compte est supprimé : plus administrateur', await one(`select public.project_role($1, $2)`, [pid, U(1)]) === null);
+  await q(`update public.profiles set deleted_at = null where id = $1`, [U(1)]);
+
+  // ---- Copie de démo : jamais transférable, jamais effacée chez quelqu'un d'autre ----
+  await as(1);
+  const pd = await one(`select public.create_project('Démo', '', false)`);
+  const md = await one(`select public.invite_project_member($1, 'chef@x.test')`, [pd]);
+  await as(4); await q(`select public.respond_project_invitation($1, true)`, [md]);
+  await q(`update public.projects set demo_source_id = $1 where id = $2`, [pid, pd]);
+  await as(1);
+  check('copie de démo : on ne peut pas la proposer', /démonstration/.test(await err(`select public.offer_project_transfer($1, $2)`, [pd, U(4)])) && (await one(`select public.project_transfer_state($1)`, [pd])).canOffer === false);
+  await q(`update public.projects set transfer_to = $2 where id = $1`, [pd, U(4)]); // offre faite avant cette correction
+  await as(4);
+  check('copie de démo : une ancienne offre ne peut pas être acceptée', /démonstration/.test(await err(`select public.respond_project_transfer($1, true)`, [pd])));
+  await q(`update public.projects set owner_kind = 'studio', owner_studio_id = $2, owner_profile_id = null, transfer_to = null where id = $1`, [pd, otherStudio]);
+  await as(1);
+  const rm = await one(`select public.remove_my_demo_project()`);
+  check('« Supprimer la démo » n’efface pas une copie qui appartient à un studio', rm.removed === 0 && await one(`select count(*)::int from public.projects where id = $1`, [pd]) === 1);
+  check('« Supprimer la démo » rend la liste des fichiers à effacer', Array.isArray(rm.filePaths));
+  check('mise à jour de la démo : la copie du studio n’est pas visée', /owner_kind = 'composer' and owner_profile_id = v_uid/.test(fs.readFileSync(path.join(__dirname, 'supabase/migrations/20261212010000_project_transfer_fixes.sql'), 'utf-8')));
+
+  // ---- Projet transmis après une suppression de compte ----
+  await as(1);
+  const ph = await one(`select public.create_project('Héritage', '', false)`);
+  const mh = await one(`select public.invite_project_member($1, 'compo2@x.test')`, [ph]);
+  await as(5); await q(`select public.respond_project_invitation($1, true)`, [mh]);
+  await as(1); const mc = await one(`select public.invite_project_member($1, 'chef@x.test')`, [ph]);
+  await as(4); await q(`select public.respond_project_invitation($1, true)`, [mc]);
+  await as(1); await q(`select public.offer_project_transfer($1, $2)`, [ph, U(4)]);
+  // Ce que fait la suppression de compte (20260929070000) : le Projet passe au premier membre actif, sa ligne de membre est retirée.
+  await q(`update public.projects set owner_profile_id = $2 where id = $1`, [ph, U(5)]);
+  await q(`delete from public.project_members where project_id = $1 and profile_id = $2`, [ph, U(5)]);
+  check('héritier : administrateur du Projet reçu', await one(`select public.project_role($1, $2)`, [ph, U(5)]) === 'admin');
+  check('héritier : l’offre de l’ancien propriétaire est tombée', await one(`select transfer_to from public.projects where id = $1`, [ph]) === null);
+  await as(5);
+  check('héritier : la liste des membres le montre comme propriétaire', (await one(`select public.get_project($1)`, [ph])).members.some(m => m.source === 'owner' && m.profileId === U(5)));
+  await q(`update public.feature_flags set released = true where key = 'project_transfer'`);
+  await q(`select public.offer_project_transfer($1, $2)`, [ph, U(4)]);
+  await as(4); await q(`select public.respond_project_transfer($1, true)`, [ph]);
+  check('héritier qui transfère : il reste administrateur (ancien propriétaire)', await one(`select public.project_role($1, $2)`, [ph, U(5)]) === 'admin');
+  await q(`update public.feature_flags set released = false where key = 'project_transfer'`);
+
   // ---- Retirer la personne visée efface l'offre ----
   await as(1);
   const p2 = await one(`select public.create_project('Deux', '', false)`);
@@ -134,6 +193,10 @@ const path = require('path');
   // ---- Page ----
   const page = fs.readFileSync(path.join(__dirname, 'projet.html'), 'utf-8');
   check('page : bloc de transfert sous les Membres', /<div id="transferBox"><\/div>/.test(page) && /async function renderTransfer\(\)/.test(page));
+  check('page : ancien propriétaire retirable (bouton + appel serveur)', /data-former-owner/.test(page) && /PJ\.removeFormerOwner\(projectId\)/.test(page) && /remove_project_former_owner/.test(fs.readFileSync(path.join(__dirname, 'api/projects.js'), 'utf-8')));
+  const notify = fs.readFileSync(path.join(__dirname, 'supabase/functions/project-notify/index.ts'), 'utf-8');
+  check('e-mail d’invitation raté : aucun lien renvoyé à l’administrateur', !/json\(\{[^}]*actionLink/.test(notify) && !/r\.actionLink|data\.actionLink/.test(page));
+  check('« Supprimer la démo » efface aussi les fichiers déposés', /async removeDemoCopy\(\)[\s\S]{0,200}eraseStoredFile/.test(fs.readFileSync(path.join(__dirname, 'api/projects.js'), 'utf-8')));
   const I = {}; const vm = require('vm'); const ctx = { window: {} }; vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(__dirname, 'layerpitch-i18n.js'), 'utf-8'), ctx);
   const keys = [...new Set([...page.matchAll(/tr\('(transfer\w+)'/g)].map(m => m[1]))];

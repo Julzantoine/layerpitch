@@ -29,7 +29,13 @@
     // Projet de démonstration copié dans le compte (18/11, migration 20261118020000) : ajout automatique une seule fois (le serveur décide :
     // feu vert, accueil terminé, déjà fait), suppression en un clic de toutes les copies. { seeded, projectId } / { removed }.
     seedDemoCopy: asStudio => rpc('seed_my_demo_project', { p_as_studio: !!asStudio }),
-    removeDemoCopy: () => rpc('remove_my_demo_project'),
+    // Les fichiers déposés dans les copies supprimées sont effacés du stockage, comme pour delete_project (12/12).
+    async removeDemoCopy() {
+      const r = await rpc('remove_my_demo_project');
+      if (r.error) return r;
+      for (const path of (r.data && r.data.filePaths) || []) await P.eraseStoredFile(path);
+      return r;
+    },
     // Publier une version de la démo aux copies des testeurs (admin, 19/11, migration 20261119010000) : { projectId, version }.
     publishDemoUpdate: () => rpc('publish_demo_update'),
     // Carte de niveau (6/10, migration 20261006020000) : plusieurs cartes par Projet, une carte = un document JSON.
@@ -93,10 +99,12 @@
       const r = await rpc('invite_project_member', { p_project_id: id, p_email: email });
       if (r.error) return r;
       const mail = await invoke('project-notify', { action: 'invite', memberId: r.data, redirectTo });
-      return { data: r.data, error: null, emailError: mail.error, actionLink: mail.data && mail.data.actionLink };
+      return { data: r.data, error: null, emailError: mail.error };
     },
     resendInvite: (memberId, redirectTo) => invoke('project-notify', { action: 'invite', memberId, redirectTo }),
     removeMember: memberId => rpc('remove_project_member', { p_member_id: memberId }),
+    // Ancien propriétaire d'un Projet transféré à un studio (12/12, migration 20261212010000).
+    removeFormerOwner: id => rpc('remove_project_former_owner', { p_project_id: id }),
     myInvitations: () => rpc('my_project_invitations'),
     respondInvitation: (memberId, accept) => rpc('respond_project_invitation', { p_member_id: memberId, p_accept: !!accept }),
     // Transfert d'un Projet de compositeur à un studio (11/12) : proposé par le compositeur propriétaire, accepté par la personne.
