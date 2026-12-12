@@ -53,7 +53,7 @@ Deno.serve(async (req) => {
 
     const apiKey = Deno.env.get('RESEND_API_KEY');
     const fromAddress = Deno.env.get('RESEND_FROM_ADDRESS');
-    if (!apiKey || !fromAddress) return json({ error: 'Secrets Resend non configurés.', actionLink }, 502);
+    if (!apiKey || !fromAddress) return json({ error: 'Secrets Resend non configurés.' }, 502); // jamais de lien renvoyé (12/12) : pour un compte existant, c'est un lien de connexion à ce compte
     const inviter = callerData.user.email || 'Un studio';
     const intro = `${inviter} t'invite à rejoindre son équipe studio sur LayerPitch : bibliothèque de musiques et de Sfx, packs custom et Projets partagés.`;
     const res = await fetch('https://api.resend.com/emails', {
@@ -66,7 +66,7 @@ Deno.serve(async (req) => {
         text: [intro, '', 'Voir l\'invitation :', actionLink].join('\n'),
       }),
     }).catch(() => null);
-    if (!res || !res.ok) return json({ error: 'L\'e-mail n\'est pas parti.', actionLink }, 502);
+    if (!res || !res.ok) return json({ error: 'L\'e-mail n\'est pas parti.' }, 502); // jamais de lien renvoyé (12/12) : pour un compte existant, c'est un lien de connexion à ce compte
     return json({ ok: true });
   } catch (e) {
     console.error('invite-team-member:', e);

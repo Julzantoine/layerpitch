@@ -134,6 +134,8 @@ const path = require('path');
   await q(`update public.projects set former_owner_id = $2 where id = $1`, [pid, U(1)]);
   await q(`update public.profiles set deleted_at = now() where id = $1`, [U(1)]);
   check('ancien propriétaire dont le compte est supprimé : plus administrateur', await one(`select public.project_role($1, $2)`, [pid, U(1)]) === null);
+  await as(2);
+  check('… et il n’est plus affiché dans les membres', !(await one(`select public.get_project($1)`, [pid])).members.some(m => m.source === 'former_owner'));
   await q(`update public.profiles set deleted_at = null where id = $1`, [U(1)]);
 
   // ---- Copie de démo : jamais transférable, jamais effacée chez quelqu'un d'autre ----
@@ -196,6 +198,8 @@ const path = require('path');
   check('page : ancien propriétaire retirable (bouton + appel serveur)', /data-former-owner/.test(page) && /PJ\.removeFormerOwner\(projectId\)/.test(page) && /remove_project_former_owner/.test(fs.readFileSync(path.join(__dirname, 'api/projects.js'), 'utf-8')));
   const notify = fs.readFileSync(path.join(__dirname, 'supabase/functions/project-notify/index.ts'), 'utf-8');
   check('e-mail d’invitation raté : aucun lien renvoyé à l’administrateur', !/json\(\{[^}]*actionLink/.test(notify) && !/r\.actionLink|data\.actionLink/.test(page));
+  check('… ni par les invitations d’équipe, d’album et d’ayants droit', ['invite-team-member', 'invite-album-contributor', 'invite-rights-holder']
+    .every(f => !/json\(\{[^}]*actionLink/.test(fs.readFileSync(path.join(__dirname, 'supabase/functions', f, 'index.ts'), 'utf-8'))));
   check('« Supprimer la démo » efface aussi les fichiers déposés', /async removeDemoCopy\(\)[\s\S]{0,200}eraseStoredFile/.test(fs.readFileSync(path.join(__dirname, 'api/projects.js'), 'utf-8')));
   const I = {}; const vm = require('vm'); const ctx = { window: {} }; vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(__dirname, 'layerpitch-i18n.js'), 'utf-8'), ctx);

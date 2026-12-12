@@ -13,11 +13,12 @@
 alter table public.projects add column if not exists former_owner_id uuid references public.profiles(id) on delete set null;
 comment on column public.projects.former_owner_id is 'Compositeur qui a transféré ce Projet à son studio actuel (12/12) : co-administrateur tant que le studio ne le retire pas.';
 
--- Rattrapage : Projets de studio dont le créateur n'est pas du côté du studio = Projets transférés.
+-- Rattrapage : seulement les Projets réellement transférés (ligne d'activité écrite par respond_project_transfer depuis 20261211030000).
+-- Le compositeur qui a donné le Projet en était le propriétaire ; avant cette migration, c'était toujours son créateur.
 update public.projects p set former_owner_id = p.created_by
 where p.owner_kind = 'studio' and p.former_owner_id is null and p.created_by is not null
-  and not exists (select 1 from public.studio_profiles sp where sp.id = p.owner_studio_id and sp.profile_id = p.created_by)
-  and public.account_studio_id(p.created_by) is distinct from p.owner_studio_id;
+  and exists (select 1 from public.project_activity a where a.project_id = p.id and a.kind = 'project_transferred')
+  and not exists (select 1 from public.studio_profiles sp where sp.id = p.owner_studio_id and sp.profile_id = p.created_by);
 
 create or replace function public.project_role(p_project_id uuid, p_profile_id uuid)
 returns text
@@ -71,7 +72,7 @@ begin
         -- Ancien propriétaire (transfert vers un studio, 12/12) : co-administrateur, visible et retirable (remove_project_former_owner).
         select jsonb_build_object('profileId', p.former_owner_id, 'email', (select u.email from auth.users u where u.id = p.former_owner_id),
                'status', 'active', 'source', 'former_owner', 'role', 'admin', 'me', p.former_owner_id = auth.uid())
-        where p.owner_kind = 'studio' and p.former_owner_id is not null
+        where p.owner_kind = 'studio' and p.former_owner_id is not null and public.project_role(p.id, p.former_owner_id) = 'admin'
         union all
         select jsonb_build_object('id', m.id, 'profileId', m.profile_id, 'email', m.email, 'status', m.status, 'source', 'guest',
                'role', case when m.status = 'active' then 'member' end, 'me', m.profile_id = auth.uid())
