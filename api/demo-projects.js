@@ -220,7 +220,7 @@
         const dup = p.url && assets.find(a => a.url === p.url);
         if (dup) { if (pin && !moodboard.includes(dup.id)) moodboard.push(dup.id); return ok({ id: dup.id, existed: true }); }
         const f = p.fileId ? files[p.fileId] : null;
-        const a = { id: nid('a'), kind: p.kind, origin: ['external', 'own', 'layerpitch'].includes(p.origin) ? p.origin : 'own', // comme le vrai serveur title: p.title || '', body: p.body || '', url: p.url || null, fileId: p.fileId || null,
+        const a = { id: nid('a'), kind: p.kind, origin: ['external', 'own', 'layerpitch'].includes(p.origin) ? p.origin : 'own', /* comme le vrai serveur */ title: p.title || '', body: p.body || '', url: p.url || null, fileId: p.fileId || null,
           fileName: f && f.name, fileSize: f && f.size, mimeType: f && f.type, trackId: p.trackId || null, packId: p.packId || null, albumId: p.albumId || null,
           createdAt: now(), authorEmail: ME.email, preview: null };
         assets.push(a); if (pin) moodboard.push(a.id); activity('asset_added', { kind: a.kind, title: a.title });

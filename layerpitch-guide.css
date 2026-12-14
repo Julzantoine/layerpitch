@@ -29,6 +29,10 @@
 .tour-chip-name { overflow-wrap: anywhere; }
 .tour-chip-ghost { position: fixed; z-index: 10000; pointer-events: none; margin: 0; max-width: 320px; box-shadow: 0 8px 20px rgba(20,22,28,0.3); background: var(--bg); }
 .tour-sample-hint { font-size: 11.5px; color: var(--text-dim); margin: 0 0 8px; }
+/* Visite d'un Projet : onglet vide -> schéma du projet de démo et lien (12/12). */
+.tour-empty-note { font-size: 12.5px; color: var(--text-dim); margin: 8px 0 6px; }
+.tour-demo-link { font-size: 13px; color: var(--accent); font-weight: 600; text-decoration: none; }
+.tour-demo-link:hover { text-decoration: underline; }
 .tour-spot.tour-spot-hot { outline-width: 4px; }
 .tour-sample-use { margin: 0 0 16px; }
 /* Flèche indiquant une mesure sur la timeline (étape « points de boucle » de la leçon 1). */
