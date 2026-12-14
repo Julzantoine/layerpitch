@@ -164,6 +164,9 @@
     // Notes de morceau (11/12) : la fonction est-elle ouverte dans ce Projet (pour moi OU pour son créateur) ? Base sans la
     // migration 20261211070000 : non.
     trackNotesOpen: async id => { const r = await rpc('project_track_notes_open', { p_project_id: id }); return r.data === true; },
+    // Onglet Musique (12/12, feu vert project_music_import) : ajout groupé, import d'un AdReel ou d'un pack.
+    musicImportOpen: async id => { const r = await rpc('project_music_import_open', { p_project_id: id }); return r.data === true; },
+    importablePacks: id => rpc('project_importable_packs', { p_project_id: id }),
     resolve: (annotationId, resolved) => rpc('resolve_project_annotation', { p_annotation_id: annotationId, p_resolved: !!resolved }),
     deleteAnnotation: annotationId => rpc('delete_project_annotation', { p_annotation_id: annotationId }),
     // Musique
