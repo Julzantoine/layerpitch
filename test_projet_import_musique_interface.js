@@ -1,6 +1,7 @@
 // Onglet Musique — « Ajouter de la musique » (12/12, feu vert project_music_import) : interface de projet.html. Caché feu vert
 // fermé ; import d'un AdReel (sa liste + ses blocs Morceaux, seulement mes morceaux, sans doublon) ; import d'un pack (liste
 // donnée par le serveur) ; cases à cocher parmi mes morceaux pas encore dans le Projet ; bilan affiché.
+// 15/12 : un admin voit désormais la page en 4 blocs (test_projet_musique_blocs.js) ; ici, l'ancienne page, celle des autres comptes.
 // La page tourne dans jsdom avec une fausse couche d'accès (LayerPitchProjects) qui garde l'état en mémoire.
 const fs = require('fs'), path = require('path');
 const { JSDOM } = require('jsdom');
@@ -65,13 +66,13 @@ const { JSDOM } = require('jsdom');
   const adds = c => c.calls.filter(x => x[0] === 'add').map(x => x[1]);
 
   // ---- Feu vert fermé
-  let c = await boot(false, true);
+  let c = await boot(false, false);
   await tab(c, 'music');
   check('feu vert fermé : pas de bloc « Ajouter de la musique »', !/Ajouter de la musique/.test(c.d.getElementById('panel').textContent));
   check('feu vert fermé : la liste des packs n\'est pas demandée', !c.calls.some(x => x[0] === 'importablePacks'));
 
   // ---- Ouvert
-  c = await boot(true, true);
+  c = await boot(true, false);
   await tab(c, 'music');
   const panel = () => c.d.getElementById('panel');
   check('bloc « Ajouter de la musique » affiché', /Ajouter de la musique/.test(panel().textContent));
@@ -84,7 +85,6 @@ const { JSDOM } = require('jsdom');
   check('rangés par dossier, ordre du Backstage, dossier vide absent, « Sans dossier » à la fin (dossier disparu compris)',
     JSON.stringify(folders()) === JSON.stringify(['f2:t4+t6', 'f1:t2+t3', ':t5']));
   check('nom du dossier et nombre de morceaux affichés', /Combats \(2\)/.test(c.d.querySelector('[data-folder="f2"]').textContent) && /Sans dossier/.test(c.d.querySelector('[data-folder=""]').textContent));
-  check('admin : mention « en attente de ton feu vert »', /en attente de ton feu vert/.test(panel().textContent));
 
   click(c.w, c.d.getElementById('importReelBtn')); await wait(250);
   check('import AdReel : ses morceaux, dans l\'ordre, sans celui d\'un autre', JSON.stringify(adds(c)) === JSON.stringify(['t1', 't2', 't3']));
@@ -119,7 +119,7 @@ const { JSDOM } = require('jsdom');
   check('reste « Sans dossier » seulement', JSON.stringify(folders()) === JSON.stringify([':t5']));
 
   // Recherche (plus de 8 morceaux) : cache les morceaux et les dossiers sans résultat ; la case du dossier ne coche que les visibles.
-  c = await boot(true, true, [1, 2, 3, 4].map(i => ({ id: 'n' + i, title: 'Niveau ' + i, folderId: 'f1' })));
+  c = await boot(true, false, [1, 2, 3, 4].map(i => ({ id: 'n' + i, title: 'Niveau ' + i, folderId: 'f1' })));
   await tab(c, 'music');
   c.d.getElementById('addTracksBox').open = true;
   const f = c.d.getElementById('addTracksFilter');

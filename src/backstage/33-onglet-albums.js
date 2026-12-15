@@ -761,4 +761,9 @@ fillAppearanceFields();
 
 
 // Arrivée depuis une invitation acceptée (invitation.html) : ouvre directement l'onglet Albums.
-if (new URLSearchParams(location.search).get('tab') === 'albums') { switchTab('albums'); loadAlbums(); }
+// &album=<id> (onglet Musique d'un Projet, 15/12 : « Modifier » / « Créer un album ») : cet album-là est affiché.
+if (new URLSearchParams(location.search).get('tab') === 'albums') {
+  const wanted = new URLSearchParams(location.search).get('album');
+  if (wanted) { try { localStorage.setItem('layerpitch_last_album', wanted); } catch (e) { /* stockage indisponible */ } }
+  switchTab('albums'); loadAlbums();
+}
