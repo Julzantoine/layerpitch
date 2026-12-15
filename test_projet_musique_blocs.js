@@ -49,7 +49,7 @@ const { JSDOM } = require('jsdom');
     w.LayerPitchAuth = { getSession: () => Promise.resolve({ session: { user: { id: 'u1', email: 'me@x.test' } } }), getMyComposerId: () => Promise.resolve({ composerId: 'c1' }), onAuthStateChange: cb => setTimeout(() => cb('INITIAL_SESSION'), 0) };
     w.LayerPitchNotify = { confirm: () => Promise.resolve(true), error: m => toasts.push(['error', m]), info: m => toasts.push(['info', m]) };
     w.LayerPitchSupabaseClient = { getClient: () => ({ rpc: name => Promise.resolve({ data: name === 'is_admin' ? !!admin : null }), channel: () => ({ on() { return this; }, subscribe() {}, track() {}, presenceState: () => ({}), send() {} }) }) };
-    w.LayerPitchTracks = { listTracksByIds: () => Promise.resolve({ tracks: [] }), listTracks: () => Promise.resolve({ tracks: [{ id: 't1', title: 'Thème principal' }] }), listTrackFolders: () => Promise.resolve({ folders: [] }) };
+    w.LayerPitchTracks = { listTracksByIds: () => Promise.resolve({ tracks: [] }), listTracks: () => Promise.resolve({ tracks: [{ id: 't1', title: 'Thème principal' }, { id: 't2', title: 'Forêt' }] }), listTrackFolders: () => Promise.resolve({ folders: [] }) };
     w.LayerPitchSfx = { listSfx: () => Promise.resolve({ sfx: [{ id: 's1', title: 'Porte qui grince' }, { id: 's3', title: 'Pas', folderId: 'sf1' }] }),
       listSfxFolders: () => Promise.resolve({ folders: [{ id: 'sf1', label: 'Bruitages' }] }), listSfxByIds: () => Promise.resolve({ sfx: [] }) };
     w.LayerPitchPacks = { listPacks: () => Promise.resolve({ packs: [] }) };
@@ -88,6 +88,21 @@ const { JSDOM } = require('jsdom');
   // Notes d'un morceau
   click(c.w, block(c, 'music').querySelector('[data-mbnotes="a0"]')); await wait(100);
   check('notes du morceau ouvertes', c.calls.some(x => x[0] === 'annotations' && x[1] === 'a0') && !block(c, 'music').querySelector('[data-asset="a0"] [data-role="notes"]').hidden);
+
+  click(c.w, block(c, 'music').querySelector('[data-mbnotes="a0"]')); await wait(100);
+  check('notes repliées au 2e clic', block(c, 'music').querySelector('[data-asset="a0"] [data-role="notes"]').hidden);
+  check('règle de style : une zone de notes cachée ne s\'affiche pas', /\.notes\[hidden\] \{ display: none; \}/.test(html));
+
+  // « + Ajouter » : un seul bouton, puis le choix de la source
+  const fold = block(c, 'music').querySelector('[data-mbadd="music"]');
+  check('Musique : un seul bouton « + Ajouter de la musique », replié', !!fold && !fold.open && /\+ Ajouter de la musique/.test(fold.querySelector('summary').textContent));
+  const srcs = [...fold.querySelectorAll('[data-mbsrc]')].map(b => b.dataset.mbsrc);
+  check('sources proposées : pack et bibliothèque (pas d\'AdReel avec mes morceaux)', JSON.stringify(srcs) === JSON.stringify(['music:pack', 'music:library']));
+  const pane = k => fold.querySelector(`[data-mbpane="music:${k}"]`);
+  check('une seule source visible : pack', !pane('pack').hidden && pane('library').hidden);
+  click(c.w, fold.querySelector('[data-mbsrc="music:library"]')); await wait(50);
+  check('choisir « Depuis ma bibliothèque » : sa liste seule visible', pane('pack').hidden && !pane('library').hidden && fold.querySelector('[data-mbsrc="music:library"]').classList.contains('on'));
+  check('Sfx : bouton « + Ajouter des Sfx » avec pack et bibliothèque', JSON.stringify([...block(c, 'sfx').querySelectorAll('[data-mbsrc]')].map(b => b.dataset.mbsrc)) === JSON.stringify(['sfx:pack', 'sfx:library']));
 
   // Ordre : flèches, retenu pour la personne
   click(c.w, block(c, 'albums').querySelector('[data-mbmove="albums"][data-dir="-1"]')); await wait(100);

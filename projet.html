@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="pageTitle">LayerPitch — Projet</title>
-<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797324170482">
-<link rel="stylesheet" href="layerpitch-guide.css?v=1797324170482">
-<link rel="stylesheet" href="player.css?v=1797324170482">
+<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797328508746">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1797328508746">
+<link rel="stylesheet" href="player.css?v=1797328508746">
 <style>
   :root {
     --bg: #f5f6f8; --bg-card: #ffffff; --border: #e2e2e6;
@@ -222,6 +222,7 @@
   [data-sortable="grid"] > .drop-before::before { top: 0; bottom: 0; left: -8px; width: 3px; }
   [data-sortable="grid"] > .drop-after::after { top: 0; bottom: 0; right: -8px; width: 3px; }
   .notes { border-top: 1px solid var(--border); margin-top: 6px; padding-top: 6px; display: flex; flex-direction: column; gap: 6px; }
+  .notes[hidden] { display: none; } /* sans cela, display:flex l'emporte sur l'attribut hidden (lignes de l'onglet Musique) */
   .note { font-size: 12.5px; }
   .note.resolved { opacity: .55; }
   .note-head { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
@@ -241,6 +242,12 @@
   .mb-head h2 { margin: 0; flex: 1 1 auto; }
   .mb-grip { cursor: grab; color: var(--text-dim); width: 18px; height: 18px; display: inline-flex; }
   .mb-move { display: inline-flex; gap: 4px; }
+  /* Chaque morceau / Sfx : une carte bien séparée (retour du 15/12) */
+  .list-row.mb-row { border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 10px; background: var(--bg); padding: 10px 14px; margin-top: 10px; }
+  .list-row.mb-row .list-main { font-weight: 600; }
+  .list-row.mb-row .list-main .meta { font-weight: 400; }
+  .list-row.mb-row .notes { margin-top: 4px; }
+  .mb-add-body { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
   .mb-block.dragging { opacity: .5; }
   .mb-block.drop-before { box-shadow: 0 -3px 0 var(--accent); }
   .mb-block.drop-after { box-shadow: 0 3px 0 var(--accent); }
@@ -296,43 +303,43 @@ body.lp-ui-simple [data-adv] { display: none !important; }
 .lp-adv-hint { margin: 12px 0 4px; font-size: 11px; opacity: .75; }
 .lp-adv-hint .lp-adv-show { background: none; border: 0; padding: 0; margin-left: 4px; font: inherit; color: #2f80c0; cursor: pointer; text-decoration: underline; }
 </style>
-<link rel="stylesheet" href="layerpitch-logo.css?v=1797324170482">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1797328508746">
 </head>
 <body>
 <div class="page">
   <div class="top"><div class="presence" id="presence" style="margin-left:auto"></div></div>
   <div id="content"></div>
 </div>
-<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797324170482" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="vendor/lib/supabase-js@2.119.0.js?v=1797324170482" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script src="layerpitch-i18n.js?v=1797324170482"></script>
-<script src="layerpitch-notify.js?v=1797324170482"></script>
-<script src="player.js?v=1797324170482"></script>
-<script src="layerpitch-review-state.js?v=1797324170482"></script>
-<script src="api/supabase-client.js?v=1797324170482"></script>
-<script src="api/auth.js?v=1797324170482"></script>
-<script src="layerpitch-appearance.js?v=1797324170482"></script>
-<script src="layerpitch-font-picker.js?v=1797324170482"></script>
-<script src="layerpitch-help.js?v=1797324170482"></script>
-<script src="layerpitch-help-engine.js?v=1797324170482"></script>
-<script src="layerpitch-shell.js?v=1797324170482"></script>
-<script src="api/tracks.js?v=1797324170482"></script>
-<script src="api/packs.js?v=1797324170482"></script>
-<script src="api/albums.js?v=1797324170482"></script>
-<script src="api/studio.js?v=1797324170482"></script>
-<script src="api/adreels.js?v=1797324170482"></script>
-<script src="api/demo-client.js?v=1797324170482"></script>
-<script src="api/demo-projects.js?v=1797324170482"></script>
-<script src="layerpitch-tuto.js?v=1797324170482"></script>
-<script src="layerpitch-guide.js?v=1797324170482"></script>
-<script src="layerpitch-lesson-previews.js?v=1797324170482"></script>
-<script src="projet-lecons.js?v=1797324170482"></script>
-<script src="projet-demo-en.js?v=1797324170482"></script>
-<script src="layerpitch-video-versions.js?v=1797324170482"></script>
-<script src="api/projects.js?v=1797324170482"></script>
-<script src="api/sfx.js?v=1797324170482"></script>
-<script src="projet-carte-audio.js?v=1797324170482"></script>
-<script src="projet-carte.js?v=1797324170482"></script>
+<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797328508746" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
+<script src="vendor/lib/supabase-js@2.119.0.js?v=1797328508746" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+<script src="layerpitch-i18n.js?v=1797328508746"></script>
+<script src="layerpitch-notify.js?v=1797328508746"></script>
+<script src="player.js?v=1797328508746"></script>
+<script src="layerpitch-review-state.js?v=1797328508746"></script>
+<script src="api/supabase-client.js?v=1797328508746"></script>
+<script src="api/auth.js?v=1797328508746"></script>
+<script src="layerpitch-appearance.js?v=1797328508746"></script>
+<script src="layerpitch-font-picker.js?v=1797328508746"></script>
+<script src="layerpitch-help.js?v=1797328508746"></script>
+<script src="layerpitch-help-engine.js?v=1797328508746"></script>
+<script src="layerpitch-shell.js?v=1797328508746"></script>
+<script src="api/tracks.js?v=1797328508746"></script>
+<script src="api/packs.js?v=1797328508746"></script>
+<script src="api/albums.js?v=1797328508746"></script>
+<script src="api/studio.js?v=1797328508746"></script>
+<script src="api/adreels.js?v=1797328508746"></script>
+<script src="api/demo-client.js?v=1797328508746"></script>
+<script src="api/demo-projects.js?v=1797328508746"></script>
+<script src="layerpitch-tuto.js?v=1797328508746"></script>
+<script src="layerpitch-guide.js?v=1797328508746"></script>
+<script src="layerpitch-lesson-previews.js?v=1797328508746"></script>
+<script src="projet-lecons.js?v=1797328508746"></script>
+<script src="projet-demo-en.js?v=1797328508746"></script>
+<script src="layerpitch-video-versions.js?v=1797328508746"></script>
+<script src="api/projects.js?v=1797328508746"></script>
+<script src="api/sfx.js?v=1797328508746"></script>
+<script src="projet-carte-audio.js?v=1797328508746"></script>
+<script src="projet-carte.js?v=1797328508746"></script>
 <script>
 const shellTr = k => (window.LayerPitchShell ? window.LayerPitchShell.tr(k) : k); // libellés de la barre commune
 // projet.html — espace de travail d'un Projet (chantier profils et permissions, étape 5, 28/09 ; cadrage du 11/09 et D35-D39).
@@ -2704,20 +2711,32 @@ async function renderMusicBlocks(panel) {
   const packsWithSfx = (S.importPacks || []).filter(k => (k.sfxIds || []).length);
   const msg = id => `<div class="msg" id="${id}"></div>`;
 
-  const musicAdd = `<div class="add-music" style="margin-top:14px"><h3 style="margin:0 0 6px;font-size:14px">${esc(tr('addMusicTitle'))}</h3>
-    ${importReels.length ? `<label for="mbReel">${esc(tr('importFromAdReel'))}</label><div class="bar"><select id="mbReel" style="flex:1 1 200px">${importReels.map(ar => `<option value="${esc(ar.id)}">${esc(ar.label || ar.id)} (${esc(tr('addTrackCount', { n: adReelTrackIds(ar).filter(id => myTrackIds.has(id)).length }))})</option>`).join('')}</select><button class="btn" id="mbReelBtn" type="button">${esc(tr('importAdReelBtn'))}</button></div>` : ''}
-    ${packsWithTracks.length ? `<label for="mbPack">${esc(tr('importFromPack'))}</label><div class="bar"><select id="mbPack" style="flex:1 1 200px">${packsWithTracks.map(k => `<option value="${esc(k.id)}">${esc(k.title || k.id)} · ${esc(tr('packSource_' + k.source))} (${esc(tr('addTrackCount', { n: k.trackIds.length }))})</option>`).join('')}</select><button class="btn" id="mbPackBtn" type="button">${esc(tr('importAdReelBtn'))}</button></div><p class="hint">${esc(tr('importPackHint'))}</p>` : ''}
-    ${addableTracks.length ? pickListHtml('mbTracks', tr('addMyTracks', { n: addableTracks.length }), addableTracks, S.myTrackFolders, tr('addTracksFilter'), n => n ? tr('addTracksBtnN', { n }) : tr('addTracksBtn'), S.addTracksOpen) : ''}
-    ${S.myPacks.length ? `<label for="mbShare">${esc(tr('mb_sharePackTitle'))}</label><div class="bar"><select id="mbShare" style="flex:1 1 200px">${S.myPacks.map(p => `<option value="${esc(p.id)}">${esc(p.title)}</option>`).join('')}</select>
-      <button class="btn" data-mbshare="share" type="button">${esc(tr('sharePack'))}</button>${studioProject ? `<button class="btn" data-mbshare="offer" type="button" title="${esc(tr('offerHelp'))}">${esc(tr('offerPack'))}</button>` : ''}</div><p class="hint">${esc(tr('mb_sharePackHint'))}</p>` : ''}
-    ${shared.length ? `<div class="meta" style="margin-top:8px">${esc(tr('mb_sharedPacks'))} :</div>${shared.map(p => `<div class="list-row"><div class="list-main">📦 ${esc(p.title)} <span class="pill">${esc(tr('mode_' + p.mode))}</span> <span class="meta">· ${esc(tr('sharedBy', { email: p.sharedByEmail || '' }))}</span></div>
-      ${p.mode === 'share' && (p.mine || S.project.role === 'admin') ? `<button class="btn" type="button" data-unshare="${esc(p.packId)}">${esc(tr('unshare'))}</button>` : ''}</div>`).join('')}` : ''}
-    <p class="hint">${esc(tr('addMusicAdminHint'))}</p>${msg('mbMusicMsg')}</div>`;
+  // « + Ajouter » : un seul bouton, puis le choix de la source (retour du 15/12) ; une seule source visible à la fois, sans redessiner
+  // la page (les lecteurs continuent de jouer). Ouvert / source retenus le temps de la page.
+  S.mbAddOpen = S.mbAddOpen || {}; S.mbSrc = S.mbSrc || {};
+  const addFold = (block, label, sources) => {
+    const avail = sources.filter(x => x.html);
+    if (!avail.length) return '';
+    const cur = avail.some(x => x.key === S.mbSrc[block]) ? S.mbSrc[block] : avail[0].key;
+    return `<details class="add-fold mb-add" data-mbadd="${block}" style="margin:14px 0 0"${S.mbAddOpen[block] ? ' open' : ''}><summary>+ ${esc(label)}</summary>
+      <div class="mb-add-body"><div class="bar" role="group" aria-label="${esc(label)}">${avail.map(x => `<button class="chip-btn${x.key === cur ? ' on' : ''}" type="button" data-mbsrc="${block}:${x.key}" aria-pressed="${x.key === cur}">${esc(x.label)}</button>`).join('')}</div>
+      ${avail.map(x => `<div class="mb-src" data-mbpane="${block}:${x.key}"${x.key === cur ? '' : ' hidden'}>${x.html}</div>`).join('')}</div></details>`;
+  };
+  const musicAdd = addFold('music', tr('addMusicTitle'), [
+    { key: 'pack', label: tr('mb_src_pack'), html: (packsWithTracks.length || S.myPacks.length || shared.length) ? `
+      ${packsWithTracks.length ? `<label for="mbPack">${esc(tr('importFromPack'))}</label><div class="bar"><select id="mbPack" style="flex:1 1 200px">${packsWithTracks.map(k => `<option value="${esc(k.id)}">${esc(k.title || k.id)} · ${esc(tr('packSource_' + k.source))} (${esc(tr('addTrackCount', { n: k.trackIds.length }))})</option>`).join('')}</select><button class="btn" id="mbPackBtn" type="button">${esc(tr('importAdReelBtn'))}</button></div><p class="hint">${esc(tr('importPackHint'))}</p>` : ''}
+      ${S.myPacks.length ? `<label for="mbShare">${esc(tr('mb_sharePackTitle'))}</label><div class="bar"><select id="mbShare" style="flex:1 1 200px">${S.myPacks.map(p => `<option value="${esc(p.id)}">${esc(p.title)}</option>`).join('')}</select>
+        <button class="btn" data-mbshare="share" type="button">${esc(tr('sharePack'))}</button>${studioProject ? `<button class="btn" data-mbshare="offer" type="button" title="${esc(tr('offerHelp'))}">${esc(tr('offerPack'))}</button>` : ''}</div><p class="hint">${esc(tr('mb_sharePackHint'))}</p>` : ''}
+      ${shared.length ? `<div class="meta" style="margin-top:8px">${esc(tr('mb_sharedPacks'))} :</div>${shared.map(p => `<div class="list-row"><div class="list-main">📦 ${esc(p.title)} <span class="pill">${esc(tr('mode_' + p.mode))}</span> <span class="meta">· ${esc(tr('sharedBy', { email: p.sharedByEmail || '' }))}</span></div>
+        ${p.mode === 'share' && (p.mine || S.project.role === 'admin') ? `<button class="btn" type="button" data-unshare="${esc(p.packId)}">${esc(tr('unshare'))}</button>` : ''}</div>`).join('')}` : ''}` : '' },
+    { key: 'adreel', label: tr('mb_src_adreel'), html: importReels.length ? `<label for="mbReel">${esc(tr('importFromAdReel'))}</label><div class="bar"><select id="mbReel" style="flex:1 1 200px">${importReels.map(ar => `<option value="${esc(ar.id)}">${esc(ar.label || ar.id)} (${esc(tr('addTrackCount', { n: adReelTrackIds(ar).filter(id => myTrackIds.has(id)).length }))})</option>`).join('')}</select><button class="btn" id="mbReelBtn" type="button">${esc(tr('importAdReelBtn'))}</button></div><p class="hint">${esc(tr('importAdReelHint'))}</p>` : '' },
+    { key: 'library', label: tr('mb_src_library'), html: addableTracks.length ? pickListHtml('mbTracks', tr('addMyTracks', { n: addableTracks.length }), addableTracks, S.myTrackFolders, tr('addTracksFilter'), n => n ? tr('addTracksBtnN', { n }) : tr('addTracksBtn'), true) : '' },
+  ]) + `<p class="hint" style="margin-top:8px">${esc(tr('addMusicAdminHint'))}</p>${msg('mbMusicMsg')}`;
 
-  const sfxAdd = (packsWithSfx.length || addableSfx.length) ? `<div class="add-music" style="margin-top:14px"><h3 style="margin:0 0 6px;font-size:14px">${esc(tr('mb_addSfxTitle'))}</h3>
-    ${packsWithSfx.length ? `<label for="mbSfxPack">${esc(tr('mb_importSfxFromPack'))}</label><div class="bar"><select id="mbSfxPack" style="flex:1 1 200px">${packsWithSfx.map(k => `<option value="${esc(k.id)}">${esc(k.title || k.id)} · ${esc(tr('packSource_' + k.source))} (${esc(tr('mb_sfxCount', { n: k.sfxIds.length }))})</option>`).join('')}</select><button class="btn" id="mbSfxPackBtn" type="button">${esc(tr('importAdReelBtn'))}</button></div>` : ''}
-    ${addableSfx.length ? pickListHtml('mbSfxList', tr('mb_addMySfx', { n: addableSfx.length }), addableSfx, S.mySfxFolders, tr('mb_filterSfx'), n => n ? tr('mb_addSfxBtnN', { n }) : tr('addTracksBtn'), S.addSfxOpen) : ''}
-    ${msg('mbSfxMsg')}</div>` : msg('mbSfxMsg');
+  const sfxAdd = addFold('sfx', tr('mb_addSfxTitle'), [
+    { key: 'pack', label: tr('mb_src_pack'), html: packsWithSfx.length ? `<label for="mbSfxPack">${esc(tr('mb_importSfxFromPack'))}</label><div class="bar"><select id="mbSfxPack" style="flex:1 1 200px">${packsWithSfx.map(k => `<option value="${esc(k.id)}">${esc(k.title || k.id)} · ${esc(tr('packSource_' + k.source))} (${esc(tr('mb_sfxCount', { n: k.sfxIds.length }))})</option>`).join('')}</select><button class="btn" id="mbSfxPackBtn" type="button">${esc(tr('importAdReelBtn'))}</button></div>` : '' },
+    { key: 'library', label: tr('mb_src_library'), html: addableSfx.length ? pickListHtml('mbSfxList', tr('mb_addMySfx', { n: addableSfx.length }), addableSfx, S.mySfxFolders, tr('mb_filterSfx'), n => n ? tr('mb_addSfxBtnN', { n }) : tr('addTracksBtn'), true) : '' },
+  ]) + msg('mbSfxMsg');
 
   const myAlbumIds = new Set((S.myAlbums || []).map(m => m.id));
   const linkable = (S.myAlbums || []).filter(m => !albums.some(a => a.albumId === m.id));
@@ -2813,6 +2832,12 @@ async function renderMusicBlocks(panel) {
   if ($('mbReelBtn')) $('mbReelBtn').onclick = () => { const ar = (S.myAdReelsAll || []).find(x => x.id === $('mbReel').value); if (ar) addMany('track', adReelTrackIds(ar).filter(id => myTrackIds.has(id)), $('mbReelBtn'), 'mbMusicMsg'); };
   if ($('mbPackBtn')) $('mbPackBtn').onclick = () => { const k = packsWithTracks.find(x => x.id === $('mbPack').value); if (k) addMany('track', k.trackIds, $('mbPackBtn'), 'mbMusicMsg'); };
   if ($('mbSfxPackBtn')) $('mbSfxPackBtn').onclick = () => { const k = packsWithSfx.find(x => x.id === $('mbSfxPack').value); if (k) addMany('sfx', k.sfxIds, $('mbSfxPackBtn'), 'mbSfxMsg'); };
+  panel.querySelectorAll('[data-mbadd]').forEach(d => d.addEventListener('toggle', () => { S.mbAddOpen[d.dataset.mbadd] = d.open; }));
+  panel.querySelectorAll('[data-mbsrc]').forEach(b => b.onclick = () => {
+    const [block, key] = b.dataset.mbsrc.split(':'); S.mbSrc[block] = key;
+    panel.querySelectorAll(`[data-mbsrc^="${block}:"]`).forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+    panel.querySelectorAll(`[data-mbpane^="${block}:"]`).forEach(x => { x.hidden = x.dataset.mbpane !== b.dataset.mbsrc; });
+  });
   wirePickList($('mbTracks'), n => n ? tr('addTracksBtnN', { n }) : tr('addTracksBtn'), (ids, btn) => addMany('track', ids, btn, 'mbMusicMsg'), open => { S.addTracksOpen = open; });
   wirePickList($('mbSfxList'), n => n ? tr('mb_addSfxBtnN', { n }) : tr('addTracksBtn'), (ids, btn) => addMany('sfx', ids, btn, 'mbSfxMsg'), open => { S.addSfxOpen = open; });
   // Partager / offrir un de mes packs : le partage reste (écoute, essai, achat ; ou commande déjà payée), puis ses morceaux et ses Sfx entrent.
