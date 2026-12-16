@@ -782,13 +782,13 @@
         <p class="lp-group-help" hidden>${esc(sectionText(s.help))}</p>
         <div class="lp-group-body">${s.items.map(it => link(it, false) + (it.children && state.active && state.active.startsWith(it.id) ? it.children.map(c => link(c, true)).join('') : '')).join('')}</div></div>`;
     }
-    // En bas : Tutoriels, Faire un retour (formulaire du Backstage), Compte, Tarifs.
+    // En bas : Tutoriels, Faire un retour (formulaire du Backstage), Compte.
+    // Tarifs retiré de la barre le 12/12 (pour l'instant) ; la page tarifs.html reste en place.
     const foot = [{ id: 'tutorials', icon: 'tutorials', href: 'tutoriels.html' },
       ...(ctx.composerId ? [{ id: 'feedback', icon: 'feedback', href: 'layerpitch-backstage.html?feedback=1', label: 'new_feedback' }] : []),
       { id: 'account', icon: 'account', href: 'mon-compte.html', label: 'new_account', children: [
         { id: 'account.profile', href: 'mon-compte.html?section=profile' }, { id: 'account.subscription', href: 'mon-compte.html?section=subscription' },
-        { id: 'account.billing', href: 'mon-compte.html?section=billing' }, { id: 'account.documents', href: 'mon-compte.html?section=documents' }] },
-      { id: 'pricing', icon: 'pricing', href: 'tarifs.html' }];
+        { id: 'account.billing', href: 'mon-compte.html?section=billing' }, { id: 'account.documents', href: 'mon-compte.html?section=documents' }] }];
     html += '<div class="lp-foot-links">';
     for (const it of foot) {
       html += link(it, false);
@@ -836,7 +836,7 @@
           if (it.children && isActive(it.id)) html += it.children.map(c => link(c, true)).join('');
         }
       }
-      html += `<a class="lp-item" href="${esc(withLang('tarifs.html'))}" style="margin-top:6px"${state.active === 'pricing' ? ' aria-current="page"' : ''}>${icon('pricing')}<span>${esc(tr('item_pricing'))}</span></a>`;
+      // Lien Tarifs retiré le 12/12 (pour l'instant).
     }
     if (ctx.isAdmin) html += previewHtml(ctx.preview || {});
     if (window.LayerPitchAppearance) html += `<button type="button" class="lp-ap-btn" id="lpApBtn" title="${esc(tr('appearance'))}">${icon('appearance')}<span>${esc(tr('appearance'))}</span></button>`;
