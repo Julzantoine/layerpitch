@@ -1039,7 +1039,20 @@
     state.active = active || null; state.crumbs = crumbs || []; state.bare = !!bare; state.header = header || null;
     if (hasStoredSession()) { wrap(); renderHeader(); renderCrumbs(); }
     const { session } = await window.LayerPitchAuth.getSession();
-    if (!session) { unwrap(); return null; }
+    if (!session) {
+      unwrap();
+      // Session pas encore prête (jeton expiré en cours de rafraîchissement, retour de veille…) alors que la page, elle,
+      // s'affiche connectée un instant plus tard : on monte la barre dès que la session arrive (16/12, barre absente de
+      // Mon compte chez Jules-Antoine, donc plus de chemin vers le Backstage).
+      if (!state.waitingSession && window.LayerPitchAuth.onAuthStateChange) {
+        state.waitingSession = true;
+        const stop = window.LayerPitchAuth.onAuthStateChange((event, s) => {
+          if (!s || document.querySelector('.lp-shell')) return;
+          state.waitingSession = false; setTimeout(() => { stop(); mount({ active: state.active, crumbs: state.crumbs, bare: state.bare, header: state.header }); }, 0);
+        });
+      }
+      return null;
+    }
     wrap();
     renderHeader();
     state.ctx = await loadContext();
