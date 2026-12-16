@@ -69,6 +69,15 @@
       + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => line(70 + i * 38.75, 22, 70 + i * 38.75, 118, { w: 0.8, dash: true })).join('')
       + `<path d="M186 58 L186 82" stroke="var(--accent)" stroke-width="2" marker-end="url(#lpvArrow)"/><path d="M302 82 L302 58" stroke="var(--accent)" stroke-width="2" marker-end="url(#lpvArrow)"/>`
       + txt(225, 140, t('glEmbrSwitch'))),
+    // Remplacer un fichier (12/12) : la v2 se dépose sur la boucle, l'ancien fichier s'en va, les réglages restent.
+    replace: t => svg(150,
+      rect(20, 20, 250, 104, CARD, { r: 6, stroke: 'var(--border)' }) + txt(32, 38, 'Jazz Hi', { a: 'start', c: 'var(--text)', fs: 10, bold: true })
+      + rect(32, 48, 226, 28, 'var(--accent-soft)', { r: 4 }) + wave(36, 50, 218, 24, 11, OFF)
+      + line(40, 62, 250, 62, { c: WARM, w: 1.6 }) + txt(145, 92, 'Jazz Hi.wav', { c: WARM })
+      + [0, 1, 2].map(i => rect(32 + i * 76, 102, 70, 14, 'var(--accent-soft)', { r: 7 })).join('')
+      + txt(232, 146, t('glReplaceKeep'))
+      + rect(300, 30, 86, 34, 'var(--accent)', { r: 4 }) + txt(343, 51, 'Jazz Hi v2.wav', { c: CARD, fs: 8, bold: true })
+      + `<path d="M300 58 C 285 66, 272 64, 262 62" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#lpvArrow)"/>`),
     additive: t => svg(160,
       [[t('glBass'), 1, 3], [t('glDrums'), 1, 7], [t('glKeys'), 0, 13]].map(([nm, on, sd], i) => {
         const y = 18 + i * 40;

@@ -286,7 +286,88 @@ function checkRecipe(mode, raw, fileNames) {
   }
   return { errors, recipe: errors.length ? null : out };
 }
+// ---- Fiche d'AdReel (13/12) : l'AdReel que l'assistant propose de créer avec le morceau importé ----
+// Même principe que la fiche de réglages : définition unique, contrôle strict (clé inconnue = fiche refusée), refait côté Backstage.
+// Les images viennent du MÊME dossier que les sons ; chaque bloc cite le nom du fichier.
+const ADREEL_BLOCK_TYPES = ['text', 'photo', 'tracks', 'bio', 'testimonials', 'linkpreview'];
+const ADREEL_ONCE = ['tracks', 'bio', 'testimonials', 'linkpreview'];
+const ADREEL_IMAGE_RE = /\.(png|jpe?g|webp)$/i;
+const ADREEL_ALIGNS = ['left', 'center', 'right'];
+function checkAdreelRecipe(raw, imageNames) {
+  const err = [];
+  const fail = (m) => { err.push(m); };
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { errors: ['La fiche d\'AdReel doit être un objet JSON.'], adreel: null };
+  const names = (imageNames || []).map(recipeFileKey);
+  const text = (v, max) => (typeof v === 'string' && v.trim() && v.length <= max ? v.trim() : null);
+  const known = (obj, keys, where) => Object.keys(obj).forEach(k => { if (!keys.includes(k)) fail(where + ' : réglage inconnu « ' + String(k).slice(0, 40) + ' »'); });
+  const image = (v, where) => {
+    const f = typeof v === 'string' ? recipeFileKey(v) : '';
+    if (!names.includes(f)) { fail(where + ' : image inconnue « ' + f.slice(0, 80) + ' » (png, jpg ou webp, dans le dossier)'); return null; }
+    return f;
+  };
+  known(raw, ['name', 'lang', 'copyFrom', 'blocks', 'background'], 'AdReel');
+  const out = {};
+  const name = text(raw.name, 80);
+  if (name === null) fail('name : le nom de l\'AdReel est obligatoire (80 caractères au plus)'); else out.name = name;
+  if (raw.lang !== undefined) { if (['fr', 'en'].includes(raw.lang)) out.lang = raw.lang; else fail('lang : « fr » ou « en »'); }
+  if (raw.copyFrom !== undefined) { if (raw.copyFrom === 'main') out.copyFrom = 'main'; else fail('copyFrom : seul « main » (l\'AdReel principal) est possible'); }
+  const list = Array.isArray(raw.blocks) ? raw.blocks : null;
+  const blocks = [];
+  if (!list || !list.length || list.length > 12) fail('blocks : 1 à 12 blocs, dans l\'ordre de la page');
+  else {
+    const seen = {};
+    list.forEach((b, i) => {
+      const where = 'blocks[' + (i + 1) + ']';
+      if (!b || typeof b !== 'object' || !ADREEL_BLOCK_TYPES.includes(b.type)) { fail(where + ' : type à choisir parmi ' + ADREEL_BLOCK_TYPES.join(', ')); return; }
+      if (ADREEL_ONCE.includes(b.type)) { if (seen[b.type]) fail(where + ' : un seul bloc « ' + b.type + ' » par AdReel'); seen[b.type] = true; }
+      const o = { type: b.type };
+      if (b.type === 'text') {
+        known(b, ['type', 'content', 'title', 'align'], where);
+        const c = text(b.content, 2000); if (c === null) fail(where + ' : « content » est obligatoire (2000 caractères au plus)'); else o.content = c;
+        if (b.title !== undefined) { const t = text(b.title, 80); if (t === null) fail(where + ' : « title » 80 caractères au plus'); else o.title = t; }
+        if (b.align !== undefined) { if (ADREEL_ALIGNS.includes(b.align)) o.align = b.align; else fail(where + ' : « align » : left, center ou right'); }
+      } else if (b.type === 'photo') {
+        known(b, ['type', 'file', 'size', 'align', 'caption'], where);
+        const f = image(b.file, where + ' file'); if (f) o.file = f;
+        if (b.size !== undefined) { if (Number.isInteger(b.size) && b.size >= 20 && b.size <= 100 && b.size % 5 === 0) o.size = b.size; else fail(where + ' : « size » de 20 à 100 par pas de 5 (en %)'); }
+        if (b.align !== undefined) { if (ADREEL_ALIGNS.includes(b.align)) o.align = b.align; else fail(where + ' : « align » : left, center ou right'); }
+        if (b.caption !== undefined) { const c = text(b.caption, 120); if (c === null) fail(where + ' : « caption » 120 caractères au plus'); else o.caption = c; }
+      } else if (b.type === 'linkpreview') {
+        known(b, ['type', 'title', 'description', 'image'], where);
+        const t = text(b.title, 90); if (t === null) fail(where + ' : « title » est obligatoire (90 caractères au plus)'); else o.title = t;
+        if (b.description !== undefined) { const d = text(b.description, 200); if (d === null) fail(where + ' : « description » 200 caractères au plus'); else o.description = d; }
+        if (b.image !== undefined) { const f = image(b.image, where + ' image'); if (f) o.image = f; }
+      } else known(b, ['type'], where);
+      blocks.push(o);
+    });
+    if (!seen.tracks) fail('blocks : il faut un bloc « tracks » (c\'est lui qui montre le morceau importé)');
+    if ((seen.bio || seen.testimonials) && !raw.copyFrom) { /* blocs vides : permis, le récapitulatif le dit */ }
+  }
+  out.blocks = blocks;
+  if (raw.background !== undefined) {
+    const bg = raw.background;
+    if (!bg || typeof bg !== 'object' || Array.isArray(bg)) fail('background : { "file": "image.png", "opacity": 0.15 }');
+    else {
+      known(bg, ['file', 'opacity'], 'background');
+      const f = image(bg.file, 'background file');
+      const o = { };
+      if (f) o.file = f;
+      if (bg.opacity !== undefined) { if (typeof bg.opacity === 'number' && bg.opacity >= 0.05 && bg.opacity <= 1) o.opacity = bg.opacity; else fail('background : « opacity » de 0.05 à 1'); }
+      out.background = o;
+    }
+  }
+  return { errors: err, adreel: err.length ? null : out };
+}
+// Noms des images citées par la fiche (sans doublon) : ce sont les seules qui partent avec les sons.
+function adreelImageFiles(a) {
+  const set = [];
+  const add = f => { if (f && !set.includes(f)) set.push(f); };
+  ((a && a.blocks) || []).forEach(b => { add(b.file); add(b.image); });
+  if (a && a.background) add(a.background.file);
+  return set;
+}
 const engine = {
+  checkAdreelRecipe, adreelImageFiles, ADREEL_IMAGE_RE,
   RECIPE_MODES, recipeFileKey, checkRecipe,
   titleFromFilename, parseAudioFilenameHints, parseIntroBarsHint, titleFromFilenameStrippingHints, guessSequentialRole,
   nameFamilyKey, stripVariantSuffix, stripVariantSuffixLoose, groupFilesByNameFamily, firstFilenameHints,

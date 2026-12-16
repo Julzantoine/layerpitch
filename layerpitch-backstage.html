@@ -11,10 +11,10 @@
      avant tout autre script ; le paramètre est ensuite retiré de l'adresse, pour qu'un rechargement (bouton FR/EN) ne le réimpose pas.
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
-<script src="vendor/lib/WasmMediaEncoder@0.7.0.min.js?v=1797091799814" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1797091799814">
-<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797091799814">
-<link rel="stylesheet" href="layerpitch-logo.css?v=1797091799814">
+<script src="vendor/lib/WasmMediaEncoder@0.7.0.min.js?v=1797457364509" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="layerpitch-guide.css?v=1797457364509">
+<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797457364509">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1797457364509">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -1247,6 +1247,8 @@
 #appAccessPasswordRow[hidden], #appAccessMagicRow[hidden], #appAccessMagicOut[hidden] { display: none !important; }
 
   /* Les bulles guidées (.tour-*) sont dans layerpitch-guide.css, partagé avec les autres pages. */
+  .tutorial-menu-beta { font-size: 12px; line-height: 1.45; color: var(--text-dim); padding: 6px 10px 8px; }
+  .tutorial-menu-beta-link { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
   .tutorial-menu-heading { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-dimmer); padding: 6px 10px 2px; }
   /* Sections du menu (21/10) : le niveau le plus visible sous « Leçons », séparées par un trait ; leçons en retrait, titres moins appuyés. */
   .tutorial-menu-section { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; width: 100%; background: none; border-left: 0; border-right: 0; border-bottom: 0; font: inherit; text-align: left; cursor: pointer; color: inherit; margin-top: 6px; padding: 10px 10px 4px; border-top: 1px solid var(--border); }
@@ -2735,24 +2737,24 @@
 
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
-<script defer src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797091799814" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1797091799814"></script>
-<script src="layerpitch-i18n.js?v=1797091799814"></script>
-<script src="layerpitch-import-engine.js?v=1797091799814"></script>
-<script src="layerpitch-appearance.js?v=1797091799814"></script>
-<script src="layerpitch-font-picker.js?v=1797091799814"></script>
-<script src="layerpitch-album-shared.js?v=1797091799814"></script>
-<script src="layerpitch-album-editor.js?v=1797091799814"></script>
-<script src="layerpitch-shell.js?v=1797091799814"></script>
-<script src="layerpitch-social-icons.js?v=1797091799814"></script>
-<script src="layerpitch-notify.js?v=1797091799814"></script>
-<script src="layerpitch-image-resize.js?v=1797091799814"></script>
-<script src="layerpitch-version-check.js?v=1797091799814"></script>
-<script src="layerpitch-guide.js?v=1797091799814"></script>
-<script src="layerpitch-lesson-previews.js?v=1797091799814"></script>
-<script src="layerpitch-help.js?v=1797091799814"></script>
-<script src="player.js?v=1797091799814"></script>
-<script src="layerpitch-review-state.js?v=1797091799814"></script>
+<script defer src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797457364509" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
+<script src="layerpitch-tuto.js?v=1797457364509"></script>
+<script src="layerpitch-i18n.js?v=1797457364509"></script>
+<script src="layerpitch-import-engine.js?v=1797457364509"></script>
+<script src="layerpitch-appearance.js?v=1797457364509"></script>
+<script src="layerpitch-font-picker.js?v=1797457364509"></script>
+<script src="layerpitch-album-shared.js?v=1797457364509"></script>
+<script src="layerpitch-album-editor.js?v=1797457364509"></script>
+<script src="layerpitch-shell.js?v=1797457364509"></script>
+<script src="layerpitch-social-icons.js?v=1797457364509"></script>
+<script src="layerpitch-notify.js?v=1797457364509"></script>
+<script src="layerpitch-image-resize.js?v=1797457364509"></script>
+<script src="layerpitch-version-check.js?v=1797457364509"></script>
+<script src="layerpitch-guide.js?v=1797457364509"></script>
+<script src="layerpitch-lesson-previews.js?v=1797457364509"></script>
+<script src="layerpitch-help.js?v=1797457364509"></script>
+<script src="player.js?v=1797457364509"></script>
+<script src="layerpitch-review-state.js?v=1797457364509"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -2799,7 +2801,7 @@ function tr(key, vars) {
   const dictFr = I18N.fr;
   let str = (dict.backstage && dict.backstage[key]) || (dict.shared && dict.shared[key])
     || (dictFr.backstage && dictFr.backstage[key]) || (dictFr.shared && dictFr.shared[key]) || key;
-  if (vars) Object.keys(vars).forEach(k => { str = str.replace('{' + k + '}', vars[k]); });
+  if (vars) Object.keys(vars).forEach(k => { str = str.split('{' + k + '}').join(vars[k]); });
   return str;
 }
 function applyI18n() {
@@ -3292,8 +3294,6 @@ async function renderAdminOnlyPanels(session) {
   // Suivi des envois (23/11) : bouton « Envoyer à… » et onglet Envois, admin seulement jusqu'au feu vert (50-envois.js).
   const sendsOn = flagOpen('sends_tracking');
   ['navItemSends', 'btnSendAdReel'].forEach(id => { const el = document.getElementById(id); if (el) el.hidden = !sendsOn; });
-  // Taille des images d'un bloc Photo (7/12) : admin seulement. Une taille déjà publiée s'affiche pour tout le monde.
-  document.querySelectorAll('input[data-photo-size]').forEach(el => { el.disabled = !isAdmin; });
   // Bloc « Carte interactive » (5/12) : admin seulement jusqu'au feu vert 'adreel_map'.
   const mapBlockBtn = document.getElementById('btnAddMapBlock');
   if (mapBlockBtn) mapBlockBtn.hidden = !flagOpen('adreel_map');
@@ -7078,7 +7078,7 @@ const {
   titleFromFilename, parseAudioFilenameHints, parseIntroBarsHint, titleFromFilenameStrippingHints, guessSequentialRole,
   nameFamilyKey, stripVariantSuffix, stripVariantSuffixLoose, groupFilesByNameFamily, firstFilenameHints,
   isTransitionFile, folderImportNumber, pairLoopsWithTransitions, guessFolderStructure, groupFilesBySequentialSlot,
-  FOLDER_IMPORT_MODES, FOLDER_IMPORT_AUDIO_RE, folderImportByName, checkRecipe, recipeFileKey,
+  FOLDER_IMPORT_MODES, FOLDER_IMPORT_AUDIO_RE, folderImportByName, checkRecipe, recipeFileKey, checkAdreelRecipe, ADREEL_IMAGE_RE,
 } = window.LayerPitchImportEngine;
 if (typeof window !== 'undefined') window.parseAudioFilenameHints = parseAudioFilenameHints;
 // Choix d'un fichier un par un (bouton « Choisir un WAV »), qui ne lisait pas le nom alors que le dépôt groupé le lisait (21/10).
@@ -7832,7 +7832,7 @@ function registerImportedTrack(track, fileCount) {
   if (blockTracksRefresh) blockTracksRefresh(); packTracksRefreshers.forEach(fn => fn());
   window.LayerPitchNotify.info(tr('importFolderDone', { title: track.title, n: fileCount }));
   const done = activeFolderImport; activeFolderImport = null;
-  if (done) done();
+  if (done) done([track]);
 }
 if (typeof window !== 'undefined') window.groupFilesBySequentialSlot = groupFilesBySequentialSlot;
 
@@ -7958,7 +7958,7 @@ function importFilesAsStaticTracks(files) {
   if (blockTracksRefresh) blockTracksRefresh(); packTracksRefreshers.forEach(fn => fn());
   window.LayerPitchNotify.info(tr('importStaticBatchDone', { n: files.length }));
   const done = activeFolderImport; activeFolderImport = null;
-  if (done) done();
+  if (done) done(pairs.map(p => p.track));
   (async () => {
     for (const { track, layer, f } of pairs) {
       layer.duration = await probeAudioDuration(f);
@@ -8330,12 +8330,13 @@ async function openPendingImport(id) {
   const status = () => document.querySelector(`[data-pi="${CSS.escape(id)}"] [data-pi-status]`);
   try {
     const { files } = await pendingImportsCall({ action: 'download_urls', import_id: id });
-    const out = [];
+    const out = [], images = []; // les sons ouvrent la fenêtre d'import ; les images (AdReel proposé) restent à part
     for (let i = 0; i < files.length; i++) {
       if (status()) status().textContent = tr('pendingImportsDownloading', { i: i + 1, n: files.length });
       const res = await fetch(files[i].url, { signal: ctl.signal });
       if (!res.ok) throw new Error(tr('pendingImportsDownloadError', { name: files[i].name }));
-      out.push(new File([await res.blob()], files[i].name, { type: 'audio/wav' }));
+      if (ADREEL_IMAGE_RE.test(files[i].name)) images.push(new File([await res.blob()], files[i].name));
+      else out.push(new File([await res.blob()], files[i].name, { type: 'audio/wav' }));
     }
     pendingImportDownload = null; renderPendingImports();
     const plan = p.plan || {};
@@ -8349,7 +8350,12 @@ async function openPendingImport(id) {
       recipe,
       name: p.title || plan.folder || '', files: out.sort(folderImportByName), ignored: [],
       presetMode: ['vertical', 'vertical-random', 'sequential', 'embranchement-vertical', 'static'].includes(plan.mode) ? plan.mode : null,
-      onRegistered: () => finishPendingImport(id, 'added'),
+      // Morceau créé : s'il y a une fiche d'AdReel, on la propose AVANT d'effacer les fichiers du serveur (les images sont déjà en mémoire).
+      onRegistered: async tracks => {
+        try { if (plan.adreel) await offerAssistantAdreel(plan.adreel, tracks, images); }
+        catch (e) { window.LayerPitchNotify.error(tr('errorPrefix', { message: e.message })); }
+        finishPendingImport(id, 'added');
+      },
     });
   } catch (e) {
     pendingImportDownload = null; renderPendingImports();
@@ -8375,6 +8381,102 @@ async function finishPendingImport(id, outcome) {
     }
   });
 })();
+/* ---------------- AdReel proposé par l'assistant (13/12) ----------------
+   Le plan déposé par l'assistant peut contenir une « fiche d'AdReel » (plan.adreel : nom, blocs dans l'ordre, images du dossier,
+   filigrane, texte du lien). Une fois le morceau construit (fenêtre d'import habituelle, validée par le compositeur), on lui montre
+   ce qui sera créé ; s'il accepte, l'AdReel est créé EN BROUILLON comme s'il l'avait monté lui-même (mêmes blocs, mêmes champs) :
+   rien n'est publié avant « Sauvegarder / publier ». Les images restent en mémoire jusqu'à la publication (pendingFile, comme un
+   fichier choisi à la main). La fiche reçue est une donnée non fiable : revérifiée ici par le moteur partagé. */
+
+// Texte du récapitulatif montré avant la création : une ligne par bloc, dans l'ordre de la page.
+function assistantAdreelSummary(a, tracks) {
+  const line = b => {
+    if (b.type === 'text') return tr('adreelAsstBlkText', { text: b.content.length > 70 ? b.content.slice(0, 70) + '…' : b.content });
+    if (b.type === 'tracks') return tr('adreelAsstBlkTracks', { title: tracks.map(t => t.title).join(', ') });
+    if (b.type === 'bio') return tr(a.copyFrom ? 'adreelAsstBlkBioCopied' : 'adreelAsstBlkBioEmpty');
+    if (b.type === 'testimonials') return tr(a.copyFrom ? 'adreelAsstBlkTestiCopied' : 'adreelAsstBlkTestiEmpty');
+    if (b.type === 'photo') return tr('adreelAsstBlkPhoto', { file: b.file, size: b.size && currentUserIsAdmin ? b.size + ' %' : tr('adreelAsstFullSize') });
+    return tr('adreelAsstBlkLink', { title: b.title, image: b.image || tr('adreelAsstNoImage') });
+  };
+  const lines = a.blocks.map((b, i) => (i + 1) + '. ' + line(b));
+  if (a.background && a.background.file) lines.push(tr('adreelAsstBackground', { file: a.background.file, pct: Math.round((a.background.opacity || NEW_BG_IMAGE_OPACITY) * 100) }));
+  return lines.join('\n');
+}
+
+// Crée l'AdReel (en mémoire, brouillon) et l'affiche. images : Map nom normalisé -> File. Renvoie l'id, ou null s'il n'a pas pu être créé.
+function createAdReelFromAssistant(a, tracks, images) {
+  const file = name => (name ? images.get(recipeFileKey(name)) || null : null);
+  const main = a.copyFrom === 'main' ? adReels.find(x => x.id === 'main') : null;
+  if (a.copyFrom === 'main' && !main) window.LayerPitchNotify.info(tr('adreelAsstNoMain'));
+  const baseId = slug(a.name);
+  let id = baseId;
+  for (let n = 2; adReels.some(x => x.id === id); n++) id = baseId + '-' + n;
+  const profile = { title: '', subtitle: '', bio: '', contactEmail: '', contactUrl: '', logo: null, photo: null, theme: Object.assign({}, DEFAULT_THEME) };
+  const has = type => a.blocks.some(b => b.type === type);
+  if (main && has('bio')) { profile.bio = main.profile.bio || ''; profile.photo = main.profile.photo || null; profile.photoOriginalName = main.profile.photoOriginalName || null; }
+  const bg = a.background && file(a.background.file);
+  if (bg) { profile.theme.bgImageOriginalName = a.background.file; if (a.background.opacity) profile.theme.bgImageOpacity = a.background.opacity; }
+  const sameTypeInMain = type => (main && main.blocks.find(b => b.type === type)) || null;
+  const blocks = [];
+  a.blocks.forEach(b => {
+    const o = { id: genId(), type: b.type };
+    if (b.type === 'text') { o.content = b.content; o.align = b.align || 'left'; if (b.title) o.title = b.title; }
+    else if (b.type === 'photo') {
+      const f = file(b.file);
+      if (!f) return;
+      o.align = b.align || 'left'; o.images = [{ file: null, originalFileName: b.file, pendingFile: f }];
+      if (b.caption) o.caption = b.caption;
+      if (b.size) { if (currentUserIsAdmin) o.size = b.size; else window.LayerPitchNotify.info(tr('adreelAsstPhotoSize')); } // même réserve que le curseur de taille de l'écran
+    } else if (b.type === 'linkpreview') {
+      if (!flagOpen('adreel_link_preview_block')) { window.LayerPitchNotify.info(tr('adreelAsstNoLinkFlag')); return; }
+      Object.assign(o, { title: b.title, description: b.description || '', image: null, imageOriginalName: b.image || null, pendingFile: file(b.image), autoFit: true, fitMode: 'fill', fitColor: '#ffffff' });
+    } else if (b.type === 'bio' || b.type === 'testimonials') { // même apparence que sur l'AdReel principal
+      const src = sameTypeInMain(b.type);
+      if (src && src.appearance) o.appearance = Object.assign({}, src.appearance);
+      if (src && src.elementAppearance) o.elementAppearance = JSON.parse(JSON.stringify(src.elementAppearance));
+    }
+    blocks.push(o);
+  });
+  const ar = {
+    id, label: a.name, blocks, profile, lang: a.lang || currentLang(),
+    testimonials: (main && has('testimonials')) ? (main.testimonials || []).map(t => ({ ...t })) : [],
+    trackIds: tracks.map(t => t.id), trackOverrides: {},
+    allowIndexing: false, // jamais indexé à la création (27/10) ; au compositeur de le cocher
+    logoPendingFile: null, photoPendingFile: null, themeBgImagePendingFile: bg || null,
+    folderId: null,
+  };
+  adReels.push(ar);
+  blocks.forEach(b => collapsedBlockIds.add(b.id));
+  hasUnsavedEdits = true;
+  trackBackstageEvent('adreel_add', { via: 'assistant' });
+  switchAdReel(id);
+  if (bg) { // mêmes réglages que le choix manuel d'une image de fond : textes lisibles dessus ; puis l'opacité dictée, s'il y en a une
+    onNewThemeBgImage(bg);
+    if (a.background.opacity) {
+      handleThemeFieldChange('bgImageOpacity', a.background.opacity);
+      document.getElementById('appThemeBgImageOpacity').value = a.background.opacity;
+      document.getElementById('appThemeBgImageOpacityValue').textContent = Math.round(a.background.opacity * 100) + '%';
+    }
+  }
+  openTab('content');
+  return id;
+}
+
+// Après la création du morceau : montre ce qui sera créé, puis crée l'AdReel si le compositeur est d'accord.
+async function offerAssistantAdreel(rawAdreel, tracks, imageFiles) {
+  if (!rawAdreel) return null;
+  const a = checkAdreelRecipe(rawAdreel, imageFiles.map(f => f.name)).adreel;
+  if (!a || !tracks || !tracks.length) { window.LayerPitchNotify.error(tr('adreelAsstIgnored')); return null; }
+  const taken = adReels.find(x => (x.label || x.id).trim().toLowerCase() === a.name.toLowerCase());
+  const ok = await window.LayerPitchNotify.confirm(
+    tr('adreelAsstConfirm', { name: a.name, lines: assistantAdreelSummary(a, tracks), taken: taken ? tr('adreelAsstTaken') : '' }),
+    { okLabel: tr('adreelAsstCreate'), cancelLabel: tr('adreelAsstSkip') });
+  if (!ok) return null;
+  const images = new Map(imageFiles.map(f => [recipeFileKey(f.name), f]));
+  const id = createAdReelFromAssistant(a, tracks, images);
+  if (id) window.LayerPitchNotify.info(tr('adreelAsstDone', { name: a.name }));
+  return id;
+}
 /* ---------------- Durée auto (probe) ---------------- */
 // Décode juste assez pour connaître la durée réelle du fichier, sans faire l'encodage OGG complet
 // (qui n'a lieu qu'à la publication). Permet à la timeline de s'afficher dès qu'un fichier est choisi,
@@ -12984,7 +13086,7 @@ function buildPhotoCard(block) {
     </select>
     <div class="hint-inline">${tr('photoAlignHint')}</div>
     <label>${tr('photoSizeLabel')} <span data-role="sizeValue">${block.size || 100} %</span></label>
-    <input type="range" data-role="size" data-photo-size min="20" max="100" step="5" value="${block.size || 100}" ${currentUserIsAdmin ? '' : 'disabled'}>
+    <input type="range" data-role="size" data-photo-size min="20" max="100" step="5" value="${block.size || 100}">
     <label>${tr('photoBlockCaptionLabel')}</label>
     <input type="text" data-role="caption" value="${escapeAttr(block.caption || '')}">
     <div data-role="list" style="margin-top:10px"></div>
@@ -12992,7 +13094,7 @@ function buildPhotoCard(block) {
   `;
   body.querySelector('[data-role="align"]').value = block.align || 'left';
   body.querySelector('[data-role="align"]').addEventListener('change', e => { block.align = e.target.value; hasUnsavedEdits = true; });
-  // Taille (7/12) : admin seulement jusqu'au feu vert (voir renderAdminOnlyPanels, qui réactive les curseurs déjà dessinés).
+  // Taille (7/12) : ouverte à tous le 12/12.
   body.querySelector('[data-role="size"]').addEventListener('input', e => {
     const size = Number(e.target.value);
     if (size < 100) block.size = size; else delete block.size;
@@ -16346,7 +16448,12 @@ fillAppearanceFields();
 
 
 // Arrivée depuis une invitation acceptée (invitation.html) : ouvre directement l'onglet Albums.
-if (new URLSearchParams(location.search).get('tab') === 'albums') { switchTab('albums'); loadAlbums(); }
+// &album=<id> (onglet Musique d'un Projet, 15/12 : « Modifier » / « Créer un album ») : cet album-là est affiché.
+if (new URLSearchParams(location.search).get('tab') === 'albums') {
+  const wanted = new URLSearchParams(location.search).get('album');
+  if (wanted) { try { localStorage.setItem('layerpitch_last_album', wanted); } catch (e) { /* stockage indisponible */ } }
+  switchTab('albums'); loadAlbums();
+}
 /* ---------------- Page « Albums » encadrée (nouvelle barre, feu vert « new_nav ») ----------------
  * Même cadre que les Packs et les Collections : « Album en édition » (choix, nouvel album), des onglets (un par rubrique de l'éditeur
  * commun layerpitch-album-editor.js, qui sait n'en afficher qu'une à la fois via cfg.view), un seul album à la fois, et « Tous les albums »
@@ -20281,6 +20388,15 @@ Object.keys(LESSON_SAMPLE_FOLDERS).forEach(dir => LESSON_SAMPLE_FOLDERS[dir].for
 const LESSON_SAMPLE_ALIASES = {
   'Jazz 1 Lo_Intro1M_9M_110bpm.wav': ['Jazz Hi-Lo Vert. Branch.', 'Jazz Lo_Intro1M_9M_110bpm.wav'],
   'Jazz 2 Hi_Intro1M_9M_110bpm.wav': ['Jazz Hi-Lo Vert. Branch.', 'Jazz Hi_Intro1M_9M_110bpm.wav'],
+  // Leçon « Remplacer un fichier » : la « v2 » retouchée de Jazz Hi (même fichier en réalité, faute d'une vraie seconde version).
+  'Jazz Hi v2_Intro1M_9M_110bpm.wav': ['Jazz Hi-Lo Vert. Branch.', 'Jazz Hi_Intro1M_9M_110bpm.wav'],
+  // Leçon séquentiel à embranchement (12/12) : les villes numérotées dans l'ordre du morceau (le dossier se range par nom ; « Disco » passerait
+  // sinon avant « Jazz »). « Jazz City.2 » reste à ranger à la main avec « Jazz City » : c'est une étape de la leçon.
+  '1 Jazz City_4M_110bpm.wav': ['Jazz Hi Seq. Branch.', 'Jazz Hi_Jazz City_4M_110bpm.wav'],
+  '1 Jazz City.2_4M_110bpm.wav': ['Jazz Hi Seq. Branch.', 'Jazz Hi Jazz City.2_4M_110bpm.wav'],
+  '2 Rock City_4M_110bpm.wav': ['Jazz Hi Seq. Branch.', 'Jazz Hi_Rock City_4M_110bpm.wav'],
+  '3 Disco City_4M_110bpm.wav': ['Jazz Hi Seq. Branch.', 'Jazz Hi_Disco City_4M_110bpm.wav'],
+  '4 Synth City_4M_110bpm.wav': ['Jazz Hi Seq. Branch.', 'Jazz Hi_Synth city_4M_110bpm.wav'],
 };
 Object.keys(LESSON_SAMPLE_ALIASES).forEach(n => { const [dir, real] = LESSON_SAMPLE_ALIASES[n]; LESSON_SAMPLE_URLS[n] = 'https://media.layerpitch.com/tuto/' + encodeURIComponent(dir) + '/' + encodeURIComponent(real); });
 function lessonStepFileNames(step) {
@@ -20314,10 +20430,10 @@ async function lessonUseSample(step) {
   if (window.LayerPitchTuto && guide) window.LayerPitchTuto.track('sample_use', { lesson: guide.lessonId, step: guide.index + 1, files: lessonStepFileNames(step).length });
   const target = guideStepTarget(step);
   if (!target) throw new Error('zone introuvable');
-  if (typeof DataTransfer === 'undefined' || typeof DragEvent === 'undefined') throw new Error('dépôt non pris en charge par ce navigateur');
+  if (!step.folder && (typeof DataTransfer === 'undefined' || typeof DragEvent === 'undefined')) throw new Error('dépôt non pris en charge par ce navigateur');
   if (guide && guide.sampleLoading) return; // un chargement est déjà en cours
   if (guide) guide.sampleLoading = true;
-  const dt = new DataTransfer();
+  const loaded = []; // fichiers téléchargés, dans l'ordre
   try {
     const names = lessonStepFileNames(step);
     for (let i = 0; i < names.length; i++) {
@@ -20356,12 +20472,17 @@ async function lessonUseSample(step) {
         }
       }
       const blob = new Blob(chunks, { type: mime });
-      dt.items.add(new File([blob], name, { type: blob.type || 'audio/wav' }));
+      loaded.push(new File([blob], name, { type: blob.type || 'audio/wav' }));
     }
   } finally {
     if (guide) guide.sampleLoading = false;
     lessonShowLoading(null);
   }
+  // Dossier d'exemple (12/12, toutes les leçons du moteur passent par l'import d'un dossier) : un navigateur ne sait pas fabriquer un
+  // vrai dossier glissé ; on ouvre donc la même fenêtre d'import que pour un dossier déposé, avec le nom de dossier de la leçon.
+  if (step.folder) { openFolderImportDialog({ name: step.folder, files: loaded.slice().sort(folderImportByName), ignored: [] }); return; }
+  const dt = new DataTransfer();
+  loaded.forEach(f => dt.items.add(f));
   const zone = target.querySelector('.file-ctrl') || target;
   const ev = new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true });
   if (ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files.length === dt.files.length) { zone.dispatchEvent(ev); return; }
@@ -20491,13 +20612,11 @@ function lessonOtherCitySteps(c) {
 }
 function lessonSlot(i) { const t = lessonTrack(); return (t && t.segmentSlots && t.segmentSlots[i]) || null; }
 function lessonLoopFileCount() { const t = lessonTrack(); return t ? (t.loops || []).filter(lessonHasFile).length : 0; }
-// Raccourci « Importer un dossier » (fin de la leçon d'embranchement) : joué seulement si le feu vert est ouvert ET si le dossier d'exemple est en ligne.
-function lessonImportSkipped() { return !flagOpen('bulk_drop') || !lessonSampleReady({ useSample: true, names: 'import' }); }
 function lessonFolderDialogOpen() { return !!document.querySelector('.vrs-batch-modal [data-fi="mode"]'); }
 function lessonDialogText() { const m = document.querySelector('.vrs-batch-modal'); return m ? m.textContent : ''; }
 function lessonTrack() { return (typeof library !== 'undefined' && library.find(t => t.id === manageLibrarySelectedId)) || null; }
 // Fichiers d'exemple de chaque leçon : null tant qu'ils n'existent pas (la bulle dit alors « bientôt disponible »).
-const LESSON_SAMPLE_FILES = { static: null, additive: null, random: null, sequential: null, branching: null, embranchement: null, import: null };
+const LESSON_SAMPLE_FILES = { static: null, additive: null, random: null, sequential: null, branching: null, embranchement: null };
 // Nom du fichier d'exemple cité dans la consigne de dépôt (il porte le tempo : ambiance_120bpm).
 const LESSON_SAMPLE_NAMES = {
   static: 'Jazz Lo_No Intro_110bpm.wav',
@@ -20524,7 +20643,11 @@ const LESSON_SAMPLE_NAMES = {
   // (boucle de référence inversée, retour d'un testeur 18/11). Les fichiers restent ceux du dossier (voir LESSON_SAMPLE_ALIASES).
   embrLoops: 'Jazz 1 Lo_Intro1M_9M_110bpm.wav, Jazz 2 Hi_Intro1M_9M_110bpm.wav',
   embrDetour: 'detour_120bpm_4M.wav',
-  import: 'Tuto séquentiel - raccourci',
+  replaceV2: 'Jazz Hi v2_Intro1M_9M_110bpm.wav',
+  // Dossiers déposés d'un coup (12/12) : séquentiel = intro + Alt1 + Alt2 + outro ; séquentiel à embranchement = les quatre villes (les transitions
+  // se déposent à la main, sur chaque sortie).
+  seqFolder: 'Jazz Hi Intro 2bts.wav, Jazz Hi Alt1.1_4M_110bpm.wav, Jazz Hi Alt1.2_4M_110bpm.wav, Jazz Hi Alt1.3_4M_110bpm.wav, Jazz Hi Alt1.4_4M_110bpm.wav, Jazz Hi Alt2.1_4M_110bpm.wav, Jazz Hi Alt2.2_4M_110bpm.wav, Jazz Hi Alt2.3_4M_110bpm.wav, Jazz Hi Alt2.4_4M_110bpm.wav, Jazz Hi Outro_4M.wav',
+  cityFolder: '1 Jazz City_4M_110bpm.wav, 1 Jazz City.2_4M_110bpm.wav, 2 Rock City_4M_110bpm.wav, 3 Disco City_4M_110bpm.wav, 4 Synth City_4M_110bpm.wav',
 };
 // Leçon « Hybride à sections » : les 6 morceaux Jazz de la bibliothèque du faux serveur (identifiants de la base de Jules-Antoine, api/demo-client.js)
 // et les noms des 7 sections de son morceau « A little walk in Music City », dans l'ordre où la leçon les crée.
@@ -20624,6 +20747,35 @@ function lessonDetourReady() { return lessonStepFileNames({ names: 'embrDetour' 
 // Après un dépôt de plusieurs fichiers dont les noms portent le tempo / la longueur (« _120bpm », « _64M »), le moteur
 // ouvre une petite fenêtre de confirmation : la leçon la met en surbrillance et attend le clic sur « Appliquer ».
 // Sans fenêtre (rien à proposer, ou fonction fermée) l'étape est sautée.
+// ---- Début commun des leçons du moteur (12/12, décision de Jules-Antoine) : un morceau se crée TOUJOURS en déposant le dossier de ses fichiers.
+// Même geste dans chaque leçon : déposer le dossier, lire la structure proposée, continuer, vérifier le rangement, créer le morceau.
+// o : { folder, names, mode, preset (le nom du dossier dit le mode : étape de lecture) ou non (à choisir : étape imposée),
+//       readKey (texte de l'étape « structure »), dialog: 'grid' | 'grouped' | null (statique : créé dès « Continuer »), dialogSteps: [...] }
+function lessonFolderOf(st) { const x = st && st.steps && st.steps.find(y => y.folder); return x ? x.folder : ''; }
+function lessonImportMode() { const m = document.querySelector('.vrs-batch-modal [data-fi="mode"]'); return m ? m.value : null; }
+function lessonImportSteps(o) {
+  const second = '.vrs-batch-modal [data-vbd-file], .vrs-batch-modal [data-rg]';
+  const steps = [
+    { useSample: true, folder: o.folder, names: o.names, selector: '#libraryFolderDrop', titleKey: 'lmDropTitle', textKey: 'lmDropText',
+      enter: (c) => { c.baseLen = library.length; }, done: () => lessonFolderDialogOpen() },
+    o.preset
+      ? { selector: '.vrs-batch-modal [data-fi="mode"]', titleKey: 'lmReadTitle', textKey: o.readKey }
+      : { selector: '.vrs-batch-modal [data-fi="mode"]', titleKey: 'lmChooseTitle', textKey: o.readKey, required: true, done: () => lessonImportMode() === o.mode },
+    { selector: '.vrs-batch-modal [data-fi-btn="go"]', titleKey: 'lfGoTitle', textKey: o.dialog ? 'lfGoText' : 'lmGoStaticText',
+      done: (c) => (o.dialog ? !!document.querySelector(second) : library.length > c.baseLen) },
+    ...(o.dialogSteps || []),
+  ];
+  if (o.dialog) steps.push({ selector: o.dialog === 'grid' ? '.vrs-batch-modal [data-rg-btn="ok"]' : '.vrs-batch-modal [data-vbd="confirm"]', titleKey: 'lfCreateTitle', textKey: 'lfCreateText',
+    // Le morceau existe : on avance, même si la fenêtre « tempo repéré » s'ouvre ensuite (HINTS_DIALOG_STEP la prend en charge).
+    done: (c) => library.length > c.baseLen });
+  return steps;
+}
+// Menu d'un fichier dans la fenêtre de rangement (son nom commence par `start`).
+function lessonDialogFileSelect(start) {
+  const row = [...document.querySelectorAll('.vrs-batch-modal .vrs-batch-file')].find(r => { const n = r.querySelector('span[title]'); return n && n.title.startsWith(start); });
+  return row ? row.querySelector('select[data-vbd-file]') : null;
+}
+const lessonOpenItem = key => () => { const t = lessonTrack(); if (t && seqSelectedSlotIndex.get(t.id) !== key) { seqSelectedSlotIndex.set(t.id, key); renderLibrary(); } };
 const HINTS_DIALOG_STEP = { selector: '.vrs-batch-overlay .vrs-batch-modal', titleKey: 'lsHintsTitle', textKey: 'lsHintsText',
   skip: () => !document.querySelector('.vrs-batch-overlay'),
   done: () => !document.querySelector('.vrs-batch-overlay'),
@@ -20662,6 +20814,8 @@ const LESSON_THEMES = [
   { id: 'engine', titleKey: 'lessonThemeEngine' },
   { id: 'pitch', titleKey: 'lessonThemePitch' },
   { id: 'preprod', titleKey: 'lessonThemePreprod' },
+  // « Prise en main » (12/12) : ce qui sert partout dans le Backstage, hors métier (raccourcis clavier ; d'autres astuces plus tard).
+  { id: 'basics', titleKey: 'lessonThemeBasics' },
 ];
 // Page où se joue une leçon : le Backstage lui-même, ou une autre page du mode tutoriel (liste des projets, espace Projet).
 // `page: 'pack'` (05/11, leçon « Jouer en direct sur une vidéo ») : la page publique du pack d'exemple « Music City » (pack-lecons.js).
@@ -20671,11 +20825,19 @@ function lessonTutoUrl(l, id) { const base = lessonPageUrl(l); return base + (ba
 function lessonIsPublic(lesson) { return !!(lesson && lesson.public); }
 // Départ des leçons « Préproduction » dans le Backstage (26/10) : on montre le lien « Projets » de la barre latérale, puis la leçon continue sur
 // projets.html (qui mène au projet pour les leçons du projet) ; voir projet-lecons.js.
+// Compteur sur toute la leçon (12/12) : les leçons « Préproduction » commencent ici puis continuent sur la liste des projets et dans le
+// projet (projet-lecons.js). La bulle affiche le total de la leçon entière (« 1 / 11 ») ; ?lstep dit à la page suivante où on en est.
+function preprodShownSteps() { const st = GUIDE.state(); return st ? st.steps.filter(x => !(x.skip && x.skip(st.ctx))).length : 2; }
+function preprodRemainingSteps(id) {
+  const P = window.LayerPitchProjetLessons;
+  if (!P || !P.countSteps) return 0;
+  return id === 'pj-create' ? P.countSteps('pj-create') : P.countSteps('pj-open') + P.countSteps(id);
+}
 function preprodEntrySteps(id, introTextKey) {
   return [
     { titleKey: 'plCreateIntroTitle', textKey: introTextKey },
     { selector: '#navLinkProjects', titleKey: 'plCreateNavTitle', textKey: 'plCreateNavText', clickDone: true,
-      enter: () => { const a = document.getElementById('navLinkProjects'); if (a) a.setAttribute('href', 'projets.html?tuto&lesson=' + id + '&lang=' + currentLang()); } },
+      enter: () => { const a = document.getElementById('navLinkProjects'); if (a) a.setAttribute('href', 'projets.html?tuto&lesson=' + id + '&lstep=' + preprodShownSteps() + '&lang=' + currentLang()); } },
   ];
 }
 const LESSONS = [
@@ -20684,14 +20846,8 @@ const LESSONS = [
     { titleKey: 'lsWelcomeTitle', textKey: 'lsWelcomeText' },
     { selector: '.nav-item[data-tab="library"]', titleKey: 'lsLibTitle', textKey: 'lsLibText',
       done: () => { const p = document.querySelector('.backstage-panel[data-panel="library"]'); return !!(p && p.classList.contains('active')); } },
-    { selector: '#btnAddLibraryTrack', titleKey: 'lsAddTitle', textKey: 'lsAddText',
-      enter: (c) => { c.baseLen = library.length; }, done: (c) => library.length > c.baseLen },
-    { selector: '#libraryDetail select[data-field="mode"]', titleKey: 'lsModeTitle', textKey: 'lsModeText',
-      done: () => { const t = lessonTrack(); return !!t && t.mode === 'static'; } },
-    { useSample: true, selector: '#libraryDetail [data-role="staticFileCtrl"]', titleKey: 'lsFileTitle', textKey: 'lsFileText', sampleKey: 'static', downloadSample: true,
-      // Le bouton « Choisir un WAV ou MP3 » est grisé pendant cette étape : la leçon utilise les fichiers d'exemple (le texte l'explique).
-      enter: () => { const b = document.querySelector('#libraryDetail [data-role="staticFileCtrl"] [data-role="pickBtn"]'); if (b) b.disabled = true; },
-      done: () => { const t = lessonTrack(); const l = t && t.layers && t.layers[0]; return !!(l && (l.pendingFile || l.remoteFile)); } },
+    // Dossier d'un seul fichier : LayerPitch PROPOSE « statique » (sans le choisir : le nom du dossier ne le dit pas) ; on accepte la proposition.
+    ...lessonImportSteps({ folder: 'Jazz Lo', names: 'static', mode: 'static', preset: false, readKey: 'lsReadText', dialog: null }),
     { selector: '#libraryDetail input[data-field="loopable"]', titleKey: 'lsLoopTitle', textKey: 'lsLoopText',
       done: () => { const t = lessonTrack(); return !!t && !!t.loopable; } },
     // Le fichier d'exemple n'est pas préparé pour boucler seul : la leçon exige « Quantifié » (required : pas de « Passer
@@ -20722,12 +20878,8 @@ const LESSONS = [
     { titleKey: 'leWelcomeTitle', textKey: 'leWelcomeText' },
     { selector: '.nav-item[data-tab="library"]', titleKey: 'lsLibTitle', textKey: 'lsLibText',
       done: () => { const p = document.querySelector('.backstage-panel[data-panel="library"]'); return !!(p && p.classList.contains('active')); } },
-    { selector: '#btnAddLibraryTrack', titleKey: 'lsAddTitle', textKey: 'lsAddText',
-      enter: (c) => { c.baseLen = library.length; }, done: (c) => library.length > c.baseLen },
-    { selector: '#libraryDetail select[data-field="mode"]', titleKey: 'leModeTitle', textKey: 'leModeText',
-      done: () => { const t = lessonTrack(); return !!t && t.mode === 'embranchement-vertical'; } },
-    { useSample: true, selector: '#libraryDetail [data-role="modeMaster"]', titleKey: 'leDropTitle', textKey: 'leDropText', sampleKey: 'embranchement', names: 'embrLoops',
-      done: () => lessonLoopFileCount() >= 2 },
+    ...lessonImportSteps({ folder: 'Jazz Hi-Lo embranchement', names: 'embrLoops', mode: 'embranchement-vertical', preset: true, readKey: 'leReadText', dialog: 'grid',
+      dialogSteps: [{ selector: '.vrs-batch-modal .vrs-batch-body', titleKey: 'leGridTitle', textKey: 'leGridText' }] }),
     HINTS_DIALOG_STEP,
     { selector: '#libraryDetail [data-role="modeMaster"]', titleKey: 'leCheckTitle', textKey: 'leCheckText' },
     { selector: '#libraryDetail .seq-master-item[data-si="0"]', titleKey: 'leRefTitle', textKey: 'leRefText',
@@ -20758,17 +20910,31 @@ const LESSONS = [
     { selector: '#btnPublish', titleKey: 'lsSaveTitle', textKey: 'lsSaveText', clickDone: true },
     { titleKey: 'leEndTitle', textKey: 'leEndText', final: true },
   ] },
+  // Leçon 3 (12/12) : remplacer le fichier d'une boucle sans perdre ses réglages. Une seule habitude dans toutes les leçons :
+  // un fichier se dépose (dossier pour créer un morceau, fichier sur la place de l'ancien pour le remplacer). Le morceau à embranchement
+  // de la leçon 2 est déjà dans la bibliothèque (api/demo-client.js).
+  { id: 'replace', theme: 'engine', public: true, titleKey: 'lessonReplaceTitle', descKey: 'lessonReplaceDesc', steps: [
+    { titleKey: 'lrepWelcomeTitle', textKey: 'lrepWelcomeText' },
+    { selector: '.nav-item[data-tab="library"]', titleKey: 'lsLibTitle', textKey: 'lsLibText',
+      done: () => { const p = document.querySelector('.backstage-panel[data-panel="library"]'); return !!(p && p.classList.contains('active')); } },
+    { selector: '#libraryDetail .seq-master-item[data-si="1"]', titleKey: 'lrepOpenTitle', textKey: 'lrepOpenText',
+      done: () => { const t = lessonTrack(); return !!t && seqSelectedSlotIndex.get(t.id) === 1; } },
+    { selector: '#libraryDetail .row:has([data-embr-loop-field="label"])', titleKey: 'lrepKeepTitle', textKey: 'lrepKeepText' },
+    { useSample: true, selector: '#libraryDetail [data-role="embrLoopFileCtrl"]', titleKey: 'lrepDropTitle', textKey: 'lrepDropText', names: 'replaceV2',
+      done: () => { const t = lessonTrack(); const l = t && (t.loops || [])[1]; return !!(l && l.pendingFile && /v2/.test(l.pendingFile.name)); } },
+    { selector: '#libraryDetail input[data-embr-loop-field="label"]', titleKey: 'lrepCheckTitle', textKey: 'lrepCheckText' },
+    { selector: '#libraryDetail [data-action="remove-embr-loop"][data-li="1"]', titleKey: 'lrepNoDeleteTitle', textKey: 'lrepNoDeleteText' },
+    { selector: '#libraryDetail [data-action="preview-track"]', titleKey: 'leListenTitle', textKey: 'lrepListenText', listen: true, listenTarget: '#libraryDetail [data-role="previewHost"]' },
+    { selector: '#btnPublish', titleKey: 'lsSaveTitle', textKey: 'lsSaveText', clickDone: true },
+    { titleKey: 'lrepEndTitle', textKey: 'lrepEndText', final: true },
+  ] },
   { id: 'additive', theme: 'engine', public: true, titleKey: 'lessonAdditiveTitle', descKey: 'lessonAdditiveDesc', steps: [
     // Message d'accueil : premier écran de la leçon (étape manuelle, sans zone en surbrillance).
     { titleKey: 'laWelcomeTitle', textKey: 'laWelcomeText' },
     { selector: '.nav-item[data-tab="library"]', titleKey: 'lsLibTitle', textKey: 'lsLibText',
       done: () => { const p = document.querySelector('.backstage-panel[data-panel="library"]'); return !!(p && p.classList.contains('active')); } },
-    { selector: '#btnAddLibraryTrack', titleKey: 'lsAddTitle', textKey: 'lsAddText',
-      enter: (c) => { c.baseLen = library.length; }, done: (c) => library.length > c.baseLen },
-    // Un nouveau morceau est déjà en « vertical » : étape de lecture (« Suivant »), pas de geste à détecter.
-    { selector: '#libraryDetail select[data-field="mode"]', titleKey: 'laModeTitle', textKey: 'laModeText' },
-    { useSample: true, selector: '#libraryDetail [data-role="modeMaster"] .seq-master-item[data-si="0"]', titleKey: 'laDropTitle', textKey: 'laDropText', sampleKey: 'additive',
-      done: () => { const t = lessonTrack(); return !!t && (t.layers || []).filter(l => l.pendingFile || l.remoteFile).length >= 2; } },
+    ...lessonImportSteps({ folder: 'Jazz Hi couches', names: 'additive', mode: 'vertical', preset: true, readKey: 'laReadText', dialog: 'grid',
+      dialogSteps: [{ selector: '.vrs-batch-modal .vrs-batch-body', titleKey: 'laGridTitle', textKey: 'laGridText' }] }),
     HINTS_DIALOG_STEP,
     { selector: '#libraryDetail [data-role="modeMaster"]', titleKey: 'laCheckTitle', textKey: 'laCheckText' },
     // Si la confirmation « tempo et mesures repérés » a déjà passé le moteur en « Quantifié », la leçon le dit (étape de
@@ -20818,19 +20984,12 @@ const LESSONS = [
     { titleKey: 'lrWelcomeTitle', textKey: 'lrWelcomeText' },
     { selector: '.nav-item[data-tab="library"]', titleKey: 'lsLibTitle', textKey: 'lsLibText',
       done: () => { const p = document.querySelector('.backstage-panel[data-panel="library"]'); return !!(p && p.classList.contains('active')); } },
-    // Pas de « + Morceau » (22/10) : on dépose tous les fichiers dans la zone d'import, ce qui crée le morceau. Une fenêtre demande
-    // la structure (aucun mot-clé dans un lot de fichiers seuls : le choix est à faire), puis la fenêtre de rangement en pools.
-    { useSample: true, selector: '#libraryFolderDrop', titleKey: 'lrBatchTitle', textKey: 'lrBatchText', sampleKey: 'random', names: 'randAll',
-      enter: (c) => { c.baseLen = library.length; }, done: () => lessonFolderDialogOpen() },
-    { selector: '.vrs-batch-modal [data-fi="mode"]', titleKey: 'lrModeTitle', textKey: 'lrModeText',
-      done: () => { const m = document.querySelector('.vrs-batch-modal [data-fi="mode"]'); return !!m && m.value === 'vertical-random'; } },
-    { selector: '.vrs-batch-modal [data-fi-btn="go"]', titleKey: 'lfGoTitle', textKey: 'lfGoText',
-      done: () => !!document.querySelector('.vrs-batch-modal [data-vbd-file]') },
-    { selector: '.vrs-batch-modal .vrs-batch-body', titleKey: 'lrReadTitle', textKey: 'lrReadText' },
-    { selector: () => lessonDialogPoolSilent('Jazz Lo KB'), titleKey: 'lrSilentTitle', textKey: 'lrSilentText',
-      done: () => { const c = lessonDialogPoolSilent('Jazz Lo KB'); return !!c && c.checked; } },
-    { selector: '.vrs-batch-modal [data-vbd="confirm"]', titleKey: 'lrConfirmTitle', textKey: 'lrConfirmText',
-      done: (c) => library.length > c.baseLen && !document.querySelector('.vrs-batch-modal') && (lessonSection() || { pools: [] }).pools.length >= 3 },
+    ...lessonImportSteps({ folder: 'Jazz Lo couches aléatoires', names: 'randAll', mode: 'vertical-random', preset: true, readKey: 'lrModeText', dialog: 'grouped',
+      dialogSteps: [
+        { selector: '.vrs-batch-modal .vrs-batch-body', titleKey: 'lrReadTitle', textKey: 'lrReadText' },
+        { selector: () => lessonDialogPoolSilent('Jazz Lo KB'), titleKey: 'lrSilentTitle', textKey: 'lrSilentText',
+          done: () => { const c = lessonDialogPoolSilent('Jazz Lo KB'); return !!c && c.checked; } },
+      ] }),
     // Le morceau vient d'être créé par l'import : son écran s'ouvre sur « Infos du morceau », on affiche la section pour voir ses pools.
     { selector: '#libraryDetail [data-role="vrsPools"]', titleKey: 'lrCheckTitle', textKey: 'lrCheckText',
       enter: () => { const t = lessonTrack(); if (t && (t.sections || []).length && seqSelectedSlotIndex.get(t.id) !== 0) { seqSelectedSlotIndex.set(t.id, 0); renderLibrary(); } } },
@@ -20859,25 +21018,14 @@ const LESSONS = [
     { titleKey: 'lqWelcomeTitle', textKey: 'lqWelcomeText' },
     { selector: '.nav-item[data-tab="library"]', titleKey: 'lsLibTitle', textKey: 'lsLibText',
       done: () => { const p = document.querySelector('.backstage-panel[data-panel="library"]'); return !!(p && p.classList.contains('active')); } },
-    { selector: '#btnAddLibraryTrack', titleKey: 'lsAddTitle', textKey: 'lsAddText',
-      enter: (c) => { c.baseLen = library.length; }, done: (c) => library.length > c.baseLen },
-    { selector: '#libraryDetail select[data-field="mode"]', titleKey: 'lqModeTitle', textKey: 'lqModeText',
-      done: () => { const t = lessonTrack(); return !!t && t.mode === 'sequential'; } },
-    { useSample: true, selector: '#libraryDetail .seq-master-item[data-seq-key="seqIntro"]', titleKey: 'lqIntroTitle', textKey: 'lqIntroText', sampleKey: 'sequential', names: 'seqIntro',
-      done: () => { const t = lessonTrack(); return !!t && lessonHasFile(t.intro); } },
+    // Le dossier « Jazz Hi Seq. Rand. » garde un nom FLOU (12/12, voulu par Jules-Antoine) : LayerPitch ne présélectionne rien et sa suggestion
+    // (« randomisé », à cause des familles Alt1.1, Alt1.2…) est fausse : c'est la leçon qui montre quoi faire dans ce cas.
+    ...lessonImportSteps({ folder: 'Jazz Hi Seq. Rand.', names: 'seqFolder', mode: 'sequential', preset: false, readKey: 'lqReadText', dialog: 'grouped',
+      dialogSteps: [{ selector: '.vrs-batch-modal .vrs-batch-body', titleKey: 'lqGroupsTitle', textKey: 'lqGroupsText' }] }),
     // L'intro de l'exemple dure 2 temps (moins d'une mesure) et son nom ne porte aucun tempo : réglage manuel (BPM = 110, mesures = 1, temps par mesure = 2).
-    { selector: '#libraryDetail .row:has([data-field="introBars"])', titleKey: 'lqIntroSetTitle', textKey: 'lqIntroSetText',
+    { selector: '#libraryDetail .row:has([data-field="introBars"])', titleKey: 'lqIntroSetTitle', textKey: 'lqIntroSetText', enter: lessonOpenItem('seqIntro'),
       done: () => { const t = lessonTrack(); return !!t && !!t.intro && Number(t.intro.bars) === 1 && Number(t.intro.beatsPerBar) === 2 && Number(t.intro.bpm) === 110; } },
-    { selector: '#libraryDetail [data-action="add-segment-slot"]', titleKey: 'lqSlotTitle', textKey: 'lqSlotText',
-      done: () => { const t = lessonTrack(); return !!t && (t.segmentSlots || []).length >= 1; } },
-    { useSample: true, selector: '#libraryDetail .seq-master-item[data-si="0"]', titleKey: 'lqSegTitle', textKey: 'lqSegText', names: 'seqAlt1',
-      done: () => lessonSlotFileCount(0) >= 4 },
-    { selector: '#libraryDetail [data-role="slotSettings"]', titleKey: 'lqSlotCheckTitle', textKey: 'lqSlotCheckText' },
-    // Répétition des opérations pour une nouvelle section.
-    { selector: '#libraryDetail [data-action="add-segment-slot"]', titleKey: 'lqSlot2Title', textKey: 'lqSlot2Text',
-      done: () => { const t = lessonTrack(); return !!t && (t.segmentSlots || []).length >= 2; } },
-    { useSample: true, selector: '#libraryDetail .seq-master-item[data-si="1"]', titleKey: 'lqSeg2Title', textKey: 'lqSeg2Text', names: 'seqAlt2',
-      done: () => lessonSlotFileCount(1) >= 4 },
+    { selector: '#libraryDetail [data-role="slotSettings"]', titleKey: 'lqSlotCheckTitle', textKey: 'lqSlotCheckText', enter: lessonOpenItem(0) },
     // Dupliquer une section (22/10) : structure AABA = A, copie de A, B, copie de A (morceau « Jazz Hi Seq. Rand. » de Jules-Antoine). Le bouton
     // « Dupliquer cette section » (ou Alt + glisser, feu vert alt_drag_delete) crée une copie indépendante, juste après l'original.
     { selector: '#libraryDetail [data-action="duplicate-segment-slot"]', titleKey: 'lqDupTitle', textKey: 'lqDupText',
@@ -20886,14 +21034,11 @@ const LESSONS = [
     // La 2e copie de A va APRÈS B : Alt + glisser la section A sous B (ou « Dupliquer » puis glisser la copie par n'importe où sur sa ligne).
     { selector: '#libraryDetail [data-role="segmentSlotsMaster"]', titleKey: 'lqDup2Title', textKey: 'lqDup2Text',
       done: () => { const t = lessonTrack(); const n = t && (t.segmentSlots || []).length; return n >= 4 && lessonSlotFileCount(n - 1) >= 4 && lessonSlotFirstName(n - 1) === lessonSlotFirstName(0) && lessonSlotFirstName(n - 2) !== lessonSlotFirstName(0); } },
-    { useSample: true, selector: '#libraryDetail .seq-master-item[data-seq-key="seqOutro"]', titleKey: 'lqOutroTitle', textKey: 'lqOutroText', names: 'seqOutro',
-      done: () => { const t = lessonTrack(); return !!t && lessonHasFile(t.outro); } },
     { selector: '#libraryDetail [data-role="segmentSlotsMaster"]', titleKey: 'lqCheckTitle', textKey: 'lqCheckText' },
     { selector: '#libraryDetail .seq-master-item[data-seq-key="trackinfo"]', titleKey: 'lqInfoTitle', textKey: 'lqInfoText',
       done: () => { const t = lessonTrack(); return !!t && seqSelectedSlotIndex.get(t.id) === 'trackinfo'; } },
-    // Le dépôt d'un fichier daté (« 110bpm ») règle le tempo de CHAQUE section, pas celui du morceau : on saisit celui-ci à la main (110).
-    { selector: '#libraryDetail input[data-field="bpm"]', titleKey: 'lqBpmTitle', textKey: 'lqBpmText', enter: lessonSelectTrackInfo,
-      done: () => { const t = lessonTrack(); return !!t && Number(t.bpm) === 110; } },
+    // Tempo du morceau : réglé par l'import (case « 110 BPM » de la fenêtre de rangement). Vérification ; si la case a été décochée, on tape 110.
+    { selector: '#libraryDetail input[data-field="bpm"]', titleKey: 'lqBpmTitle', textKey: 'lqBpmImportText', enter: lessonSelectTrackInfo },
     // Case « ordre aléatoire » : simplement présentée (étape manuelle, rien à cocher) — le morceau garde l'ordre A, A, B, A.
     { selector: '#libraryDetail input[data-field="seqSlotOrder"]', titleKey: 'lqRandomTitle', textKey: 'lqRandomText', enter: lessonSelectTrackInfo },
     { selector: '#libraryDetail select[data-field="maxChainLoops"]', titleKey: 'lqCyclesTitle', textKey: 'lqCyclesText', enter: lessonSelectTrackInfo },
@@ -20906,22 +21051,15 @@ const LESSONS = [
     { titleKey: 'lbWelcomeTitle', textKey: 'lbWelcomeText' },
     { selector: '.nav-item[data-tab="library"]', titleKey: 'lsLibTitle', textKey: 'lsLibText',
       done: () => { const p = document.querySelector('.backstage-panel[data-panel="library"]'); return !!(p && p.classList.contains('active')); } },
-    { selector: '#btnAddLibraryTrack', titleKey: 'lsAddTitle', textKey: 'lsAddText',
-      enter: (c) => { c.baseLen = library.length; }, done: (c) => library.length > c.baseLen },
-    { selector: '#libraryDetail select[data-field="mode"]', titleKey: 'lbModeTitle', textKey: 'lbModeText',
-      done: () => { const t = lessonTrack(); return !!t && t.mode === 'sequential'; } },
-    { selector: '#libraryDetail [data-action="add-segment-slot"]', titleKey: 'lbSlot3Title', textKey: 'lbSlot3Text',
-      done: () => { const t = lessonTrack(); return !!t && (t.segmentSlots || []).length >= 4; } },
     // Structure du morceau « Jazz Hi Seq. Branch. » (22/10) : quatre villes, Rock City au centre (emplacement 2) ; elle mène aux trois autres,
     // qui n'ont chacune qu'une sortie, vers Rock City. Emplacements : 0 Jazz City, 1 Rock City, 2 Disco City, 3 Synth City.
-    { useSample: true, selector: '#libraryDetail .seq-master-item[data-si="0"]', titleKey: 'lbCity1Title', textKey: 'lbCity1Text', sampleKey: 'branching', names: 'cityJazz',
-      done: () => lessonSlotFileCount(0) >= 2 },
-    { useSample: true, selector: '#libraryDetail .seq-master-item[data-si="1"]', titleKey: 'lbCity2Title', textKey: 'lbCity2Text', names: 'cityRock',
-      done: () => lessonSlotFileCount(1) >= 1 },
-    { useSample: true, selector: '#libraryDetail .seq-master-item[data-si="2"]', titleKey: 'lbCity3Title', textKey: 'lbCity3Text', names: 'cityDisco',
-      done: () => lessonSlotFileCount(2) >= 1 },
-    { useSample: true, selector: '#libraryDetail .seq-master-item[data-si="3"]', titleKey: 'lbCity4Title', textKey: 'lbCity4Text', names: 'citySynth',
-      done: () => lessonSlotFileCount(3) >= 1 },
+    // 12/12 : le dossier ne contient que les villes (numérotées : leur ordre) ; les transitions se déposent ensuite sur chaque sortie.
+    ...lessonImportSteps({ folder: 'Jazz Hi villes séquentiel', names: 'cityFolder', mode: 'sequential', preset: true, readKey: 'lbReadText', dialog: 'grouped',
+      dialogSteps: [
+        { selector: '.vrs-batch-modal .vrs-batch-body', titleKey: 'lbGroupsTitle', textKey: 'lbGroupsText' },
+        { selector: () => lessonDialogFileSelect('1 Jazz City.2'), titleKey: 'lbMoveTitle', textKey: 'lbMoveText', required: true,
+          done: () => { const a = lessonDialogFileSelect('1 Jazz City.2'), b = lessonDialogFileSelect('1 Jazz City_'); return !!a && !!b && a.value === b.value; } },
+      ] }),
     { selector: '#libraryDetail .seq-master-item[data-si="1"]', titleKey: 'lbPickTitle', textKey: 'lbPickText',
       done: () => { const t = lessonTrack(); return !!t && seqSelectedSlotIndex.get(t.id) === 1; } },
     { selector: '#libraryDetail input[data-slot-field="hasBranches"]', titleKey: 'lbEnableTitle', textKey: 'lbEnableText',
@@ -20957,26 +21095,8 @@ const LESSONS = [
     ...LESSON_OTHER_CITIES.flatMap(lessonOtherCitySteps),
     { selector: '#libraryDetail .seq-master-item[data-seq-key="trackinfo"]', titleKey: 'lqInfoTitle', textKey: 'lqInfoText',
       done: () => { const t = lessonTrack(); return !!t && seqSelectedSlotIndex.get(t.id) === 'trackinfo'; } },
-    { selector: '#libraryDetail input[data-field="bpm"]', titleKey: 'lqBpmTitle', textKey: 'lqBpmText', enter: lessonSelectTrackInfo,
-      done: () => { const t = lessonTrack(); return !!t && Number(t.bpm) === 110; } },
+    { selector: '#libraryDetail input[data-field="bpm"]', titleKey: 'lqBpmTitle', textKey: 'lqBpmImportText', enter: lessonSelectTrackInfo },
     { selector: '#libraryDetail [data-action="preview-track"]', titleKey: 'lbListenTitle', textKey: 'lbListenText', listen: true, listenTarget: '#libraryDetail [data-role="previewHost"]' },
-    // Raccourci (feu vert « bulk_drop ») : après la construction à la main (leçons 4 et 5), le même résultat en déposant un dossier. L'import crée la chaîne mais pas les embranchements, qui se relient à la main.
-    // L'import tourne entièrement dans le navigateur. Étapes ignorées tant que le feu vert est fermé.
-    { titleKey: 'lfIntroTitle', textKey: 'lfIntroText', skip: lessonImportSkipped },
-    { selector: '#libraryFolderDrop', titleKey: 'lfDropTitle', textKey: 'lfDropText', sampleKey: 'import', names: 'import', skip: lessonImportSkipped,
-      enter: (c) => { c.baseLen = library.length; }, done: () => lessonFolderDialogOpen() },
-    { selector: '.vrs-batch-modal [data-fi="mode"]', titleKey: 'lfReadTitle', textKey: 'lfReadText', skip: lessonImportSkipped },
-    { selector: '.vrs-batch-modal [data-fi-btn="go"]', titleKey: 'lfGoTitle', textKey: 'lfGoText', skip: lessonImportSkipped,
-      done: () => !!document.querySelector('.vrs-batch-modal [data-vbd-file]') },
-    // Le piège : « Ouverture.wav » n'est pas reconnue comme intro et aucun nom ne porte de tempo. L'apprenant la
-    // renomme chez lui (mot « Intro » + « _120bpm »), puis redépose le dossier.
-    { selector: '.vrs-batch-modal .vrs-batch-body', titleKey: 'lfRolesTitle', textKey: 'lfRolesText', skip: lessonImportSkipped },
-    { selector: '.vrs-batch-modal .vrs-batch-body', titleKey: 'lfRenameTitle', textKey: 'lfRenameText', required: true, skip: lessonImportSkipped,
-      done: () => /120\s*BPM/i.test(lessonDialogText()) && !!document.querySelector('.vrs-batch-modal [data-vbd-check="hints"]') },
-    { selector: '.vrs-batch-modal .vrs-batch-group', titleKey: 'lfCheckTitle', textKey: 'lfCheckText', skip: lessonImportSkipped },
-    { selector: '.vrs-batch-modal [data-vbd="confirm"]', titleKey: 'lfCreateTitle', textKey: 'lfCreateText', skip: lessonImportSkipped,
-      done: (c) => library.length > c.baseLen },
-    { selector: '#libraryMaster', titleKey: 'lfDraftTitle', textKey: 'lfDraftText', skip: lessonImportSkipped },
     { selector: '#btnPublish', titleKey: 'lsSaveTitle', textKey: 'lsSaveText', clickDone: true },
     { titleKey: 'lbEndTitle', textKey: 'lbEndText', final: true },
   ] },
@@ -21525,7 +21645,42 @@ const LESSONS = [
   // reçu pour les images de « Something Is Wrong » : media.layerpitch.com/tuto/, captures PNG).
   { id: 'pj-vitrine', theme: 'preprod', public: true, studioOnly: true, page: 'projet', titleKey: 'plVitTitle', descKey: 'plVitDesc', steps: preprodEntrySteps('pj-vitrine', 'plEntryIntroText') },
   { id: 'pj-vitrine-look', theme: 'preprod', public: true, studioOnly: true, page: 'projet', titleKey: 'plLookTitle', descKey: 'plLookDesc', steps: preprodEntrySteps('pj-vitrine-look', 'plEntryIntroText') },
+  // Leçon « Raccourcis clavier » (12/12, refaite sur le Backstage actuel d'après la branche du 27/10 ; ?tuto&lesson=shortcuts, rechargement d'où `reload`).
+  // Admin seulement (adminOnly ici ET ADMIN_ONLY_LESSONS dans layerpitch-tuto.js). Faux serveur : morceaux Jazz + Main AdReel, feux verts quick_search et
+  // alt_drag_delete. Chaque étape attend le geste au CLAVIER (un clic sur le bouton ne compte pas) ; une étape dont le feu vert est fermé est sautée.
+  { id: 'shortcuts', theme: 'basics', public: true, adminOnly: true, reload: true, titleKey: 'lkTitle', descKey: 'lkDesc', steps: [
+    { titleKey: 'lkWelcomeTitle', textKey: 'lkWelcomeText' },
+    { titleKey: 'lkSearchTitle', textKey: 'lkSearchText', done: () => lessonShortcutsUsed.search && !!document.querySelector('.backstage-panel[data-panel="library"].active'), skip: () => !flagOpen('quick_search') },
+    { selector: '.nav-item[data-tab="library"]', titleKey: 'lsLibTitle', textKey: 'lsLibText', done: () => !!document.querySelector('.backstage-panel[data-panel="library"].active'), skip: () => flagOpen('quick_search') },
+    { selector: '#libraryMaster', titleKey: 'lkCopyTitle', textKey: 'lkCopyText', done: () => library.length > lessonShortcutsBase, skip: () => !flagOpen('alt_drag_delete') },
+    { selector: '#btnPublish', titleKey: 'lkSaveTitle', textKey: 'lkSaveText', done: () => lessonShortcutsUsed.save },
+    { selector: '.nav-item[data-tab="content"]', titleKey: 'lkContentTitle', textKey: 'lkContentText', done: () => !!document.querySelector('.backstage-panel[data-panel="content"].active') },
+    { selector: '.block-editor-card[data-type="text"] [data-action="remove-block"]', titleKey: 'lkUndoTitle', textKey: 'lkUndoText', done: () => lessonShortcutsUsed.undo, skip: () => !flagOpen('alt_drag_delete') },
+    { selector: '.block-editor-card[data-type="text"] .block-editor-head [data-action="toggle-collapse"]', titleKey: 'lkBlockTitle', textKey: 'lkBlockText',
+      done: () => !!document.querySelector('.block-editor-card[data-type="text"] .block-editor-body:not(.collapsed)') },
+    { selector: lessonShortcutsLinkField, titleKey: 'lkLinkTitle', textKey: 'lkLinkText', done: () => { const f = lessonShortcutsLinkField(); return !!f && /\]\([^)\s]+\)/.test(f.value || ''); } },
+    { titleKey: 'lkEndTitle', textKey: 'lkEndText', final: true },
+  ] },
 ];
+// Leçon « Raccourcis clavier » : gestes faits au CLAVIER pendant la leçon (pas les clics sur les boutons), et nombre de morceaux au départ
+// (une copie par Option/Alt + glisser en ajoute un). Écoute en phase de capture, avant les raccourcis eux-mêmes. Cmd/Ctrl+Z ne compte que si
+// une annulation est vraiment en attente (undoPending, 25a-annuler-derniere-action.js) : la bulle « Annuler » ne reste que 10 secondes.
+const lessonShortcutsUsed = { search: false, save: false, undo: false };
+let lessonShortcutsBase = Infinity;
+document.addEventListener('keydown', e => {
+  if (!guide || guide.lessonId !== 'shortcuts' || !(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return;
+  const k = (e.key || '').toLowerCase();
+  if (k === 'p') lessonShortcutsUsed.search = true;
+  if (k === 's') lessonShortcutsUsed.save = true;
+  if (k === 'z' && typeof undoPending !== 'undefined' && undoPending && !(e.target && e.target.closest && e.target.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]'))) lessonShortcutsUsed.undo = true;
+}, true);
+// Champ de texte de la leçon (Cmd/Ctrl+K) : le texte du bloc « Ma façon de travailler » du Main AdReel (faux serveur), une fois le bloc déplié.
+function lessonShortcutsLinkField() {
+  const f = document.querySelector('.backstage-panel[data-panel="content"].active .block-editor-card[data-type="text"] textarea[data-role="content"]');
+  return f && f.offsetParent ? f : null;
+}
+// Touches affichées dans les bulles : Cmd / Option sur Mac, Ctrl / Alt ailleurs.
+const LESSON_IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
 // 2e bulle de chaque leçon (02/11) : « Ce qu’on va construire », le schéma du résultat final (layerpitch-lesson-previews.js), juste après l’accueil.
 // Les leçons « Préproduction » l’ont sur la page du Projet (projet-lecons.js) ; la leçon hybride a déjà sa carte (lhMapPreviewHtml).
 LESSONS.forEach(l => { if (l.steps && !l.page && window.LayerPitchLessonPreviews && window.LayerPitchLessonPreviews.has(l.id)) l.steps.splice(1, 0, window.LayerPitchLessonPreviews.step(l.id)); });
@@ -21588,7 +21743,7 @@ const GUIDE = window.LayerPitchGuide.create({
     const many = lessonStepFileNames(step).length > 1;
     return (sample ? `<a class="tour-sample" href="${escapeAttr(sample)}" download>${escapeHtml(tr('lessonSampleDownload'))}</a>` : '')
       + (canUse && step.downloadSample ? `<a class="tour-sample" href="#" data-tour="download">${escapeHtml(tr('lessonSampleDownload'))}</a>` : '')
-      + (canUse ? `<div class="tour-chip" data-tour="chip" role="button" tabindex="0" aria-label="${escapeAttr(tr('lessonChipHint'))}"><span class="tour-chip-note">♪</span><span class="tour-chip-name">${escapeHtml(many ? tr('lessonChipMany', { n: lessonStepFileNames(step).length }) : lessonStepFileNames(step)[0])}</span></div><div class="tour-sample-hint">${escapeHtml(tr('lessonChipHint'))}</div>` : '')
+      + (canUse ? `<div class="tour-chip" data-tour="chip" role="button" tabindex="0" aria-label="${escapeAttr(tr('lessonChipHint'))}"><span class="tour-chip-note">${step.folder ? '📁' : '♪'}</span><span class="tour-chip-name">${escapeHtml(step.folder ? tr('lessonChipFolder', { folder: step.folder, n: lessonStepFileNames(step).length }) : (many ? tr('lessonChipMany', { n: lessonStepFileNames(step).length }) : lessonStepFileNames(step)[0]))}</span></div><div class="tour-sample-hint">${escapeHtml(tr(step.folder ? 'lessonChipFolderHint' : 'lessonChipHint'))}</div>` : '')
       + (step.sampleKey && !sample && !canUse ? `<div class="tour-sample tour-sample-soon">${escapeHtml(tr('lessonSampleSoon'))}</div>` : '');
   },
   wireCard(card, step) {
@@ -21616,7 +21771,7 @@ const GUIDE = window.LayerPitchGuide.create({
       lessonUseSample(step).catch(err => window.LayerPitchNotify.error(tr('lessonSampleError', { error: err.message || String(err) })));
     });
   },
-  textVars: (step, st) => Object.assign({ file: LESSON_SAMPLE_NAMES[step.names || st.lessonId] || '', n: st.steps.length }, step.vars || {}),
+  textVars: (step, st) => Object.assign({ file: LESSON_SAMPLE_NAMES[step.names || st.lessonId] || '', n: st.steps.length, folder: step.folder || lessonFolderOf(st), mod: LESSON_IS_MAC ? 'Cmd' : 'Ctrl', alt: LESSON_IS_MAC ? 'Option' : 'Alt' }, step.vars || {}),
   adminTools: lessonAdminTools,
   autoSample: step => lessonUseSample(step),
   arrowPoint: lessonArrowPoint,
@@ -21632,7 +21787,11 @@ const GUIDE = window.LayerPitchGuide.create({
 // `guide` (état de la bulle en cours, ou null) reste lisible partout dans ce fichier comme avant.
 Object.defineProperty(window, 'guide', { get: () => GUIDE.state(), configurable: true });
 const guideStepTarget = GUIDE.stepTarget, guideStepIsDone = GUIDE.stepIsDone, guideGo = GUIDE.go, finishGuide = GUIDE.finish, renderGuideStep = GUIDE.render, guideTick = GUIDE.tick;
-function openGuide(kind, steps, lessonId) { GUIDE.open(kind, navAdaptSteps(kind, steps, lessonId), lessonId); }
+function openGuide(kind, steps, lessonId) {
+  const meta = kind === 'lesson' ? LESSONS.find(l => l.id === lessonId) : null;
+  const span = meta && meta.theme === 'preprod' && meta.page ? { before: 0, after: preprodRemainingSteps(lessonId) } : null;
+  GUIDE.open(kind, navAdaptSteps(kind, steps, lessonId), lessonId, span);
+}
 function closeBackstageTour() { GUIDE.close(); }
 // Fin de la visite, dans le mode tutoriel comme dans le vrai compte (27/10, demande de Jules-Antoine) : double choix, enchaîner sur la première leçon du moteur audio
 // ou sur celle de « Pitcher et vendre ». Chaque choix n'apparaît que si sa leçon est jouable ici.
@@ -21668,6 +21827,13 @@ function showDirectoryBackdrop() {
   directoryBackdrop = f;
 }
 function resetLessonView(lesson) {
+  // Raccourcis clavier : on part de l'onglet Contenu (Cmd/Ctrl+P mène ensuite à la Bibliothèque), compteurs remis à zéro.
+  if (lesson && lesson.id === 'shortcuts') {
+    lessonShortcutsUsed.search = lessonShortcutsUsed.save = lessonShortcutsUsed.undo = false;
+    lessonShortcutsBase = library.length;
+    try { if (typeof switchTab === 'function') switchTab('content'); } catch (e) { /* la leçon se déroule quand même */ }
+    return;
+  }
   if (!lesson || lesson.theme !== 'pitch' || !isTutoMode()) return;
   try {
     if (document.getElementById('btnPublish')) enablePublishButton(); // rien n'est réel en tutoriel : « Sauvegarder / publier » reste cliquable
@@ -21719,7 +21885,8 @@ function renderTutorialMenu() {
   if (!list) return;
   const done = lessonsDone();
   const tick = '<svg class="account-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-  list.innerHTML = `${essentialsMenuHtml(tick)}
+  // Phrase en tête du menu (12/12, demande de Jules-Antoine) : les tutoriels sont eux-mêmes en bêta, un lien mène au formulaire de retour.
+  list.innerHTML = `<div class="tutorial-menu-beta">${escapeHtml(tr('tutorialBetaNote'))} <button type="button" class="tutorial-menu-beta-link" data-tuto-feedback>${escapeHtml(tr('tutorialBetaLink'))}</button></div>${essentialsMenuHtml(tick)}
     <button class="account-menu-item" type="button" data-tutorial="tour">
       <span class="account-menu-item-label"><span class="tutorial-menu-text"><b>${escapeHtml(tr('accountMenuTour'))}</b><small>${escapeHtml(tr('tutorialTourDesc'))}</small></span></span>
       ${tourAlreadyDone() ? tick : ''}
@@ -21763,6 +21930,7 @@ function initTutorialMenuUi() {
   document.addEventListener('click', (e) => { if (!dropdown.hidden && !dropdown.contains(e.target) && e.target !== btn) closeMenu(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
   dropdown.addEventListener('click', (e) => {
+    if (e.target.closest('[data-tuto-feedback]')) { e.stopPropagation(); closeMenu(); if (typeof openFeedbackModal === 'function') openFeedbackModal(); return; }
     const sw = e.target.closest('[data-essentials-switch]');
     if (sw) { e.stopPropagation(); switchEssentialsPath(sw.dataset.essentialsSwitch); if (guide) closeMenu(); return; }
     const fold = e.target.closest('[data-fold-theme]');
@@ -22588,6 +22756,7 @@ function switchEssentialsPath(path) {
 const HOME_PREFS_LOCAL = 'lp_home_prefs_v1'; // repli (navigateur) : mêmes clés que profiles.home_prefs
 const HOME_ON_HINT = 'lp_home_on'; // « l'Accueil est ouvert pour moi » : choisit le bon onglet dès le chargement, avant que les feux verts soient connus
 const HOME_NEWS = [ // Nouveautés : { date: 'AAAA-MM-JJ', fr: { title, text }, en: { title, text }, tab? } — CHAQUE entrée est validée par Jules-Antoine avant d'être ajoutée
+  { date: "2026-12-12", fr: { title: "Taille des images dans un AdReel", text: "Règle la largeur d'une image ou d'une grille du bloc Photo, de 20 à 100 %, avec le curseur « Taille »." }, en: { title: "Image size in an AdReel", text: "Set the width of an image or grid in the Photo block, from 20 to 100%, with the “Size” slider." } },
   { date: "2026-12-08", fr: { title: "Nouvelle barre latérale", text: "Tes outils sont rangés par sections (Ressources, Créations, Commun, Audience et revenus) ; un bouton permet de revenir à l'ancienne barre." }, en: { title: "New sidebar", text: "Your tools are grouped into sections (Resources, Creations, Common, Audience and revenue), with a button to go back to the old sidebar." } },
   { date: "2026-12-08", fr: { title: "Nouvelles couleurs jour et nuit", text: "Le Backstage prend les couleurs de LayerPitch : bleu le jour, graphite et vert la nuit." }, en: { title: "New day and night colours", text: "Backstage now wears the LayerPitch colours: blue by day, graphite and green by night." } },
   { date: "2026-12-08", fr: { title: "Épingle tes outils favoris", text: "Garde jusqu'à 5 entrées de la nouvelle barre juste sous l'Accueil." }, en: { title: "Pin your favourite tools", text: "Keep up to 5 entries from the new sidebar right under Home." } },

@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="pageTitle">LayerPitch — Projet</title>
-<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797091799814">
-<link rel="stylesheet" href="layerpitch-guide.css?v=1797091799814">
-<link rel="stylesheet" href="player.css?v=1797091799814">
+<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797457364509">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1797457364509">
+<link rel="stylesheet" href="player.css?v=1797457364509">
 <style>
   :root {
     --bg: #f5f6f8; --bg-card: #ffffff; --border: #e2e2e6;
@@ -222,6 +222,7 @@
   [data-sortable="grid"] > .drop-before::before { top: 0; bottom: 0; left: -8px; width: 3px; }
   [data-sortable="grid"] > .drop-after::after { top: 0; bottom: 0; right: -8px; width: 3px; }
   .notes { border-top: 1px solid var(--border); margin-top: 6px; padding-top: 6px; display: flex; flex-direction: column; gap: 6px; }
+  .notes[hidden] { display: none; } /* sans cela, display:flex l'emporte sur l'attribut hidden (lignes de l'onglet Musique) */
   .note { font-size: 12.5px; }
   .note.resolved { opacity: .55; }
   .note-head { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
@@ -236,6 +237,21 @@
   .timeline-now { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--text-dim); }
   .marker { position: absolute; top: 2px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg-card); }
   .marker.resolved { background: var(--text-dimmer); }
+  /* Onglet Musique en blocs déplaçables (15/12) */
+  .mb-head { display: flex; align-items: center; gap: 8px; }
+  .mb-head h2 { margin: 0; flex: 1 1 auto; }
+  .mb-grip { cursor: grab; color: var(--text-dim); width: 18px; height: 18px; display: inline-flex; }
+  .mb-move { display: inline-flex; gap: 4px; }
+  /* Chaque morceau / Sfx : une carte bien séparée (retour du 15/12) */
+  .list-row.mb-row { border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 10px; background: var(--bg); padding: 10px 14px; margin-top: 10px; }
+  .list-row.mb-row .list-main { font-weight: 600; }
+  .list-row.mb-row .list-main .meta { font-weight: 400; }
+  .list-row.mb-row .notes { margin-top: 4px; }
+  .mb-add-body { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .mb-block.dragging { opacity: .5; }
+  .mb-block.drop-before { box-shadow: 0 -3px 0 var(--accent); }
+  .mb-block.drop-after { box-shadow: 0 3px 0 var(--accent); }
+  [data-sfxplay].on { border-color: var(--accent); color: var(--accent); }
   .list-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--border); flex-wrap: wrap; }
   .list-row:first-child { border-top: none; }
   .list-main { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
@@ -287,43 +303,43 @@ body.lp-ui-simple [data-adv] { display: none !important; }
 .lp-adv-hint { margin: 12px 0 4px; font-size: 11px; opacity: .75; }
 .lp-adv-hint .lp-adv-show { background: none; border: 0; padding: 0; margin-left: 4px; font: inherit; color: #2f80c0; cursor: pointer; text-decoration: underline; }
 </style>
-<link rel="stylesheet" href="layerpitch-logo.css?v=1797091799814">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1797457364509">
 </head>
 <body>
 <div class="page">
   <div class="top"><div class="presence" id="presence" style="margin-left:auto"></div></div>
   <div id="content"></div>
 </div>
-<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797091799814" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="vendor/lib/supabase-js@2.119.0.js?v=1797091799814" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script src="layerpitch-i18n.js?v=1797091799814"></script>
-<script src="layerpitch-notify.js?v=1797091799814"></script>
-<script src="player.js?v=1797091799814"></script>
-<script src="layerpitch-review-state.js?v=1797091799814"></script>
-<script src="api/supabase-client.js?v=1797091799814"></script>
-<script src="api/auth.js?v=1797091799814"></script>
-<script src="layerpitch-appearance.js?v=1797091799814"></script>
-<script src="layerpitch-font-picker.js?v=1797091799814"></script>
-<script src="layerpitch-help.js?v=1797091799814"></script>
-<script src="layerpitch-help-engine.js?v=1797091799814"></script>
-<script src="layerpitch-shell.js?v=1797091799814"></script>
-<script src="api/tracks.js?v=1797091799814"></script>
-<script src="api/packs.js?v=1797091799814"></script>
-<script src="api/albums.js?v=1797091799814"></script>
-<script src="api/studio.js?v=1797091799814"></script>
-<script src="api/adreels.js?v=1797091799814"></script>
-<script src="api/demo-client.js?v=1797091799814"></script>
-<script src="api/demo-projects.js?v=1797091799814"></script>
-<script src="layerpitch-tuto.js?v=1797091799814"></script>
-<script src="layerpitch-guide.js?v=1797091799814"></script>
-<script src="layerpitch-lesson-previews.js?v=1797091799814"></script>
-<script src="projet-lecons.js?v=1797091799814"></script>
-<script src="projet-demo-en.js?v=1797091799814"></script>
-<script src="layerpitch-video-versions.js?v=1797091799814"></script>
-<script src="api/projects.js?v=1797091799814"></script>
-<script src="api/sfx.js?v=1797091799814"></script>
-<script src="projet-carte-audio.js?v=1797091799814"></script>
-<script src="projet-carte.js?v=1797091799814"></script>
+<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797457364509" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
+<script src="vendor/lib/supabase-js@2.119.0.js?v=1797457364509" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+<script src="layerpitch-i18n.js?v=1797457364509"></script>
+<script src="layerpitch-notify.js?v=1797457364509"></script>
+<script src="player.js?v=1797457364509"></script>
+<script src="layerpitch-review-state.js?v=1797457364509"></script>
+<script src="api/supabase-client.js?v=1797457364509"></script>
+<script src="api/auth.js?v=1797457364509"></script>
+<script src="layerpitch-appearance.js?v=1797457364509"></script>
+<script src="layerpitch-font-picker.js?v=1797457364509"></script>
+<script src="layerpitch-help.js?v=1797457364509"></script>
+<script src="layerpitch-help-engine.js?v=1797457364509"></script>
+<script src="layerpitch-shell.js?v=1797457364509"></script>
+<script src="api/tracks.js?v=1797457364509"></script>
+<script src="api/packs.js?v=1797457364509"></script>
+<script src="api/albums.js?v=1797457364509"></script>
+<script src="api/studio.js?v=1797457364509"></script>
+<script src="api/adreels.js?v=1797457364509"></script>
+<script src="api/demo-client.js?v=1797457364509"></script>
+<script src="api/demo-projects.js?v=1797457364509"></script>
+<script src="layerpitch-tuto.js?v=1797457364509"></script>
+<script src="layerpitch-guide.js?v=1797457364509"></script>
+<script src="layerpitch-lesson-previews.js?v=1797457364509"></script>
+<script src="projet-lecons.js?v=1797457364509"></script>
+<script src="projet-demo-en.js?v=1797457364509"></script>
+<script src="layerpitch-video-versions.js?v=1797457364509"></script>
+<script src="api/projects.js?v=1797457364509"></script>
+<script src="api/sfx.js?v=1797457364509"></script>
+<script src="projet-carte-audio.js?v=1797457364509"></script>
+<script src="projet-carte.js?v=1797457364509"></script>
 <script>
 const shellTr = k => (window.LayerPitchShell ? window.LayerPitchShell.tr(k) : k); // libellés de la barre commune
 // projet.html — espace de travail d'un Projet (chantier profils et permissions, étape 5, 28/09 ; cadrage du 11/09 et D35-D39).
@@ -925,6 +941,8 @@ async function load() {
   S.demoStatus = (await PJ.demoStatus()).data || { eligible: false }; // interrupteur « Démo publique » (admins et compte de démo)
   // Notes de morceau (11/12, feu vert project_track_notes, ouvert pour moi OU pour le créateur du Projet) : état du lecteur.
   S.trackNotes = !DEMO && !TUTO && !!window.LayerPitchReviewState && PJ.trackNotesOpen ? await PJ.trackNotesOpen(projectId) : false;
+  // Onglet Musique (12/12, feu vert project_music_import, ouvert pour moi OU pour le créateur du Projet) : ajout groupé, imports.
+  S.musicImport = !DEMO && !TUTO && PJ.musicImportOpen ? await PJ.musicImportOpen(projectId) : false;
   PJ.markRead(projectId);
   markProjectSeen();
   await loadMessages();
@@ -936,11 +954,25 @@ async function load() {
   if (S.isGuest && !S.needsWelcome) maybeGuestTour();
 }
 // Visite du Projet pour une personne invitée : une fois par Projet, à la première ouverture (relançable par le bouton du bandeau d'accueil).
+// Onglets encore vides : la visite y montre le schéma du projet de démo et un lien pour l'y voir (12/12).
+let guestEmptyTabs = {};
+async function computeGuestEmptyTabs() {
+  const a = S.content.assets || [];
+  const maps = await PJ.listMaps(projectId).then(r => r.data || []).catch(() => []);
+  const vit = await PJ.vitrines(projectId).then(r => r.data || []).catch(() => []);
+  guestEmptyTabs = {
+    board: !(S.content.moodboard || []).length,
+    map: !maps.some(m => m.data && ((m.data.nodes || []).length || (m.data.zones || []).length)),
+    music: !a.some(inMusicTab) && !(S.content.packs || []).length && !(S.content.albums || []).length,
+    videos: !a.some(x => x.kind === 'video' || x.kind === 'montage'),
+    showcase: !vit.length,
+  };
+}
 function maybeGuestTour(force) {
-  if (!TUTO_LESSONS.guide) Object.assign(TUTO_LESSONS, window.LayerPitchProjetLessons.init({ lang: pageLang, S, $, demo: false, guest: true }));
+  if (!TUTO_LESSONS.guide) Object.assign(TUTO_LESSONS, window.LayerPitchProjetLessons.init({ lang: pageLang, S, $, demo: false, guest: true, emptyTabs: () => guestEmptyTabs }));
   const key = 'layerpitch_guest_tour_seen_v1:' + projectId;
   let seen = false; try { seen = localStorage.getItem(key) === '1'; localStorage.setItem(key, '1'); } catch (e) { /* stockage indisponible */ }
-  if (force || (!seen && !params.get('tab'))) setTimeout(() => TUTO_LESSONS.start('pj-tour'), force ? 0 : 700);
+  if (force || (!seen && !params.get('tab'))) computeGuestEmptyTabs().then(() => setTimeout(() => TUTO_LESSONS.start('pj-tour'), force ? 0 : 700));
 }
 // Choix du nouveau compte invité. Studio : profil studio, il reste sur le Projet et en fait la visite. Compositeur : profil compositeur,
 // puis l'accueil complet des compositeurs (Backstage : visite, questions de profil, tutoriels), avec un rappel pour revenir au Projet.
@@ -1237,6 +1269,7 @@ async function dropIntoProject(files, urls) {
 }
 function stopMedia() {
   document.querySelectorAll('audio, video').forEach(m => { try { m.pause(); } catch (e) {} });
+  if (typeof stopSfx === 'function') stopSfx(); // Sfx écouté dans l'onglet Musique (hors de la page)
   (S.content && S.content.assets || []).filter(a => a.kind === 'track').forEach(a => document.dispatchEvent(new CustomEvent('stop-track', { detail: a.trackId })));
 }
 async function editProject() {
@@ -1529,7 +1562,7 @@ function wireComposer(aside) {
 const assetById = id => (S.content.assets || []).find(a => a.id === id);
 // Nature affichée d'un objet : « Retiré par le compositeur » pour un morceau ou un pack supprimé (trace gardée dans la réserve).
 const assetKindLabel = a => a.retiredAt ? tr('retiredByComposer') : tr('kind_' + a.kind);
-const assetTitle = a => a.title || (a.preview && a.preview.title) || a.trackTitle || a.packTitle || a.albumTitle || a.montageTitle || a.fileName || a.url || '';
+const assetTitle = a => a.title || (a.preview && a.preview.title) || a.trackTitle || a.sfxTitle || a.packTitle || a.albumTitle || a.montageTitle || a.fileName || a.url || '';
 // Tout ce que le Projet lit chez le compositeur (ses packs, morceaux, Sfx, dossiers ; le contenu des packs partagés) est gardé en mémoire
 // pour ne pas tout relire à chaque clic. Quand le contenu a pu changer ailleurs (ajout d'un morceau à un pack dans le Backstage), on
 // vide ces mémoires : c'est le SEUL endroit à compléter si on ajoute une nouvelle lecture de ce genre.
@@ -1784,10 +1817,10 @@ const MUSIC_LINK_HOSTS = /^https?:\/\/([a-z0-9-]+\.)*(soundcloud\.com|spotify\.c
 const isMusicLink = a => a.kind === 'link' && ((a.preview && MUSIC_PROVIDERS.includes(a.preview.provider)) || MUSIC_LINK_HOSTS.test(a.url || ''));
 // Onglet Musique : morceaux, fichiers audio, traces de morceaux supprimés ; les liens de musique en plus (admin d'abord, 10/12).
 const musicServiceName = a => PROVIDER_NAMES[(a.preview || {}).provider] || ((String(a.url || '').match(/(soundcloud|spotify|deezer|bandcamp)\./i) || [])[1] || '').replace(/^./, c => c.toUpperCase()).replace('Soundcloud', 'SoundCloud');
-const inMusicTab = a => a.kind === 'track' || a.kind === 'audio' || !!a.retiredAt || (!!S.platformAdmin && isMusicLink(a));
+const inMusicTab = a => a.kind === 'track' || a.kind === 'audio' || a.kind === 'sfx' || !!a.retiredAt || (!!S.platformAdmin && isMusicLink(a));
 function moodCategory(a) {
   if (a.retiredAt) return 'music'; // morceau ou pack supprimé par le compositeur : trace gardée (migration 20261209050000)
-  if (a.kind === 'track' || a.kind === 'audio' || a.kind === 'pack') return 'music';
+  if (a.kind === 'track' || a.kind === 'audio' || a.kind === 'pack' || a.kind === 'sfx') return 'music';
   if (a.kind === 'image') return 'images';
   if (a.kind === 'video' || a.kind === 'montage') return 'videos';
   if (a.kind === 'link') return isMusicLink(a) ? 'music' : a.preview && ['youtube', 'vimeo'].includes(a.preview.provider) ? 'videos' : 'links';
@@ -1825,6 +1858,7 @@ async function assetCard(a, pins) {
   requestPreview(a);
   if (a.kind === 'pack') media = `<a class="btn" href="./pack.html?id=${encodeURIComponent(a.packId)}&lang=${pageLang}" target="_blank" rel="noopener">${esc(tr('openPack'))}</a>`;
   if (a.kind === 'track') media = `<div data-role="player"></div>`;
+  if (a.kind === 'sfx' && a.sfxId) media = `<button class="btn" type="button" data-sfxplay="${esc(a.sfxId)}">${esc(tr('mb_play'))}</button>`;
   if (a.kind === 'montage') media = montagePlayerHtml();
   const cat = moodCategory(a); el.dataset.cat = cat;
   // Un visuel (image, miniature, montage) passe en tête de carte ; les lecteurs et boutons restent sous le titre.
@@ -1855,6 +1889,7 @@ async function assetCard(a, pins) {
   const act = k => el.querySelector(`[data-act="${k}"]`);
   const after = async r => { if (r && r.error) return window.LayerPitchNotify.error(tr('errorPrefix', { message: r.error })); await reloadContent(); renderPanel(); broadcast('content'); };
   if (a.kind === 'track') mountTrack(el.querySelector('[data-role="player"]'), a.trackId);
+  if (a.kind === 'sfx') el.querySelectorAll('[data-sfxplay]').forEach(b => b.onclick = () => playSfx(b, b.dataset.sfxplay));
   if (a.kind === 'montage') mountMontagePlayer(el, a);
   if (act('open')) act('open').onclick = async () => { const u = await fileUrl(a.fileId); if (u) window.open(u, '_blank', 'noopener'); };
   if (act('watch')) act('watch').onclick = () => openInVideos(a.id);
@@ -1967,14 +2002,9 @@ async function renderNotes(box, targetType, targetId, media) {
     const res = await PJ.annotate(projectId, targetType, targetId, at ? at.seconds : null, body, to, location.href, part,
       { state: at && at.state ? at.state : null, recap: !!S.trackNotes });
     if (res.error) return window.LayerPitchNotify.error(tr('errorPrefix', { message: res.error }));
-    if (S.trackNotes) S.notesPosted = true; // en quittant la page, le récapitulatif e-mail part sans attendre
     renderNotes(box, targetType, targetId, media); broadcast('notes');
   };
 }
-// Notes de morceau (11/12) : au départ de la page, les e-mails récapitulatifs qui attendaient partent.
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden' && S.notesPosted && PJ.noteRecap) { S.notesPosted = false; PJ.noteRecap(projectId, true); }
-});
 // canListen : la note garde l'état du lecteur d'un morceau → « Écouter dans cet état » et la description de cet état.
 function noteHtml(n, withTime, canSeek, canListen) {
   const label = [n.atPart, n.atSeconds != null ? clock(n.atSeconds) : null].filter(Boolean).join(' · ');
@@ -2423,17 +2453,54 @@ async function renderMap(panel) {
   });
 }
 
+// Dossiers de ma bibliothèque de morceaux (onglet Musique : morceaux rangés par dossier, comme dans le Backstage).
+async function ensureMyTrackFolders() {
+  if (S.myTrackFoldersLoaded || !S.myComposerId) return;
+  const r = await LayerPitchTracks.listTrackFolders({ ownerId: S.myComposerId });
+  S.myTrackFolders = r.folders || []; S.myTrackFoldersLoaded = !r.error;
+}
+// Mes morceaux groupés par dossier, dans l'ordre du Backstage ; « Sans dossier » à la fin (aussi un dossier disparu).
+function tracksByFolder(tracks) {
+  const folders = S.myTrackFolders || [], known = new Set(folders.map(f => f.id));
+  const groups = folders.map(f => ({ id: f.id, label: f.label || tr('untitledFolder'), tracks: tracks.filter(t => t.folderId === f.id) }));
+  groups.push({ id: '', label: tr('noFolder'), tracks: tracks.filter(t => !t.folderId || !known.has(t.folderId)) });
+  return groups.filter(g => g.tracks.length);
+}
 async function renderMusic(panel) {
   await ensureMyPacks();
+  if (S.platformAdmin === undefined) { try { S.platformAdmin = (await window.LayerPitchSupabaseClient.getClient().rpc('is_admin')).data === true; } catch (e) { S.platformAdmin = false; } }
+  // Nouvelle page en 4 blocs (15/12) : admin seulement jusqu'au feu vert ; jamais dans la démo ni le tutoriel (leurs leçons visent l'ancienne).
+  if (S.platformAdmin && !DEMO && !TUTO) return renderMusicBlocks(panel);
+  // Ajouter ses morceaux et importer ceux d'un AdReel (12/12, admin tant que pas de feu vert) : la musique entre sans passer par un pack.
+  if (S.musicImport) {
+    await Promise.all([ensureMyTracks(), ensureMyAdReels(), ensureMyTrackFolders()]);
+    const ip = await PJ.importablePacks(projectId); S.importPacks = ip.error ? [] : (ip.data || []); // relu à chaque affichage (achats, partages)
+  }
   if (!S.myAlbumsLoaded) { const r = await LayerPitchAlbums.listAlbums({ sellerId: S.me.id }); S.myAlbums = (r.albums || []); S.myAlbumsLoaded = true; }
   const shared = S.content.packs || [];
   const albums = S.content.albums || [];
   const studioProject = S.project.ownerKind === 'studio';
-  if (S.platformAdmin === undefined) { try { S.platformAdmin = (await window.LayerPitchSupabaseClient.getClient().rpc('is_admin')).data === true; } catch (e) { S.platformAdmin = false; } }
   // Tri (10/12, admin tant que pas de feu vert) : tout, la musique du Projet (maison ou LayerPitch), ou les références (origin external).
   const musicSort = S.platformAdmin ? (S.musicOrigin || 'all') : 'all';
   const allMusic = forSel((S.content.assets || []).filter(inMusicTab));
   const musicAssets = allMusic.filter(a => musicSort === 'all' || (musicSort === 'refs' ? a.origin === 'external' : a.origin !== 'external'));
+  // Bloc d'ajout : mes morceaux pas encore dans le Projet (cases à cocher), et mes AdReels qui ont des morceaux à moi.
+  const inProject = new Set((S.content.assets || []).filter(a => a.kind === 'track').map(a => a.trackId));
+  const myTrackIds = new Set((S.myTracks || []).map(t => t.id));
+  const addableTracks = (S.myTracks || []).filter(t => !inProject.has(t.id));
+  const importReels = (S.myAdReelsAll || []).filter(ar => adReelTrackIds(ar).some(id => myTrackIds.has(id)));
+  const importPacks = S.musicImport ? (S.importPacks || []) : [];
+  const addMusicHtml = S.musicImport && (addableTracks.length || importReels.length || importPacks.length) ? `<div class="add-music" style="margin-top:14px">
+      <h3 style="margin:0 0 6px;font-size:14px">${esc(tr('addMusicTitle'))}</h3>
+      ${importReels.length ? `<label for="importReel">${esc(tr('importFromAdReel'))}</label><div class="bar"><select id="importReel" style="flex:1 1 200px">${importReels.map(ar => { const n = adReelTrackIds(ar).filter(id => myTrackIds.has(id)).length; return `<option value="${esc(ar.id)}">${esc(ar.label || ar.id)} (${esc(tr('addTrackCount', { n }))})</option>`; }).join('')}</select><button class="btn" id="importReelBtn" type="button">${esc(tr('importAdReelBtn'))}</button></div><p class="hint">${esc(tr('importAdReelHint'))}</p>` : ''}
+      ${importPacks.length ? `<label for="importPack">${esc(tr('importFromPack'))}</label><div class="bar"><select id="importPack" style="flex:1 1 200px">${importPacks.map(k => `<option value="${esc(k.id)}">${esc(k.title || k.id)} · ${esc(tr('packSource_' + k.source))} (${esc(tr('addTrackCount', { n: (k.trackIds || []).length }))})</option>`).join('')}</select><button class="btn" id="importPackBtn" type="button">${esc(tr('importAdReelBtn'))}</button></div><p class="hint">${esc(tr('importPackHint'))}</p>` : ''}
+      ${addableTracks.length ? `<details id="addTracksBox"${S.addTracksOpen ? ' open' : ''}><summary>${esc(tr('addMyTracks', { n: addableTracks.length }))}</summary>
+        ${addableTracks.length > 8 ? `<input type="search" id="addTracksFilter" placeholder="${esc(tr('addTracksFilter'))}" style="margin:6px 0">` : ''}
+        <div class="scroll-list" id="addTracksList" style="max-height:20rem">${tracksByFolder(addableTracks).map(g => `<div class="track-folder" data-folder="${esc(g.id)}">
+          <label class="choice" style="font-weight:600;margin-top:8px"><input type="checkbox" data-folderall="${esc(g.id)}"> 📁 ${esc(g.label)} <span class="meta">(${g.tracks.length})</span></label>
+          ${g.tracks.map(t => `<label class="choice" style="margin-left:22px" data-trackrow="${esc((t.title || '').toLowerCase())}"><input type="checkbox" value="${esc(t.id)}"> ${esc(t.title || t.id)}</label>`).join('')}</div>`).join('')}</div>
+        <div class="bar"><button class="btn" id="addTracksBtn" type="button" disabled>${esc(tr('addTracksBtn'))}</button></div></details>` : ''}
+      ${S.platformAdmin ? `<p class="hint">${esc(tr('addMusicAdminHint'))}</p>` : ''}<div class="msg" id="addMusicMsg"></div></div>` : '';
   const musicSortBar = S.platformAdmin ? `<div class="bar" role="group" aria-label="${esc(tr('musicSortLabel'))}">${['all', 'project', 'refs'].map(k => `<button class="chip-btn${musicSort === k ? ' on' : ''}" type="button" data-musicsort="${k}" aria-pressed="${musicSort === k}">${esc(tr('musicSort_' + k))}</button>`).join('')}</div><p class="hint">${esc(tr('musicAdminHint'))}</p>` : '';
   panel.innerHTML = `<div class="card"><h2>${esc(tr('packsTitle'))}</h2>${shared.length ? '' : `<p class="hint">${esc(tr('packsIntro'))}</p>`}
       ${shared.length ? shared.map(p => `<div class="list-row"><div class="list-main">${esc(p.title)} <span class="pill">${esc(tr('mode_' + p.mode))}</span>
@@ -2452,8 +2519,51 @@ async function renderMusic(panel) {
       <div class="msg" id="albumMsg"></div></div>
     <div class="card"><h2>${esc(tr(S.platformAdmin ? 'musicAssetsTitleLinks' : 'musicAssetsTitle'))}</h2>${musicSortBar}
       ${musicAssets.length ? musicAssets.map(a => `<div class="list-row"${S.sections ? ` draggable="true" data-dragasset="${esc(a.id)}"` : ''}>${a.kind === 'link' ? assetThumbHtml(a) : ''}<div class="list-main">${esc(assetTitle(a))} <span class="meta">· ${esc(assetKindLabel(a))}${S.platformAdmin && a.origin ? ' · ' + esc(tr('origin_' + a.origin)) : ''} · ${esc(tr('noteCount', { n: a.notes }))}</span>${a.pinned ? ` <span class="pill">${esc(tr('pinnedPill'))}</span>` : ''}</div>
-          ${a.kind === 'link' && /^https?:\/\//i.test(a.url || '') ? `<a class="btn" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(tr('openOn', { service: musicServiceName(a) }))} ↗</a>` : ''}${secBtn(a, 'btn')}<button class="btn" type="button" data-pin="${esc(a.id)}">${esc(tr(a.pinned ? 'unpin' : 'pinBtn'))}</button></div>`).join('') : `<div class="empty">${esc(tr(allMusic.length ? 'musicSortNone' : S.platformAdmin ? 'musicAssetsNoneLinks' : 'musicAssetsNone'))}</div>`}</div>`;
+          ${a.kind === 'link' && /^https?:\/\//i.test(a.url || '') ? `<a class="btn" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(tr('openOn', { service: musicServiceName(a) }))} ↗</a>` : ''}${secBtn(a, 'btn')}<button class="btn" type="button" data-pin="${esc(a.id)}">${esc(tr(a.pinned ? 'unpin' : 'pinBtn'))}</button></div>`).join('') : `<div class="empty">${esc(tr(allMusic.length ? 'musicSortNone' : S.platformAdmin ? 'musicAssetsNoneLinks' : 'musicAssetsNone'))}</div>`}${addMusicHtml}</div>`;
   musicAssets.forEach(requestPreview);
+  // Ajout groupé : un objet « morceau » par morceau (le serveur vérifie qu'il est à moi et renvoie l'existant s'il y est déjà).
+  // Pas épinglés au Moodboard ; rangés dans la section choisie, comme tout ajout (addAsset).
+  const addTracks = async (ids, btn) => {
+    if (!ids.length) return;
+    btn.disabled = true; say('addMusicMsg', tr('addingTracks'), true);
+    let added = 0, existed = 0, failed = 0, lastError = '';
+    for (const trackId of ids) {
+      const r = await addAsset(projectId, { kind: 'track', trackId, body: '' }, false);
+      if (r.error) { failed++; lastError = r.error; } else if (r.data && r.data.existed) existed++; else added++;
+    }
+    await reloadContent(); renderMusic(panel); broadcast('content');
+    const parts = [tr('tracksAdded', { n: added })];
+    if (existed) parts.push(tr('tracksAlreadyIn', { n: existed }));
+    if (failed) parts.push(tr('tracksFailed', { n: failed, message: lastError }));
+    window.LayerPitchNotify[failed ? 'error' : 'info'](parts.join(' · '));
+  };
+  if ($('importReelBtn')) $('importReelBtn').onclick = () => {
+    const ar = (S.myAdReelsAll || []).find(x => x.id === $('importReel').value); if (!ar) return;
+    addTracks(adReelTrackIds(ar).filter(id => myTrackIds.has(id)), $('importReelBtn'));
+  };
+  if ($('importPackBtn')) $('importPackBtn').onclick = () => {
+    const k = importPacks.find(x => x.id === $('importPack').value); if (!k) return;
+    addTracks(k.trackIds || [], $('importPackBtn'));
+  };
+  if ($('addTracksBox')) {
+    const box = $('addTracksBox'), btn = $('addTracksBtn');
+    const checked = () => [...box.querySelectorAll('#addTracksList input[value]:checked')].map(i => i.value);
+    // Case du dossier : coche / décoche ses morceaux visibles (la recherche en cache certains) ; état partiel = case « indéterminée ».
+    const syncFolder = g => {
+      const all = g.querySelector('[data-folderall]'), items = [...g.querySelectorAll('[data-trackrow]:not([hidden]) input')];
+      const n = items.filter(i => i.checked).length;
+      all.checked = !!items.length && n === items.length; all.indeterminate = n > 0 && n < items.length;
+    };
+    box.addEventListener('change', e => {
+      const g = e.target.closest('.track-folder'); if (!g) return;
+      if (e.target.dataset.folderall !== undefined) g.querySelectorAll('[data-trackrow]:not([hidden]) input').forEach(i => { i.checked = e.target.checked; });
+      syncFolder(g);
+    });
+    box.addEventListener('toggle', () => { S.addTracksOpen = box.open; });
+    box.addEventListener('change', () => { const n = checked().length; btn.disabled = !n; btn.textContent = n ? tr('addTracksBtnN', { n }) : tr('addTracksBtn'); });
+    if ($('addTracksFilter')) $('addTracksFilter').oninput = e => { const q = e.target.value.trim().toLowerCase(); box.querySelectorAll('[data-trackrow]').forEach(l => { l.hidden = !!q && !l.dataset.trackrow.includes(q); }); box.querySelectorAll('.track-folder').forEach(g => { g.hidden = !g.querySelector('[data-trackrow]:not([hidden])'); syncFolder(g); }); };
+    btn.onclick = () => addTracks(checked(), btn);
+  }
   panel.querySelectorAll('[data-musicsort]').forEach(b => b.onclick = () => { S.musicOrigin = b.dataset.musicsort; renderMusic(panel); });
   const share = async mode => {
     if (mode === 'offer' && !(await window.LayerPitchNotify.confirm(tr('offerConfirm'), { okLabel: tr('offerPack') }))) return;
@@ -2480,6 +2590,296 @@ async function renderMusic(panel) {
   if ($('linkAlbumBtn')) $('linkAlbumBtn').onclick = async () => { const r = await PJ.linkAlbum(projectId, $('myAlbum').value, true); if (r.error) return say('albumMsg', tr('errorPrefix', { message: r.error })); await reloadContent(); renderMusic(panel); broadcast('content'); };
   panel.querySelectorAll('[data-unlink]').forEach(b => b.onclick = async () => { await PJ.linkAlbum(projectId, b.dataset.unlink, false); await reloadContent(); renderMusic(panel); broadcast('content'); });
   panel.querySelectorAll('[data-pin]').forEach(b => b.onclick = async () => { const a = assetById(b.dataset.pin); const r = await PJ.pin(a.id, !a.pinned); if (r.error) return say('musicMsg', tr('errorPrefix', { message: r.error })); await reloadContent(); renderMusic(panel); broadcast('content'); });
+}
+
+// ---- Onglet Musique en 4 blocs déplaçables (15/12, demande de Jules-Antoine ; admin d'abord, l'ancienne page reste pour les autres) ----
+// 1. Musique du Projet : la musique du compositeur d'où qu'elle vienne (packs, AdReels, bibliothèque), écoutée avec le lecteur des
+//    AdReels et annotée (notes horodatées) ; plus de présentation de pack. Ajouts : AdReel, pack (mes packs, partagés, achetés par le
+//    propriétaire du Projet : c'est ainsi que le studio importe la musique de ses packs), mes morceaux par dossier, et le partage /
+//    l'offre d'un de mes packs (ses morceaux et ses Sfx entrent aussitôt).
+// 2. Sfx du Projet : pareil avec les Sfx (objet « sfx », migration 20261215020000).
+// 3. Références musicales : les liens Deezer / Spotify / SoundCloud / Bandcamp.
+// 4. Albums du Projet : rattacher, détacher, modifier (éditeur du Backstage), créer un album.
+// Ordre des blocs : propre à chaque personne, retenu par le navigateur (décision du 15/12).
+const MUSIC_BLOCKS = ['music', 'sfx', 'refs', 'albums'];
+const MUSIC_BLOCKS_KEY = 'layerpitch_project_music_blocks';
+function musicBlockOrder() {
+  let saved = [];
+  try { saved = JSON.parse(localStorage.getItem(MUSIC_BLOCKS_KEY) || '[]'); } catch (e) { saved = []; }
+  const order = (Array.isArray(saved) ? saved : []).filter(k => MUSIC_BLOCKS.includes(k));
+  return [...new Set(order.concat(MUSIC_BLOCKS))];
+}
+function saveMusicBlockOrder(order) { try { localStorage.setItem(MUSIC_BLOCKS_KEY, JSON.stringify(order)); } catch (e) { /* stockage indisponible : le temps de la page */ } }
+async function ensureMySfx() {
+  if (S.mySfxLoaded || !S.myComposerId) return;
+  const sr = await LayerPitchSfx.listSfx({ ownerId: S.myComposerId }); S.mySfx = sr.sfx || []; S.mySfxLoaded = !sr.error;
+}
+async function ensureMySfxFolders() {
+  if (S.mySfxFoldersLoaded || !S.myComposerId) return;
+  const r = await LayerPitchSfx.listSfxFolders({ ownerId: S.myComposerId });
+  S.mySfxFolders = r.folders || []; S.mySfxFoldersLoaded = !r.error;
+}
+// Éléments groupés par dossier (ordre des dossiers donné), « Sans dossier » à la fin.
+function itemsByFolder(items, folders) {
+  const known = new Set((folders || []).map(f => f.id));
+  const groups = (folders || []).map(f => ({ id: f.id, label: f.label || tr('untitledFolder'), items: items.filter(t => t.folderId === f.id) }));
+  groups.push({ id: '', label: tr('noFolder'), items: items.filter(t => !t.folderId || !known.has(t.folderId)) });
+  return groups.filter(g => g.items.length);
+}
+// Liste à cocher par dossier (morceaux ou Sfx), avec recherche au-delà de 8 éléments.
+function pickListHtml(boxId, summary, items, folders, filterLabel, btnLabel, open) {
+  return `<details id="${boxId}"${open ? ' open' : ''}><summary>${esc(summary)}</summary>
+    ${items.length > 8 ? `<input type="search" data-role="filter" placeholder="${esc(filterLabel)}" style="margin:6px 0">` : ''}
+    <div class="scroll-list" style="max-height:20rem">${itemsByFolder(items, folders).map(g => `<div class="track-folder" data-folder="${esc(g.id)}">
+      <label class="choice" style="font-weight:600;margin-top:8px"><input type="checkbox" data-folderall="${esc(g.id)}"> 📁 ${esc(g.label)} <span class="meta">(${g.items.length})</span></label>
+      ${g.items.map(t => `<label class="choice" style="margin-left:22px" data-trackrow="${esc((t.title || '').toLowerCase())}"><input type="checkbox" value="${esc(t.id)}"> ${esc(t.title || t.id)}</label>`).join('')}</div>`).join('')}</div>
+    <div class="bar"><button class="btn" data-role="add" type="button" disabled>${esc(btnLabel(0))}</button></div></details>`;
+}
+function wirePickList(box, btnLabel, onAdd, onToggle) {
+  if (!box) return;
+  const btn = box.querySelector('[data-role="add"]');
+  const checked = () => [...box.querySelectorAll('.scroll-list input[value]:checked')].map(i => i.value);
+  const syncFolder = g => {
+    const all = g.querySelector('[data-folderall]'), items = [...g.querySelectorAll('[data-trackrow]:not([hidden]) input')];
+    const n = items.filter(i => i.checked).length;
+    all.checked = !!items.length && n === items.length; all.indeterminate = n > 0 && n < items.length;
+  };
+  box.addEventListener('change', e => {
+    const g = e.target.closest('.track-folder');
+    if (g) {
+      if (e.target.dataset.folderall !== undefined) g.querySelectorAll('[data-trackrow]:not([hidden]) input').forEach(i => { i.checked = e.target.checked; });
+      syncFolder(g);
+    }
+    const n = checked().length; btn.disabled = !n; btn.textContent = btnLabel(n);
+  });
+  box.addEventListener('toggle', () => onToggle(box.open));
+  const f = box.querySelector('[data-role="filter"]');
+  if (f) f.oninput = e => { const q = e.target.value.trim().toLowerCase(); box.querySelectorAll('[data-trackrow]').forEach(l => { l.hidden = !!q && !l.dataset.trackrow.includes(q); }); box.querySelectorAll('.track-folder').forEach(g => { g.hidden = !g.querySelector('[data-trackrow]:not([hidden])'); syncFolder(g); }); };
+  btn.onclick = () => onAdd(checked(), btn);
+}
+// Écoute d'un Sfx : une de ses variantes au hasard, une fois (comme partout ailleurs). Un seul Sfx à la fois.
+function stopSfx() {
+  if (S.sfxAudio) { try { S.sfxAudio.pause(); } catch (e) {} S.sfxAudio = null; }
+  document.querySelectorAll('[data-sfxplay].on').forEach(b => { b.classList.remove('on'); b.textContent = tr('mb_play'); });
+}
+async function playSfx(btn, sfxId) {
+  const wasMine = btn.classList.contains('on');
+  stopSfx();
+  if (wasMine) return;
+  const r = await LayerPitchSfx.listSfxByIds([sfxId]);
+  const sfx = r.sfx && r.sfx[0];
+  const alts = (sfx && sfx.alternatives || []).filter(a => a.file);
+  if (!alts.length || !sfx.base) return window.LayerPitchNotify.error(tr('mb_sfxUnavailable'));
+  const au = new Audio(sfx.base + encodeURIComponent(alts[Math.floor(Math.random() * alts.length)].file));
+  S.sfxAudio = au; btn.classList.add('on'); btn.textContent = tr('mb_stop');
+  au.onended = () => { if (S.sfxAudio === au) stopSfx(); };
+  au.play().catch(() => { if (S.sfxAudio === au) { stopSfx(); window.LayerPitchNotify.error(tr('mb_sfxUnavailable')); } });
+}
+// Une ligne écoutable et annotable (morceau, fichier audio, Sfx, trace d'un objet retiré).
+function listenRowHtml(a) {
+  const player = a.retiredAt ? '' : a.kind === 'track' ? `<div data-role="player" style="flex:1 1 100%"></div>`
+    : a.kind === 'audio' ? `<audio controls preload="none" data-src-file="${esc(a.fileId)}" style="flex:1 1 100%"></audio>` : '';
+  return `<div class="list-row mb-row" data-asset="${esc(a.id)}"${S.sections ? ` draggable="true" data-dragasset="${esc(a.id)}"` : ''}>
+    <div class="list-main">${esc(assetTitle(a))} <span class="meta">· ${esc(assetKindLabel(a))}</span>${a.pinned ? ` <span class="pill">${esc(tr('pinnedPill'))}</span>` : ''}</div>
+    ${a.kind === 'sfx' && !a.retiredAt ? `<button class="btn" type="button" data-sfxplay="${esc(a.sfxId)}">${esc(tr('mb_play'))}</button>` : ''}
+    <button class="btn" type="button" data-mbnotes="${esc(a.id)}" aria-expanded="${S.openNotes[a.id] ? 'true' : 'false'}">💬 ${esc(tr('mb_notes'))}${a.notes ? ' (' + esc(a.notes) + ')' : ''}</button>
+    ${secBtn(a, 'btn')}<button class="btn" type="button" data-pin="${esc(a.id)}">${esc(tr(a.pinned ? 'unpin' : 'pinBtn'))}</button>
+    <button class="icon-btn" type="button" data-mbdel="${esc(a.id)}" title="${esc(tr('deleteFromProject'))}" aria-label="${esc(tr('deleteFromProject'))}">✕</button>
+    ${player}
+    <div class="notes" data-role="notes" style="flex:1 1 100%" ${S.openNotes[a.id] ? '' : 'hidden'}></div></div>`;
+}
+async function renderMusicBlocks(panel) {
+  const importOpen = !!S.musicImport;
+  await Promise.all([ensureMyPacks(), ensureMyTracks(), ensureMyTrackFolders(), ensureMySfx(), ensureMySfxFolders(), importOpen ? ensureMyAdReels() : null]);
+  if (importOpen) { const ip = await PJ.importablePacks(projectId); S.importPacks = ip.error ? [] : (ip.data || []); }
+  if (!S.myAlbumsLoaded) { const r = await LayerPitchAlbums.listAlbums({ sellerId: S.me.id }); S.myAlbums = (r.albums || []); S.myAlbumsLoaded = true; }
+  const assets = forSel(S.content.assets || []);
+  const music = assets.filter(a => (a.kind === 'track' || a.kind === 'audio') || (a.retiredAt && a.retiredKind !== 'sfx'));
+  const sfx = assets.filter(a => a.kind === 'sfx' || (a.retiredAt && a.retiredKind === 'sfx'));
+  const refs = assets.filter(a => a.kind === 'link' && isMusicLink(a));
+  const albums = S.content.albums || [];
+  const shared = S.content.packs || [];
+  const studioProject = S.project.ownerKind === 'studio';
+  const all = S.content.assets || [];
+  const inTracks = new Set(all.filter(a => a.kind === 'track').map(a => a.trackId));
+  const inSfx = new Set(all.filter(a => a.kind === 'sfx').map(a => a.sfxId));
+  const myTrackIds = new Set((S.myTracks || []).map(t => t.id));
+  const addableTracks = (S.myTracks || []).filter(t => !inTracks.has(t.id));
+  const addableSfx = (S.mySfx || []).filter(x => !inSfx.has(x.id));
+  const importReels = importOpen ? (S.myAdReelsAll || []).filter(ar => adReelTrackIds(ar).some(id => myTrackIds.has(id))) : [];
+  const packsWithTracks = (S.importPacks || []).filter(k => (k.trackIds || []).length);
+  const packsWithSfx = (S.importPacks || []).filter(k => (k.sfxIds || []).length);
+  const msg = id => `<div class="msg" id="${id}"></div>`;
+
+  // « + Ajouter » : un seul bouton, puis le choix de la source (retour du 15/12) ; une seule source visible à la fois, sans redessiner
+  // la page (les lecteurs continuent de jouer). Ouvert / source retenus le temps de la page.
+  S.mbAddOpen = S.mbAddOpen || {}; S.mbSrc = S.mbSrc || {};
+  const addFold = (block, label, sources) => {
+    const avail = sources.filter(x => x.html);
+    if (!avail.length) return '';
+    const cur = avail.some(x => x.key === S.mbSrc[block]) ? S.mbSrc[block] : avail[0].key;
+    return `<details class="add-fold mb-add" data-mbadd="${block}" style="margin:14px 0 0"${S.mbAddOpen[block] ? ' open' : ''}><summary>+ ${esc(label)}</summary>
+      <div class="mb-add-body"><div class="bar" role="group" aria-label="${esc(label)}">${avail.map(x => `<button class="chip-btn${x.key === cur ? ' on' : ''}" type="button" data-mbsrc="${block}:${x.key}" aria-pressed="${x.key === cur}">${esc(x.label)}</button>`).join('')}</div>
+      ${avail.map(x => `<div class="mb-src" data-mbpane="${block}:${x.key}"${x.key === cur ? '' : ' hidden'}>${x.html}</div>`).join('')}</div></details>`;
+  };
+  const musicAdd = addFold('music', tr('addMusicTitle'), [
+    { key: 'pack', label: tr('mb_src_pack'), html: (packsWithTracks.length || S.myPacks.length || shared.length) ? `
+      ${packsWithTracks.length ? `<label for="mbPack">${esc(tr('importFromPack'))}</label><div class="bar"><select id="mbPack" style="flex:1 1 200px">${packsWithTracks.map(k => `<option value="${esc(k.id)}">${esc(k.title || k.id)} · ${esc(tr('packSource_' + k.source))} (${esc(tr('addTrackCount', { n: k.trackIds.length }))})</option>`).join('')}</select><button class="btn" id="mbPackBtn" type="button">${esc(tr('importAdReelBtn'))}</button></div><p class="hint">${esc(tr('importPackHint'))}</p>` : ''}
+      ${S.myPacks.length ? `<label for="mbShare">${esc(tr('mb_sharePackTitle'))}</label><div class="bar"><select id="mbShare" style="flex:1 1 200px">${S.myPacks.map(p => `<option value="${esc(p.id)}">${esc(p.title)}</option>`).join('')}</select>
+        <button class="btn" data-mbshare="share" type="button">${esc(tr('sharePack'))}</button>${studioProject ? `<button class="btn" data-mbshare="offer" type="button" title="${esc(tr('offerHelp'))}">${esc(tr('offerPack'))}</button>` : ''}</div><p class="hint">${esc(tr('mb_sharePackHint'))}</p>` : ''}
+      ${shared.length ? `<div class="meta" style="margin-top:8px">${esc(tr('mb_sharedPacks'))} :</div>${shared.map(p => `<div class="list-row"><div class="list-main">📦 ${esc(p.title)} <span class="pill">${esc(tr('mode_' + p.mode))}</span> <span class="meta">· ${esc(tr('sharedBy', { email: p.sharedByEmail || '' }))}</span></div>
+        ${p.mode === 'share' && (p.mine || S.project.role === 'admin') ? `<button class="btn" type="button" data-unshare="${esc(p.packId)}">${esc(tr('unshare'))}</button>` : ''}</div>`).join('')}` : ''}` : '' },
+    { key: 'adreel', label: tr('mb_src_adreel'), html: importReels.length ? `<label for="mbReel">${esc(tr('importFromAdReel'))}</label><div class="bar"><select id="mbReel" style="flex:1 1 200px">${importReels.map(ar => `<option value="${esc(ar.id)}">${esc(ar.label || ar.id)} (${esc(tr('addTrackCount', { n: adReelTrackIds(ar).filter(id => myTrackIds.has(id)).length }))})</option>`).join('')}</select><button class="btn" id="mbReelBtn" type="button">${esc(tr('importAdReelBtn'))}</button></div><p class="hint">${esc(tr('importAdReelHint'))}</p>` : '' },
+    { key: 'library', label: tr('mb_src_library'), html: addableTracks.length ? pickListHtml('mbTracks', tr('addMyTracks', { n: addableTracks.length }), addableTracks, S.myTrackFolders, tr('addTracksFilter'), n => n ? tr('addTracksBtnN', { n }) : tr('addTracksBtn'), true) : '' },
+  ]) + `<p class="hint" style="margin-top:8px">${esc(tr('addMusicAdminHint'))}</p>${msg('mbMusicMsg')}`;
+
+  const sfxAdd = addFold('sfx', tr('mb_addSfxTitle'), [
+    { key: 'pack', label: tr('mb_src_pack'), html: packsWithSfx.length ? `<label for="mbSfxPack">${esc(tr('mb_importSfxFromPack'))}</label><div class="bar"><select id="mbSfxPack" style="flex:1 1 200px">${packsWithSfx.map(k => `<option value="${esc(k.id)}">${esc(k.title || k.id)} · ${esc(tr('packSource_' + k.source))} (${esc(tr('mb_sfxCount', { n: k.sfxIds.length }))})</option>`).join('')}</select><button class="btn" id="mbSfxPackBtn" type="button">${esc(tr('importAdReelBtn'))}</button></div>` : '' },
+    { key: 'library', label: tr('mb_src_library'), html: addableSfx.length ? pickListHtml('mbSfxList', tr('mb_addMySfx', { n: addableSfx.length }), addableSfx, S.mySfxFolders, tr('mb_filterSfx'), n => n ? tr('mb_addSfxBtnN', { n }) : tr('addTracksBtn'), true) : '' },
+  ]) + msg('mbSfxMsg');
+
+  const myAlbumIds = new Set((S.myAlbums || []).map(m => m.id));
+  const linkable = (S.myAlbums || []).filter(m => !albums.some(a => a.albumId === m.id));
+  const albumEditUrl = id => `./layerpitch-backstage.html?tab=albums&album=${encodeURIComponent(id)}&lang=${pageLang}`;
+
+  const blocks = {
+    music: { title: tr('mb_music'), body: `<p class="hint">${esc(tr('mb_musicHint'))}</p>${music.length ? music.map(listenRowHtml).join('') : `<div class="empty">${esc(tr('mb_musicNone'))}</div>`}${musicAdd}` },
+    sfx: { title: tr('mb_sfx'), body: `<p class="hint">${esc(tr('mb_sfxHint'))}</p>${sfx.length ? sfx.map(listenRowHtml).join('') : `<div class="empty">${esc(tr('mb_sfxNone'))}</div>`}${sfxAdd}` },
+    refs: { title: tr('mb_refs'), body: `${refs.length ? refs.map(a => `<div class="list-row"${S.sections ? ` draggable="true" data-dragasset="${esc(a.id)}"` : ''}>${assetThumbHtml(a)}<div class="list-main">${esc(assetTitle(a))} <span class="meta">· ${esc(musicServiceName(a))} · ${esc(tr('noteCount', { n: a.notes }))}</span>${a.pinned ? ` <span class="pill">${esc(tr('pinnedPill'))}</span>` : ''}</div>
+        ${/^https?:\/\//i.test(a.url || '') ? `<a class="btn" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(tr('openOn', { service: musicServiceName(a) }))} ↗</a>` : ''}
+        <button class="btn" type="button" data-mbnotes="${esc(a.id)}" aria-expanded="${S.openNotes[a.id] ? 'true' : 'false'}">💬 ${esc(tr('mb_notes'))}${a.notes ? ' (' + esc(a.notes) + ')' : ''}</button>
+        ${secBtn(a, 'btn')}<button class="btn" type="button" data-pin="${esc(a.id)}">${esc(tr(a.pinned ? 'unpin' : 'pinBtn'))}</button>
+        <button class="icon-btn" type="button" data-mbdel="${esc(a.id)}" title="${esc(tr('deleteFromProject'))}" aria-label="${esc(tr('deleteFromProject'))}">✕</button>
+        <div class="notes" data-role="notes" style="flex:1 1 100%" ${S.openNotes[a.id] ? '' : 'hidden'}></div></div>`).join('') : `<div class="empty">${esc(tr('mb_refsNone'))}</div>`}
+      <label for="mbRefUrl" style="margin-top:12px">${esc(tr('mb_addRef'))}</label><div class="bar"><input type="url" id="mbRefUrl" placeholder="https://" style="flex:1 1 260px"><button class="btn" id="mbRefBtn" type="button">${esc(tr('mb_addRefBtn'))}</button></div>${msg('mbRefMsg')}` },
+    albums: { title: tr('mb_albums'), body: `${albums.length ? albums.map(a => `<div class="list-row"><div class="list-main">💿 ${esc(a.title || a.albumId)}${a.buyable ? ' <span class="pill">' + esc(tr('onSale')) + '</span>' : ''}${myAlbumIds.has(a.albumId) ? '' : ` <span class="meta">· ${esc(tr('mb_albumBy'))}</span>`}</div>
+        ${myAlbumIds.has(a.albumId) ? `<a class="btn" href="${esc(albumEditUrl(a.albumId))}" target="_blank" rel="noopener">${esc(tr('mb_editAlbum'))} ↗</a>` : ''}
+        ${a.buyable ? `<a class="btn" href="./album.html?id=${encodeURIComponent(a.albumId)}&lang=${pageLang}" target="_blank" rel="noopener">${esc(tr('mb_publicAlbum'))} ↗</a>` : ''}
+        ${myAlbumIds.has(a.albumId) ? `<button class="btn" type="button" data-unlink="${esc(a.albumId)}">${esc(tr('unlinkAlbum'))}</button>` : ''}</div>`).join('') : `<div class="empty">${esc(tr('mb_albumsNone'))}</div>`}
+      ${linkable.length ? `<label for="mbAlbum">${esc(tr('linkAlbum'))}</label><div class="bar"><select id="mbAlbum" style="flex:1 1 200px">${linkable.map(a => `<option value="${esc(a.id)}">${esc(a.title || a.id)}</option>`).join('')}</select><button class="btn" id="mbLinkAlbum" type="button">${esc(tr('link'))}</button></div>` : ''}
+      ${S.myComposerId ? `<label for="mbNewAlbum">${esc(tr('mb_createAlbum'))}</label><div class="bar"><input type="text" id="mbNewAlbum" maxlength="120" placeholder="${esc(tr('mb_albumTitlePh'))}" style="flex:1 1 220px"><button class="btn" id="mbNewAlbumBtn" type="button">${esc(tr('mb_createAlbum'))}</button></div>` : ''}${msg('mbAlbumMsg')}` },
+  };
+  const order = musicBlockOrder();
+  panel.innerHTML = order.map((k, i) => `<div class="card mb-block" data-mblock="${k}">
+      <div class="mb-head"><span class="drag-handle mb-grip" title="${esc(tr('mb_drag'))}" aria-hidden="true">${DRAG_HANDLE_SVG}</span><h2>${esc(blocks[k].title)}</h2>
+        <span class="mb-move"><button class="icon-btn" type="button" data-mbmove="${k}" data-dir="-1" title="${esc(tr('mb_up'))}" aria-label="${esc(tr('mb_up'))}"${i === 0 ? ' disabled' : ''}>↑</button><button class="icon-btn" type="button" data-mbmove="${k}" data-dir="1" title="${esc(tr('mb_down'))}" aria-label="${esc(tr('mb_down'))}"${i === order.length - 1 ? ' disabled' : ''}>↓</button></span></div>
+      ${blocks[k].body}</div>`).join('');
+  refs.forEach(requestPreview);
+  const redraw = async () => { await reloadContent(); renderMusicBlocks(panel); broadcast('content'); };
+  const fail = (id, r) => { say(id, tr('errorPrefix', { message: r.error })); };
+
+  // Réorganiser : flèches (clavier) ou glisser par la poignée ; l'ordre est retenu pour cette personne.
+  const move = (k, to) => { const o = musicBlockOrder().filter(x => x !== k); o.splice(Math.max(0, Math.min(o.length, to)), 0, k); saveMusicBlockOrder(o); renderMusicBlocks(panel); };
+  panel.querySelectorAll('[data-mbmove]').forEach(b => b.onclick = () => { const o = musicBlockOrder(); move(b.dataset.mbmove, o.indexOf(b.dataset.mbmove) + Number(b.dataset.dir)); });
+  let dragged = null;
+  panel.querySelectorAll('.mb-block').forEach(card => {
+    const grip = card.querySelector('.mb-grip');
+    grip.addEventListener('pointerdown', () => { card.draggable = true; });
+    card.addEventListener('dragstart', e => {
+      if (!card.draggable || e.target !== card) return;
+      dragged = card.dataset.mblock; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/x-lp-mblock', dragged); card.classList.add('dragging');
+    });
+    card.addEventListener('dragend', () => { card.draggable = false; card.classList.remove('dragging'); panel.querySelectorAll('.mb-block').forEach(c => c.classList.remove('drop-before', 'drop-after')); dragged = null; });
+    card.addEventListener('dragover', e => {
+      if (!dragged || dragged === card.dataset.mblock) return;
+      e.preventDefault(); e.stopPropagation();
+      const r = card.getBoundingClientRect(), after = e.clientY > r.top + r.height / 2;
+      card.classList.toggle('drop-after', after); card.classList.toggle('drop-before', !after);
+    });
+    card.addEventListener('dragleave', () => card.classList.remove('drop-before', 'drop-after'));
+    card.addEventListener('drop', e => {
+      if (!dragged || dragged === card.dataset.mblock) return;
+      e.preventDefault(); e.stopPropagation();
+      const after = card.classList.contains('drop-after'), o = musicBlockOrder().filter(x => x !== dragged);
+      o.splice(o.indexOf(card.dataset.mblock) + (after ? 1 : 0), 0, dragged);
+      saveMusicBlockOrder(o); dragged = null; renderMusicBlocks(panel);
+    });
+  });
+
+  // Lecteurs : morceaux (lecteur des AdReels), fichiers audio, Sfx.
+  panel.querySelectorAll('.mb-row').forEach(row => {
+    const a = assetById(row.dataset.asset); if (!a) return;
+    if (a.kind === 'track' && !a.retiredAt) mountTrack(row.querySelector('[data-role="player"]'), a.trackId);
+    const au = row.querySelector('audio[data-src-file]');
+    if (au) fileUrl(a.fileId).then(u => { if (u) au.src = u; });
+  });
+  panel.querySelectorAll('[data-sfxplay]').forEach(b => b.onclick = () => playSfx(b, b.dataset.sfxplay));
+  // Notes : celles du Moodboard (notes horodatées, état du lecteur pour un morceau).
+  const openNotes = (row, a) => renderNotes(row.querySelector('[data-role="notes"]'), 'asset', a.id, a.kind === 'link' || a.kind === 'sfx' ? null : mediaFor(row, a));
+  panel.querySelectorAll('[data-mbnotes]').forEach(b => {
+    const row = b.closest('.list-row'), a = assetById(b.dataset.mbnotes); if (!a) return;
+    b.onclick = () => { S.openNotes[a.id] = !S.openNotes[a.id]; const box = row.querySelector('[data-role="notes"]'); box.hidden = !S.openNotes[a.id]; b.setAttribute('aria-expanded', String(!box.hidden)); if (!box.hidden) openNotes(row, a); };
+    if (S.openNotes[a.id]) openNotes(row, a);
+  });
+  panel.querySelectorAll('[data-mbdel]').forEach(b => b.onclick = () => { const a = assetById(b.dataset.mbdel); if (a) deleteAsset(a); }); // redessine lui-même
+  panel.querySelectorAll('[data-pin]').forEach(b => b.onclick = async () => { const a = assetById(b.dataset.pin); const r = await PJ.pin(a.id, !a.pinned); if (r.error) return window.LayerPitchNotify.error(tr('errorPrefix', { message: r.error })); redraw(); });
+
+  // Ajouts groupés : un objet par morceau / Sfx (le serveur vérifie le droit et renvoie l'existant s'il y est déjà).
+  const addMany = async (kind, ids, btn, msgId) => {
+    if (!ids.length) return;
+    if (btn) btn.disabled = true; say(msgId, tr('addingTracks'), true);
+    let added = 0, existed = 0, failed = 0, lastError = '';
+    for (const id of ids) {
+      const r = await addAsset(projectId, kind === 'sfx' ? { kind: 'sfx', sfxId: id, body: '' } : { kind: 'track', trackId: id, body: '' }, false);
+      if (r.error) { failed++; lastError = r.error; } else if (r.data && r.data.existed) existed++; else added++;
+    }
+    const parts = [tr(kind === 'sfx' ? 'mb_sfxAdded' : 'tracksAdded', { n: added })];
+    if (existed) parts.push(tr('tracksAlreadyIn', { n: existed }));
+    if (failed) parts.push(tr('tracksFailed', { n: failed, message: lastError }));
+    window.LayerPitchNotify[failed ? 'error' : 'info'](parts.join(' · '));
+    return redraw();
+  };
+  if ($('mbReelBtn')) $('mbReelBtn').onclick = () => { const ar = (S.myAdReelsAll || []).find(x => x.id === $('mbReel').value); if (ar) addMany('track', adReelTrackIds(ar).filter(id => myTrackIds.has(id)), $('mbReelBtn'), 'mbMusicMsg'); };
+  if ($('mbPackBtn')) $('mbPackBtn').onclick = () => { const k = packsWithTracks.find(x => x.id === $('mbPack').value); if (k) addMany('track', k.trackIds, $('mbPackBtn'), 'mbMusicMsg'); };
+  if ($('mbSfxPackBtn')) $('mbSfxPackBtn').onclick = () => { const k = packsWithSfx.find(x => x.id === $('mbSfxPack').value); if (k) addMany('sfx', k.sfxIds, $('mbSfxPackBtn'), 'mbSfxMsg'); };
+  panel.querySelectorAll('[data-mbadd]').forEach(d => d.addEventListener('toggle', () => { S.mbAddOpen[d.dataset.mbadd] = d.open; }));
+  panel.querySelectorAll('[data-mbsrc]').forEach(b => b.onclick = () => {
+    const [block, key] = b.dataset.mbsrc.split(':'); S.mbSrc[block] = key;
+    panel.querySelectorAll(`[data-mbsrc^="${block}:"]`).forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+    panel.querySelectorAll(`[data-mbpane^="${block}:"]`).forEach(x => { x.hidden = x.dataset.mbpane !== b.dataset.mbsrc; });
+  });
+  wirePickList($('mbTracks'), n => n ? tr('addTracksBtnN', { n }) : tr('addTracksBtn'), (ids, btn) => addMany('track', ids, btn, 'mbMusicMsg'), open => { S.addTracksOpen = open; });
+  wirePickList($('mbSfxList'), n => n ? tr('mb_addSfxBtnN', { n }) : tr('addTracksBtn'), (ids, btn) => addMany('sfx', ids, btn, 'mbSfxMsg'), open => { S.addSfxOpen = open; });
+  // Partager / offrir un de mes packs : le partage reste (écoute, essai, achat ; ou commande déjà payée), puis ses morceaux et ses Sfx entrent.
+  panel.querySelectorAll('[data-mbshare]').forEach(b => b.onclick = async () => {
+    const mode = b.dataset.mbshare, pack = S.myPacks.find(p => p.id === $('mbShare').value); if (!pack) return;
+    if (mode === 'offer' && !(await window.LayerPitchNotify.confirm(tr('offerConfirm'), { okLabel: tr('offerPack') }))) return;
+    const r = await PJ.sharePack(projectId, pack.id, mode);
+    if (r.error) return fail('mbMusicMsg', r);
+    for (const id of pack.trackIds || []) await addAsset(projectId, { kind: 'track', trackId: id, body: '' }, false);
+    for (const id of pack.sfxIds || []) await addAsset(projectId, { kind: 'sfx', sfxId: id, body: '' }, false);
+    redraw();
+  });
+  panel.querySelectorAll('[data-unshare]').forEach(b => b.onclick = async () => { const r = await PJ.unsharePack(projectId, b.dataset.unshare); if (r.error) return fail('mbMusicMsg', r); redraw(); });
+
+  // Références : un lien de service de musique, ajouté au Projet (pas épinglé au Moodboard).
+  if ($('mbRefBtn')) $('mbRefBtn').onclick = async () => {
+    const url = ($('mbRefUrl').value || '').trim();
+    if (!/^https?:\/\//i.test(url) || !isMusicLink({ kind: 'link', url })) return say('mbRefMsg', tr('mb_notMusicLink'));
+    const r = await addAsset(projectId, { kind: 'link', url, body: '' }, false);
+    if (r.error) return fail('mbRefMsg', r);
+    redraw();
+  };
+
+  // Albums : rattacher, détacher, créer (titre, rattaché aussitôt, puis l'éditeur du Backstage s'ouvre sur lui).
+  if ($('mbLinkAlbum')) $('mbLinkAlbum').onclick = async () => { const r = await PJ.linkAlbum(projectId, $('mbAlbum').value, true); if (r.error) return fail('mbAlbumMsg', r); redraw(); };
+  panel.querySelectorAll('[data-unlink]').forEach(b => b.onclick = async () => { const r = await PJ.linkAlbum(projectId, b.dataset.unlink, false); if (r.error) return fail('mbAlbumMsg', r); redraw(); });
+  if ($('mbNewAlbumBtn')) $('mbNewAlbumBtn').onclick = async () => {
+    const title = ($('mbNewAlbum').value || '').trim();
+    if (!title) return say('mbAlbumMsg', tr('mb_albumTitleRequired'));
+    const tab = window.open('about:blank', '_blank'); // ouvert pendant le clic : sinon le navigateur bloque la fenêtre
+    $('mbNewAlbumBtn').disabled = true;
+    const rand = (window.crypto && crypto.randomUUID) ? crypto.randomUUID().replace(/-/g, '').slice(0, 16) : Math.random().toString(36).slice(2, 12);
+    const id = 'alb_' + rand;
+    const c = await LayerPitchAlbums.upsertAlbum({ id, title });
+    if (!c.ok) { if (tab) tab.close(); $('mbNewAlbumBtn').disabled = false; return fail('mbAlbumMsg', c); }
+    const l = await PJ.linkAlbum(projectId, id, true);
+    S.myAlbumsLoaded = false;
+    if (l.error) { if (tab) tab.close(); return fail('mbAlbumMsg', l); }
+    if (tab) { try { tab.opener = null; } catch (e) {} tab.location.href = albumEditUrl(id); }
+    window.LayerPitchNotify.info(tr('mb_albumCreated'));
+    redraw();
+  };
 }
 
 // ---- Vitrines en blocs (étape 6, 28/09 ; cadrage §4 et §8) ----
@@ -2578,7 +2978,14 @@ async function renderVitrineStats(box, vitrineId) {
 async function ensureMyAdReels() {
   if (S.myAdReelsLoaded || !S.myComposerId || !window.LayerPitchAdReels) return;
   const r = await window.LayerPitchAdReels.listAdReels({ ownerId: S.myComposerId });
-  S.myAdReels = (r.adReels || []).filter(a => a.profile && a.profile.theme); S.myAdReelsLoaded = true;
+  S.myAdReelsAll = r.adReels || []; // tous (import de morceaux, onglet Musique)
+  S.myAdReels = S.myAdReelsAll.filter(a => a.profile && a.profile.theme); S.myAdReelsLoaded = true; // avec apparence (vitrines)
+}
+// Morceaux d'un AdReel, dans l'ordre : sa liste, puis ceux de ses blocs « Morceaux » (même règle que Backstage).
+function adReelTrackIds(ar) {
+  const ids = [...(ar.trackIds || [])];
+  (ar.blocks || []).forEach(b => { if (b && b.type === 'tracks') (b.trackIds || []).forEach(id => { if (!ids.includes(id)) ids.push(id); }); });
+  return ids;
 }
 async function renderVitrineEditor(panel) {
   await ensureMyAdReels();

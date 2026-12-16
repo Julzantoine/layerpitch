@@ -52,7 +52,7 @@ const fs = require('fs');
   check('fermer après avoir répondu : pas de « passée » en plus', saves.length === 1);
   ev('renderTutorialMenu()');
   const ids = menuIds();
-  check('menu Tutoriel : « Tes essentiels » en tête, avant la visite et les 27 leçons', /Tes essentiels/.test(doc.getElementById('tutorialMenuList').textContent.slice(0, 40)) && ids.slice(0, 5).join() === ess.join() && ids[5] === 'tour' && ids.length === 5 + 1 + ev('LESSONS.length'));
+  check('menu Tutoriel : « Tes essentiels » en tête, avant la visite et les 27 leçons', /Tes essentiels/.test(doc.getElementById('tutorialMenuList').textContent.replace(doc.querySelector('.tutorial-menu-beta') ? doc.querySelector('.tutorial-menu-beta').textContent : '', '').slice(0, 40)) && ids.slice(0, 5).join() === ess.join() && ids[5] === 'tour' && ids.length === 5 + 1 + ev('LESSONS.length'));
   check('pas de « refaire le questionnaire », pas de bouton « autre voie » (pas « les deux »)', !/refaire|questionnaire/i.test(doc.getElementById('tutorialMenuList').textContent) && !doc.querySelector('[data-essentials-switch]'));
   ev("localStorage.setItem(LESSONS_DONE_STORAGE, JSON.stringify({ embranchement: true })); renderTutorialMenu();");
   check('leçon faite : cochée dans « Tes essentiels »', !!doc.querySelector('#tutorialMenuList [data-tutorial="embranchement"] svg'));

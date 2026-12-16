@@ -1229,6 +1229,8 @@
 #appAccessPasswordRow[hidden], #appAccessMagicRow[hidden], #appAccessMagicOut[hidden] { display: none !important; }
 
   /* Les bulles guidées (.tour-*) sont dans layerpitch-guide.css, partagé avec les autres pages. */
+  .tutorial-menu-beta { font-size: 12px; line-height: 1.45; color: var(--text-dim); padding: 6px 10px 8px; }
+  .tutorial-menu-beta-link { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
   .tutorial-menu-heading { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-dimmer); padding: 6px 10px 2px; }
   /* Sections du menu (21/10) : le niveau le plus visible sous « Leçons », séparées par un trait ; leçons en retrait, titres moins appuyés. */
   .tutorial-menu-section { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; width: 100%; background: none; border-left: 0; border-right: 0; border-bottom: 0; font: inherit; text-align: left; cursor: pointer; color: inherit; margin-top: 6px; padding: 10px 10px 4px; border-top: 1px solid var(--border); }
