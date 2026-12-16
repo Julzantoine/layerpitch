@@ -1,5 +1,5 @@
 // Nouvelle barre des pages communes (étape 3, feu vert « new_nav ») : rien ne change sans le feu vert ; avec lui, la barre du
-// Backstage (Ressources / Créations / Commun / …) et le sélecteur Compositeur / Studio ; « Ancienne barre » revient en arrière.
+// Backstage (Ressources / Créations / Commun / …) et le sélecteur Compositeur / Studio ; « Ancienne barre » retirée le 16/12.
 const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
@@ -40,10 +40,9 @@ async function open({ flags, composer = true, studio = true, active = 'projects'
   check('Projets allumé', p.nav.querySelector('a[aria-current="page"]').getAttribute('href') === 'projets.html');
   p.nav.querySelector('[data-section="resources"] .lp-group-title').click();
   check('une section se replie et le choix est retenu', p.nav.querySelector('[data-section="resources"]').classList.contains('lp-closed') && p.w.localStorage.getItem('layerpitch_nav_closed') === '["resources"]');
-  p.nav.querySelector('#lpNavSwitch').click();
-  check('« Ancienne barre » remet l’ancienne', !p.nav.querySelector('.lp-group') && p.w.localStorage.getItem('layerpitch_nav_choice') === 'old');
-  p.nav.querySelector('#lpNavSwitch').click();
-  check('et on peut revenir à la nouvelle', !!p.nav.querySelector('.lp-group'));
+  check('« Ancienne barre » retirée (16/12) : plus de bouton', !p.nav.querySelector('#lpNavSwitch'));
+  p = await open({ flags: all, store: { layerpitch_nav_choice: 'old' } });
+  check('un ancien choix « ancienne barre » est ignoré', !!p.nav.querySelector('.lp-group'));
 
   p = await open({ flags: all, active: 'studio.team', url: 'https://example.invalid/studio.html?tab=team' });
   check('page studio : sections studio', p.groups().join() === 'resources,creations,common,management');

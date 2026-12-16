@@ -38,6 +38,7 @@
   .lp-toast-close { flex: none; border: none; background: none; color: inherit; opacity: .55; font-size: 16px; line-height: 1; padding: 0 2px; cursor: pointer; font-family: inherit; }
   .lp-toast-close:hover, .lp-toast-close:focus-visible { opacity: 1; }
   .lp-inbox-card { position: fixed; z-index: 100001; width: min(340px, calc(100vw - 32px)); box-sizing: border-box; display: flex; align-items: flex-start; gap: 10px; padding: 12px 10px 12px 12px; border-radius: 10px; border: 1px solid var(--accent, #2f80c0); background: var(--bg-card, #fff); color: var(--text, #24262b); box-shadow: 0 10px 28px rgba(0,0,0,0.22); font-family: inherit; font-size: 13px; line-height: 1.45; cursor: pointer; animation: lp-toast-in .18s ease-out; }
+  body.lp-guide-active .lp-inbox-card { display: none; } /* pas de carte sous la cloche pendant une visite ou une leçon (16/12) */
   .lp-inbox-card.leaving { opacity: 0; transform: translateY(-6px); transition: opacity .15s, transform .15s; }
   .lp-inbox-card-icon { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--accent, #2f80c0); color: var(--on-accent, #fff); display: flex; align-items: center; justify-content: center; }
   .lp-inbox-card-icon svg { width: 16px; height: 16px; }

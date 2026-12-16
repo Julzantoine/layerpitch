@@ -312,10 +312,12 @@ function syncNewNav() {
 
 function applyNavChoice() {
   const sw = document.getElementById('navSwitchBtn');
-  const old = navStored(NAV_CHOICE_KEY) === 'old';
+  // « Ancienne barre » retirée (16/12, retour bêta) : la nouvelle barre pour tous, un ancien choix « old » est oublié.
+  if (navStored(NAV_CHOICE_KEY) === 'old') navStore(NAV_CHOICE_KEY, null);
+  const old = false;
   const wanted = navAllowed && !old;
   if (sw) {
-    sw.hidden = !navAllowed;
+    sw.hidden = true;
     const label = sw.querySelector('span');
     const key = old ? 'navNewBar' : 'navOldBar';
     label.dataset.i18n = key; label.textContent = tr(key);

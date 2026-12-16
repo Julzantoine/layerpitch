@@ -169,6 +169,7 @@
     padding: 8px 12px; border-radius: 12px; box-shadow: 0 1px 3px rgba(20,22,28,.08);
     background: color-mix(in srgb, var(--backstage-bg, #f2f3f5) 72%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
   .lp-header-title { font-size: 18px; font-weight: 700; color: var(--text, #24262b); }
+  .lp-logo-title .lp-home-link { display: inline-flex; align-items: center; color: inherit; text-decoration: none; }
   .lp-framed .lp-crumbs, .lp-framed .lp-main .page { max-width: none; }
   @media (min-width: 821px) {
     .lp-shell.lp-framed { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; align-content: start; gap: 20px 28px;
@@ -332,7 +333,13 @@
   .lp-help-btn-own { display: flex; margin: -6px -4px 8px auto; }
   html.lp-sidebar-collapsed .lp-help-btn-own { margin: 0 auto 10px; }
   html.lp-sidebar-collapsed .lp-nav-top .lp-help-btn { margin: 4px 0 0; }
-  html.lp-sidebar-collapsed .lp-nav-top { flex-wrap: wrap; }`;
+  html.lp-sidebar-collapsed .lp-nav-top { flex-wrap: wrap; }
+  /* Aide coupée (16/12, retour bêta : « quand désactivé, le point d'interrogation apparaît quand même ») : le bouton reste
+     (c'est lui qui la rallume) mais se voit barré et estompé ; les « ? » des sections de la barre disparaissent. */
+  .lp-help-btn { position: relative; }
+  .lp-help-btn[aria-pressed="false"] svg { opacity: .45; }
+  .lp-help-btn[aria-pressed="false"]::after { content: ''; position: absolute; left: 5px; right: 5px; top: 50%; border-top: 1.6px solid currentColor; transform: rotate(-45deg); opacity: .7; pointer-events: none; }
+  body.lp-help-off .lp-group-info, body.lp-help-off .lp-group-help { display: none !important; }`;
   function syncHelpBtn(b) {
     const on = !helpIsOff(), label = tr(on ? 'helpOn' : 'helpOff');
     b.setAttribute('aria-pressed', String(on)); b.title = label; b.setAttribute('aria-label', label);
@@ -507,11 +514,17 @@
       if (!session) return;
       const list = await fetchInbox();
       // Petit bandeau pour ce qui vient d'arriver (pas au premier chargement de la page).
+      let held = [];
       if (inbox.known && window.LayerPitchNotify) {
         // Seules les annonces de LayerPitch ouvrent une carte (8/10, décision de Jules-Antoine) : les autres notifications (messages de contact, Projets, invitations) restent dans la cloche, sans pop-up.
         const fresh = list.filter(it => it.kind === 'announcement' && it.unread && !inbox.known.has(it.key));
         // Carte sous la cloche : le titre et le début du message seulement (une annonce longue montrée en entier faisait un bandeau plus haut que l'écran) ; un clic ouvre la cloche, où le message est en entier.
-        if (fresh.length) {
+        // Pendant une visite guidée ou une leçon, pas de carte sous la cloche (16/12, retour bêta : « la cloche qui s'ouvre pendant
+        // le tutoriel, c'est confusant ») ; l'annonce reste non lue dans la cloche.
+        // La carte attend la fin de la visite : ces messages ne sont pas comptés comme « déjà vus », le relevé suivant les montre.
+        const touring = document.body && document.body.classList.contains('lp-guide-active');
+        if (touring) held = fresh.map(it => it.key);
+        if (fresh.length && !touring) {
           const one = fresh.length === 1 ? fresh[0] : null;
           window.LayerPitchNotify.inbox({
             title: one ? one.title : tr('inboxSeveral', { n: fresh.length }),
@@ -521,7 +534,7 @@
           });
         }
       }
-      inbox.known = new Set(list.map(it => it.key));
+      inbox.known = new Set(list.map(it => it.key).filter(k => !held.includes(k)));
       inbox.items = list;
       inbox.listeners.forEach(fn => { try { fn(list); } catch (e) { console.warn(e); } });
     } catch (e) { console.warn('notifications indisponibles', e); }
@@ -696,7 +709,8 @@
   const store = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* stockage indisponible */ } };
   const closedSections = () => { try { const a = JSON.parse(stored(NAV_CLOSED_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
   const isDemo = () => { const q = new URLSearchParams(location.search); return q.has('tuto') || q.has('demo'); };
-  const useNewNav = ctx => !!ctx.flags.new_nav && !isDemo() && stored(NAV_CHOICE_KEY) !== 'old';
+  // « Ancienne barre » retirée (16/12, retour bêta) : un ancien choix « old » n'est plus suivi.
+  const useNewNav = ctx => !!ctx.flags.new_nav && !isDemo();
   const hasBothSpaces = ctx => !!(ctx.composerId && ctx.studioId && ctx.flags.studio_space);
   // L'espace affiché : celui de la page quand elle en a un (studio.*), sinon le dernier choisi (Projets, Boutique, Compte…).
   function currentSpace(ctx) {
@@ -812,9 +826,22 @@
     nav.querySelectorAll('.lp-space-tab').forEach(a => a.addEventListener('click', () => store(NAV_SPACE_KEY, a.dataset.space)));
   }
 
+  // Accueil de la personne (16/12, retour bêta : le logo menait à la page Compte) : celui de l'espace affiché ; sans Accueil
+  // (invité sans espace compositeur ni studio), ses Projets.
+  function homeHref(ctx) {
+    if (!ctx) return 'projets.html';
+    const f = ctx.flags || {};
+    if (currentSpace(ctx) === 'studio' && ctx.studioId) return f.studio_space && f.studio_home ? 'studio.html?tab=home' : 'projets.html';
+    if (ctx.composerId) return 'layerpitch-backstage.html?tab=home';
+    return f.projects ? 'projets.html' : 'mon-compte.html';
+  }
+  function syncHomeLinks(ctx) {
+    document.querySelectorAll('.lp-home-link').forEach(a => { a.href = withLang(homeHref(ctx)); });
+  }
   function renderNav() {
     const nav = document.querySelector('.lp-nav'); if (!nav || !state.ctx) return;
     const ctx = state.ctx;
+    syncHomeLinks(ctx);
     const fresh = useNewNav(ctx);
     nav.classList.toggle('lp-nav-new', fresh);
     const isActive = id => state.active === id || (state.active || '').startsWith(id + '.');
@@ -824,7 +851,7 @@
       if (it.soon) return `<span class="lp-item lp-disabled" aria-disabled="true">${body}</span>`;
       return `<a class="lp-item${sub ? ' lp-sub' : ''}" data-nav="${esc(it.id)}" href="${esc(withLang(it.href))}"${state.active === it.id || (!sub && !it.children && isActive(it.id)) ? ' aria-current="page"' : ''}>${body}</a>`;
     };
-    let html = `<div class="lp-nav-top"><a class="lp-nav-brand" href="${esc(withLang(ctx.composerId ? 'layerpitch-backstage.html' : 'mon-compte.html'))}" aria-label="LayerPitch"><span class="lp-logo"></span></a></div>`;
+    let html = `<div class="lp-nav-top"><a class="lp-nav-brand lp-home-link" href="${esc(withLang(homeHref(ctx)))}" aria-label="LayerPitch"><span class="lp-logo"></span></a></div>`;
     if (fresh) html += newNavHtml(ctx, link);
     else {
       // Tutoriels (21/11) : lien mis en valeur en haut de la barre, pour les compositeurs comme pour les studios ; la page est publique.
@@ -840,7 +867,6 @@
     }
     if (ctx.isAdmin) html += previewHtml(ctx.preview || {});
     if (window.LayerPitchAppearance) html += `<button type="button" class="lp-ap-btn" id="lpApBtn" title="${esc(tr('appearance'))}">${icon('appearance')}<span>${esc(tr('appearance'))}</span></button>`;
-    if (ctx.flags.new_nav && !isDemo()) html += `<button type="button" class="lp-ap-btn lp-nav-switch" id="lpNavSwitch" title="${esc(i18nOf('backstage', 'navSwitchTitle'))}">${icon('swap')}<span>${esc(i18nOf('backstage', fresh ? 'navOldBar' : 'navNewBar'))}</span></button>`;
     // Confidentialité et mentions légales (audit vie privée du 9/12, B2) : liens discrets en bas de la barre.
     const legal = lang() === 'en' ? ['https://www.layerpitch.com/en/privacy', 'Privacy', 'https://www.layerpitch.com/en/legal', 'Legal notice']
       : ['https://www.layerpitch.com/confidentialite', 'Confidentialité', 'https://www.layerpitch.com/mentions-legales', 'Mentions légales'];
@@ -971,7 +997,7 @@
     shell.classList.add('lp-framed'); document.documentElement.classList.add('lp-framed');
     let bar = shell.querySelector(':scope > .lp-header');
     if (!bar) { bar = document.createElement('header'); bar.className = 'lp-header'; shell.insertBefore(bar, shell.firstChild); }
-    bar.innerHTML = `<div class="lp-header-title lp-logo-title"><span class="lp-logo" role="img" aria-label="LayerPitch"></span><span>${esc(tr(state.header).replace(/^LayerPitch\s*—\s*/, ''))}</span></div>
+    bar.innerHTML = `<div class="lp-header-title lp-logo-title"><a class="lp-home-link" href="${esc(withLang(homeHref(state.ctx)))}" title="${esc(tr('item_studio.home'))}"><span class="lp-logo" role="img" aria-label="LayerPitch"></span></a><span>${esc(tr(state.header).replace(/^LayerPitch\s*—\s*/, ''))}</span></div>
       <div class="lp-header-actions">
         <span class="lp-bell-host" id="lpBellHost"></span>
         <a class="lp-header-btn" href="${esc(withLang('tutoriels.html'))}">${CAP_ICON}<span>${esc(tr('headerTutorial'))}</span></a>

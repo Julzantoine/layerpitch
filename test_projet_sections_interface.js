@@ -211,7 +211,7 @@ const { JSDOM } = require('jsdom');
   // ---- Tchat par section
   await tab(c, 'images');
   const chat = () => c.d.getElementById('chat');
-  check('sélecteur de canal dans la colonne de discussion', !!c.d.getElementById('chanSel') && /Discussion générale/.test(c.d.getElementById('chanSel').textContent));
+  check('sélecteur de canal dans la colonne du tchat', !!c.d.getElementById('chanSel') && /Tchat général/.test(c.d.getElementById('chanSel').textContent));
   await pickIn(c, 's1');
   click(c.w, nav().querySelector('[data-secact="chat"]')); await wait(200);
   check('ouvrir le canal de la section', /# Niveau 1/.test(chat().textContent) && /Personne n'a encore écrit/.test(chat().textContent));
@@ -226,7 +226,7 @@ const { JSDOM } = require('jsdom');
   check('pastille de non lus sur la section', !!nav().querySelector('.sec-unread') && nav().querySelector('.sec-unread').textContent === '3');
   check('non lus dans la liste des canaux', /Niveau 1 \(3\)/.test(c.d.getElementById('chanSel').textContent));
   const sel = c.d.getElementById('chanSel'); sel.value = ''; sel.dispatchEvent(new c.w.Event('change', { bubbles: true })); await wait(200);
-  check('retour au tchat général', /Discussion générale/.test(c.d.getElementById('chanSel').options[0].textContent) && !/# Niveau 1/.test(chat().textContent.split('Niveau 1 (')[0].slice(0, 80)) && !!c.d.getElementById('q'));
+  check('retour au tchat général', /Tchat général/.test(c.d.getElementById('chanSel').options[0].textContent) && !/# Niveau 1/.test(chat().textContent.split('Niveau 1 (')[0].slice(0, 80)) && !!c.d.getElementById('q'));
 
   // pièce jointe dans le canal : rangée automatiquement dans la section
   const selB = c.d.getElementById('chanSel'); selB.value = 's1'; selB.dispatchEvent(new c.w.Event('change', { bubbles: true })); await wait(200);
