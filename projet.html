@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="pageTitle">LayerPitch — Projet</title>
-<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797511145651">
-<link rel="stylesheet" href="layerpitch-guide.css?v=1797511145651">
-<link rel="stylesheet" href="player.css?v=1797511145651">
-<link rel="stylesheet" href="layerpitch-buttons.css?v=1797511145651">
-<link rel="stylesheet" href="layerpitch-icons.css?v=1797511145651">
+<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797514219557">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1797514219557">
+<link rel="stylesheet" href="player.css?v=1797514219557">
+<link rel="stylesheet" href="layerpitch-buttons.css?v=1797514219557">
+<link rel="stylesheet" href="layerpitch-icons.css?v=1797514219557">
 <style>
   :root {
     --bg: #f5f6f8; --bg-card: #ffffff; --border: #e2e2e6;
@@ -20,14 +20,15 @@
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 14px; padding: 24px 16px 60px; }
   .page { max-width: 1320px; margin: 0 auto; }
-  body.solo-map { padding: 10px 14px 0; } body.solo-map .page { max-width: none; } body.solo-map .page > .top { display: none; } /* carte détachée : toute la fenêtre */
+  body.solo-map { padding: 10px 14px 0; } body.solo-map .page { max-width: none; } /* carte détachée : toute la fenêtre */
   a { color: var(--accent); }
   .top { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
   .top-links { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; }
   h1 { font-family: var(--font-title); font-size: 26px; margin: 0; overflow-wrap: anywhere; }
   h2 { font-family: var(--font-title); font-size: 16px; margin: 0 0 8px; }
   .desc { color: var(--text-dim); line-height: 1.6; white-space: pre-wrap; margin: 4px 0 12px; }
-  .presence { display: flex; gap: 4px; align-items: center; font-size: 12px; color: var(--text-dim); }
+  .presence { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 12px; color: var(--text-dim); }
+  .presence:empty { display: none; }
   .dot { width: 26px; height: 26px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; border: 2px solid #2f8f5b; }
   .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 16px; }
   .tab { border: 1px solid var(--border); background: var(--bg-card); border-radius: 999px; padding: 7px 14px; cursor: pointer; font-size: 13px; color: var(--text); }
@@ -38,7 +39,7 @@
   .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; }
   /* Image de fond (apparence du Projet) : l'image reste intacte, le texte posé directement dessus
      repose sur une bande translucide floutée (verre dépoli) pour rester lisible. */
-  html.lp-has-bg-image .top, html.lp-has-bg-image .desc, html.lp-has-bg-image .tabs, html.lp-has-bg-image .lp-crumbs {
+  html.lp-has-bg-image .desc, html.lp-has-bg-image .tabs, html.lp-has-bg-image .lp-crumbs {
     background: color-mix(in srgb, var(--bg-card) 68%, transparent); -webkit-backdrop-filter: blur(10px) saturate(1.1); backdrop-filter: blur(10px) saturate(1.1);
     border-radius: 12px; padding: 8px 14px; }
   html.lp-has-bg-image .lp-crumbs { width: fit-content; }
@@ -60,12 +61,20 @@
   .chat { position: sticky; top: 12px; height: calc(100vh - 170px); min-height: 420px; display: flex; flex-direction: column; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; min-width: 0; }
   .workspace.chat-closed .chat { padding: 0; border: none; background: transparent; }
   .chat.drop { outline: 2px dashed var(--accent); outline-offset: -4px; }
-  .chat-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .chat-head { display: flex; align-items: center; gap: 4px; margin-bottom: 8px; }
+  .chat-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chat .presence { margin-bottom: 8px; }
+  .chat .chan-sel, .chat-search { flex: 0 0 auto; margin-bottom: 8px; }
+  .chat-search { display: flex; gap: 8px; align-items: center; }
+  .chat-search[hidden] { display: none; }
   .chat-rail { width: 44px; min-height: 160px; border: 1px solid var(--border); background: var(--bg-card); border-radius: 10px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 0; font-size: 16px; color: var(--text); }
   .chat-rail-label { writing-mode: vertical-rl; font-size: 12.5px; color: var(--text-dim); }
   .badge { background: var(--accent); color: var(--on-accent); font-size: 10.5px; font-weight: 600; border-radius: 999px; padding: 1px 6px; }
   .chat-fab { display: none; }
   .composer { border-top: 1px solid var(--border); padding-top: 8px; margin-top: 8px; }
+  .chat .composer textarea { border: 1.5px solid var(--accent); border-radius: 10px; }
+  .chat .composer textarea:focus { outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+  .thread .empty.welcome { margin-top: auto; }
   .pending { display: flex; flex-wrap: wrap; gap: 4px; }
   .pending-chip { font-size: 11.5px; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 2px 4px 2px 9px; }
   .pending-chip button { border: 0; background: none; color: inherit; cursor: pointer; }
@@ -298,43 +307,42 @@ body.lp-ui-simple [data-adv] { display: none !important; }
 .lp-adv-hint { margin: 12px 0 4px; font-size: 11px; opacity: .75; }
 .lp-adv-hint .lp-adv-show { background: none; border: 0; padding: 0; margin-left: 4px; font: inherit; color: #2f80c0; cursor: pointer; text-decoration: underline; }
 </style>
-<link rel="stylesheet" href="layerpitch-logo.css?v=1797511145651">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1797514219557">
 </head>
 <body>
 <div class="page">
-  <div class="top"><div class="presence" id="presence" style="margin-left:auto"></div></div>
   <div id="content"></div>
 </div>
-<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797511145651" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="vendor/lib/supabase-js@2.119.0.js?v=1797511145651" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script src="layerpitch-i18n.js?v=1797511145651"></script>
-<script src="layerpitch-notify.js?v=1797511145651"></script>
-<script src="player.js?v=1797511145651"></script>
-<script src="layerpitch-review-state.js?v=1797511145651"></script>
-<script src="api/supabase-client.js?v=1797511145651"></script>
-<script src="api/auth.js?v=1797511145651"></script>
-<script src="layerpitch-appearance.js?v=1797511145651"></script>
-<script src="layerpitch-font-picker.js?v=1797511145651"></script>
-<script src="layerpitch-help.js?v=1797511145651"></script>
-<script src="layerpitch-help-engine.js?v=1797511145651"></script>
-<script src="layerpitch-shell.js?v=1797511145651"></script>
-<script src="api/tracks.js?v=1797511145651"></script>
-<script src="api/packs.js?v=1797511145651"></script>
-<script src="api/albums.js?v=1797511145651"></script>
-<script src="api/studio.js?v=1797511145651"></script>
-<script src="api/adreels.js?v=1797511145651"></script>
-<script src="api/demo-client.js?v=1797511145651"></script>
-<script src="api/demo-projects.js?v=1797511145651"></script>
-<script src="layerpitch-tuto.js?v=1797511145651"></script>
-<script src="layerpitch-guide.js?v=1797511145651"></script>
-<script src="layerpitch-lesson-previews.js?v=1797511145651"></script>
-<script src="projet-lecons.js?v=1797511145651"></script>
-<script src="projet-demo-en.js?v=1797511145651"></script>
-<script src="layerpitch-video-versions.js?v=1797511145651"></script>
-<script src="api/projects.js?v=1797511145651"></script>
-<script src="api/sfx.js?v=1797511145651"></script>
-<script src="projet-carte-audio.js?v=1797511145651"></script>
-<script src="projet-carte.js?v=1797511145651"></script>
+<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797514219557" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
+<script src="vendor/lib/supabase-js@2.119.0.js?v=1797514219557" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+<script src="layerpitch-i18n.js?v=1797514219557"></script>
+<script src="layerpitch-notify.js?v=1797514219557"></script>
+<script src="player.js?v=1797514219557"></script>
+<script src="layerpitch-review-state.js?v=1797514219557"></script>
+<script src="api/supabase-client.js?v=1797514219557"></script>
+<script src="api/auth.js?v=1797514219557"></script>
+<script src="layerpitch-appearance.js?v=1797514219557"></script>
+<script src="layerpitch-font-picker.js?v=1797514219557"></script>
+<script src="layerpitch-help.js?v=1797514219557"></script>
+<script src="layerpitch-help-engine.js?v=1797514219557"></script>
+<script src="layerpitch-shell.js?v=1797514219557"></script>
+<script src="api/tracks.js?v=1797514219557"></script>
+<script src="api/packs.js?v=1797514219557"></script>
+<script src="api/albums.js?v=1797514219557"></script>
+<script src="api/studio.js?v=1797514219557"></script>
+<script src="api/adreels.js?v=1797514219557"></script>
+<script src="api/demo-client.js?v=1797514219557"></script>
+<script src="api/demo-projects.js?v=1797514219557"></script>
+<script src="layerpitch-tuto.js?v=1797514219557"></script>
+<script src="layerpitch-guide.js?v=1797514219557"></script>
+<script src="layerpitch-lesson-previews.js?v=1797514219557"></script>
+<script src="projet-lecons.js?v=1797514219557"></script>
+<script src="projet-demo-en.js?v=1797514219557"></script>
+<script src="layerpitch-video-versions.js?v=1797514219557"></script>
+<script src="api/projects.js?v=1797514219557"></script>
+<script src="api/sfx.js?v=1797514219557"></script>
+<script src="projet-carte-audio.js?v=1797514219557"></script>
+<script src="projet-carte.js?v=1797514219557"></script>
 <script>
 const shellTr = k => (window.LayerPitchShell ? window.LayerPitchShell.tr(k) : k); // libellés de la barre commune
 // projet.html — espace de travail d'un Projet (chantier profils et permissions, étape 5, 28/09 ; cadrage du 11/09 et D35-D39).
@@ -1050,7 +1058,7 @@ async function refreshAfterReturn() {
 window.addEventListener('pagehide', () => markProjectSeen(true));
 function broadcast(what, extra) { try { if (S.channel) S.channel.send({ type: 'broadcast', event: 'changed', payload: Object.assign({ what }, extra || {}) }); } catch (e) {} }
 function renderPresence() {
-  if (!S.channel) return;
+  if (!S.channel || !$('presence')) return; // tchat replié : redessiné à l'ouverture
   const state = S.channel.presenceState();
   const people = Object.values(state).map(v => v[0]).filter(Boolean);
   $('presence').innerHTML = people.length ? `<span>${esc(tr('online'))}</span>` + people.map(p => `<span class="dot" title="${esc(p.email || '')}">${esc((p.email || '?').slice(0, 2))}</span>`).join('') : '';
@@ -1388,9 +1396,14 @@ function chanSelectHtml() {
   if (!S.sections || !S.sections.sections.length) return '';
   return `<select id="chanSel" class="chan-sel" title="${esc(tr('chanSwitch'))}"><option value="">${esc(tr('chanGeneral'))}${S.unread ? ' (' + S.unread + ')' : ''}</option>${secFlat().map(x => `<option value="${esc(x.id)}"${S.chan === x.id ? ' selected' : ''}>${'\u00a0\u00a0'.repeat(x.depth)}# ${esc(x.title)}${chanUnread(x.id) ? ' (' + chanUnread(x.id) + ')' : ''}</option>`).join('')}</select>`;
 }
+// En-tête du tchat (lot 4, 16/12) : « Tchat · <Projet> », la loupe (tchat général seulement), puis les personnes en ligne.
+function chatHeadHtml(search) {
+  return `<div class="chat-head"><strong class="chat-title" title="${esc(S.project.title)}">${esc(tr('tab_thread'))} · ${esc(S.project.title)}</strong>${search ? `<button class="btn-icon" id="searchBtn" type="button" aria-label="${esc(tr('search'))}" aria-expanded="${!!(S.searchOpen || S.query)}"><span class="lp-i lp-i-search" aria-hidden="true"></span></button>` : ''}<button class="btn-icon" id="chatCloseBtn" type="button" aria-label="${esc(tr('chatClose'))}">${isPhone() ? '<span class="lp-i lp-i-x" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevrons-right" aria-hidden="true"></span>'}</button></div>
+    <div class="presence" id="presence"></div>${chanSelectHtml()}`;
+}
 function renderSectionChat(aside) {
   const x = secById(S.chan), msgs = S.secMsgs.slice().reverse(), followed = chanFollowed(S.chan);
-  aside.innerHTML = `<div class="chat-head">${chanSelectHtml()}<button class="btn-icon" id="chatCloseBtn" type="button" aria-label="${esc(tr('chatClose'))}">${isPhone() ? '<span class="lp-i lp-i-x" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevrons-right" aria-hidden="true"></span>'}</button></div>
+  aside.innerHTML = `${chatHeadHtml(false)}
     <div class="bar" style="margin-bottom:8px"><strong># ${esc(x.title)}</strong><button class="btn" id="followBtn" type="button" style="margin-left:auto" title="${esc(tr('chanFollowHint'))}">${esc(tr(followed ? 'chanUnfollow' : 'chanFollow'))}</button></div>
     ${S.secMore ? `<div style="text-align:center;margin-bottom:6px"><button class="btn" id="olderBtn" type="button">${esc(tr('olderMessages'))}</button></div>` : ''}
     <div class="thread" id="thread">${msgs.length ? msgs.map(m => `<div class="bubble${m.mine ? ' mine' : ''}" data-id="${esc(m.id)}">
@@ -1400,7 +1413,7 @@ function renderSectionChat(aside) {
         ${m.attachments && m.attachments.length ? `<div class="meta">${esc(tr('chanFiled', { title: x.title }))}</div>` : ''}
         ${rangeBarHtml(m, rangeItems(m), a => !!(a && a.id && S.secPins.some(k => k.sectionId === S.chan && k.assetId === a.id)))}
         ${m.mine || S.project.role === 'admin' || S.tasks ? `<div class="bar" style="margin-top:4px">${S.tasks ? `<button class="btn-icon" data-adv data-act="totask" type="button" aria-label="${esc(tr('taskFromMessage'))}"><span class="lp-i lp-i-square-check" aria-hidden="true"></span></button>` : ''}${m.mine || S.project.role === 'admin' ? `<button class="btn-icon" data-act="delete" type="button" aria-label="${esc(tr('delete'))}"><span class="lp-i lp-i-x" aria-hidden="true"></span></button>` : ''}</div>` : ''}
-      </div>`).join('') : `<div class="empty">${esc(tr('chanEmpty', { title: x.title }))}</div>`}</div>
+      </div>`).join('') : `<div class="empty welcome">${esc(tr('chanEmpty', { title: x.title }))}</div>`}</div>
     <div class="composer" id="composer">
       <div class="pending" id="pending">${S.pending.map((f, i) => `<span class="pending-chip">${esc(f.name)} <button type="button" data-unpend="${i}" title="${esc(tr('delete'))}"><span class="lp-i lp-i-x" aria-hidden="true"></span></button></span>`).join('')}</div>
       <textarea id="newMsg" placeholder="${esc(tr('chanPlaceholder', { title: x.title }))}"></textarea>
@@ -1435,6 +1448,7 @@ function renderSectionChat(aside) {
     if (secError(await PJ.deleteSectionMessage(b.closest('.bubble').dataset.id))) return;
     await loadSecMessages(); renderChat(); broadcast('secmessages', { sectionId: S.chan });
   });
+  renderPresence();
   updateTitle();
 }
 function renderChat() {
@@ -1451,8 +1465,8 @@ function renderChat() {
   }
   if (S.chan && S.sections && secById(S.chan)) return renderSectionChat(aside);
   const msgs = S.messages.slice().reverse();
-  aside.innerHTML = `<div class="chat-head">${S.sections && S.sections.sections.length ? chanSelectHtml() : `<strong>${esc(tr('tab_thread'))}</strong>`}<button class="btn-icon" id="chatCloseBtn" type="button" aria-label="${esc(tr('chatClose'))}">${isPhone() ? '<span class="lp-i lp-i-x" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevrons-right" aria-hidden="true"></span>'}</button></div>
-    <div class="bar" style="margin-bottom:8px"><input type="search" id="q" placeholder="${esc(tr('searchPlaceholder'))}" value="${esc(S.query)}" style="flex:1 1 120px">
+  aside.innerHTML = `${chatHeadHtml(true)}
+    <div class="chat-search"${S.searchOpen || S.query ? '' : ' hidden'}><input type="search" id="q" placeholder="${esc(tr('searchPlaceholder'))}" value="${esc(S.query)}" style="flex:1 1 120px">
       ${S.query ? `<button class="btn" id="clearSearch" type="button">${esc(tr('clearSearch'))}</button>` : ''}</div>
     ${S.moreMessages ? `<div style="text-align:center;margin-bottom:6px"><button class="btn" id="olderBtn" type="button">${esc(tr('olderMessages'))}</button></div>` : ''}
     <div class="thread" id="thread">${msgs.length ? msgs.map(m => `${m.id === S.firstUnreadId ? `<div class="new-divider">${esc(tr('newMessages'))}</div>` : ''}<div class="bubble${m.mine ? ' mine' : ''}" data-id="${esc(m.id)}">
@@ -1461,10 +1475,10 @@ function renderChat() {
         ${attachmentsHtml(m)}
         ${rangeBarHtml(m, rangeItems(m))}
         ${m.mine || S.tasks ? `<div class="bar" style="margin-top:4px">${S.tasks ? `<button class="btn-icon" data-adv data-act="totask" type="button" aria-label="${esc(tr('taskFromMessage'))}"><span class="lp-i lp-i-square-check" aria-hidden="true"></span></button>` : ''}${m.mine ? `<button class="btn-icon" data-act="edit" type="button" aria-label="${esc(tr('edit'))}"><span class="lp-i lp-i-pencil" aria-hidden="true"></span></button><button class="btn-icon" data-act="delete" type="button" aria-label="${esc(tr('delete'))}"><span class="lp-i lp-i-x" aria-hidden="true"></span></button>` : ''}</div>` : ''}
-      </div>`).join('') : `<div class="empty">${esc(tr(S.query ? 'noSearchResult' : 'noMessages'))}</div>`}</div>
+      </div>`).join('') : (S.query ? `<div class="empty">${esc(tr('noSearchResult'))}</div>` : `<div class="empty welcome">${esc(tr('noMessages', { title: S.project.title }))}</div>`)}</div>
     ${S.query ? '' : `<div class="composer" id="composer">
       <div class="pending" id="pending">${S.pending.map((f, i) => `<span class="pending-chip">${esc(f.name)} <button type="button" data-unpend="${i}" title="${esc(tr('delete'))}"><span class="lp-i lp-i-x" aria-hidden="true"></span></button></span>`).join('')}</div>
-      <textarea id="newMsg" placeholder="${esc(tr('messagePlaceholder'))}"></textarea>
+      <textarea id="newMsg" placeholder="${esc(tr('messagePlaceholder', { title: S.project.title }))}"></textarea>
       <div class="bar" style="margin-top:6px"><button class="btn-icon" id="attachBtn" type="button" aria-label="${esc(tr('attachFile'))}"><span class="lp-i lp-i-paperclip" aria-hidden="true"></span></button>
         <input type="file" id="attachInput" multiple hidden accept="image/jpeg,image/png,image/webp,image/gif,audio/*,video/mp4,video/webm,video/quicktime,.mov,application/pdf">
         <button class="btn primary" id="sendBtn" type="button">${esc(tr('send'))}</button><span class="meta">${esc(tr('sendHint'))}</span></div>
@@ -1476,14 +1490,19 @@ function renderChat() {
   $('chatCloseBtn').onclick = () => setChatOpen(false);
   if ($('chanSel')) $('chanSel').onchange = e => openChannel(e.target.value);
   const doSearch = async () => { S.query = $('q').value.trim(); await loadMessages(); renderChat(); };
-  $('q').onkeydown = e => { if (e.key === 'Enter') doSearch(); };
-  if ($('clearSearch')) $('clearSearch').onclick = async () => { S.query = ''; await loadMessages(); renderChat(); };
+  const clearSearch = async () => { S.query = ''; S.searchOpen = false; await loadMessages(); renderChat(); };
+  // La loupe montre / cache le champ sans redessiner le fil : un message en cours d'écriture n'est pas perdu.
+  const showSearch = open => { S.searchOpen = open; aside.querySelector('.chat-search').hidden = !open; $('searchBtn').setAttribute('aria-expanded', String(open)); if (open) $('q').focus(); };
+  $('searchBtn').onclick = () => { if (S.query) return clearSearch(); showSearch(!S.searchOpen); };
+  $('q').onkeydown = e => { if (e.isComposing) return; if (e.key === 'Enter') doSearch(); else if (e.key === 'Escape') { if (S.query) clearSearch(); else showSearch(false); } };
+  if ($('clearSearch')) $('clearSearch').onclick = clearSearch;
   if ($('olderBtn')) $('olderBtn').onclick = async () => { await loadMessages(true); renderChat(); };
   // Fichiers signés (images, audio) chargés après coup.
   aside.querySelectorAll('[data-file]').forEach(async el => { const u = await fileUrl(el.dataset.file); if (u) el.src = u; });
   aside.querySelectorAll('[data-watch]').forEach(b => b.onclick = async () => { await reloadContent(); openInVideos(b.dataset.watch); if (isPhone()) setChatOpen(false); });
   aside.querySelectorAll('[data-openfile]').forEach(b => b.onclick = async () => { const u = await fileUrl(b.dataset.openfile); if (u) window.open(u, '_blank', 'noopener'); });
   if ($('composer')) wireComposer(aside);
+  renderPresence();
   aside.querySelectorAll('.bubble[data-id]').forEach(b => {
     const m = S.messages.find(x => x.id === b.dataset.id);
     const items = rangeItems(m);
@@ -1526,6 +1545,7 @@ function wireComposer(aside) {
   aside.ondragleave = e => { if (!aside.contains(e.relatedTarget)) aside.classList.remove('drop'); };
   aside.ondrop = e => { e.preventDefault(); aside.classList.remove('drop'); addFiles(e.dataTransfer.files); };
   const send = async () => {
+    if ($('sendBtn').disabled) return; // envoi en cours : Entrée répétée ne poste pas deux fois
     const body = $('newMsg').value.trim(); if (!body && !S.pending.length) return;
     $('sendBtn').disabled = true;
     const attachments = [];
@@ -1548,7 +1568,12 @@ function wireComposer(aside) {
     renderChat(); broadcast('messages'); if (attachments.length) broadcast('content');
   };
   $('sendBtn').onclick = send;
-  $('newMsg').onkeydown = e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) send(); };
+  // Entrée envoie, Maj + Entrée va à la ligne. Pendant une composition (accents, saisie asiatique), Entrée valide le
+  // caractère et n'envoie rien (keyCode 229 : Safari).
+  $('newMsg').onkeydown = e => {
+    if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229) return;
+    e.preventDefault(); if (!e.repeat) send();
+  };
 }
 
 // ---- Réserve de contenus et Moodboard (étape 1 du 28/09) ----

@@ -276,7 +276,7 @@ body.lp-help-off #panel:not(.home-root) .hint { display: none; }
       : `<div class="home-empty">${esc(tr('home_chatEmpty'))}</div>`;
     const body = `<div class="home-chat-bar">${sel}<a class="home-link" href="${esc(projUrl(chat.projectId))}">${esc(tr('home_chatOpen'))}</a></div>
       <div class="home-thread" id="homeThread">${list}</div>
-      <div class="home-compose"><textarea id="homeMsg" rows="2" placeholder="${esc(tr('home_chatPlaceholder'))}"></textarea><button class="btn primary" id="homeSend" type="button"${chat.sending ? ' disabled' : ''}>${esc(tr('home_chatSend'))}</button></div>
+      <div class="home-compose"><textarea id="homeMsg" rows="2" placeholder="${esc(tr('home_chatPlaceholder', { title: (projects.find(p => p.id === chat.projectId) || projects[0]).title }))}"></textarea><button class="btn primary" id="homeSend" type="button"${chat.sending ? ' disabled' : ''}>${esc(tr('home_chatSend'))}</button></div>
       <div class="msg" id="homeChatMsg"></div>`;
     return card('home-chat', tr('home_chatTitle'), body, '', 'home-chat');
   }
@@ -387,7 +387,8 @@ body.lp-help-off #panel:not(.home-root) .hint { display: none; }
         if (inboxItems && inboxItems.some(it => it.unread && (it.kind === 'announcement' || it.kind === 'contact')) && window.LayerPitchShell && window.LayerPitchShell.markInboxSeen) window.LayerPitchShell.markInboxSeen();
       }
     });
-    root.addEventListener('keydown', e => { if (e.target.id === 'homeMsg' && e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); sendMessage(); } });
+    // Entrée envoie, Maj + Entrée va à la ligne ; rien pendant une composition (accents, saisie asiatique).
+    root.addEventListener('keydown', e => { if (e.target.id === 'homeMsg' && e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); if (!e.repeat) sendMessage(); } });
     root.addEventListener('change', async e => {
       if (e.target.id === 'homeChatSel') { chat.projectId = e.target.value; render(); await loadChat(); render(); return; }
       if (e.target.dataset && e.target.dataset.card) {
