@@ -30,7 +30,7 @@
   await as(1);
   const up = await val(`select public.my_project_updates()`);
   check('un Projet avec du neuf', up.length === 1 && up[0].title === 'OST');
-  check('1 nouveau message, avec le dernier (auteur, extrait)', up[0].newMessages === 1 && up[0].lastMessage.authorEmail === 'u2@x.test' && up[0].lastMessage.excerpt === 'Tu as vu la vignette ?');
+  check('1 nouveau message, avec le dernier (auteur, extrait)', up[0].newMessages === 1 && up[0].lastMessage.authorName === null && !('authorEmail' in up[0].lastMessage) && up[0].lastMessage.excerpt === 'Tu as vu la vignette ?');
   check('modifications des autres, les plus récentes d\'abord', up[0].changes === 2 && up[0].lastChanges[0].kind === 'annotation_added' && up[0].lastChanges[1].payload.title === 'Trailer');
   check('1 note qui m\'est adressée', up[0].addressedNotes === 1);
   await as(3);

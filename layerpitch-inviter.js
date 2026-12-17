@@ -62,7 +62,7 @@ window.LayerPitchInviter = (function () {
       if (dests.length === 1) picked = new Set([dests[0].key]);
 
       const pendingRows = [];
-      dests.forEach(d => d.members.filter(m => m.status === 'invited' && m.id).forEach(m => pendingRows.push({ d, m })));
+      dests.forEach(d => d.members.filter(m => m.status === 'invited' && m.id && m.email).forEach(m => pendingRows.push({ d, m })));
 
       content.innerHTML = `
         <div class="step">${esc(tr('step1'))}</div>

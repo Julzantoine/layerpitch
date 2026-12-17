@@ -13,7 +13,7 @@
   const q = async (sql, args) => (await db.query(sql, args)).rows;
   const one = async (sql, args) => Object.values((await q(sql, args))[0])[0];
   const fails = async (sql, args, re) => { try { await db.query(sql, args); return false; } catch (e) { return re ? re.test(e.message) : true; } };
-  const mk = async (n, email) => { await q(`insert into auth.users (id, email) values ($1, $2)`, [U(n), email]); await q(`insert into public.profiles (id) values ($1) on conflict do nothing`, [U(n)]); };
+  const mk = async (n, email) => { await q(`insert into auth.users (id, email) values ($1, $2)`, [U(n), email]); await q(`insert into public.profiles (id) values ($1) on conflict do nothing`, [U(n)]); await q(`update public.profiles set display_name = $2 where id = $1`, [U(n), email.split('@')[0]]); };
   const J = o => JSON.stringify(o);
   const take = { kind: 'layerpitch-take', v: 1, duration: 60 };
 
@@ -65,7 +65,7 @@
   check('le studio voit l\'invité en attente', (await one(`select public.list_album_contributors('ost')`))[0].status === 'pending');
   await as(2);
   const inv = await one(`select public.my_album_invitations()`);
-  check('le compositeur voit l\'invitation (e-mail, casse ignorée) avec le nom du studio', inv.length === 1 && inv[0].albumTitle === 'OST Forêt' && inv[0].studioEmail === 'studio@x.test' && inv[0].studioName === 'Studio Mousse');
+  check('le compositeur voit l\'invitation (e-mail, casse ignorée) avec le nom du studio', inv.length === 1 && inv[0].albumTitle === 'OST Forêt' && inv[0].studioEmail === undefined && inv[0].studioName === 'Studio Mousse');
   check('avant d\'accepter : il ne peut pas ajouter de morceaux', await fails(`select public.set_album_contributor_tracks('ost', array['c1'])`, [], /pas compositeur invité/));
   await as(3);
   check('un autre compte ne voit pas l\'invitation', (await one(`select public.my_album_invitations()`)).length === 0);
@@ -82,7 +82,7 @@
   check('il ne peut pas fixer la version officielle d\'un morceau du studio', await fails(`select public.set_album_track_default_settings('ost', 's1', $1::jsonb)`, [J({ ...take, trackId: 's1' })], /introuvable|autre compte|take/i));
   check('il ne peut ni changer le prix ni mettre en vente', await fails(`select public.upsert_studio_album($1::jsonb)`, [J({ id: 'ost', title: 'OST Forêt', priceEurCents: 1 })], /Non autorisé/));
   const mine = await one(`select public.my_album_contributions()`);
-  check('ses contributions : l\'album du studio avec ses 2 morceaux', mine.length === 1 && mine[0].tracks.length === 2 && mine[0].studioEmail === 'studio@x.test' && mine[0].studioName === 'Studio Mousse');
+  check('ses contributions : l\'album du studio avec ses 2 morceaux', mine.length === 1 && mine[0].tracks.length === 2 && mine[0].studioEmail === undefined && mine[0].studioName === 'Studio Mousse');
 
   // ---- Le studio remet en vente, puis sortie libre ----
   await as(1);

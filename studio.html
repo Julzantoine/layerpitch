@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="pageTitle">LayerPitch — Espace studio</title>
-<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797526774903">
-<link rel="stylesheet" href="player.css?v=1797526774903">
-<link rel="stylesheet" href="layerpitch-buttons.css?v=1797526774903">
-<link rel="stylesheet" href="layerpitch-icons.css?v=1797526774903">
+<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797529939345">
+<link rel="stylesheet" href="player.css?v=1797529939345">
+<link rel="stylesheet" href="layerpitch-buttons.css?v=1797529939345">
+<link rel="stylesheet" href="layerpitch-icons.css?v=1797529939345">
 <style>
   :root {
     --bg: #f5f6f8; --bg-card: #ffffff; --border: #e2e2e6;
@@ -64,28 +64,29 @@
   <div id="content"></div>
 </div>
 
-<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797526774903" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="vendor/lib/supabase-js@2.119.0.js?v=1797526774903" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script src="layerpitch-i18n.js?v=1797526774903"></script>
-<script src="layerpitch-notify.js?v=1797526774903"></script>
-<script src="layerpitch-image-resize.js?v=1797526774903"></script>
-<script src="layerpitch-version-check.js?v=1797526774903"></script>
-<script src="player.js?v=1797526774903"></script>
-<script src="api/supabase-client.js?v=1797526774903"></script>
-<script src="api/auth.js?v=1797526774903"></script>
-<script src="layerpitch-appearance.js?v=1797526774903"></script>
-<script src="layerpitch-album-shared.js?v=1797526774903"></script>
-<script src="layerpitch-album-editor.js?v=1797526774903"></script>
-<script src="layerpitch-shell.js?v=1797526774903"></script>
-<script src="api/purchases.js?v=1797526774903"></script>
-<script src="api/tracks.js?v=1797526774903"></script>
-<script src="api/sfx.js?v=1797526774903"></script>
-<script src="api/subscriptions.js?v=1797526774903"></script>
-<script src="api/albums.js?v=1797526774903"></script>
-<script src="layerpitch-studio-albums.js?v=1797526774903"></script>
-<script src="api/studio.js?v=1797526774903"></script>
-<script src="api/projects.js?v=1797526774903"></script>
-<script src="layerpitch-studio-home.js?v=1797526774903"></script>
+<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797529939345" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
+<script src="vendor/lib/supabase-js@2.119.0.js?v=1797529939345" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+<script src="layerpitch-i18n.js?v=1797529939345"></script>
+<script src="layerpitch-notify.js?v=1797529939345"></script>
+<script src="layerpitch-image-resize.js?v=1797529939345"></script>
+<script src="layerpitch-version-check.js?v=1797529939345"></script>
+<script src="player.js?v=1797529939345"></script>
+<script src="api/supabase-client.js?v=1797529939345"></script>
+<script src="api/auth.js?v=1797529939345"></script>
+<script src="layerpitch-people.js?v=1797529939345"></script>
+<script src="layerpitch-appearance.js?v=1797529939345"></script>
+<script src="layerpitch-album-shared.js?v=1797529939345"></script>
+<script src="layerpitch-album-editor.js?v=1797529939345"></script>
+<script src="layerpitch-shell.js?v=1797529939345"></script>
+<script src="api/purchases.js?v=1797529939345"></script>
+<script src="api/tracks.js?v=1797529939345"></script>
+<script src="api/sfx.js?v=1797529939345"></script>
+<script src="api/subscriptions.js?v=1797529939345"></script>
+<script src="api/albums.js?v=1797529939345"></script>
+<script src="layerpitch-studio-albums.js?v=1797529939345"></script>
+<script src="api/studio.js?v=1797529939345"></script>
+<script src="api/projects.js?v=1797529939345"></script>
+<script src="layerpitch-studio-home.js?v=1797529939345"></script>
 <script>
 // studio.html — Espace studio (chantier profils et permissions, étape 3, 28/09 ; D2, D9, D13, D33 du cadrage
 // layerpitch-docs/2026-09-27-cadrage-profils-permissions.md). Espace DÉDIÉ au studio, distinct du Backstage compositeur ;
@@ -106,6 +107,10 @@ document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = tr(el.
 if (window.LayerPlayerCore && window.LayerPlayerCore.setLang) window.LayerPlayerCore.setLang(pageLang);
 
 const $ = id => document.getElementById(id);
+// Personnes (lot 5, 17/12) : nom affiché et avatar, jamais l'adresse (sauf, pour qui invite, celle qu'il a saisie).
+const someone = () => window.LayerPitchPeople ? window.LayerPitchPeople.label('') : '—';
+const av = (n, k) => window.LayerPitchPeople ? window.LayerPitchPeople.avatar(n, k) : '';
+const memberName = m => m.name || m.email || (m.status === 'invited' && window.LayerPitchPeople ? window.LayerPitchPeople.tr('invitedPerson') : someone());
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const IMAGES_BASE = 'https://media.layerpitch.com/images/';
 const eur = cents => new Intl.NumberFormat(pageLang === 'en' ? 'en-GB' : 'fr-FR', { style: 'currency', currency: 'EUR' }).format((Number(cents) || 0) / 100);
@@ -360,7 +365,7 @@ function renderLibrary(panel) {
       ${p.pack && p.pack.illustration ? `<img class="thumb" src="${IMAGES_BASE}${esc(p.pack.illustration)}" alt="">` : `<div class="thumb"></div>`}
       <div class="row-main">
         <div class="row-title">${esc(p.pack ? p.pack.title : p.packId)}</div>
-        <div class="row-sub">${esc(new Date(p.purchasedAt).toLocaleDateString(pageLang))} — ${esc(eur(Math.round(Number(p.pricePaid || 0) * 100)))}${p.mine === false && p.boughtBy ? ' — ' + esc(tr('boughtBy', { email: p.boughtBy })) : ''}</div>
+        <div class="row-sub">${esc(new Date(p.purchasedAt).toLocaleDateString(pageLang))} — ${esc(eur(Math.round(Number(p.pricePaid || 0) * 100)))}${p.mine === false ? ' — ' + esc(tr('boughtBy', { email: p.boughtByName || someone() })) : ''}</div>
       </div>
       <div class="row-actions"><a class="btn" href="./pack.html?id=${encodeURIComponent(p.packId)}&lang=${pageLang}">${esc(tr('openPack'))}</a></div>
     </div>`).join('')}</div>
@@ -515,9 +520,9 @@ function renderTeam(panel) {
     <div class="top" style="margin-bottom:6px"><h2 style="margin:0">${esc(tr('teamTitle'))}</h2>
       <span class="plan-badge">${esc(tr('customUsed', { used, max: t.quota == null ? '∞' : t.quota }))}</span></div>
     <p class="hint">${esc(tr('teamIntro'))}</p>
-    <div class="row"><div class="row-main"><div class="row-title">${esc(t.owner.email || '')}${t.owner.me ? ' ' + esc(tr('teamYou')) : ''}</div><div class="row-sub">${esc(tr('teamOwner'))}</div></div></div>
+    <div class="row"><div class="row-main"><div class="row-title">${av(t.owner.name, t.owner.kind)}${esc(t.owner.name || someone())}${t.owner.me ? ' ' + esc(tr('teamYou')) : ''}</div><div class="row-sub">${esc(tr('teamOwner'))}</div></div></div>
     ${t.members.map(m => `<div class="row" data-member="${esc(m.id)}">
-      <div class="row-main"><div class="row-title">${esc(m.email)}${m.me ? ' ' + esc(tr('teamYou')) : ''}</div>
+      <div class="row-main"><div class="row-title">${av(m.name || m.email, m.kind)}${esc(memberName(m))}${m.me ? ' ' + esc(tr('teamYou')) : ''}</div>
         <div class="row-sub">${esc(tr(m.status === 'active' ? 'teamActive' : 'teamInvited'))}</div></div>
       <div class="row-actions">
         ${t.isOwner && m.status === 'invited' ? `<button class="btn" data-act="resend" type="button">${esc(tr('teamResend'))}</button>` : ''}
@@ -549,11 +554,11 @@ function renderTeam(panel) {
     const b = act => row.querySelector(`[data-act="${act}"]`);
     if (b('resend')) b('resend').onclick = async () => { const r = await LayerPitchStudio.resendTeamInvitation(id, redirect); msg(r.ok ? tr('teamInviteSent') : tr('teamInviteNoEmail', { error: r.error, link: r.actionLink || '' }), r.ok); };
     if (b('transfer')) b('transfer').onclick = async () => {
-      if (!(await window.LayerPitchNotify.confirm(tr('teamTransferConfirm', { email: m.email }), { okLabel: tr('teamTransfer') }))) return;
+      if (!(await window.LayerPitchNotify.confirm(tr('teamTransferConfirm', { email: memberName(m) }), { okLabel: tr('teamTransfer') }))) return;
       const r = await LayerPitchStudio.transferOwnership(id); if (!r.ok) return msg(tr('errorPrefix', { message: r.error }), false); render();
     };
     if (b('remove')) b('remove').onclick = async () => {
-      if (!(await window.LayerPitchNotify.confirm(tr(m.me ? 'teamLeaveConfirm' : 'teamRemoveConfirm', { email: m.email }), { okLabel: tr(m.me ? 'teamLeave' : 'teamRemove'), danger: true }))) return;
+      if (!(await window.LayerPitchNotify.confirm(tr(m.me ? 'teamLeaveConfirm' : 'teamRemoveConfirm', { email: memberName(m) }), { okLabel: tr(m.me ? 'teamLeave' : 'teamRemove'), danger: true }))) return;
       const r = await LayerPitchStudio.removeTeamMember(id); if (!r.ok) return msg(tr('errorPrefix', { message: r.error }), false);
       if (m.me) { render(); return; } await reload();
     };
@@ -597,7 +602,7 @@ async function renderCredits() {
     <p class="hint">${esc(tr('creditsIntro'))}</p>
     <div class="quota"><dt>${esc(tr('creditsBalance'))}</dt><dd>${esc(credits.balance)}</dd><dt>${esc(tr('creditsMonthly'))}</dt><dd>${esc(credits.monthly == null ? '—' : credits.monthly)}</dd></div>
     <p class="hint" style="margin-top:10px"><a href="./shop.html?tab=assets&lang=${pageLang}">${esc(tr('creditsUseInCatalog'))}</a></p>
-    ${credits.history.length ? `<div class="section-label">${esc(tr('creditsHistory'))}</div>` + credits.history.map(h => `<div class="row"><div class="row-main"><div class="row-sub">${esc(new Date(h.createdAt).toLocaleDateString(pageLang))} — ${esc(tr('credit_' + h.reason, { pack: h.packTitle || '', who: h.actorEmail || '' }))}</div></div><div class="row-actions" style="font-family:var(--font-mono)">${h.delta > 0 ? '+' : ''}${esc(h.delta)}</div></div>`).join('') : ''}`;
+    ${credits.history.length ? `<div class="section-label">${esc(tr('creditsHistory'))}</div>` + credits.history.map(h => `<div class="row"><div class="row-main"><div class="row-sub">${esc(new Date(h.createdAt).toLocaleDateString(pageLang))} — ${esc(tr('credit_' + h.reason, { pack: h.packTitle || '', who: h.actorName || someone() }))}</div></div><div class="row-actions" style="font-family:var(--font-mono)">${h.delta > 0 ? '+' : ''}${esc(h.delta)}</div></div>`).join('') : ''}`;
 }
 // Palier (D16) : Indie / AA en libre-service (propriétaire seulement), AAA sur devis.
 async function renderUpgrade() {

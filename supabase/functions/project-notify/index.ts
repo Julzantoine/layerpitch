@@ -33,7 +33,7 @@ const safeUrl = (u: unknown, fallback: string) => (typeof u === 'string' && /^ht
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 type Txt = { fr: string; en: string };
-async function send(to: string, subject: Txt, intro: Txt, button: Txt, link: string, replyTo?: string) {
+async function send(to: string, subject: Txt, intro: Txt, button: Txt, link: string) {
   const apiKey = Deno.env.get('RESEND_API_KEY');
   const fromAddress = Deno.env.get('RESEND_FROM_ADDRESS');
   if (!apiKey || !fromAddress) return { ok: false, error: 'Secrets Resend non configurés.' };
@@ -42,7 +42,7 @@ async function send(to: string, subject: Txt, intro: Txt, button: Txt, link: str
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      from: fromAddress, to, subject: `${subject.fr} / ${subject.en}`, ...(replyTo ? { reply_to: replyTo } : {}),
+      from: fromAddress, to, subject: `${subject.fr} / ${subject.en}`,
       html: `<div style="font-family:sans-serif;color:#24262b;max-width:520px;">${para(intro.fr)}<p style="color:#5f636b;font-style:italic;">${esc(intro.en).replace(/\n/g, '<br>')}</p><p><a href="${esc(link)}" style="display:inline-block;padding:10px 24px;background:#2f80c0;color:#fff;text-decoration:none;border-radius:4px;">${esc(button.fr)} / ${esc(button.en)}</a></p><p style="font-size:12px;color:#5f636b;">Si le bouton ne fonctionne pas / If the button doesn't work: ${esc(link)}</p></div>`,
       text: [intro.fr, '', intro.en, '', `${button.fr} / ${button.en} :`, link].join('\n'),
     }),
@@ -50,7 +50,7 @@ async function send(to: string, subject: Txt, intro: Txt, button: Txt, link: str
   return res && res.ok ? { ok: true } : { ok: false, error: 'L\'e-mail n\'est pas parti.' };
 }
 
-type RecapNotice = { id: number; authorEmail: string | null; excerpt: string | null; atSeconds: number | null; atPart: string | null; onYourTrack: boolean };
+type RecapNotice = { id: number; authorName: string | null; excerpt: string | null; atSeconds: number | null; atPart: string | null; onYourTrack: boolean };
 type Recap = { profileId: string; lang: string | null; projectId: string; projectTitle: string | null; notices: RecapNotice[] };
 function composeRecap(r: Recap) {
   const en = r.lang === 'en';
@@ -58,7 +58,7 @@ function composeRecap(r: Recap) {
   const lines = r.notices.map(n => {
     const at = [n.atPart, n.atSeconds != null ? clock(Number(n.atSeconds)) : null].filter(Boolean).join(' · ');
     const mine = n.onYourTrack ? (en ? ' (on your track)' : ' (sur ton morceau)') : '';
-    return `${n.authorEmail || (en ? 'A member' : 'Un membre')}${at ? ` · ${at}` : ''}${mine} : « ${String(n.excerpt || '').slice(0, 300)} »`;
+    return `${n.authorName || (en ? 'A member' : 'Un membre')}${at ? ` · ${at}` : ''}${mine} : « ${String(n.excerpt || '').slice(0, 300)} »`;
   });
   const subject = en ? `“${title}”: ${lines.length} new note(s)` : `« ${title} » : ${lines.length} nouvelle(s) note(s)`;
   const intro = en ? `New notes in the Project “${title}” on LayerPitch:` : `Nouvelles notes dans le Projet « ${title} » sur LayerPitch :`;
@@ -120,7 +120,9 @@ Deno.serve(async (req) => {
     const { data: callerData, error: callerError } = await callerClient.auth.getUser(authHeader.replace(/^Bearer\s+/i, ''));
     if (callerError || !callerData.user) return json({ error: 'Jeton invalide.' }, 401);
     const adminClient = createClient(supabaseUrl, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-    const me = callerData.user.email || 'Un membre';
+    // Nom affiché, jamais l'adresse (lot 5, 17/12) : ni dans le texte, ni en adresse de réponse.
+    const myName = (await adminClient.from('profiles').select('display_name').eq('id', callerData.user.id).maybeSingle()).data?.display_name;
+    const me = { fr: myName || 'Un membre', en: myName || 'A member' };
 
     if (body.action === 'invite') {
       const { data: memberRow } = await adminClient.from('project_members').select('id, project_id, email, status').eq('id', body.memberId).maybeSingle();
@@ -134,9 +136,9 @@ Deno.serve(async (req) => {
       if (!actionLink) return json({ error: 'Lien d\'invitation impossible.' }, 400);
       const sent = await send(memberRow.email,
         { fr: `Invitation au Projet « ${project.title} » — LayerPitch`, en: `Invitation to the “${project.title}” Project` },
-        { fr: `${me} t'invite à rejoindre le Projet « ${project.title} » sur LayerPitch : un espace de travail partagé pour la musique du jeu (références, vidéos annotées, discussion). C'est gratuit pour toi.`,
-          en: `${me} invites you to join the “${project.title}” Project on LayerPitch: a shared workspace for the game's music (references, annotated videos, discussion). It's free for you.` },
-        { fr: 'Voir l\'invitation', en: 'See the invitation' }, actionLink, me);
+        { fr: `${me.fr} t'invite à rejoindre le Projet « ${project.title} » sur LayerPitch : un espace de travail partagé pour la musique du jeu (références, vidéos annotées, discussion). C'est gratuit pour toi.`,
+          en: `${me.en} invites you to join the “${project.title}” Project on LayerPitch: a shared workspace for the game's music (references, annotated videos, discussion). It's free for you.` },
+        { fr: 'Voir l\'invitation', en: 'See the invitation' }, actionLink);
       // Jamais de lien renvoyé à l'administrateur (12/12) : pour un compte existant, c'est un lien de connexion à CE compte.
       return sent.ok ? json({ ok: true }) : json({ error: sent.error }, 502);
     }
@@ -153,8 +155,8 @@ Deno.serve(async (req) => {
       const note = String(a.body).slice(0, 400);
       const sent = await send(to,
         { fr: `Une note pour toi dans « ${project?.title || 'ton Projet'} »`, en: `A note for you in “${project?.title || 'your Project'}”` },
-        { fr: `${me} t'a laissé une note${where} :\n« ${note} »`, en: `${me} left you a note${where.replace('à ', 'at ')}:\n“${note}”` },
-        { fr: 'Ouvrir le Projet', en: 'Open the Project' }, link, me);
+        { fr: `${me.fr} t'a laissé une note${where} :\n« ${note} »`, en: `${me.en} left you a note${where.replace('à ', 'at ')}:\n“${note}”` },
+        { fr: 'Ouvrir le Projet', en: 'Open the Project' }, link);
       return sent.ok ? json({ ok: true }) : json({ error: sent.error }, 502);
     }
     return json({ error: 'Action inconnue (invite ou annotation).' }, 400);

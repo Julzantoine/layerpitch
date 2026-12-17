@@ -54,13 +54,13 @@ Deno.serve(async (req) => {
     const apiKey = Deno.env.get('RESEND_API_KEY');
     const fromAddress = Deno.env.get('RESEND_FROM_ADDRESS');
     if (!apiKey || !fromAddress) return json({ error: 'Secrets Resend non configurés.' }, 502); // jamais de lien renvoyé (12/12) : pour un compte existant, c'est un lien de connexion à ce compte
-    const inviter = callerData.user.email || 'Un studio';
+    const inviter = (await adminClient.from('profiles').select('display_name').eq('id', callerData.user.id).maybeSingle()).data?.display_name || 'Un studio'; // nom affiché, jamais l'adresse (lot 5, 17/12)
     const intro = `${inviter} t'invite à rejoindre son équipe studio sur LayerPitch : bibliothèque de musiques et de Sfx, packs custom et Projets partagés.`;
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        from: fromAddress, to: member.email, reply_to: inviter,
+        from: fromAddress, to: member.email,
         subject: 'Invitation dans une équipe studio — LayerPitch',
         html: `<div style="font-family:sans-serif;color:#262521;max-width:520px;"><h2>Rejoindre une équipe studio</h2><p>${escapeHtml(intro)}</p><p><a href="${actionLink}" style="display:inline-block;padding:10px 24px;background:#c9713c;color:#fff;text-decoration:none;border-radius:4px;">Voir l'invitation</a></p><p style="font-size:12px;color:#6f6b62;">Si le bouton ne fonctionne pas : ${actionLink}</p></div>`,
         text: [intro, '', 'Voir l\'invitation :', actionLink].join('\n'),

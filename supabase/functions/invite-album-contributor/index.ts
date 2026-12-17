@@ -29,7 +29,7 @@ function escapeHtml(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-async function sendEmail(to: string, albumTitle: string, studioName: string, studioEmail: string, link: string) {
+async function sendEmail(to: string, albumTitle: string, studioName: string, link: string) {
   const apiKey = Deno.env.get('RESEND_API_KEY');
   const fromAddress = Deno.env.get('RESEND_FROM_ADDRESS');
   if (!apiKey || !fromAddress) return { ok: false, error: 'Secrets Resend non configurés (RESEND_API_KEY / RESEND_FROM_ADDRESS).' };
@@ -47,7 +47,7 @@ async function sendEmail(to: string, albumTitle: string, studioName: string, stu
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: fromAddress, to, subject: `Invitation sur « ${albumTitle} » — LayerPitch`, html, text, reply_to: studioEmail }),
+      body: JSON.stringify({ from: fromAddress, to, subject: `Invitation sur « ${albumTitle} » — LayerPitch`, html, text }),
     });
     if (!res.ok) return { ok: false, error: `Resend a refusé l'envoi (${res.status})` };
     return { ok: true };
@@ -86,7 +86,7 @@ Deno.serve(async (req) => {
     const actionLink = link.data?.properties?.action_link;
     if (link.error || !actionLink) return json({ error: 'Lien d\'invitation impossible : ' + (link.error?.message || 'réponse vide') }, 400);
 
-    const sent = await sendEmail(contributor.email, album?.title || 'album', studio?.display_name || callerData.user.email || 'Un studio', callerData.user.email || '', actionLink);
+    const sent = await sendEmail(contributor.email, album?.title || 'album', studio?.display_name || (await adminClient.from('profiles').select('display_name').eq('id', callerData.user.id).maybeSingle()).data?.display_name || 'Un studio', actionLink);
     if (!sent.ok) return json({ error: 'Invitation prête, mais l\'e-mail n\'est pas parti : ' + sent.error }, 502); // jamais de lien renvoyé (12/12) : pour un compte existant, c'est un lien de connexion à ce compte
     return json({ ok: true });
   } catch (e) {

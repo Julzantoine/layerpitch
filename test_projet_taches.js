@@ -13,7 +13,7 @@
   const q = async (sql, args) => (await db.query(sql, args)).rows;
   const val = async (sql, args) => Object.values((await q(sql, args))[0])[0];
   const fails = async (sql, args, re) => { try { await db.query(sql, args); return false; } catch (e) { return re ? re.test(e.message) : true; } };
-  const mk = async (n, email) => { await q(`insert into auth.users (id, email) values ($1, $2)`, [U(n), email]); await q(`insert into public.profiles (id) values ($1) on conflict do nothing`, [U(n)]); };
+  const mk = async (n, email) => { await q(`insert into auth.users (id, email) values ($1, $2)`, [U(n), email]); await q(`insert into public.profiles (id) values ($1) on conflict do nothing`, [U(n)]); await q(`update public.profiles set display_name = $2 where id = $1`, [U(n), email.split('@')[0]]); };
 
   await mk(1, 'admin@x.test'); await mk(2, 'membre@x.test'); await mk(3, 'intrus@x.test'); await mk(4, 'deux@x.test');
   for (const n of [1, 2, 4]) await q(`insert into public.composer_profiles (profile_id, plan) values ($1, 'pro')`, [U(n)]);
@@ -55,9 +55,9 @@
   const t1 = await create(pid, { title: '  Refaire la boucle combat  ', notes: 'Trop longue', sectionId: sec, assigneeId: U(4), dueDate: '2026-11-20', link: { type: 'asset', id: asset } });
   let l = await list(pid), x = l.find(t => t.id === t1);
   check('un membre crée une tâche (titre nettoyé)', x && x.title === 'Refaire la boucle combat' && x.notes === 'Trop longue');
-  check('section, personne assignée, échéance, lien enregistrés', x.sectionId === sec && x.assigneeId === U(4) && x.assigneeEmail === 'deux@x.test' && x.dueDate === '2026-11-20' && x.link.type === 'asset' && x.link.id === asset);
+  check('section, personne assignée, échéance, lien enregistrés', x.sectionId === sec && x.assigneeId === U(4) && x.assigneeName === 'deux' && x.assigneeEmail === undefined && x.dueDate === '2026-11-20' && x.link.type === 'asset' && x.link.id === asset);
   check('nouvelle tâche en tête de la liste à faire', l[0].id === t1);
-  check('auteur : mine + canDelete', x.mine === true && x.canDelete === true && x.authorEmail === 'membre@x.test');
+  check('auteur : mine + canDelete', x.mine === true && x.canDelete === true && x.authorName === 'membre' && x.authorEmail === undefined);
   check('titre vide refusé', await fails(`select public.create_project_task($1, '{"title":"   "}'::jsonb)`, [pid], /1 à 200/));
   check('titre absent refusé', await fails(`select public.create_project_task($1, '{}'::jsonb)`, [pid], /1 à 200/));
   check('section d\'un autre Projet refusée', await fails(`select public.create_project_task($1, $2::jsonb)`, [pid, JSON.stringify({ title: 'x', sectionId: otherSec })], /Section introuvable/));
@@ -72,7 +72,7 @@
   // Notification d'assignation + cloche
   await as(4);
   let notes = await q(`select kind, payload from public.project_notifications where profile_id = $1 and kind = 'task_assigned'`, [U(4)]);
-  check('assigner quelqu\'un le prévient', notes.length === 1 && notes[0].payload.title === 'Refaire la boucle combat' && notes[0].payload.authorEmail === 'membre@x.test');
+  check('assigner quelqu\'un le prévient', notes.length === 1 && notes[0].payload.title === 'Refaire la boucle combat' && notes[0].payload.authorId === U(2) && notes[0].payload.authorEmail === undefined);
   let up = await val(`select public.my_project_updates()`);
   check('cloche : 1 tâche assignée', up.find(u => u.projectId === pid).assignedTasks === 1);
   await q(`select public.mark_project_notifications_read($1)`, [pid]);
@@ -96,7 +96,7 @@
   // Cocher / décocher
   await q(`select public.set_project_task_done($1, true)`, [t1]);
   l = await list(pid); x = l.find(t => t.id === t1);
-  check('cocher : faite, par qui', x.done === true && x.doneByEmail === 'deux@x.test' && !!x.doneAt);
+  check('cocher : faite, par qui', x.done === true && x.doneByName === 'deux' && !!x.doneAt);
   check('les tâches faites passent après celles à faire', l[l.length - 1].id === t1 || l.filter(t => t.done).every(t => l.indexOf(t) > l.findIndex(u => !u.done)));
   await q(`select public.set_project_task_done($1, false)`, [t1]);
   l = await list(pid);

@@ -67,7 +67,7 @@ const path = require('path');
   await q(`select public.offer_project_transfer($1, $2)`, [pid, U(2)]);
   await as(2);
   const st3 = await one(`select public.project_transfer_state($1)`, [pid]);
-  check('invitée : l’offre lui est adressée', st3.pending && st3.pending.mine === true && st3.pending.fromEmail === 'compo@x.test');
+  check('invitée : l’offre lui est adressée', st3.pending && st3.pending.mine === true && st3.pending.fromName === null && st3.pending.fromEmail === undefined);
   await as(3);
   check('un autre membre ne peut pas l’accepter', /Aucun transfert/.test(await err(`select public.respond_project_transfer($1, true)`, [pid])));
 
@@ -115,6 +115,7 @@ const path = require('path');
   check('après transfert : plus rien à proposer', (await one(`select public.project_transfer_state($1)`, [pid])).canOffer === false);
   check('le quota du compositeur est libéré', await one(`select count(*)::int from public.projects where owner_kind = 'composer' and owner_profile_id = $1`, [U(1)]) === 0);
   check('l’activité raconte le transfert', (await q(`select kind from public.project_activity where project_id = $1`, [pid])).map(r => r.kind).join(',').includes('project_transferred'));
+  check('journal du transfert : aucune adresse gardée', !(await q(`select payload from public.project_activity where project_id = $1 and kind = 'project_transferred'`, [pid])).some(r => JSON.stringify(r.payload).includes('@')));
 
   // ---- Corrections du 12/12 (20261212010000) : ancien propriétaire visible et retirable ----
   const mem = async n => { await as(n); return (await one(`select public.get_project($1)`, [pid])).members; };

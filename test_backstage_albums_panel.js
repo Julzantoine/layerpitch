@@ -243,7 +243,7 @@ const click = (el) => el.dispatchEvent(new (el.ownerDocument.defaultView.MouseEv
 
   // ---- Compositeur invité sur l'album d'un studio (29/09) ----
   s = await scenario({ testEnabled: true, saveResult: () => ({ ok: true }), claimResult: () => ({ ok: true }),
-    contributions: [{ albumId: 'alb_studio', title: 'OST du studio', buyable: true, studioEmail: 'studio@x.test', tracks: [{ trackId: 't2', title: 'Combat', hasOfficial: true, duration: 42 }] }] });
+    contributions: [{ albumId: 'alb_studio', title: 'OST du studio', buyable: true, studioName: 'studio@x.test', tracks: [{ trackId: 't2', title: 'Combat', hasOfficial: true, duration: 42 }] }] });
   await s.t.loadAlbums(); await tick();
   cards = s.doc.querySelectorAll('#albumsContainer .list-block');
   check('album de studio : carte réduite avec badge « invité », titre en lecture seule', cards.length === 2 && /Adaptive OST de studio \(invité\)/.test(cards[0].textContent) && cards[0].querySelector('[data-ae-field="title"]') === null);
@@ -258,7 +258,7 @@ const click = (el) => el.dispatchEvent(new (el.ownerDocument.defaultView.MouseEv
 
   // ---- Nouvelle barre : page Albums encadrée (feu vert new_nav) ----
   s = await scenario({ testEnabled: true, saveResult: () => ({ ok: true }), claimResult: () => ({ ok: true }), framed: true,
-    contributions: [{ albumId: 'alb_studio', title: 'OST du studio', buyable: true, studioEmail: 'studio@x.test', tracks: [{ trackId: 't2', title: 'Combat', hasOfficial: true, duration: 42 }] }] });
+    contributions: [{ albumId: 'alb_studio', title: 'OST du studio', buyable: true, studioName: 'studio@x.test', tracks: [{ trackId: 't2', title: 'Combat', hasOfficial: true, duration: 42 }] }] });
   await s.t.loadAlbums(); await tick();
   const box = () => s.doc.getElementById('albumsContainer');
   const tabNames = () => [...box().querySelectorAll('.nn-pack-tab')].map(b => b.dataset.entry || 'all').join(',');

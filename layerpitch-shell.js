@@ -410,6 +410,7 @@
     if (vars) Object.keys(vars).forEach(k => { s = s.split('{' + k + '}').join(vars[k] == null ? '' : vars[k]); });
     return s;
   }
+  const personName = n => n || i18nOf('people', 'unnamed');
   function relTime(iso) {
     try {
       const diff = Math.round((new Date(iso).getTime() - Date.now()) / 1000), abs = Math.abs(diff);
@@ -436,8 +437,8 @@
     if (u.changes) parts.push(tr('inboxChanges', { n: u.changes }));
     const c = (u.lastChanges || [])[0];
     const detail = u.lastMessage && (!c || u.lastMessage.createdAt >= c.createdAt)
-      ? `${u.lastMessage.authorEmail || ''} : « ${u.lastMessage.excerpt || '📎'} »`
-      : c ? `${c.actorEmail || ''} ${i18nOf('projects', 'act_' + c.kind, { title: (c.payload && (c.payload.title || c.payload.label || c.payload.email)) || '' })}` : '';
+      ? `${personName(u.lastMessage.authorName)} : « ${u.lastMessage.excerpt || '📎'} »`
+      : c ? `${personName(c.actorName)} ${i18nOf('projects', 'act_' + c.kind, { title: (c.payload && (c.payload.title || c.payload.label)) || (/^(member|transfer|project_transferred)/.test(c.kind) ? personName('') : '') })}` : '';
     return { key: 'project:' + u.projectId + ':' + u.latestAt, kind: 'project', unread: true, createdAt: u.latestAt, projectTitle: u.title,
       title: tr('inboxProjectTitle', { title: u.title, what: parts.join(' · ') }), text: detail, href: 'projet.html?id=' + encodeURIComponent(u.projectId) };
   }
@@ -445,7 +446,7 @@
   function sectionItem(u) {
     return { key: 'section:' + u.sectionId + ':' + u.latestAt, kind: 'project', unread: true, createdAt: u.latestAt, projectTitle: u.title,
       title: tr('inboxSectionTitle', { title: u.title, section: u.sectionTitle, n: u.unread }),
-      text: u.lastMessage ? `${u.lastMessage.authorEmail || ''} : « ${u.lastMessage.excerpt || '📎'} »` : '',
+      text: u.lastMessage ? `${personName(u.lastMessage.authorName)} : « ${u.lastMessage.excerpt || '📎'} »` : '',
       href: 'projet.html?id=' + encodeURIComponent(u.projectId) + '&channel=' + encodeURIComponent(u.sectionId) };
   }
   async function fetchInbox() {
@@ -487,7 +488,7 @@
       const excerpt = u.lastKind === 'decision' ? String(u.lastExcerpt || '').replace(/:.*$/, '') : (u.lastExcerpt || '');
       list.push({ key: 'review:' + u.linkId + ':' + u.latestAt, kind: 'review', unread: true, createdAt: u.latestAt,
         title: tr('inboxReviewTitle', { title: u.title || '', who: u.label ? ' (' + u.label + ')' : '', what }),
-        text: `${u.lastAuthor || ''} : « ${excerpt} »`,
+        text: `${u.kind === 'track' || u.lastAuthor ? u.lastAuthor || '' : personName('')} : « ${excerpt} »`,
         href: u.kind === 'track' ? 'layerpitch-backstage.html?tab=library&review=' + encodeURIComponent(u.targetId)
           : 'atelier.html?' + new URLSearchParams(Object.assign(u.packId ? { id: u.packId } : {}, { montage: u.targetId })).toString() });
     });

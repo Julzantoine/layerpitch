@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="pageTitle">LayerPitch — Invitation</title>
-<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797526774903">
-<link rel="stylesheet" href="layerpitch-buttons.css?v=1797526774903">
-<link rel="stylesheet" href="layerpitch-icons.css?v=1797526774903">
+<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797529939345">
+<link rel="stylesheet" href="layerpitch-buttons.css?v=1797529939345">
+<link rel="stylesheet" href="layerpitch-icons.css?v=1797529939345">
 <style>
   :root {
     --bg: #f5f6f8; --bg-card: #ffffff; --border: #e2e2e6;
@@ -52,18 +52,19 @@
     <div id="inviteContent"></div>
   </section>
 </div>
-<script src="vendor/lib/supabase-js@2.119.0.js?v=1797526774903" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script defer src="layerpitch-legal-links.js?v=1797526774903"></script>
-<script src="layerpitch-i18n.js?v=1797526774903"></script>
-<script src="layerpitch-notify.js?v=1797526774903"></script>
-<script src="api/supabase-client.js?v=1797526774903"></script>
-<script src="api/auth.js?v=1797526774903"></script>
-<script src="layerpitch-appearance.js?v=1797526774903"></script>
-<script src="layerpitch-shell.js?v=1797526774903"></script>
-<script src="api/albums.js?v=1797526774903"></script>
-<script src="api/studio.js?v=1797526774903"></script>
-<script src="api/projects.js?v=1797526774903"></script>
-<script src="layerpitch-inviter.js?v=1797526774903"></script>
+<script src="vendor/lib/supabase-js@2.119.0.js?v=1797529939345" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+<script defer src="layerpitch-legal-links.js?v=1797529939345"></script>
+<script src="layerpitch-i18n.js?v=1797529939345"></script>
+<script src="layerpitch-notify.js?v=1797529939345"></script>
+<script src="api/supabase-client.js?v=1797529939345"></script>
+<script src="api/auth.js?v=1797529939345"></script>
+<script src="layerpitch-people.js?v=1797529939345"></script>
+<script src="layerpitch-appearance.js?v=1797529939345"></script>
+<script src="layerpitch-shell.js?v=1797529939345"></script>
+<script src="api/albums.js?v=1797529939345"></script>
+<script src="api/studio.js?v=1797529939345"></script>
+<script src="api/projects.js?v=1797529939345"></script>
+<script src="layerpitch-inviter.js?v=1797529939345"></script>
 <script>
 const shellTr = k => (window.LayerPitchShell ? window.LayerPitchShell.tr(k) : k); // libellés de la barre commune
 // invitation.html — le co-ayant droit d'un album accepte ou refuse sa part (chantier profils et permissions, étape 4a,
@@ -81,6 +82,7 @@ function tr(key, vars) {
 document.documentElement.lang = pageLang;
 document.title = tr('pageTitle');
 document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = tr(el.dataset.i18n); });
+const someone = () => window.LayerPitchPeople ? window.LayerPitchPeople.label('') : '—'; // lot 5 : jamais l'adresse de qui invite
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pct = bps => (bps / 100).toLocaleString(pageLang) + ' %';
 const content = document.getElementById('content');
@@ -147,21 +149,21 @@ async function render() {
   if (!invitations.length && !teamInvites.length && !projectInvites.length && !albumInvites.length) { content.innerHTML = `<div class="card"><p class="hint">${esc(tr('none'))}</p></div>`; return; }
   // Invitations dans une équipe studio (étape 5a, 28/09) : rejoindre = partager bibliothèque, crédits et Projets.
   const teamHtml = teamInvites.map(t => `<div class="card" data-team="${esc(t.id)}">
-      <h2>${esc(tr('teamInviteTitle', { name: t.studioName || t.ownerEmail || '' }))}</h2>
+      <h2>${esc(tr('teamInviteTitle', { name: t.studioName || t.ownerName || someone() }))}</h2>
       <p class="hint">${esc(tr('teamInviteExplain'))}</p>
       <div class="actions"><button class="btn primary" type="button" data-act="join">${esc(tr('teamJoin'))}</button>
         <button class="btn" type="button" data-act="decline">${esc(tr('teamDecline'))}</button></div>
       <div class="msg" data-role="msg"></div></div>`).join('');
   const albumHtml = albumInvites.map(ai => `<div class="card" data-album-invite="${esc(ai.id)}">
       <h2>${esc(tr('albumInviteTitle', { title: ai.albumTitle || '' }))}</h2>
-      <p class="hint">${esc(tr('albumInviteExplain', { email: ai.studioName || ai.studioEmail || '' }))}</p>
+      <p class="hint">${esc(tr('albumInviteExplain', { email: ai.studioName || someone() }))}</p>
       <div class="actions"><button class="btn primary" type="button" data-act="join">${esc(tr('albumJoin'))}</button>
         <button class="btn" type="button" data-act="decline">${esc(tr('teamDecline'))}</button></div>
       <div class="msg" data-role="msg"></div></div>`).join('');
   const defaultRole = composerId || !studioId ? 'composer' : 'studio';
   const projectHtml = projectInvites.map(pi => `<div class="card" data-project-invite="${esc(pi.id)}">
       <h2>${esc(tr('projectInviteTitle', { title: pi.projectTitle || '' }))}</h2>
-      <p class="hint">${esc(tr('projectInviteExplain', { email: pi.inviterEmail || '' }))}</p>
+      <p class="hint">${esc(tr('projectInviteExplain', { email: pi.inviterName || someone() }))}</p>
       <div class="actions"><button class="btn primary" type="button" data-act="join">${esc(tr('projectJoin'))}</button>
         <button class="btn" type="button" data-act="decline">${esc(tr('teamDecline'))}</button></div>
       <div class="msg" data-role="msg"></div></div>`).join('');

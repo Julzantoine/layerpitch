@@ -310,6 +310,8 @@ async function renderAccountMenu(session) {
     // part dans cette langue -- jusqu'ici elle n'existait que dans localStorage, illisible côté
     // serveur. Fire-and-forget : jamais bloquant pour l'ouverture du backstage.
     loadPostgresReadScripts().then(() => window.LayerPitchNotificationPrefs.syncMyLang(currentLang())).catch(() => {});
+    // Nom affiché (lot 5, 17/12) : demandé une fois à un compte qui n'en a pas (layerpitch-people.js).
+    if (window.LayerPitchPeople) loadPostgresReadScripts().then(() => window.LayerPitchPeople.ensure()).catch(() => {});
     // Palier affiché directement dans le menu (15/09, chantier de regroupement des réglages de
     // compte) : évite d'ouvrir "Mon compte" juste pour savoir où on en est.
     if (planEl) {
