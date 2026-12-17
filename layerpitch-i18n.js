@@ -11,6 +11,24 @@
 // nom mais de sens différent selon le fichier (ex. 'pageTitle') restent volontairement séparées.
 window.LAYERPITCH_I18N = {
   fr: {
+    people: {
+      unnamed: "Un membre",
+      invitedPerson: "Personne invitée",
+      dialogTitle: "Comment tu t'appelles ?",
+      dialogIntro: "C'est le nom que les autres membres voient dans les Projets et les équipes. Ton adresse e-mail ne leur est pas montrée.",
+      nameLabel: "Nom affiché",
+      namePlaceholder: "Ton prénom ou ton pseudo",
+      roleLabel: "Tu viens plutôt pour (facultatif)",
+      roleComposer: "Je compose de la musique",
+      roleStudio: "Je crée un jeu vidéo",
+      save: "Enregistrer",
+      later: "Plus tard",
+      saved: "Enregistré.",
+      errMissing: "Écris un nom.",
+      errAt: "Pas d'adresse e-mail ici : juste un prénom ou un pseudo.",
+      errGeneric: "Erreur : {message}",
+      cardTitle: "Ton nom affiché",
+    },
     shared: {
       // Aperçus « Ce qu’on va construire » des leçons (layerpitch-lesson-previews.js, 02/11).
       glTitle: "Ce qu’on va construire",
@@ -6609,6 +6627,24 @@ window.LAYERPITCH_I18N = {
     },
   },
   en: {
+    people: {
+      unnamed: "A member",
+      invitedPerson: "Invited person",
+      dialogTitle: "What should we call you?",
+      dialogIntro: "This is the name other members see in Projects and teams. Your email address isn't shown to them.",
+      nameLabel: "Display name",
+      namePlaceholder: "Your first name or nickname",
+      roleLabel: "You're mostly here because (optional)",
+      roleComposer: "I compose music",
+      roleStudio: "I make a video game",
+      save: "Save",
+      later: "Later",
+      saved: "Saved.",
+      errMissing: "Enter a name.",
+      errAt: "No email address here: just a first name or nickname.",
+      errGeneric: "Error: {message}",
+      cardTitle: "Your display name",
+    },
     shared: {
       // Aperçus « Ce qu’on va construire » des leçons (layerpitch-lesson-previews.js, 02/11).
       glTitle: "What we will build",

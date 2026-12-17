@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="pageTitle">LayerPitch — Mon compte</title>
-<link rel="stylesheet" href="layerpitch-buttons.css?v=1797515975655">
-<link rel="stylesheet" href="layerpitch-icons.css?v=1797515975655">
+<link rel="stylesheet" href="layerpitch-buttons.css?v=1797528280079">
+<link rel="stylesheet" href="layerpitch-icons.css?v=1797528280079">
 <style>
   @import url('vendor/fonts/google/ui.css');
   :root {
@@ -39,7 +39,7 @@
   .checkbox-row input { width: auto; }
   .checkbox-row span { font-size: 12px; color: var(--text-dim); }
 </style>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1797515975655">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1797528280079">
 </head>
 <body>
 <div class="page">
@@ -47,25 +47,26 @@
   <div id="content"></div>
 </div>
 
-<script src="layerpitch-i18n.js?v=1797515975655"></script>
-<script src="layerpitch-notify.js?v=1797515975655"></script>
-<script src="vendor/lib/supabase-js@2.119.0.js?v=1797515975655" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script src="api/supabase-client.js?v=1797515975655"></script>
-<script src="layerpitch-tuto.js?v=1797515975655"></script>
-<script src="api/demo-client.js?v=1797515975655"></script>
-<script src="api/auth.js?v=1797515975655"></script>
-<script src="layerpitch-appearance.js?v=1797515975655"></script>
-<script src="layerpitch-guide.js?v=1797515975655"></script>
-<script src="layerpitch-shell.js?v=1797515975655"></script>
-<script src="api/subscriptions.js?v=1797515975655"></script>
-<script src="api/notification-prefs.js?v=1797515975655"></script>
-<script src="api/composers.js?v=1797515975655"></script>
-<script src="layerpitch-photo-frame.js?v=1797515975655"></script>
-<script src="layerpitch-tag-picker.js?v=1797515975655"></script>
-<script src="api/studio.js?v=1797515975655"></script>
-<script src="api/connect.js?v=1797515975655"></script>
-<script src="api/invoices.js?v=1797515975655"></script>
-<script src="layerpitch-storage.js?v=1797515975655"></script>
+<script src="layerpitch-i18n.js?v=1797528280079"></script>
+<script src="layerpitch-notify.js?v=1797528280079"></script>
+<script src="vendor/lib/supabase-js@2.119.0.js?v=1797528280079" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+<script src="api/supabase-client.js?v=1797528280079"></script>
+<script src="layerpitch-tuto.js?v=1797528280079"></script>
+<script src="api/demo-client.js?v=1797528280079"></script>
+<script src="api/auth.js?v=1797528280079"></script>
+<script src="layerpitch-people.js?v=1797528280079"></script>
+<script src="layerpitch-appearance.js?v=1797528280079"></script>
+<script src="layerpitch-guide.js?v=1797528280079"></script>
+<script src="layerpitch-shell.js?v=1797528280079"></script>
+<script src="api/subscriptions.js?v=1797528280079"></script>
+<script src="api/notification-prefs.js?v=1797528280079"></script>
+<script src="api/composers.js?v=1797528280079"></script>
+<script src="layerpitch-photo-frame.js?v=1797528280079"></script>
+<script src="layerpitch-tag-picker.js?v=1797528280079"></script>
+<script src="api/studio.js?v=1797528280079"></script>
+<script src="api/connect.js?v=1797528280079"></script>
+<script src="api/invoices.js?v=1797528280079"></script>
+<script src="layerpitch-storage.js?v=1797528280079"></script>
 <script>
 const shellTr = k => (window.LayerPitchShell ? window.LayerPitchShell.tr(k) : k); // libellés de la barre commune
 const content = document.getElementById('content');
@@ -240,6 +241,11 @@ function identifiantsCardHtml(session) {
       <h2>${tr('credentialsTitle')}</h2>
       <div class="hint">${tr('connectedEmailLine', { email: escapeHtml(session.user.email) })}</div>
       <div class="hint">${tr('noPasswordHint')}</div>
+    </div>
+    <div class="card">
+      <h2>${window.LayerPitchPeople ? window.LayerPitchPeople.tr('cardTitle') : ''}</h2>
+      <div class="hint">${window.LayerPitchPeople ? window.LayerPitchPeople.tr('dialogIntro') : ''}</div>
+      <div id="identityForm"></div>
     </div>`;
 }
 
@@ -804,6 +810,7 @@ async function render() {
   const section = SECTIONS[accountSection] ? accountSection : 'profile';
   content.innerHTML = await SECTIONS[section]();
   wirePublicAddressCard(); wireDeletionCard(); wireNotificationsCard(); wireDraftCard(); wireDirectoryCard(); wireAssistantCard(); wireSubscriptionCard(); wireBillingCard(); wireConnectCard(); wireStudioPayoutCard(); wireInvoicesCard(); LayerPitchStorage.wire(content);
+  const identity = document.getElementById('identityForm'); if (identity && window.LayerPitchPeople) window.LayerPitchPeople.form(identity);
 }
 
 // Rubrique demandée (?section=) ; un retour de Stripe (abonnement, portail) ouvre « Abonnement ».

@@ -14,7 +14,7 @@
   const q = async (sql, args) => (await db.query(sql, args)).rows;
   const val = async (sql, args) => Object.values((await q(sql, args))[0])[0];
   const fails = async (sql, args, re) => { try { await db.query(sql, args); return false; } catch (e) { return re ? re.test(e.message) : true; } };
-  const mk = async (n, email) => { await q(`insert into auth.users (id, email) values ($1, $2)`, [U(n), email]); await q(`insert into public.profiles (id) values ($1) on conflict do nothing`, [U(n)]); };
+  const mk = async (n, email) => { await q(`insert into auth.users (id, email) values ($1, $2)`, [U(n), email]); await q(`insert into public.profiles (id) values ($1) on conflict do nothing`, [U(n)]); await q(`update public.profiles set display_name = $2 where id = $1`, [U(n), email.split('@')[0]]); };
   await db.query(`update public.beta_program set full_access = false`);
 
   check('feu vert studio_home créé, fermé', (await q(`select released from public.feature_flags where key = 'studio_home'`))[0].released === false);
@@ -52,7 +52,7 @@
   await q(`select public.post_project_message($1, 'Dernier mot sur A')`, [pa]);
   list = await val(`select public.my_projects_latest_messages()`);
   check('projets : le projet au message le plus récent passe en tête', list[0].id === pa && list[0].lastBody === 'Dernier mot sur A' && list[1].id === pb);
-  check('projets : auteur du dernier message', list[0].lastAuthor === 'boss@studio.test');
+  check('projets : auteur du dernier message', list[0].lastAuthor === 'boss');
   await as(2);
   check('projets : un membre de l\'équipe voit les mêmes projets', (await val(`select public.my_projects_latest_messages()`)).length === 2);
   await as(3);

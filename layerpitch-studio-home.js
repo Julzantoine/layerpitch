@@ -272,7 +272,7 @@ body.lp-help-off #panel:not(.home-root) .hint { display: none; }
     const sel = projects.length > 1 ? `<select id="homeChatSel" aria-label="${esc(tr('home_chatPick'))}">${projects.map(p => `<option value="${esc(p.id)}"${p.id === chat.projectId ? ' selected' : ''}>${esc(p.title)}${Number(p.unread) ? ' (' + Number(p.unread) + ')' : ''}</option>`).join('')}</select>` : `<strong class="home-chat-name">${esc((projects[0] || {}).title)}</strong>`;
     const list = !chat.loaded ? `<div class="home-empty">${esc(tr('home_loading'))}</div>`
       : chat.error ? `<div class="home-empty">${esc(chat.error)}</div>`
-      : chat.messages.length ? chat.messages.slice(-30).map(m => `<div class="home-bubble${m.mine ? ' mine' : ''}"><div class="home-bubble-meta">${esc(m.authorEmail || '')} · ${esc(new Date(m.createdAt).toLocaleString(ctx.lang))}</div><div class="home-bubble-body">${linkify(m.body || '')}</div></div>`).join('')
+      : chat.messages.length ? chat.messages.slice(-30).map(m => `<div class="home-bubble${m.mine ? ' mine' : ''}"><div class="home-bubble-meta">${window.LayerPitchPeople ? window.LayerPitchPeople.avatar(m.authorName, m.authorKind) : ''}${esc(m.authorName || (window.LayerPitchPeople ? window.LayerPitchPeople.label('') : ''))} · ${esc(new Date(m.createdAt).toLocaleString(ctx.lang))}</div><div class="home-bubble-body">${linkify(m.body || '')}</div></div>`).join('')
       : `<div class="home-empty">${esc(tr('home_chatEmpty'))}</div>`;
     const body = `<div class="home-chat-bar">${sel}<a class="home-link" href="${esc(projUrl(chat.projectId))}">${esc(tr('home_chatOpen'))}</a></div>
       <div class="home-thread" id="homeThread">${list}</div>

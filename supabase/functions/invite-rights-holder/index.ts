@@ -31,11 +31,11 @@ function escapeHtml(s: string): string {
 }
 const pct = (bps: number) => (bps / 100).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' %';
 
-async function sendEmail(to: string, albumTitle: string, sellerEmail: string, shareBps: number, link: string) {
+async function sendEmail(to: string, albumTitle: string, sellerName: string, shareBps: number, link: string) {
   const apiKey = Deno.env.get('RESEND_API_KEY');
   const fromAddress = Deno.env.get('RESEND_FROM_ADDRESS');
   if (!apiKey || !fromAddress) return { ok: false, error: 'Secrets Resend non configurés (RESEND_API_KEY / RESEND_FROM_ADDRESS).' };
-  const intro = `${sellerEmail} te déclare co-ayant droit de l'album « ${albumTitle} » sur LayerPitch, avec une part de ${pct(shareBps)} de chaque vente.`;
+  const intro = `${sellerName} te déclare co-ayant droit de l'album « ${albumTitle} » sur LayerPitch, avec une part de ${pct(shareBps)} de chaque vente.`;
   const html = `
     <div style="font-family:sans-serif;color:#262521;max-width:520px;">
       <h2 style="font-family:sans-serif;">Une part d'album t'attend sur LayerPitch</h2>
@@ -49,7 +49,7 @@ async function sendEmail(to: string, albumTitle: string, sellerEmail: string, sh
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: fromAddress, to, subject: `Co-ayant droit de « ${albumTitle} » — LayerPitch`, html, text, reply_to: sellerEmail }),
+      body: JSON.stringify({ from: fromAddress, to, subject: `Co-ayant droit de « ${albumTitle} » — LayerPitch`, html, text }),
     });
     if (!res.ok) return { ok: false, error: `Resend a refusé l'envoi (${res.status})` };
     return { ok: true };
@@ -87,7 +87,7 @@ Deno.serve(async (req) => {
     const actionLink = link.data?.properties?.action_link;
     if (link.error || !actionLink) return json({ error: 'Lien d\'invitation impossible : ' + (link.error?.message || 'réponse vide') }, 400);
 
-    const sent = await sendEmail(holder.email, album?.title || 'album', callerData.user.email || 'Un vendeur', holder.shareBps, actionLink);
+    const sent = await sendEmail(holder.email, album?.title || 'album', (await adminClient.from('profiles').select('display_name').eq('id', callerData.user.id).maybeSingle()).data?.display_name || 'Un vendeur', holder.shareBps, actionLink);
     if (!sent.ok) return json({ error: 'Invitation prête, mais l\'e-mail n\'est pas parti : ' + sent.error }, 502); // jamais de lien renvoyé (12/12) : pour un compte existant, c'est un lien de connexion à ce compte
     return json({ ok: true });
   } catch (e) {

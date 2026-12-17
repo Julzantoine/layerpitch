@@ -14,7 +14,7 @@
   const q = async (sql, args) => (await db.query(sql, args)).rows;
   const val = async (sql, args) => Object.values((await q(sql, args))[0])[0];
   const fails = async (sql, args, re) => { try { await db.query(sql, args); return false; } catch (e) { return re ? re.test(e.message) : true; } };
-  const mk = async (n, email) => { await q(`insert into auth.users (id, email) values ($1, $2)`, [U(n), email]); await q(`insert into public.profiles (id) values ($1) on conflict do nothing`, [U(n)]); };
+  const mk = async (n, email) => { await q(`insert into auth.users (id, email) values ($1, $2)`, [U(n), email]); await q(`insert into public.profiles (id) values ($1) on conflict do nothing`, [U(n)]); await q(`update public.profiles set display_name = $2 where id = $1`, [U(n), email.split('@')[0]]); };
   await db.query(`update public.beta_program set full_access = false`);
   await db.query(`update public.feature_flags set released = true where key = 'studio_space'`);
 
@@ -30,7 +30,7 @@
 
   await as(2);
   const inv = await val(`select public.my_team_invitations()`);
-  check('Marie voit son invitation', inv.length === 1 && inv[0].ownerEmail === 'boss@studio.test');
+  check('Marie voit son invitation', inv.length === 1 && inv[0].ownerName === 'boss' && inv[0].ownerEmail === undefined);
   await as(4);
   check('un autre compte ne peut pas accepter l\'invitation de Marie', await fails(`select public.respond_team_invitation($1, true)`, [m2], /introuvable/));
   await as(2);
@@ -72,7 +72,7 @@
   await q(`select public.transfer_studio_ownership($1)`, [m2]);
   check('transfert : Marie propriétaire, l\'ancien propriétaire devient membre du même studio', (await val(`select profile_id from public.studio_profiles where id = $1`, [sid])) === U(2) && (await val(`select public.current_studio_id()`)) === sid);
   const team = await val(`select public.my_team()`);
-  check('my_team : le propriétaire n\'est plus « moi », liste cohérente', team.isOwner === false && team.owner.email === 'marie@studio.test');
+  check('my_team : le propriétaire n\'est plus « moi », liste cohérente', team.isOwner === false && team.owner.name === 'marie' && team.owner.email === undefined);
   const meRow = team.members.find(m => m.me);
   await q(`select public.remove_team_member($1)`, [meRow.id]);
   check('quitter l\'équipe : plus de studio', (await val(`select public.current_studio_id()`)) === null);
