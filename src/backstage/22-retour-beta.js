@@ -61,8 +61,9 @@ function setFeedbackScreenshot(file) {
     name.textContent = compressed.name;
     const removeBtn = document.createElement('button');
     removeBtn.type = 'button';
-    removeBtn.textContent = '×';
-    removeBtn.title = tr('feedbackAttachRemove');
+    removeBtn.className = 'btn-icon sm';
+    removeBtn.innerHTML = '<span class="lp-i lp-i-x" aria-hidden="true"></span>';
+    removeBtn.setAttribute('aria-label', tr('feedbackAttachRemove'));
     removeBtn.addEventListener('click', () => setFeedbackScreenshot(null));
     info.append(name, removeBtn);
   });

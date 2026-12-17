@@ -33,6 +33,8 @@
   const withLang = href => (lang() === 'en' ? href + (href.includes('?') ? '&' : '?') + 'lang=en' : href);
 
   // Icônes au trait (même esprit que la barre du Backstage).
+  // Icônes de la barre : tracés de Feather (https://feathericons.com, licence MIT, Cole Bemis), mentionnés dans « Crédits et
+  // licences » (lot 3, 16/12). Les boutons du reste du site utilisent Lucide, son successeur (layerpitch-icons.css).
   const ICONS = {
     home: '<path d="M4 11l8-7 8 7"/><path d="M6 10v10h4v-6h4v6h4V10"/>',
     backstage: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
@@ -107,7 +109,7 @@
   .lp-crumbs .lp-back { font-size: 16px; line-height: 1; margin-right: 2px; }
   .lp-crumb-sep { color: var(--text-dimmer, #9a9ea6); }
   .lp-preview-banner { margin-left: auto; font-size: 11.5px; background: #e6eef8; color: var(--accent, #2f80c0); border-radius: 999px; padding: 3px 10px; }
-  .lp-menu-btn { display: none; border: 1px solid var(--border, #e2e2e6); background: var(--bg-card, #fff); border-radius: 8px; padding: 5px 10px; font: inherit; font-size: 13px; cursor: pointer; color: var(--text, #24262b); }
+  .lp-menu-btn { display: none; border: 1px solid var(--border, #e2e2e6); background: var(--bg-card, #fff); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer; color: var(--text, #24262b); }
   .lp-nav-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
   .lp-nav, .lp-nav a.lp-item { transition: width .15s ease, flex-basis .15s ease, padding .15s ease; }
   @media (min-width: 821px) {
@@ -127,7 +129,7 @@
   .lp-preview-banner + .lp-bell-host { margin-left: 8px; }
   .lp-bell-host { position: relative; }
   .lp-bell-floating { position: fixed; top: 10px; right: 14px; z-index: 900; }
-  .lp-bell { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px;
+  .lp-bell { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%;
     border: 1px solid var(--border, #e2e2e6); background: var(--bg-card, #fff); color: var(--text-dim, #5f636b); cursor: pointer; }
   .lp-bell:hover, .lp-bell[aria-expanded="true"] { color: var(--accent, #2f80c0); border-color: var(--accent, #2f80c0); }
   .lp-bell-badge { position: absolute; top: -6px; right: -7px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: var(--accent, #2f80c0);
@@ -148,10 +150,10 @@
   .lp-bell-item-time { font-size: 11px; color: var(--text-dimmer, #9a9ea6); margin-top: 4px; }
   .lp-bell-empty { padding: 18px 14px; font-size: 13px; color: var(--text-dim, #5f636b); text-align: center; }
   .lp-header-actions { display: flex; gap: 8px; align-items: center; }
-  .lp-header-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 27px; min-width: 32px; padding: 0 9px; box-sizing: border-box; border-radius: 4px;
+  .lp-header-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 27px; min-width: 32px; padding: 0 10px; box-sizing: border-box; border-radius: 999px;
     border: 1px solid var(--border, #d0d0d5); background: var(--bg-card, #fff); color: var(--text-dim, #5f636b); font: inherit; font-size: 12px; text-decoration: none; cursor: pointer; }
-  .lp-header .lp-bell { height: 27px; border-radius: 4px; }
-  .lp-header-btn svg { width: 14px; height: 14px; }
+  .lp-header .lp-bell { width: 27px; height: 27px; border-radius: 50%; }
+  .lp-header-btn svg, .lp-header-btn .lp-i { width: 14px; height: 14px; }
   .lp-header-btn:hover, .lp-header-btn[aria-expanded="true"] { color: var(--accent, #2f80c0); border-color: var(--accent, #2f80c0); }
   .lp-header-menu { position: relative; }
   .lp-header-pop { position: absolute; right: 0; top: 40px; min-width: 190px; padding: 6px; background: var(--bg-card, #fff); border: 1px solid var(--border, #e2e2e6);
@@ -252,8 +254,8 @@
   .lp-collapse-btn { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; flex: 0 0 auto;
     border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--text-dim, #5f636b); cursor: pointer; }
   .lp-collapse-btn:hover { background: rgba(47, 128, 192, .08); border-color: var(--border, #e2e2e6); color: var(--accent, #2f80c0); }
-  .lp-collapse-btn svg { transition: transform .15s ease; }
-  html.lp-sidebar-collapsed .lp-collapse-btn svg { transform: rotate(180deg); }
+  .lp-collapse-btn svg, .lp-collapse-btn .lp-i { transition: transform .15s ease; }
+  html.lp-sidebar-collapsed .lp-collapse-btn svg, html.lp-sidebar-collapsed .lp-collapse-btn .lp-i { transform: rotate(180deg); }
   @media (max-width: 820px) { .lp-collapse-btn { display: none; } }`;
   function syncCollapseBtn(b) {
     const label = tr(isCollapsed() ? 'expand' : 'collapse');
@@ -264,7 +266,7 @@
       const st = document.createElement('style'); st.id = 'lpCollapseCss'; st.textContent = COLLAPSE_CSS; document.head.appendChild(st);
     }
     const b = document.createElement('button'); b.type = 'button'; b.className = 'lp-collapse-btn';
-    b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg>';
+    b.innerHTML = '<span class="lp-i lp-i-chevrons-left" aria-hidden="true"></span>';
     b.addEventListener('click', () => setCollapsed(!isCollapsed()));
     syncCollapseBtn(b);
     return b;
@@ -349,7 +351,7 @@
       const st = document.createElement('style'); st.id = 'lpHelpCss'; st.textContent = HELP_CSS; document.head.appendChild(st);
     }
     const b = document.createElement('button'); b.type = 'button'; b.className = 'lp-help-btn'; b.hidden = true;
-    b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg>';
+    b.innerHTML = '<span class="lp-i lp-i-circle-help" aria-hidden="true"></span>';
     b.addEventListener('click', () => helpSetOff(!helpIsOff()));
     syncHelpBtn(b);
     return b;
@@ -554,7 +556,7 @@
     inbox.items.forEach(it => { if (it.kind === 'announcement' || it.kind === 'contact') it.unread = false; });
     inbox.listeners.forEach(fn => { try { fn(inbox.items); } catch (e) {} });
   }
-  const BELL_ICON = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
+  const BELL_ICON = '<span class="lp-i lp-i-bell" aria-hidden="true" style="width:17px;height:17px"></span>'; // Lucide (lot 3, layerpitch-icons.css)
   function renderBell() {
     const host = document.getElementById('lpBellHost'); if (!host) return;
     const list = inbox.items;
@@ -992,8 +994,8 @@
 
   // Bandeau « LayerPitch — Projet » (28/11) : même en-tête que le Backstage (titre à gauche ; cloche, Tutoriel et réglages à
   // droite), identique sur toutes les pages qui le demandent. Posé au-dessus du fil d'Ariane ; la cloche y loge.
-  const GEAR_ICON = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/><path d="M19.4 13.6c.06-.53.06-1.07 0-1.6l1.9-1.3-1.5-2.6-2.2.7a7.4 7.4 0 0 0-1.4-.8L15.8 5.8h-3l-.4 2.2a7.4 7.4 0 0 0-1.4.8l-2.2-.7-1.5 2.6 1.9 1.3c-.06.53-.06 1.07 0 1.6l-1.9 1.3 1.5 2.6 2.2-.7c.43.34.9.62 1.4.8l.4 2.2h3l.4-2.2c.5-.18.97-.46 1.4-.8l2.2.7 1.5-2.6-1.9-1.3z"/></svg>';
-  const CAP_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5v4.2c0 1.2 2.5 2.8 5.5 2.8s5.5-1.6 5.5-2.8v-4.2"/><path d="M21.5 9.5v5"/></svg>';
+  const GEAR_ICON = '<span class="lp-i lp-i-settings" aria-hidden="true" style="width:17px;height:17px"></span>'; // Lucide (lot 3)
+  const CAP_ICON = '<span class="lp-i lp-i-graduation-cap" aria-hidden="true"></span>'; // Lucide (lot 3)
   function renderHeader() {
     const shell = document.querySelector('.lp-shell'); if (!shell || !state.header || state.bare) return;
     shell.classList.add('lp-framed'); document.documentElement.classList.add('lp-framed');

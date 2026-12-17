@@ -78,7 +78,7 @@ function homeToggleCollapse(id) {
 function homeFoldBtn(id) {
   const c = homeIsCollapsed(id);
   const label = tr(c ? 'homeUnfold' : 'homeFold');
-  return `<button class="home-fold" type="button" data-home-fold="${escapeAttr(id)}" aria-expanded="${!c}" title="${escapeAttr(label)}" aria-label="${escapeAttr(label)}">${c ? '▸' : '▾'}</button>`;
+  return `<button class="home-fold" type="button" data-home-fold="${escapeAttr(id)}" aria-expanded="${!c}" title="${escapeAttr(label)}" aria-label="${escapeAttr(label)}">${c ? '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>'}</button>`;
 }
 let homeActivity = { state: 'idle', overview: null, at: 0 };
 let homeArrivalDone = false;
@@ -194,10 +194,10 @@ function homeCard(cls, title, body, extra) {
 }
 function homeRemindersHtml() {
   const rows = [];
-  if (homeTourReminderShown()) rows.push(`<div class="home-reminder" data-home-reminder="tour"><span class="home-reminder-ico" aria-hidden="true">◎</span><span class="home-reminder-text">${escapeHtml(tr('homeTourReminder'))}</span><button class="btn btn-small btn-primary" type="button" data-home-act="tour-start">${escapeHtml(tr('homeTourStart'))}</button><button class="home-x" type="button" data-home-act="tour-dismiss" title="${escapeAttr(tr('homeTourDismiss'))}" aria-label="${escapeAttr(tr('homeTourDismiss'))}">×</button></div>`);
+  if (homeTourReminderShown()) rows.push(`<div class="home-reminder" data-home-reminder="tour"><span class="home-reminder-ico" aria-hidden="true">◎</span><span class="home-reminder-text">${escapeHtml(tr('homeTourReminder'))}</span><button class="btn btn-small btn-primary" type="button" data-home-act="tour-start">${escapeHtml(tr('homeTourStart'))}</button><button class="home-x" type="button" data-home-act="tour-dismiss" title="${escapeAttr(tr('homeTourDismiss'))}" aria-label="${escapeAttr(tr('homeTourDismiss'))}"><span class="lp-i lp-i-x" aria-hidden="true"></span></button></div>`);
   // Arrivé par l'invitation à un Projet (12/12, projet.html) : rappel pour y revenir après l'accueil des compositeurs.
   let invited = null; try { invited = JSON.parse(localStorage.getItem('lp_invited_project') || 'null'); } catch (e) { invited = null; }
-  if (invited && invited.id) rows.push(`<div class="home-reminder" data-home-reminder="invited"><span class="home-reminder-ico" aria-hidden="true">◈</span><span class="home-reminder-text">${escapeHtml(tr('homeInvitedProject').replace('{title}', () => invited.title || ''))}</span><a class="btn btn-small btn-primary" href="./projet.html?id=${encodeURIComponent(invited.id)}">${escapeHtml(tr('homeInvitedOpen'))}</a><button class="home-x" type="button" data-home-act="invited-dismiss" title="${escapeAttr(tr('homeTourDismiss'))}" aria-label="${escapeAttr(tr('homeTourDismiss'))}">×</button></div>`);
+  if (invited && invited.id) rows.push(`<div class="home-reminder" data-home-reminder="invited"><span class="home-reminder-ico" aria-hidden="true">◈</span><span class="home-reminder-text">${escapeHtml(tr('homeInvitedProject').replace('{title}', () => invited.title || ''))}</span><a class="btn btn-small btn-primary" href="./projet.html?id=${encodeURIComponent(invited.id)}">${escapeHtml(tr('homeInvitedOpen'))}</a><button class="home-x" type="button" data-home-act="invited-dismiss" title="${escapeAttr(tr('homeTourDismiss'))}" aria-label="${escapeAttr(tr('homeTourDismiss'))}"><span class="lp-i lp-i-x" aria-hidden="true"></span></button></div>`);
   if (homeProfileReminderShown()) rows.push(`<div class="home-reminder" data-home-reminder="profile"><span class="home-reminder-ico" aria-hidden="true">☺</span><span class="home-reminder-text">${escapeHtml(tr('homeProfileReminder'))}</span><button class="btn btn-small btn-primary" type="button" data-home-act="profile-start">${escapeHtml(tr('homeProfileStart'))}</button></div>`);
   return rows.length ? `<div class="home-reminders">${rows.join('')}</div>` : '';
 }
@@ -206,7 +206,7 @@ function homeQuestionHtml() {
   const btn = (act, key) => `<button class="btn" type="button" data-home-do="${act}">${escapeHtml(tr(key))}</button>`;
   const learn = learnOk ? `<span class="home-learn-wrap"><button class="btn" type="button" data-home-do="learn" aria-haspopup="true" aria-expanded="${homeLearnOpen}">${escapeHtml(tr('homeDoLearn'))}</button>${homeLearnOpen ? homeLearnHtml() : ''}</span>` : '';
   const albumsOk = !!document.getElementById('navItemAlbums') && !document.getElementById('navItemAlbums').hidden;
-  const sellPop = `<div class="home-learn-pop home-sell-pop" role="dialog" aria-label="${escapeAttr(tr('homeSellTitle'))}"><div class="home-learn-head"><strong>${escapeHtml(tr('homeSellTitle'))}</strong><button class="home-x" type="button" data-home-do="learn-close" aria-label="${escapeAttr(tr('homeLearnClose'))}">×</button></div><button type="button" class="home-sell-opt" data-home-do="sell-packs"><b>${escapeHtml(tr('homeSellPacks'))}</b><small>${escapeHtml(tr('homeSellPacksHint'))}</small></button>${albumsOk ? `<button type="button" class="home-sell-opt" data-home-do="sell-albums"><b>${escapeHtml(tr('homeSellAlbums'))}</b><small>${escapeHtml(tr('homeSellAlbumsHint'))}</small></button>` : ''}</div>`;
+  const sellPop = `<div class="home-learn-pop home-sell-pop" role="dialog" aria-label="${escapeAttr(tr('homeSellTitle'))}"><div class="home-learn-head"><strong>${escapeHtml(tr('homeSellTitle'))}</strong><button class="home-x" type="button" data-home-do="learn-close" aria-label="${escapeAttr(tr('homeLearnClose'))}"><span class="lp-i lp-i-x" aria-hidden="true"></span></button></div><button type="button" class="home-sell-opt" data-home-do="sell-packs"><b>${escapeHtml(tr('homeSellPacks'))}</b><small>${escapeHtml(tr('homeSellPacksHint'))}</small></button>${albumsOk ? `<button type="button" class="home-sell-opt" data-home-do="sell-albums"><b>${escapeHtml(tr('homeSellAlbums'))}</b><small>${escapeHtml(tr('homeSellAlbumsHint'))}</small></button>` : ''}</div>`;
   const sell = `<span class="home-learn-wrap"><button class="btn" type="button" data-home-do="sell" aria-haspopup="true" aria-expanded="${homeSellOpen}">${escapeHtml(tr('homeDoSell'))}</button>${homeSellOpen ? sellPop : ''}</span>`;
   return `<section class="home-question${homeIsCollapsed('home-question') ? ' is-collapsed' : ''}"><div class="home-card-head"><h2>${escapeHtml(tr('homeQuestion'))}</h2>${homeFoldBtn('home-question')}</div><div class="home-card-body"><div class="home-choices">${btn('import', 'homeDoImport')}${btn('sfx', 'homeDoSfx')}${btn('video', 'homeDoVideo')}${btn('share', 'homeDoShare')}${btn('team', 'homeDoTeam')}${sell}${btn('tour', 'homeDoTour')}${learn}</div></div></section>`;
 }
@@ -218,9 +218,9 @@ function homeLearnHtml() {
     const todo = ls.find(l => !done[l.id]);
     const count = ls.length === 1 ? tr('homeNeedLessons1') : tr('homeNeedLessons', { n: ls.length });
     return `<div class="home-need"><div class="home-need-head"><div class="home-need-text"><b>${escapeHtml(tr(n.key))}</b><small>${escapeHtml(count)}</small></div>${todo ? `<button class="btn btn-small btn-primary" type="button" data-home-lesson="${escapeAttr(todo.id)}">${escapeHtml(tr('homeNeedStart'))}</button>` : `<span class="home-need-done">✓ ${escapeHtml(tr('homeNeedDone'))}</span>`}</div>
-      <div class="home-need-lessons">${ls.map(l => `<button type="button" class="home-need-lesson${done[l.id] ? ' is-done' : ''}" data-home-lesson="${escapeAttr(l.id)}">${done[l.id] ? '✓ ' : ''}${escapeHtml(tr(l.titleKey))}</button>`).join('')}</div></div>`;
+      <div class="home-need-lessons">${ls.map(l => `<button type="button" class="home-need-lesson${done[l.id] ? ' is-done' : ''}" data-home-lesson="${escapeAttr(l.id)}">${done[l.id] ? '<span class="lp-i lp-i-check" aria-hidden="true"></span> ' : ''}${escapeHtml(tr(l.titleKey))}</button>`).join('')}</div></div>`;
   }).join('');
-  return `<div class="home-learn-pop" role="dialog" aria-label="${escapeAttr(tr('homeLearnTitle'))}"><div class="home-learn-head"><strong>${escapeHtml(tr('homeLearnTitle'))}</strong><button class="home-x" type="button" data-home-do="learn-close" aria-label="${escapeAttr(tr('homeLearnClose'))}">×</button></div>${rows}</div>`;
+  return `<div class="home-learn-pop" role="dialog" aria-label="${escapeAttr(tr('homeLearnTitle'))}"><div class="home-learn-head"><strong>${escapeHtml(tr('homeLearnTitle'))}</strong><button class="home-x" type="button" data-home-do="learn-close" aria-label="${escapeAttr(tr('homeLearnClose'))}"><span class="lp-i lp-i-x" aria-hidden="true"></span></button></div>${rows}</div>`;
 }
 function homeMailHtml() {
   const items = homeInboxItems || [];
@@ -254,7 +254,7 @@ function homeEssentialsHtml() {
   const lessons = myEssentialLessons();
   const done = lessonsDone();
   const n = lessons.filter(l => done[l.id]).length;
-  const rows = lessons.map(l => `<button type="button" class="home-essential${done[l.id] ? ' is-done' : ''}" data-home-lesson="${escapeAttr(l.id)}" ${(l.soon || !lessonPlayable(l) || (l.needs && !flagOpen(l.needs))) ? 'disabled' : ''}><span class="home-tick">${done[l.id] ? '✓' : ''}</span>${escapeHtml(tr(l.titleKey))}</button>`).join('');
+  const rows = lessons.map(l => `<button type="button" class="home-essential${done[l.id] ? ' is-done' : ''}" data-home-lesson="${escapeAttr(l.id)}" ${(l.soon || !lessonPlayable(l) || (l.needs && !flagOpen(l.needs))) ? 'disabled' : ''}><span class="home-tick">${done[l.id] ? '<span class="lp-i lp-i-check" aria-hidden="true"></span>' : ''}</span>${escapeHtml(tr(l.titleKey))}</button>`).join('');
   return homeCard('home-essentials', tr('homeEssentialsTitle'), `${rows}<div class="home-bar"><i style="width:${lessons.length ? Math.round(100 * n / lessons.length) : 0}%"></i></div><div class="home-progress">${escapeHtml(tr('homeEssentialsProgress', { done: n, total: lessons.length }))} · <button class="home-link" type="button" data-home-do="all-tutorials">${escapeHtml(tr('homeEssentialsAll'))}</button></div>`);
 }
 function homeActivityHtml() {
@@ -292,7 +292,7 @@ function homeCardOn(id) { return !((homePrefs && homePrefs.home_cards_hidden) ||
 function homeQuickHtml() {
   const dark = window.LayerPitchAppearance && window.LayerPitchAppearance.getTheme() === 'dark';
   const helpOn = !(homePrefs && homePrefs.help_off);
-  const theme = window.LayerPitchAppearance ? `<div class="home-quick-row"><span>${escapeHtml(tr('homeQuickTheme'))}</span><span class="home-seg"><button type="button" data-home-theme="light" class="${dark ? '' : 'on'}">${escapeHtml(tr('homeThemeLight'))}</button><button type="button" data-home-theme="dark" class="${dark ? 'on' : ''}">${escapeHtml(tr('homeThemeDark'))}</button></span></div>` : '';
+  const theme = window.LayerPitchAppearance ? `<div class="home-quick-row"><span>${escapeHtml(tr('homeQuickTheme'))}</span><span class="home-seg"><button type="button" data-home-theme="light" class="${dark ? '' : 'on'}"><span class="lp-i lp-i-sun" aria-hidden="true"></span> ${escapeHtml(tr('homeThemeLight'))}</button><button type="button" data-home-theme="dark" class="${dark ? 'on' : ''}"><span class="lp-i lp-i-moon" aria-hidden="true"></span> ${escapeHtml(tr('homeThemeDark'))}</button></span></div>` : '';
   // Interface simple / avancée (14/11, feu vert simple_advanced_ui) : même gabarit que Jour / Nuit.
   const uiAdv = !!(homePrefs && homePrefs.ui_advanced);
   const uiLevel = flagOpen('simple_advanced_ui') && !isTutoMode() ? `<div class="home-quick-row"><span><b>${escapeHtml(tr('uiLevelTitle'))}</b><small>${escapeHtml(tr('uiLevelHint'))}</small></span><span class="home-seg"><button type="button" data-home-ui="simple" class="${uiAdv ? '' : 'on'}">${escapeHtml(tr('uiLevelSimple'))}</button><button type="button" data-home-ui="advanced" class="${uiAdv ? 'on' : ''}">${escapeHtml(tr('uiLevelAdvanced'))}</button></span></div>` : '';

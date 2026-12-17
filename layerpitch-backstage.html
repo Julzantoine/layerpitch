@@ -11,10 +11,12 @@
      avant tout autre script ; le paramètre est ensuite retiré de l'adresse, pour qu'un rechargement (bouton FR/EN) ne le réimpose pas.
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
-<script src="vendor/lib/WasmMediaEncoder@0.7.0.min.js?v=1797514117937" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1797514117937">
-<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797514117937">
-<link rel="stylesheet" href="layerpitch-logo.css?v=1797514117937">
+<script src="vendor/lib/WasmMediaEncoder@0.7.0.min.js?v=1797514838396" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="layerpitch-guide.css?v=1797514838396">
+<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797514838396">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1797514838396">
+<link rel="stylesheet" href="layerpitch-buttons.css?v=1797514838396">
+<link rel="stylesheet" href="layerpitch-icons.css?v=1797514838396">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -239,17 +241,11 @@
      d'écran : avec le filigrane plein écran à forte opacité, un bouton à fond transparent devient
      illisible, l'image passe carrément au travers) -- var(--bg) plutôt qu'une couleur en dur, reste
      cohérent avec le thème Nuit. */
-  .btn { padding: 8px 16px; border-radius: 4px; border: 1px solid #d0d0d5; background: var(--bg); color: var(--text-dim); font-size: 12px; cursor: pointer; font-family: inherit; }
-  .btn:hover { border-color: var(--accent, #2f80c0); color: var(--accent, #2f80c0); }
-  .btn-small { padding: 5px 10px; font-size: 11px; }
-  .btn-icon { padding: 5px 9px; font-size: 12px; }
-  .btn-icon svg { width: 14px; height: 14px; display: block; }
-  .btn-tutorial { display: inline-flex; align-items: center; gap: 6px; padding-right: 22px; }
-  .btn-toggle-collapse { font-size: 15px; padding: 4px 10px; font-weight: 600; }
-  .btn-danger:hover { border-color: #c0392b; color: #c0392b; }
-  .btn-primary { border-color: var(--accent, #2f80c0); color: var(--accent, #2f80c0); }
-  .btn-primary:hover { background: var(--accent, #2f80c0); color: var(--on-accent, #fff); }
-  .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  /* Boutons : famille commune layerpitch-buttons.css (lot 3, 16/12) -- .btn, .btn-small, .btn-primary, .btn-danger, .btn-icon
+     n'ont plus de copie ici. Fond opaque (--bg-card) conservé là-bas. Restent les réglages propres au Backstage : */
+  .btn-icon svg { width: 16px; height: 16px; display: block; }
+  .btn-icon.lg svg { width: 18px; height: 18px; }
+  .btn-tutorial { position: relative; }
 
   .actions { display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
   .actions-top { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
@@ -836,7 +832,7 @@
   .wwise-node-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
   .wwise-node-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; text-align: left; }
   .wwise-node-controls { display: flex; gap: 3px; flex-shrink: 0; }
-  .voice-ctrl-btn { width: 18px; height: 18px; border-radius: 3px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-dimmer); font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 600; line-height: 1; cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center; }
+  .voice-ctrl-btn { width: 18px; height: 18px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-dimmer); font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 600; line-height: 1; cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center; }
   .voice-ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
   .voice-ctrl-btn[data-voice-action="solo"].active { background: var(--accent); border-color: var(--accent); color: var(--on-accent, #fff); }
   .voice-ctrl-btn[data-voice-action="mute"].active { background: #b5442e; border-color: #b5442e; color: #fff; }
@@ -856,7 +852,7 @@
   .wwise-wave-fg { clip-path: inset(0 100% 0 0); }
   .voice-meter.pulse { background: var(--accent); animation: voice-meter-fade 0.5s ease-out forwards; }
   @keyframes voice-meter-fade { 0% { opacity: 1; } 100% { opacity: 0.35; } }
-  .voice-refresh-btn { margin-top: 8px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; padding: 3px 9px; border-radius: 10px; border: 1px solid var(--border); background: transparent; color: var(--text-dim); cursor: pointer; }
+  .voice-refresh-btn { margin-top: 8px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--text-dim); cursor: pointer; }
   .voice-refresh-btn:hover { border-color: var(--accent); color: var(--accent); }
   .voice-refresh-btn:disabled { opacity: 0.4; cursor: not-allowed; }
   .seq-blocks { display: flex; gap: 6px; margin-top: 8px; margin-bottom: 4px; }
@@ -947,7 +943,7 @@
   .track-intensity-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--section-label-color, var(--accent)); margin-bottom: 6px; }
   .intensity-picker { display: flex; flex-wrap: wrap; gap: 6px; }
   .intensity-chip {
-    font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 3px 10px; border-radius: 10px;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 3px 10px; border-radius: 999px;
     border: 1px solid var(--border); background: transparent; color: var(--text-dim); cursor: pointer; line-height: 1.6;
   }
   .intensity-chip:hover { border-color: var(--accent); color: var(--accent); }
@@ -959,7 +955,7 @@
      prévisualisait une telle piste voyait des boutons sans aucun style. Comblé avant d'ajouter le CSS
      riche ci-dessous, en reprenant à l'identique index.html/pack.html. */
   .embr-loop-btn {
-    font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 3px 10px; border-radius: 10px;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 3px 10px; border-radius: 999px;
     border: 1px solid var(--border); background: transparent; color: var(--text-dim); cursor: pointer; line-height: 1.6;
   }
   .embr-loop-btn:hover { border-color: var(--accent); color: var(--accent); }
@@ -990,7 +986,7 @@
   .embr-wave-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.03em; z-index: 1; padding: 0 8px; text-align: center; pointer-events: none; text-shadow: 0 0 4px var(--bg-card, #fff), 0 0 4px var(--bg-card, #fff), 0 0 4px var(--bg-card, #fff); }
   /* Mode vertical additif (12/10) : une ligne de forme d'onde par couche (même rendu que player.css). */
   .vert-layer-rows { position: relative; display: flex; flex-direction: column; gap: 4px; }
-  .vert-layer-btn { position: relative; display: block; width: 100%; height: var(--embr-row-h, 34px); border-radius: 4px; overflow: hidden; text-align: left; padding: 0; border: 1px solid var(--border); background: var(--bg-card, transparent); color: var(--text); cursor: pointer; font: inherit; }
+  .vert-layer-btn { position: relative; display: block; width: 100%; height: var(--embr-row-h, 34px); border-radius: 999px; overflow: hidden; text-align: left; padding: 0; border: 1px solid var(--border); background: var(--bg-card, transparent); color: var(--text); cursor: pointer; font: inherit; }
   .vert-layer-btn:hover { border-color: var(--accent); }
   .vert-layer-btn.active { border-color: var(--accent); }
   .vert-wave-bg, .vert-wave-fg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -1159,14 +1155,14 @@
   .inbox-item { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; }
   .inbox-item:not(:last-child) { border-bottom: 1px solid var(--border); }
   .inbox-icon { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); flex: none; display: flex; align-items: center; justify-content: center; color: var(--text-dim); }
-  .inbox-icon svg { width: 17px; height: 17px; }
+  .inbox-icon svg, .inbox-icon .lp-i { width: 17px; height: 17px; }
   .inbox-body { flex: 1; min-width: 0; font-size: 12.5px; line-height: 1.45; }
   .inbox-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
   .inbox-title { font-weight: 600; font-size: 13px; }
   .inbox-collapse { background: none; border: none; padding: 2px; margin: -2px -4px 0 0; cursor: pointer; color: var(--text-dim); line-height: 0; border-radius: 4px; flex: none; }
   .inbox-collapse:hover { color: var(--text); background: var(--backstage-bg); }
   .inbox-collapse[hidden] { display: none; }
-  .inbox-collapse svg { width: 16px; height: 16px; }
+  .inbox-collapse svg, .inbox-collapse .lp-i { width: 16px; height: 16px; }
   .inbox-text { color: var(--text-dim); white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
   .inbox-text a { color: var(--accent); }
   .inbox-text.expanded { display: block; -webkit-line-clamp: unset; overflow: visible; }
@@ -1230,11 +1226,6 @@
   .cookie-text { font-size: 13px; line-height: 1.6; color: var(--text-dim); margin: 0; }
   .cookie-text a { color: var(--text); }
   .cookie-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-  .cookie-btn { font-size: 13.5px; font-weight: 600; padding: 10px 20px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; flex: 1; min-width: 140px; font-family: inherit; }
-  .cookie-btn.accept { background: var(--accent); color: var(--on-accent, #fff); }
-  .cookie-btn.accept:hover { opacity: 0.9; }
-  .cookie-btn.refuse { background: transparent; color: var(--text); border-color: var(--border); }
-  .cookie-btn.refuse:hover { border-color: var(--text-dimmer); }
   .cookie-detail-toggle { align-self: flex-start; font-size: 11px; color: var(--text-dimmer); background: none; border: none; cursor: pointer; padding: 0; text-decoration: underline; font-family: inherit; }
   .cookie-detail { font-size: 12.5px; color: var(--text-dim); line-height: 1.6; border-top: 1px solid var(--border); padding-top: 12px; }
   .cookie-detail[hidden] { display: none; }
@@ -1640,7 +1631,7 @@
   </div>
 </div>
 <button class="cookie-reopen" id="cookieReopenBtn" type="button" hidden>
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="14" cy="9" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="14" r="1" fill="currentColor" stroke="none"/><circle cx="10" cy="15" r="1" fill="currentColor" stroke="none"/></svg>
+  <span class="lp-i lp-i-cookie" aria-hidden="true"></span>
   <span data-i18n="cookieReopenLabel">Cookies</span>
 </button>
 <div id="authGateOverlay" data-i18n="authGateCheckingText">Vérification de la session…</div>
@@ -1660,10 +1651,10 @@
     <div class="global-actions-bar">
       <button class="btn" id="btnPreview" type="button" data-i18n-title="previewHint" data-i18n="previewBtn" title="Ouvre un aperçu en direct de tes modifications non publiées.">Prévisualiser</button>
       <button class="btn btn-primary" id="btnPublish" disabled data-i18n-title="publishDisabledUntilLoadHint" data-i18n="publishBtn" title="Désactivé tant que le chargement initial n'a pas réussi, pour éviter d'écraser les données déjà publiées.">Sauvegarder / publier</button>
-      <button class="btn" id="btnView" data-i18n="viewResultBtn">Visualiser le résultat ↗</button>
+      <button class="btn" id="btnView" data-i18n="viewResultBtn">Visualiser le résultat <span class="lp-i lp-i-external-link" aria-hidden="true"></span></button>
       <div class="account-menu">
-        <button class="btn btn-icon" id="btnInboxBell" type="button" aria-haspopup="true" aria-expanded="false" data-i18n-title="inboxBellTitle" title="Boîte de réception">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10a6 6 0 1 1 12 0c0 4 1.4 5.4 1.4 5.4H4.6S6 14 6 10z"/><path d="M10.3 18.5a1.9 1.9 0 0 0 3.4 0"/></svg>
+        <button class="btn-icon lg bordered" id="btnInboxBell" type="button" aria-haspopup="true" aria-expanded="false" data-i18n-aria-label="inboxBellTitle" aria-label="Boîte de réception">
+          <span class="lp-i lp-i-bell" aria-hidden="true"></span>
           <span class="notif-badge" id="inboxBellBadge" hidden></span>
         </button>
         <div class="account-menu-dropdown account-menu-dropdown-wide" id="inboxBellDropdown" hidden>
@@ -1674,8 +1665,8 @@
       </div>
       <!-- Menu « Tutoriel » (08/10) : visite guidée + leçons guidées par mode ; affiché selon le feu vert 'in_app_tour'. -->
       <div class="account-menu" id="tutorialMenuWrap" hidden>
-        <button class="btn btn-icon btn-tutorial" id="btnTutorialMenu" type="button" aria-haspopup="true" aria-expanded="false" data-i18n-title="tutorialMenuTitle" title="Tutoriel">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5v4.2c0 1.2 2.5 2.8 5.5 2.8s5.5-1.6 5.5-2.8v-4.2"/><path d="M21.5 9.5v5"/></svg>
+        <button class="btn btn-tutorial" id="btnTutorialMenu" type="button" aria-haspopup="true" aria-expanded="false" data-i18n-title="tutorialMenuTitle" title="Tutoriel">
+          <span class="lp-i lp-i-graduation-cap" aria-hidden="true"></span>
           <span data-i18n="tutorialMenuTitle">Tutoriel</span>
         <span class="notif-badge" id="tutorialMenuBadge" hidden></span>
         </button>
@@ -1684,8 +1675,8 @@
         </div>
       </div>
       <div class="account-menu">
-        <button class="btn btn-icon" id="btnAccountMenu" type="button" aria-haspopup="true" aria-expanded="false" data-i18n-title="accountMenuTitle" title="Compte">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/><path d="M19.4 13.6c.06-.53.06-1.07 0-1.6l1.9-1.3-1.5-2.6-2.2.7a7.4 7.4 0 0 0-1.4-.8L15.8 5.8h-3l-.4 2.2a7.4 7.4 0 0 0-1.4.8l-2.2-.7-1.5 2.6 1.9 1.3c-.06.53-.06 1.07 0 1.6l-1.9 1.3 1.5 2.6 2.2-.7c.43.34.9.62 1.4.8l.4 2.2h3l.4-2.2c.5-.18.97-.46 1.4-.8l2.2.7 1.5-2.6-1.9-1.3z"/></svg>
+        <button class="btn-icon lg bordered" id="btnAccountMenu" type="button" aria-haspopup="true" aria-expanded="false" data-i18n-aria-label="accountMenuTitle" aria-label="Compte">
+          <span class="lp-i lp-i-settings" aria-hidden="true"></span>
         </button>
         <div class="account-menu-dropdown" id="accountMenuDropdown" hidden>
           <div class="account-menu-who">
@@ -1709,38 +1700,38 @@
           <!-- Mode démo (01/12, admin seulement) : ouvre dans un autre onglet le Backstage du tutoriel (?tuto, faux serveur local) :
                compte fictif, rien n'est enregistré. Sert à filmer sans toucher au vrai compte. -->
           <a class="account-menu-item" id="accountMenuDemo" href="layerpitch-backstage.html?tuto" target="_blank" rel="noopener" hidden>
-            <span class="account-menu-item-label"><svg class="account-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="13" rx="1.5"/><path d="M10 8.5l5 2.5-5 2.5z"/><path d="M8 21h8"/></svg><span data-i18n="accountMenuDemo">Mode démo (rien n'est enregistré)</span></span>
-            <svg class="account-menu-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5h5v5"/><path d="M19 5l-8 8"/><path d="M17 14v4.5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H10"/></svg>
+            <span class="account-menu-item-label"><span class="lp-i lp-i-monitor-play account-menu-icon" aria-hidden="true"></span><span data-i18n="accountMenuDemo">Mode démo (rien n'est enregistré)</span></span>
+            <span class="lp-i lp-i-external-link account-menu-ext" aria-hidden="true"></span>
           </a>
           <div class="account-menu-sep"></div>
           <a class="account-menu-item" href="mon-compte.html" target="_blank" rel="noopener">
-            <span class="account-menu-item-label"><svg class="account-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.2 18.2a6.5 6.5 0 0 1 11.6 0"/></svg><span data-i18n="accountMenuMyAccount">Mon compte</span></span>
-            <svg class="account-menu-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5h5v5"/><path d="M19 5l-8 8"/><path d="M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4"/></svg>
+            <span class="account-menu-item-label"><span class="lp-i lp-i-circle-user account-menu-icon" aria-hidden="true"></span><span data-i18n="accountMenuMyAccount">Mon compte</span></span>
+            <span class="lp-i lp-i-external-link account-menu-ext" aria-hidden="true"></span>
           </a>
           <!-- Espace studio (28/09, chantier profils et permissions) : bascule vers l'espace dédié du profil studio (modèle
                YouTube / YouTube Studio). Affiché selon le feu vert 'studio_space' (admin seulement pendant la bêta). -->
           <a class="account-menu-item" id="accountMenuStudio" href="studio.html" hidden>
-            <span class="account-menu-item-label"><svg class="account-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M8 7V5h8v2"/><path d="M3 12h18"/></svg><span data-i18n="accountMenuStudioSpace">Espace studio</span></span>
+            <span class="account-menu-item-label"><span class="lp-i lp-i-briefcase account-menu-icon" aria-hidden="true"></span><span data-i18n="accountMenuStudioSpace">Espace studio</span></span>
           </a>
           <a class="account-menu-item" id="accountMenuProjects" href="projets.html" hidden>
-            <span class="account-menu-item-label"><svg class="account-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><rect x="3" y="15" width="7" height="5" rx="1"/><rect x="14" y="15" width="7" height="5" rx="1"/></svg><span data-i18n="accountMenuProjects">Projets</span></span>
+            <span class="account-menu-item-label"><span class="lp-i lp-i-layout-grid account-menu-icon" aria-hidden="true"></span><span data-i18n="accountMenuProjects">Projets</span></span>
           </a>
           <!-- Annuaire des compositeurs (15/09, retour direct : "doit être directement dans ce dossier").
                23/10 : construit (annuaire.html) ; lien actif quand le feu vert « composer_directory » est ouvert pour le compte,
                sinon la ligne reste grisée « bientôt » (même convention que FAQ ci-dessous). -->
           <a class="account-menu-item" id="accountMenuDirectory" href="annuaire.html" hidden>
-            <span class="account-menu-item-label"><svg class="account-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 6.3a3 3 0 0 1 0 5.4"/><path d="M17.5 14a5.5 5.5 0 0 1 3 5"/></svg><span data-i18n="accountMenuDirectory">Annuaire des compositeurs</span></span>
+            <span class="account-menu-item-label"><span class="lp-i lp-i-users account-menu-icon" aria-hidden="true"></span><span data-i18n="accountMenuDirectory">Annuaire des compositeurs</span></span>
           </a>
           <!-- Boutique et Mes Adaptive OST (16/12, retour bêta) : sortis de la barre latérale, rangés ici. Boutique : feu vert « shop » ;
                Mes Adaptive OST : admin (14-connexion-abonnement-admin.js). -->
           <a class="account-menu-item" id="accountMenuShop" href="shop.html" hidden>
-            <span class="account-menu-item-label"><svg class="account-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/></svg><span data-i18n="navShop">Boutique</span></span>
+            <span class="account-menu-item-label"><span class="lp-i lp-i-shopping-bag account-menu-icon" aria-hidden="true"></span><span data-i18n="navShop">Boutique</span></span>
           </a>
           <a class="account-menu-item" id="accountMenuMyAlbums" href="mes-albums.html" hidden>
-            <span class="account-menu-item-label"><svg class="account-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/></svg><span data-i18n="accountMenuMyAlbums">Mes Adaptive OST</span></span>
+            <span class="account-menu-item-label"><span class="lp-i lp-i-disc account-menu-icon" aria-hidden="true"></span><span data-i18n="accountMenuMyAlbums">Mes Adaptive OST</span></span>
           </a>
           <button class="account-menu-item" id="accountMenuDirectoryOff" type="button" disabled>
-            <span class="account-menu-item-label"><svg class="account-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 6.3a3 3 0 0 1 0 5.4"/><path d="M17.5 14a5.5 5.5 0 0 1 3 5"/></svg><span data-i18n="accountMenuDirectory">Annuaire des compositeurs</span></span>
+            <span class="account-menu-item-label"><span class="lp-i lp-i-users account-menu-icon" aria-hidden="true"></span><span data-i18n="accountMenuDirectory">Annuaire des compositeurs</span></span>
             <span class="nav-badge" data-i18n="comingSoonBadge">bientôt</span>
           </button>
           <div class="account-menu-sep"></div>
@@ -1748,36 +1739,36 @@
                haut dans ce fichier) -- aucune FAQ rédigée nulle part, pas question de pointer vers une
                page vide pour donner une fausse impression de fonctionnalité manquante/cassée. -->
           <button class="account-menu-item" type="button" disabled>
-            <span class="account-menu-item-label"><svg class="account-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg><span data-i18n="accountMenuFaq">FAQ</span></span>
+            <span class="account-menu-item-label"><span class="lp-i lp-i-circle-help account-menu-icon" aria-hidden="true"></span><span data-i18n="accountMenuFaq">FAQ</span></span>
             <span class="nav-badge" data-i18n="comingSoonBadge">bientôt</span>
           </button>
           <!-- Tutoriels (15/09) : playlist YouTube "LayerPitch_Tutorials" (Julzantoine), confirmée
                réelle et déjà alimentée (2 vidéos) -- lien direct, pas de page intermédiaire à
                construire côté LayerPitch. -->
           <a class="account-menu-item" href="https://www.youtube.com/playlist?list=PLUEGG1IiDkp0" target="_blank" rel="noopener">
-            <span class="account-menu-item-label"><svg class="account-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M10.5 9.5v5l4.2-2.5z"/></svg><span data-i18n="accountMenuTutorials">Tutoriels</span></span>
-            <svg class="account-menu-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5h5v5"/><path d="M19 5l-8 8"/><path d="M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4"/></svg>
+            <span class="account-menu-item-label"><span class="lp-i lp-i-graduation-cap account-menu-icon" aria-hidden="true"></span><span data-i18n="accountMenuTutorials">Tutoriels</span></span>
+            <span class="lp-i lp-i-external-link account-menu-ext" aria-hidden="true"></span>
           </a>
           <!-- Visite guidée (08/10) : relance le tour du propriétaire ; affichée selon le feu vert 'in_app_tour' (admin seulement pour l'instant). -->
           <button class="account-menu-item" id="accountMenuTour" type="button" hidden>
-            <span class="account-menu-item-label"><svg class="account-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span data-i18n="accountMenuTour">Visite guidée</span></span>
+            <span class="account-menu-item-label"><span class="lp-i lp-i-compass account-menu-icon" aria-hidden="true"></span><span data-i18n="accountMenuTour">Visite guidée</span></span>
           </button>
           <!-- Même action que le bouton de la barre latérale (btnOpenFeedback) : ouvre la même fenêtre
                de retour, gardé aux deux endroits volontairement (21/09, retour direct). -->
           <button class="account-menu-item" id="btnAccountFeedback" type="button">
-            <span class="account-menu-item-label"><svg class="account-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16a1 1 0 0 1 1 1V15a1 1 0 0 1-1 1H9.5l-4 4V16H4a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1z"/></svg><span data-i18n="feedbackNavLabel">Faire un retour sur la version</span></span>
+            <span class="account-menu-item-label"><span class="lp-i lp-i-message-square account-menu-icon" aria-hidden="true"></span><span data-i18n="feedbackNavLabel">Faire un retour sur la version</span></span>
           </button>
           <a class="account-menu-item" href="mailto:contact@layerpitch.com">
-            <span class="account-menu-item-label"><svg class="account-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><span data-i18n="accountMenuContact">Nous contacter</span></span>
+            <span class="account-menu-item-label"><span class="lp-i lp-i-mail account-menu-icon" aria-hidden="true"></span><span data-i18n="accountMenuContact">Nous contacter</span></span>
           </a>
           <!-- Crédits et licences (09/11) : logiciels libres utilisés (Mediabunny MPL-2.0, ffmpeg.wasm GPL...). Visible de tous (obligation
                de mention, pas une fonctionnalité) -- le contenu est dans #creditsModalOverlay, voir 47-credits-licences.js. -->
           <button class="account-menu-item" id="btnAccountCredits" type="button">
-            <span class="account-menu-item-label"><svg class="account-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h9l4 4V20a.5.5 0 0 1-.5.5h-12.5a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5z"/><path d="M14.5 3.5V8H19"/><path d="M9 12.5h6M9 16h6"/></svg><span data-i18n="accountMenuCredits">Crédits et licences</span></span>
+            <span class="account-menu-item-label"><span class="lp-i lp-i-file-text account-menu-icon" aria-hidden="true"></span><span data-i18n="accountMenuCredits">Crédits et licences</span></span>
           </button>
           <div class="account-menu-sep"></div>
           <button class="account-menu-item account-menu-signout" id="btnAccountSignOut" type="button" hidden>
-            <span class="account-menu-item-label"><svg class="account-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h10"/></svg><span data-i18n="accountMenuSignOut">Se déconnecter</span></span>
+            <span class="account-menu-item-label"><span class="lp-i lp-i-log-out account-menu-icon" aria-hidden="true"></span><span data-i18n="accountMenuSignOut">Se déconnecter</span></span>
           </button>
         </div>
       </div>
@@ -2699,6 +2690,8 @@
       <li><a href="https://github.com/arseneyr/wasm-media-encoders" target="_blank" rel="noopener">wasm-media-encoders</a> — <span data-i18n="creditsEncoders">encodage audio MP3 et Ogg Vorbis</span> <span class="credits-lic">MIT</span></li>
       <li><a href="https://stuk.github.io/jszip/" target="_blank" rel="noopener">JSZip</a> — <span data-i18n="creditsJszip">création des archives ZIP</span> <span class="credits-lic">MIT ou GPL-3.0+</span></li>
       <li><a href="https://github.com/zhuker/lamejs" target="_blank" rel="noopener">lamejs</a> (d'après <a href="https://lame.sourceforge.io/" target="_blank" rel="noopener">LAME</a>) — <span data-i18n="creditsMp3">encodage audio MP3</span> <span class="credits-lic">LGPL-3.0</span></li>
+      <li><a href="https://lucide.dev" target="_blank" rel="noopener">Lucide</a> — <span data-i18n="creditsLucide">icônes des boutons (copie hébergée chez LayerPitch, avec son fichier de licence : vendor/lucide/LICENSE)</span> <span class="credits-lic">ISC</span></li>
+      <li><a href="https://feathericons.com" target="_blank" rel="noopener">Feather</a> — <span data-i18n="creditsFeather">icônes de la barre latérale, et icônes de Lucide qui en sont issues</span> <span class="credits-lic">MIT</span></li>
       <li>Space Grotesk, Inter, JetBrains Mono, Caveat, Poppins, Sora, Manrope, Playfair Display, Fraunces, DM Serif Display, Spectral, Zilla Slab, IBM Plex Mono — <span data-i18n="creditsFonts">polices de caractères</span> <span class="credits-lic">SIL OFL 1.1</span></li>
     </ul>
     <div class="actions">
@@ -2745,24 +2738,24 @@
 
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
-<script defer src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797514117937" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1797514117937"></script>
-<script src="layerpitch-i18n.js?v=1797514117937"></script>
-<script src="layerpitch-import-engine.js?v=1797514117937"></script>
-<script src="layerpitch-appearance.js?v=1797514117937"></script>
-<script src="layerpitch-font-picker.js?v=1797514117937"></script>
-<script src="layerpitch-album-shared.js?v=1797514117937"></script>
-<script src="layerpitch-album-editor.js?v=1797514117937"></script>
-<script src="layerpitch-shell.js?v=1797514117937"></script>
-<script src="layerpitch-social-icons.js?v=1797514117937"></script>
-<script src="layerpitch-notify.js?v=1797514117937"></script>
-<script src="layerpitch-image-resize.js?v=1797514117937"></script>
-<script src="layerpitch-version-check.js?v=1797514117937"></script>
-<script src="layerpitch-guide.js?v=1797514117937"></script>
-<script src="layerpitch-lesson-previews.js?v=1797514117937"></script>
-<script src="layerpitch-help.js?v=1797514117937"></script>
-<script src="player.js?v=1797514117937"></script>
-<script src="layerpitch-review-state.js?v=1797514117937"></script>
+<script defer src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797514838396" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
+<script src="layerpitch-tuto.js?v=1797514838396"></script>
+<script src="layerpitch-i18n.js?v=1797514838396"></script>
+<script src="layerpitch-import-engine.js?v=1797514838396"></script>
+<script src="layerpitch-appearance.js?v=1797514838396"></script>
+<script src="layerpitch-font-picker.js?v=1797514838396"></script>
+<script src="layerpitch-album-shared.js?v=1797514838396"></script>
+<script src="layerpitch-album-editor.js?v=1797514838396"></script>
+<script src="layerpitch-shell.js?v=1797514838396"></script>
+<script src="layerpitch-social-icons.js?v=1797514838396"></script>
+<script src="layerpitch-notify.js?v=1797514838396"></script>
+<script src="layerpitch-image-resize.js?v=1797514838396"></script>
+<script src="layerpitch-version-check.js?v=1797514838396"></script>
+<script src="layerpitch-guide.js?v=1797514838396"></script>
+<script src="layerpitch-lesson-previews.js?v=1797514838396"></script>
+<script src="layerpitch-help.js?v=1797514838396"></script>
+<script src="player.js?v=1797514838396"></script>
+<script src="layerpitch-review-state.js?v=1797514838396"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -2817,6 +2810,8 @@ function applyI18n() {
   document.documentElement.style.setProperty('--drop-hint-text', JSON.stringify(tr('dropFilesHint')));
   document.querySelectorAll('[data-i18n]').forEach(el => { const v = tr(el.dataset.i18n); if (v) el.textContent = v; });
   document.querySelectorAll('[data-i18n-title]').forEach(el => { const v = tr(el.dataset.i18nTitle); if (v) el.title = v; });
+  // Boutons-icônes ronds (lot 3) : la bulle au survol lit l'aria-label, traduit ici.
+  document.querySelectorAll('[data-i18n-aria-label]').forEach(el => { const v = tr(el.dataset.i18nAriaLabel); if (v) el.setAttribute('aria-label', v); });
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { const v = tr(el.dataset.i18nPlaceholder); if (v) el.placeholder = v; });
   document.querySelectorAll('.lang-toggle button').forEach(b => b.classList.toggle('active', b.dataset.lang === currentLang()));
   // L'aperçu "Écouter" du backstage réutilise player.js — sa langue doit suivre celle de l'outil (le
@@ -3406,9 +3401,9 @@ function initAccountMenuUi() {
 // simple flag seen_at, un message ici a exactement un destinataire) : seule la présentation est
 // unifiée. Depuis le 21 septembre (retour direct : "s'inspirer de YT"), une seule liste
 // chronologique mêle les deux sources au lieu de deux sections empilées.
-const INBOX_ICON_ANNOUNCEMENT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="M3.5 7l8.5 6.5L20.5 7"/></svg>'; // enveloppe (8/10) : l'ancien mégaphone ressemblait à un bouton de lecture audio
-const INBOX_ICON_MESSAGE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16a1 1 0 0 1 1 1V15a1 1 0 0 1-1 1H9.5l-4 4V16H4a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1z"/></svg>';
-const INBOX_ICON_COLLAPSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
+const INBOX_ICON_ANNOUNCEMENT = '<span class="lp-i lp-i-mail" aria-hidden="true"></span>'; // enveloppe (8/10) : l'ancien mégaphone ressemblait à un bouton de lecture audio
+const INBOX_ICON_MESSAGE = '<span class="lp-i lp-i-message-square" aria-hidden="true"></span>';
+const INBOX_ICON_COLLAPSE = '<span class="lp-i lp-i-chevron-up" aria-hidden="true"></span>';
 function formatRelativeTime(iso) {
   const lang = currentLang() === 'en' ? 'en' : 'fr';
   const diffSec = Math.round((new Date(iso).getTime() - Date.now()) / 1000);
@@ -3982,7 +3977,7 @@ const collapsedBlockIds = new Set();
 const expandedAltPoolKeys = new Set();
 function altPoolToggleHtml(key, count) {
   const expanded = expandedAltPoolKeys.has(key);
-  return `<button type="button" class="btn btn-small alt-pool-toggle" data-role="altPoolToggle" data-key="${key}"><span data-role="caret">${expanded ? '▾' : '▸'}</span> ${tr('viewVariationsBtn', { n: count })}</button>`;
+  return `<button type="button" class="btn btn-small alt-pool-toggle" data-role="altPoolToggle" data-key="${key}"><span data-role="caret">${expanded ? '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>'}</span> ${tr('viewVariationsBtn', { n: count })}</button>`;
 }
 // Branche le clic du bouton ci-dessus sur le corps du pool juste à côté — lien direct plutôt que délégué,
 // pour ne pas avoir à toucher aux gestionnaires de clic partagés (#libraryContainer/#sfxLibraryContainer).
@@ -3992,7 +3987,7 @@ function wireAltPoolToggle(hostEl) {
   if (!btn || !poolBody) return;
   btn.addEventListener('click', () => {
     const collapsed = poolBody.classList.toggle('collapsed');
-    btn.querySelector('[data-role="caret"]').textContent = collapsed ? '▸' : '▾';
+    btn.querySelector('[data-role="caret"]').innerHTML = lpCaret(collapsed);
     if (collapsed) expandedAltPoolKeys.delete(btn.dataset.key); else expandedAltPoolKeys.add(btn.dataset.key);
   });
 }
@@ -4009,13 +4004,13 @@ const packSelectedEntry = new Map();
 // carte de morceau, `querySelector` sur un data-role commun n'attraperait que le premier des deux.
 function collapsibleBlockToggleHtml(key, label, toggleRole, helpKey) {
   const expanded = expandedAltPoolKeys.has(key);
-  return `<button type="button" class="btn btn-small alt-pool-toggle" data-role="${toggleRole}" ${helpKey ? `data-help="${helpKey}"` : ''}><span data-role="caret">${expanded ? '▾' : '▸'}</span> ${label}</button>`;
+  return `<button type="button" class="btn btn-small alt-pool-toggle" data-role="${toggleRole}" ${helpKey ? `data-help="${helpKey}"` : ''}><span data-role="caret">${expanded ? '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>'}</span> ${label}</button>`;
 }
 function wireCollapsibleBlockToggle(btn, body, key) {
   if (!btn || !body) return;
   btn.addEventListener('click', () => {
     const collapsed = body.classList.toggle('collapsed');
-    btn.querySelector('[data-role="caret"]').textContent = collapsed ? '▸' : '▾';
+    btn.querySelector('[data-role="caret"]').innerHTML = lpCaret(collapsed);
     if (collapsed) expandedAltPoolKeys.delete(key); else expandedAltPoolKeys.add(key);
   });
 }
@@ -4318,8 +4313,8 @@ function removeInPlace(list, drop) {
 }
 function genId() { return 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
-const UPLOAD_ICON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.5V4M8 8l4-4 4 4"/><path d="M4 15.5v3.5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3.5"/></svg>';
-const TRASH_ICON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h16"/><path d="M8.5 6.5V4.8a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1V6.5"/><path d="M6.5 6.5l.9 12.7a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9l.9-12.7"/><path d="M10.2 10.5v6M13.8 10.5v6"/></svg>';
+const UPLOAD_ICON_SVG = '<span class="lp-i lp-i-upload" aria-hidden="true"></span>';
+const TRASH_ICON_SVG = '<span class="lp-i lp-i-trash-2" aria-hidden="true"></span>';
 // basenameOf (29/08) : extrait le nom de fichier affichable d'un chemin distant publié (ex.
 // "audio/ev1/ref.wav" -> "ref.wav") -- remoteFile est toujours un simple chemin/nom en chaîne partout
 // dans ce fichier (jamais un objet), donc réutilisable tel quel pour tous les contrôles de fichier.
@@ -4356,7 +4351,7 @@ function dragHandleHtml(extraClass) {
 }
 function deleteIconBtnHtml(action, dataAttrs, label) {
   const attrs = Object.entries(dataAttrs).map(([k, v]) => `data-${k}="${v}"`).join(' ');
-  return `<button type="button" class="btn btn-icon btn-danger" data-action="${action}" ${attrs} title="${label}" aria-label="${label}">${TRASH_ICON_SVG}</button>`;
+  return `<button type="button" class="btn btn-icon btn-danger" data-action="${action}" ${attrs} aria-label="${label}">${TRASH_ICON_SVG}</button>`;
 }
 // Réglages posés à l'activation d'un effet (data-fx-param="enabled") -- valeurs de départ raisonnables,
 // pas des zéros muets, pour qu'activer une case coche produise un effet audible immédiatement.
@@ -4415,6 +4410,8 @@ function sfxProtectionHtml(sfx, si) {
     </div>
     <div class="hint-inline">${tr('sfxProtectionHint')}</div>`;
 }
+// Flèche de repli d'un bouton (lot 3, icônes Lucide de layerpitch-icons.css) : ▸ replié, ▾ ouvert.
+function lpCaret(collapsed) { return `<span class="lp-i lp-i-${collapsed ? 'chevron-right' : 'chevron-down'}" aria-hidden="true"></span>`; }
 // Effets audio par couche (chantier "effets dynamiques", 22/09) -- filtre/reverb/écho/bitcrusher,
 // réglages fixes pour l'instant (pas d'automatisation/déclenchement -- prévu dans un second temps,
 // cf. discussion produit). Un seul point de vérité pour ne pas dupliquer le markup entre le mode
@@ -4587,7 +4584,7 @@ function fxBlockHtml(fx, extraAttrs) {
   const activeCount = ['volume', 'pan', 'compressor', 'lowcut', 'highcut', 'pitch', 'reverb', 'delay', 'bitcrush'].filter(k => fx[k]).length;
   return `
     <div style="margin-top:10px" data-adv>
-      ${isTriggerBlock ? '' : `<button type="button" class="btn btn-small alt-pool-toggle" data-role="fxBlockToggle" data-fx-key="${escapeAttr(fxKey)}"><span data-role="caret">${expanded ? '▾' : '▸'}</span> ${tr('fxSectionTitle')}${activeCount ? ` <span class="hint-inline" style="margin:0">(${tr('fxActiveCount', { n: activeCount })})</span>` : ''}</button>`}
+      ${isTriggerBlock ? '' : `<button type="button" class="btn btn-small alt-pool-toggle" data-role="fxBlockToggle" data-fx-key="${escapeAttr(fxKey)}"><span data-role="caret">${expanded ? '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>'}</span> ${tr('fxSectionTitle')}${activeCount ? ` <span class="hint-inline" style="margin:0">(${tr('fxActiveCount', { n: activeCount })})</span>` : ''}</button>`}
       <div class="list-block-body${expanded ? '' : ' collapsed'}" data-role="fxBlockBody">
       ${toggle('volume', !!fx.volume, 'fxVolumeLabel', `
         ${num('volume', 'db', fx.volume ? fx.volume.db : 0, 'fxVolumeDbLabel', 0.5, -60, 12)}
@@ -4661,7 +4658,7 @@ document.addEventListener('click', e => {
   const body = btn.parentElement.querySelector(':scope > [data-role="fxBlockBody"]');
   if (!body) return;
   const collapsed = body.classList.toggle('collapsed');
-  btn.querySelector('[data-role="caret"]').textContent = collapsed ? '▸' : '▾';
+  btn.querySelector('[data-role="caret"]').innerHTML = lpCaret(collapsed);
   if (collapsed) expandedAltPoolKeys.delete(btn.dataset.fxKey); else expandedAltPoolKeys.add(btn.dataset.fxKey);
 });
 // Couche (mode vertical) ou l'unique couche du mode statique (li=null).
@@ -4826,7 +4823,7 @@ function fxStepRowsHtml(track, trg, steps, parentPath, depth, attrs) {
         <div style="display:flex;gap:8px;align-items:flex-end;margin-top:8px">
           <div style="flex:1;min-width:0"><label style="font-size:0.85em">${tr('fxStepLabelLabel')}</label>
             <input type="text" placeholder="${escapeAttr(tr('fxStepTitle', { n: num }))}" data-field="fxStep" data-fxs-prop="label" ${sAttrs} value="${escapeAttr(st.label)}" style="width:100%"></div>
-          <button class="btn btn-icon btn-danger" type="button" data-action="remove-fx-step" ${sAttrs} title="${escapeAttr(tr('removeFxStepBtn'))}">×</button>
+          <button class="btn btn-icon" type="button" data-action="remove-fx-step" ${sAttrs} aria-label="${escapeAttr(tr('removeFxStepBtn'))}"><span class="lp-i lp-i-x" aria-hidden="true"></span></button>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 12px;margin-top:8px">
           <div><label style="font-size:0.85em;display:block">${tr(depth === 1 ? 'fxStepDelayLabel' : 'fxStepChildDelayLabel')}</label>
@@ -5039,7 +5036,7 @@ function fxTriggerCardHtml(track, ti, trg, i, choices) {
         <summary style="cursor:pointer;font-weight:600">${escapeAttr(trg.label) || tr('fxTriggerUnnamed', { n: i + 1 })}<span class="hint-inline" style="margin:0 0 0 8px;font-weight:400">${tr('fxTriggerEffectsCount', { n: Object.keys(trg.fx || {}).length })}</span></summary>
         <div class="row" style="margin-top:8px">
           <div><label>${tr('labelFieldLabel')}</label><input type="text" placeholder="${tr('fxTriggerLabelPlaceholder')}" data-field="fxTrigger" data-fxt-prop="label" ${attrs} value="${escapeAttr(trg.label)}"></div>
-          <button class="btn btn-icon btn-danger" data-action="remove-fx-trigger" ${attrs} title="${tr('removeFxTriggerBtn')}" style="align-self:flex-end">×</button>
+          <button class="btn btn-icon" data-action="remove-fx-trigger" ${attrs} aria-label="${tr('removeFxTriggerBtn')}" style="align-self:flex-end"><span class="lp-i lp-i-x" aria-hidden="true"></span></button>
         </div>
         <div style="margin-top:8px"><label style="font-size:0.85em">${tr('fxTriggerTargetsLabel')}</label>
           ${fxTargetsPickerHtml(track, targetValues, `data-fxtg-owner="trigger" ${attrs}`)}</div>
@@ -5193,7 +5190,7 @@ function fxSlidersEditorHtml(track, ti) {
         <select ${bAttrs} data-fxsb-prop="param" style="width:auto">${paramsFor(b).map(pk => `<option value="${pk}" ${b.param === pk ? 'selected' : ''}>${tr(fxSliderParamKey(pk))}</option>`).join('')}</select>
         <label style="display:flex;align-items:center;gap:4px;margin:0">${tr('fxSliderFrom')} <input type="number" step="any" ${bAttrs} data-fxsb-prop="from" value="${b.from}" style="width:80px"></label>
         <label style="display:flex;align-items:center;gap:4px;margin:0">${tr('fxSliderTo')} <input type="number" step="any" ${bAttrs} data-fxsb-prop="to" value="${b.to}" style="width:80px"></label>
-        <button class="btn btn-icon btn-danger" data-action="remove-fxs-binding" ${a} data-bi="${bi}" title="${tr('deleteBtn')}">×</button>
+        <button class="btn btn-icon" data-action="remove-fxs-binding" ${a} data-bi="${bi}" aria-label="${tr('deleteBtn')}"><span class="lp-i lp-i-x" aria-hidden="true"></span></button>
         ${fxCurveEditorHtml(b, ti, i, bi)}
       </div>`;
     }).join('');
@@ -5205,14 +5202,14 @@ function fxSlidersEditorHtml(track, ti) {
         <input type="number" min="0" max="100" step="1" ${tAttrs} data-fxst-prop="at" value="${Math.round((t.at || 0) * 100)}" style="width:64px"> %
         <span>${tr('fxSliderThresholdThen')}</span>
         <select ${tAttrs} data-fxst-prop="triggerId" style="width:auto">${triggers.map(d => `<option value="${escapeAttr(d.id)}" ${d.id === t.triggerId ? 'selected' : ''}>${escapeAttr(d.label) || tr('fxTriggerLabelPlaceholder')}</option>`).join('')}</select>
-        <button class="btn btn-icon btn-danger" data-action="remove-fxs-threshold" ${a} data-thi="${thi}" title="${tr('deleteBtn')}">×</button>
+        <button class="btn btn-icon" data-action="remove-fxs-threshold" ${a} data-thi="${thi}" aria-label="${tr('deleteBtn')}"><span class="lp-i lp-i-x" aria-hidden="true"></span></button>
       </div>`;
     }).join('');
     return `
       <div class="list-block" style="margin-top:8px">
         <div class="row">
           <div><label>${tr('labelFieldLabel')}</label><input type="text" data-field="fxSlider" data-fxs-prop="label" ${a} placeholder="${tr('fxSliderLabelPlaceholder')}" value="${escapeAttr(sl.label)}"></div>
-          <button class="btn btn-icon btn-danger" data-action="remove-fx-slider" ${a} title="${tr('removeFxSliderBtn')}" style="align-self:flex-end">×</button>
+          <button class="btn btn-icon" data-action="remove-fx-slider" ${a} aria-label="${tr('removeFxSliderBtn')}" style="align-self:flex-end"><span class="lp-i lp-i-x" aria-hidden="true"></span></button>
         </div>
         <div class="row" style="margin-top:6px">
           <div><label style="font-size:0.85em">${tr('fxSliderDefaultLabel')}</label><input type="number" min="0" max="100" step="1" data-field="fxSlider" data-fxs-prop="defaultValue" ${a} value="${Math.round((sl.defaultValue || 0) * 100)}"></div>
@@ -5827,7 +5824,7 @@ function renderOrgMasterList(masterHost, items, folders, collapsedFolderIds, opt
     group.innerHTML = `
       <div class="org-folder-header">
         ${dragHandleHtml('folder-drag-handle')}
-        <button class="btn btn-icon" data-action="${opts.toggleFolderAction}" data-folder-id="${folder.id}" type="button">${collapsed ? '▸' : '▾'}</button>
+        <button class="btn btn-icon" data-action="${opts.toggleFolderAction}" data-folder-id="${folder.id}" type="button">${collapsed ? '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>'}</button>
         <input type="text" class="org-folder-title" ${opts.folderFieldAttr}="label" data-folder-id="${folder.id}" value="${escapeAttr(folder.label)}" placeholder="${tr(opts.folderFallbackKey)}">
         ${isExample(folder) ? exampleBadgeHtml() : ''}
         ${opts.packFromFolderAction && !isExample(folder) ? `<button type="button" class="btn btn-small org-folder-pack-btn" data-action="${opts.packFromFolderAction}" data-folder-id="${folder.id}" ${flagOpen('pack_from_folder') ? '' : 'disabled'} title="${escapeAttr(tr(flagOpen('pack_from_folder') ? 'packFromFolderHint' : 'packFromFolderLockedHint'))}">${tr('packFromFolderBtn')}</button>` : ''}
@@ -6428,8 +6425,8 @@ function buildTrackSelectorWidget(hostEl, selectedIds, onChange, overridesObj, a
       const row = document.createElement('div');
       row.dataset.dragId = id;
       const headButtons = `
-        <button type="button" class="btn btn-icon" data-sel-action="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''}>↑</button>
-        <button type="button" class="btn btn-icon" data-sel-action="down" data-idx="${idx}" ${idx === selectedIds.length - 1 ? 'disabled' : ''}>↓</button>
+        <button type="button" class="btn btn-icon" data-sel-action="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''}><span class="lp-i lp-i-arrow-up" aria-hidden="true"></span></button>
+        <button type="button" class="btn btn-icon" data-sel-action="down" data-idx="${idx}" ${idx === selectedIds.length - 1 ? 'disabled' : ''}><span class="lp-i lp-i-arrow-down" aria-hidden="true"></span></button>
         <button type="button" class="btn btn-icon btn-danger" data-sel-action="remove" data-idx="${idx}">${tr('removeBtn')}</button>
       `;
       if (!overridesObj) {
@@ -6446,7 +6443,7 @@ function buildTrackSelectorWidget(hostEl, selectedIds, onChange, overridesObj, a
       row.innerHTML = `
         <div style="display:flex; align-items:center; gap:10px;">
           ${dragHandleHtml()}
-          <button type="button" class="btn btn-icon" data-sel-action="toggle-override" data-track-id="${track.id}">${expanded ? '▾' : '▸'}</button>
+          <button type="button" class="btn btn-icon" data-sel-action="toggle-override" data-track-id="${track.id}">${expanded ? '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>'}</button>
           <span style="flex:1">${hasOverride ? '✎ ' : ''}${escapeAttr(track.title) || tr('untitledFallback')}</span>
           ${headButtons}
         </div>
@@ -9943,7 +9940,7 @@ function renderLibrary() {
                   <label>${tr('branchLabelOverrideLabel')}</label>
                   <input type="text" placeholder="${tr('branchLabelOverridePlaceholder')}" data-branch-field="label" data-ti="${ti}" data-si="${si}" data-bi="${bi}" value="${escapeAttr(opt.label)}">
                 </div>
-                <button class="btn btn-icon btn-danger" data-action="remove-branch-option" data-ti="${ti}" data-si="${si}" data-bi="${bi}" title="${tr('removeBranchOptionBtn')}" style="align-self:flex-end">×</button>
+                <button class="btn btn-icon" data-action="remove-branch-option" data-ti="${ti}" data-si="${si}" data-bi="${bi}" aria-label="${tr('removeBranchOptionBtn')}" style="align-self:flex-end"><span class="lp-i lp-i-x" aria-hidden="true"></span></button>
               </div>
               <label class="switch-row" style="margin-top:8px">
                 <input type="checkbox" data-branch-field="hasTransition" data-ti="${ti}" data-si="${si}" data-bi="${bi}" ${opt.transition ? 'checked' : ''}>
@@ -12133,8 +12130,9 @@ function setFeedbackScreenshot(file) {
     name.textContent = compressed.name;
     const removeBtn = document.createElement('button');
     removeBtn.type = 'button';
-    removeBtn.textContent = '×';
-    removeBtn.title = tr('feedbackAttachRemove');
+    removeBtn.className = 'btn-icon sm';
+    removeBtn.innerHTML = '<span class="lp-i lp-i-x" aria-hidden="true"></span>';
+    removeBtn.setAttribute('aria-label', tr('feedbackAttachRemove'));
     removeBtn.addEventListener('click', () => setFeedbackScreenshot(null));
     info.append(name, removeBtn);
   });
@@ -12627,7 +12625,7 @@ document.getElementById('blocksEditorContainer').addEventListener('click', (e) =
     const body = card.querySelector('.block-editor-body');
     const collapsed = body.classList.toggle('collapsed');
     const topToggle = card.querySelector('.block-editor-head [data-action="toggle-collapse"]');
-    if (topToggle) topToggle.textContent = collapsed ? '▸' : '▾';
+    if (topToggle) topToggle.innerHTML = lpCaret(collapsed);
     if (collapsed) collapsedBlockIds.add(id); else collapsedBlockIds.delete(id);
     updateCollapseAllBtn();
   }
@@ -12654,7 +12652,7 @@ document.getElementById('btnToggleCollapseAllBlocks').addEventListener('click', 
     const body = card.querySelector('.block-editor-body');
     body.classList.toggle('collapsed', shouldCollapse);
     const topToggle = card.querySelector('.block-editor-head [data-action="toggle-collapse"]');
-    if (topToggle) topToggle.textContent = shouldCollapse ? '▸' : '▾';
+    if (topToggle) topToggle.innerHTML = lpCaret(shouldCollapse);
     if (shouldCollapse) collapsedBlockIds.add(b.id); else collapsedBlockIds.delete(b.id);
   });
   updateCollapseAllBtn();
@@ -12918,13 +12916,13 @@ function makeCardShell(block) {
       <span class="block-drag-handle" aria-hidden="true" title="${tr('dragHandleTitle')}">
         <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>
       </span>
-      <button class="btn btn-icon btn-toggle-collapse" data-action="toggle-collapse" type="button">${blockCollapsed ? '▸' : '▾'}</button>
+      <button class="btn btn-icon btn-toggle-collapse" data-action="toggle-collapse" type="button">${blockCollapsed ? '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>'}</button>
       <span class="pos"></span>
       <strong>${BLOCK_LABELS[block.type] || block.type}</strong>
       <span class="block-summary"></span>
     </div>
     <div class="block-order-btns">
-      ${canDelete ? `<button class="btn btn-icon btn-danger" data-action="remove-block">×</button>` : ''}
+      ${canDelete ? `<button class="btn btn-icon" data-action="remove-block"><span class="lp-i lp-i-x" aria-hidden="true"></span></button>` : ''}
     </div>
   `;
   const body = document.createElement('div');
@@ -13164,8 +13162,8 @@ function buildPackSelectorWidget(hostEl, selectedIds, onChange, allowExamples) {
       row.className = 'layer-row';
       row.innerHTML = `
         <span style="flex:1">${escapeAttr(pack.title) || tr('untitledFallback')}</span>
-        <button type="button" class="btn btn-icon" data-sel-action="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''}>↑</button>
-        <button type="button" class="btn btn-icon" data-sel-action="down" data-idx="${idx}" ${idx === selectedIds.length - 1 ? 'disabled' : ''}>↓</button>
+        <button type="button" class="btn btn-icon" data-sel-action="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''}><span class="lp-i lp-i-arrow-up" aria-hidden="true"></span></button>
+        <button type="button" class="btn btn-icon" data-sel-action="down" data-idx="${idx}" ${idx === selectedIds.length - 1 ? 'disabled' : ''}><span class="lp-i lp-i-arrow-down" aria-hidden="true"></span></button>
         <button type="button" class="btn btn-icon btn-danger" data-sel-action="remove" data-idx="${idx}">${tr('removeBtn')}</button>
       `;
       hostEl.appendChild(row);
@@ -13236,8 +13234,8 @@ function buildCollectionSelectorWidget(hostEl, selectedIds, onChange) {
       row.className = 'layer-row';
       row.innerHTML = `
         <span style="flex:1">${escapeAttr(collection.title) || tr('untitledFallback')}</span>
-        <button type="button" class="btn btn-icon" data-sel-action="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''}>↑</button>
-        <button type="button" class="btn btn-icon" data-sel-action="down" data-idx="${idx}" ${idx === selectedIds.length - 1 ? 'disabled' : ''}>↓</button>
+        <button type="button" class="btn btn-icon" data-sel-action="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''}><span class="lp-i lp-i-arrow-up" aria-hidden="true"></span></button>
+        <button type="button" class="btn btn-icon" data-sel-action="down" data-idx="${idx}" ${idx === selectedIds.length - 1 ? 'disabled' : ''}><span class="lp-i lp-i-arrow-down" aria-hidden="true"></span></button>
         <button type="button" class="btn btn-icon btn-danger" data-sel-action="remove" data-idx="${idx}">${tr('removeBtn')}</button>
       `;
       hostEl.appendChild(row);
@@ -13309,8 +13307,8 @@ function buildSfxSelectorWidget(hostEl, selectedIds, onChange, allowExamples) {
       row.className = 'layer-row';
       row.innerHTML = `
         <span style="flex:1">${escapeAttr(sfx.title) || tr('sfxFallback', { n: idx + 1 })}</span>
-        <button type="button" class="btn btn-icon" data-sel-action="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''}>↑</button>
-        <button type="button" class="btn btn-icon" data-sel-action="down" data-idx="${idx}" ${idx === selectedIds.length - 1 ? 'disabled' : ''}>↓</button>
+        <button type="button" class="btn btn-icon" data-sel-action="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''}><span class="lp-i lp-i-arrow-up" aria-hidden="true"></span></button>
+        <button type="button" class="btn btn-icon" data-sel-action="down" data-idx="${idx}" ${idx === selectedIds.length - 1 ? 'disabled' : ''}><span class="lp-i lp-i-arrow-down" aria-hidden="true"></span></button>
         <button type="button" class="btn btn-icon btn-danger" data-sel-action="remove" data-idx="${idx}">${tr('removeBtn')}</button>
       `;
       hostEl.appendChild(row);
@@ -13861,7 +13859,7 @@ function appendBlockAppearanceSection(body, block) {
   wrap.innerHTML = `
     <div class="list-block-head" style="margin-bottom:0;cursor:pointer" data-role="appearanceToggleHead">
       <div class="list-block-head-left">
-        <button class="btn btn-icon btn-toggle-collapse" type="button" data-role="appearanceToggleBtn">${expanded ? '▾' : '▸'}</button>
+        <button class="btn btn-icon btn-toggle-collapse" type="button" data-role="appearanceToggleBtn">${expanded ? '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>'}</button>
         <strong data-i18n="blockAppearanceTitle">${tr('blockAppearanceTitle')}</strong>
       </div>
     </div>
@@ -13875,7 +13873,7 @@ function appendBlockAppearanceSection(body, block) {
   const appearanceBody = wrap.querySelector('[data-role="appearanceBody"]');
   const toggle = () => {
     const collapsed = appearanceBody.classList.toggle('collapsed');
-    toggleBtn.textContent = collapsed ? '▸' : '▾';
+    toggleBtn.innerHTML = lpCaret(collapsed);
     if (collapsed) expandedBlockAppearanceIds.delete(block.id); else expandedBlockAppearanceIds.add(block.id);
   };
   wrap.querySelector('[data-role="appearanceToggleHead"]').addEventListener('click', toggle);
@@ -13996,7 +13994,7 @@ function appendElementAppearanceSection(body, block) {
   wrap.innerHTML = `
     <div class="list-block-head" style="margin-bottom:0;cursor:pointer" data-role="elAppearanceToggleHead">
       <div class="list-block-head-left">
-        <button class="btn btn-icon btn-toggle-collapse" type="button" data-role="elAppearanceToggleBtn">${expanded ? '▾' : '▸'}</button>
+        <button class="btn btn-icon btn-toggle-collapse" type="button" data-role="elAppearanceToggleBtn">${expanded ? '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>'}</button>
         <strong>${tr('elementAppearanceTitle')}</strong>
       </div>
     </div>
@@ -14011,7 +14009,7 @@ function appendElementAppearanceSection(body, block) {
   const sectionBody = wrap.querySelector('[data-role="elAppearanceBody"]');
   const toggle = () => {
     const collapsed = sectionBody.classList.toggle('collapsed');
-    toggleBtn.textContent = collapsed ? '▸' : '▾';
+    toggleBtn.innerHTML = lpCaret(collapsed);
     if (collapsed) expandedElementAppearanceIds.delete(block.id); else expandedElementAppearanceIds.add(block.id);
   };
   wrap.querySelector('[data-role="elAppearanceToggleHead"]').addEventListener('click', toggle);
@@ -14291,7 +14289,7 @@ function renderPacks() {
     el.innerHTML = framed ? '<div class="seq-detail-col" data-role="packDetail"></div>' : `
       <div class="list-block-head">
         <div class="list-block-head-left">
-          <button class="btn btn-icon btn-toggle-collapse" data-action="toggle-collapse-pack" data-pi="${pi}" type="button">${packCollapsed ? '▸' : '▾'}</button>
+          <button class="btn btn-icon btn-toggle-collapse" data-action="toggle-collapse-pack" data-pi="${pi}" type="button">${packCollapsed ? '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>'}</button>
           <input type="text" class="seq-header-title" data-pack-field="title" data-pi="${pi}" value="${escapeAttr(pack.title)}" placeholder="${tr('packFallback', { n: pi + 1 })}">
           ${packKindBadge}
           ${isExample(pack) ? exampleBadgeHtml() : ''}
@@ -14588,7 +14586,7 @@ document.getElementById('packsContainer').addEventListener('click', async e => {
     const body = rowEl.querySelector('[data-role="packBody"]');
     const collapsed = body.classList.toggle('collapsed');
     const topToggle = rowEl.querySelector('.list-block-head [data-action="toggle-collapse-pack"]');
-    if (topToggle) topToggle.textContent = collapsed ? '▸' : '▾';
+    if (topToggle) topToggle.innerHTML = lpCaret(collapsed);
     const pi = parseInt(toggleBtn.dataset.pi, 10);
     const packId = packs[pi].id;
     if (collapsed) collapsedPackIds.add(packId); else collapsedPackIds.delete(packId);
@@ -14907,7 +14905,7 @@ function renderCollections() {
     el.innerHTML = framed ? '<div class="seq-detail-col" data-role="collectionDetail"></div>' : `
       <div class="list-block-head">
         <div class="list-block-head-left">
-          <button class="btn btn-icon btn-toggle-collapse" data-action="toggle-collapse-collection" data-ci="${ci}" type="button">${collCollapsed ? '▸' : '▾'}</button>
+          <button class="btn btn-icon btn-toggle-collapse" data-action="toggle-collapse-collection" data-ci="${ci}" type="button">${collCollapsed ? '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>'}</button>
           <input type="text" class="seq-header-title" data-collection-field="title" data-ci="${ci}" value="${escapeAttr(coll.title)}" placeholder="${tr('collectionFallback', { n: ci + 1 })}">
         </div>
         <button class="btn btn-small btn-danger" data-action="remove-collection" data-ci="${ci}">${tr('deleteBtn')}</button>
@@ -15088,7 +15086,7 @@ document.getElementById('collectionsContainer').addEventListener('click', async 
     const body = rowEl.querySelector('[data-role="collectionBody"]');
     const collapsed = body.classList.toggle('collapsed');
     const topToggle = rowEl.querySelector('.list-block-head [data-action="toggle-collapse-collection"]');
-    if (topToggle) topToggle.textContent = collapsed ? '▸' : '▾';
+    if (topToggle) topToggle.innerHTML = lpCaret(collapsed);
     const ci = parseInt(toggleBtn.dataset.ci, 10);
     const collId = collections[ci].id;
     if (collapsed) collapsedCollectionIds.add(collId); else collapsedCollectionIds.delete(collId);
@@ -22607,7 +22605,7 @@ function profileNextQuestion(a, q) {
 }
 function essentialsListHtml(lessons) {
   const done = lessonsDone();
-  return `<div class="profile-essentials">${lessons.map(l => `<button type="button" class="btn btn-small${done[l.id] ? '' : ' btn-primary'}" data-profile-lesson="${escapeAttr(l.id)}" ${(l.soon || !lessonPlayable(l) || (l.needs && !flagOpen(l.needs))) ? 'disabled' : ''}>${done[l.id] ? '✓ ' : ''}${escapeHtml(tr(l.titleKey))}</button>`).join('')}</div>`;
+  return `<div class="profile-essentials">${lessons.map(l => `<button type="button" class="btn btn-small${done[l.id] ? '' : ' btn-primary'}" data-profile-lesson="${escapeAttr(l.id)}" ${(l.soon || !lessonPlayable(l) || (l.needs && !flagOpen(l.needs))) ? 'disabled' : ''}>${done[l.id] ? '<span class="lp-i lp-i-check" aria-hidden="true"></span> ' : ''}${escapeHtml(tr(l.titleKey))}</button>`).join('')}</div>`;
 }
 function profileQuizHtml() {
   const qz = profileQuiz;
@@ -22739,7 +22737,7 @@ function switchEssentialsPath(path) {
  * Entrée « Crédits et licences » du menu du compte (roue dentée) -> fenêtre qui liste les logiciels libres utilisés et leur licence.
  * Visible de tous les comptes (mention de licence : pas une fonctionnalité à griser avant feu vert). La liste est dans le HTML
  * (#creditsModalOverlay, src/backstage/03-ecran-et-scripts.html) ; la mettre à jour quand une bibliothèque est ajoutée ou retirée
- * (vendor/mediabunny, vendor/ffmpeg, scripts servis par vendor/lib/ et vendor/fonts/google/). Textes dans layerpitch-i18n.js (clés credits*).
+ * (vendor/mediabunny, vendor/ffmpeg, vendor/lucide (icônes), scripts servis par vendor/lib/ et vendor/fonts/google/). Textes dans layerpitch-i18n.js (clés credits*).
  */
 (function initCreditsModal() {
   const overlay = document.getElementById('creditsModalOverlay');
@@ -22840,7 +22838,7 @@ function homeToggleCollapse(id) {
 function homeFoldBtn(id) {
   const c = homeIsCollapsed(id);
   const label = tr(c ? 'homeUnfold' : 'homeFold');
-  return `<button class="home-fold" type="button" data-home-fold="${escapeAttr(id)}" aria-expanded="${!c}" title="${escapeAttr(label)}" aria-label="${escapeAttr(label)}">${c ? '▸' : '▾'}</button>`;
+  return `<button class="home-fold" type="button" data-home-fold="${escapeAttr(id)}" aria-expanded="${!c}" title="${escapeAttr(label)}" aria-label="${escapeAttr(label)}">${c ? '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>'}</button>`;
 }
 let homeActivity = { state: 'idle', overview: null, at: 0 };
 let homeArrivalDone = false;
@@ -22956,10 +22954,10 @@ function homeCard(cls, title, body, extra) {
 }
 function homeRemindersHtml() {
   const rows = [];
-  if (homeTourReminderShown()) rows.push(`<div class="home-reminder" data-home-reminder="tour"><span class="home-reminder-ico" aria-hidden="true">◎</span><span class="home-reminder-text">${escapeHtml(tr('homeTourReminder'))}</span><button class="btn btn-small btn-primary" type="button" data-home-act="tour-start">${escapeHtml(tr('homeTourStart'))}</button><button class="home-x" type="button" data-home-act="tour-dismiss" title="${escapeAttr(tr('homeTourDismiss'))}" aria-label="${escapeAttr(tr('homeTourDismiss'))}">×</button></div>`);
+  if (homeTourReminderShown()) rows.push(`<div class="home-reminder" data-home-reminder="tour"><span class="home-reminder-ico" aria-hidden="true">◎</span><span class="home-reminder-text">${escapeHtml(tr('homeTourReminder'))}</span><button class="btn btn-small btn-primary" type="button" data-home-act="tour-start">${escapeHtml(tr('homeTourStart'))}</button><button class="home-x" type="button" data-home-act="tour-dismiss" title="${escapeAttr(tr('homeTourDismiss'))}" aria-label="${escapeAttr(tr('homeTourDismiss'))}"><span class="lp-i lp-i-x" aria-hidden="true"></span></button></div>`);
   // Arrivé par l'invitation à un Projet (12/12, projet.html) : rappel pour y revenir après l'accueil des compositeurs.
   let invited = null; try { invited = JSON.parse(localStorage.getItem('lp_invited_project') || 'null'); } catch (e) { invited = null; }
-  if (invited && invited.id) rows.push(`<div class="home-reminder" data-home-reminder="invited"><span class="home-reminder-ico" aria-hidden="true">◈</span><span class="home-reminder-text">${escapeHtml(tr('homeInvitedProject').replace('{title}', () => invited.title || ''))}</span><a class="btn btn-small btn-primary" href="./projet.html?id=${encodeURIComponent(invited.id)}">${escapeHtml(tr('homeInvitedOpen'))}</a><button class="home-x" type="button" data-home-act="invited-dismiss" title="${escapeAttr(tr('homeTourDismiss'))}" aria-label="${escapeAttr(tr('homeTourDismiss'))}">×</button></div>`);
+  if (invited && invited.id) rows.push(`<div class="home-reminder" data-home-reminder="invited"><span class="home-reminder-ico" aria-hidden="true">◈</span><span class="home-reminder-text">${escapeHtml(tr('homeInvitedProject').replace('{title}', () => invited.title || ''))}</span><a class="btn btn-small btn-primary" href="./projet.html?id=${encodeURIComponent(invited.id)}">${escapeHtml(tr('homeInvitedOpen'))}</a><button class="home-x" type="button" data-home-act="invited-dismiss" title="${escapeAttr(tr('homeTourDismiss'))}" aria-label="${escapeAttr(tr('homeTourDismiss'))}"><span class="lp-i lp-i-x" aria-hidden="true"></span></button></div>`);
   if (homeProfileReminderShown()) rows.push(`<div class="home-reminder" data-home-reminder="profile"><span class="home-reminder-ico" aria-hidden="true">☺</span><span class="home-reminder-text">${escapeHtml(tr('homeProfileReminder'))}</span><button class="btn btn-small btn-primary" type="button" data-home-act="profile-start">${escapeHtml(tr('homeProfileStart'))}</button></div>`);
   return rows.length ? `<div class="home-reminders">${rows.join('')}</div>` : '';
 }
@@ -22968,7 +22966,7 @@ function homeQuestionHtml() {
   const btn = (act, key) => `<button class="btn" type="button" data-home-do="${act}">${escapeHtml(tr(key))}</button>`;
   const learn = learnOk ? `<span class="home-learn-wrap"><button class="btn" type="button" data-home-do="learn" aria-haspopup="true" aria-expanded="${homeLearnOpen}">${escapeHtml(tr('homeDoLearn'))}</button>${homeLearnOpen ? homeLearnHtml() : ''}</span>` : '';
   const albumsOk = !!document.getElementById('navItemAlbums') && !document.getElementById('navItemAlbums').hidden;
-  const sellPop = `<div class="home-learn-pop home-sell-pop" role="dialog" aria-label="${escapeAttr(tr('homeSellTitle'))}"><div class="home-learn-head"><strong>${escapeHtml(tr('homeSellTitle'))}</strong><button class="home-x" type="button" data-home-do="learn-close" aria-label="${escapeAttr(tr('homeLearnClose'))}">×</button></div><button type="button" class="home-sell-opt" data-home-do="sell-packs"><b>${escapeHtml(tr('homeSellPacks'))}</b><small>${escapeHtml(tr('homeSellPacksHint'))}</small></button>${albumsOk ? `<button type="button" class="home-sell-opt" data-home-do="sell-albums"><b>${escapeHtml(tr('homeSellAlbums'))}</b><small>${escapeHtml(tr('homeSellAlbumsHint'))}</small></button>` : ''}</div>`;
+  const sellPop = `<div class="home-learn-pop home-sell-pop" role="dialog" aria-label="${escapeAttr(tr('homeSellTitle'))}"><div class="home-learn-head"><strong>${escapeHtml(tr('homeSellTitle'))}</strong><button class="home-x" type="button" data-home-do="learn-close" aria-label="${escapeAttr(tr('homeLearnClose'))}"><span class="lp-i lp-i-x" aria-hidden="true"></span></button></div><button type="button" class="home-sell-opt" data-home-do="sell-packs"><b>${escapeHtml(tr('homeSellPacks'))}</b><small>${escapeHtml(tr('homeSellPacksHint'))}</small></button>${albumsOk ? `<button type="button" class="home-sell-opt" data-home-do="sell-albums"><b>${escapeHtml(tr('homeSellAlbums'))}</b><small>${escapeHtml(tr('homeSellAlbumsHint'))}</small></button>` : ''}</div>`;
   const sell = `<span class="home-learn-wrap"><button class="btn" type="button" data-home-do="sell" aria-haspopup="true" aria-expanded="${homeSellOpen}">${escapeHtml(tr('homeDoSell'))}</button>${homeSellOpen ? sellPop : ''}</span>`;
   return `<section class="home-question${homeIsCollapsed('home-question') ? ' is-collapsed' : ''}"><div class="home-card-head"><h2>${escapeHtml(tr('homeQuestion'))}</h2>${homeFoldBtn('home-question')}</div><div class="home-card-body"><div class="home-choices">${btn('import', 'homeDoImport')}${btn('sfx', 'homeDoSfx')}${btn('video', 'homeDoVideo')}${btn('share', 'homeDoShare')}${btn('team', 'homeDoTeam')}${sell}${btn('tour', 'homeDoTour')}${learn}</div></div></section>`;
 }
@@ -22980,9 +22978,9 @@ function homeLearnHtml() {
     const todo = ls.find(l => !done[l.id]);
     const count = ls.length === 1 ? tr('homeNeedLessons1') : tr('homeNeedLessons', { n: ls.length });
     return `<div class="home-need"><div class="home-need-head"><div class="home-need-text"><b>${escapeHtml(tr(n.key))}</b><small>${escapeHtml(count)}</small></div>${todo ? `<button class="btn btn-small btn-primary" type="button" data-home-lesson="${escapeAttr(todo.id)}">${escapeHtml(tr('homeNeedStart'))}</button>` : `<span class="home-need-done">✓ ${escapeHtml(tr('homeNeedDone'))}</span>`}</div>
-      <div class="home-need-lessons">${ls.map(l => `<button type="button" class="home-need-lesson${done[l.id] ? ' is-done' : ''}" data-home-lesson="${escapeAttr(l.id)}">${done[l.id] ? '✓ ' : ''}${escapeHtml(tr(l.titleKey))}</button>`).join('')}</div></div>`;
+      <div class="home-need-lessons">${ls.map(l => `<button type="button" class="home-need-lesson${done[l.id] ? ' is-done' : ''}" data-home-lesson="${escapeAttr(l.id)}">${done[l.id] ? '<span class="lp-i lp-i-check" aria-hidden="true"></span> ' : ''}${escapeHtml(tr(l.titleKey))}</button>`).join('')}</div></div>`;
   }).join('');
-  return `<div class="home-learn-pop" role="dialog" aria-label="${escapeAttr(tr('homeLearnTitle'))}"><div class="home-learn-head"><strong>${escapeHtml(tr('homeLearnTitle'))}</strong><button class="home-x" type="button" data-home-do="learn-close" aria-label="${escapeAttr(tr('homeLearnClose'))}">×</button></div>${rows}</div>`;
+  return `<div class="home-learn-pop" role="dialog" aria-label="${escapeAttr(tr('homeLearnTitle'))}"><div class="home-learn-head"><strong>${escapeHtml(tr('homeLearnTitle'))}</strong><button class="home-x" type="button" data-home-do="learn-close" aria-label="${escapeAttr(tr('homeLearnClose'))}"><span class="lp-i lp-i-x" aria-hidden="true"></span></button></div>${rows}</div>`;
 }
 function homeMailHtml() {
   const items = homeInboxItems || [];
@@ -23016,7 +23014,7 @@ function homeEssentialsHtml() {
   const lessons = myEssentialLessons();
   const done = lessonsDone();
   const n = lessons.filter(l => done[l.id]).length;
-  const rows = lessons.map(l => `<button type="button" class="home-essential${done[l.id] ? ' is-done' : ''}" data-home-lesson="${escapeAttr(l.id)}" ${(l.soon || !lessonPlayable(l) || (l.needs && !flagOpen(l.needs))) ? 'disabled' : ''}><span class="home-tick">${done[l.id] ? '✓' : ''}</span>${escapeHtml(tr(l.titleKey))}</button>`).join('');
+  const rows = lessons.map(l => `<button type="button" class="home-essential${done[l.id] ? ' is-done' : ''}" data-home-lesson="${escapeAttr(l.id)}" ${(l.soon || !lessonPlayable(l) || (l.needs && !flagOpen(l.needs))) ? 'disabled' : ''}><span class="home-tick">${done[l.id] ? '<span class="lp-i lp-i-check" aria-hidden="true"></span>' : ''}</span>${escapeHtml(tr(l.titleKey))}</button>`).join('');
   return homeCard('home-essentials', tr('homeEssentialsTitle'), `${rows}<div class="home-bar"><i style="width:${lessons.length ? Math.round(100 * n / lessons.length) : 0}%"></i></div><div class="home-progress">${escapeHtml(tr('homeEssentialsProgress', { done: n, total: lessons.length }))} · <button class="home-link" type="button" data-home-do="all-tutorials">${escapeHtml(tr('homeEssentialsAll'))}</button></div>`);
 }
 function homeActivityHtml() {
@@ -23054,7 +23052,7 @@ function homeCardOn(id) { return !((homePrefs && homePrefs.home_cards_hidden) ||
 function homeQuickHtml() {
   const dark = window.LayerPitchAppearance && window.LayerPitchAppearance.getTheme() === 'dark';
   const helpOn = !(homePrefs && homePrefs.help_off);
-  const theme = window.LayerPitchAppearance ? `<div class="home-quick-row"><span>${escapeHtml(tr('homeQuickTheme'))}</span><span class="home-seg"><button type="button" data-home-theme="light" class="${dark ? '' : 'on'}">${escapeHtml(tr('homeThemeLight'))}</button><button type="button" data-home-theme="dark" class="${dark ? 'on' : ''}">${escapeHtml(tr('homeThemeDark'))}</button></span></div>` : '';
+  const theme = window.LayerPitchAppearance ? `<div class="home-quick-row"><span>${escapeHtml(tr('homeQuickTheme'))}</span><span class="home-seg"><button type="button" data-home-theme="light" class="${dark ? '' : 'on'}"><span class="lp-i lp-i-sun" aria-hidden="true"></span> ${escapeHtml(tr('homeThemeLight'))}</button><button type="button" data-home-theme="dark" class="${dark ? 'on' : ''}"><span class="lp-i lp-i-moon" aria-hidden="true"></span> ${escapeHtml(tr('homeThemeDark'))}</button></span></div>` : '';
   // Interface simple / avancée (14/11, feu vert simple_advanced_ui) : même gabarit que Jour / Nuit.
   const uiAdv = !!(homePrefs && homePrefs.ui_advanced);
   const uiLevel = flagOpen('simple_advanced_ui') && !isTutoMode() ? `<div class="home-quick-row"><span><b>${escapeHtml(tr('uiLevelTitle'))}</b><small>${escapeHtml(tr('uiLevelHint'))}</small></span><span class="home-seg"><button type="button" data-home-ui="simple" class="${uiAdv ? '' : 'on'}">${escapeHtml(tr('uiLevelSimple'))}</button><button type="button" data-home-ui="advanced" class="${uiAdv ? 'on' : ''}">${escapeHtml(tr('uiLevelAdvanced'))}</button></span></div>` : '';

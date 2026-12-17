@@ -8,8 +8,10 @@
 <base href="/">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="atelierPageTitle">LayerPitch — Atelier vidéo</title>
-<link rel="stylesheet" href="player.css?v=1797514117937">
-<link rel="stylesheet" href="layerpitch-guide.css?v=1797514117937">
+<link rel="stylesheet" href="player.css?v=1797514838396">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1797514838396">
+<link rel="stylesheet" href="layerpitch-buttons.css?v=1797514838396">
+<link rel="stylesheet" href="layerpitch-icons.css?v=1797514838396">
 <style>
   @import url('vendor/fonts/google/ui.css');
 
@@ -71,7 +73,7 @@
   }
   .share-btn:hover { color: var(--accent); border-color: var(--accent); }
   .share-btn:active { transform: scale(0.94); }
-  .share-btn svg { width: 18px; height: 18px; }
+  .share-btn svg, .share-btn .lp-i { width: 18px; height: 18px; }
   .share-btn.copied { color: #2a7; border-color: #2a7; }
   /* Bouton "Intégrer" public (data.embedAllowed) : même style que .share-btn, juste à sa gauche --
      seulement visible si le compositeur a explicitement autorisé les visiteurs à générer eux-mêmes un
@@ -85,7 +87,7 @@
   #publicEmbedModal .sub { font-size: 12px; color: var(--text-dim); margin-bottom: 12px; }
   #publicEmbedModal textarea { width: 100%; box-sizing: border-box; min-height: 100px; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; font-family: 'JetBrains Mono', monospace; resize: vertical; background: var(--bg); color: var(--text); }
   #publicEmbedModal .actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 12px; }
-  #publicEmbedModal .actions button { padding: 8px 16px; border-radius: 4px; border: 1px solid var(--border); background: transparent; color: var(--text); font-size: 12px; cursor: pointer; font-family: inherit; }
+  #publicEmbedModal .actions button { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--text); font-size: 12px; cursor: pointer; font-family: inherit; }
   #publicEmbedModal .actions button:hover { border-color: var(--accent); color: var(--accent); }
   #publicEmbedCopyStatus { font-size: 11px; color: #2a7; margin-right: auto; opacity: 0; transition: opacity 0.2s; }
   #publicEmbedCopyStatus.visible { opacity: 1; }
@@ -97,7 +99,7 @@
 
   .buy-section { margin-top: 56px; text-align: center; padding: 32px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-card); }
   .buy-btn {
-    display: inline-block; padding: 14px 32px; border-radius: 6px; background: var(--accent); color: #fff;
+    display: inline-block; padding: 14px 32px; border-radius: 999px; background: var(--accent); color: #fff;
     font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase;
     text-decoration: none; border: none; cursor: pointer;
   }
@@ -125,7 +127,7 @@
 
   /* Mode Test Gameplay : bouton déclencheur + boîte de dialogue pour coller une URL vidéo */
   .video-test-trigger-btn {
-    display: block; margin: 0 auto 28px; padding: 12px 24px; border-radius: 6px; border: 1px solid var(--accent);
+    display: block; margin: 0 auto 28px; padding: 12px 24px; border-radius: 999px; border: 1px solid var(--accent);
     background: transparent; color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 12px;
     letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer;
   }
@@ -155,7 +157,7 @@
   .video-capture-library-status { font-size: 12px; color: var(--text-dim); min-height: 16px; }
   .video-test-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
   .video-test-btn-secondary, .video-test-btn-primary {
-    padding: 9px 18px; border-radius: 6px; font-family: 'JetBrains Mono', monospace; font-size: 11.5px;
+    padding: 9px 18px; border-radius: 999px; font-family: 'JetBrains Mono', monospace; font-size: 11.5px;
     letter-spacing: 0.03em; cursor: pointer; border: 1px solid var(--border);
   }
   .video-test-btn-secondary { background: transparent; color: var(--text-dim); }
@@ -170,7 +172,7 @@
   .video-test-panel-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; background: #1a1a1a; }
   .video-test-panel-title { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.04em; text-transform: uppercase; color: #ccc; }
   .video-test-panel-actions { display: flex; gap: 6px; }
-  .video-test-panel-btn { width: 26px; height: 26px; border-radius: 5px; border: 1px solid #3a3a3a; background: #222; color: #ccc; cursor: pointer; font-size: 13px; line-height: 1; display: flex; align-items: center; justify-content: center; }
+  .video-test-panel-btn { width: 26px; height: 26px; border-radius: 999px; border: 1px solid #3a3a3a; background: #222; color: #ccc; cursor: pointer; font-size: 13px; line-height: 1; display: flex; align-items: center; justify-content: center; }
   .video-test-panel-btn:hover { border-color: #666; color: #fff; }
   .video-test-panel-frame-wrap { position: relative; width: 100%; aspect-ratio: 16/9; background: #000; }
   .video-test-panel-frame-wrap iframe, .video-test-panel-frame-wrap video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
@@ -179,7 +181,7 @@
      lien YouTube/Vimeo (impossible d'en extraire les images pour l'export final), et enregistrement
      horodaté des interactions du lecteur pendant la lecture -- voir video-engine-prototype/. */
   .video-capture-trigger-btn {
-    display: block; margin: 0 auto 12px; padding: 12px 24px; border-radius: 6px; border: 1px dashed var(--text-dim);
+    display: block; margin: 0 auto 12px; padding: 12px 24px; border-radius: 999px; border: 1px dashed var(--text-dim);
     background: transparent; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; font-size: 12px;
     letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer;
   }
@@ -194,7 +196,7 @@
     font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #ccc; flex-wrap: wrap;
   }
   .video-capture-record-btn {
-    display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 5px;
+    display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
     border: 1px solid #3a3a3a; background: #222; color: #eee; cursor: pointer; font-size: 11px;
   }
   .video-capture-record-btn .dot { width: 9px; height: 9px; border-radius: 50%; background: #e74c3c; }
@@ -203,7 +205,7 @@
   @keyframes video-capture-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
   .video-capture-count { flex: 1; }
   .video-capture-download-btn {
-    padding: 6px 12px; border-radius: 5px; border: 1px solid #3a3a3a; background: #222; color: #ccc;
+    padding: 6px 12px; border-radius: 999px; border: 1px solid #3a3a3a; background: #222; color: #ccc;
     cursor: pointer; font-size: 11px;
   }
   .video-capture-download-btn:disabled { opacity: 0.4; cursor: default; }
@@ -305,7 +307,7 @@
   .vct-snap-guide { display: none; position: absolute; top: 0; bottom: 0; width: 1px; background: #2f80c0; box-shadow: 0 0 4px #2f80c0; pointer-events: none; z-index: 13; }
   /* Zoom de la frise (06/11) : la frise défile à l'horizontale, les noms de pistes restent collés à gauche. */
   .vct-zoombar { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
-  .vct-zoom-btn { font: inherit; font-size: 11px; min-width: 24px; padding: 2px 7px; border-radius: 4px; border: 1px solid #3a3a3a; background: #222; color: #ccc; cursor: pointer; }
+  .vct-zoom-btn { font: inherit; font-size: 11px; min-width: 24px; padding: 2px 7px; border-radius: 999px; border: 1px solid #3a3a3a; background: #222; color: #ccc; cursor: pointer; }
   .vct-zoom-btn:hover { border-color: var(--accent); color: #fff; }
   .vct-zoom-val { min-width: 34px; text-align: center; color: #9ab; font-size: 10px; }
   .vct-scroll { overflow-x: auto; overflow-y: hidden; }
@@ -423,11 +425,6 @@
   .cookie-text { font-size: 13px; line-height: 1.6; color: var(--text-dim); margin: 0; }
   .cookie-text a { color: var(--text); }
   .cookie-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-  .cookie-btn { font-family: 'Inter', sans-serif; font-size: 13.5px; font-weight: 600; padding: 10px 20px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; flex: 1; min-width: 140px; }
-  .cookie-btn.accept { background: var(--accent); color: #fff; }
-  .cookie-btn.accept:hover { opacity: 0.9; }
-  .cookie-btn.refuse { background: transparent; color: var(--text); border-color: var(--border); }
-  .cookie-btn.refuse:hover { border-color: var(--text-dimmer); }
   .cookie-detail-toggle { align-self: flex-start; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-dimmer); background: none; border: none; cursor: pointer; padding: 0; text-decoration: underline; }
   .cookie-detail { font-size: 12.5px; color: var(--text-dim); line-height: 1.6; border-top: 1px solid var(--border); padding-top: 12px; }
   .cookie-detail[hidden] { display: none; }
@@ -455,12 +452,12 @@
   body.atelier-embedded { padding-top: 16px; }
   /* Montage pas enregistré (audit robustesse I4) : bandeau rouge bien visible, quelle que soit l'étape affichée. */
   .atelier-unsaved { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 10000; display: flex; gap: 12px; align-items: center; justify-content: center; flex-wrap: wrap; padding: 12px 16px; border-radius: 8px; background: #b3261e; color: #fff; font-size: 13.5px; font-weight: 600; box-shadow: 0 4px 18px rgba(0,0,0,0.35); }
-  .atelier-unsaved button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid #fff; background: transparent; color: #fff; cursor: pointer; }
+  .atelier-unsaved button { font: inherit; padding: 6px 12px; border-radius: 999px; border: 1px solid #fff; background: transparent; color: #fff; cursor: pointer; }
   /* « Choisir la vidéo » : l'action principale de l'atelier (sur la page pack, c'était un bouton discret réservé au compositeur). */
   #content .video-capture-trigger-btn { margin: 0 0 24px; border: 1px solid var(--accent); background: var(--accent); color: #fff; }
   #content .video-capture-trigger-btn:hover { opacity: 0.9; color: #fff; }
   /* Boutons des bulles du tutoriel (layerpitch-guide.css s'appuie sur les .btn de la page qui l'accueille, absents ici). */
-  .tour-card .btn { font: inherit; font-size: 12px; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border); background: transparent; color: var(--text); cursor: pointer; }
+  .tour-card .btn { font: inherit; font-size: 12px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--text); cursor: pointer; }
   .tour-card .btn:hover { border-color: var(--accent); color: var(--accent); }
   .tour-card .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
   .tour-card .btn-primary:hover { opacity: 0.9; color: #fff; }
@@ -504,7 +501,7 @@
   }
   /* Plein écran de l'atelier (05/11). */
   .atelier-title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .atelier-fullscreen-btn { font: inherit; font-size: 12px; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border); background: transparent; color: var(--text); cursor: pointer; white-space: nowrap; }
+  .atelier-fullscreen-btn { font: inherit; font-size: 12px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--text); cursor: pointer; white-space: nowrap; }
   .atelier-fullscreen-btn:hover { border-color: var(--accent); color: var(--accent); }
   .atelier-fullscreen-btn[hidden] { display: none; }
   html:fullscreen, html:fullscreen body { background: var(--bg, #fff); overflow-y: auto; }
@@ -584,7 +581,7 @@
   .atelier-cover-none { opacity: .7; }
   .atelier-cover-status { opacity: .85; }
   .atelier-stepbar { display: flex; gap: 6px; padding: 8px 10px; background: #141414; }
-  .atelier-stepbar-btn { flex: 1; padding: 8px 6px; border-radius: 8px; border: 1px solid #3a3a3a; background: #1c1c1c; color: #999; cursor: pointer; font-size: 12px; font-family: inherit; }
+  .atelier-stepbar-btn { flex: 1; padding: 8px 6px; border-radius: 999px; border: 1px solid #3a3a3a; background: #1c1c1c; color: #999; cursor: pointer; font-size: 12px; font-family: inherit; }
   .atelier-stepbar-btn .n { display: inline-block; width: 16px; height: 16px; line-height: 16px; border-radius: 50%; background: #2a2a2a; margin-right: 6px; font-size: 10px; }
   .atelier-stepbar-btn.done { color: #ccc; }
   .atelier-stepbar-btn.on { background: #17324a; border-color: #2f80c0; color: #dbe9f5; }
@@ -620,7 +617,7 @@
   /* En-tête de piste à la Logic (13/11, admin) : nom qui s'abrège, commandes toujours visibles, colonne redimensionnable, menu clic droit. */
   .vct-lane-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .vct-ctl { display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; flex-shrink: 0; }
-  .vct-cbtn { border: 1px solid #444; background: #262626; color: #b5b5b5; border-radius: 4px; min-width: 22px; padding: 0 5px; font-size: 12px; line-height: 20px; cursor: pointer; text-transform: none; letter-spacing: 0; }
+  .vct-cbtn { border: 1px solid #444; background: #262626; color: #b5b5b5; border-radius: 999px; min-width: 22px; padding: 0 5px; font-size: 12px; line-height: 20px; cursor: pointer; text-transform: none; letter-spacing: 0; }
   .vct-cbtn:hover { color: #fff; border-color: #666; }
   .vct-cm.on { background: #2f80c0; border-color: #2f80c0; color: #fff; }
   .vct-cs.on { background: #d8a82a; border-color: #d8a82a; color: #1a1a1a; }
@@ -659,7 +656,7 @@ body.lp-ui-simple [data-adv], body.lp-ui-simple .vct-track-group-head { display:
   <div class="atelier-head">
     <div class="atelier-title-row">
       <h1 class="atelier-title" data-i18n="atelierTitle">Atelier vidéo</h1>
-      <button type="button" class="atelier-fullscreen-btn atelier-fullscreen-toggle" data-with-text="1">⛶ Plein écran</button>
+      <button type="button" class="atelier-fullscreen-btn atelier-fullscreen-toggle" data-with-text="1"><span class="lp-i lp-i-maximize-2" aria-hidden="true"></span> Plein écran</button>
     </div>
     <p class="atelier-intro" data-i18n="atelierIntro">Pose la musique adaptative d'un pack sur une vidéo : choisis le pack, puis la vidéo, et joue les morceaux pendant qu'elle défile. Tu peux ensuite retoucher la prise, l'enregistrer, en faire des versions avec d'autres musiques et la mettre à jour partout où elle est montrée.</p>
     <div class="atelier-pack-row" id="atelierPackRow" hidden>
@@ -697,22 +694,22 @@ body.lp-ui-simple [data-adv], body.lp-ui-simple .vct-track-group-head { display:
   </div>
 </dialog>
 
-<script defer src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797514117937" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-i18n.js?v=1797514117937"></script>
-<script src="layerpitch-help.js?v=1797514117937"></script>
-<script src="layerpitch-help-engine.js?v=1797514117937"></script>
-<script src="layerpitch-notify.js?v=1797514117937"></script>
-<script src="layerpitch-image-resize.js?v=1797514117937"></script>
-<script src="layerpitch-version-check.js?v=1797514117937"></script>
-<script src="public-page.js?v=1797514117937"></script>
-<script src="player.js?v=1797514117937"></script>
-<script src="capture-plan.js?v=1797514117937"></script>
-<script src="capture-render.js?v=1797514117937"></script>
-<script src="capture-retarget.js?v=1797514117937"></script>
-<script src="layerpitch-av-sync.js?v=1797514117937"></script>
-<script src="capture-versioning.js?v=1797514117937"></script>
-<script src="layerpitch-guide.js?v=1797514117937"></script>
-<script src="atelier-lecons.js?v=1797514117937"></script>
+<script defer src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797514838396" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
+<script src="layerpitch-i18n.js?v=1797514838396"></script>
+<script src="layerpitch-help.js?v=1797514838396"></script>
+<script src="layerpitch-help-engine.js?v=1797514838396"></script>
+<script src="layerpitch-notify.js?v=1797514838396"></script>
+<script src="layerpitch-image-resize.js?v=1797514838396"></script>
+<script src="layerpitch-version-check.js?v=1797514838396"></script>
+<script src="public-page.js?v=1797514838396"></script>
+<script src="player.js?v=1797514838396"></script>
+<script src="capture-plan.js?v=1797514838396"></script>
+<script src="capture-render.js?v=1797514838396"></script>
+<script src="capture-retarget.js?v=1797514838396"></script>
+<script src="layerpitch-av-sync.js?v=1797514838396"></script>
+<script src="capture-versioning.js?v=1797514838396"></script>
+<script src="layerpitch-guide.js?v=1797514838396"></script>
+<script src="atelier-lecons.js?v=1797514838396"></script>
 <script>
 const { escapeHtml, linkify, renderTracksBlock, setupContrastToggle, setupNightModeToggle, section } = window.LayerPlayerCore;
 
@@ -939,6 +936,11 @@ const DEFAULT_SEPARATOR = { visible: false, color: '#E4E1DA', thickness: 1 };
 // visiteur. 'fr' par défaut si le pack est ouvert directement (lien ancien, accès direct sans AdReel).
 const pageLang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'fr';
 function currentLang() { return pageLang; }
+// Bouton = icône Lucide + libellé (lot 3, 16/12 ; styles layerpitch-icons.css). Le libellé reste du texte (pas d'injection HTML).
+function lpIconLabel(btn, icon, label) {
+  const i = document.createElement('span'); i.className = 'lp-i lp-i-' + icon; i.setAttribute('aria-hidden', 'true');
+  btn.replaceChildren(i, document.createTextNode(' ' + label));
+}
 // Intégration externe (?embed=1, généré par le backstage — bouton "Code d'intégration") : ce pack
 // tourne dans une iframe sur le site d'un tiers, pas sur layerpitch.com -- le lien "← Retour" n'a
 // alors plus aucun sens (l'auditeur n'est jamais passé par le site du compositeur), remplacé par un
@@ -1351,7 +1353,7 @@ function renderCaptureTimeline(container, events, editable, onChange, laneOverri
     const isSfx = key.indexOf('sfx:') === 0;
     if (!(editable && (key.indexOf('track:') === 0 || (isSfx && adminHdr)))) return ''; // un Sfx n'a ses commandes que dans l'en-tête avancé (admin)
     const id = isSfx ? key : key.slice(6); // un Sfx garde son préfixe « sfx: » : c'est sa clé de mix et de retrait
-    if (!adminHdr) return `<button type="button" class="vct-track-remove" data-remove-track="${escH(id)}" title="${escH(tr('captureTrackRemoveTitle'))}" aria-label="${escH(tr('captureTrackRemoveTitle'))}">✕</button>`;
+    if (!adminHdr) return `<button type="button" class="vct-track-remove" data-remove-track="${escH(id)}" title="${escH(tr('captureTrackRemoveTitle'))}" aria-label="${escH(tr('captureTrackRemoveTitle'))}"><span class="lp-i lp-i-x" aria-hidden="true"></span></button>`;
     const m = mixMap[id] || {};
     const b = (cls, attr, label, title, on) => `<button type="button" class="vct-cbtn ${cls}${on ? ' on' : ''}" ${attr}="${escH(id)}" title="${escH(title)}" aria-label="${escH(title)}" aria-pressed="${on ? 'true' : 'false'}">${label}</button>`;
     return `<span class="vct-ctl">`
@@ -1359,7 +1361,7 @@ function renderCaptureTimeline(container, events, editable, onChange, laneOverri
       + (comps.s ? b('vct-cs', 'data-mix-s', 'S', tr('captureMixSolo'), !!m.solo) : '')
       + (comps.vol ? `<input type="range" class="vct-vol" data-mix-v="${escH(id)}" min="0" max="100" value="${Math.round((m.vol == null ? 1 : m.vol) * 100)}" title="${escH(tr('captureMixVolume'))}" aria-label="${escH(tr('captureMixVolume'))}">` : '')
       + (comps.replace && window.LayerCaptureRetarget ? `<button type="button" class="vct-cbtn" data-replace-track="${escH(id)}" title="${escH(tr('captureTrackReplaceTitle'))}" aria-label="${escH(tr('captureTrackReplaceTitle'))}">⇄</button>` : '')
-      + (comps.remove ? `<button type="button" class="vct-cbtn vct-cx" data-remove-track="${escH(id)}" title="${escH(tr('captureTrackRemoveTitle'))}" aria-label="${escH(tr('captureTrackRemoveTitle'))}">✕</button>` : '')
+      + (comps.remove ? `<button type="button" class="vct-cbtn vct-cx" data-remove-track="${escH(id)}" title="${escH(tr('captureTrackRemoveTitle'))}" aria-label="${escH(tr('captureTrackRemoveTitle'))}"><span class="lp-i lp-i-x" aria-hidden="true"></span></button>` : '')
       + `</span>`;
   };
   const nameHtml = label => adminHdr ? `<span class="vct-lane-name">${escH(label)}</span>` : escH(label);
@@ -1899,7 +1901,7 @@ function renderCaptureTimeline(container, events, editable, onChange, laneOverri
     doc.querySelectorAll('.vct-ctx').forEach(m => m.remove());
     const menu = doc.createElement('div');
     menu.className = 'vct-ctx';
-    const item = (act, label, checked) => `<button type="button" class="vct-ctx-item" data-act="${act}">${checked == null ? '' : `<span class="vct-ctx-check">${checked ? '✓' : ''}</span>`}${escH(label)}</button>`;
+    const item = (act, label, checked) => `<button type="button" class="vct-ctx-item" data-act="${act}">${checked == null ? '' : `<span class="vct-ctx-check">${checked ? '<span class="lp-i lp-i-check" aria-hidden="true"></span>' : ''}</span>`}${escH(label)}</button>`;
     menu.innerHTML = (window.LayerCaptureRetarget ? item('replace', tr('captureCtxReplace')) : '') + item('remove', tr('captureCtxRemove'))
       + `<div class="vct-ctx-sep"></div><div class="vct-ctx-title">${escH(tr('captureCtxComponents'))}</div>`
       + item('c:m', tr('captureMixMute') + ' (M)', comps.m) + item('c:s', tr('captureMixSolo') + ' (S)', comps.s)
@@ -2057,7 +2059,7 @@ function renderCaptureTimeline(container, events, editable, onChange, laneOverri
       <span class="vct-detail-label">${tr('captureMarkerLabel')}</span>
       <input type="text" class="video-capture-marker-name" maxlength="60" value="${window.LayerPlayerCore.escapeHtml(m.label || '')}" title="${tr('captureMarkerNameTitle')}">
       <input type="number" step="0.1" min="0" value="${m.t.toFixed(2)}" class="video-capture-event-time" title="${tr('captureTimeInputTitle')}">
-      <button type="button" class="video-capture-event-del" title="${tr('captureMarkerDelete')}" aria-label="${tr('captureMarkerDelete')}">✕</button>
+      <button type="button" class="video-capture-event-del" title="${tr('captureMarkerDelete')}" aria-label="${tr('captureMarkerDelete')}"><span class="lp-i lp-i-x" aria-hidden="true"></span></button>
     `;
     const nameInput = detailEl.querySelector('.video-capture-marker-name');
     nameInput.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); nameInput.blur(); } });
@@ -2293,7 +2295,7 @@ function renderCaptureTimeline(container, events, editable, onChange, laneOverri
       ${e.name === 'head_turn' ? `<input type="number" step="1" min="-180" max="180" value="${Math.round(e.detail.yaw)}" class="video-capture-event-yaw" title="${tr('captureYawInputTitle')}">` : ''}
       ${e.name === 'fx_slider' ? `<input type="number" step="1" min="0" max="100" value="${Math.round(e.detail.value * 100)}" class="video-capture-event-slidervalue" title="${tr('captureSliderValueTitle')}">` : ''}
       ${isSfx ? `<label class="video-capture-duck-label" data-adv title="${tr('captureDuckHint')}"><input type="checkbox" class="video-capture-event-duck" ${duckChecked ? 'checked' : ''}> Duck</label>` : ''}
-      <button type="button" class="video-capture-event-del" title="${tr('captureDeleteBtn')}" aria-label="${tr('captureDeleteBtn')}">✕</button>
+      <button type="button" class="video-capture-event-del" title="${tr('captureDeleteBtn')}" aria-label="${tr('captureDeleteBtn')}"><span class="lp-i lp-i-x" aria-hidden="true"></span></button>
     `;
     detailEl.querySelector('.video-capture-event-time').addEventListener('change', (ev) => {
       const v = parseFloat(ev.target.value);
@@ -3256,7 +3258,9 @@ function syncAtelierFullscreenButtons() {
   document.querySelectorAll('.atelier-fullscreen-toggle').forEach(b => {
     const label = tr(on ? 'atelierFullscreenExitBtn' : 'atelierFullscreenBtn');
     b.title = label; b.setAttribute('aria-label', label);
-    if (b.dataset.withText) b.textContent = (on ? '✕ ' : '⛶ ') + label;
+    // Icône Lucide (lot 3) : « réduire » en plein écran, « agrandir » sinon ; le libellé reste du texte (textContent, pas d'injection).
+    const icon = document.createElement('span'); icon.className = 'lp-i lp-i-' + (on ? 'minimize-2' : 'maximize-2'); icon.setAttribute('aria-hidden', 'true');
+    if (b.dataset.withText) b.replaceChildren(icon, document.createTextNode(' ' + label)); else b.replaceChildren(icon);
   });
 }
 function wireAtelierFullscreenButtons(root) {
@@ -3388,9 +3392,9 @@ function openCapturePanel(file, opts) {
         </span>
         ${window.__lpCaptureIsAdmin ? `<button type="button" class="video-test-panel-btn" id="atelierRefreshBtn" title="${tr('atelierRefreshTitle')}" aria-label="${tr('atelierRefreshTitle')}">↻</button>` : ''}
         <button type="button" class="video-test-panel-btn" data-adv data-help="atelier_hideImage" id="videoCaptureHideImageBtn" title="${tr('captureHideImageBtn')}" aria-label="${tr('captureHideImageBtn')}">▭</button>
-        <button type="button" class="video-test-panel-btn atelier-fullscreen-toggle" data-help="atelier_fullscreen" title="${tr('atelierFullscreenBtn')}" aria-label="${tr('atelierFullscreenBtn')}">⛶</button>
+        <button type="button" class="video-test-panel-btn atelier-fullscreen-toggle" data-help="atelier_fullscreen" title="${tr('atelierFullscreenBtn')}" aria-label="${tr('atelierFullscreenBtn')}"><span class="lp-i lp-i-maximize-2" aria-hidden="true"></span></button>
         <button type="button" class="video-test-panel-btn" data-help="atelier_detach" id="videoCaptureDetachBtn" title="${tr('detachBtn')}" aria-label="${tr('detachBtn')}">⤢</button>
-        <button type="button" class="video-test-panel-btn" id="videoCaptureCloseBtn" title="${tr('closeBtn')}" aria-label="${tr('closeBtn')}">✕</button>
+        <button type="button" class="video-test-panel-btn" id="videoCaptureCloseBtn" title="${tr('closeBtn')}" aria-label="${tr('closeBtn')}"><span class="lp-i lp-i-x" aria-hidden="true"></span></button>
       </div>
     </div>
     ${stepsV2 ? `<div class="atelier-stepbar" id="atelierStepBar" role="tablist">
@@ -3403,7 +3407,7 @@ function openCapturePanel(file, opts) {
     <div class="video-capture-image-hidden-note" id="videoCaptureImageHiddenNote">${tr('captureImageHiddenNote')} <button type="button" class="video-capture-download-btn" id="videoCaptureShowImageBtn">${tr('captureShowImageBtn')}</button></div>
     <div class="video-capture-bar video-step-montage">
       <button type="button" class="video-capture-record-btn" data-help="atelier_record" id="videoCaptureRecordBtn"><span class="dot"></span><span id="videoCaptureRecordLabel">${tr('captureStartBtn')}</span></button>
-      <button type="button" class="video-capture-download-btn" data-help="atelier_listen" id="videoCaptureListenBtn" disabled title="${tr('captureListenHelp')}">${tr('captureListenBtn')}</button>
+      <button type="button" class="video-capture-download-btn" data-help="atelier_listen" id="videoCaptureListenBtn" disabled title="${tr('captureListenHelp')}"><span class="lp-i lp-i-play" aria-hidden="true"></span> ${tr('captureListenBtn')}</button>
       <span class="video-alt-group${window.__lpCaptureIsAdmin ? ' video-alt-group-v2' : ''}" id="videoAltGroup" hidden>
       ${window.__lpCaptureIsAdmin ? `<span class="video-alt-group-label">${tr('altGroupLabel')}</span>` : ''}
       <select class="video-capture-load-select video-alt-select" data-help="atelier_alternative" id="videoAltSelect" hidden title="${tr('altSelectTitle')}" aria-label="${tr('altSelectTitle')}"></select>
@@ -3703,7 +3707,7 @@ function openCapturePanel(file, opts) {
   const stopMontageListen = () => {
     const l = montageListen; montageListen = null;
     if (l) l.stop();
-    listenBtn.textContent = tr('captureListenBtn');
+    lpIconLabel(listenBtn, 'play', tr('captureListenBtn'));
     listenBtn.disabled = lastEvents.length === 0 || !!videoCaptureState;
   };
   async function startMontageListen() {
@@ -3730,7 +3734,7 @@ function openCapturePanel(file, opts) {
       // après un saut, une attente de données, un changement de vitesse ou une dérive.
       await videoEl.play().catch(() => {});
       if (disposed || videoCaptureState) return;
-      if (videoEl.paused) { listenBtn.disabled = false; listenBtn.textContent = tr('captureListenBtn'); return; } // lecture refusée par le navigateur
+      if (videoEl.paused) { listenBtn.disabled = false; lpIconLabel(listenBtn, 'play', tr('captureListenBtn')); return; } // lecture refusée par le navigateur
       // La pause est écoutée APRÈS le départ de l'image : celle posée par le bouton lecture de l'image (plus bas) arrive en retard et
       // couperait aussitôt l'écoute (lecture → pause → lecture… en boucle).
       const sync = window.LayerPitchAVSync.follow(videoEl, { buffers: [buffer], onEnded: () => stopMontageListen() });
@@ -3742,11 +3746,11 @@ function openCapturePanel(file, opts) {
         if (!videoEl.paused) videoEl.pause();
       } };
       listenBtn.disabled = false;
-      listenBtn.textContent = tr('captureStopListenBtn');
+      lpIconLabel(listenBtn, 'square', tr('captureStopListenBtn'));
     } catch (e) {
       console.error(e);
       montageListen = null;
-      listenBtn.textContent = tr('captureListenBtn');
+      lpIconLabel(listenBtn, 'play', tr('captureListenBtn'));
       listenBtn.disabled = false;
       countEl.textContent = tr('versioningListenFailed').replace('{error}', e.message);
     } finally {

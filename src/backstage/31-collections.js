@@ -23,7 +23,7 @@ function renderCollections() {
     el.innerHTML = framed ? '<div class="seq-detail-col" data-role="collectionDetail"></div>' : `
       <div class="list-block-head">
         <div class="list-block-head-left">
-          <button class="btn btn-icon btn-toggle-collapse" data-action="toggle-collapse-collection" data-ci="${ci}" type="button">${collCollapsed ? '▸' : '▾'}</button>
+          <button class="btn btn-icon btn-toggle-collapse" data-action="toggle-collapse-collection" data-ci="${ci}" type="button">${collCollapsed ? '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>'}</button>
           <input type="text" class="seq-header-title" data-collection-field="title" data-ci="${ci}" value="${escapeAttr(coll.title)}" placeholder="${tr('collectionFallback', { n: ci + 1 })}">
         </div>
         <button class="btn btn-small btn-danger" data-action="remove-collection" data-ci="${ci}">${tr('deleteBtn')}</button>
@@ -204,7 +204,7 @@ document.getElementById('collectionsContainer').addEventListener('click', async 
     const body = rowEl.querySelector('[data-role="collectionBody"]');
     const collapsed = body.classList.toggle('collapsed');
     const topToggle = rowEl.querySelector('.list-block-head [data-action="toggle-collapse-collection"]');
-    if (topToggle) topToggle.textContent = collapsed ? '▸' : '▾';
+    if (topToggle) topToggle.innerHTML = lpCaret(collapsed);
     const ci = parseInt(toggleBtn.dataset.ci, 10);
     const collId = collections[ci].id;
     if (collapsed) collapsedCollectionIds.add(collId); else collapsedCollectionIds.delete(collId);

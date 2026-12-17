@@ -18,8 +18,10 @@
   Mode démo, en local seulement (localhost, ?demo=1&ids=t1,t2) : mêmes écrans, versions gardées en mémoire, sans connexion ;
   &official=t1 donne à t1 une fausse version du compositeur (tests).
 -->
-<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797514117937">
-<link rel="stylesheet" href="player.css?v=1797514117937">
+<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797514838396">
+<link rel="stylesheet" href="player.css?v=1797514838396">
+<link rel="stylesheet" href="layerpitch-buttons.css?v=1797514838396">
+<link rel="stylesheet" href="layerpitch-icons.css?v=1797514838396">
 <style>
   :root {
     --bg: #f5f6f8; --bg-card: #ffffff; --bg-side: #eef0f3; --border: #e2e2e6;
@@ -94,16 +96,13 @@
   .album-actions { flex-wrap: wrap; }
   .album-hint { font-size: 12.5px; color: var(--text-dim); max-width: 52ch; line-height: 1.5; }
   .play-album:disabled { opacity: .45; cursor: default; }
-  .btn { border: 1px solid var(--border); background: var(--bg-card); border-radius: 999px; padding: 7px 14px; cursor: pointer; font-size: 13px; }
-  .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
-  .btn:disabled { opacity: .5; cursor: default; }
-  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
-  .btn.primary:hover:not(:disabled) { color: var(--on-accent); filter: brightness(1.06); }
-  .btn.danger:hover:not(:disabled) { border-color: #d0433a; color: #d0433a; }
+  /* Boutons : famille commune layerpitch-buttons.css (lot 3, 16/12). */
   .play-album { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; font-size: 14px; }
-  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
-  .tab { border: 0; background: none; padding: 10px 14px; cursor: pointer; font-weight: 600; color: var(--text-dim); border-bottom: 2px solid transparent; margin-bottom: -1px; }
-  .tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+  /* Onglets : rôle « Onglets » de la famille commune (pilules, l'ouvert en bleu), comme le Projet (lot 3). */
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .tab { border: 1px solid var(--border); border-radius: 999px; background: var(--bg-card); padding: 6px 14px; cursor: pointer; font-weight: 500; color: var(--text); }
+  .tab:hover { border-color: var(--accent); color: var(--accent); }
+  .tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .tab:focus-visible, .btn:focus-visible, .lib-item:focus-visible, .ctrl button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   .tracks { width: 100%; border-collapse: collapse; }
@@ -209,20 +208,20 @@
   </footer>
 </div>
 
-<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797514117937" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="vendor/lib/supabase-js@2.119.0.js?v=1797514117937" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script src="layerpitch-i18n.js?v=1797514117937"></script>
-<script src="layerpitch-notify.js?v=1797514117937"></script>
-<script src="player.js?v=1797514117937"></script>
-<script src="capture-render.js?v=1797514117937"></script>
-<script src="api/supabase-client.js?v=1797514117937"></script>
-<script src="api/auth.js?v=1797514117937"></script>
-<script src="layerpitch-appearance.js?v=1797514117937"></script>
-<script src="layerpitch-shell.js?v=1797514117937"></script>
-<script src="api/tracks.js?v=1797514117937"></script>
-<script src="api/sfx.js?v=1797514117937"></script>
-<script src="api/playlists.js?v=1797514117937"></script>
-<script src="api/albums.js?v=1797514117937"></script>
+<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797514838396" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
+<script src="vendor/lib/supabase-js@2.119.0.js?v=1797514838396" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+<script src="layerpitch-i18n.js?v=1797514838396"></script>
+<script src="layerpitch-notify.js?v=1797514838396"></script>
+<script src="player.js?v=1797514838396"></script>
+<script src="capture-render.js?v=1797514838396"></script>
+<script src="api/supabase-client.js?v=1797514838396"></script>
+<script src="api/auth.js?v=1797514838396"></script>
+<script src="layerpitch-appearance.js?v=1797514838396"></script>
+<script src="layerpitch-shell.js?v=1797514838396"></script>
+<script src="api/tracks.js?v=1797514838396"></script>
+<script src="api/sfx.js?v=1797514838396"></script>
+<script src="api/playlists.js?v=1797514838396"></script>
+<script src="api/albums.js?v=1797514838396"></script>
 <script>
 (async () => {
   const P = window.LayerPlayerCore, R = window.LayerCaptureRender;
@@ -254,9 +253,9 @@
   const coverHtml = (illustration, cls) => illustration
     ? `<img class="cover ${cls || ''}" src="${IMAGES_BASE}${esc(illustration)}" alt="">`
     : `<div class="cover ${cls || ''}"></div>`;
-  const ICON_PLUS = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>';
+  const ICON_PLUS = '<span class="lp-i lp-i-plus" aria-hidden="true" style="width:14px;height:14px"></span>';
   const ICON_PLAY_SM = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg>';
-  const ICON_DL = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M11 4h2v9l3.5-3.5 1.4 1.4L12 16.8l-5.9-5.9 1.4-1.4L11 13zM5 18h14v2H5z"/></svg>';
+  const ICON_DL = '<span class="lp-i lp-i-download" aria-hidden="true" style="width:14px;height:14px"></span>';
   const notifyError = e => window.LayerPitchNotify.error(tr('errorMsg', { error: e.message || e }));
 
   // ---- Thème clair / nuit : réglage commun à toutes les pages (layerpitch-appearance.js, 29/09) ; ce bouton en est un raccourci ----
@@ -364,7 +363,7 @@
     $('lib').querySelectorAll('[data-album]').forEach(b => b.onclick = () => openAlbum(b.dataset.album));
     $('plList').innerHTML = playlists.map(p => `
       <button type="button" class="lib-item${isView('playlist', p.id) ? ' active' : ''}" data-playlist="${esc(p.id)}"${isView('playlist', p.id) ? ' aria-current="true"' : ''}>
-        <div class="cover pl-cover" aria-hidden="true">♫</div><span><span class="lib-item-title">${esc(p.name || '—')}</span><span class="lib-item-sub">${esc(countLabel(p.items.length))}</span></span>
+        <div class="cover pl-cover" aria-hidden="true"><span class="lp-i lp-i-list-music" aria-hidden="true"></span></div><span><span class="lib-item-title">${esc(p.name || '—')}</span><span class="lib-item-sub">${esc(countLabel(p.items.length))}</span></span>
       </button>`).join('');
     $('plList').querySelectorAll('[data-playlist]').forEach(b => b.onclick = () => openPlaylist(b.dataset.playlist));
   }
@@ -459,7 +458,7 @@
       </header>
       <div class="album-actions">
         <button type="button" class="btn primary play-album" id="playAlbumBtn">${ICON_PLAY_SM.replace('width="14" height="14"', 'width="16" height="16"')}${esc(tr('playAlbum'))}</button>
-        ${album.allowRandom ? `<button type="button" class="dice-btn" id="albumDiceBtn" aria-pressed="${diceOf(album).dice}" title="${esc(tr('diceAlbumHint'))}" aria-label="${esc(tr('diceAlbum'))}">🎲</button><span class="dice-hint">${esc(tr('diceAlbum'))}</span>` : ''}
+        ${album.allowRandom ? `<button type="button" class="dice-btn" id="albumDiceBtn" aria-pressed="${diceOf(album).dice}" title="${esc(tr('diceAlbumHint'))}" aria-label="${esc(tr('diceAlbum'))}"><span class="lp-i lp-i-dices" aria-hidden="true"></span></button><span class="dice-hint">${esc(tr('diceAlbum'))}</span>` : ''}
         <span class="album-hint" id="playAlbumHint" hidden>${esc(tr('noPlayableVersion'))}</span>
       </div>
       <div class="tabs" role="tablist">
@@ -505,7 +504,7 @@
           <td class="t-num">${i + 1}</td>
           <td><button type="button" class="t-play" data-play="${esc(t.track.id)}" aria-label="${esc(tr('playThis'))} · ${esc(t.track.title)}"${e ? '' : ' disabled'}>${ICON_PLAY_SM}</button></td>
           <td><div class="t-title">${esc(t.track.title)}</div>${e ? `<div class="t-sub">${esc(e.sub)}</div>` : `<div class="t-sub">${esc(tr('noVersionYet'))}</div>`}</td>
-          <td class="t-dice">${album.allowRandom ? `<button type="button" class="dice-btn" data-dice="${esc(t.track.id)}" aria-pressed="${diceOn(album, t.track.id)}" title="${esc(tr('diceTrackHint'))}" aria-label="${esc(tr('diceTrack'))} · ${esc(t.track.title)}">🎲</button>` : ''}</td>
+          <td class="t-dice">${album.allowRandom ? `<button type="button" class="dice-btn" data-dice="${esc(t.track.id)}" aria-pressed="${diceOn(album, t.track.id)}" title="${esc(tr('diceTrackHint'))}" aria-label="${esc(tr('diceTrack'))} · ${esc(t.track.title)}"><span class="lp-i lp-i-dices" aria-hidden="true"></span></button>` : ''}</td>
           <td class="t-version">${options && key !== 'random' ? `<select data-choice="${esc(t.track.id)}" aria-label="${esc(tr('colVersion'))}">${options}</select>` : ''}</td>
           <td class="t-dur">${e && !e.random ? fmt(e.take.duration) : ''}</td>
           <td class="t-add"><button type="button" class="t-play" data-add-track="${esc(t.track.id)}" aria-label="${esc(tr('addToPlaylist'))} · ${esc(t.track.title)}" title="${esc(tr('addToPlaylist'))}"${e && !e.random ? '' : ' disabled'}>${ICON_PLUS}</button><button type="button" class="t-play" data-dl-track="${esc(t.track.id)}" aria-label="${esc(tr('download'))} · ${esc(t.track.title)}" title="${esc(tr('download'))}"${e ? '' : ' disabled'}>${ICON_DL}</button></td>
@@ -797,10 +796,10 @@
           <td><div class="t-title">${esc(e.title)}</div><div class="t-sub">${esc(e.albumTitle || '')} · ${esc(e.sub)}</div></td>
           <td class="t-dur">${fmt(e.take.duration)}</td>
           <td class="t-order">
-            <button type="button" class="t-play" data-pl-move="${esc(e.itemId)}" data-dir="-1" aria-label="${esc(tr('moveUp'))}" title="${esc(tr('moveUp'))}"${i === 0 ? ' disabled' : ''}>↑</button>
-            <button type="button" class="t-play" data-pl-move="${esc(e.itemId)}" data-dir="1" aria-label="${esc(tr('moveDown'))}" title="${esc(tr('moveDown'))}"${i === entries.length - 1 ? ' disabled' : ''}>↓</button>
+            <button type="button" class="t-play" data-pl-move="${esc(e.itemId)}" data-dir="-1" aria-label="${esc(tr('moveUp'))}" title="${esc(tr('moveUp'))}"${i === 0 ? ' disabled' : ''}><span class="lp-i lp-i-arrow-up" aria-hidden="true"></span></button>
+            <button type="button" class="t-play" data-pl-move="${esc(e.itemId)}" data-dir="1" aria-label="${esc(tr('moveDown'))}" title="${esc(tr('moveDown'))}"${i === entries.length - 1 ? ' disabled' : ''}><span class="lp-i lp-i-arrow-down" aria-hidden="true"></span></button>
             <button type="button" class="t-play" data-pl-dl="${esc(e.itemId)}" aria-label="${esc(tr('download'))} · ${esc(e.title)}" title="${esc(tr('download'))}">${ICON_DL}</button>
-            <button type="button" class="t-play" data-pl-remove="${esc(e.itemId)}" aria-label="${esc(tr('removeFromPlaylist'))}" title="${esc(tr('removeFromPlaylist'))}">✕</button>
+            <button type="button" class="t-play" data-pl-remove="${esc(e.itemId)}" aria-label="${esc(tr('removeFromPlaylist'))}" title="${esc(tr('removeFromPlaylist'))}"><span class="lp-i lp-i-x" aria-hidden="true"></span></button>
           </td>
         </tr>`).join('')}</tbody></table>` : `<div class="empty">${esc(tr('playlistEmpty'))}</div>`}`;
     const src = { kind: 'playlist', id: p.id };

@@ -19,6 +19,8 @@
   const MAX_SOUNDS = 12;
   const MAX_NODES = 300, MAX_EDGES = 600;
   const GLYPH = { start: '▶', place: '⌂', quest: '!', boss: '☠', npc: '☺', treasure: '◆', junction: '•', transition: '⇢' };
+  // Mêmes types en icônes Lucide pour les boutons « ajouter » (lot 3 : un seul jeu d'icônes dans les boutons ; GLYPH reste pour le dessin de la carte).
+  const GLYPH_ICON = { start: 'play', place: 'house', quest: 'circle-alert', boss: 'skull', npc: 'smile', treasure: 'gem', junction: 'circle-dot', transition: 'arrow-right' };
   const ZONE_SHAPES = ['rect', 'ellipse', 'poly'];
   const ZONE_COLORS = ['#2f80c0', '#3c9a5f', '#b8862e', '#b5442e', '#7a5cc0', '#5f6b7a'];
   const MAX_ZONES = 100, MAX_ZONE_POINTS = 64, MAX_MODES = 8;
@@ -805,9 +807,9 @@
         <div class="lm-toolbar">
           <select id="lmPick" style="max-width:240px">${st.maps.map(m => `<option value="${esc(m.id)}"${m.id === st.current ? ' selected' : ''}>${esc(m.title || tr('map_untitled'))}</option>`).join('')}</select>
           ${ctx.canEdit ? `<button class="btn" id="lmNew" type="button">${esc(tr('map_new'))}</button>` : ''}
-          ${cur() && ctx.canEdit ? `<button class="btn" id="lmRename" type="button">${esc(tr('map_rename'))}</button>${ctx.downloadFiles ? `<button class="btn" id="lmDownload" type="button" title="${esc(tr('map_downloadHint'))}">⬇ ${esc(tr('map_download'))}</button>` : ''}${ctx.linkSections ? `<button class="btn" data-adv id="lmLinkSec" type="button" title="${esc(tr('map_linkSectionsHint'))}">🗂 ${esc(tr('map_linkSections'))}${ctx.linkedNames && ctx.linkedNames(cur()) ? ' · ' + esc(ctx.linkedNames(cur())) : ''}</button>` : ''}<button class="btn danger" id="lmDelete" type="button">${esc(tr('map_delete'))}</button>` : ''}
+          ${cur() && ctx.canEdit ? `<button class="btn" id="lmRename" type="button">${esc(tr('map_rename'))}</button>${ctx.downloadFiles ? `<button class="btn" id="lmDownload" type="button" title="${esc(tr('map_downloadHint'))}"><span class="lp-i lp-i-download" aria-hidden="true"></span> ${esc(tr('map_download'))}</button>` : ''}${ctx.linkSections ? `<button class="btn" data-adv id="lmLinkSec" type="button" title="${esc(tr('map_linkSectionsHint'))}"><span class="lp-i lp-i-folder-input" aria-hidden="true"></span> ${esc(tr('map_linkSections'))}${ctx.linkedNames && ctx.linkedNames(cur()) ? ' · ' + esc(ctx.linkedNames(cur())) : ''}</button>` : ''}<button class="btn danger" id="lmDelete" type="button">${esc(tr('map_delete'))}</button>` : ''}
           <span class="lm-status">${esc(st.status)}</span>
-          <span class="lm-viewbtns">${cur() ? `<button class="btn${st.maximized ? ' primary' : ''}" id="lmMax" type="button" title="${esc(tr(st.maximized ? 'map_fullscreenExitHint' : 'map_fullscreenHint'))}">${st.maximized ? '🗗' : '⛶'} ${esc(tr(st.maximized ? 'map_fullscreenExit' : 'map_fullscreen'))}</button>` : ''}${cur() && ctx.detach ? `<button class="btn" data-adv id="lmDetach" type="button" title="${esc(tr('map_detachHint'))}">⧉ ${esc(tr('map_detach'))}</button>` : ''}${ctx.attach ? `<button class="btn" id="lmAttach" type="button" title="${esc(tr('map_attachHint'))}">↩ ${esc(tr('map_attach'))}</button>` : ''}</span>
+          <span class="lm-viewbtns">${cur() ? `<button class="btn${st.maximized ? ' primary' : ''}" id="lmMax" type="button" title="${esc(tr(st.maximized ? 'map_fullscreenExitHint' : 'map_fullscreenHint'))}">${st.maximized ? '<span class="lp-i lp-i-minimize-2" aria-hidden="true"></span>' : '<span class="lp-i lp-i-maximize-2" aria-hidden="true"></span>'} ${esc(tr(st.maximized ? 'map_fullscreenExit' : 'map_fullscreen'))}</button>` : ''}${cur() && ctx.detach ? `<button class="btn" data-adv id="lmDetach" type="button" title="${esc(tr('map_detachHint'))}">⧉ ${esc(tr('map_detach'))}</button>` : ''}${ctx.attach ? `<button class="btn" id="lmAttach" type="button" title="${esc(tr('map_attachHint'))}"><span class="lp-i lp-i-undo-2" aria-hidden="true"></span> ${esc(tr('map_attach'))}</button>` : ''}</span>
         </div>${ctx.publication && cur() && !cur().isNew ? '<div class="lm-pub" id="lmPub"></div>' : ''}</div>
         ${map ? editorHtml(map) : `<div class="card"><div class="empty">${esc(tr('map_none'))}</div></div>`}`;
       wireHeader(); renderPublication();
@@ -890,18 +892,18 @@
       const s = summary(map);
       return `<details class="card" id="lmSettings" style="padding:10px 16px"${st.settingsOpen ? ' open' : ''}><summary style="cursor:pointer;font-weight:600">${esc(tr('map_settings'))}</summary><div id="lmSettingsBody"></div></details>
         <div class="lm-wrap">
-        <div class="lm-panel" id="lmLibPanel"><button type="button" class="lm-collapse" data-collapse="lib" aria-expanded="true"><span class="lm-chev">«</span><span class="lm-vlabel">${esc(tr('map_library'))}</span></button><div class="lm-side" id="lmLib"></div></div>
+        <div class="lm-panel" id="lmLibPanel"><button type="button" class="lm-collapse" data-collapse="lib" aria-expanded="true"><span class="lm-chev"><span class="lp-i lp-i-chevrons-left" aria-hidden="true"></span></span><span class="lm-vlabel">${esc(tr('map_library'))}</span></button><div class="lm-side" id="lmLib"></div></div>
         <div>
-          ${st.trail.length ? `<nav class="lm-crumbs" aria-label="${esc(tr('map_crumbs'))}">${st.trail.map((c, i) => `<button type="button" class="lm-crumb" data-crumb="${i}">${esc(mapTitle(c.mapId))}</button><span aria-hidden="true">›</span>`).join('')}<b>${esc(mapTitle(st.current))}</b>${st.play ? '' : `<button type="button" class="btn" id="lmCrumbBack" style="margin-left:auto">↩ ${esc(tr('map_exitTo', { title: mapTitle(st.trail[st.trail.length - 1].mapId) }))}</button>`}</nav>` : ''}
+          ${st.trail.length ? `<nav class="lm-crumbs" aria-label="${esc(tr('map_crumbs'))}">${st.trail.map((c, i) => `<button type="button" class="lm-crumb" data-crumb="${i}">${esc(mapTitle(c.mapId))}</button><span aria-hidden="true">›</span>`).join('')}<b>${esc(mapTitle(st.current))}</b>${st.play ? '' : `<button type="button" class="btn" id="lmCrumbBack" style="margin-left:auto"><span class="lp-i lp-i-undo-2" aria-hidden="true"></span> ${esc(tr('map_exitTo', { title: mapTitle(st.trail[st.trail.length - 1].mapId) }))}</button>`}</nav>` : ''}
           <div class="lm-now" id="lmNow" hidden></div>
-          <div class="lm-toolbar">${audio ? `<button class="btn${st.play ? ' primary' : ''}" id="lmPlay" type="button" title="${esc(tr('map_playBtnHint'))}">${esc(tr(st.play ? 'map_playOn' : 'map_play'))}</button>${st.play ? '' : `<span class="hint lm-keys" style="margin:0 6px 0 -2px">${esc(tr('map_keysHint'))}</span>`}` : ''}${ctx.canEdit && !st.play ? NODE_TYPES.map(t => `<button class="btn" type="button" data-add="${t}" ${t === 'start' && map.nodes.some(n => n.type === 'start') ? 'disabled' : ''}>${GLYPH[t]} ${esc(tr('map_type_' + t))}</button>`).join('') +
+          <div class="lm-toolbar">${audio ? `<button class="btn${st.play ? ' primary' : ''}" id="lmPlay" type="button" title="${esc(tr('map_playBtnHint'))}"><span class="lp-i lp-i-${st.play ? 'square' : 'play'}" aria-hidden="true"></span> ${esc(tr(st.play ? 'map_playOn' : 'map_play'))}</button>${st.play ? '' : `<span class="hint lm-keys" style="margin:0 6px 0 -2px">${esc(tr('map_keysHint'))}</span>`}` : ''}${ctx.canEdit && !st.play ? NODE_TYPES.map(t => `<button class="btn" type="button" data-add="${t}" ${t === 'start' && map.nodes.some(n => n.type === 'start') ? 'disabled' : ''}><span class="lp-i lp-i-${GLYPH_ICON[t]}" aria-hidden="true"></span> ${esc(tr('map_type_' + t))}</button>`).join('') +
             `<button class="btn${st.connecting ? ' primary' : ''}" id="lmConnect" type="button">${esc(tr(st.connecting ? 'map_connecting' : 'map_connect'))}</button>` +
-            `<span class="lm-sep"></span><button class="btn" type="button" data-zone="rect" title="${esc(tr('map_zoneRectHint'))}">▭ ${esc(tr('map_zoneRect'))}</button><button class="btn" type="button" data-zone="ellipse" title="${esc(tr('map_zoneEllipseHint'))}">◯ ${esc(tr('map_zoneEllipse'))}</button><button class="btn${st.drawing ? ' primary' : ''}" type="button" data-zone="poly" title="${esc(tr('map_zonePolyHint'))}">✎ ${esc(tr(st.drawing ? 'map_zonePolyDrawing' : 'map_zonePoly'))}</button>` : ''}
+            `<span class="lm-sep"></span><button class="btn" type="button" data-zone="rect" title="${esc(tr('map_zoneRectHint'))}"><span class="lp-i lp-i-rectangle-horizontal" aria-hidden="true"></span> ${esc(tr('map_zoneRect'))}</button><button class="btn" type="button" data-zone="ellipse" title="${esc(tr('map_zoneEllipseHint'))}"><span class="lp-i lp-i-circle" aria-hidden="true"></span> ${esc(tr('map_zoneEllipse'))}</button><button class="btn${st.drawing ? ' primary' : ''}" type="button" data-zone="poly" title="${esc(tr('map_zonePolyHint'))}"><span class="lp-i lp-i-pencil" aria-hidden="true"></span> ${esc(tr(st.drawing ? 'map_zonePolyDrawing' : 'map_zonePoly'))}</button>` : ''}
             <button class="btn" id="lmZoomOut" type="button" aria-label="${esc(tr('map_zoomOut'))}">−</button><button class="btn" id="lmZoomIn" type="button" aria-label="${esc(tr('map_zoomIn'))}">+</button><button class="btn" id="lmFit" type="button">${esc(tr('map_fit'))}</button></div>
           <div class="lm-canvas${st.connecting || st.drawing ? ' connecting' : ''}${st.play ? ' playing' : ''}" id="lmCanvas" tabindex="0"><svg id="lmSvg" role="img" aria-label="${esc(tr('map_title'))}"></svg></div>
           <p class="hint" style="margin-top:6px">${esc(tr('map_summary', s))}${s.zones ? ' ' + esc(tr('map_summaryZones', s)) : ''}${st.drawing ? ' — ' + esc(tr('map_zonePolyHelp')) : ''}</p>
         </div>
-        <div class="lm-panel" id="lmInspPanel"><button type="button" class="lm-collapse" data-collapse="insp" aria-expanded="true"><span class="lm-chev">»</span><span class="lm-vlabel">${esc(tr('map_inspector'))}</span></button><div class="lm-side" id="lmInsp"></div></div></div>`;
+        <div class="lm-panel" id="lmInspPanel"><button type="button" class="lm-collapse" data-collapse="insp" aria-expanded="true"><span class="lm-chev"><span class="lp-i lp-i-chevrons-right" aria-hidden="true"></span></span><span class="lm-vlabel">${esc(tr('map_inspector'))}</span></button><div class="lm-side" id="lmInsp"></div></div></div>`;
     }
 
     function wireHeader() {
@@ -1077,7 +1079,7 @@
         const on = st['collapsed_' + k] != null ? st['collapsed_' + k] : panelCollapsed(k);
         wrap.classList.toggle(k + '-c', !!on);
         const b = wrap.querySelector('[data-collapse="' + k + '"]');
-        if (b) { b.setAttribute('aria-expanded', String(!on)); b.querySelector('.lm-chev').textContent = k === 'lib' ? (on ? '»' : '«') : (on ? '«' : '»'); b.title = tr(on ? 'map_expand' : 'map_collapse'); }
+        if (b) { b.setAttribute('aria-expanded', String(!on)); b.querySelector('.lm-chev').innerHTML = `<span class="lp-i lp-i-${(k === 'lib') === on ? 'chevrons-right' : 'chevrons-left'}" aria-hidden="true"></span>`; b.title = tr(on ? 'map_expand' : 'map_collapse'); }
       });
     }
     function wireEditor(map) {
@@ -1362,7 +1364,7 @@
       // Une seule musique ; une 2e facultative (avec son nom et un son de transition entre les deux) ; le fond d'ambiance de l'endroit.
       const listOf = slot => (slot === 'altTransition' ? (item.altTransition ? [item.altTransition] : []) : ((item.sounds && item.sounds[slot]) || []));
       const slotBox = (slot, title, emptyKey) => `<div class="lm-slot" data-slot="${slot}"><h4>${esc(title)}</h4>${listOf(slot).map((r, i) =>
-        `<div class="lm-sound"><span>${r.kind === 'sfx' ? '🔔' : '♪'}</span><span class="lm-t" title="${esc(r.title)}">${esc(r.title || r.id)}</span>${ctx.canEdit ? `<button class="icon-btn" type="button" data-rm="${slot}:${i}" aria-label="${esc(tr('map_removeSound'))}">✕</button>` : ''}</div>`).join('') || `<p class="hint" style="margin:0">${esc(tr(emptyKey))}</p>`}${slot !== 'altTransition' && slot !== 'room' && listOf(slot).length > 1 ? `<p class="hint" style="margin:4px 0 0">🎲 ${esc(tr('map_randomHint'))}</p>` : ''}</div>`;
+        `<div class="lm-sound"><span>${r.kind === 'sfx' ? '🔔' : '♪'}</span><span class="lm-t" title="${esc(r.title)}">${esc(r.title || r.id)}</span>${ctx.canEdit ? `<button class="btn-icon" type="button" data-rm="${slot}:${i}" aria-label="${esc(tr('map_removeSound'))}"><span class="lp-i lp-i-x" aria-hidden="true"></span></button>` : ''}</div>`).join('') || `<p class="hint" style="margin:0">${esc(tr(emptyKey))}</p>`}${slot !== 'altTransition' && slot !== 'room' && listOf(slot).length > 1 ? `<p class="hint" style="margin:4px 0 0">🎲 ${esc(tr('map_randomHint'))}</p>` : ''}</div>`;
       const altKey = st.sel.kind + ':' + item.id, hasAlt = hasAltMusic(map, target) || !!item.altName || !!item.altTransition || st.altOpen === altKey;
       const isTrans = !isEdge && item.type === 'transition';
       if (isTrans) html += `<p class="hint">${esc(tr('map_transitionNodeHint'))}</p>`; else html += slotBox('main', tr('map_slot_main'), 'map_slotEmpty');
@@ -1449,7 +1451,7 @@
       const isT = item.type === 'transition';
       if (isT && !cleanTransition(item.transition)) { const e0 = resolveTransition(map, item); item.transition = { style: e0.style, sec: e0.sec, sync: e0.sync }; } // un nœud « Transition » a toujours ses propres réglages
       const own = cleanTransition(item.transition), eff = resolveTransition(map, item), dis = ctx.canEdit ? '' : ' disabled';
-      const stingerHtml = eff.stinger ? `<div class="lm-sound"><span>${eff.stinger.kind === 'sfx' ? '🔔' : '♪'}</span><span class="lm-t" title="${esc(eff.stinger.title)}">${esc(eff.stinger.title || eff.stinger.id)}</span>${ctx.canEdit ? `<button class="icon-btn" type="button" id="lmStingerRm" aria-label="${esc(tr('map_removeSound'))}">✕</button>` : ''}</div>` : `<p class="hint" style="margin:0">${esc(tr('map_stingerEmpty'))}</p>`;
+      const stingerHtml = eff.stinger ? `<div class="lm-sound"><span>${eff.stinger.kind === 'sfx' ? '🔔' : '♪'}</span><span class="lm-t" title="${esc(eff.stinger.title)}">${esc(eff.stinger.title || eff.stinger.id)}</span>${ctx.canEdit ? `<button class="btn-icon" type="button" id="lmStingerRm" aria-label="${esc(tr('map_removeSound'))}"><span class="lp-i lp-i-x" aria-hidden="true"></span></button>` : ''}</div>` : `<p class="hint" style="margin:0">${esc(tr('map_stingerEmpty'))}</p>`;
       return `<div class="lm-slot" id="lmTrans"><h4>${esc(tr(isT ? 'map_transitionNodeTitle' : 'map_transition'))}</h4>
         ${isT ? '' : `<label class="choice" style="display:flex;gap:6px;align-items:center;margin:0 0 6px"><input type="checkbox" id="lmTransOwn" ${own ? 'checked' : ''}${dis} style="width:auto"> ${esc(tr('map_transitionOwn'))}</label>`}
         ${own ? `<div class="lm-row"><select id="lmTrStyle"${dis}>${optionsHtml(TRANSITION_STYLES, eff.style, 'map_style_')}</select>
@@ -1490,7 +1492,7 @@
       const room = map.roomTone;
       box.innerHTML = `<div class="lm-set">
         <div><label>${esc(tr('map_roomTone'))}</label>
-          <div class="lm-slot" id="lmRoomZone">${room ? `<div class="lm-sound"><span>${room.kind === 'sfx' ? '🔔' : '♪'}</span><span class="lm-t" title="${esc(room.title)}">${esc(room.title || room.id)}</span>${ctx.canEdit ? `<button class="icon-btn" type="button" id="lmRoomRm" aria-label="${esc(tr('map_removeSound'))}">✕</button>` : ''}</div>` : `<p class="hint" style="margin:0">${esc(tr('map_roomToneEmpty'))}</p>`}</div>
+          <div class="lm-slot" id="lmRoomZone">${room ? `<div class="lm-sound"><span>${room.kind === 'sfx' ? '🔔' : '♪'}</span><span class="lm-t" title="${esc(room.title)}">${esc(room.title || room.id)}</span>${ctx.canEdit ? `<button class="btn-icon" type="button" id="lmRoomRm" aria-label="${esc(tr('map_removeSound'))}"><span class="lp-i lp-i-x" aria-hidden="true"></span></button>` : ''}</div>` : `<p class="hint" style="margin:0">${esc(tr('map_roomToneEmpty'))}</p>`}</div>
           <label>${esc(tr('map_roomToneDb', { db: map.roomToneDb }))}</label><input type="range" id="lmRoomDb" min="-40" max="0" step="1" value="${map.roomToneDb}"${dis}>
           <p class="hint">${esc(tr('map_roomToneHint'))}</p>
           <label>${esc(tr('map_roomDuckDb', { db: map.roomDuckDb }))}</label><input type="range" id="lmRoomDuck" min="0" max="30" step="1" value="${map.roomDuckDb}"${dis}>
@@ -1555,9 +1557,9 @@
     function modesSettingsHtml(map) {
       const dis = ctx.canEdit ? '' : ' disabled', modes = map.modes || [];
       return `<div><label>${esc(tr('map_modes'))}</label><p class="hint" style="margin-top:0">${esc(tr('map_modesHint'))}</p>
-        ${modes.map(m => `<div class="lm-mode" data-mode="${esc(m.id)}"><div class="lm-row"><input type="text" data-mode-label value="${esc(m.label)}" maxlength="60" placeholder="${esc(tr('map_modeName'))}"${dis} style="flex:1 1 120px">${ctx.canEdit ? `<button class="icon-btn" type="button" data-mode-rm aria-label="${esc(tr('map_modeRemove'))}">✕</button>` : ''}</div>
+        ${modes.map(m => `<div class="lm-mode" data-mode="${esc(m.id)}"><div class="lm-row"><input type="text" data-mode-label value="${esc(m.label)}" maxlength="60" placeholder="${esc(tr('map_modeName'))}"${dis} style="flex:1 1 120px">${ctx.canEdit ? `<button class="btn-icon" type="button" data-mode-rm aria-label="${esc(tr('map_modeRemove'))}"><span class="lp-i lp-i-x" aria-hidden="true"></span></button>` : ''}</div>
           <label>${esc(tr('map_modeSpeed', { n: m.speed }))}</label><input type="range" data-mode-speed min="40" max="1000" step="10" value="${m.speed}"${dis}>
-          <div class="lm-slot" data-mode-slot><h4>${esc(tr('map_modeMusic'))}</h4>${((m.sounds && m.sounds.main) || []).map((r, i) => `<div class="lm-sound"><span>${r.kind === 'sfx' ? '🔔' : '♪'}</span><span class="lm-t" title="${esc(r.title)}">${esc(r.title || r.id)}</span>${ctx.canEdit ? `<button class="icon-btn" type="button" data-mode-snd="${i}" aria-label="${esc(tr('map_removeSound'))}">✕</button>` : ''}</div>`).join('') || `<p class="hint" style="margin:0">${esc(tr('map_modeMusicEmpty'))}</p>`}</div></div>`).join('')}
+          <div class="lm-slot" data-mode-slot><h4>${esc(tr('map_modeMusic'))}</h4>${((m.sounds && m.sounds.main) || []).map((r, i) => `<div class="lm-sound"><span>${r.kind === 'sfx' ? '🔔' : '♪'}</span><span class="lm-t" title="${esc(r.title)}">${esc(r.title || r.id)}</span>${ctx.canEdit ? `<button class="btn-icon" type="button" data-mode-snd="${i}" aria-label="${esc(tr('map_removeSound'))}"><span class="lp-i lp-i-x" aria-hidden="true"></span></button>` : ''}</div>`).join('') || `<p class="hint" style="margin:0">${esc(tr('map_modeMusicEmpty'))}</p>`}</div></div>`).join('')}
         ${ctx.canEdit && modes.length < 8 ? `<button class="btn" type="button" id="lmModeAdd">＋ ${esc(tr('map_modeAdd'))}</button>` : ''}</div>`;
     }
     function wireOpenWorldSettings(box, map) {
@@ -1630,15 +1632,15 @@
         ? `<span><b>${esc(tr('map_nowAt'))}</b> ${esc(labelOf(map, n.position))}</span><span>♪ ${esc((n.music && n.music.title) || tr('map_nowSilence'))}</span>${n.room ? `<span>🌫 ${esc(n.room.title || n.room.id)}</span>` : ''}
           ${n.pendingAt != null ? `<span class="lm-wait">${esc(tr('map_nowWaiting'))}</span>` : ''}
           ${musicControlsHtml(n)}
-          <button class="btn${n.combat ? ' primary' : ''}" type="button" id="lmCombat" ${can ? '' : 'disabled'}>${esc(n.combat ? tr('map_altBack') : tr('map_altGo', { name: altLabel }))}</button>
-          ${door ? `<button class="btn" type="button" id="lmEnter">🚪 ${esc(tr('map_enter', { title: mapTitle(here.link) }))}</button>` : ''}${st.trail.length ? `<button class="btn" type="button" id="lmExit">↩ ${esc(tr('map_exit', { title: mapTitle(st.trail[st.trail.length - 1].mapId) }))}</button>` : ''}
+          <button class="btn${n.combat ? ' primary' : ''}" type="button" id="lmCombat" ${can ? '' : 'disabled'}><span class="lp-i lp-i-${n.combat ? 'undo-2' : 'music'}" aria-hidden="true"></span> ${esc(n.combat ? tr('map_altBack') : tr('map_altGo', { name: altLabel }))}</button>
+          ${door ? `<button class="btn" type="button" id="lmEnter"><span class="lp-i lp-i-door-open" aria-hidden="true"></span> ${esc(tr('map_enter', { title: mapTitle(here.link) }))}</button>` : ''}${st.trail.length ? `<button class="btn" type="button" id="lmExit"><span class="lp-i lp-i-undo-2" aria-hidden="true"></span> ${esc(tr('map_exit', { title: mapTitle(st.trail[st.trail.length - 1].mapId) }))}</button>` : ''}
           <button class="btn" type="button" id="lmStopPlay">${esc(tr(n.playing ? 'map_pause' : 'map_resume'))}</button>`
         : `<span>${esc(tr('map_playHint'))}</span>`);
       wireNow(box, n);
     }
     // Pendant la balade : ce qui s'entend se pilote d'ici (séquences, couches, nouveau tirage), commun aux deux balades.
     function musicControlsHtml(n) {
-      return `${n.canRefreshPool ? `<span class="lm-layers"><button class="btn" type="button" id="lmPool" title="${esc(tr('map_poolHint'))}">🎲 ${esc(tr('map_pool'))}</button></span>` : ''}
+      return `${n.canRefreshPool ? `<span class="lm-layers"><button class="btn" type="button" id="lmPool" title="${esc(tr('map_poolHint'))}"><span class="lp-i lp-i-dices" aria-hidden="true"></span> ${esc(tr('map_pool'))}</button></span>` : ''}
           ${n.sequences ? `<span class="lm-layers" id="lmSeqs"><b>${esc(tr('map_sequences'))}</b>${n.sequences.labels.map((lab, i) => `<button class="btn${n.sequences.current === i ? ' primary' : ''}${n.sequences.pending === i ? ' pending' : ''}" type="button" data-seq="${i}" ${n.sequences.reachable.includes(i) ? '' : 'disabled'} title="${esc(tr(n.sequences.reachable.includes(i) ? 'map_seqGo' : 'map_seqNo'))}">${i < 9 ? (i + 1) + ' · ' : ''}${esc(lab)}</button>`).join('')}
             <span class="lm-wait">${esc(tr('map_seqHint'))}</span></span>` : ''}
           ${n.layers > 1 ? `<span class="lm-layers" id="lmLayers"><b>${esc(tr(n.layerKind === 'loops' ? 'map_loops' : 'map_layers'))}</b>
@@ -1657,10 +1659,10 @@
       return (n.loading > 0 || n.notReady ? `<span class="lm-wait lm-loading">⏳ ${esc(n.notReady && n.notReady !== true ? tr('map_loadingNamed', { title: n.notReady }) : tr('map_loading'))}</span>` : '') +
         `<span><b>${esc(tr('map_nowAt'))}</b> ${esc(where)}</span><span>♪ ${esc((n.music && n.music.title) || tr('map_nowSilence'))}${why ? ` <span class="lm-wait">(${esc(why)})</span>` : ''}</span>${n.room ? `<span>🌫 ${esc(n.room.title || n.room.id)}</span>` : ''}
         ${n.pendingAt != null ? `<span class="lm-wait">${esc(tr('map_nowWaiting'))}</span>` : ''}
-        ${modes.length > 1 ? `<span class="lm-layers"><b>${esc(tr('map_modesNow'))}</b>${modes.map(m => `<button class="btn${m.id === st.modeId ? ' primary' : ''}" type="button" data-walkmode="${esc(m.id)}">${esc(m.label || tr('map_mode_walk'))}${hasMain(m) ? ' ♪' : ''}</button>`).join('')}<span class="lm-wait">${esc(tr('map_modesKey'))}</span></span>` : ''}
+        ${modes.length > 1 ? `<span class="lm-layers"><b>${esc(tr('map_modesNow'))}</b>${modes.map(m => `<button class="btn${m.id === st.modeId ? ' primary' : ''}" type="button" data-walkmode="${esc(m.id)}">${esc(m.label || tr('map_mode_walk'))}${hasMain(m) ? ' <span class="lp-i lp-i-music" aria-hidden="true"></span>' : ''}</button>`).join('')}<span class="lm-wait">${esc(tr('map_modesKey'))}</span></span>` : ''}
         ${musicControlsHtml(n)}
-        <button class="btn${st.freeCombat ? ' primary' : ''}" type="button" id="lmCombat" ${canCombat || st.freeCombat ? '' : 'disabled'}>${esc(st.freeCombat ? tr('map_altBack') : tr('map_altGo', { name: (altItem && altNameOf(altItem)) || tr('map_altDefault') }))}</button>
-        ${link ? `<button class="btn primary" type="button" id="lmEnter">🚪 ${esc(tr('map_enter', { title: mapTitle(link.mapId) }))}</button>` : ''}${st.trail.length ? `<button class="btn" type="button" id="lmExit">↩ ${esc(tr('map_exit', { title: mapTitle(st.trail[st.trail.length - 1].mapId) }))}</button>` : ''}
+        <button class="btn${st.freeCombat ? ' primary' : ''}" type="button" id="lmCombat" ${canCombat || st.freeCombat ? '' : 'disabled'}><span class="lp-i lp-i-${st.freeCombat ? 'undo-2' : 'music'}" aria-hidden="true"></span> ${esc(st.freeCombat ? tr('map_altBack') : tr('map_altGo', { name: (altItem && altNameOf(altItem)) || tr('map_altDefault') }))}</button>
+        ${link ? `<button class="btn primary" type="button" id="lmEnter"><span class="lp-i lp-i-door-open" aria-hidden="true"></span> ${esc(tr('map_enter', { title: mapTitle(link.mapId) }))}</button>` : ''}${st.trail.length ? `<button class="btn" type="button" id="lmExit"><span class="lp-i lp-i-undo-2" aria-hidden="true"></span> ${esc(tr('map_exit', { title: mapTitle(st.trail[st.trail.length - 1].mapId) }))}</button>` : ''}
         <button class="btn" type="button" id="lmStopPlay">${esc(tr(n.playing ? 'map_pause' : 'map_resume'))}</button>
         <span class="lm-wait" style="flex-basis:100%">${esc(tr('map_freeKeys'))}</span>`;
     }
@@ -1911,7 +1913,7 @@
       const groups = folders.map(f => ({ f, items: all.filter(x => x.folderId === f.id && matches(x, f.label)) })).filter(g => g.items.length);
       const loose = all.filter(x => (!x.folderId || !known.has(x.folderId)) && matches(x));
       const total = groups.reduce((n, g) => n + g.items.length, 0) + loose.length;
-      const body = groups.map(g => `<div class="lm-folder"><button type="button" class="lm-folder-head" data-lf="${esc(g.f.id)}"><span>${(q || st.libOpen.has(g.f.id)) ? '▾' : '▸'}</span> 📁 ${esc(g.f.label || '')} <span class="meta">${g.items.length}</span></button>${(q || st.libOpen.has(g.f.id)) ? `<div class="lm-folder-body">${g.items.slice(0, 200).map(row).join('')}</div>` : ''}</div>`).join('')
+      const body = groups.map(g => `<div class="lm-folder"><button type="button" class="lm-folder-head" data-lf="${esc(g.f.id)}"><span class="lp-i lp-i-${(q || st.libOpen.has(g.f.id)) ? 'chevron-down' : 'chevron-right'}" aria-hidden="true"></span> <span class="lp-i lp-i-folder" aria-hidden="true"></span> ${esc(g.f.label || '')} <span class="meta">${g.items.length}</span></button>${(q || st.libOpen.has(g.f.id)) ? `<div class="lm-folder-body">${g.items.slice(0, 200).map(row).join('')}</div>` : ''}</div>`).join('')
         + loose.slice(0, 200).map(row).join('');
       box.innerHTML = `<h2>${esc(tr('map_library'))}</h2><p class="hint">${esc(tr('map_libraryHint'))}</p>
         <div class="lm-tabs">${['track', 'sfx', 'asset'].map(k => `<button class="btn${st.libTab === k ? ' primary' : ''}" type="button" data-lt="${k}">${esc(tr('map_lib_' + k))}</button>`).join('')}</div>

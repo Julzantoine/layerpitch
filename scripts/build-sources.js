@@ -52,6 +52,8 @@ const TARGETS = {
         + lines.join('\n').replace(guidesLine, () => 'const GUIDES = ' + JSON.stringify(guides) + ';').replace(req, 'const engine = (() => {\nconst module = { exports: {} };\n' + engineSrc + '\nreturn module.exports;\n})();');
     },
   },
+  // Icônes Lucide (lot 3, 16/12) : une classe .lp-i-<nom> par .svg de vendor/lucide/icons/ (voir scripts/build-icons.js).
+  icons: { out: 'layerpitch-icons.css', header: '', generate: () => require('./build-icons.js').generate() },
 };
 
 function build(name, check) {

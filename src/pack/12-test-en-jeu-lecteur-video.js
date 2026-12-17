@@ -69,7 +69,7 @@ function openInPanel(parsed, resume) {
       <span class="video-test-panel-title">${tr('videoTestPanelTitle')}</span>
       <div class="video-test-panel-actions">
         <button type="button" class="video-test-panel-btn" id="videoTestDetachBtn" title="${tr('detachBtn')}" aria-label="${tr('detachBtn')}">⤢</button>
-        <button type="button" class="video-test-panel-btn" id="videoTestCloseBtn" title="${tr('closeBtn')}" aria-label="${tr('closeBtn')}">✕</button>
+        <button type="button" class="video-test-panel-btn" id="videoTestCloseBtn" title="${tr('closeBtn')}" aria-label="${tr('closeBtn')}"><span class="lp-i lp-i-x" aria-hidden="true"></span></button>
       </div>
     </div>
     <div class="video-test-panel-frame-wrap">${media}</div>
