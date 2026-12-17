@@ -997,6 +997,19 @@
   // droite), identique sur toutes les pages qui le demandent. Posé au-dessus du fil d'Ariane ; la cloche y loge.
   const GEAR_ICON = '<span class="lp-i lp-i-settings" aria-hidden="true" style="width:17px;height:17px"></span>'; // Lucide (lot 3)
   const CAP_ICON = '<span class="lp-i lp-i-graduation-cap" aria-hidden="true"></span>'; // Lucide (lot 3)
+  // Emplacement libre dans la barre du haut (18/12) : une page y pose un élément (titre, onglets) qui reste entre le titre de la
+  // barre et ses actions, même quand la barre est redessinée. setHeaderSlot(null) le retire.
+  let headerSlotEl = null;
+  function placeHeaderSlot(bar) {
+    bar = bar || document.querySelector('.lp-shell > .lp-header'); if (!bar) return;
+    if (!headerSlotEl) return;
+    const actions = bar.querySelector('.lp-header-actions');
+    if (headerSlotEl.parentNode !== bar || headerSlotEl.nextElementSibling !== actions) bar.insertBefore(headerSlotEl, actions);
+  }
+  function setHeaderSlot(el) {
+    if (headerSlotEl && headerSlotEl !== el && headerSlotEl.parentNode) headerSlotEl.parentNode.removeChild(headerSlotEl);
+    headerSlotEl = el || null; placeHeaderSlot();
+  }
   function renderHeader() {
     const shell = document.querySelector('.lp-shell'); if (!shell || !state.header || state.bare) return;
     shell.classList.add('lp-framed'); document.documentElement.classList.add('lp-framed');
@@ -1015,6 +1028,7 @@
           </div>
         </div>
       </div>`;
+    placeHeaderSlot(bar);
     const gear = bar.querySelector('#lpGear');
     gear.onclick = () => { const pop = bar.querySelector('#lpGearPop'); pop.hidden = !pop.hidden; gear.setAttribute('aria-expanded', String(!pop.hidden)); };
     bar.querySelector('#lpGearSignOut').onclick = async () => { await window.LayerPitchAuth.signOut(); location.href = withLang('mon-compte.html'); };
@@ -1183,5 +1197,5 @@
     if (window.LayerPitchAuth.onAuthStateChange) window.LayerPitchAuth.onAuthStateChange((event, session) => { if (event === 'SIGNED_IN') resumeTrack(session); });
   }
 
-  window.LayerPitchShell = { storageGauge, mount, update, onNavigate, tr, collapsible, isCollapsed, setCollapsed, helpIsOff, helpSetOff, setHelpAllowed, startInbox, onInbox, refreshInbox, markInboxSeen, relTime };
+  window.LayerPitchShell = { setHeaderSlot, storageGauge, mount, update, onNavigate, tr, collapsible, isCollapsed, setCollapsed, helpIsOff, helpSetOff, setHelpAllowed, startInbox, onInbox, refreshInbox, markInboxSeen, relTime };
 })();
