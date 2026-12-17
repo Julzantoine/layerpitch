@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="pageTitle">LayerPitch — Projet</title>
-<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797540974164">
-<link rel="stylesheet" href="layerpitch-guide.css?v=1797540974164">
-<link rel="stylesheet" href="player.css?v=1797540974164">
-<link rel="stylesheet" href="layerpitch-buttons.css?v=1797540974164">
-<link rel="stylesheet" href="layerpitch-icons.css?v=1797540974164">
+<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797543961499">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1797543961499">
+<link rel="stylesheet" href="player.css?v=1797543961499">
+<link rel="stylesheet" href="layerpitch-buttons.css?v=1797543961499">
+<link rel="stylesheet" href="layerpitch-icons.css?v=1797543961499">
 <style>
   :root {
     --bg: #f5f6f8; --bg-card: #ffffff; --border: #e2e2e6;
@@ -30,6 +30,12 @@
   .presence { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 12px; color: var(--text-dim); }
   .presence:empty { display: none; }
   .dot { width: 26px; height: 26px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; border: 2px solid #2f8f5b; }
+  /* Barre du haut (18/12, admin) : le nom du Projet suit « Projet », les onglets se centrent, le titre de la page disparaît. */
+  .pj-bar-slot { display: contents; }
+  .pj-bar-title { font-size: 18px; font-weight: 700; color: var(--text); margin-left: -4px; max-width: 28ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pj-bar-slot .tabs { margin: 0 auto; flex-wrap: wrap; justify-content: center; }
+  .lp-header-title { flex: none; }
+  h1#pTitle.in-bar { display: none; }
   .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 16px; }
   .tab { border: 1px solid var(--border); background: var(--bg-card); border-radius: 999px; padding: 7px 14px; cursor: pointer; font-size: 13px; color: var(--text); }
   .tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
@@ -352,43 +358,43 @@ body.lp-ui-simple [data-adv] { display: none !important; }
 .lp-adv-hint { margin: 12px 0 4px; font-size: 11px; opacity: .75; }
 .lp-adv-hint .lp-adv-show { background: none; border: 0; padding: 0; margin-left: 4px; font: inherit; color: #2f80c0; cursor: pointer; text-decoration: underline; }
 </style>
-<link rel="stylesheet" href="layerpitch-logo.css?v=1797540974164">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1797543961499">
 </head>
 <body>
 <div class="page">
   <div id="content"></div>
 </div>
-<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797540974164" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="vendor/lib/supabase-js@2.119.0.js?v=1797540974164" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script src="layerpitch-i18n.js?v=1797540974164"></script>
-<script src="layerpitch-notify.js?v=1797540974164"></script>
-<script src="player.js?v=1797540974164"></script>
-<script src="layerpitch-review-state.js?v=1797540974164"></script>
-<script src="api/supabase-client.js?v=1797540974164"></script>
-<script src="api/auth.js?v=1797540974164"></script>
-<script src="layerpitch-people.js?v=1797540974164"></script>
-<script src="layerpitch-appearance.js?v=1797540974164"></script>
-<script src="layerpitch-font-picker.js?v=1797540974164"></script>
-<script src="layerpitch-help.js?v=1797540974164"></script>
-<script src="layerpitch-help-engine.js?v=1797540974164"></script>
-<script src="layerpitch-shell.js?v=1797540974164"></script>
-<script src="api/tracks.js?v=1797540974164"></script>
-<script src="api/packs.js?v=1797540974164"></script>
-<script src="api/albums.js?v=1797540974164"></script>
-<script src="api/studio.js?v=1797540974164"></script>
-<script src="api/adreels.js?v=1797540974164"></script>
-<script src="api/demo-client.js?v=1797540974164"></script>
-<script src="api/demo-projects.js?v=1797540974164"></script>
-<script src="layerpitch-tuto.js?v=1797540974164"></script>
-<script src="layerpitch-guide.js?v=1797540974164"></script>
-<script src="layerpitch-lesson-previews.js?v=1797540974164"></script>
-<script src="projet-lecons.js?v=1797540974164"></script>
-<script src="projet-demo-en.js?v=1797540974164"></script>
-<script src="layerpitch-video-versions.js?v=1797540974164"></script>
-<script src="api/projects.js?v=1797540974164"></script>
-<script src="api/sfx.js?v=1797540974164"></script>
-<script src="projet-carte-audio.js?v=1797540974164"></script>
-<script src="projet-carte.js?v=1797540974164"></script>
+<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797543961499" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
+<script src="vendor/lib/supabase-js@2.119.0.js?v=1797543961499" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+<script src="layerpitch-i18n.js?v=1797543961499"></script>
+<script src="layerpitch-notify.js?v=1797543961499"></script>
+<script src="player.js?v=1797543961499"></script>
+<script src="layerpitch-review-state.js?v=1797543961499"></script>
+<script src="api/supabase-client.js?v=1797543961499"></script>
+<script src="api/auth.js?v=1797543961499"></script>
+<script src="layerpitch-people.js?v=1797543961499"></script>
+<script src="layerpitch-appearance.js?v=1797543961499"></script>
+<script src="layerpitch-font-picker.js?v=1797543961499"></script>
+<script src="layerpitch-help.js?v=1797543961499"></script>
+<script src="layerpitch-help-engine.js?v=1797543961499"></script>
+<script src="layerpitch-shell.js?v=1797543961499"></script>
+<script src="api/tracks.js?v=1797543961499"></script>
+<script src="api/packs.js?v=1797543961499"></script>
+<script src="api/albums.js?v=1797543961499"></script>
+<script src="api/studio.js?v=1797543961499"></script>
+<script src="api/adreels.js?v=1797543961499"></script>
+<script src="api/demo-client.js?v=1797543961499"></script>
+<script src="api/demo-projects.js?v=1797543961499"></script>
+<script src="layerpitch-tuto.js?v=1797543961499"></script>
+<script src="layerpitch-guide.js?v=1797543961499"></script>
+<script src="layerpitch-lesson-previews.js?v=1797543961499"></script>
+<script src="projet-lecons.js?v=1797543961499"></script>
+<script src="projet-demo-en.js?v=1797543961499"></script>
+<script src="layerpitch-video-versions.js?v=1797543961499"></script>
+<script src="api/projects.js?v=1797543961499"></script>
+<script src="api/sfx.js?v=1797543961499"></script>
+<script src="projet-carte-audio.js?v=1797543961499"></script>
+<script src="projet-carte.js?v=1797543961499"></script>
 <script>
 const shellTr = k => (window.LayerPitchShell ? window.LayerPitchShell.tr(k) : k); // libellés de la barre commune
 // projet.html — espace de travail d'un Projet (chantier profils et permissions, étape 5, 28/09 ; cadrage du 11/09 et D35-D39).
@@ -1270,8 +1276,17 @@ async function showAdvanced() {
   render();
 }
 advObserver = new MutationObserver(() => { if (!S.uiSimple || advRaf) return; advRaf = requestAnimationFrame(() => { advRaf = 0; refreshAdvHint(); }); });
+// Nom du Projet et onglets dans la barre du haut (18/12, schéma de Jules-Antoine) : admin seulement jusqu'au feu vert (S.lot7).
+const tabsHtml = () => `<div class="tabs" role="tablist">${visibleTabs().map(t => `<button class="tab" role="tab" type="button" data-help="projet_tab_${t}" data-tab="${t}" aria-selected="${S.tab === t}">${esc(tr('tab_' + t))}</button>`).join('')}</div>`;
+function mountBarSlot(p) {
+  let slot = document.getElementById('pjBarSlot');
+  if (!slot) { slot = document.createElement('div'); slot.id = 'pjBarSlot'; slot.className = 'pj-bar-slot'; }
+  slot.innerHTML = `<span class="pj-bar-title" title="${esc(p.title)}">${esc(p.title)}</span>${tabsHtml()}`;
+  window.LayerPitchShell.setHeaderSlot(slot);
+}
 function render() {
   const p = S.project;
+  const inBar = !!S.lot7 && !SOLO_MAP && !DEMO && !TUTO && !!(window.LayerPitchShell && window.LayerPitchShell.setHeaderSlot);
   if (SOLO_MAP) { content.innerHTML = `<div id="panel" style="min-width:0"></div>`; renderPanel(); return; }
   if (!visibleTabs().includes(S.tab)) S.tab = 'board'; // onglet demandé mais absent pour ce compte
   content.innerHTML = `
@@ -1279,7 +1294,7 @@ function render() {
     ${DEMO ? `<div class="demo-banner"><span>${esc(tr('demoBanner'))}</span><span><button class="btn" type="button" id="demoTourBtn">${esc(tr('demoTour'))}</button> <a class="btn" id="demoTutoBtn" href="./tutoriels.html?lang=${pageLang}" target="_blank" rel="noopener">${esc(tr('demoTutorial'))}</a> <a class="btn primary" href="https://layerpitch.com/">${esc(tr('demoCta'))}</a></span></div>` : ''}
     ${S.needsWelcome ? `<div class="demo-banner" data-guest-welcome><span><b>${esc(tr('guestWelcomeTitle'))}</b> ${esc(tr('guestWelcomeText'))}</span><span><button class="btn primary" type="button" data-guest-as="composer">${esc(tr('guestWelcomeComposer'))}</button> <button class="btn primary" type="button" data-guest-as="studio">${esc(tr('guestWelcomeStudio'))}</button></span></div>` : ''}
     ${p.isDemo && !DEMO && !TUTO ? `<div class="demo-banner"><span>${esc(tr('demoCopyBanner'))}</span><span><button class="btn" type="button" id="demoCopyTourBtn">${esc(tr('demoTour'))}</button> <button class="btn danger" type="button" id="demoCopyRemoveBtn">${esc(tr('demoCopyRemove'))}</button></span></div>` : ''}
-    <div class="top"><h1 id="pTitle">${esc(p.title)}</h1>
+    <div class="top"><h1 id="pTitle"${inBar ? ' class="in-bar"' : ''}>${esc(p.title)}</h1>
       <div class="bar">${S.content.openAnnotations ? `<button class="btn" id="openNotesBtn" type="button" title="${esc(tr('openNotesHint'))}"><span class="lp-i lp-i-message-circle" aria-hidden="true"></span> ${esc(tr('openNotes', { n: S.content.openAnnotations }))}</button>` : ''}${p.archived ? `<span class="pill">${esc(tr('archived'))}</span>` : ''}
         ${DEMO || !(S.demoStatus && S.demoStatus.eligible) ? '' : `<label class="demo-switch" title="${esc(tr('demoSwitchHint'))}" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;margin-right:6px"><input type="checkbox" id="demoSwitch" ${S.demoStatus.projectId === p.id ? 'checked' : ''} style="width:auto;margin:0"> ${esc(tr('demoSwitchLabel'))}</label>${S.demoStatus.projectId === p.id ? `<button class="btn" type="button" id="demoPublishBtn" title="${esc(tr('demoPublishHint'))}">${esc(tr('demoPublishBtn'))}</button>` : ''}${S.demoStatus.projectId ? `<a class="btn" href="./projet.html?demo&lang=${pageLang}" target="_blank" rel="noopener">${esc(tr('demoViewLink'))}</a>` : ''}`}
         ${DEMO || S.appearance == null ? '' : `<button class="btn" data-adv data-help="projet_appearanceBtn" id="appearanceBtn" type="button" title="${esc(tr('appTitle'))}"><span class="lp-i lp-i-palette" aria-hidden="true"></span> ${esc(tr('appBtn'))}</button>`}
@@ -1287,10 +1302,11 @@ function render() {
         ${p.role === 'admin' ? `<button class="btn" id="archiveBtn" type="button">${esc(tr(p.archived ? 'restoreProject' : 'archiveProject'))}</button>
         <button class="btn danger" id="deleteBtn" type="button">${esc(tr('deleteProject'))}</button>` : ''}</div></div>
     ${p.description ? `<div class="desc">${esc(p.description)}</div>` : ''}
-    <div class="tabs" role="tablist">${visibleTabs().map(t => `<button class="tab" role="tab" type="button" data-help="projet_tab_${t}" data-tab="${t}" aria-selected="${S.tab === t}">${esc(tr('tab_' + t))}</button>`).join('')}</div>
+    ${inBar ? '' : tabsHtml()}
     <div id="openNotesBox"></div>
     <div class="workspace" id="ws"><div id="panel" style="min-width:0"></div><aside class="chat" id="chat" aria-label="${esc(tr('tab_thread'))}"></aside></div>`;
-  content.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; stopMedia(); render(); });
+  if (inBar) mountBarSlot(p); else if (window.LayerPitchShell && window.LayerPitchShell.setHeaderSlot) window.LayerPitchShell.setHeaderSlot(null);
+  (inBar ? document.getElementById('pjBarSlot') : content).querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; stopMedia(); render(); });
   if ($('editBtn')) $('editBtn').onclick = editProject;
   if ($('appearanceBtn')) $('appearanceBtn').onclick = openAppearanceDialog;
   if ($('demoSwitch')) $('demoSwitch').onchange = async e => {
