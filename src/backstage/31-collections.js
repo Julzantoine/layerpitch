@@ -184,7 +184,7 @@ function renderCollections() {
 }
 document.getElementById('btnAddCollection').addEventListener('click', () => {
   const added = { id: genId(), title: tr('defaultCollectionTitle'), illustration: null, pendingIllustration: null, presentationFr: '', presentationEn: '', bgColor: '#f5f6f8', textColor: '#24262b', font: 'default', buyable: false, buyUrl: '', freeDownloadEnabled: false, packIds: [] };
-  collections.push(added);
+  collections.unshift(added);
   collShow(added.id);
   hasUnsavedEdits = true;
   trackBackstageEvent('collection_add', {});

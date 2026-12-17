@@ -8,6 +8,7 @@
 //     project_track_notes) : e-mails RÉCAPITULATIFS groupés, un par destinataire et par Projet, avec toutes les notes
 //     arrivées depuis l'envoi précédent (claim_due_project_note_emails ; envois à 8 h et 13 h, heure de Paris). Appelant = la tâche
 //     pg_cron project-notes-digest (en-tête x-cron-secret = CRON_SECRET, ou clé service_role), jamais le navigateur.
+//     Même passage : récapitulatif des AJOUTS de fichiers (lot 10, feu vert project_asset_digest, claim_due_project_asset_emails).
 //     Échec d'envoi : release_project_note_emails rend les notes pour le prochain passage.
 // Envoi via Resend (RESEND_API_KEY, RESEND_FROM_ADDRESS). NON TESTÉE EN RÉEL au 28/09 (supabase functions deploy project-notify).
 // E-mails bilingues (11/12) : on ne connaît pas la langue d'une personne invitée (souvent sans compte) ; chaque e-mail porte
@@ -135,6 +136,59 @@ async function sendDueRecaps(adminClient: any) {
   return { ok: true, sent };
 }
 
+// Récapitulatif des AJOUTS de fichiers (lot 10, 18/12 ; feu vert project_asset_digest, migration 20261218050000) :
+// un e-mail par destinataire et par Projet, tous les ajouts des autres depuis son dernier récapitulatif.
+type AssetItem = { authorName: string | null; kind: string | null; title: string | null };
+type AssetRecap = { profileId: string; lang: string | null; projectId: string; projectTitle: string | null; since: string | null; items: AssetItem[] };
+const KIND_FR: Record<string, string> = { file: 'fichier', link: 'lien', note: 'note', image: 'image', video: 'vidéo', sfx: 'Sfx', track: 'morceau', pack: 'pack', album: 'album' };
+const KIND_EN: Record<string, string> = { file: 'file', link: 'link', note: 'note', image: 'image', video: 'video', sfx: 'Sfx', track: 'track', pack: 'pack', album: 'album' };
+function composeAssetRecap(r: AssetRecap) {
+  const en = r.lang === 'en';
+  const title = r.projectTitle || (en ? 'your Project' : 'ton Projet');
+  const kinds = en ? KIND_EN : KIND_FR;
+  const names = [...new Set(r.items.map(i => i.authorName || (en ? 'A member' : 'Un membre')))];
+  const MAX = 25;
+  const lines = r.items.slice(0, MAX).map(i => `${i.authorName || (en ? 'A member' : 'Un membre')} : ${i.title ? `« ${String(i.title).slice(0, 120)} »` : (en ? 'an item' : 'un élément')}${i.kind && kinds[i.kind] ? ` (${kinds[i.kind]})` : ''}`);
+  if (r.items.length > MAX) lines.push(en ? `… and ${r.items.length - MAX} more` : `… et ${r.items.length - MAX} autre(s)`);
+  const subject = en ? `“${title}”: ${r.items.length} new item(s) added` : `« ${title} » : ${r.items.length} ajout(s)`;
+  const intro = en ? `${names.join(', ')} added to the Project “${title}” on LayerPitch:` : `${names.join(', ')} ${names.length > 1 ? 'ont' : 'a'} ajouté au Projet « ${title} » sur LayerPitch :`;
+  const button = en ? 'Open the Project' : 'Ouvrir le Projet';
+  const link = `https://beta.layerpitch.com/projet.html?id=${encodeURIComponent(r.projectId)}`;
+  const html = `<div style="font-family:sans-serif;color:#1d2026;max-width:520px;"><p>${esc(intro)}</p>
+    <ul style="padding-left:18px">${lines.map(l => `<li style="margin:4px 0">${esc(l)}</li>`).join('')}</ul>
+    <p><a href="${link}" style="display:inline-block;padding:10px 24px;background:#2f80c0;color:#fff;text-decoration:none;border-radius:6px;">${esc(button)}</a></p></div>`;
+  const text = [intro, '', ...lines.map(l => '- ' + l), '', button + ' : ' + link].join('\n');
+  return { subject, html, text, lines, intro, button, link };
+}
+// deno-lint-ignore no-explicit-any
+async function sendDueAssetRecaps(adminClient: any) {
+  const { data: claims, error } = await adminClient.rpc('claim_due_project_asset_emails');
+  if (error) { console.error('project-notify: asset recap', error); return { ok: false, sent: 0 }; }
+  const apiKey = Deno.env.get('RESEND_API_KEY');
+  const fromAddress = Deno.env.get('RESEND_FROM_ADDRESS');
+  let sent = 0;
+  for (const r of (claims || []) as AssetRecap[]) {
+    const release = () => adminClient.rpc('release_project_asset_email', { p_profile: r.profileId, p_project: r.projectId, p_since: r.since });
+    const { data: who } = await adminClient.auth.admin.getUserById(r.profileId);
+    const to = who?.user?.email;
+    if (!to || !apiKey || !fromAddress) { await release(); continue; }
+    const c = composeAssetRecap(r);
+    let mail: Mail = { subject: c.subject, html: c.html, text: c.text };
+    if (await branded(adminClient, r.profileId)) {
+      const same = (t: string) => ({ fr: t, en: t });
+      mail = brandedMail({ title: same(c.subject), body: [same(c.intro), same(c.lines.join('\n'))], button: same(c.button), link: c.link });
+    }
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: fromAddress, to, subject: mail.subject, html: mail.html, text: mail.text }),
+    }).catch(() => null);
+    if (!res || !res.ok) { await release(); continue; }
+    sent++;
+  }
+  return { ok: true, sent };
+}
+
 Deno.serve(async (req) => {
   const corsHeaders = corsHeadersFor(req);
   const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
@@ -151,7 +205,10 @@ Deno.serve(async (req) => {
       if (!same(Deno.env.get('CRON_SECRET') || '', req.headers.get('x-cron-secret') || '') && !same(serviceKey, authHeader.replace(/^Bearer\s+/i, ''))) {
         return json({ error: 'Non autorisé.' }, 403);
       }
-      return json(await sendDueRecaps(createClient(supabaseUrl, serviceKey)));
+      const svc = createClient(supabaseUrl, serviceKey);
+      const notes = await sendDueRecaps(svc);
+      const assets = await sendDueAssetRecaps(svc);
+      return json({ ...notes, assets: assets.sent });
     }
     const callerClient = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: authHeader } } });
     const { data: callerData, error: callerError } = await callerClient.auth.getUser(authHeader.replace(/^Bearer\s+/i, ''));
