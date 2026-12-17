@@ -434,7 +434,8 @@
     if (u.newMessages) parts.push(tr('inboxMessages', { n: u.newMessages }));
     if (u.addressedNotes) parts.push(tr('inboxNotes', { n: u.addressedNotes }));
     if (u.assignedTasks) parts.push(tr('inboxTasks', { n: u.assignedTasks })); // tâches qui te sont assignées (4/11)
-    if (u.changes) parts.push(tr('inboxChanges', { n: u.changes }));
+    if (u.addedAssets) parts.push(tr('inboxAssets', { n: u.addedAssets })); // dépôt groupé = une seule mention (lot 10, 18/12)
+    if (u.changes - (u.addedAssets || 0) > 0) parts.push(tr('inboxChanges', { n: u.changes - (u.addedAssets || 0) }));
     const c = (u.lastChanges || [])[0];
     const detail = u.lastMessage && (!c || u.lastMessage.createdAt >= c.createdAt)
       ? `${personName(u.lastMessage.authorName)} : « ${u.lastMessage.excerpt || '📎'} »`

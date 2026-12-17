@@ -293,7 +293,7 @@ function createPackFromFolder(kind, folderId) {
     window.LayerPitchNotify.info(tr('packFromFolderEmpty'));
     return;
   }
-  packs.push(pack);
+  packs.unshift(pack);
   packSelectedEntry.set(pack.id, 'content');
   packShow(pack.id);
   hasUnsavedEdits = true;
@@ -301,13 +301,13 @@ function createPackFromFolder(kind, folderId) {
   renderPacks();
   openTab('packs');
   const blocks = document.querySelectorAll('#packsContainer > .list-block');
-  const last = blocks[blocks.length - 1];
+  const last = blocks[0];
   if (last) last.scrollIntoView({ behavior: 'smooth', block: 'start' });
   window.LayerPitchNotify.info(tr('packFromFolderDone', { tracks: pack.trackIds.length, sfx: pack.sfxIds.length }));
 }
 document.getElementById('btnAddPack').addEventListener('click', () => {
   const added = newPackObject();
-  packs.push(added);
+  packs.unshift(added);
   packShow(added.id);
   hasUnsavedEdits = true;
   trackBackstageEvent('pack_add', {});

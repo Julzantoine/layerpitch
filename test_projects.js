@@ -83,7 +83,7 @@
   const it = await add({ kind: 'track', trackId: 't1', title: 'Thème' }, true);
   check('le compositeur ajoute son propre morceau (lien, pas de copie, origine LayerPitch)', !!it.id && (await val(`select origin from public.project_assets where id = $1`, [it.id])) === 'layerpitch');
   let content = await val(`select public.get_project_content($1)`, [ps]);
-  check('Moodboard : les épingles dans l\'ordre d\'ajout', JSON.stringify(content.moodboard) === JSON.stringify([yt.id, ref.id, note.id, it.id]));
+  check('Moodboard : la dernière épingle en tête', JSON.stringify(content.moodboard) === JSON.stringify([it.id, note.id, ref.id, yt.id]));
   await q(`select public.reorder_moodboard($1, $2)`, [ps, [it.id, yt.id, ref.id, note.id]]);
   check('Moodboard réordonné', (await val(`select public.get_project_content($1)`, [ps])).moodboard[0] === it.id);
   check('ordre incomplet refusé', await fails(`select public.reorder_moodboard($1, $2)`, [ps, [it.id]], /incomplet/));

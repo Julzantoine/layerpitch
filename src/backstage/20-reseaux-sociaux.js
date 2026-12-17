@@ -26,7 +26,7 @@ function renderSocials() {
   });
 }
 document.getElementById('btnAddSocial').addEventListener('click', () => {
-  socials.push({ id: genId(), platform: 'twitter', url: '' });
+  socials.unshift({ id: genId(), platform: 'twitter', url: '' });
   hasUnsavedEdits = true;
   trackBackstageEvent('social_add', {});
   renderSocials();
