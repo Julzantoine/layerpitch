@@ -110,53 +110,53 @@ const click = (el) => el.dispatchEvent(new (el.ownerDocument.defaultView.MouseEv
 
   click(s.doc.getElementById('btnAddAlbum'));
   cards = s.doc.querySelectorAll('#albumsContainer .list-block');
-  check('« + Album » ajoute un brouillon « non enregistré »', cards.length === 2 && /non enregistré/.test(cards[1].textContent));
-  check('pas de bouton test sur un brouillon non enregistré', cards[1].querySelector('[data-ae-extra]') === null);
+  check('« + Album » ajoute un brouillon « non enregistré »', cards.length === 2 && /non enregistré/.test(cards[0].textContent));
+  check('pas de bouton test sur un brouillon non enregistré', cards[0].querySelector('[data-ae-extra]') === null);
 
-  input(s.w, s.doc.querySelectorAll('[data-ae-field="title"]')[1], 'Mon OST');
-  input(s.w, s.doc.querySelectorAll('[data-ae-field="priceInput"]')[1], '3,5');
+  input(s.w, s.doc.querySelectorAll('[data-ae-field="title"]')[0], 'Mon OST');
+  input(s.w, s.doc.querySelectorAll('[data-ae-field="priceInput"]')[0], '3,5');
   // Ajouter Crépuscule (t3) puis Forêt (t1) par le menu « + Ajouter un morceau » : l'ordre de la liste est l'ordre de l'album
   const addTo = (card, id) => { const sel = card.querySelector('[data-ae-addtrack]'); sel.value = id; change(s.w, sel); };
-  addTo(s.doc.querySelectorAll('#albumsContainer .list-block')[1], 't3');
-  addTo(s.doc.querySelectorAll('#albumsContainer .list-block')[1], 't1');
-  let trkRows = () => [...s.doc.querySelectorAll('#albumsContainer .list-block')[1].querySelectorAll('[data-ae-trk]')];
+  addTo(s.doc.querySelectorAll('#albumsContainer .list-block')[0], 't3');
+  addTo(s.doc.querySelectorAll('#albumsContainer .list-block')[0], 't1');
+  let trkRows = () => [...s.doc.querySelectorAll('#albumsContainer .list-block')[0].querySelectorAll('[data-ae-trk]')];
   check('liste ordonnée selon l\'ordre d\'ajout (1. Crépuscule, 2. Forêt)', trkRows().length === 2 && /1\.Crépuscule/.test(trkRows()[0].textContent) && /2\.Forêt/.test(trkRows()[1].textContent));
   click(trkRows()[1].querySelector('[data-ae-up]'));
   check('la flèche ↑ remonte Forêt en tête (1. Forêt, 2. Crépuscule)', /1\.Forêt/.test(trkRows()[0].textContent) && /2\.Crépuscule/.test(trkRows()[1].textContent));
   click(trkRows()[0].querySelector('[data-ae-down]'));
-  check('la saisie du titre survit au re-rendu (état conservé)', s.doc.querySelectorAll('[data-ae-field="title"]')[1].value === 'Mon OST');
+  check('la saisie du titre survit au re-rendu (état conservé)', s.doc.querySelectorAll('[data-ae-field="title"]')[0].value === 'Mon OST');
 
   // Refus côté client : en vente sans prix
-  let buyable = s.doc.querySelectorAll('[data-ae-buyable]')[1]; buyable.checked = true; change(s.w, buyable);
-  input(s.w, s.doc.querySelectorAll('[data-ae-field="priceInput"]')[1], '');
-  click(s.doc.querySelectorAll('[data-ae-save]')[1]); await tick();
+  let buyable = s.doc.querySelectorAll('[data-ae-buyable]')[0]; buyable.checked = true; change(s.w, buyable);
+  input(s.w, s.doc.querySelectorAll('[data-ae-field="priceInput"]')[0], '');
+  click(s.doc.querySelectorAll('[data-ae-save]')[0]); await tick();
   check('en vente sans prix : refusé côté client, aucun appel serveur', s.calls.upsert.length === 0 && /prix minimum/i.test(s.doc.getElementById('albumsContainer').textContent));
-  input(s.w, s.doc.querySelectorAll('[data-ae-field="priceInput"]')[1], '-2');
-  click(s.doc.querySelectorAll('[data-ae-save]')[1]); await tick();
+  input(s.w, s.doc.querySelectorAll('[data-ae-field="priceInput"]')[0], '-2');
+  click(s.doc.querySelectorAll('[data-ae-save]')[0]); await tick();
   check('prix négatif : refusé côté client', s.calls.upsert.length === 0 && /invalide/i.test(s.doc.getElementById('albumsContainer').textContent));
 
-  input(s.w, s.doc.querySelectorAll('[data-ae-field="priceInput"]')[1], '3,5');
+  input(s.w, s.doc.querySelectorAll('[data-ae-field="priceInput"]')[0], '3,5');
   // En vente sans version du compositeur (A.7, 26/09) : refusé côté client, morceaux manquants nommés
-  click(s.doc.querySelectorAll('[data-ae-save]')[1]); await tick();
+  click(s.doc.querySelectorAll('[data-ae-save]')[0]); await tick();
   check('en vente sans versions du compositeur : refusé, morceaux nommés, aucun appel serveur', s.calls.upsert.length === 0 && /Manquante : Crépuscule, Forêt/.test(s.doc.getElementById('albumsContainer').textContent));
-  check('brouillon : les versions se préparent après l\'enregistrement', /Enregistre d’abord l’Adaptive OST/.test(s.doc.querySelectorAll('#albumsContainer .list-block')[1].textContent));
-  buyable = s.doc.querySelectorAll('[data-ae-buyable]')[1]; buyable.checked = false; change(s.w, buyable);
-  click(s.doc.querySelectorAll('[data-ae-save]')[1]); await tick(); await tick();
+  check('brouillon : les versions se préparent après l\'enregistrement', /Enregistre d’abord l’Adaptive OST/.test(s.doc.querySelectorAll('#albumsContainer .list-block')[0].textContent));
+  buyable = s.doc.querySelectorAll('[data-ae-buyable]')[0]; buyable.checked = false; change(s.w, buyable);
+  click(s.doc.querySelectorAll('[data-ae-save]')[0]); await tick(); await tick();
   const p = s.calls.upsert[0];
   check('enregistrement : prix converti en centimes (3,5 -> 350)', p && p.priceEurCents === 350);
   check('enregistrement : pistes dans l\'ordre de cochage, hors vente', p && p.trackIds.join() === 't3,t1' && p.buyable === false && p.title === 'Mon OST');
   check('enregistrement : id aléatoire préfixé alb_', p && /^alb_[a-z0-9]{8,}$/.test(p.id));
   check('après enregistrement : message « Album enregistré » et le badge disparaît', /Adaptive OST enregistrée/.test(s.doc.getElementById('albumsContainer').textContent) && !/non enregistré/.test(s.doc.getElementById('albumsContainer').textContent));
-  const newCard = () => s.doc.querySelectorAll('#albumsContainer .list-block')[1];
+  const newCard = () => s.doc.querySelectorAll('#albumsContainer .list-block')[0];
   check('après enregistrement : chaque morceau « à enregistrer » avec « Enregistrer »', (newCard().textContent.match(/à enregistrer/g) || []).length === 2 && newCard().querySelectorAll('[data-ae-record]').length === 2 && !newCard().querySelector('[data-ae-play]'));
   // Versions enregistrées (état simulé, comme après l'enregistreur) : la mise en vente passe
-  s.t.albumsState.albums[1].officialDurations = { t3: 61, t1: 42 };
-  buyable = s.doc.querySelectorAll('[data-ae-buyable]')[1]; buyable.checked = true; change(s.w, buyable);
-  click(s.doc.querySelectorAll('[data-ae-save]')[1]); await tick(); await tick();
+  s.t.albumsState.albums[0].officialDurations = { t3: 61, t1: 42 };
+  buyable = s.doc.querySelectorAll('[data-ae-buyable]')[0]; buyable.checked = true; change(s.w, buyable);
+  click(s.doc.querySelectorAll('[data-ae-save]')[0]); await tick(); await tick();
   check('toutes les versions : mise en vente envoyée au serveur', s.calls.upsert.length === 2 && s.calls.upsert[1].buyable === true);
   check('après mise en vente : le bouton test apparaît sur le nouvel album', s.doc.querySelectorAll('[data-ae-extra]').length === 2);
 
-  click(s.doc.querySelectorAll('[data-ae-extra]')[0]); await tick(); await tick();
+  click(s.doc.querySelectorAll('[data-ae-extra]')[1]); await tick(); await tick();
   check('achat de test : appel serveur sur le bon album', s.calls.claim.join() === 'alb_old');
   check('achat de test : l\'album apparaît dans « albums obtenus » avec le badge test', /Déjà là/.test(s.doc.getElementById('albumsLibraryContainer').textContent) && /test/.test(s.doc.getElementById('albumsLibraryContainer').textContent));
 

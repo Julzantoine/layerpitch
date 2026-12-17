@@ -144,7 +144,7 @@ switchTab('packs'); renderPacks();
 check('Packs sans pack : cadre avec « + Nouveau », pas d’onglets, texte d’état vide', !!box().querySelector('.nn-pack-head #btnAddPack') && !box().querySelector('.nn-pack-tabs') && !!box().querySelector('.nn-pack-empty'));
 check('le réglage « Aide à l’implémentation » reste accessible', !!box().querySelector('.nn-pack-all #skillWwise'));
 addBtn().click(); addBtn().click();
-check('+ Nouveau : le nouveau pack est affiché, un seul à la fois', packs.length === 2 && box().querySelectorAll('.nn-pack-block').length === 1 && box().querySelector('[data-role="packPick"]').value === packs[1].id);
+check('+ Nouveau : le nouveau pack est affiché, un seul à la fois', packs.length === 2 && box().querySelectorAll('.nn-pack-block').length === 1 && box().querySelector('[data-role="packPick"]').value === packs[0].id);
 check('quatre onglets puis « Tous les packs »', [...box().querySelectorAll('.nn-pack-tab')].map(e => e.dataset.entry || e.dataset.action).join() === 'presentation,content,appearance,distribution,pack-view-all');
 check('lien, Aperçu, Copier, Partager, Intégrer dans le cadre', ['preview-pack','copy-pack-url','share-pack-url','embed-pack'].every(a => box().querySelectorAll('[data-action="' + a + '"]').length === 1 && box().querySelector('.nn-pack-head [data-action="' + a + '"]')));
 box().querySelector('[data-entry="distribution"]').click();
@@ -166,7 +166,7 @@ const cbox = () => document.getElementById('collectionsContainer'), cadd = () =>
 switchTab('collections'); renderCollections();
 check('Collections sans collection : cadre avec « + Nouveau », pas d’onglets, état vide', !!cbox().querySelector('.nn-pack-head #btnAddCollection') && !cbox().querySelector('.nn-pack-tabs') && !!cbox().querySelector('.nn-pack-empty'));
 cadd().click(); cadd().click();
-check('+ Nouveau : la nouvelle collection est affichée, une seule à la fois', collections.length === 2 && cbox().querySelectorAll('.nn-pack-block').length === 1 && cbox().querySelector('[data-role="collPick"]').value === collections[1].id);
+check('+ Nouveau : la nouvelle collection est affichée, une seule à la fois', collections.length === 2 && cbox().querySelectorAll('.nn-pack-block').length === 1 && cbox().querySelector('[data-role="collPick"]').value === collections[0].id);
 check('quatre onglets puis « Toutes les collections »', [...cbox().querySelectorAll('.nn-pack-tab')].map(e => e.dataset.entry || e.dataset.action).join() === 'presentation,content,appearance,distribution,coll-view-all');
 check('lien, Aperçu, Copier, Partager, Intégrer dans le cadre', ['preview-collection','copy-collection-url','share-collection-url','embed-collection'].every(a => cbox().querySelectorAll('[data-action="' + a + '"]').length === 1 && cbox().querySelector('.nn-pack-head [data-action="' + a + '"]')));
 cbox().querySelector('[data-entry="distribution"]').click();
