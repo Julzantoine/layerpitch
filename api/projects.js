@@ -129,6 +129,9 @@
     updateAsset: (assetId, patch) => rpc('update_project_asset', { p_asset_id: assetId, p: patch }),
     // Objets que j'ai ajoutés (seul l'auteur modifie la description d'un objet).
     myAssetIds: id => rpc('my_project_asset_ids', { p_project_id: id }),
+    // Lot 7 bis : usage d'un fichier audio déposé (sfx / music / reference), noté à chaque dépôt.
+    assetsUsage: id => rpc('project_assets_usage', { p_project_id: id }),
+    setAssetsUsage: (id, assetIds, usage) => rpc('set_assets_usage', { p_project_id: id, p_asset_ids: assetIds, p_usage: usage || null }),
     // Supprimer du Projet : la base rend le chemin du fichier envoyé (s'il y en a un), effacé ensuite du stockage.
     async deleteAsset(assetId) {
       const r = await rpc('delete_project_asset', { p_asset_id: assetId });
