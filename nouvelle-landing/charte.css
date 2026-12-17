@@ -134,6 +134,13 @@ html[data-theme="night"] .band .files-col .hand{--ink:#5ee0b0}
 html:not([data-theme="night"]):root body.try-layers.dark-hero h1 .w.shine::before{color:#55c7e0;-webkit-text-stroke-color:#55c7e0}
 html:not([data-theme="night"]):root body.try-layers.dark-hero h1 .w.shine::after{color:#2f80c0;-webkit-text-stroke-color:#2f80c0}
 
+/* Chapitre « Implémentez » (16/12) : il prend la teinte qu'avait « Vendez », qui passe à la teinte d'avant ; l'alternance est gardée. */
+html:root .c35{--c:#ffffff;color:#22252b}html:root .c35 .band-tab{color:#22252b}html:root .c35 .band-tab b{background:#236596}html:root .c35 .hand{--ink:#236596;color:#236596}
+html:root .c4{--c:#f5f6f8}
+html:root .band-tab .tag-text{color:#14304a}
+html:root[data-theme="night"]:root .c35{--c:#111315;background:#111315;color:#eceeef;border-color:#30353b}
+html:root[data-theme="night"]:root .c4{--c:#15181a;background:#15181a;border-color:#30353b}
+html:root[data-theme="night"]:root .band-tab .tag-text{color:#e8edf3}
 /* ---- Contraste élevé : même design, fonds francs, textes noirs (jour) ou blancs (nuit), sans calques ni dégradés ---- */
 html:root[data-contrast="high"]{--bg:#fff;--surface:#fff;--soft:#eef0f3;--line:#55575e;--text:#000;--dim:#14161a;--accent:#0b4a7a;--accent-strong:#06304f;--accent-soft:#e6eef8}
 html:root[data-contrast="high"][data-theme="night"]{--bg:#000;--surface:#000;--soft:#16181b;--line:#aab5c3;--text:#fff;--dim:#fff;--accent:#d6f78a;--accent-strong:#e4fbab;--accent-soft:#1d2512}
@@ -178,3 +185,4 @@ html:root:root .demo-video>.fs-btn.fs-btn,html:root:root .film>.fs-btn.fs-btn{wi
 .demo-video:fullscreen,.film:fullscreen{display:flex;flex-direction:column;justify-content:center;width:100%;max-width:none;height:100%;margin:0;padding:0;border-radius:0;background:#000}
 .demo-video:fullscreen video,.film:fullscreen video{width:100%;height:100%;min-height:0;aspect-ratio:auto!important;border-radius:0;background:#000;object-fit:contain;cursor:auto}
 .demo-video:fullscreen>.vprog,.demo-video:fullscreen>.held,.film:fullscreen>.film-bar,.film:fullscreen>.track-line,.film:fullscreen>.comment{display:none}
+html:root[data-contrast="high"] .c35{--c:var(--bg)}html:root[data-contrast="high"] .band-tab .tag-text{color:inherit}
