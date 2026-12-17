@@ -228,6 +228,20 @@ const { JSDOM } = require('jsdom');
   const sel = c.d.getElementById('chanSel'); sel.value = ''; sel.dispatchEvent(new c.w.Event('change', { bubbles: true })); await wait(200);
   check('retour au tchat général', /Tchat général/.test(c.d.getElementById('chanSel').options[0].textContent) && !/# Niveau 1/.test(chat().textContent.split('Niveau 1 (')[0].slice(0, 80)) && !!c.d.getElementById('q'));
 
+  // Brouillon : un message reçu redessine le tchat sans effacer ce qu'on écrit (17/12)
+  const nm = () => c.d.getElementById('newMsg');
+  nm().value = 'en cours'; nm().focus(); nm().setSelectionRange(2, 2);
+  c.w.eval('renderChat()'); await wait(50);
+  check('brouillon, focus et curseur gardés au redessin', nm().value === 'en cours' && c.d.activeElement === nm() && nm().selectionStart === 2);
+  const pickChan = async v => { const s = c.d.getElementById('chanSel'); s.value = v; s.dispatchEvent(new c.w.Event('change', { bubbles: true })); await wait(200); };
+  await pickChan('s1');
+  check('chaque canal a son brouillon', nm().value === '');
+  nm().value = 'parti'; nm().dispatchEvent(new c.w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); await wait(250);
+  check('Entrée envoie et vide le champ', c.calls.some(x => x[0] === 'post' && x[2] === 'parti') && nm().value === '');
+  await pickChan('');
+  check('le brouillon du tchat général est revenu', nm().value === 'en cours');
+  nm().value = '';
+
   // pièce jointe dans le canal : rangée automatiquement dans la section
   const selB = c.d.getElementById('chanSel'); selB.value = 's1'; selB.dispatchEvent(new c.w.Event('change', { bubbles: true })); await wait(200);
   check('le canal propose 📎', !!c.d.getElementById('attachBtn') && !!c.d.getElementById('attachInput'));

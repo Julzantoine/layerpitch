@@ -290,6 +290,7 @@ body.lp-help-off #panel:not(.home-root) .hint { display: none; }
     const r = await PJ().post(chat.projectId, text, []);
     chat.sending = false;
     if (r.error) { $('homeSend').disabled = false; const m = $('homeChatMsg'); if (m) { m.textContent = tr('errorPrefix', { message: r.error }); m.className = 'msg err'; } return; }
+    if ($('homeMsg') && $('homeMsg').value.trim() === text) $('homeMsg').value = ''; // parti : ne pas le réafficher
     await loadChat(); await loadProjects(); render();
     const th = $('homeThread'); if (th) th.scrollTop = th.scrollHeight;
   }
@@ -354,12 +355,14 @@ body.lp-help-off #panel:not(.home-root) .hint { display: none; }
 
   function render() {
     if (!root || !root.isConnected) return;
-    const keepMsg = ($('homeMsg') || {}).value || '';
+    // Le message en cours d'écriture survit au redessin (message reçu, boîte aux lettres…), curseur compris.
+    const old = $('homeMsg'), keepMsg = (old || {}).value || '', focused = old && document.activeElement === old;
     const menuOpen = !!(root.querySelector('.home-menu') && root.querySelector('.home-menu').open);
     root.innerHTML = `<header class="home-greeting"><h2>${esc(tr('home_greeting'))}</h2></header>
       ${reminderHtml()}${cardOn('question') ? questionHtml() : ''}${cardOn('chat') ? chatHtml() : ''}${cardOn('mail') ? mailHtml() : ''}
       <div class="home-cards">${cardOn('continue') ? continueHtml() : ''}${cardOn('essentials') ? essentialsHtml() : ''}${cardOn('team') ? teamHtml() : ''}${cardOn('packs') ? packsHtml() : ''}${cardOn('activity') ? activityHtml() : ''}${cardOn('news') ? newsHtml() : ''}${quickHtml()}</div>`;
     const box = $('homeMsg'); if (box && keepMsg) box.value = keepMsg;
+    if (box && focused) { box.focus(); box.setSelectionRange(old.selectionStart, old.selectionEnd); }
     const menuBox = root.querySelector('.home-menu'); if (menuBox && menuOpen) menuBox.open = true;
     const th = $('homeThread'); if (th) th.scrollTop = th.scrollHeight;
     applyHelp();
