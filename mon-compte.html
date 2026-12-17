@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="pageTitle">LayerPitch — Mon compte</title>
+<link rel="stylesheet" href="layerpitch-buttons.css?v=1797511145651">
+<link rel="stylesheet" href="layerpitch-icons.css?v=1797511145651">
 <style>
   @import url('vendor/fonts/google/ui.css');
   :root {
@@ -26,9 +28,7 @@
   .row { display: flex; gap: 10px; }
   .row > div { flex: 1; }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-  .btn { padding: 9px 18px; border: none; border-radius: 4px; background: var(--accent); color: #fff; cursor: pointer; font-size: 13px; }
-  .btn:disabled { opacity: 0.6; cursor: default; }
-  .btn-small { padding: 5px 12px; font-size: 12px; }
+  /* Boutons : famille commune layerpitch-buttons.css (lot 3, 16/12). */
   .msg { font-family: 'JetBrains Mono', monospace; font-size: 11px; margin-top: 8px; }
   .msg.err { color: #b5442e; }
   .msg.ok { color: #2a7; }
@@ -38,9 +38,8 @@
   .checkbox-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
   .checkbox-row input { width: auto; }
   .checkbox-row span { font-size: 12px; color: var(--text-dim); }
-  .btn.danger { border-color: #b23; color: #b23; }
 </style>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1797461400446">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1797511145651">
 </head>
 <body>
 <div class="page">
@@ -48,25 +47,25 @@
   <div id="content"></div>
 </div>
 
-<script src="layerpitch-i18n.js?v=1797461400446"></script>
-<script src="layerpitch-notify.js?v=1797461400446"></script>
-<script src="vendor/lib/supabase-js@2.119.0.js?v=1797461400446" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script src="api/supabase-client.js?v=1797461400446"></script>
-<script src="layerpitch-tuto.js?v=1797461400446"></script>
-<script src="api/demo-client.js?v=1797461400446"></script>
-<script src="api/auth.js?v=1797461400446"></script>
-<script src="layerpitch-appearance.js?v=1797461400446"></script>
-<script src="layerpitch-guide.js?v=1797461400446"></script>
-<script src="layerpitch-shell.js?v=1797461400446"></script>
-<script src="api/subscriptions.js?v=1797461400446"></script>
-<script src="api/notification-prefs.js?v=1797461400446"></script>
-<script src="api/composers.js?v=1797461400446"></script>
-<script src="layerpitch-photo-frame.js?v=1797461400446"></script>
-<script src="layerpitch-tag-picker.js?v=1797461400446"></script>
-<script src="api/studio.js?v=1797461400446"></script>
-<script src="api/connect.js?v=1797461400446"></script>
-<script src="api/invoices.js?v=1797461400446"></script>
-<script src="layerpitch-storage.js?v=1797461400446"></script>
+<script src="layerpitch-i18n.js?v=1797511145651"></script>
+<script src="layerpitch-notify.js?v=1797511145651"></script>
+<script src="vendor/lib/supabase-js@2.119.0.js?v=1797511145651" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+<script src="api/supabase-client.js?v=1797511145651"></script>
+<script src="layerpitch-tuto.js?v=1797511145651"></script>
+<script src="api/demo-client.js?v=1797511145651"></script>
+<script src="api/auth.js?v=1797511145651"></script>
+<script src="layerpitch-appearance.js?v=1797511145651"></script>
+<script src="layerpitch-guide.js?v=1797511145651"></script>
+<script src="layerpitch-shell.js?v=1797511145651"></script>
+<script src="api/subscriptions.js?v=1797511145651"></script>
+<script src="api/notification-prefs.js?v=1797511145651"></script>
+<script src="api/composers.js?v=1797511145651"></script>
+<script src="layerpitch-photo-frame.js?v=1797511145651"></script>
+<script src="layerpitch-tag-picker.js?v=1797511145651"></script>
+<script src="api/studio.js?v=1797511145651"></script>
+<script src="api/connect.js?v=1797511145651"></script>
+<script src="api/invoices.js?v=1797511145651"></script>
+<script src="layerpitch-storage.js?v=1797511145651"></script>
 <script>
 const shellTr = k => (window.LayerPitchShell ? window.LayerPitchShell.tr(k) : k); // libellés de la barre commune
 const content = document.getElementById('content');
@@ -748,13 +747,13 @@ async function render() {
         <div class="hint">${tr('signInHint')}</div>
         <div class="signin-box">
           <input type="email" id="email" placeholder="${tr('emailPlaceholder')}">
-          <button class="btn" id="sendBtn" type="button">${tr('sendLinkBtn')}</button>
+          <button class="btn primary" id="sendBtn" type="button">${tr('sendLinkBtn')}</button>
           <div class="msg" id="msg"></div>
         </div>
         <div class="signin-box" id="codeBox" hidden>
           <label>${tr('codeReceivedLabel')}</label>
           <input type="text" id="code" placeholder="${tr('codePlaceholder')}" inputmode="numeric" autocomplete="one-time-code">
-          <button class="btn" id="verifyCodeBtn" type="button">${tr('verifyCodeBtn')}</button>
+          <button class="btn primary" id="verifyCodeBtn" type="button">${tr('verifyCodeBtn')}</button>
           <div class="msg" id="codeMsg"></div>
         </div>
       </div>`;

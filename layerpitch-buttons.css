@@ -1,0 +1,185 @@
+/* layerpitch-buttons.css — famille de boutons commune à toutes les pages (lot 3, retours d'Alexandre, validée le 16/12).
+ *
+ * Une seule feuille au lieu des copies de règles .btn de chaque page. Elle s'appuie sur les variables de couleur que
+ * chaque page définit déjà (--accent, --on-accent, --accent-soft, --border, --bg-card, --text, --text-dim, --text-dimmer),
+ * avec des valeurs de secours = identité Backstage (gris neutre + bleu #2f80c0, jamais beige/orange).
+ *
+ * Les dix rôles (liste complète bouton par bouton : layerpitch-docs/inventaire-boutons-2026-12.md) :
+ *   1. Principal ........ .btn.primary        bleu plein, un seul par écran
+ *   2. Secondaire ....... .btn                pilule bordée (forme unique de tous les boutons à texte)
+ *   3. Discret .......... .btn.quiet          texte seul : Annuler, Plus tard, Fermer
+ *   4. Danger ........... .btn.danger         texte rouge AU REPOS, toujours confirmé, réservé à ce qui détruit
+ *   5. Icône ............ .btn-icon           rond, icône Lucide, bulle au survol = son aria-label
+ *   6. Lecture .......... .btn-play           rond bleu plein (lecture, pause, retour à un instant)
+ *   7. Onglets .......... .lp-tabs > .lp-tab  pilules, l'onglet ouvert en bleu
+ *   8. Filtres et puces . .lp-chip            petite pilule, active = fond bleu pâle (aucun emoji)
+ *   9. Navigation ....... .lp-nav-item        ligne de lien (barres, fil d'Ariane, précédent/suivant)
+ *  10. Cartes à choisir . .lp-choice          carte bordée, choisie = bord bleu + fond pâle (thèmes, formes d'onde…)
+ * Plus : bandeau cookies (.cookie-btn : « Tout refuser » et « Tout accepter » de même poids, obligation légale),
+ * rangée d'actions sous une vignette (.lp-thumb-actions) et menu en mots (.lp-menu).
+ *
+ * Icônes : <span class="lp-i lp-i-star" aria-hidden="true"></span> (layerpitch-icons.css, Lucide hébergé chez nous).
+ * Tailles : .sm (petit) sur .btn, .btn-icon et .btn-play ; .lg sur .btn-icon (taille de la cloche).
+ */
+
+:root {
+  --lp-danger: #b5442e;
+  --lp-danger-soft: rgba(181, 68, 46, .08);
+}
+body.dark, html.dark, [data-theme="dark"], .theme-dark { --lp-danger: #e0745e; --lp-danger-soft: rgba(224, 116, 94, .12); }
+
+/* ---------- 2. Secondaire : la pilule bordée, base de tous les boutons à texte ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: 1px solid var(--border, #e2e2e6); background: var(--bg-card, #fff); color: var(--text, #24262b);
+  border-radius: 999px; padding: 6px 14px; min-height: 30px; box-sizing: border-box;
+  font: inherit; font-size: 12.5px; font-weight: 500; line-height: 1.2; text-align: center;
+  text-decoration: none; cursor: pointer; vertical-align: middle;
+  transition: border-color .12s, color .12s, background-color .12s, filter .12s;
+}
+.btn:hover:not(:disabled) { border-color: var(--accent, #2f80c0); color: var(--accent, #2f80c0); }
+.btn:focus-visible, .btn-icon:focus-visible, .btn-play:focus-visible, .lp-chip:focus-visible, .lp-tab:focus-visible,
+.lp-choice:focus-visible, .lp-nav-item:focus-visible, .cookie-btn:focus-visible {
+  outline: 2px solid var(--accent, #2f80c0); outline-offset: 2px;
+}
+.btn:disabled, .btn[aria-disabled="true"] { opacity: .5; cursor: default; }
+.btn.sm, .btn.btn-small { padding: 3px 10px; min-height: 24px; font-size: 12px; }
+/* Anciens noms (Backstage, Mon compte…) : mêmes rôles, pour ne rien casser pendant la bascule. */
+.btn .lp-i { width: 15px; height: 15px; }
+
+/* ---------- 1. Principal : bleu plein, un seul par écran ---------- */
+.btn.primary, .btn.btn-primary { background: var(--accent, #2f80c0); border-color: var(--accent, #2f80c0); color: var(--on-accent, #fff); font-weight: 600; }
+/* Au survol, le texte RESTE blanc (lot 0, 16/12 : le survol bleu des autres boutons le rendait invisible). */
+.btn.primary:hover:not(:disabled), .btn.btn-primary:hover:not(:disabled) { background: var(--accent, #2f80c0); border-color: var(--accent, #2f80c0); color: var(--on-accent, #fff); filter: brightness(1.07); }
+
+/* ---------- 3. Discret : texte seul ---------- */
+.btn.quiet { background: transparent; border-color: transparent; color: var(--text-dim, #5f636b); }
+.btn.quiet:hover:not(:disabled) { border-color: transparent; color: var(--text, #24262b); background: var(--accent-soft, #e6eef8); }
+
+/* ---------- 4. Danger : rouge AU REPOS (pas seulement au survol) ---------- */
+.btn.danger, .btn.btn-danger { color: var(--lp-danger); border-color: color-mix(in srgb, var(--lp-danger) 40%, transparent); background: var(--bg-card, #fff); }
+.btn.danger:hover:not(:disabled), .btn.btn-danger:hover:not(:disabled) { color: var(--lp-danger); border-color: var(--lp-danger); background: var(--lp-danger-soft); }
+.btn.quiet.danger { border-color: transparent; background: transparent; }
+.btn.quiet.danger:hover:not(:disabled) { background: var(--lp-danger-soft); }
+
+/* ---------- 5. Icône : rond, bulle au survol ---------- */
+.btn-icon {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 30px; height: 30px; padding: 0; border-radius: 50%; box-sizing: border-box;
+  border: 1px solid transparent; background: transparent; color: var(--text-dim, #5f636b);
+  font: inherit; font-size: 14px; line-height: 1; cursor: pointer; text-decoration: none; vertical-align: middle;
+  transition: color .12s, background-color .12s, border-color .12s;
+}
+.btn-icon:hover:not(:disabled), .btn-icon[aria-expanded="true"] { background: var(--accent-soft, #e6eef8); color: var(--accent, #2f80c0); border-color: transparent; }
+.btn-icon:disabled { opacity: .45; cursor: default; }
+.btn-icon.sm { width: 24px; height: 24px; }
+.btn-icon.sm .lp-i { width: 14px; height: 14px; }
+.btn-icon.lg { width: 32px; height: 32px; } /* taille de la cloche (.lp-bell) */
+.btn-icon.lg .lp-i { width: 18px; height: 18px; }
+.btn-icon.bordered { border-color: var(--border, #e2e2e6); background: var(--bg-card, #fff); }
+.btn-icon.bordered:hover:not(:disabled), .btn-icon.bordered[aria-expanded="true"] { border-color: var(--accent, #2f80c0); }
+.btn-icon.danger, .btn-icon.btn-danger { color: var(--lp-danger); }
+.btn-icon.danger:hover:not(:disabled), .btn-icon.btn-danger:hover:not(:disabled) { background: var(--lp-danger-soft); color: var(--lp-danger); }
+.btn-icon.on { color: var(--accent, #2f80c0); }
+.btn-icon.on .lp-i-star { background-color: #e0a526; } /* étoile « favori » allumée */
+/* Bulle : le texte de l'aria-label, sous le bouton. data-tip-pos="top" pour la mettre au-dessus. */
+.btn-icon[aria-label]:not([data-no-tip]):hover::after, .btn-icon[aria-label]:not([data-no-tip]):focus-visible::after {
+  content: attr(aria-label); position: absolute; left: 50%; top: calc(100% + 6px); transform: translateX(-50%);
+  z-index: 50; pointer-events: none; white-space: nowrap;
+  padding: 4px 8px; border-radius: 6px; background: #24262b; color: #fff;
+  font-size: 11.5px; font-weight: 500; line-height: 1.3; box-shadow: 0 2px 8px rgba(0, 0, 0, .18);
+}
+.btn-icon[data-tip-pos="top"][aria-label]:hover::after, .btn-icon[data-tip-pos="top"][aria-label]:focus-visible::after { top: auto; bottom: calc(100% + 6px); }
+.btn-icon .count { margin-left: 3px; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.btn-icon:has(.count) { width: auto; min-width: 30px; padding: 0 8px; border-radius: 999px; }
+
+/* ---------- 6. Lecture : rond bleu plein ---------- */
+.btn-play {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 36px; height: 36px; padding: 0; border-radius: 50%; box-sizing: border-box;
+  border: none; background: var(--accent, #2f80c0); color: var(--on-accent, #fff);
+  font: inherit; font-size: 13px; line-height: 1; cursor: pointer; vertical-align: middle; transition: filter .12s;
+}
+.btn-play:hover:not(:disabled) { filter: brightness(1.08); color: var(--on-accent, #fff); }
+.btn-play:disabled { opacity: .45; cursor: default; }
+.btn-play.sm { width: 28px; height: 28px; font-size: 11px; }
+.btn-play.sm .lp-i { width: 13px; height: 13px; }
+.btn-play .lp-i { width: 16px; height: 16px; }
+.btn-play .lp-i-play { margin-left: 2px; } /* le triangle paraît décentré sinon */
+
+/* ---------- 7. Onglets : rangée de pilules, l'onglet ouvert en bleu (comme les onglets du Projet) ---------- */
+.lp-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.lp-tab {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; box-sizing: border-box;
+  border: 1px solid var(--border, #e2e2e6); border-radius: 999px; background: var(--bg-card, #fff); color: var(--text, #24262b);
+  font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; text-decoration: none; white-space: nowrap;
+}
+.lp-tab:hover { border-color: var(--accent, #2f80c0); color: var(--accent, #2f80c0); }
+.lp-tab.active, .lp-tab[aria-selected="true"] { background: var(--accent, #2f80c0); border-color: var(--accent, #2f80c0); color: var(--on-accent, #fff); }
+
+/* ---------- 8. Filtres et puces ---------- */
+.lp-chip {
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; min-height: 24px; box-sizing: border-box;
+  border: 1px solid var(--border, #e2e2e6); border-radius: 999px; background: transparent; color: var(--text-dim, #5f636b);
+  font: inherit; font-size: 12px; font-weight: 500; line-height: 1.2; cursor: pointer; white-space: nowrap; text-decoration: none;
+}
+.lp-chip:hover { border-color: var(--accent, #2f80c0); color: var(--accent, #2f80c0); }
+.lp-chip.active, .lp-chip[aria-pressed="true"], .lp-chip[aria-selected="true"] {
+  background: var(--accent-soft, #e6eef8); border-color: var(--accent, #2f80c0); color: var(--accent, #2f80c0);
+}
+.lp-chip .lp-i { width: 13px; height: 13px; }
+
+/* ---------- 9. Navigation ---------- */
+.lp-nav-item {
+  display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 8px;
+  border: none; background: transparent; color: var(--text, #24262b);
+  font: inherit; font-size: 13px; text-align: left; text-decoration: none; cursor: pointer;
+}
+.lp-nav-item:hover { background: var(--accent-soft, #e6eef8); }
+.lp-nav-item.active, .lp-nav-item[aria-current="page"] { background: var(--accent-soft, #e6eef8); color: var(--accent, #2f80c0); font-weight: 600; }
+.lp-nav-item .lp-i { width: 16px; height: 16px; }
+
+/* ---------- 10. Cartes à choisir ---------- */
+.lp-choice {
+  display: inline-flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px 12px;
+  border: 1px solid var(--border, #e2e2e6); border-radius: 10px; background: var(--bg-card, #fff); color: var(--text, #24262b);
+  font: inherit; font-size: 13px; text-align: left; cursor: pointer;
+}
+.lp-choice:hover { border-color: var(--accent, #2f80c0); }
+.lp-choice.active, .lp-choice.selected, .lp-choice[aria-pressed="true"], .lp-choice[aria-checked="true"] {
+  border-color: var(--accent, #2f80c0); background: var(--accent-soft, #e6eef8); box-shadow: inset 0 0 0 1px var(--accent, #2f80c0);
+}
+
+/* ---------- Bandeau cookies : les deux choix ont le même poids ---------- */
+.cookie-btn {
+  flex: 1; min-width: 140px; padding: 9px 18px; box-sizing: border-box;
+  border: 1px solid var(--accent, #2f80c0); border-radius: 999px; background: var(--bg-card, #fff); color: var(--accent, #2f80c0);
+  font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+}
+.cookie-btn:hover, .cookie-btn.accept:hover, .cookie-btn.refuse:hover { background: var(--accent-soft, #e6eef8); border-color: var(--accent, #2f80c0); color: var(--accent, #2f80c0); opacity: 1; }
+.cookie-btn.accept, .cookie-btn.refuse { background: var(--bg-card, #fff); color: var(--accent, #2f80c0); border-color: var(--accent, #2f80c0); }
+
+/* ---------- Rangée sous une vignette : ★, commentaires + nombre, ⋯ ---------- */
+.lp-thumb-actions { display: flex; align-items: center; gap: 2px; }
+.lp-thumb-actions .spacer { flex: 1; }
+
+/* ---------- Menu en mots (⋯) ---------- */
+.lp-menu-wrap { position: relative; display: inline-flex; }
+/* Bulle du ⋯ alignée sur son bord droit (centrée, elle dépassait de la page sur la vignette de droite et faisait
+   apparaître une barre de défilement horizontale) ; masquée tant que le menu est ouvert. */
+.lp-menu-wrap .btn-icon[aria-label]:hover::after, .lp-menu-wrap .btn-icon[aria-label]:focus-visible::after { left: auto; right: 0; transform: none; }
+.lp-menu-wrap .btn-icon[aria-expanded="true"]::after { display: none; }
+.lp-menu {
+  position: absolute; right: 0; top: calc(100% + 4px); z-index: 60; min-width: 210px; padding: 4px;
+  background: var(--bg-card, #fff); border: 1px solid var(--border, #e2e2e6); border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .14); display: flex; flex-direction: column;
+}
+.lp-menu[hidden] { display: none; }
+.lp-menu button, .lp-menu a {
+  display: block; width: 100%; padding: 7px 10px; border: none; border-radius: 6px; background: transparent;
+  color: var(--text, #24262b); font: inherit; font-size: 13px; text-align: left; text-decoration: none; cursor: pointer;
+}
+.lp-menu button:hover, .lp-menu a:hover { background: var(--accent-soft, #e6eef8); }
+.lp-menu hr { border: none; border-top: 1px solid var(--border, #e2e2e6); margin: 4px 2px; }
+.lp-menu .danger { color: var(--lp-danger); }
+.lp-menu .danger:hover { background: var(--lp-danger-soft); }

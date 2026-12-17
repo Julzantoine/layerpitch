@@ -121,7 +121,7 @@ document.getElementById('blocksEditorContainer').addEventListener('click', (e) =
     const body = card.querySelector('.block-editor-body');
     const collapsed = body.classList.toggle('collapsed');
     const topToggle = card.querySelector('.block-editor-head [data-action="toggle-collapse"]');
-    if (topToggle) topToggle.textContent = collapsed ? '▸' : '▾';
+    if (topToggle) topToggle.innerHTML = lpCaret(collapsed);
     if (collapsed) collapsedBlockIds.add(id); else collapsedBlockIds.delete(id);
     updateCollapseAllBtn();
   }
@@ -148,7 +148,7 @@ document.getElementById('btnToggleCollapseAllBlocks').addEventListener('click', 
     const body = card.querySelector('.block-editor-body');
     body.classList.toggle('collapsed', shouldCollapse);
     const topToggle = card.querySelector('.block-editor-head [data-action="toggle-collapse"]');
-    if (topToggle) topToggle.textContent = shouldCollapse ? '▸' : '▾';
+    if (topToggle) topToggle.innerHTML = lpCaret(shouldCollapse);
     if (shouldCollapse) collapsedBlockIds.add(b.id); else collapsedBlockIds.delete(b.id);
   });
   updateCollapseAllBtn();

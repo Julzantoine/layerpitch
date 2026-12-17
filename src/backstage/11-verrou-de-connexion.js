@@ -46,6 +46,8 @@ function applyI18n() {
   document.documentElement.style.setProperty('--drop-hint-text', JSON.stringify(tr('dropFilesHint')));
   document.querySelectorAll('[data-i18n]').forEach(el => { const v = tr(el.dataset.i18n); if (v) el.textContent = v; });
   document.querySelectorAll('[data-i18n-title]').forEach(el => { const v = tr(el.dataset.i18nTitle); if (v) el.title = v; });
+  // Boutons-icônes ronds (lot 3) : la bulle au survol lit l'aria-label, traduit ici.
+  document.querySelectorAll('[data-i18n-aria-label]').forEach(el => { const v = tr(el.dataset.i18nAriaLabel); if (v) el.setAttribute('aria-label', v); });
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { const v = tr(el.dataset.i18nPlaceholder); if (v) el.placeholder = v; });
   document.querySelectorAll('.lang-toggle button').forEach(b => b.classList.toggle('active', b.dataset.lang === currentLang()));
   // L'aperçu "Écouter" du backstage réutilise player.js — sa langue doit suivre celle de l'outil (le

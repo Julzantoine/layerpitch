@@ -14,8 +14,8 @@ function buildSfxSelectorWidget(hostEl, selectedIds, onChange, allowExamples) {
       row.className = 'layer-row';
       row.innerHTML = `
         <span style="flex:1">${escapeAttr(sfx.title) || tr('sfxFallback', { n: idx + 1 })}</span>
-        <button type="button" class="btn btn-icon" data-sel-action="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''}>↑</button>
-        <button type="button" class="btn btn-icon" data-sel-action="down" data-idx="${idx}" ${idx === selectedIds.length - 1 ? 'disabled' : ''}>↓</button>
+        <button type="button" class="btn btn-icon" data-sel-action="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''}><span class="lp-i lp-i-arrow-up" aria-hidden="true"></span></button>
+        <button type="button" class="btn btn-icon" data-sel-action="down" data-idx="${idx}" ${idx === selectedIds.length - 1 ? 'disabled' : ''}><span class="lp-i lp-i-arrow-down" aria-hidden="true"></span></button>
         <button type="button" class="btn btn-icon btn-danger" data-sel-action="remove" data-idx="${idx}">${tr('removeBtn')}</button>
       `;
       hostEl.appendChild(row);
@@ -566,7 +566,7 @@ function appendBlockAppearanceSection(body, block) {
   wrap.innerHTML = `
     <div class="list-block-head" style="margin-bottom:0;cursor:pointer" data-role="appearanceToggleHead">
       <div class="list-block-head-left">
-        <button class="btn btn-icon btn-toggle-collapse" type="button" data-role="appearanceToggleBtn">${expanded ? '▾' : '▸'}</button>
+        <button class="btn btn-icon btn-toggle-collapse" type="button" data-role="appearanceToggleBtn">${expanded ? '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>'}</button>
         <strong data-i18n="blockAppearanceTitle">${tr('blockAppearanceTitle')}</strong>
       </div>
     </div>
@@ -580,7 +580,7 @@ function appendBlockAppearanceSection(body, block) {
   const appearanceBody = wrap.querySelector('[data-role="appearanceBody"]');
   const toggle = () => {
     const collapsed = appearanceBody.classList.toggle('collapsed');
-    toggleBtn.textContent = collapsed ? '▸' : '▾';
+    toggleBtn.innerHTML = lpCaret(collapsed);
     if (collapsed) expandedBlockAppearanceIds.delete(block.id); else expandedBlockAppearanceIds.add(block.id);
   };
   wrap.querySelector('[data-role="appearanceToggleHead"]').addEventListener('click', toggle);
@@ -701,7 +701,7 @@ function appendElementAppearanceSection(body, block) {
   wrap.innerHTML = `
     <div class="list-block-head" style="margin-bottom:0;cursor:pointer" data-role="elAppearanceToggleHead">
       <div class="list-block-head-left">
-        <button class="btn btn-icon btn-toggle-collapse" type="button" data-role="elAppearanceToggleBtn">${expanded ? '▾' : '▸'}</button>
+        <button class="btn btn-icon btn-toggle-collapse" type="button" data-role="elAppearanceToggleBtn">${expanded ? '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>'}</button>
         <strong>${tr('elementAppearanceTitle')}</strong>
       </div>
     </div>
@@ -716,7 +716,7 @@ function appendElementAppearanceSection(body, block) {
   const sectionBody = wrap.querySelector('[data-role="elAppearanceBody"]');
   const toggle = () => {
     const collapsed = sectionBody.classList.toggle('collapsed');
-    toggleBtn.textContent = collapsed ? '▸' : '▾';
+    toggleBtn.innerHTML = lpCaret(collapsed);
     if (collapsed) expandedElementAppearanceIds.delete(block.id); else expandedElementAppearanceIds.add(block.id);
   };
   wrap.querySelector('[data-role="elAppearanceToggleHead"]').addEventListener('click', toggle);

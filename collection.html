@@ -7,6 +7,8 @@
 <base href="/">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="pageTitle">LayerPitch — Collection</title>
+<link rel="stylesheet" href="layerpitch-buttons.css?v=1797511145651">
+<link rel="stylesheet" href="layerpitch-icons.css?v=1797511145651">
 <style>
   @import url('vendor/fonts/google/ui.css');
 
@@ -47,7 +49,7 @@
 
   .buy-section { margin-top: 56px; text-align: center; padding: 32px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-card); }
   .buy-btn {
-    display: inline-block; padding: 14px 32px; border-radius: 6px; background: var(--accent); color: #fff;
+    display: inline-block; padding: 14px 32px; border-radius: 999px; background: var(--accent); color: #fff;
     font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase;
     text-decoration: none; border: none; cursor: pointer;
   }
@@ -85,7 +87,7 @@
   }
   .share-btn:hover { color: var(--accent); border-color: var(--accent); }
   .share-btn:active { transform: scale(0.94); }
-  .share-btn svg { width: 18px; height: 18px; }
+  .share-btn svg, .share-btn .lp-i { width: 18px; height: 18px; }
   .share-btn.copied { color: #2a7; border-color: #2a7; }
   /* Bouton "Intégrer" public (?embed=1) : voir le commentaire équivalent dans pack.html. */
   .embed-public-btn { right: 68px; }
@@ -97,7 +99,7 @@
   #publicEmbedModal .sub { font-size: 12px; color: var(--text-dim); margin-bottom: 12px; }
   #publicEmbedModal textarea { width: 100%; box-sizing: border-box; min-height: 100px; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; font-family: 'JetBrains Mono', monospace; resize: vertical; background: var(--bg); color: var(--text); }
   #publicEmbedModal .actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 12px; }
-  #publicEmbedModal .actions button { padding: 8px 16px; border-radius: 4px; border: 1px solid var(--border); background: transparent; color: var(--text); font-size: 12px; cursor: pointer; font-family: inherit; }
+  #publicEmbedModal .actions button { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--text); font-size: 12px; cursor: pointer; font-family: inherit; }
   #publicEmbedModal .actions button:hover { border-color: var(--accent); color: var(--accent); }
   #publicEmbedCopyStatus { font-size: 11px; color: #2a7; margin-right: auto; opacity: 0; transition: opacity 0.2s; }
   #publicEmbedCopyStatus.visible { opacity: 1; }
@@ -112,11 +114,6 @@
   .cookie-text { font-size: 13px; line-height: 1.6; color: var(--text-dim); margin: 0; }
   .cookie-text a { color: var(--text); }
   .cookie-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-  .cookie-btn { font-family: 'Inter', sans-serif; font-size: 13.5px; font-weight: 600; padding: 10px 20px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; flex: 1; min-width: 140px; }
-  .cookie-btn.accept { background: var(--accent); color: #fff; }
-  .cookie-btn.accept:hover { opacity: 0.9; }
-  .cookie-btn.refuse { background: transparent; color: var(--text); border-color: var(--border); }
-  .cookie-btn.refuse:hover { border-color: var(--text-dimmer); }
   .cookie-detail-toggle { align-self: flex-start; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-dimmer); background: none; border: none; cursor: pointer; padding: 0; text-decoration: underline; }
   .cookie-detail { font-size: 12.5px; color: var(--text-dim); line-height: 1.6; border-top: 1px solid var(--border); padding-top: 12px; }
   .cookie-detail[hidden] { display: none; }
@@ -152,21 +149,14 @@
   </div>
 </div>
 <button class="cookie-reopen" id="cookieReopenBtn" type="button" hidden>
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="14" cy="9" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="14" r="1" fill="currentColor" stroke="none"/><circle cx="10" cy="15" r="1" fill="currentColor" stroke="none"/></svg>
+  <span class="lp-i lp-i-cookie" aria-hidden="true"></span>
   <span data-i18n="cookieReopenLabel">Cookies</span>
 </button>
 <button id="shareBtn" class="share-btn" type="button" aria-label="Share">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M12 15V4"/>
-    <path d="M7.5 8.5L12 4l4.5 4.5"/>
-    <path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/>
-  </svg>
+  <span class="lp-i lp-i-share" aria-hidden="true"></span>
 </button>
 <button id="embedPublicBtn" class="share-btn embed-public-btn" type="button" aria-label="Embed" hidden>
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M8 6L2 12L8 18"/>
-    <path d="M16 6L22 12L16 18"/>
-  </svg>
+  <span class="lp-i lp-i-code" aria-hidden="true"></span>
 </button>
 <div id="publicEmbedModalOverlay">
   <div id="publicEmbedModal">
@@ -187,12 +177,12 @@
   <label class="contrast-toggle"><input type="checkbox" id="contrastToggle"> <span data-i18n="highContrast">Contraste renforcé</span></label>
 </div>
 
-<script defer src="layerpitch-legal-links.js?v=1797461400446"></script>
-<script src="layerpitch-i18n.js?v=1797461400446"></script>
-<script src="layerpitch-notify.js?v=1797461400446"></script>
-<script src="layerpitch-help.js?v=1797461400446"></script>
-<script src="public-page.js?v=1797461400446"></script>
-<script src="player.js?v=1797461400446"></script>
+<script defer src="layerpitch-legal-links.js?v=1797511145651"></script>
+<script src="layerpitch-i18n.js?v=1797511145651"></script>
+<script src="layerpitch-notify.js?v=1797511145651"></script>
+<script src="layerpitch-help.js?v=1797511145651"></script>
+<script src="public-page.js?v=1797511145651"></script>
+<script src="player.js?v=1797511145651"></script>
 <script>
 const { escapeHtml, linkify, setupContrastToggle, setupNightModeToggle } = window.LayerPlayerCore;
 

@@ -170,7 +170,7 @@ function fxBlockHtml(fx, extraAttrs) {
   const activeCount = ['volume', 'pan', 'compressor', 'lowcut', 'highcut', 'pitch', 'reverb', 'delay', 'bitcrush'].filter(k => fx[k]).length;
   return `
     <div style="margin-top:10px" data-adv>
-      ${isTriggerBlock ? '' : `<button type="button" class="btn btn-small alt-pool-toggle" data-role="fxBlockToggle" data-fx-key="${escapeAttr(fxKey)}"><span data-role="caret">${expanded ? '▾' : '▸'}</span> ${tr('fxSectionTitle')}${activeCount ? ` <span class="hint-inline" style="margin:0">(${tr('fxActiveCount', { n: activeCount })})</span>` : ''}</button>`}
+      ${isTriggerBlock ? '' : `<button type="button" class="btn btn-small alt-pool-toggle" data-role="fxBlockToggle" data-fx-key="${escapeAttr(fxKey)}"><span data-role="caret">${expanded ? '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>'}</span> ${tr('fxSectionTitle')}${activeCount ? ` <span class="hint-inline" style="margin:0">(${tr('fxActiveCount', { n: activeCount })})</span>` : ''}</button>`}
       <div class="list-block-body${expanded ? '' : ' collapsed'}" data-role="fxBlockBody">
       ${toggle('volume', !!fx.volume, 'fxVolumeLabel', `
         ${num('volume', 'db', fx.volume ? fx.volume.db : 0, 'fxVolumeDbLabel', 0.5, -60, 12)}
@@ -244,7 +244,7 @@ document.addEventListener('click', e => {
   const body = btn.parentElement.querySelector(':scope > [data-role="fxBlockBody"]');
   if (!body) return;
   const collapsed = body.classList.toggle('collapsed');
-  btn.querySelector('[data-role="caret"]').textContent = collapsed ? '▸' : '▾';
+  btn.querySelector('[data-role="caret"]').innerHTML = lpCaret(collapsed);
   if (collapsed) expandedAltPoolKeys.delete(btn.dataset.fxKey); else expandedAltPoolKeys.add(btn.dataset.fxKey);
 });
 // Couche (mode vertical) ou l'unique couche du mode statique (li=null).
@@ -409,7 +409,7 @@ function fxStepRowsHtml(track, trg, steps, parentPath, depth, attrs) {
         <div style="display:flex;gap:8px;align-items:flex-end;margin-top:8px">
           <div style="flex:1;min-width:0"><label style="font-size:0.85em">${tr('fxStepLabelLabel')}</label>
             <input type="text" placeholder="${escapeAttr(tr('fxStepTitle', { n: num }))}" data-field="fxStep" data-fxs-prop="label" ${sAttrs} value="${escapeAttr(st.label)}" style="width:100%"></div>
-          <button class="btn btn-icon btn-danger" type="button" data-action="remove-fx-step" ${sAttrs} title="${escapeAttr(tr('removeFxStepBtn'))}">×</button>
+          <button class="btn btn-icon" type="button" data-action="remove-fx-step" ${sAttrs} aria-label="${escapeAttr(tr('removeFxStepBtn'))}"><span class="lp-i lp-i-x" aria-hidden="true"></span></button>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 12px;margin-top:8px">
           <div><label style="font-size:0.85em;display:block">${tr(depth === 1 ? 'fxStepDelayLabel' : 'fxStepChildDelayLabel')}</label>
@@ -622,7 +622,7 @@ function fxTriggerCardHtml(track, ti, trg, i, choices) {
         <summary style="cursor:pointer;font-weight:600">${escapeAttr(trg.label) || tr('fxTriggerUnnamed', { n: i + 1 })}<span class="hint-inline" style="margin:0 0 0 8px;font-weight:400">${tr('fxTriggerEffectsCount', { n: Object.keys(trg.fx || {}).length })}</span></summary>
         <div class="row" style="margin-top:8px">
           <div><label>${tr('labelFieldLabel')}</label><input type="text" placeholder="${tr('fxTriggerLabelPlaceholder')}" data-field="fxTrigger" data-fxt-prop="label" ${attrs} value="${escapeAttr(trg.label)}"></div>
-          <button class="btn btn-icon btn-danger" data-action="remove-fx-trigger" ${attrs} title="${tr('removeFxTriggerBtn')}" style="align-self:flex-end">×</button>
+          <button class="btn btn-icon" data-action="remove-fx-trigger" ${attrs} aria-label="${tr('removeFxTriggerBtn')}" style="align-self:flex-end"><span class="lp-i lp-i-x" aria-hidden="true"></span></button>
         </div>
         <div style="margin-top:8px"><label style="font-size:0.85em">${tr('fxTriggerTargetsLabel')}</label>
           ${fxTargetsPickerHtml(track, targetValues, `data-fxtg-owner="trigger" ${attrs}`)}</div>
@@ -776,7 +776,7 @@ function fxSlidersEditorHtml(track, ti) {
         <select ${bAttrs} data-fxsb-prop="param" style="width:auto">${paramsFor(b).map(pk => `<option value="${pk}" ${b.param === pk ? 'selected' : ''}>${tr(fxSliderParamKey(pk))}</option>`).join('')}</select>
         <label style="display:flex;align-items:center;gap:4px;margin:0">${tr('fxSliderFrom')} <input type="number" step="any" ${bAttrs} data-fxsb-prop="from" value="${b.from}" style="width:80px"></label>
         <label style="display:flex;align-items:center;gap:4px;margin:0">${tr('fxSliderTo')} <input type="number" step="any" ${bAttrs} data-fxsb-prop="to" value="${b.to}" style="width:80px"></label>
-        <button class="btn btn-icon btn-danger" data-action="remove-fxs-binding" ${a} data-bi="${bi}" title="${tr('deleteBtn')}">×</button>
+        <button class="btn btn-icon" data-action="remove-fxs-binding" ${a} data-bi="${bi}" aria-label="${tr('deleteBtn')}"><span class="lp-i lp-i-x" aria-hidden="true"></span></button>
         ${fxCurveEditorHtml(b, ti, i, bi)}
       </div>`;
     }).join('');
@@ -788,14 +788,14 @@ function fxSlidersEditorHtml(track, ti) {
         <input type="number" min="0" max="100" step="1" ${tAttrs} data-fxst-prop="at" value="${Math.round((t.at || 0) * 100)}" style="width:64px"> %
         <span>${tr('fxSliderThresholdThen')}</span>
         <select ${tAttrs} data-fxst-prop="triggerId" style="width:auto">${triggers.map(d => `<option value="${escapeAttr(d.id)}" ${d.id === t.triggerId ? 'selected' : ''}>${escapeAttr(d.label) || tr('fxTriggerLabelPlaceholder')}</option>`).join('')}</select>
-        <button class="btn btn-icon btn-danger" data-action="remove-fxs-threshold" ${a} data-thi="${thi}" title="${tr('deleteBtn')}">×</button>
+        <button class="btn btn-icon" data-action="remove-fxs-threshold" ${a} data-thi="${thi}" aria-label="${tr('deleteBtn')}"><span class="lp-i lp-i-x" aria-hidden="true"></span></button>
       </div>`;
     }).join('');
     return `
       <div class="list-block" style="margin-top:8px">
         <div class="row">
           <div><label>${tr('labelFieldLabel')}</label><input type="text" data-field="fxSlider" data-fxs-prop="label" ${a} placeholder="${tr('fxSliderLabelPlaceholder')}" value="${escapeAttr(sl.label)}"></div>
-          <button class="btn btn-icon btn-danger" data-action="remove-fx-slider" ${a} title="${tr('removeFxSliderBtn')}" style="align-self:flex-end">×</button>
+          <button class="btn btn-icon" data-action="remove-fx-slider" ${a} aria-label="${tr('removeFxSliderBtn')}" style="align-self:flex-end"><span class="lp-i lp-i-x" aria-hidden="true"></span></button>
         </div>
         <div class="row" style="margin-top:6px">
           <div><label style="font-size:0.85em">${tr('fxSliderDefaultLabel')}</label><input type="number" min="0" max="100" step="1" data-field="fxSlider" data-fxs-prop="defaultValue" ${a} value="${Math.round((sl.defaultValue || 0) * 100)}"></div>

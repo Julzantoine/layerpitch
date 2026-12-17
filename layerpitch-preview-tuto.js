@@ -15,7 +15,7 @@
     const css = document.createElement('style');
     css.textContent = '#lpPreviewTuto{position:fixed;right:16px;bottom:16px;z-index:100000;width:340px;max-width:calc(100vw - 32px);background:#fff;color:#24262b;border:1px solid #e2e2e6;border-radius:12px;padding:16px 18px;box-shadow:0 12px 32px rgba(20,22,28,.28);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}'
       + '#lpPreviewTuto b{display:block;font-size:15px;margin-bottom:6px}#lpPreviewTuto p{margin:0 0 12px;color:#5f636b;font-size:13px}'
-      + '#lpPreviewTuto button{padding:8px 14px;border-radius:6px;border:1px solid #2f80c0;background:#fff;color:#2f80c0;font-size:13px;cursor:pointer}#lpPreviewTuto small{display:block;margin-top:8px;color:#9a9ea6}#lpPreviewTuto small[hidden]{display:none}'
+      + '#lpPreviewTuto button{padding:8px 14px;border-radius:999px;border:1px solid #2f80c0;background:#fff;color:#2f80c0;font-size:13px;cursor:pointer}#lpPreviewTuto small{display:block;margin-top:8px;color:#9a9ea6}#lpPreviewTuto small[hidden]{display:none}'
       + '@media (max-width:720px){#lpPreviewTuto{left:8px;right:8px;bottom:8px;width:auto;max-width:none}}';
     document.head.appendChild(css);
     const box = document.createElement('div');

@@ -55,9 +55,10 @@
   .lp-confirm-check { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: -6px 0 16px; cursor: pointer; }
   .lp-confirm-check input { margin: 0; }
   .lp-confirm-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
-  .lp-confirm-actions button { padding: 8px 16px; border-radius: 6px; font-size: 13px; font-family: inherit; cursor: pointer; border: 1px solid var(--border, #e2e2e6); background: transparent; color: var(--text, #24262b); }
+  .lp-confirm-actions button { padding: 8px 16px; border-radius: 999px; font-size: 13px; font-family: inherit; cursor: pointer; border: 1px solid var(--border, #e2e2e6); background: transparent; color: var(--text, #24262b); }
   .lp-confirm-actions button.lp-confirm-ok { border-color: var(--accent, #2f80c0); background: var(--accent, #2f80c0); color: var(--on-accent, #fff); }
-  .lp-confirm-actions button.lp-confirm-ok.danger { border-color: #d0433a; background: #d0433a; }
+  /* Danger (lot 3) : texte rouge au repos, comme partout ; la fenêtre elle-même est la confirmation. */
+  .lp-confirm-actions button.lp-confirm-ok.danger { border-color: #b5442e; background: rgba(181, 68, 46, .08); color: #b5442e; font-weight: 600; }
   .lp-confirm-actions button:focus-visible { outline: 2px solid var(--accent, #2f80c0); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { .lp-toast, .lp-confirm { animation: none; } .lp-toast.leaving { transition: none; } }
   `;

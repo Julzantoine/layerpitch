@@ -83,7 +83,7 @@ function profileNextQuestion(a, q) {
 }
 function essentialsListHtml(lessons) {
   const done = lessonsDone();
-  return `<div class="profile-essentials">${lessons.map(l => `<button type="button" class="btn btn-small${done[l.id] ? '' : ' btn-primary'}" data-profile-lesson="${escapeAttr(l.id)}" ${(l.soon || !lessonPlayable(l) || (l.needs && !flagOpen(l.needs))) ? 'disabled' : ''}>${done[l.id] ? '✓ ' : ''}${escapeHtml(tr(l.titleKey))}</button>`).join('')}</div>`;
+  return `<div class="profile-essentials">${lessons.map(l => `<button type="button" class="btn btn-small${done[l.id] ? '' : ' btn-primary'}" data-profile-lesson="${escapeAttr(l.id)}" ${(l.soon || !lessonPlayable(l) || (l.needs && !flagOpen(l.needs))) ? 'disabled' : ''}>${done[l.id] ? '<span class="lp-i lp-i-check" aria-hidden="true"></span> ' : ''}${escapeHtml(tr(l.titleKey))}</button>`).join('')}</div>`;
 }
 function profileQuizHtml() {
   const qz = profileQuiz;

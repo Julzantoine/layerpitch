@@ -61,7 +61,7 @@
   .lp-ap label.lp-ap-label { display: block; font-weight: 600; margin: 12px 0 6px; }
   .lp-ap label.lp-ap-label:first-child { margin-top: 0; }
   .lp-ap-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
-  .lp-ap button { font: inherit; padding: 5px 12px; border-radius: 8px; border: 1px solid var(--border, #e2e2e6); background: var(--bg-card, #fff); color: var(--text, #24262b); cursor: pointer; }
+  .lp-ap button { font: inherit; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border, #e2e2e6); background: var(--bg-card, #fff); color: var(--text, #24262b); cursor: pointer; }
   .lp-ap button.on { background: var(--accent, #2f80c0); border-color: var(--accent, #2f80c0); color: var(--on-accent, #fff); }
   .lp-ap input[type=color] { width: 56px; height: 30px; padding: 0; border: 1px solid var(--border, #e2e2e6); border-radius: 6px; background: none; }
   .lp-ap input[type=color]:disabled { opacity: .4; }
@@ -166,7 +166,7 @@
       const dark = getTheme() === 'dark', hasImg = !!read(KEYS.image), hasBg = !!read(KEYS.bg);
       host.innerHTML = `<div class="lp-ap">
         <label class="lp-ap-label">${esc(tr('appearanceTheme'))}</label>
-        <div class="lp-ap-row"><button type="button" data-theme="light" class="${dark ? '' : 'on'}">${esc(tr('appearanceLight'))}</button><button type="button" data-theme="dark" class="${dark ? 'on' : ''}">${esc(tr('appearanceDark'))}</button></div>
+        <div class="lp-ap-row"><button type="button" data-theme="light" class="${dark ? '' : 'on'}"><span class="lp-i lp-i-sun" aria-hidden="true"></span> ${esc(tr('appearanceLight'))}</button><button type="button" data-theme="dark" class="${dark ? 'on' : ''}"><span class="lp-i lp-i-moon" aria-hidden="true"></span> ${esc(tr('appearanceDark'))}</button></div>
         <label class="lp-ap-label">${esc(tr('appearanceBgColor'))}</label>
         <div class="lp-ap-row" style="align-items:center;"><input type="color" id="lpApBg" value="${esc(read(KEYS.bg) || defaultBg())}" ${dark ? 'disabled' : ''}>${hasBg ? `<button type="button" id="lpApBgReset">${esc(tr('appearanceBgReset'))}</button>` : ''}</div>
         <div class="lp-ap-hint">${esc(tr(dark ? 'appearanceBgHintDark' : 'appearanceBgHint'))}</div>

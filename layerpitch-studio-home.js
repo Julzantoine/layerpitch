@@ -233,7 +233,7 @@ body.lp-help-off #panel:not(.home-root) .hint { display: none; }
   const esc = s => ctx.esc(s);
   function foldBtn(id) {
     const c = isCollapsed(id); const label = tr(c ? 'home_unfold' : 'home_fold');
-    return `<button class="home-fold" type="button" data-fold="${esc(id)}" aria-expanded="${!c}" title="${esc(label)}" aria-label="${esc(label)}">${c ? '▸' : '▾'}</button>`;
+    return `<button class="home-fold" type="button" data-fold="${esc(id)}" aria-expanded="${!c}" title="${esc(label)}" aria-label="${esc(label)}">${c ? '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>'}</button>`;
   }
   function card(id, title, body, extra, cls) {
     return `<section class="home-card ${cls || ''}${isCollapsed(id) ? ' is-collapsed' : ''}" id="${esc(id)}"><div class="home-card-head"><h3>${esc(title)}</h3>${extra || ''}${foldBtn(id)}</div><div class="home-card-body">${body}</div></section>`;
@@ -245,7 +245,7 @@ body.lp-help-off #panel:not(.home-root) .hint { display: none; }
   function reminderHtml() {
     const done = lessonsDone();
     if ((prefs && prefs.studio_tour_dismissed) || ESSENTIALS.some(l => done[l.id])) return '';
-    return `<div class="home-reminders"><div class="home-reminder"><span class="home-reminder-ico" aria-hidden="true">◎</span><span class="home-reminder-text">${esc(tr('home_tourReminder'))}</span><a class="btn primary" href="${esc(lessonUrl(ESSENTIALS[0]))}">${esc(tr('home_tourStart'))}</a><button class="home-x" type="button" data-act="tour-dismiss" title="${esc(tr('home_tourDismiss'))}" aria-label="${esc(tr('home_tourDismiss'))}">×</button></div></div>`;
+    return `<div class="home-reminders"><div class="home-reminder"><span class="home-reminder-ico" aria-hidden="true">◎</span><span class="home-reminder-text">${esc(tr('home_tourReminder'))}</span><a class="btn primary" href="${esc(lessonUrl(ESSENTIALS[0]))}">${esc(tr('home_tourStart'))}</a><button class="home-x" type="button" data-act="tour-dismiss" title="${esc(tr('home_tourDismiss'))}" aria-label="${esc(tr('home_tourDismiss'))}"><span class="lp-i lp-i-x" aria-hidden="true"></span></button></div></div>`;
   }
   function lessonUrl(l) { return `${l.page}.html?tuto&lesson=${encodeURIComponent(l.id)}&lang=${ctx.lang}`; }
 
@@ -255,7 +255,7 @@ body.lp-help-off #panel:not(.home-root) .hint { display: none; }
     const board = p ? projUrl(p.id, 'board') : 'projets.html?lang=' + ctx.lang;
     const map = p ? projUrl(p.id, 'map') : 'projets.html?lang=' + ctx.lang;
     const tasks = p ? projUrl(p.id, 'tasks') : null;
-    const learnPop = learnOpen ? `<div class="home-learn-pop" role="dialog" aria-label="${esc(tr('home_learnTitle'))}"><div class="home-learn-head"><strong>${esc(tr('home_learnTitle'))}</strong><button class="home-x" type="button" data-act="learn-close" aria-label="${esc(tr('home_learnClose'))}">×</button></div>${learnRows()}</div>` : '';
+    const learnPop = learnOpen ? `<div class="home-learn-pop" role="dialog" aria-label="${esc(tr('home_learnTitle'))}"><div class="home-learn-head"><strong>${esc(tr('home_learnTitle'))}</strong><button class="home-x" type="button" data-act="learn-close" aria-label="${esc(tr('home_learnClose'))}"><span class="lp-i lp-i-x" aria-hidden="true"></span></button></div>${learnRows()}</div>` : '';
     const body = `<div class="home-choices">${go('projets.html?lang=' + ctx.lang, 'home_doCreate')}${go('projets.html?lang=' + ctx.lang, 'home_doResume')}${go(board, 'home_doBoard')}${go(map, 'home_doMap')}${tasks ? go(tasks, 'home_doTasks') : ''}${go('studio.html?tab=video&lang=' + ctx.lang, 'home_doVideo')}${go('shop.html?tab=assets&lang=' + ctx.lang, 'home_doCatalog')}${go('studio.html?tab=library&lang=' + ctx.lang, 'home_doLibrary')}${go('studio.html?tab=custom&lang=' + ctx.lang, 'home_doCustom')}${go('studio.html?tab=team&lang=' + ctx.lang, 'home_doTeam')}${ctx.flags && ctx.flags.sell_albums ? go('studio.html?tab=albums&lang=' + ctx.lang, 'home_doAlbums') : ''}<span class="home-learn-wrap"><button class="btn" type="button" data-act="learn" aria-haspopup="true" aria-expanded="${learnOpen}">${esc(tr('home_doLearn'))}</button>${learnPop}</span></div>`;
     return `<section class="home-question${isCollapsed('home-question') ? ' is-collapsed' : ''}"><div class="home-card-head"><h2>${esc(tr('home_question'))}</h2>${foldBtn('home-question')}</div><div class="home-card-body">${body}</div></section>`;
   }
@@ -348,7 +348,7 @@ body.lp-help-off #panel:not(.home-root) .hint { display: none; }
   function quickHtml() {
     const dark = window.LayerPitchAppearance && window.LayerPitchAppearance.getTheme() === 'dark';
     const helpOn = !(prefs && prefs.help_off);
-    const theme = window.LayerPitchAppearance ? `<div class="home-quick-row"><span>${esc(tr('home_quickTheme'))}</span><span class="home-seg"><button type="button" data-theme="light" class="${dark ? '' : 'on'}">${esc(tr('home_themeLight'))}</button><button type="button" data-theme="dark" class="${dark ? 'on' : ''}">${esc(tr('home_themeDark'))}</button></span></div>` : '';
+    const theme = window.LayerPitchAppearance ? `<div class="home-quick-row"><span>${esc(tr('home_quickTheme'))}</span><span class="home-seg"><button type="button" data-theme="light" class="${dark ? '' : 'on'}"><span class="lp-i lp-i-sun" aria-hidden="true"></span> ${esc(tr('home_themeLight'))}</button><button type="button" data-theme="dark" class="${dark ? 'on' : ''}"><span class="lp-i lp-i-moon" aria-hidden="true"></span> ${esc(tr('home_themeDark'))}</button></span></div>` : '';
     return card('home-quick', tr('home_quickTitle'), `<label class="home-quick-row"><span><b>${esc(tr('home_quickHelp'))}</b><small>${esc(tr('home_quickHelpHint'))}</small></span><input type="checkbox" id="homeHelpToggle" ${helpOn ? 'checked' : ''}></label>${theme}<details class="home-menu"><summary>${esc(tr('home_quickCards'))}</summary><small class="home-more-hint">${esc(tr('home_quickCardsHint'))}</small>${CARDS.map(c => `<label class="home-menu-row"><input type="checkbox" data-card="${c[0]}" ${cardOn(c[0]) ? 'checked' : ''}> ${esc(tr(c[1]))}</label>`).join('')}</details>`);
   }
 
