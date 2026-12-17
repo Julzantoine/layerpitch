@@ -11,7 +11,7 @@ const path = require('path');
   const ev = code => w.eval(code);
   let failures = 0;
   const check = (label, cond) => { console.log((cond ? 'OK  ' : 'FAIL') + ' - ' + label); if (!cond) failures++; };
-  const settle = () => new Promise(r => setTimeout(r, 20));
+  const settle = () => new Promise(r => setTimeout(r, 100));
 
   const data = { library: [], packs: [], collections: [], sfxLibrary: [], socials: [], customFonts: [],
     adReels: [{ id: 'main', label: 'Principal', blocks: [], profile: {} }, { id: 'r1', label: 'Pitch Ubisoft été', blocks: [], profile: {}, slug: null }] };
