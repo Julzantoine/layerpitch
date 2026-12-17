@@ -194,7 +194,7 @@
       update: async (id, title, description) => { project.title = title; project.description = description; project.updatedAt = now(); return ok(null); },
       archive: async (id, archived) => { project.archived = !!archived; return ok(null); },
       remove: async () => ok({ filePaths: [] }),
-      content: async () => ok({ assets: assets.map(assetView), moodboard: moodboard.slice(), packs: sharedPacks.map(p => Object.assign({}, p)), albums: [], openAnnotations: annotations.filter(n => !n.resolved).length, autoSnapshot: 'weekly' }),
+      content: async () => ok({ assets: assets.map(assetView), moodboard: moodboard.slice(), packs: sharedPacks.map(p => Object.assign({}, p)), albums: [], openAnnotations: annotations.filter(n => !n.resolved && !n.parentId).length, autoSnapshot: 'weekly' }),
       markRead: async () => ok(null), markSeen: async () => ok(null),
       appearance: async () => ok(appearance), setAppearance: async (id, p) => { appearance = p || {}; return ok(null); },
       // Membres : invitations simulées (aucun courriel).
@@ -254,7 +254,14 @@
           resolved: false, createdAt: now(), authorName: ME.name, mine: true };
         annotations.push(n); return ok(n.id);
       },
-      resolve: async (nid_, resolved) => { const n = annotations.find(x => x.id === nid_); if (n) n.resolved = !!resolved; return ok(null); },
+      resolve: async (nid_, resolved) => { annotations.filter(x => x.id === nid_ || x.parentId === nid_).forEach(n => { n.resolved = !!resolved; }); return ok(null); },
+      // Lot 8 (aperçu ?tuto&threads=1 seulement) : réponses accrochées à une note.
+      noteThreadsOpen: async () => true,
+      reply: async (parentId, body) => {
+        const p = annotations.find(x => x.id === parentId); if (!p) return { data: null, error: 'Note introuvable' };
+        const n = { id: nid('n'), targetType: p.targetType, targetId: p.targetId, parentId, atSeconds: null, body, resolved: false, createdAt: now(), authorName: ME.name, mine: true };
+        annotations.push(n); return ok(n.id);
+      },
       deleteAnnotation: async nid_ => { const i = annotations.findIndex(x => x.id === nid_); if (i >= 0) annotations.splice(i, 1); return ok(null); },
 
       // Sections

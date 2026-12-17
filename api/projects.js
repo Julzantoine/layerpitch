@@ -129,6 +129,9 @@
     updateAsset: (assetId, patch) => rpc('update_project_asset', { p_asset_id: assetId, p: patch }),
     // Objets que j'ai ajoutés (seul l'auteur modifie la description d'un objet).
     myAssetIds: id => rpc('my_project_asset_ids', { p_project_id: id }),
+    // Lot 7 bis : usage d'un fichier audio déposé (sfx / music / reference), noté à chaque dépôt.
+    assetsUsage: id => rpc('project_assets_usage', { p_project_id: id }),
+    setAssetsUsage: (id, assetIds, usage) => rpc('set_assets_usage', { p_project_id: id, p_asset_ids: assetIds, p_usage: usage || null }),
     // Supprimer du Projet : la base rend le chemin du fichier envoyé (s'il y en a un), effacé ensuite du stockage.
     async deleteAsset(assetId) {
       const r = await rpc('delete_project_asset', { p_asset_id: assetId });
@@ -165,6 +168,10 @@
     },
     // Notes de morceau (11/12) : la fonction est-elle ouverte dans ce Projet (pour moi OU pour son créateur) ? Base sans la
     // migration 20261211070000 : non.
+    // Lot 8 (17/12, feu vert project_note_threads, ouvert pour moi OU pour le créateur du Projet) : réponses aux notes, pastilles,
+    // fil d'un fichier dans la colonne du tchat. Base sans la migration 20261218040000 : non.
+    noteThreadsOpen: async id => { const r = await rpc('project_note_threads_open', { p_project_id: id }); return r.data === true; },
+    reply: (parentId, body) => rpc('add_project_reply', { p_parent_id: parentId, p_body: body }),
     trackNotesOpen: async id => { const r = await rpc('project_track_notes_open', { p_project_id: id }); return r.data === true; },
     // Onglet Musique (12/12, feu vert project_music_import) : ajout groupé, import d'un AdReel ou d'un pack.
     musicImportOpen: async id => { const r = await rpc('project_music_import_open', { p_project_id: id }); return r.data === true; },
