@@ -117,6 +117,14 @@
           <a class="account-menu-item" id="accountMenuDirectory" href="annuaire.html" hidden>
             <span class="account-menu-item-label"><svg class="account-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 6.3a3 3 0 0 1 0 5.4"/><path d="M17.5 14a5.5 5.5 0 0 1 3 5"/></svg><span data-i18n="accountMenuDirectory">Annuaire des compositeurs</span></span>
           </a>
+          <!-- Boutique et Mes Adaptive OST (16/12, retour bêta) : sortis de la barre latérale, rangés ici. Boutique : feu vert « shop » ;
+               Mes Adaptive OST : admin (14-connexion-abonnement-admin.js). -->
+          <a class="account-menu-item" id="accountMenuShop" href="shop.html" hidden>
+            <span class="account-menu-item-label"><svg class="account-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/></svg><span data-i18n="navShop">Boutique</span></span>
+          </a>
+          <a class="account-menu-item" id="accountMenuMyAlbums" href="mes-albums.html" hidden>
+            <span class="account-menu-item-label"><svg class="account-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/></svg><span data-i18n="accountMenuMyAlbums">Mes Adaptive OST</span></span>
+          </a>
           <button class="account-menu-item" id="accountMenuDirectoryOff" type="button" disabled>
             <span class="account-menu-item-label"><svg class="account-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 6.3a3 3 0 0 1 0 5.4"/><path d="M17.5 14a5.5 5.5 0 0 1 3 5"/></svg><span data-i18n="accountMenuDirectory">Annuaire des compositeurs</span></span>
             <span class="nav-badge" data-i18n="comingSoonBadge">bientôt</span>
@@ -247,7 +255,7 @@
       <button class="nav-item" data-tab="albums" type="button" id="navItemAlbums" hidden>
         <span class="nav-item-label">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/></svg>
-          <span data-i18n="navAlbums">Albums</span>
+          <span data-i18n="navAlbums">Adaptive OST</span>
         </span>
       </button>
       <button class="nav-item" data-tab="collections" type="button">
@@ -540,14 +548,14 @@
       </div>
 
       <div class="backstage-panel" data-panel="albums">
-        <h2 data-i18n="navAlbums">Albums</h2>
-        <div class="sub" data-i18n="albumsPanelSub">Des albums d'OST adaptative que les fans pourront obtenir.</div>
+        <h2 data-i18n="navAlbums">Adaptive OST</h2>
+        <div class="sub" data-i18n="albumsPanelSub">Des Adaptive OST que les fans pourront obtenir.</div>
         <div id="albumsContainer"></div>
-        <div class="actions" style="margin-bottom:20px"><button class="btn btn-small" id="btnAddAlbum" data-i18n="addAlbum">+ Album</button></div>
+        <div class="actions" style="margin-bottom:20px"><button class="btn btn-small" id="btnAddAlbum" data-i18n="addAlbum">+ Adaptive OST</button></div>
 
         <div id="albumsLibraryBlock" style="margin-top:24px;padding-top:20px;border-top:1px solid var(--border)">
-          <h3 style="margin:0 0 6px;font-size:14px" data-i18n="albumsLibraryTitle">Albums obtenus</h3>
-          <div class="sub" data-i18n="albumsLibrarySub">Les albums que ton compte a obtenus.</div>
+          <h3 style="margin:0 0 6px;font-size:14px" data-i18n="albumsLibraryTitle">Adaptive OST obtenues</h3>
+          <div class="sub" data-i18n="albumsLibrarySub">Les Adaptive OST que ton compte a obtenues.</div>
           <div id="albumsLibraryContainer"></div>
           <p style="margin:12px 0 0;font-size:12px"><a href="mes-albums.html" target="_blank" rel="noopener" id="albumsOpenFanPage" data-i18n="albumsOpenFanPage">Ouvrir la page fan (écouter, figer des versions) →</a></p>
         </div>
@@ -1123,22 +1131,22 @@
 
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
-<script defer src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797459998883" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1797459998883"></script>
-<script src="layerpitch-i18n.js?v=1797459998883"></script>
-<script src="layerpitch-import-engine.js?v=1797459998883"></script>
-<script src="layerpitch-appearance.js?v=1797459998883"></script>
-<script src="layerpitch-font-picker.js?v=1797459998883"></script>
-<script src="layerpitch-album-shared.js?v=1797459998883"></script>
-<script src="layerpitch-album-editor.js?v=1797459998883"></script>
-<script src="layerpitch-shell.js?v=1797459998883"></script>
-<script src="layerpitch-social-icons.js?v=1797459998883"></script>
-<script src="layerpitch-notify.js?v=1797459998883"></script>
-<script src="layerpitch-image-resize.js?v=1797459998883"></script>
-<script src="layerpitch-version-check.js?v=1797459998883"></script>
-<script src="layerpitch-guide.js?v=1797459998883"></script>
-<script src="layerpitch-lesson-previews.js?v=1797459998883"></script>
-<script src="layerpitch-help.js?v=1797459998883"></script>
-<script src="player.js?v=1797459998883"></script>
-<script src="layerpitch-review-state.js?v=1797459998883"></script>
+<script defer src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797514117937" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
+<script src="layerpitch-tuto.js?v=1797514117937"></script>
+<script src="layerpitch-i18n.js?v=1797514117937"></script>
+<script src="layerpitch-import-engine.js?v=1797514117937"></script>
+<script src="layerpitch-appearance.js?v=1797514117937"></script>
+<script src="layerpitch-font-picker.js?v=1797514117937"></script>
+<script src="layerpitch-album-shared.js?v=1797514117937"></script>
+<script src="layerpitch-album-editor.js?v=1797514117937"></script>
+<script src="layerpitch-shell.js?v=1797514117937"></script>
+<script src="layerpitch-social-icons.js?v=1797514117937"></script>
+<script src="layerpitch-notify.js?v=1797514117937"></script>
+<script src="layerpitch-image-resize.js?v=1797514117937"></script>
+<script src="layerpitch-version-check.js?v=1797514117937"></script>
+<script src="layerpitch-guide.js?v=1797514117937"></script>
+<script src="layerpitch-lesson-previews.js?v=1797514117937"></script>
+<script src="layerpitch-help.js?v=1797514117937"></script>
+<script src="player.js?v=1797514117937"></script>
+<script src="layerpitch-review-state.js?v=1797514117937"></script>
 <script>

@@ -680,17 +680,16 @@
       sections.push({ label: 'sectionStudio', items: studio });
     }
     const common = [];
-    // Shop public (29/09) : packs et OST adaptive ; remplace l'ancienne entrée « Catalogue ». Feu vert « shop » (admin seulement pendant la bêta).
-    if (ctx.flags.shop) common.push({ id: 'shop', icon: 'catalog', href: 'shop.html' });
+    // Boutique et Mes Adaptive OST (16/12, retour bêta) : rangées dans le menu du compte (roue de l'en-tête), plus dans la barre.
     // Annuaire des compositeurs (23/10) : feu vert « composer_directory » (admin seulement pendant la bêta).
     if (ctx.flags.composer_directory) common.push({ id: 'directory', icon: 'directory', href: 'annuaire.html' });
     if (ctx.flags.projects) common.push({ id: 'projects', icon: 'projects', href: 'projets.html' });
     // Page « Inviter » (17/11) : saisie d'e-mails + choix de la destination (Projet ou équipe studio) ; même feu vert que les Projets.
     if (ctx.flags.projects) common.push({ id: 'inviter', icon: 'inviter', href: 'inviter.html' });
-    common.push({ id: 'invitations', icon: 'invitations', href: 'invitation.html', badge: ctx.invitations });
+    // Invitations (16/12, retour bêta) : plus d'entrée, une pastille sur Projets et la cloche.
+    const projectsItem = common.find(i => i.id === 'projects'); if (projectsItem) projectsItem.badge = ctx.invitations;
     // Sans studio, aucune autre entrée ne mène aux achats (03/12). Même id que « Mes achats » : library.html le déclare actif.
     if (!ctx.studioId) common.push({ id: 'studio.library', icon: 'purchases', href: 'library.html', label: 'item_library' });
-    if (ctx.isAdmin && !(ctx.preview && ctx.preview.hideUnreleased)) common.push({ id: 'albums', icon: 'albums', href: 'mes-albums.html' });
     common.push({ id: 'account', icon: 'account', href: 'mon-compte.html', children: [
       { id: 'account.profile', href: 'mon-compte.html?section=profile' },
       { id: 'account.subscription', href: 'mon-compte.html?section=subscription' },
@@ -723,35 +722,30 @@
     const f = ctx.flags;
     const bk = (tab, extra) => 'layerpitch-backstage.html?tab=' + tab + (extra || '');
     const admin = ctx.isAdmin && !(ctx.preview && ctx.preview.hideUnreleased);
-    const common = [
-      ...(f.projects ? [{ id: 'projects', icon: 'projects', href: 'projets.html', count: true }] : []),
-      { id: 'invitations', icon: 'invitations', href: 'invitation.html', badge: ctx.invitations },
-      ...(ctx.studioId ? [] : [{ id: 'studio.library', icon: 'purchases', href: 'library.html', label: 'item_library' }]),
-      ...(f.shop ? [{ id: 'shop', icon: 'catalog', href: 'shop.html', label: 'new_shop' }] : []),
-      ...(admin ? [{ id: 'albums', icon: 'albums', href: 'mes-albums.html' }] : []),
-    ];
+    // Retours bêta du 16/12 (lot 2) : Invitations n'a plus d'entrée (pastille sur Projets + la cloche) ; Boutique et Mes Adaptive OST
+    // passent dans le menu du compte ; Collections et Tarifs sortent de la barre ; ce qui touche à la vente est grisé « Bientôt ».
+    const projects = f.projects ? [{ id: 'projects', icon: 'projects', href: 'projets.html', count: true, badge: ctx.invitations }] : [];
+    const sellingSoon = !(f.sell_packs || f.sell_albums);
     if (space === 'studio') {
+      // Barre studio réduite au strict nécessaire (un seul Projet par studio pour l'instant) : Accueil, Projets, une section
+      // « Bientôt » grisée, puis le bas commun (Tutoriels, Faire un retour, Mon compte avec Mon palier, jauge de stockage).
+      // Cachés pour l'instant : Vidéos, Musique, Équipe, Packs custom, Invitations, Mes Adaptive OST (pas de Vidéos dans Mon compte).
       const full = !!f.studio_space;
       return {
         home: full && f.studio_home ? { id: 'studio.home', icon: 'home', href: 'studio.html?tab=home' } : null,
+        top: projects,
         sections: [
-          { key: 'resources', title: 'navSecResources', help: 'new_helpStudioResources', items: [
-            { id: 'studio.library', icon: 'purchases', href: full ? 'studio.html?tab=library' : 'library.html', label: 'new_purchases' },
-            ...(full ? [{ id: 'studio.video', icon: 'video', href: 'studio.html?tab=video', label: 'new_videos' }] : []),
-          ] },
-          { key: 'creations', title: 'navSecCreations', help: 'navHelpCreations', items: full ? [
-            { id: 'studio.custom', icon: 'custom', href: 'studio.html?tab=custom' },
-            ...(f.sell_albums ? [{ id: 'studio.albums', icon: 'albums', href: 'studio.html?tab=albums' }] : []),
-          ] : [] },
-          { key: 'common', title: 'navCommon', help: 'navHelpCommon', items: common },
-          { key: 'management', title: 'new_management', help: 'new_helpManagement', items: [
-            { id: 'account.sales', icon: 'sales', href: 'mon-compte.html?section=sales', label: 'new_sales' },
-            ...(full ? [{ id: 'studio.team', icon: 'team', href: 'studio.html?tab=team' }, { id: 'studio.plan', icon: 'plan', href: 'studio.html?tab=plan' }] : []),
+          { key: 'studioSoon', title: 'new_soon', help: 'new_helpStudioSoon', items: [
+            { id: 'studio.albums', icon: 'albums', href: 'studio.html?tab=albums', soon: !(full && f.sell_albums) },
+            { id: 'shop', icon: 'catalog', href: 'shop.html', label: 'new_shop', soon: !f.shop },
+            { id: 'studio.library', icon: 'purchases', href: full ? 'studio.html?tab=library' : 'library.html', soon: !f.shop },
           ] },
         ],
+        plan: full ? { id: 'studio.plan', href: 'studio.html?tab=plan', label: 'new_myPlan' } : null,
       };
     }
     const mine = !!ctx.composerId;
+    // L'ordre des entrées ne change pas (rangé par usage, 16/12).
     return {
       home: mine && f.home_dashboard ? { id: 'composer.home', icon: 'home', href: bk('home'), label: 'item_studio.home' } : null,
       sections: [
@@ -763,14 +757,16 @@
         { key: 'creations', title: 'navSecCreations', help: 'navHelpCreations', items: mine ? [
           { id: 'backstage', icon: 'adreels', href: bk('content'), label: 'new_adreels' },
           { id: 'composer.packs', icon: 'custom', href: bk('packs'), label: 'new_packs' },
-          { id: 'composer.collections', icon: 'catalog', href: bk('collections'), label: 'new_collections' },
-          ...(f.sell_albums ? [{ id: 'composer.albums', icon: 'albums', href: bk('albums'), label: 'item_studio.albums' }] : []),
+          { id: 'composer.albums', icon: 'albums', href: bk('albums'), label: 'item_studio.albums', soon: !f.sell_albums },
           { id: 'composer.montage', icon: 'montage', href: bk('videoLibrary', '&sub=capture'), label: 'new_montage', soon: !f.video_upload },
         ] : [] },
-        { key: 'common', title: 'navCommon', help: 'navHelpCommon', items: common },
+        { key: 'common', title: 'navCommon', help: 'navHelpCommon', items: [
+          ...projects,
+          ...(ctx.studioId ? [] : [{ id: 'studio.library', icon: 'purchases', href: 'library.html', label: 'item_library' }]),
+        ] },
         { key: 'audience', title: 'navSecAudience', help: 'navHelpAudience', items: mine ? [
           { id: 'composer.analytics', icon: 'analytics', href: bk('analytics'), label: 'new_analytics' },
-          { id: 'account.sales', icon: 'sales', href: 'mon-compte.html?section=sales', label: 'new_sales' },
+          { id: 'account.sales', icon: 'sales', href: 'mon-compte.html?section=sales', label: 'new_sales', soon: sellingSoon },
           { id: 'composer.socials', icon: 'socials', href: bk('socials'), label: 'new_socials' },
         ] : [] },
       ],
@@ -786,27 +782,32 @@
       html += `<div class="lp-space" role="group" aria-label="${esc(tr('new_spaceLabel'))}">${tab('composer', 'layerpitch-backstage.html', tr('sectionComposer'))}${tab('studio', ctx.flags.studio_home ? 'studio.html?tab=home' : 'studio.html?tab=library', tr('sectionStudio'))}</div>`;
     }
     if (menu.home) html += link(menu.home, false);
+    (menu.top || []).forEach(it => { html += link(it, false); });
     for (const s of menu.sections) {
       if (!s.items.length) continue;
       const shut = closed.includes(s.key) && !s.items.some(i => i.id === state.active);
-      const pending = s.items.some(i => i.badge || (i.count && projectsNews()));
+      const pending = s.items.some(i => !i.soon && (i.badge || (i.count && projectsNews())));
       html += `<div class="lp-group${shut ? ' lp-closed' : ''}" data-section="${s.key}">
         <div class="lp-group-row"><button type="button" class="lp-group-title" aria-expanded="${!shut}" data-tip="${esc(sectionText(s.help))}"><span>${esc(sectionText(s.title))}</span>${pending ? '<span class="lp-group-dot"></span>' : ''}<span class="lp-chevron" aria-hidden="true"></span></button>
         <button type="button" class="lp-group-info" aria-label="${esc(sectionText(s.help))}">?</button></div>
         <p class="lp-group-help" hidden>${esc(sectionText(s.help))}</p>
         <div class="lp-group-body">${s.items.map(it => link(it, false) + (it.children && state.active && state.active.startsWith(it.id) ? it.children.map(c => link(c, true)).join('') : '')).join('')}</div></div>`;
     }
-    // En bas : Tutoriels, Faire un retour (formulaire du Backstage), Compte, Tarifs.
+    // En bas : Tutoriels, Faire un retour, Compte (côté studio : avec Mon palier). Tarifs retiré le 12/12 (lot 2 du 16/12) ;
+    // la page tarifs.html reste en place. Sans espace compositeur, « Faire un retour » ouvre le petit formulaire de cette page
+    // (celui du Backstage n'est pas accessible à un compte studio seul).
     const foot = [{ id: 'tutorials', icon: 'tutorials', href: 'tutoriels.html' },
-      ...(ctx.composerId ? [{ id: 'feedback', icon: 'feedback', href: 'layerpitch-backstage.html?feedback=1', label: 'new_feedback' }] : []),
+      ctx.composerId ? { id: 'feedback', icon: 'feedback', href: 'layerpitch-backstage.html?feedback=1', label: 'new_feedback' }
+        : { id: 'feedback', icon: 'feedback', href: '#feedback', label: 'new_feedback', action: 'feedback' },
       { id: 'account', icon: 'account', href: 'mon-compte.html', label: 'new_account', children: [
-        { id: 'account.profile', href: 'mon-compte.html?section=profile' }, { id: 'account.subscription', href: 'mon-compte.html?section=subscription' },
-        { id: 'account.billing', href: 'mon-compte.html?section=billing' }, { id: 'account.documents', href: 'mon-compte.html?section=documents' }] },
-      { id: 'pricing', icon: 'pricing', href: 'tarifs.html' }];
+        { id: 'account.profile', href: 'mon-compte.html?section=profile' },
+        menu.plan || { id: 'account.subscription', href: 'mon-compte.html?section=subscription' },
+        { id: 'account.billing', href: 'mon-compte.html?section=billing' }, { id: 'account.documents', href: 'mon-compte.html?section=documents' }] }];
     html += '<div class="lp-foot-links">';
     for (const it of foot) {
       html += link(it, false);
-      if (it.children && (state.active || '').startsWith(it.id + '.') && state.active !== 'account.sales') html += it.children.map(c => link(c, true)).join('');
+      const here = (state.active || '').startsWith(it.id + '.') || (it.children || []).some(c => c.id === state.active);
+      if (it.children && here && state.active !== 'account.sales') html += it.children.map(c => link(c, true)).join('');
     }
     return html + '</div>';
   }
@@ -841,15 +842,15 @@
   function renderNav() {
     const nav = document.querySelector('.lp-nav'); if (!nav || !state.ctx) return;
     const ctx = state.ctx;
-    syncHomeLinks(ctx);
+    syncHomeLinks(ctx); syncGearMenu(ctx);
     const fresh = useNewNav(ctx);
     nav.classList.toggle('lp-nav-new', fresh);
     const isActive = id => state.active === id || (state.active || '').startsWith(id + '.');
     const link = (it, sub) => {
-      const badge = it.badge || (it.count && fresh ? projectsNews() : 0);
+      const badge = (it.badge || 0) + (it.count && fresh ? projectsNews() : 0);
       const body = `${sub ? '' : icon(it.icon)}<span>${esc(tr(it.label || 'item_' + it.id))}</span>${it.soon ? `<span class="lp-soon">${esc(tr('new_soon'))}</span>` : ''}${badge ? `<span class="lp-badge">${esc(badge > 9 ? '9+' : badge)}</span>` : ''}`;
       if (it.soon) return `<span class="lp-item lp-disabled" aria-disabled="true">${body}</span>`;
-      return `<a class="lp-item${sub ? ' lp-sub' : ''}" data-nav="${esc(it.id)}" href="${esc(withLang(it.href))}"${state.active === it.id || (!sub && !it.children && isActive(it.id)) ? ' aria-current="page"' : ''}>${body}</a>`;
+      return `<a class="lp-item${sub ? ' lp-sub' : ''}" data-nav="${esc(it.id)}"${it.action ? ` data-action="${esc(it.action)}"` : ''} href="${esc(withLang(it.href))}"${state.active === it.id || (!sub && !it.children && isActive(it.id)) ? ' aria-current="page"' : ''}>${body}</a>`;
     };
     let html = `<div class="lp-nav-top"><a class="lp-nav-brand lp-home-link" href="${esc(withLang(homeHref(ctx)))}" aria-label="LayerPitch"><span class="lp-logo"></span></a></div>`;
     if (fresh) html += newNavHtml(ctx, link);
@@ -863,7 +864,7 @@
           if (it.children && isActive(it.id)) html += it.children.map(c => link(c, true)).join('');
         }
       }
-      html += `<a class="lp-item" href="${esc(withLang('tarifs.html'))}" style="margin-top:6px"${state.active === 'pricing' ? ' aria-current="page"' : ''}>${icon('pricing')}<span>${esc(tr('item_pricing'))}</span></a>`;
+      // Lien Tarifs retiré (12/12, repris dans le lot 2 du 16/12) ; la page tarifs.html reste en place.
     }
     if (ctx.isAdmin) html += previewHtml(ctx.preview || {});
     if (window.LayerPitchAppearance) html += `<button type="button" class="lp-ap-btn" id="lpApBtn" title="${esc(tr('appearance'))}">${icon('appearance')}<span>${esc(tr('appearance'))}</span></button>`;
@@ -878,6 +879,7 @@
     const swap = nav.querySelector('#lpNavSwitch');
     if (swap) swap.onclick = () => { store(NAV_CHOICE_KEY, stored(NAV_CHOICE_KEY) === 'old' ? null : 'old'); renderNav(); };
     nav.querySelectorAll('a.lp-item').forEach(a => a.addEventListener('click', e => {
+      if (a.dataset.action === 'feedback') { e.preventDefault(); document.querySelector('.lp-shell').classList.remove('lp-open'); openFeedback(); return; }
       const url = new URL(a.href);
       if (state.navHandler && url.pathname === location.pathname && state.navHandler(url) === true) {
         e.preventDefault(); document.querySelector('.lp-shell').classList.remove('lp-open');
@@ -1005,6 +1007,7 @@
           <button type="button" class="lp-header-btn" id="lpGear" aria-haspopup="true" aria-expanded="false" title="${esc(tr('headerSettings'))}" aria-label="${esc(tr('headerSettings'))}">${GEAR_ICON}</button>
           <div class="lp-header-pop" id="lpGearPop" hidden>
             <a href="${esc(withLang('mon-compte.html'))}">${esc(tr('item_account'))}</a>
+            <span id="lpGearExtra"></span>
             <button type="button" id="lpGearSignOut">${esc(tr('signOut'))}</button>
           </div>
         </div>
@@ -1012,6 +1015,59 @@
     const gear = bar.querySelector('#lpGear');
     gear.onclick = () => { const pop = bar.querySelector('#lpGearPop'); pop.hidden = !pop.hidden; gear.setAttribute('aria-expanded', String(!pop.hidden)); };
     bar.querySelector('#lpGearSignOut').onclick = async () => { await window.LayerPitchAuth.signOut(); location.href = withLang('mon-compte.html'); };
+  }
+  // Boutique et Mes Adaptive OST (16/12, retour bêta) : sortis de la barre, rangés dans ce menu du compte. Mêmes conditions
+  // qu'avant : feu vert « shop » pour la Boutique, admin pour Mes Adaptive OST.
+  function syncGearMenu(ctx) {
+    const host = document.getElementById('lpGearExtra'); if (!host || !ctx) return;
+    const f = ctx.flags || {}, admin = ctx.isAdmin && !(ctx.preview && ctx.preview.hideUnreleased);
+    host.innerHTML = (f.shop ? `<a href="${esc(withLang('shop.html'))}">${esc(tr('new_shop'))}</a>` : '')
+      + (admin ? `<a href="${esc(withLang('mes-albums.html'))}">${esc(tr('item_albums'))}</a>` : '');
+  }
+
+  // « Faire un retour » pour un compte sans espace compositeur (16/12) : même destinataire que le formulaire du Backstage
+  // (src/backstage/22-retour-beta.js), texte seul.
+  const FEEDBACK_ENDPOINT = 'https://formspree.io/f/mojognrj';
+  function openFeedback() {
+    let dlg = document.getElementById('lpFeedback');
+    if (!dlg) {
+      dlg = document.createElement('dialog'); dlg.id = 'lpFeedback'; dlg.className = 'lp-feedback';
+      dlg.innerHTML = `<style>
+        .lp-feedback { width: min(460px, calc(100vw - 32px)); border: 1px solid var(--border, #e2e2e6); border-radius: 10px; padding: 18px; background: var(--bg-card, #fff); color: var(--text, #24262b); font: inherit; }
+        .lp-feedback::backdrop { background: rgba(0, 0, 0, .35); }
+        .lp-feedback h2 { margin: 0 0 6px; font-size: 17px; }
+        .lp-feedback p { margin: 0 0 10px; font-size: 13px; color: var(--text-dim, #5f636b); }
+        .lp-feedback textarea { width: 100%; min-height: 130px; box-sizing: border-box; padding: 8px; border: 1px solid var(--border, #e2e2e6); border-radius: 6px; font: inherit; font-size: 14px; background: var(--bg, #fff); color: inherit; }
+        .lp-feedback-row { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 10px; }
+        .lp-feedback-row span { margin-right: auto; font-size: 13px; }
+        .lp-feedback button { font: inherit; font-size: 13px; padding: 6px 14px; border-radius: 999px; cursor: pointer; border: 1px solid var(--border, #e2e2e6); background: none; color: inherit; }
+        .lp-feedback button.lp-feedback-send { background: var(--accent, #2f80c0); border-color: var(--accent, #2f80c0); color: #fff; }
+      </style>
+      <h2>${esc(tr('new_feedback'))}</h2><p>${esc(tr('feedbackIntro'))}</p>
+      <textarea aria-label="${esc(tr('new_feedback'))}"></textarea>
+      <div class="lp-feedback-row"><span role="status"></span><button type="button" data-act="close">${esc(tr('feedbackClose'))}</button><button type="button" class="lp-feedback-send" data-act="send">${esc(tr('feedbackSend'))}</button></div>`;
+      document.body.appendChild(dlg);
+      const status = dlg.querySelector('[role="status"]'), text = dlg.querySelector('textarea'), send = dlg.querySelector('[data-act="send"]');
+      dlg.querySelector('[data-act="close"]').onclick = () => dlg.close();
+      send.onclick = async () => {
+        const message = text.value.trim(); if (!message) { text.focus(); return; }
+        send.disabled = true; status.textContent = tr('feedbackSending');
+        try {
+          let email = '';
+          try { const { session } = await window.LayerPitchAuth.getSession(); email = (session && session.user && session.user.email) || ''; } catch (e) { /* envoyé sans e-mail */ }
+          const body = new FormData();
+          body.append('message', message); body.append('email', email); body.append('page', location.pathname);
+          body.append('_subject', `Retour LayerPitch (studio) — ${email || 'studio'}`);
+          const res = await fetch(FEEDBACK_ENDPOINT, { method: 'POST', headers: { Accept: 'application/json' }, body });
+          if (!res.ok) throw new Error(String(res.status));
+          status.textContent = tr('feedbackSent'); text.value = '';
+          setTimeout(() => dlg.close(), 1200);
+        } catch (e) { status.textContent = tr('feedbackError'); }
+        finally { send.disabled = false; }
+      };
+    }
+    dlg.querySelector('[role="status"]').textContent = '';
+    dlg.showModal(); dlg.querySelector('textarea').focus();
   }
   function closeGear() {
     const pop = document.getElementById('lpGearPop'); if (!pop || pop.hidden) return;

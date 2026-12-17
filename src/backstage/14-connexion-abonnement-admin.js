@@ -162,7 +162,7 @@ const ADMIN_ONLY_MARK_TARGETS = {
   studio_space: ['#accountMenuStudio', '#navSectionStudio', '#navLinkStudioLibrary', '#navLinkStudioTeam', '#navLinkStudioPlan'],
   composer_directory: ['#accountMenuDirectory', '#navLinkDirectory'],
   projects: ['#accountMenuProjects', '#navLinkProjects'],
-  shop: ['#navLinkCatalog'],
+  shop: ['#navLinkCatalog', '#accountMenuShop'],
   adreel_socials: ['#btnAddSocialsBlock'],
   adreel_link_preview_block: ['#btnAddLinkPreviewBlock'],
   adreel_map: ['#btnAddMapBlock'],
@@ -239,6 +239,11 @@ async function renderAdminOnlyPanels(session) {
   // Shop public (29/09) : lien dans la rubrique Compte, feu vert « shop » (admin seulement pendant la bêta).
   const navShop = document.getElementById('navLinkCatalog');
   if (navShop) navShop.hidden = !flagOpen('shop');
+  // Boutique et Mes Adaptive OST dans le menu du compte (16/12, retour bêta : sorties de la barre).
+  const menuShop = document.getElementById('accountMenuShop');
+  if (menuShop) menuShop.hidden = !flagOpen('shop');
+  const menuMyAlbums = document.getElementById('accountMenuMyAlbums');
+  if (menuMyAlbums) menuMyAlbums.hidden = !isAdmin;
   const navDirectory = document.getElementById('navLinkDirectory');
   if (navDirectory) navDirectory.hidden = !flagOpen('composer_directory');
   // Jauge de stockage sous « Mon compte » (9/12) : le serveur décide si elle est visible (feu vert « storage_cap » ou admin).
