@@ -117,8 +117,10 @@ function buildNewNav() {
   adreels.addEventListener('click', () => { openTab('content'); trackBackstageEvent('tab_switch', { tab: 'content' }); });
   buildAdreelPageHead();
   navMove(byTab('packs'), body('creations'));
-  navMove(byTab('collections'), body('creations'));
+  // Retours bêta du 16/12 (lot 2) : l'ordre reste le même ; Collections sort de la barre (rangée plus bas) ; Adaptive OST
+  // (ex-Albums) est grisée « Bientôt » tant que la vente d'Adaptive OST est fermée pour le compte (navSyncSoon).
   navMove(byId('navItemAlbums'), body('creations'));
+  navCreate(body('creations'), navSoonEntry('navItemAlbumsSoon', 'albums', 'navAlbums'));
   const montage = navCreate(body('creations'), navEntry('button', 'navItemMontage', 'montage', 'navMontage', 'type="button" data-nav="montage"'));
   const soon = montage.appendChild(navEl('<span class="nav-badge" id="navMontageBadge" hidden></span>'));
   navText(soon, 'comingSoonBadge');
@@ -129,24 +131,17 @@ function buildNewNav() {
     trackBackstageEvent('tab_switch', { tab: 'videoLibrary' });
   });
 
-  // Commun
+  // Commun : Invitations n'a plus d'entrée (pastille sur Projets + la cloche) ; la Boutique passe dans le menu du compte (16/12).
   const projects = byId('navLinkProjects');
   navMove(projects, body('common'));
-  const invitations = byId('navLinkInvitations');
-  navMove(invitations, body('common'));
-  const shop = byId('navLinkCatalog');
-  navMove(shop, body('common')); navRelabel(shop, 'navShop');
   navMove(byId('navLinkLibrary'), body('common'));
-  [projects, invitations].forEach(el => {
-    if (!el) return;
-    const count = navEl('<span class="nn-count" hidden></span>');
-    navCreate(el, count);
-  });
+  if (projects) navCreate(projects, navEl('<span class="nn-count" hidden></span>'));
 
   // Audience et revenus
   navMove(byTab('analytics'), body('audience'));
   navMove(byTab('sends'), body('audience')); // Suivi des envois (23/11), à côté des Analytics
   navCreate(body('audience'), navEntry('a', 'navLinkSales', 'sales', 'navSales', 'href="mon-compte.html?section=sales"'));
+  navCreate(body('audience'), navSoonEntry('navLinkSalesSoon', 'sales', 'navSales')); // grisé tant que la vente est fermée (16/12)
   navMove(byTab('socials'), body('audience'));
 
   // En bas
@@ -162,12 +157,37 @@ function buildNewNav() {
   navMove(byId('navLinkDirectory'), parked);
   // Les liens Studio sont remplacés par le sélecteur.
   ['navLinkStudioLibrary', 'navLinkStudioTeam', 'navLinkStudioPlan'].forEach(id => navMove(byId(id), parked));
+  // Retirés de la barre le 16/12 (retour bêta) : Invitations, Boutique (menu du compte), Collections. Rangés hors de vue :
+  // leurs écouteurs restent, et l'ancien placement revient tel quel si la nouvelle barre est retirée.
+  navMove(byId('navLinkInvitations'), parked);
+  navMove(byId('navLinkCatalog'), parked);
+  navMove(byTab('collections'), parked);
   navSyncSpace();
+  navSyncSoon();
 
   const sw = byId('navSwitchBtn');
   if (sw) { navMove(sw, root); }
   navMove(byId('navStorage'), nav); // reste en dernier, après la nouvelle barre : c'est ce qui la colle en bas
   navApplyCounts();
+}
+
+// Entrée grisée « Bientôt » (16/12) : visible, non cliquable, à la place de l'entrée réelle tant que son feu vert est fermé.
+function navSoonEntry(id, icon, labelKey) {
+  const el = navEntry('button', id, icon, labelKey, 'type="button" disabled aria-disabled="true"');
+  el.classList.add('nn-soon'); // ni épinglable (50b-) ni cible de visite
+  navText(el.appendChild(navEl('<span class="nav-badge"></span>')), 'comingSoonBadge');
+  return el;
+}
+// Adaptive OST : l'entrée réelle s'affiche quand la vente est ouverte au compte (14-… règle son « hidden »), sinon la grisée.
+// Ventes et versements : grisée tant que ni la vente de packs ni celle d'Adaptive OST n'est ouverte.
+function navSyncSoon() {
+  if (!newNav) return;
+  const albums = document.getElementById('navItemAlbums'), albumsSoon = document.getElementById('navItemAlbumsSoon');
+  if (albumsSoon) albumsSoon.hidden = !!albums && !albums.hidden;
+  const selling = typeof flagOpen === 'function' && (flagOpen('sell_packs') || flagOpen('sell_albums'));
+  const sales = document.getElementById('navLinkSales'), salesSoon = document.getElementById('navLinkSalesSoon');
+  if (sales) sales.hidden = !selling;
+  if (salesSoon) salesSoon.hidden = selling;
 }
 
 // Le compte a un studio et l'espace studio est ouvert : c'est ce que dit déjà la visibilité des liens Studio (14-…).
@@ -274,9 +294,10 @@ function navTabChanged() {
 function navApplyCounts() {
   if (!newNav) return;
   const invitation = navInboxItems.find(it => it.kind === 'invitation');
+  // Projets : nouveautés des Projets + invitations en attente (l'entrée Invitations a quitté la barre le 16/12).
   const counts = {
-    navLinkInvitations: invitation ? Number(String(invitation.key).split(':')[1]) || 0 : 0,
     navLinkProjects: navInboxItems.filter(it => it.kind === 'project' && it.unread).length
+      + (invitation ? Number(String(invitation.key).split(':')[1]) || 0 : 0)
   };
   Object.keys(counts).forEach(id => {
     const el = document.getElementById(id), badge = el && el.querySelector('.nn-count');
@@ -301,6 +322,7 @@ function syncNewNav() {
   const montage = document.getElementById('navItemMontage');
   montage.disabled = !flagOpen('video_upload');
   document.getElementById('navMontageBadge').hidden = flagOpen('video_upload');
+  navSyncSoon();
   if (!navInboxWired && window.LayerPitchShell && window.LayerPitchShell.onInbox) {
     navInboxWired = true;
     window.LayerPitchShell.onInbox(items => { navInboxItems = items; navApplyCounts(); });

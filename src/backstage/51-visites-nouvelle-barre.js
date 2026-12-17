@@ -88,7 +88,7 @@ function navTourSteps() {
     sec('creations', 'Creations'),
     { selector: '#navItemAdreels', titleKey: 'tourAdreelsNavTitle', textKey: 'tourAdreelsNavText' },
     onAdreel(old('tourAdreelTitle')), onAdreel(old('tourContentTitle')), onAdreel(old('tourAppearanceTitle')), onAdreel(old('tourManageTitle')),
-    old('tourPacksTitle'), old('tourCollectionsTitle'), old('tourAlbumsTitle'),
+    old('tourPacksTitle'), old('tourAlbumsTitle'), // Collections sortie de la barre (16/12)
     { selector: '#navItemMontage', titleKey: 'tourMontageTitle', textKey: 'tourMontageText', hideIf: () => document.getElementById('navItemMontage').disabled },
     sec('common', 'Common'),
     sec('audience', 'Audience'),

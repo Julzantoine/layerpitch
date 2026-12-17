@@ -7,8 +7,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LayerPitch</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="player.css?v=1797459998883">
-<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797459998883">
+<link rel="stylesheet" href="player.css?v=1797461400446">
+<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797461400446">
 <style>
   :root {
     --bg: #f5f6f8; --bg-card: #ffffff; --border: #e2e2e6; --text: #24262b; --text-dim: #5f636b; --text-dimmer: #9a9ea6;
@@ -54,14 +54,14 @@
   <div id="sellerContact"></div>
   <div class="foot" id="foot"></div>
 </div>
-<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797459998883" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="vendor/lib/supabase-js@2.119.0.js?v=1797459998883" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script defer src="layerpitch-legal-links.js?v=1797459998883"></script>
-<script src="layerpitch-i18n.js?v=1797459998883"></script>
-<script src="player.js?v=1797459998883"></script>
-<script src="api/supabase-client.js?v=1797459998883"></script>
-<script src="layerpitch-seller-contact.js?v=1797459998883"></script>
-<script src="api/tracks.js?v=1797459998883"></script>
+<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797461400446" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
+<script src="vendor/lib/supabase-js@2.119.0.js?v=1797461400446" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+<script defer src="layerpitch-legal-links.js?v=1797461400446"></script>
+<script src="layerpitch-i18n.js?v=1797461400446"></script>
+<script src="player.js?v=1797461400446"></script>
+<script src="api/supabase-client.js?v=1797461400446"></script>
+<script src="layerpitch-seller-contact.js?v=1797461400446"></script>
+<script src="api/tracks.js?v=1797461400446"></script>
 <script>
 // album.html — page PUBLIQUE d'un album en vente (/album/<id>), sans compte demandé. Données : get_public_album
 // (migration 20260929010000), qui ne renvoie rien pour un album non en vente. « Acheter » : achat factice de la bêta
@@ -70,13 +70,13 @@ const params = new URLSearchParams(location.search);
 if (params.get('__pretty')) { try { history.replaceState(null, '', params.get('__pretty')); } catch (e) {} }
 const lang = params.get('lang') === 'en' || (!params.get('lang') && /^en/i.test(navigator.language)) ? 'en' : 'fr';
 const T = lang === 'en' ? {
-  notFound: 'This album is not available.', by: 'by', tracks: 'Tracks', buy: 'Buy', from: 'From', free: 'Pay what you want',
-  soon: 'Purchases open soon.', afterBuy: 'Available after purchase', login: 'Sign in to buy.', done: 'Album added to your library.', owned: 'You already own this album.',
-  open: 'Open my albums', yourPrice: 'Your price (minimum {min})', emailLabel: 'Your email (an account is created for you)', pay: 'Buy', paid: 'Payment received: a sign-in link was sent to your email to find the album.', badAmount: 'Enter an amount of at least {min}.', badEmail: 'Enter a valid email.', testBuy: 'Test purchase (no payment)', foot: 'Presented with LayerPitch', min: 'minimum',
+  notFound: 'This Adaptive OST is not available.', by: 'by', tracks: 'Tracks', buy: 'Buy', from: 'From', free: 'Pay what you want',
+  soon: 'Purchases open soon.', afterBuy: 'Available after purchase', login: 'Sign in to buy.', done: 'Adaptive OST added to your library.', owned: 'You already own this Adaptive OST.',
+  open: 'Open my Adaptive OSTs', yourPrice: 'Your price (minimum {min})', emailLabel: 'Your email (an account is created for you)', pay: 'Buy', paid: 'Payment received: a sign-in link was sent to your email to find the Adaptive OST.', badAmount: 'Enter an amount of at least {min}.', badEmail: 'Enter a valid email.', testBuy: 'Test purchase (no payment)', foot: 'Presented with LayerPitch', min: 'minimum',
 } : {
-  notFound: 'Cet album n’est pas disponible.', by: 'par', tracks: 'Morceaux', buy: 'Acheter', from: 'À partir de', free: 'Prix libre',
-  soon: 'Les achats ouvrent bientôt.', afterBuy: 'Écoute après l\'achat', login: 'Connecte-toi pour acheter.', done: 'Album ajouté à ta bibliothèque.', owned: 'Tu possèdes déjà cet album.',
-  open: 'Ouvrir mes albums', yourPrice: 'Ton prix (minimum {min})', emailLabel: 'Ton e-mail (un compte est créé pour toi)', pay: 'Acheter', paid: 'Paiement reçu : un lien de connexion t\'a été envoyé par e-mail pour retrouver l\'album.', badAmount: 'Indique un montant d\'au moins {min}.', badEmail: 'Indique une adresse e-mail valide.', testBuy: 'Achat de test (sans paiement)', foot: 'Présenté avec LayerPitch', min: 'minimum',
+  notFound: 'Cette Adaptive OST n’est pas disponible.', by: 'par', tracks: 'Morceaux', buy: 'Acheter', from: 'À partir de', free: 'Prix libre',
+  soon: 'Les achats ouvrent bientôt.', afterBuy: 'Écoute après l\'achat', login: 'Connecte-toi pour acheter.', done: 'Adaptive OST ajoutée à ta bibliothèque.', owned: 'Tu possèdes déjà cette Adaptive OST.',
+  open: 'Ouvrir mes Adaptive OST', yourPrice: 'Ton prix (minimum {min})', emailLabel: 'Ton e-mail (un compte est créé pour toi)', pay: 'Acheter', paid: 'Paiement reçu : un lien de connexion t\'a été envoyé par e-mail pour retrouver l\'Adaptive OST.', badAmount: 'Indique un montant d\'au moins {min}.', badEmail: 'Indique une adresse e-mail valide.', testBuy: 'Achat de test (sans paiement)', foot: 'Présenté avec LayerPitch', min: 'minimum',
 };
 const IMAGES_BASE = 'https://media.layerpitch.com/images/';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

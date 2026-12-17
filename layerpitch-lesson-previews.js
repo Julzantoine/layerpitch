@@ -169,7 +169,7 @@
       + txt(170, 40, 'Music City OST', { a: 'start', c: 'var(--text)', fs: 11, bold: true }) + txt(170, 54, 'Interactive Edition', { a: 'start' })
       + rect(170, 80, 76, 24, 'var(--accent)', { r: 12 }) + txt(208, 96, t('glBuy'), { c: CARD, fs: 9, bold: true })
       + ['Rock City', 'Disco City', 'Jazz City', 'Synth City'].map((c, i) => rect(74, 118 + i * 16, 252, 13, 'var(--accent-soft)') + txt(82, 127 + i * 16, c, { a: 'start', c: 'var(--text)', fs: 7.5 }) + txt(318, 127 + i * 16, t('glFreeze') + ' ◆', { a: 'end', c: 'var(--accent)', fs: 7.5 })).join('')),
-    upload: t => svg(160, [[t('glPhoto'), 'AdReel'], [t('glThumb'), t('glSharing')], [t('glVideo'), t('glHosted') + ' ▶'], [t('glIllus'), 'pack'], [t('glCover'), 'album']].map(([a, b], i) => {
+    upload: t => svg(160, [[t('glPhoto'), 'AdReel'], [t('glThumb'), t('glSharing')], [t('glVideo'), t('glHosted') + ' ▶'], [t('glIllus'), 'pack'], [t('glCover'), 'Adaptive OST']].map(([a, b], i) => {
       const x = 12 + i * 77;
       return rect(x, 24, 68, 68, 'var(--accent-soft)', { r: 5, stroke: 'var(--border)' })
         + (i === 2 ? play(x + 34, 58) : `<path d="M${x + 10} 82 L${x + 28} 58 L${x + 40} 72 L${x + 48} 64 L${x + 60} 82 Z" fill="var(--accent)" opacity=".55"/><circle cx="${x + 50}" cy="40" r="6" fill="var(--accent)" opacity=".55"/>`)

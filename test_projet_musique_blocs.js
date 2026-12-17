@@ -83,7 +83,7 @@ const { JSDOM } = require('jsdom');
   check('Musique : le morceau, avec son lecteur et ses notes', /Thème principal/.test(block(c, 'music').textContent) && !!block(c, 'music').querySelector('[data-role="player"]') && /Notes \(2\)/.test(block(c, 'music').textContent));
   check('Sfx : le Sfx, avec « Écouter », pas dans Musique', /Porte qui grince/.test(block(c, 'sfx').textContent) && !!block(c, 'sfx').querySelector('[data-sfxplay="s1"]') && !/Porte qui grince/.test(block(c, 'music').textContent.split('Ajouter de la musique')[0]));
   check('Références : le lien Deezer seulement', /OST Dofus/.test(block(c, 'refs').textContent) && !/Un article/.test(block(c, 'refs').textContent));
-  check('Albums : vide, rattacher et créer proposés', /Aucun album/.test(block(c, 'albums').textContent) && !!c.d.getElementById('mbAlbum') && !!c.d.getElementById('mbNewAlbumBtn'));
+  check('Albums : vide, rattacher et créer proposés', /Aucune Adaptive OST/.test(block(c, 'albums').textContent) && !!c.d.getElementById('mbAlbum') && !!c.d.getElementById('mbNewAlbumBtn'));
 
   // Notes d'un morceau
   click(c.w, block(c, 'music').querySelector('[data-mbnotes="a0"]')); await wait(100);

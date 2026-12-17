@@ -106,7 +106,7 @@ const click = (el) => el.dispatchEvent(new (el.ownerDocument.defaultView.MouseEv
   // Version du compositeur (A.7, 26/09) : t2 en a une (✓ 0:30, écoutable) ; bouton « Refaire »
   const firstCard = () => s.doc.querySelectorAll('#albumsContainer .list-block')[0];
   check('version du compositeur de t2 : ✓ 0:30, Écouter et Refaire', /✓ 0:30/.test(firstCard().textContent) && !!firstCard().querySelector('[data-ae-play="t2"]') && /Refaire/.test(firstCard().querySelector('[data-ae-record="t2"]').textContent));
-  check('bibliothèque « albums obtenus » vide au départ', /Aucun album obtenu/.test(s.doc.getElementById('albumsLibraryContainer').textContent));
+  check('bibliothèque « albums obtenus » vide au départ', /Aucune Adaptive OST obtenue/.test(s.doc.getElementById('albumsLibraryContainer').textContent));
 
   click(s.doc.getElementById('btnAddAlbum'));
   cards = s.doc.querySelectorAll('#albumsContainer .list-block');
@@ -139,14 +139,14 @@ const click = (el) => el.dispatchEvent(new (el.ownerDocument.defaultView.MouseEv
   // En vente sans version du compositeur (A.7, 26/09) : refusé côté client, morceaux manquants nommés
   click(s.doc.querySelectorAll('[data-ae-save]')[1]); await tick();
   check('en vente sans versions du compositeur : refusé, morceaux nommés, aucun appel serveur', s.calls.upsert.length === 0 && /Manquante : Crépuscule, Forêt/.test(s.doc.getElementById('albumsContainer').textContent));
-  check('brouillon : les versions se préparent après l\'enregistrement', /Enregistre d’abord l’album/.test(s.doc.querySelectorAll('#albumsContainer .list-block')[1].textContent));
+  check('brouillon : les versions se préparent après l\'enregistrement', /Enregistre d’abord l’Adaptive OST/.test(s.doc.querySelectorAll('#albumsContainer .list-block')[1].textContent));
   buyable = s.doc.querySelectorAll('[data-ae-buyable]')[1]; buyable.checked = false; change(s.w, buyable);
   click(s.doc.querySelectorAll('[data-ae-save]')[1]); await tick(); await tick();
   const p = s.calls.upsert[0];
   check('enregistrement : prix converti en centimes (3,5 -> 350)', p && p.priceEurCents === 350);
   check('enregistrement : pistes dans l\'ordre de cochage, hors vente', p && p.trackIds.join() === 't3,t1' && p.buyable === false && p.title === 'Mon OST');
   check('enregistrement : id aléatoire préfixé alb_', p && /^alb_[a-z0-9]{8,}$/.test(p.id));
-  check('après enregistrement : message « Album enregistré » et le badge disparaît', /Album enregistré/.test(s.doc.getElementById('albumsContainer').textContent) && !/non enregistré/.test(s.doc.getElementById('albumsContainer').textContent));
+  check('après enregistrement : message « Album enregistré » et le badge disparaît', /Adaptive OST enregistrée/.test(s.doc.getElementById('albumsContainer').textContent) && !/non enregistré/.test(s.doc.getElementById('albumsContainer').textContent));
   const newCard = () => s.doc.querySelectorAll('#albumsContainer .list-block')[1];
   check('après enregistrement : chaque morceau « à enregistrer » avec « Enregistrer »', (newCard().textContent.match(/à enregistrer/g) || []).length === 2 && newCard().querySelectorAll('[data-ae-record]').length === 2 && !newCard().querySelector('[data-ae-play]'));
   // Versions enregistrées (état simulé, comme après l'enregistreur) : la mise en vente passe
@@ -174,7 +174,7 @@ const click = (el) => el.dispatchEvent(new (el.ownerDocument.defaultView.MouseEv
   const buy2 = s.doc.querySelector('[data-ae-buyable]'); buy2.checked = false; change(s.w, buy2);
   click(s.doc.querySelector('[data-ae-save]')); await tick(); await tick();
   const txt2 = s.doc.getElementById('albumsContainer').textContent;
-  check('morceau décoché d\'un album obtenu : message « Retiré… ceux qui ont déjà l\'album le gardent »', /Album enregistré/.test(txt2) && /Retiré de l’album : Combat/.test(txt2) && /déjà l’album le gardent/.test(txt2));
+  check('morceau décoché d\'un album obtenu : message « Retiré… ceux qui ont déjà l\'album le gardent »', /Adaptive OST enregistrée/.test(txt2) && /Retiré de l’Adaptive OST : Combat/.test(txt2) && /déjà l’Adaptive OST le gardent/.test(txt2));
 
   // ---- Pochette (A.9, 27/09) : aperçu local, envoi R2 à l'enregistrement, nom enregistré avec l'album ----
   s = await scenario({ testEnabled: true, saveResult: () => ({ ok: true, data: {} }), claimResult: () => ({ ok: true }) });
@@ -246,7 +246,7 @@ const click = (el) => el.dispatchEvent(new (el.ownerDocument.defaultView.MouseEv
     contributions: [{ albumId: 'alb_studio', title: 'OST du studio', buyable: true, studioEmail: 'studio@x.test', tracks: [{ trackId: 't2', title: 'Combat', hasOfficial: true, duration: 42 }] }] });
   await s.t.loadAlbums(); await tick();
   cards = s.doc.querySelectorAll('#albumsContainer .list-block');
-  check('album de studio : carte réduite avec badge « invité », titre en lecture seule', cards.length === 2 && /Album de studio \(invité\)/.test(cards[0].textContent) && cards[0].querySelector('[data-ae-field="title"]') === null);
+  check('album de studio : carte réduite avec badge « invité », titre en lecture seule', cards.length === 2 && /Adaptive OST de studio \(invité\)/.test(cards[0].textContent) && cards[0].querySelector('[data-ae-field="title"]') === null);
   check('album de studio : ni prix, ni mise en vente, ni présentation, ni pochette', !cards[0].querySelector('[data-ae-field]') && !cards[0].querySelector('[data-ae-cover-ctrl]') && !cards[0].querySelector('[data-ae-extra]'));
   check('album de studio : nom du studio et mes morceaux cochés (t2)', /studio@x\.test/.test(cards[0].textContent) && !!cards[0].querySelector('[data-ae-trk="t2"]') && !cards[0].querySelector('[data-ae-trk="t1"]'));
   check('album de studio : version officielle de t2 (✓ 0:42) et bouton pour l\'enregistrer', /✓ 0:42/.test(cards[0].textContent) && !!cards[0].querySelector('[data-ae-record="t2"]'));

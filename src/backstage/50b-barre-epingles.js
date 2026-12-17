@@ -38,7 +38,7 @@ function navApplyPins() {
     navText(pins.box.querySelector('.nn-pins-full'), 'navPinsFull');
     root.querySelector('.nn-section').before(pins.box);
   }
-  const items = [...root.querySelectorAll('.nn-section .nn-body > .nav-item')];
+  const items = [...root.querySelectorAll('.nn-section .nn-body > .nav-item:not(.nn-soon)')];
   const byKey = new Map(items.map(el => [navPinKey(el), el]));
   const pinned = navPinned().filter(k => byKey.has(k)).slice(0, NAV_PIN_MAX);
   items.forEach(el => {
@@ -61,7 +61,7 @@ function navApplyPins() {
 
 function navTogglePin(key) {
   // Une clé inconnue de cette barre (fonction fermée, ancienne entrée) n'occupe pas une des 5 places.
-  const known = new Set([...navSidebar().querySelectorAll('.nn-pins-body > .nav-item, .nn-section .nn-body > .nav-item')].map(navPinKey));
+  const known = new Set([...navSidebar().querySelectorAll('.nn-pins-body > .nav-item, .nn-section .nn-body > .nav-item:not(.nn-soon)')].map(navPinKey));
   const list = navPinned().filter(k => known.has(k));
   const next = list.includes(key) ? list.filter(k => k !== key) : list.concat(key);
   if (next.length > NAV_PIN_MAX) {

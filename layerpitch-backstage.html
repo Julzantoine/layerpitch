@@ -11,10 +11,10 @@
      avant tout autre script ; le paramètre est ensuite retiré de l'adresse, pour qu'un rechargement (bouton FR/EN) ne le réimpose pas.
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
-<script src="vendor/lib/WasmMediaEncoder@0.7.0.min.js?v=1797459998883" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1797459998883">
-<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797459998883">
-<link rel="stylesheet" href="layerpitch-logo.css?v=1797459998883">
+<script src="vendor/lib/WasmMediaEncoder@0.7.0.min.js?v=1797461400446" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="layerpitch-guide.css?v=1797461400446">
+<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797461400446">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1797461400446">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -1731,6 +1731,14 @@
           <a class="account-menu-item" id="accountMenuDirectory" href="annuaire.html" hidden>
             <span class="account-menu-item-label"><svg class="account-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 6.3a3 3 0 0 1 0 5.4"/><path d="M17.5 14a5.5 5.5 0 0 1 3 5"/></svg><span data-i18n="accountMenuDirectory">Annuaire des compositeurs</span></span>
           </a>
+          <!-- Boutique et Mes Adaptive OST (16/12, retour bêta) : sortis de la barre latérale, rangés ici. Boutique : feu vert « shop » ;
+               Mes Adaptive OST : admin (14-connexion-abonnement-admin.js). -->
+          <a class="account-menu-item" id="accountMenuShop" href="shop.html" hidden>
+            <span class="account-menu-item-label"><svg class="account-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/></svg><span data-i18n="navShop">Boutique</span></span>
+          </a>
+          <a class="account-menu-item" id="accountMenuMyAlbums" href="mes-albums.html" hidden>
+            <span class="account-menu-item-label"><svg class="account-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/></svg><span data-i18n="accountMenuMyAlbums">Mes Adaptive OST</span></span>
+          </a>
           <button class="account-menu-item" id="accountMenuDirectoryOff" type="button" disabled>
             <span class="account-menu-item-label"><svg class="account-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 6.3a3 3 0 0 1 0 5.4"/><path d="M17.5 14a5.5 5.5 0 0 1 3 5"/></svg><span data-i18n="accountMenuDirectory">Annuaire des compositeurs</span></span>
             <span class="nav-badge" data-i18n="comingSoonBadge">bientôt</span>
@@ -1861,7 +1869,7 @@
       <button class="nav-item" data-tab="albums" type="button" id="navItemAlbums" hidden>
         <span class="nav-item-label">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/></svg>
-          <span data-i18n="navAlbums">Albums</span>
+          <span data-i18n="navAlbums">Adaptive OST</span>
         </span>
       </button>
       <button class="nav-item" data-tab="collections" type="button">
@@ -2154,14 +2162,14 @@
       </div>
 
       <div class="backstage-panel" data-panel="albums">
-        <h2 data-i18n="navAlbums">Albums</h2>
-        <div class="sub" data-i18n="albumsPanelSub">Des albums d'OST adaptative que les fans pourront obtenir.</div>
+        <h2 data-i18n="navAlbums">Adaptive OST</h2>
+        <div class="sub" data-i18n="albumsPanelSub">Des Adaptive OST que les fans pourront obtenir.</div>
         <div id="albumsContainer"></div>
-        <div class="actions" style="margin-bottom:20px"><button class="btn btn-small" id="btnAddAlbum" data-i18n="addAlbum">+ Album</button></div>
+        <div class="actions" style="margin-bottom:20px"><button class="btn btn-small" id="btnAddAlbum" data-i18n="addAlbum">+ Adaptive OST</button></div>
 
         <div id="albumsLibraryBlock" style="margin-top:24px;padding-top:20px;border-top:1px solid var(--border)">
-          <h3 style="margin:0 0 6px;font-size:14px" data-i18n="albumsLibraryTitle">Albums obtenus</h3>
-          <div class="sub" data-i18n="albumsLibrarySub">Les albums que ton compte a obtenus.</div>
+          <h3 style="margin:0 0 6px;font-size:14px" data-i18n="albumsLibraryTitle">Adaptive OST obtenues</h3>
+          <div class="sub" data-i18n="albumsLibrarySub">Les Adaptive OST que ton compte a obtenues.</div>
           <div id="albumsLibraryContainer"></div>
           <p style="margin:12px 0 0;font-size:12px"><a href="mes-albums.html" target="_blank" rel="noopener" id="albumsOpenFanPage" data-i18n="albumsOpenFanPage">Ouvrir la page fan (écouter, figer des versions) →</a></p>
         </div>
@@ -2737,24 +2745,24 @@
 
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
-<script defer src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797459998883" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1797459998883"></script>
-<script src="layerpitch-i18n.js?v=1797459998883"></script>
-<script src="layerpitch-import-engine.js?v=1797459998883"></script>
-<script src="layerpitch-appearance.js?v=1797459998883"></script>
-<script src="layerpitch-font-picker.js?v=1797459998883"></script>
-<script src="layerpitch-album-shared.js?v=1797459998883"></script>
-<script src="layerpitch-album-editor.js?v=1797459998883"></script>
-<script src="layerpitch-shell.js?v=1797459998883"></script>
-<script src="layerpitch-social-icons.js?v=1797459998883"></script>
-<script src="layerpitch-notify.js?v=1797459998883"></script>
-<script src="layerpitch-image-resize.js?v=1797459998883"></script>
-<script src="layerpitch-version-check.js?v=1797459998883"></script>
-<script src="layerpitch-guide.js?v=1797459998883"></script>
-<script src="layerpitch-lesson-previews.js?v=1797459998883"></script>
-<script src="layerpitch-help.js?v=1797459998883"></script>
-<script src="player.js?v=1797459998883"></script>
-<script src="layerpitch-review-state.js?v=1797459998883"></script>
+<script defer src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797461400446" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
+<script src="layerpitch-tuto.js?v=1797461400446"></script>
+<script src="layerpitch-i18n.js?v=1797461400446"></script>
+<script src="layerpitch-import-engine.js?v=1797461400446"></script>
+<script src="layerpitch-appearance.js?v=1797461400446"></script>
+<script src="layerpitch-font-picker.js?v=1797461400446"></script>
+<script src="layerpitch-album-shared.js?v=1797461400446"></script>
+<script src="layerpitch-album-editor.js?v=1797461400446"></script>
+<script src="layerpitch-shell.js?v=1797461400446"></script>
+<script src="layerpitch-social-icons.js?v=1797461400446"></script>
+<script src="layerpitch-notify.js?v=1797461400446"></script>
+<script src="layerpitch-image-resize.js?v=1797461400446"></script>
+<script src="layerpitch-version-check.js?v=1797461400446"></script>
+<script src="layerpitch-guide.js?v=1797461400446"></script>
+<script src="layerpitch-lesson-previews.js?v=1797461400446"></script>
+<script src="layerpitch-help.js?v=1797461400446"></script>
+<script src="player.js?v=1797461400446"></script>
+<script src="layerpitch-review-state.js?v=1797461400446"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -3192,7 +3200,7 @@ const ADMIN_ONLY_MARK_TARGETS = {
   studio_space: ['#accountMenuStudio', '#navSectionStudio', '#navLinkStudioLibrary', '#navLinkStudioTeam', '#navLinkStudioPlan'],
   composer_directory: ['#accountMenuDirectory', '#navLinkDirectory'],
   projects: ['#accountMenuProjects', '#navLinkProjects'],
-  shop: ['#navLinkCatalog'],
+  shop: ['#navLinkCatalog', '#accountMenuShop'],
   adreel_socials: ['#btnAddSocialsBlock'],
   adreel_link_preview_block: ['#btnAddLinkPreviewBlock'],
   adreel_map: ['#btnAddMapBlock'],
@@ -3269,6 +3277,11 @@ async function renderAdminOnlyPanels(session) {
   // Shop public (29/09) : lien dans la rubrique Compte, feu vert « shop » (admin seulement pendant la bêta).
   const navShop = document.getElementById('navLinkCatalog');
   if (navShop) navShop.hidden = !flagOpen('shop');
+  // Boutique et Mes Adaptive OST dans le menu du compte (16/12, retour bêta : sorties de la barre).
+  const menuShop = document.getElementById('accountMenuShop');
+  if (menuShop) menuShop.hidden = !flagOpen('shop');
+  const menuMyAlbums = document.getElementById('accountMenuMyAlbums');
+  if (menuMyAlbums) menuMyAlbums.hidden = !isAdmin;
   const navDirectory = document.getElementById('navLinkDirectory');
   if (navDirectory) navDirectory.hidden = !flagOpen('composer_directory');
   // Jauge de stockage sous « Mon compte » (9/12) : le serveur décide si elle est visible (feu vert « storage_cap » ou admin).
@@ -23706,8 +23719,10 @@ function buildNewNav() {
   adreels.addEventListener('click', () => { openTab('content'); trackBackstageEvent('tab_switch', { tab: 'content' }); });
   buildAdreelPageHead();
   navMove(byTab('packs'), body('creations'));
-  navMove(byTab('collections'), body('creations'));
+  // Retours bêta du 16/12 (lot 2) : l'ordre reste le même ; Collections sort de la barre (rangée plus bas) ; Adaptive OST
+  // (ex-Albums) est grisée « Bientôt » tant que la vente d'Adaptive OST est fermée pour le compte (navSyncSoon).
   navMove(byId('navItemAlbums'), body('creations'));
+  navCreate(body('creations'), navSoonEntry('navItemAlbumsSoon', 'albums', 'navAlbums'));
   const montage = navCreate(body('creations'), navEntry('button', 'navItemMontage', 'montage', 'navMontage', 'type="button" data-nav="montage"'));
   const soon = montage.appendChild(navEl('<span class="nav-badge" id="navMontageBadge" hidden></span>'));
   navText(soon, 'comingSoonBadge');
@@ -23718,24 +23733,17 @@ function buildNewNav() {
     trackBackstageEvent('tab_switch', { tab: 'videoLibrary' });
   });
 
-  // Commun
+  // Commun : Invitations n'a plus d'entrée (pastille sur Projets + la cloche) ; la Boutique passe dans le menu du compte (16/12).
   const projects = byId('navLinkProjects');
   navMove(projects, body('common'));
-  const invitations = byId('navLinkInvitations');
-  navMove(invitations, body('common'));
-  const shop = byId('navLinkCatalog');
-  navMove(shop, body('common')); navRelabel(shop, 'navShop');
   navMove(byId('navLinkLibrary'), body('common'));
-  [projects, invitations].forEach(el => {
-    if (!el) return;
-    const count = navEl('<span class="nn-count" hidden></span>');
-    navCreate(el, count);
-  });
+  if (projects) navCreate(projects, navEl('<span class="nn-count" hidden></span>'));
 
   // Audience et revenus
   navMove(byTab('analytics'), body('audience'));
   navMove(byTab('sends'), body('audience')); // Suivi des envois (23/11), à côté des Analytics
   navCreate(body('audience'), navEntry('a', 'navLinkSales', 'sales', 'navSales', 'href="mon-compte.html?section=sales"'));
+  navCreate(body('audience'), navSoonEntry('navLinkSalesSoon', 'sales', 'navSales')); // grisé tant que la vente est fermée (16/12)
   navMove(byTab('socials'), body('audience'));
 
   // En bas
@@ -23751,12 +23759,37 @@ function buildNewNav() {
   navMove(byId('navLinkDirectory'), parked);
   // Les liens Studio sont remplacés par le sélecteur.
   ['navLinkStudioLibrary', 'navLinkStudioTeam', 'navLinkStudioPlan'].forEach(id => navMove(byId(id), parked));
+  // Retirés de la barre le 16/12 (retour bêta) : Invitations, Boutique (menu du compte), Collections. Rangés hors de vue :
+  // leurs écouteurs restent, et l'ancien placement revient tel quel si la nouvelle barre est retirée.
+  navMove(byId('navLinkInvitations'), parked);
+  navMove(byId('navLinkCatalog'), parked);
+  navMove(byTab('collections'), parked);
   navSyncSpace();
+  navSyncSoon();
 
   const sw = byId('navSwitchBtn');
   if (sw) { navMove(sw, root); }
   navMove(byId('navStorage'), nav); // reste en dernier, après la nouvelle barre : c'est ce qui la colle en bas
   navApplyCounts();
+}
+
+// Entrée grisée « Bientôt » (16/12) : visible, non cliquable, à la place de l'entrée réelle tant que son feu vert est fermé.
+function navSoonEntry(id, icon, labelKey) {
+  const el = navEntry('button', id, icon, labelKey, 'type="button" disabled aria-disabled="true"');
+  el.classList.add('nn-soon'); // ni épinglable (50b-) ni cible de visite
+  navText(el.appendChild(navEl('<span class="nav-badge"></span>')), 'comingSoonBadge');
+  return el;
+}
+// Adaptive OST : l'entrée réelle s'affiche quand la vente est ouverte au compte (14-… règle son « hidden »), sinon la grisée.
+// Ventes et versements : grisée tant que ni la vente de packs ni celle d'Adaptive OST n'est ouverte.
+function navSyncSoon() {
+  if (!newNav) return;
+  const albums = document.getElementById('navItemAlbums'), albumsSoon = document.getElementById('navItemAlbumsSoon');
+  if (albumsSoon) albumsSoon.hidden = !!albums && !albums.hidden;
+  const selling = typeof flagOpen === 'function' && (flagOpen('sell_packs') || flagOpen('sell_albums'));
+  const sales = document.getElementById('navLinkSales'), salesSoon = document.getElementById('navLinkSalesSoon');
+  if (sales) sales.hidden = !selling;
+  if (salesSoon) salesSoon.hidden = selling;
 }
 
 // Le compte a un studio et l'espace studio est ouvert : c'est ce que dit déjà la visibilité des liens Studio (14-…).
@@ -23863,9 +23896,10 @@ function navTabChanged() {
 function navApplyCounts() {
   if (!newNav) return;
   const invitation = navInboxItems.find(it => it.kind === 'invitation');
+  // Projets : nouveautés des Projets + invitations en attente (l'entrée Invitations a quitté la barre le 16/12).
   const counts = {
-    navLinkInvitations: invitation ? Number(String(invitation.key).split(':')[1]) || 0 : 0,
     navLinkProjects: navInboxItems.filter(it => it.kind === 'project' && it.unread).length
+      + (invitation ? Number(String(invitation.key).split(':')[1]) || 0 : 0)
   };
   Object.keys(counts).forEach(id => {
     const el = document.getElementById(id), badge = el && el.querySelector('.nn-count');
@@ -23890,6 +23924,7 @@ function syncNewNav() {
   const montage = document.getElementById('navItemMontage');
   montage.disabled = !flagOpen('video_upload');
   document.getElementById('navMontageBadge').hidden = flagOpen('video_upload');
+  navSyncSoon();
   if (!navInboxWired && window.LayerPitchShell && window.LayerPitchShell.onInbox) {
     navInboxWired = true;
     window.LayerPitchShell.onInbox(items => { navInboxItems = items; navApplyCounts(); });
@@ -24039,7 +24074,7 @@ function navApplyPins() {
     navText(pins.box.querySelector('.nn-pins-full'), 'navPinsFull');
     root.querySelector('.nn-section').before(pins.box);
   }
-  const items = [...root.querySelectorAll('.nn-section .nn-body > .nav-item')];
+  const items = [...root.querySelectorAll('.nn-section .nn-body > .nav-item:not(.nn-soon)')];
   const byKey = new Map(items.map(el => [navPinKey(el), el]));
   const pinned = navPinned().filter(k => byKey.has(k)).slice(0, NAV_PIN_MAX);
   items.forEach(el => {
@@ -24062,7 +24097,7 @@ function navApplyPins() {
 
 function navTogglePin(key) {
   // Une clé inconnue de cette barre (fonction fermée, ancienne entrée) n'occupe pas une des 5 places.
-  const known = new Set([...navSidebar().querySelectorAll('.nn-pins-body > .nav-item, .nn-section .nn-body > .nav-item')].map(navPinKey));
+  const known = new Set([...navSidebar().querySelectorAll('.nn-pins-body > .nav-item, .nn-section .nn-body > .nav-item:not(.nn-soon)')].map(navPinKey));
   const list = navPinned().filter(k => known.has(k));
   const next = list.includes(key) ? list.filter(k => k !== key) : list.concat(key);
   if (next.length > NAV_PIN_MAX) {
@@ -24188,7 +24223,7 @@ function navTourSteps() {
     sec('creations', 'Creations'),
     { selector: '#navItemAdreels', titleKey: 'tourAdreelsNavTitle', textKey: 'tourAdreelsNavText' },
     onAdreel(old('tourAdreelTitle')), onAdreel(old('tourContentTitle')), onAdreel(old('tourAppearanceTitle')), onAdreel(old('tourManageTitle')),
-    old('tourPacksTitle'), old('tourCollectionsTitle'), old('tourAlbumsTitle'),
+    old('tourPacksTitle'), old('tourAlbumsTitle'), // Collections sortie de la barre (16/12)
     { selector: '#navItemMontage', titleKey: 'tourMontageTitle', textKey: 'tourMontageText', hideIf: () => document.getElementById('navItemMontage').disabled },
     sec('common', 'Common'),
     sec('audience', 'Audience'),

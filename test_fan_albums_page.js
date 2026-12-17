@@ -108,14 +108,14 @@ function makeWindow({ url, session, isAdmin }) {
   const vnames = () => [...doc.querySelectorAll('#atelierVersions .v-row .v-name')].map(e => e.textContent.trim());
   check('compositeur puis deux versions, la plus récente d’abord, sans nom = « Version 2 »', JSON.stringify(vnames().slice(1)) === JSON.stringify(['Version 2', 'Calme']));
   check('le lecteur vivant n’est pas reconstruit après Figer', doc.querySelectorAll('#atelierPlayer .track').length === 1);
-  check('version du compositeur en tête et jouée par défut', /Version du compositeur/.test(vnames()[0]) && /Jouée dans l’album/.test(doc.querySelector('#atelierVersions .v-row').textContent));
+  check('version du compositeur en tête et jouée par défut', /Version du compositeur/.test(vnames()[0]) && /Jouée dans l’Adaptive OST/.test(doc.querySelector('#atelierVersions .v-row').textContent));
 
   // Atelier sur t3, une version
   doc.querySelector('[data-pick="t3"]').click();
   check('changer de morceau arrête le précédent', state.atelierStops.includes('t1') && doc.querySelector('#atelierPlayer .track').dataset.track === 't3');
   state.liveTakes.t3 = take('t3', 20);
   $('freezeBtn').click(); await wait(20);
-  check('sans version du compositeur, l’album joue la plus récente du fan', /Jouée dans l’album/.test(doc.querySelector('#atelierVersions .v-row').textContent));
+  check('sans version du compositeur, l’album joue la plus récente du fan', /Jouée dans l’Adaptive OST/.test(doc.querySelector('#atelierVersions .v-row').textContent));
 
   // Morceaux : t2 sauté ; choix d'une version pour t1
   $('tabTracks').click();
@@ -140,7 +140,7 @@ function makeWindow({ url, session, isAdmin }) {
   check('enchaîne sur t3 (t2 sans version sauté)', state.plays[2].take.trackId === 't3' && $('nowTitle').textContent === 'Titre t3');
   check('bouton suivant désactivé sur le dernier', $('nextBtn').disabled);
   state.end(); await wait(20);
-  check('fin de l’album', $('nowSub').textContent === 'Fin de l’album');
+  check('fin de l’album', $('nowSub').textContent === 'Fin de l’Adaptive OST');
 
   // L'atelier qui démarre met la barre en pause
   $('playAlbumBtn').click(); await wait(20);
@@ -228,7 +228,7 @@ function makeWindow({ url, session, isAdmin }) {
   state.end(); await wait(20); state.end(); await wait(20);
   check('enchaînement : 3e entrée = version du compositeur de t1', state.plays[state.plays.length - 1].take.duration === 21);
   state.end(); await wait(20);
-  check('fin de la playlist', $('nowSub').textContent === 'Fin de l’album');
+  check('fin de la playlist', $('nowSub').textContent === 'Fin de l’Adaptive OST');
   // Réordonner : descendre la 1re
   doc.querySelector('[data-pl-move][data-dir="1"]').click(); await wait(40);
   check('réordonner : Version 1 passe en tête', plRows()[0] === 'Album de démonstration · Version 1' && plRows()[1] === 'Album de démonstration · Calme');
