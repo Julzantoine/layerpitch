@@ -159,7 +159,7 @@ async function claimTestAlbum(al) {
 
 document.getElementById('btnAddAlbum').addEventListener('click', () => {
   const added = window.LayerPitchAlbumEditor.newAlbum();
-  albumsState.albums.push(added);
+  albumsState.albums.unshift(added);
   albumShow(added.id);
   renderAlbums();
 });
