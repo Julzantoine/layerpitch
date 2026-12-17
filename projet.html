@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="pageTitle">LayerPitch — Projet</title>
-<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797535896811">
-<link rel="stylesheet" href="layerpitch-guide.css?v=1797535896811">
-<link rel="stylesheet" href="player.css?v=1797535896811">
-<link rel="stylesheet" href="layerpitch-buttons.css?v=1797535896811">
-<link rel="stylesheet" href="layerpitch-icons.css?v=1797535896811">
+<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797540974164">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1797540974164">
+<link rel="stylesheet" href="player.css?v=1797540974164">
+<link rel="stylesheet" href="layerpitch-buttons.css?v=1797540974164">
+<link rel="stylesheet" href="layerpitch-icons.css?v=1797540974164">
 <style>
   :root {
     --bg: #f5f6f8; --bg-card: #ffffff; --border: #e2e2e6;
@@ -188,6 +188,51 @@
   .mood-grid[data-filter]:not([data-filter="all"]) .drag-handle { display: none; }
   .drop-zone { border: 1.5px dashed var(--border); border-radius: 10px; padding: 14px; text-align: center; color: var(--text-dim); font-size: 13px; }
   .drop-zone:hover { border-color: var(--accent); color: var(--accent); }
+  /* Barre de filtres horizontale (lot 7, admin) */
+  .sec-layout.fb-layout { grid-template-columns: minmax(0, 1fr); }
+  .sec-nav.fbar { position: static; max-height: none; overflow: visible; display: flex; flex-direction: column; gap: 8px; }
+  .fb-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .fb-line .spacer { flex: 1; }
+  .fb-line #fbSearch { flex: 1 1 200px; max-width: 320px; width: auto; }
+  .fb-sel { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; color: var(--text-dim); }
+  .fb-sel select { width: auto; }
+  .fb-dd { position: relative; }
+  .fb-dd > summary { list-style: none; cursor: pointer; }
+  .fb-dd > summary::-webkit-details-marker { display: none; }
+  .fb-pop { position: absolute; left: 0; top: calc(100% + 4px); z-index: 20; min-width: 220px; padding: 6px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 12px 32px rgba(0,0,0,.18); }
+  .fb-folder { border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; margin: 0; }
+  .fb-folder input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .fb-folder:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .fb-folder.on { border-color: var(--accent); }
+  .fb-folder.drop-over { outline: 2px dashed var(--accent); }
+  .fbar .sec-row { min-height: 0; }
+  .fbar .sec-acts { flex: 0 0 auto; padding: 0; }
+  .fb-applied a { font-size: 12px; color: var(--text); }
+  /* Première vignette vide du Moodboard (lot 7) */
+  .item.drop-tile { border: 1.5px dashed var(--border); align-items: center; justify-content: center; text-align: center; min-height: 260px; padding: 18px; gap: 12px; }
+  .item.drop-tile:hover, .drop-files .drop-tile { border-color: var(--accent); background: var(--accent-soft); }
+  .item.drop-tile.wide { min-height: 0; margin-bottom: 14px; }
+  #imgGrid .item.drop-tile { min-height: 220px; }
+  .mood-grid .item.drop-tile > * { margin: 0; }
+  .drop-tile .bar { justify-content: center; width: 100%; }
+  .drop-tile input[type="url"] { flex: 1 1 160px; min-width: 0; }
+  .drop-plus { width: 34px; height: 34px; opacity: .5; }
+  .tile-fold:not([open]) > summary { display: none; }
+  .tile-fold:not([open]) { margin: 0 !important; }
+  .board-head.quiet { display: none; }
+  .item-visual.clickable { cursor: pointer; }
+  /* Vignette sans image (lot 7) : l'avatar de la personne qui a posé le fichier */
+  .item-ph.ph-neutral { background: var(--bg); color: var(--text-dim); }
+  .ph-avatar .lp-av { width: 52px; height: 52px; margin: 0; font-size: 19px; }
+  .ph-avatar .lp-av-kind { width: 20px; height: 20px; right: -4px; bottom: -3px; font-size: 12px; }
+  .ph-avatar .lp-av-kind .lp-i { width: 12px; height: 12px; opacity: 1; }
+  .ph-type { position: absolute; left: 10px; top: 10px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--bg-card); border: 1px solid var(--border); }
+  .item-ph .ph-type > .lp-i { width: 16px; height: 16px; opacity: .8; }
+  .desc-box { background: var(--bg); border-radius: 10px; padding: 8px 10px; font-size: 13px; }
+  .desc-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .desc-text.clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .desc-more { border: 0; background: none; padding: 2px 0 0; font: inherit; font-weight: 600; color: var(--text-dim); cursor: pointer; }
+  .mood-grid .item > .desc-box { margin-top: 8px; }
   /* Formulaires d'ajout repliés : le contenu passe avant l'outil (retour Joris). */
   .add-fold { margin-bottom: 14px; }
   .add-fold > summary { cursor: pointer; display: inline-block; list-style: none; border: 1px solid var(--border); border-radius: 999px; padding: 5px 14px; font-size: 13px; color: var(--accent); background: var(--bg-card); }
@@ -307,43 +352,43 @@ body.lp-ui-simple [data-adv] { display: none !important; }
 .lp-adv-hint { margin: 12px 0 4px; font-size: 11px; opacity: .75; }
 .lp-adv-hint .lp-adv-show { background: none; border: 0; padding: 0; margin-left: 4px; font: inherit; color: #2f80c0; cursor: pointer; text-decoration: underline; }
 </style>
-<link rel="stylesheet" href="layerpitch-logo.css?v=1797535896811">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1797540974164">
 </head>
 <body>
 <div class="page">
   <div id="content"></div>
 </div>
-<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797535896811" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="vendor/lib/supabase-js@2.119.0.js?v=1797535896811" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script src="layerpitch-i18n.js?v=1797535896811"></script>
-<script src="layerpitch-notify.js?v=1797535896811"></script>
-<script src="player.js?v=1797535896811"></script>
-<script src="layerpitch-review-state.js?v=1797535896811"></script>
-<script src="api/supabase-client.js?v=1797535896811"></script>
-<script src="api/auth.js?v=1797535896811"></script>
-<script src="layerpitch-people.js?v=1797535896811"></script>
-<script src="layerpitch-appearance.js?v=1797535896811"></script>
-<script src="layerpitch-font-picker.js?v=1797535896811"></script>
-<script src="layerpitch-help.js?v=1797535896811"></script>
-<script src="layerpitch-help-engine.js?v=1797535896811"></script>
-<script src="layerpitch-shell.js?v=1797535896811"></script>
-<script src="api/tracks.js?v=1797535896811"></script>
-<script src="api/packs.js?v=1797535896811"></script>
-<script src="api/albums.js?v=1797535896811"></script>
-<script src="api/studio.js?v=1797535896811"></script>
-<script src="api/adreels.js?v=1797535896811"></script>
-<script src="api/demo-client.js?v=1797535896811"></script>
-<script src="api/demo-projects.js?v=1797535896811"></script>
-<script src="layerpitch-tuto.js?v=1797535896811"></script>
-<script src="layerpitch-guide.js?v=1797535896811"></script>
-<script src="layerpitch-lesson-previews.js?v=1797535896811"></script>
-<script src="projet-lecons.js?v=1797535896811"></script>
-<script src="projet-demo-en.js?v=1797535896811"></script>
-<script src="layerpitch-video-versions.js?v=1797535896811"></script>
-<script src="api/projects.js?v=1797535896811"></script>
-<script src="api/sfx.js?v=1797535896811"></script>
-<script src="projet-carte-audio.js?v=1797535896811"></script>
-<script src="projet-carte.js?v=1797535896811"></script>
+<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797540974164" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
+<script src="vendor/lib/supabase-js@2.119.0.js?v=1797540974164" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+<script src="layerpitch-i18n.js?v=1797540974164"></script>
+<script src="layerpitch-notify.js?v=1797540974164"></script>
+<script src="player.js?v=1797540974164"></script>
+<script src="layerpitch-review-state.js?v=1797540974164"></script>
+<script src="api/supabase-client.js?v=1797540974164"></script>
+<script src="api/auth.js?v=1797540974164"></script>
+<script src="layerpitch-people.js?v=1797540974164"></script>
+<script src="layerpitch-appearance.js?v=1797540974164"></script>
+<script src="layerpitch-font-picker.js?v=1797540974164"></script>
+<script src="layerpitch-help.js?v=1797540974164"></script>
+<script src="layerpitch-help-engine.js?v=1797540974164"></script>
+<script src="layerpitch-shell.js?v=1797540974164"></script>
+<script src="api/tracks.js?v=1797540974164"></script>
+<script src="api/packs.js?v=1797540974164"></script>
+<script src="api/albums.js?v=1797540974164"></script>
+<script src="api/studio.js?v=1797540974164"></script>
+<script src="api/adreels.js?v=1797540974164"></script>
+<script src="api/demo-client.js?v=1797540974164"></script>
+<script src="api/demo-projects.js?v=1797540974164"></script>
+<script src="layerpitch-tuto.js?v=1797540974164"></script>
+<script src="layerpitch-guide.js?v=1797540974164"></script>
+<script src="layerpitch-lesson-previews.js?v=1797540974164"></script>
+<script src="projet-lecons.js?v=1797540974164"></script>
+<script src="projet-demo-en.js?v=1797540974164"></script>
+<script src="layerpitch-video-versions.js?v=1797540974164"></script>
+<script src="api/projects.js?v=1797540974164"></script>
+<script src="api/sfx.js?v=1797540974164"></script>
+<script src="projet-carte-audio.js?v=1797540974164"></script>
+<script src="projet-carte.js?v=1797540974164"></script>
 <script>
 const shellTr = k => (window.LayerPitchShell ? window.LayerPitchShell.tr(k) : k); // libellés de la barre commune
 // projet.html — espace de travail d'un Projet (chantier profils et permissions, étape 5, 28/09 ; cadrage du 11/09 et D35-D39).
@@ -432,7 +477,32 @@ S.sections = null; S.sel = 'all'; S.secEdit = null; S.secLocked = false;
 // (rangement d'un objet ajouté, tchat, tâches, actions groupées) : 'all' dès qu'il y en a zéro ou plusieurs.
 S.fTags = new Set(); S.fKinds = new Set();
 S.fMode = (() => { try { return localStorage.getItem('layerpitch_project_filter_mode') === 'all' ? 'all' : 'any'; } catch (e) { return 'any'; } })();
-const filtersActive = () => S.fTags.size > 0 || S.fKinds.size > 0;
+// Lot 7 (16/12, admin seulement) : barre horizontale à la place de la colonne « Filtres » : recherche par nom, tri, date de dépôt,
+// dossiers (les anciennes étiquettes). Règles communes avec le lot 7 bis : « plus récents » par défaut.
+S.lot7 = false; // posé au chargement pour le compte admin (jamais en démo ni en tutoriel)
+S.fSearch = ''; S.fDate = 'all'; S.fbOpen = null;
+const SORTS = ['new', 'old', 'az', 'za', 'manual']; // « manual » : l'ordre rangé à la main, Moodboard seulement
+S.fSort = (() => { try { const v = localStorage.getItem('layerpitch_project_sort'); return SORTS.includes(v) ? v : 'new'; } catch (e) { return 'new'; } })();
+const barFiltering = () => S.lot7 && !!S.sections && (!!S.fSearch.trim() || S.fDate !== 'all');
+const filtersActive = () => S.fTags.size > 0 || S.fKinds.size > 0 || barFiltering();
+const plain = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function matchesBar(a) {
+  if (!barFiltering()) return true;
+  if (S.fSearch.trim() && !plain(assetTitle(a) + ' ' + (a.fileName || '')).includes(plain(S.fSearch.trim()))) return false;
+  if (S.fDate === 'all') return true;
+  const t = Date.parse(a.createdAt), from = S.fDate === 'today' ? new Date().setHours(0, 0, 0, 0) : Date.now() - (S.fDate === '7d' ? 7 : 30) * 864e5;
+  return t >= from;
+}
+function sortAssets(list) {
+  if (!S.lot7 || !S.sections || (S.fSort === 'manual' && S.tab === 'board')) return list;
+  const mode = S.fSort === 'manual' ? 'new' : S.fSort, time = a => Date.parse(a.createdAt) || 0;
+  const by = { new: (x, y) => time(y) - time(x), old: (x, y) => time(x) - time(y),
+    az: (x, y) => assetTitle(x).localeCompare(assetTitle(y), pageLang, { numeric: true, sensitivity: 'base' }) };
+  by.za = (x, y) => by.az(y, x);
+  return [...list].sort(by[mode]);
+}
+// Libellé « dossier » (lot 7) à la place de « section / étiquette » : clé suffixée « Folder », seulement avec la nouvelle barre.
+const trf = (key, v) => tr(S.lot7 ? key + 'Folder' : key, v);
 function syncSel() { S.sel = S.fTags.size === 1 ? [...S.fTags][0] : 'all'; }
 function setFilterTo(id) { S.fTags = id && id !== 'all' ? new Set([id]) : new Set(); S.fKinds = new Set(); syncSel(); }
 async function loadSections() {
@@ -463,7 +533,7 @@ const inKinds = a => !S.fKinds.size || S.fKinds.has(moodCategory(a));
 // Un seul Moodboard par Projet : l'étiquette ne fait plus que filtrer (décision du 19/11 ; les épingles par section restent en base).
 const boardSection = () => null;
 const sectionPinned = (secId) => S.secPins.filter(k => k.sectionId === secId).sort((a, b) => a.position - b.position);
-const forSel = list => S.sections ? list.filter(inSelection) : list;
+const forSel = list => S.sections ? sortAssets(list.filter(a => inSelection(a) && matchesBar(a))) : list;
 // Un objet ajouté pendant qu'une section est choisie y est rangé tout de suite (il reste de toute façon dans la réserve).
 async function addAsset(id, payload, pin) {
   const sec = boardSection();
@@ -471,7 +541,7 @@ async function addAsset(id, payload, pin) {
   if (!r.error && r.data && r.data.id && S.sections && S.sel !== 'all' && S.sel !== 'none') await (sec && pin ? PJ.pinInSection(sec, r.data.id, true) : PJ.addAssetsToSection(S.sel, [r.data.id]));
   return r;
 }
-const secBtn = (a, cls) => S.sections ? `<button class="${cls || 'btn-icon'}" type="button" data-secassign="${esc(a.id)}" aria-label="${esc(tr('secAssign'))}"><span class="lp-i lp-i-folder-input" aria-hidden="true"></span>${assetSectionIds(a.id).length ? ' ' + assetSectionIds(a.id).length : ''}</button>` : '';
+const secBtn = (a, cls) => S.sections ? `<button class="${cls || 'btn-icon'}" type="button" data-secassign="${esc(a.id)}" aria-label="${esc(trf('secAssign'))}"><span class="lp-i lp-i-folder-input" aria-hidden="true"></span>${assetSectionIds(a.id).length ? ' ' + assetSectionIds(a.id).length : ''}</button>` : '';
 async function sectionsChanged() { await loadSections(); renderPanel(); broadcast('sections'); }
 function secError(r) { if (r && r.error) { window.LayerPitchNotify.error(tr('errorPrefix', { message: r.error })); return true; } return false; }
 // Colonne de filtres, façon boutique en ligne (19/11) : filtres appliqués, Type (Moodboard seulement), Étiquettes = les sections, à plat.
@@ -488,17 +558,17 @@ function renderSecNav() {
   const tagCount = id => tabAssets.filter(a => assetSectionIds(a.id).includes(id)).length;
   const noneCount = tabAssets.filter(a => !assetSectionIds(a.id).length).length;
   const picked = S.fTags.size === 1 && S.sel !== 'none' ? secById(S.sel) : null;
-  const n = S.fTags.size + (board ? S.fKinds.size : 0);
+  const n = S.fTags.size + (board ? S.fKinds.size : 0) + (S.lot7 ? (S.fDate !== 'all') + !!S.fSearch.trim() : 0);
   const layout = nav.closest('.sec-layout');
-  if (layout) layout.classList.toggle('sec-collapsed', !S.secOpen);
-  nav.classList.toggle('collapsed', !S.secOpen);
-  if (!S.secOpen) {
+  if (layout) layout.classList.toggle('sec-collapsed', !S.lot7 && !S.secOpen);
+  nav.classList.toggle('collapsed', !S.lot7 && !S.secOpen);
+  if (!S.lot7 && !S.secOpen) {
     // Replié : un onglet vertical, mis en avant quand un filtre est actif (sinon l'onglet paraîtrait vide).
     nav.innerHTML = `<button class="chat-rail sec-rail${n ? ' on' : ''}" id="secOpenBtn" type="button" title="${esc(tr('secOpen'))}"><span class="lp-i lp-i-folder-input" aria-hidden="true"></span><span class="chat-rail-label">${esc(tr('filtersTitle'))}${n ? ' · ' + n : ''}</span></button>`;
     $('secOpenBtn').onclick = () => setSecOpen(true);
     return;
   }
-  const tagTitle = id => id === 'none' ? tr('tagNone') : secPath(id);
+  const tagTitle = id => id === 'none' ? trf('tagNone') : secPath(id);
   const chips = [...(board ? [...S.fKinds].map(k => ['kind', k, tr('facetType'), kindLabel(k)]) : []), ...[...S.fTags].map(t => ['tag', t, tr('facetTags'), tagTitle(t)])];
   const editRow = value => `<div class="sec-row"><input type="text" id="secInput" maxlength="120" value="${esc(value || '')}" placeholder="${esc(tr('secNamePlaceholder'))}"></div>`;
   const tagRows = secFlat().map(x => {
@@ -507,7 +577,8 @@ function renderSecNav() {
     return `<label class="fct-row${on ? ' on' : ''}" data-dropsec="${esc(x.id)}"><input type="checkbox" data-ftag="${esc(x.id)}"${on ? ' checked' : ''}><span class="fct-name">${esc(secPath(x.id))}</span>${unread ? `<span class="sec-unread" title="${esc(tr('chanUnread'))}">${unread}</span>` : ''}<span class="meta">${tagCount(x.id)}</span></label>`
       + (picked && picked.id === x.id ? `<span class="sec-acts">${[['rename', 'pencil', 'secActRename', 'secRename'], ['chat', 'message-circle', 'secActChat', 'chanOpen'], ['map', 'map', 'secActMap', 'secMapLink'], ['del', 'trash-2', 'secActDel', 'secDelete']].map(([act, ic, lab, tip]) => `<button class="btn sm sec-act${act === 'del' ? ' danger' : ''}" type="button" data-secact="${act}" data-id="${esc(x.id)}" title="${esc(tr(tip))}"><span class="lp-i lp-i-${ic}" aria-hidden="true"></span> ${esc(tr(lab))}</button>`).join('')}</span>` : '');
   }).join('');
-  nav.innerHTML = `<h3>${esc(tr('filtersTitle'))}<span><button class="btn-icon" type="button" data-secact="collapse" aria-label="${esc(tr('secCollapse'))}"><span class="lp-i lp-i-chevrons-left" aria-hidden="true"></span></button>${!board ? `<button class="btn-icon${S.selMode ? ' on' : ''}" type="button" data-secact="select" aria-label="${esc(tr('selToggle'))}"><span class="lp-i lp-i-square-check" aria-hidden="true"></span></button>` : ''}</span></h3>
+  if (S.lot7) nav.innerHTML = filterBarHtml({ board, tabAssets, tagCount, noneCount, picked, editRow });
+  else nav.innerHTML = `<h3>${esc(tr('filtersTitle'))}<span><button class="btn-icon" type="button" data-secact="collapse" aria-label="${esc(tr('secCollapse'))}"><span class="lp-i lp-i-chevrons-left" aria-hidden="true"></span></button>${!board ? `<button class="btn-icon${S.selMode ? ' on' : ''}" type="button" data-secact="select" aria-label="${esc(tr('selToggle'))}"><span class="lp-i lp-i-square-check" aria-hidden="true"></span></button>` : ''}</span></h3>
     ${n ? `<div class="fct-applied"><div class="fct-applied-top"><b>${esc(tr('filtersApplied', { n }))}</b><a href="#" data-fclear>${esc(tr('filtersClear'))}</a></div>${chips.map(c => `<button type="button" class="fct-chip" data-fremove="${c[0]}" data-fval="${esc(c[1])}"><b><span class="lp-i lp-i-x" aria-hidden="true"></span></b><span><small>${esc(c[2])} :</small> ${esc(c[3])}</span></button>`).join('')}</div>` : ''}
     ${board ? `<div class="fct-facet"><h4>${esc(tr('facetType'))}</h4>${FACET_KINDS.map(k => `<label class="fct-row${S.fKinds.has(k) ? ' on' : ''}"><input type="checkbox" data-fkind="${k}"${S.fKinds.has(k) ? ' checked' : ''}><span class="fct-name"><span class="lp-i lp-i-${FACET_ICONS[k]}" aria-hidden="true"></span> ${esc(kindLabel(k))}</span><span class="meta">${tabAssets.filter(a => moodCategory(a) === k).length}</span></label>`).join('')}</div>` : ''}
     <div class="fct-facet"><h4>${esc(tr('facetTags'))}</h4>
@@ -524,8 +595,13 @@ function renderSecNav() {
   const toggle = (set, v) => { if (set.has(v)) set.delete(v); else set.add(v); S.secEdit = null; syncSel(); renderPanel(); };
   nav.querySelectorAll('[data-ftag]').forEach(i => i.onchange = () => toggle(S.fTags, i.dataset.ftag));
   nav.querySelectorAll('[data-fkind]').forEach(i => i.onchange = () => toggle(S.fKinds, i.dataset.fkind));
-  nav.querySelectorAll('[data-fremove]').forEach(b => b.onclick = () => toggle(b.dataset.fremove === 'kind' ? S.fKinds : S.fTags, b.dataset.fval));
-  const clr = nav.querySelector('[data-fclear]'); if (clr) clr.onclick = e => { e.preventDefault(); S.fTags = new Set(); S.fKinds = new Set(); syncSel(); renderPanel(); };
+  nav.querySelectorAll('[data-fremove]').forEach(b => b.onclick = () => {
+    if (b.dataset.fremove === 'date') { S.fDate = 'all'; return renderPanel(); }
+    if (b.dataset.fremove === 'search') { S.fSearch = ''; return renderPanel(); }
+    toggle(b.dataset.fremove === 'kind' ? S.fKinds : S.fTags, b.dataset.fval);
+  });
+  const clr = nav.querySelector('[data-fclear]'); if (clr) clr.onclick = e => { e.preventDefault(); S.fTags = new Set(); S.fKinds = new Set(); S.fSearch = ''; S.fDate = 'all'; syncSel(); renderPanel(); };
+  if (S.lot7) wireFilterBar(nav);
   nav.querySelectorAll('[name="fmode"]').forEach(r => r.onchange = () => { S.fMode = r.value; try { localStorage.setItem('layerpitch_project_filter_mode', r.value); } catch (e) {} renderPanel(); });
   nav.querySelectorAll('[data-secact]').forEach(b => b.onclick = async () => {
     const id = b.dataset.id, act = b.dataset.secact;
@@ -538,7 +614,7 @@ function renderSecNav() {
     else if (act === 'map') openMapLinkDialog(id);
     else if (act === 'del') {
       const x = secById(id);
-      if (!(await window.LayerPitchNotify.confirm(tr('secDeleteConfirm', { title: x.title }), { okLabel: tr('secDelete'), danger: true }))) return;
+      if (!(await window.LayerPitchNotify.confirm(trf('secDeleteConfirm', { title: x.title }), { okLabel: trf('secDelete'), danger: true }))) return;
       if (secError(await PJ.deleteSection(id))) return;
       S.fTags.delete(id); syncSel();
       await sectionsChanged();
@@ -557,6 +633,50 @@ function renderSecNav() {
     await sectionsChanged();
   };
 }
+// Barre de filtres et de tri (lot 7, réutilisable par le lot 7 bis) : recherche, type (Moodboard), date, tri, puis les dossiers.
+function filterBarHtml({ board, tabAssets, tagCount, noneCount, picked, editRow }) {
+  const opts = (list, cur) => list.map(([v, l]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${esc(l)}</option>`).join('');
+  const dates = [['all', tr('dateAll')], ['today', tr('dateToday')], ['7d', tr('date7d')], ['30d', tr('date30d')]];
+  const sorts = [['new', tr('sortNew')], ['old', tr('sortOld')], ['az', tr('sortAz')], ['za', tr('sortZa')], ...(board ? [['manual', tr('sortManual')]] : [])];
+  const chip = (id, label, count, unread) => `<label class="fct-row fb-folder${S.fTags.has(id) ? ' on' : ''}"${id === 'none' ? '' : ` data-dropsec="${esc(id)}"`}><input type="checkbox" data-ftag="${esc(id)}"${S.fTags.has(id) ? ' checked' : ''}><span class="lp-i lp-i-folder-input" aria-hidden="true"></span><span class="fct-name">${esc(label)}</span>${unread ? `<span class="sec-unread" title="${esc(tr('chanUnread'))}">${unread}</span>` : ''}<span class="meta">${count}</span></label>`;
+  const folders = secFlat().map(x => S.secEdit && S.secEdit.rename === x.id ? editRow(x.title) : chip(x.id, secPath(x.id), tagCount(x.id), chanUnread(x.id))).join('');
+  const acts = picked ? `<span class="sec-acts">${[['rename', 'pencil', 'secActRename', trf('secRename')], ['chat', 'message-circle', 'secActChat', tr('chanOpen')], ['map', 'map', 'secActMap', tr('secMapLink')], ['del', 'trash-2', 'secActDel', trf('secDelete')]].map(([act, ic, lab, tip]) => `<button class="btn sm sec-act${act === 'del' ? ' danger' : ''}" type="button" data-secact="${act}" data-id="${esc(picked.id)}" title="${esc(tip)}"><span class="lp-i lp-i-${ic}" aria-hidden="true"></span> ${esc(tr(lab))}</button>`).join('')}${picked.mapId ? `<button class="btn sm" type="button" data-openmap="${esc(picked.mapId)}"><span class="lp-i lp-i-map" aria-hidden="true"></span> ${esc(tr('secMapOpen'))}</button>` : ''}</span>` : '';
+  const applied = [...(board ? [...S.fKinds].map(k => ['kind', k, kindLabel(k)]) : []), ...[...S.fTags].map(t => ['tag', t, t === 'none' ? trf('tagNone') : secPath(t)]),
+    ...(S.fDate !== 'all' ? [['date', '', dates.find(d => d[0] === S.fDate)[1]]] : []), ...(S.fSearch.trim() ? [['search', '', '« ' + S.fSearch.trim() + ' »']] : [])];
+  return `<div class="fb-line">
+      <input type="search" id="fbSearch" value="${esc(S.fSearch)}" placeholder="${esc(tr('fbSearch'))}" aria-label="${esc(tr('fbSearch'))}">
+      ${board ? `<details class="fb-dd" id="fbType"${S.fbOpen === 'type' ? ' open' : ''}><summary class="chip-btn${S.fKinds.size ? ' on' : ''}">${esc(tr('facetType'))}${S.fKinds.size ? ' · ' + S.fKinds.size : ''} ▾</summary><div class="fb-pop">${FACET_KINDS.map(k => `<label class="fct-row${S.fKinds.has(k) ? ' on' : ''}"><input type="checkbox" data-fkind="${k}"${S.fKinds.has(k) ? ' checked' : ''}><span class="fct-name"><span class="lp-i lp-i-${FACET_ICONS[k]}" aria-hidden="true"></span> ${esc(kindLabel(k))}</span><span class="meta">${tabAssets.filter(a => moodCategory(a) === k).length}</span></label>`).join('')}</div></details>` : ''}
+      <label class="fb-sel">${esc(tr('fbDate'))} <select id="fbDate">${opts(dates, S.fDate)}</select></label>
+      <label class="fb-sel">${esc(tr('fbSort'))} <select id="fbSort">${opts(sorts, board || S.fSort !== 'manual' ? S.fSort : 'new')}</select></label>
+      <span class="spacer"></span>
+      ${board ? '' : `<button class="btn-icon sm${S.selMode ? ' on' : ''}" type="button" data-secact="select" aria-label="${esc(tr('selToggle'))}"><span class="lp-i lp-i-square-check" aria-hidden="true"></span></button>`}
+      <button class="btn-icon sm" type="button" data-secact="download" aria-label="${esc(picked ? trf('dlSection') : tr('dlAll'))}"><span class="lp-i lp-i-download" aria-hidden="true"></span></button>
+    </div>
+    <div class="fb-line fb-folders">${folders}${chip('none', trf('tagNone'), noneCount)}${S.secEdit && S.secEdit.add === '' ? editRow('') : ''}<button class="btn sm" type="button" data-secact="add" data-id="">＋ ${esc(tr('fbFolder'))}</button></div>
+    ${acts}
+    ${applied.length ? `<div class="fb-line fb-applied"><span class="meta">${esc(tr('filtersApplied', { n: applied.length }))}</span>${applied.map(c => `<button type="button" class="chip-btn" data-fremove="${c[0]}" data-fval="${esc(c[1])}">${esc(c[2])} <span class="lp-i lp-i-x" aria-hidden="true"></span></button>`).join('')}<a href="#" data-fclear>${esc(tr('filtersClear'))}</a>${S.fTags.size > 1 ? `<span class="fct-mode">${esc(tr('filtersMode'))} <label><input type="radio" name="fmode" value="any"${S.fMode === 'any' ? ' checked' : ''}><span>${esc(tr('filtersModeAny'))}</span></label><label><input type="radio" name="fmode" value="all"${S.fMode === 'all' ? ' checked' : ''}><span>${esc(tr('filtersModeAll'))}</span></label></span>` : ''}</div>` : ''}`;
+}
+// La recherche ne redessine que la liste (pas la barre), pour que le champ garde le curseur.
+let searchTimer = null;
+function wireFilterBar(nav) {
+  const input = nav.querySelector('#fbSearch');
+  input.oninput = () => { S.fSearch = input.value; clearTimeout(searchTimer); searchTimer = setTimeout(redrawTab, 200); };
+  input.onkeydown = e => { if (e.key === 'Escape' && input.value) { input.value = ''; input.oninput(); } };
+  nav.querySelector('#fbDate').onchange = e => { S.fDate = e.target.value; renderPanel(); };
+  nav.querySelector('#fbSort').onchange = e => { S.fSort = e.target.value; try { localStorage.setItem('layerpitch_project_sort', S.fSort); } catch (x) {} renderPanel(); };
+  const dd = nav.querySelector('#fbType');
+  if (dd) dd.addEventListener('toggle', () => { S.fbOpen = dd.open ? 'type' : null; });
+}
+function redrawTab() {
+  const host = $('secMain'); if (!host) return;
+  stopMedia();
+  if (S.tab === 'board') return renderBoard(host);
+  if (S.tab === 'videos') return renderVideos(host);
+  if (S.tab === 'images') return renderImages(host);
+  if (S.tab === 'music') return renderMusic(host);
+}
+// Le menu « Type » se ferme quand on clique ailleurs.
+document.addEventListener('click', e => { const dd = document.getElementById('fbType'); if (dd && dd.open && e.target.isConnected && !dd.contains(e.target)) { dd.open = false; S.fbOpen = null; } });
 function openOverlay(html) {
   const o = document.createElement('div'); o.className = 'sec-overlay'; o.innerHTML = `<div class="sec-dialog" role="dialog" aria-modal="true">${html}</div>`;
   document.body.appendChild(o);
@@ -570,8 +690,8 @@ function secFlat(skip) { const out = []; const walk = (pid, depth) => secKids(pi
 function openAssignDialog(assetId) {
   const a = assetById(assetId); if (!a || !S.sections) return;
   const mine = new Set(assetSectionIds(assetId)), flat = secFlat();
-  const { box, close } = openOverlay(`<h2>${esc(tr('secAssignTitle', { title: assetTitle(a) }))}</h2><p class="hint">${esc(tr('secAssignHint'))}</p>
-    ${flat.length ? flat.map(x => `<label class="sec-pick" style="padding-left:${x.depth * 16}px"><input type="checkbox" value="${esc(x.id)}" ${mine.has(x.id) ? 'checked' : ''}> ${esc(x.title)}</label>`).join('') : `<div class="meta">${esc(tr('secEmpty'))}</div>`}
+  const { box, close } = openOverlay(`<h2>${esc(trf('secAssignTitle', { title: assetTitle(a) }))}</h2><p class="hint">${esc(tr('secAssignHint'))}</p>
+    ${flat.length ? flat.map(x => `<label class="sec-pick" style="padding-left:${x.depth * 16}px"><input type="checkbox" value="${esc(x.id)}" ${mine.has(x.id) ? 'checked' : ''}> ${esc(x.title)}</label>`).join('') : `<div class="meta">${esc(trf('secEmpty'))}</div>`}
     <div class="bar" style="margin-top:12px;justify-content:flex-end"><button class="btn" type="button" data-x="cancel">${esc(tr('secCancel'))}</button><button class="btn primary" type="button" data-x="save">${esc(tr('save'))}</button></div>`);
   box.querySelector('[data-x="cancel"]').onclick = close;
   box.querySelector('[data-x="save"]').onclick = async () => {
@@ -607,8 +727,8 @@ function selectionBarHtml() {
   return `<div class="card sel-bar" id="selBar"><strong>${esc(tr('selCount', { n }))}</strong>
     <button class="btn" type="button" data-sel="all">${esc(tr('selAll'))}</button><button class="btn" type="button" data-sel="none">${esc(tr('selNone'))}</button>
     <button class="btn primary" type="button" data-sel="add" ${n ? '' : 'disabled'}>${esc(tr('selAdd'))}</button>
-    ${inSec ? `<button class="btn" type="button" data-sel="move" ${n ? '' : 'disabled'}>${esc(tr('selMove'))}</button><button class="btn" type="button" data-sel="remove" ${n ? '' : 'disabled'}>${esc(tr('selRemove', { title: inSec.title }))}</button>` : ''}
-    <button class="btn" type="button" data-sel="unsort" ${n ? '' : 'disabled'}>${esc(tr('selUnsort'))}</button>
+    ${inSec ? `<button class="btn" type="button" data-sel="move" ${n ? '' : 'disabled'}>${esc(tr('selMove'))}</button><button class="btn" type="button" data-sel="remove" ${n ? '' : 'disabled'}>${esc(trf('selRemove', { title: inSec.title }))}</button>` : ''}
+    <button class="btn" type="button" data-sel="unsort" ${n ? '' : 'disabled'}>${esc(trf('selUnsort'))}</button>
     <button class="btn" type="button" data-sel="close">${esc(tr('selClose'))}</button></div>`;
 }
 function decorateSelection() {
@@ -638,14 +758,14 @@ async function selectionAction(act) {
   const done = async () => { S.selected = new Set(); await sectionsChanged(); };
   if (act === 'remove') { if (secError(await PJ.removeAssetsFromSection(S.sel, ids))) return; return done(); }
   if (act === 'unsort') {
-    if (!(await window.LayerPitchNotify.confirm(tr('selUnsortConfirm', { n: ids.length }), { okLabel: tr('selUnsort') }))) return;
+    if (!(await window.LayerPitchNotify.confirm(trf('selUnsortConfirm', { n: ids.length }), { okLabel: trf('selUnsort') }))) return;
     for (const id of ids) if (secError(await PJ.setAssetSections(id, []))) return;
     return done();
   }
   // add / move : choisir la section de destination
   const skip = act === 'move' ? new Set([S.sel]) : null, flat = secFlat(skip);
-  if (!flat.length) return window.LayerPitchNotify.info(tr('secEmpty'));
-  const { box, close } = openOverlay(`<h2>${esc(tr(act === 'move' ? 'selMoveTitle' : 'selAddTitle', { n: ids.length }))}</h2>
+  if (!flat.length) return window.LayerPitchNotify.info(trf('secEmpty'));
+  const { box, close } = openOverlay(`<h2>${esc(trf(act === 'move' ? 'selMoveTitle' : 'selAddTitle', { n: ids.length }))}</h2>
     ${flat.map((x, i) => `<label class="sec-pick" style="padding-left:${x.depth * 16}px"><input type="radio" name="selTarget" value="${esc(x.id)}" ${i === 0 ? 'checked' : ''}> ${esc(x.title)}</label>`).join('')}
     <div class="bar" style="margin-top:12px;justify-content:flex-end"><button class="btn" type="button" data-x="cancel">${esc(tr('secCancel'))}</button><button class="btn primary" type="button" data-x="save">${esc(tr('save'))}</button></div>`);
   box.querySelector('[data-x="cancel"]').onclick = close;
@@ -679,7 +799,7 @@ function downloadPlan(secId) {
   };
   if (secId) walk(secId, ''); else {
     secKids(null).forEach(k => walk(k.id, ''));
-    assets.filter(a => files(a) && !assetSectionIds(a.id).length).forEach(a => out.push({ dir: safeName(tr('secNone')) + '/', asset: a }));
+    assets.filter(a => files(a) && !assetSectionIds(a.id).length).forEach(a => out.push({ dir: safeName(trf('secNone')) + '/', asset: a }));
   }
   return out;
 }
@@ -881,7 +1001,7 @@ content.addEventListener('drop', async e => {
   e.preventDefault();
   const ids = S.selMode && S.selected.has(id) ? [...S.selected] : [id];
   if (secError(await PJ.addAssetsToSection(r.dataset.dropsec, ids))) return;
-  window.LayerPitchNotify.info(tr('secDropped', { title: secById(r.dataset.dropsec).title }));
+  window.LayerPitchNotify.info(trf('secDropped', { title: secById(r.dataset.dropsec).title }));
   await sectionsChanged();
 });
 content.addEventListener('click', e => { const b = e.target.closest('[data-secassign]'); if (b) openAssignDialog(b.dataset.secassign); });
@@ -946,6 +1066,9 @@ async function load() {
   const [c, composer] = await Promise.all([PJ.content(projectId), LayerPitchAuth.getMyComposerId()]);
   S.content = c.data || { assets: [], moodboard: [], packs: [], albums: [] };
   S.myComposerId = composer.composerId || null;
+  if (!DEMO && !TUTO) { try { S.platformAdmin = (await window.LayerPitchSupabaseClient.getClient().rpc('is_admin')).data === true; } catch (e) { S.platformAdmin = false; } }
+  S.lot7 = !DEMO && !TUTO && !!S.platformAdmin;
+  await loadMyAssets();
   await loadSections();
   await loadTasks();
   await loadUiLevel();
@@ -1005,7 +1128,11 @@ async function guestWelcomeChoose(asStudio) {
   render();
   maybeGuestTour(true);
 }
-async function reloadContent() { const c = await PJ.content(projectId); if (!c.error) S.content = c.data; await loadSections(); if ($('secNav')) renderSecNav(); }
+// Seul l'auteur d'un objet modifie sa description : on garde la liste de mes objets (null = inconnue, donc pas de restriction à l'écran).
+S.myAssets = null;
+async function loadMyAssets() { if (!PJ.myAssetIds) return; const r = await PJ.myAssetIds(projectId); S.myAssets = r.error || !Array.isArray(r.data) ? null : new Set(r.data); }
+const isMineAsset = a => !S.myAssets || S.myAssets.has(a.id);
+async function reloadContent() { const c = await PJ.content(projectId); if (!c.error) S.content = c.data; await loadMyAssets(); await loadSections(); if ($('secNav')) renderSecNav(); }
 function joinChannel() {
   if (S.channel) return;
   try {
@@ -1239,7 +1366,7 @@ async function renderPanel() {
   // Moodboard / Images / Vidéos / Musique : colonne « Sections » à gauche (si le feu vert est ouvert), l'onglet à droite.
   let host = panel;
   if (S.sections && SECTION_TABS.includes(S.tab)) {
-    panel.innerHTML = `<div class="sec-layout"><nav class="card sec-nav" id="secNav" aria-label="${esc(tr('secTitle'))}"></nav><div id="secMain" style="min-width:0"></div></div>`;
+    panel.innerHTML = `<div class="sec-layout${S.lot7 ? ' fb-layout' : ''}"><nav class="card sec-nav${S.lot7 ? ' fbar' : ''}" id="secNav" aria-label="${esc(trf('secTitle'))}"></nav><div id="secMain" style="min-width:0"></div></div>`;
     renderSecNav(); host = $('secMain'); decorateSelection();
   }
   if (!DEMO && ['board', 'images', 'videos', 'music'].includes(S.tab)) wireBulkDrop(host);
@@ -1267,7 +1394,61 @@ function wireBulkDrop(host) {
     dropIntoProject(files, uris);
   };
 }
+// Première vignette du Moodboard (lot 7) : glisser un fichier dessus (le dépôt de l'onglet s'en charge), en choisir un, ou coller un
+// lien dans son champ. Le reste (note, morceau, pack, montage) passe par le formulaire, ouvert par « Autre chose ».
+// kind : 'board' (tout), 'images' (galerie : pas de lien) ou 'videos' (ligne large : lien YouTube / Vimeo ou fichier vidéo).
+const TILE_ACCEPT = { board: 'image/jpeg,image/png,image/webp,image/gif,audio/*,video/mp4,video/webm,video/quicktime,.mov,application/pdf', images: 'image/jpeg,image/png,image/webp,image/gif', videos: 'video/mp4,video/webm,video/quicktime,.mov' };
+function dropTileHtml(kind = 'board') {
+  return `<div class="item drop-tile${kind === 'videos' ? ' wide' : ''}" id="dropTile"><span class="lp-i lp-i-plus drop-plus" aria-hidden="true"></span>
+    <strong>${esc(tr('tileTitle_' + kind))}</strong>
+    ${kind === 'images' ? '' : `<div class="bar"><input type="url" id="tileUrl" placeholder="${esc(tr('tilePlaceholder'))}" aria-label="${esc(tr('tilePlaceholder'))}"><button class="btn sm" id="tileAdd" type="button">${esc(tr('tileAdd_' + kind))}</button></div>`}
+    <div class="bar"><button class="btn sm" id="tilePick" type="button">${esc(tr('tilePick'))}</button><button class="btn sm" id="tileOther" type="button">${esc(tr('tileOther'))}</button></div>
+    <input type="file" id="tileFile" multiple hidden accept="${TILE_ACCEPT[kind]}"></div>`;
+}
+function wireDropTile() {
+  if (!$('tileUrl')) { // galerie d'images : pas de lien
+    $('tilePick').onclick = () => $('tileFile').click();
+    $('tileFile').onchange = e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) dropIntoProject(f, []); };
+    $('tileOther').onclick = openTileForm;
+    return;
+  }
+  const add = () => {
+    let url = $('tileUrl').value.trim(); if (!url) return $('tileUrl').focus();
+    if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+    if (!/^https?:\/\/[^\s/]+\.[^\s]+$/i.test(url)) return window.LayerPitchNotify.error(tr('tileBadLink'));
+    $('tileAdd').disabled = true; dropIntoProject([], [url]).finally(() => { if ($('tileAdd')) $('tileAdd').disabled = false; });
+  };
+  $('tileAdd').onclick = add;
+  $('tileUrl').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); add(); } };
+  $('tilePick').onclick = () => $('tileFile').click();
+  $('tileFile').onchange = e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) dropIntoProject(f, []); };
+  $('tileOther').onclick = openTileForm;
+}
+// « Autre chose… » : ouvre le formulaire d'ajout de l'onglet (replié derrière la vignette).
+function openTileForm() {
+  const fold = document.querySelector('.tile-fold'); if (!fold) return;
+  const head = fold.closest('.card'); if (head) head.classList.remove('quiet');
+  fold.open = true; fold.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const f = fold.querySelector('select, input'); if (f) f.focus();
+}
+// « Pourquoi tu épingles ça ? » (lot 7) : proposé juste après le dépôt, facultatif. Le mot est le commentaire de l'objet.
+function askPinNote(items) {
+  const { box, close } = openOverlay(`<h2>${esc(tr('pinNoteTitle'))}</h2><p class="hint">${esc(tr('pinNoteHint'))}</p>
+    ${items.map((x, i) => `<label for="pinNote${i}">${esc(x.title)}</label><textarea id="pinNote${i}" rows="2" data-id="${esc(x.id)}"></textarea>`).join('')}
+    <div class="bar" style="margin-top:12px;justify-content:flex-end"><button class="btn quiet" type="button" data-x="cancel">${esc(tr('pinNoteLater'))}</button><button class="btn primary" type="button" data-x="save">${esc(tr('save'))}</button></div>`);
+  box.querySelector('[data-x="cancel"]').onclick = close;
+  box.querySelector('[data-x="save"]').onclick = async () => {
+    for (const t of box.querySelectorAll('textarea')) {
+      if (!t.value.trim()) continue;
+      const r = await PJ.updateAsset(t.dataset.id, { body: t.value.trim() });
+      if (r.error) return window.LayerPitchNotify.error(tr('errorPrefix', { message: r.error }));
+    }
+    close(); await reloadContent(); renderPanel(); broadcast('content');
+  };
+  box.querySelector('textarea').focus();
+}
 async function dropIntoProject(files, urls) {
+  const fresh = []; // objets nouveaux de ce dépôt, pour le mot de présentation
   const pin = S.tab === 'board', also = !!($('alsoGeneral') && $('alsoGeneral').checked), N = window.LayerPitchNotify;
   let added = 0;
   for (const f of files) {
@@ -1279,15 +1460,17 @@ async function dropIntoProject(files, urls) {
     const r = await addAsset(projectId, { kind, fileId: up.data.fileId, title: f.name, origin: 'own' }, pin);
     if (r.error) { N.error(tr('errorPrefix', { message: f.name + ' : ' + r.error })); continue; }
     if (also && pin && r.data && r.data.id) await PJ.pin(r.data.id, true);
+    if (pin && r.data && r.data.id && !r.data.existed) fresh.push({ id: r.data.id, title: f.name });
     added++;
   }
   for (const url of urls) {
     const r = await addAsset(projectId, VIDEO_URL.test(url) ? { kind: 'video', url } : { kind: 'link', url }, pin);
     if (r.error) { N.error(tr('errorPrefix', { message: url + ' : ' + r.error })); continue; }
     if (also && pin && r.data && r.data.id) await PJ.pin(r.data.id, true);
+    if (pin && r.data && r.data.id && !r.data.existed) fresh.push({ id: r.data.id, title: url });
     added++;
   }
-  if (added) { N.info(tr('dropDone', { n: added })); await reloadContent(); renderPanel(); broadcast('content'); if (S.sections) broadcast('sections'); }
+  if (added) { N.info(tr('dropDone', { n: added })); await reloadContent(); renderPanel(); broadcast('content'); if (S.sections) broadcast('sections'); if (S.lot7 && fresh.length) askPinNote(fresh); }
 }
 function stopMedia() {
   document.querySelectorAll('audio, video').forEach(m => { try { m.pause(); } catch (e) {} });
@@ -1649,17 +1832,18 @@ async function renderBoard(panel) {
   // Moodboard d'une section : ses propres épingles (ordre, ★), sur les mêmes objets de la réserve.
   const allPins = sec ? sectionPinned(sec).map(k => { const a = assetById(k.assetId); return a ? Object.assign({}, a, { starred: k.starred }) : null; }).filter(Boolean)
     : (S.content.moodboard || []).map(assetById).filter(Boolean);
-  const pins = allPins.filter(a => inSelection(a) && inKinds(a)); // filtres de la colonne de gauche
+  const pins = sortAssets(allPins.filter(a => inSelection(a) && inKinds(a) && matchesBar(a))); // filtres et tri de la barre
+  const lot7 = S.lot7 && !sec, manual = !S.lot7 || !S.sections || S.fSort === 'manual';
   const unpinned = sec ? (S.content.assets || []).filter(a => !sectionPinned(sec).some(k => k.assetId === a.id)) : (S.content.assets || []).filter(a => !a.pinned);
   const shared = S.content.packs || [];
   const packChoices = [...S.myPacks.map(p => ({ id: p.id, title: p.title })), ...shared.filter(s => !S.myPacks.some(p => p.id === s.packId)).map(s => ({ id: s.packId, title: s.title }))];
   // Entête allégé (retour Joris) : une zone de dépôt visible, et le formulaire d'ajout replié derrière « + Ajouter ».
   // Ouvert d'office dans le tutoriel et la démo, dont les leçons pointent ses champs.
-  panel.innerHTML = `<div class="card">
+  panel.innerHTML = `<div class="card${lot7 ? ' board-head' + (pins.length && !S.boardAddOpen ? ' quiet' : '') : ''}">
       <h2>${esc(tr('boardTitle'))}${sec ? ' · ' + esc(secById(sec).title) : ''}</h2>
       ${pins.length ? '' : `<p class="hint">${esc(tr(sec ? 'boardSectionIntro' : 'boardIntro'))}</p>`}
-      <div class="drop-zone">⬇ ${esc(tr('dropZone'))}</div>
-      <details class="add-fold" id="boardAddFold" style="margin:10px 0 0"${S.boardAddOpen || TUTO || DEMO ? ' open' : ''}><summary>${esc(tr('boardAddOpen'))}</summary>
+      ${lot7 ? '' : `<div class="drop-zone">⬇ ${esc(tr('dropZone'))}</div>`}
+      <details class="add-fold${lot7 ? ' tile-fold' : ''}" id="boardAddFold" style="margin:10px 0 0"${S.boardAddOpen || TUTO || DEMO ? ' open' : ''}><summary>${esc(tr('boardAddOpen'))}</summary>
       <div class="bar" style="margin-top:8px">
         <select id="addKind" data-help="projet_addKind" style="max-width:240px">
           <option value="link">${esc(tr('kind_link'))}</option><option value="note">${esc(tr('kind_note'))}</option>
@@ -1675,7 +1859,7 @@ async function renderBoard(panel) {
       </details>
       <div class="msg" id="boardMsg"></div>
     </div>
-    <div class="grid mood-grid" id="grid">${pins.length ? '' : `<div class="empty" style="grid-column:1/-1">${esc(tr(allPins.length ? 'filterNone' : 'boardEmpty'))}</div>`}</div>
+    <div class="grid mood-grid" id="grid">${lot7 ? dropTileHtml() : ''}${pins.length || (lot7 && !allPins.length) ? '' : `<div class="empty"${lot7 ? '' : ' style="grid-column:1/-1"'}>${esc(tr(allPins.length ? 'filterNone' : 'boardEmpty'))}</div>`}</div>
     ${sec ? '' : `<div class="card" style="margin-top:14px">
       <h2>${esc(tr('versionsTitle'))}</h2>
       <p class="hint">${esc(tr('versionsIntro'))}</p>
@@ -1701,12 +1885,13 @@ async function renderBoard(panel) {
     $('addBtn').onclick = addItem;
     $('addFoldClose').onclick = () => { $('boardAddFold').open = false; }; // l'événement « toggle » mémorise l'état replié
   };
-  $('boardAddFold').addEventListener('toggle', e => { S.boardAddOpen = e.target.open; });
+  $('boardAddFold').addEventListener('toggle', e => { S.boardAddOpen = e.target.open; if (lot7 && !e.target.open && pins.length) e.target.closest('.card').classList.add('quiet'); });
   $('addKind').onchange = renderAddForm;
   renderAddForm();
   const grid = $('grid');
-  for (const a of pins) grid.appendChild(await assetCard(a, filtersActive() ? [a] : pins));
-  if (pins.length > 1 && !filtersActive()) { // réordonner : seulement sans filtre (sinon l'ordre porterait sur une partie)
+  if (lot7) wireDropTile();
+  for (const a of pins) grid.appendChild(await assetCard(a, filtersActive() || !manual ? [a] : pins));
+  if (pins.length > 1 && !filtersActive() && manual) { // réordonner : seulement sans filtre et en ordre rangé à la main
     grid.dataset.sortable = 'grid';
     makeSortable(grid, async (f, t) => {
       const ids = pins.map(x => x.id); ids.splice(t, 0, ids.splice(f, 1)[0]);
@@ -1799,7 +1984,7 @@ function previewHtml(a) {
   const embed = p.embedUrl && EMBED_PREFIXES.some(x => p.embedUrl.startsWith(x)) ? p.embedUrl : null;
   const thumb = p.thumbnail && /^https:\/\//.test(p.thumbnail) ? p.thumbnail : null;
   const name = PROVIDER_NAMES[p.provider] || '';
-  return (thumb || embed ? `<button class="preview-thumb" type="button" data-act="play" ${embed ? '' : 'disabled'} title="${esc(tr('playHere'))}">${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<div style="height:90px"></div>'}${embed ? '<span class="play">▶</span>' : ''}</button>` : '')
+  return (thumb || embed ? `<button class="preview-thumb" type="button" data-act="play" title="${esc(embed ? tr('playHere') : tr('openOn', { service: name }))}">${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<div style="height:90px"></div>'}${embed ? '<span class="play">▶</span>' : ''}</button>` : '')
 ;
 }
 // Auteur + « Ouvrir sur … », toujours sous le titre de la vignette (16/12, retour bêta : il était au-dessus, collé à l'image).
@@ -1812,13 +1997,14 @@ function previewMetaHtml(a) {
 // Remplace la vignette par le lecteur officiel du service (iframe isolée, sans accès à la page).
 function playPreview(el, a) {
   const p = a.preview; const btn = el.querySelector('[data-act="play"]');
-  if (!p || !btn || !p.embedUrl || !EMBED_PREFIXES.some(x => p.embedUrl.startsWith(x))) return;
+  if (!p || !btn || !p.embedUrl || !EMBED_PREFIXES.some(x => p.embedUrl.startsWith(x))) return false;
   const f = document.createElement('iframe');
   f.className = 'preview-embed'; f.src = p.embedUrl + (p.provider === 'youtube' || p.provider === 'vimeo' ? (p.embedUrl.includes('?') ? '&' : '?') + 'autoplay=1' : '');
   f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; f.allowFullscreen = true; f.loading = 'lazy'; f.referrerPolicy = 'strict-origin-when-cross-origin';
   f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-presentation');
   if (p.embedHeight) f.style.height = p.embedHeight + 'px'; else f.style.aspectRatio = '16 / 9';
   btn.replaceWith(f);
+  return true;
 }
 // Réordonner par glisser-déposer : host = conteneur des éléments (attribut data-sortable = list | grid), chaque élément
 // porte une poignée .drag-handle ; onMove(de, vers) reçoit les positions (vers = position finale de l'élément).
@@ -1916,6 +2102,13 @@ async function setCover(a, fileId, after) {
   if (!r.error && old && old !== fileId) PJ.deleteFile(old).catch(() => {});
   return after(r);
 }
+// Description façon YouTube (lot 7, admin) : boîte grise, deux lignes puis « afficher plus ». C'est le champ « Commentaire » de l'objet.
+const PH_TYPE_ICON = { note: 'message-square', file: 'file-text', audio: 'headphones', track: 'headphones', sfx: 'headphones', link: 'link', pack: 'shopping-bag', album: 'disc' };
+const descBoxHtml = a => `<div class="desc-box"><div class="desc-text${a.body.length > 110 || a.body.includes('\n') ? ' clamp' : ''}">${esc(a.body)}</div>${a.body.length > 110 || a.body.includes('\n') ? `<button class="desc-more" type="button">${esc(tr('descMore'))}</button>` : ''}</div>`;
+function wireDescBox(el) {
+  const more = el.querySelector('.desc-more'), text = el.querySelector('.desc-text'); if (!more) return;
+  more.onclick = () => { const open = text.classList.toggle('clamp') === false; more.textContent = tr(open ? 'descLess' : 'descMore'); };
+}
 async function assetCard(a, pins) {
   const el = document.createElement('div');
   el.className = 'item' + (a.starred ? ' pitch' : '') + (a.retiredAt ? ' retired' : '');
@@ -1940,12 +2133,12 @@ async function assetCard(a, pins) {
   const visual = ownVisual && !coverSrc;
   const topVisual = coverSrc ? `<div class="item-visual"><img src="${esc(coverSrc)}" alt=""></div>`
     : visual ? `<div class="item-visual">${media}</div>`
-    : canCover ? `<div class="item-visual item-ph" aria-hidden="false"><span aria-hidden="true">${MOOD_ICONS[cat]}</span><button class="ph-add" type="button" data-act="cover">${esc(tr('coverAdd'))}</button></div>` : '';
+    : canCover ? `<div class="item-visual item-ph${S.lot7 ? ' ph-neutral' : ''}" aria-hidden="false">${S.lot7 ? `<span class="ph-type" title="${esc(assetKindLabel(a))}"><span class="lp-i lp-i-${PH_TYPE_ICON[a.kind] || 'file-text'}" aria-hidden="true"></span></span>` : ''}${S.lot7 ? `<span class="ph-avatar" title="${esc(nameOf(a.authorName))}">${av(a.authorName, a.authorKind)}</span>` : `<span aria-hidden="true">${MOOD_ICONS[cat]}</span>`}<button class="ph-add" type="button" data-act="cover">${esc(tr('coverAdd'))}</button></div>` : '';
   el.innerHTML = `${topVisual}<div class="item-kind">${MOOD_ICONS[cat]} ${esc(assetKindLabel(a))}${a.starred ? ' · ★ ' + esc(tr('inPitch')) : ''}</div>
     <div class="item-title">${esc(assetTitle(a))}</div>
     ${previewMetaHtml(a)}
     ${visual ? '' : media}
-    ${a.body ? `<div class="item-body">${esc(a.body)}</div>` : ''}
+    ${a.body ? (S.lot7 ? descBoxHtml(a) : `<div class="item-body">${esc(a.body)}</div>`) : ''}
     <div class="meta">${av(a.authorName, a.authorKind)}${esc(nameOf(a.authorName))}</div>
     <div class="item-actions lp-thumb-actions">
       <button class="btn-icon sm${a.starred ? ' on' : ''}" type="button" data-act="star" aria-pressed="${a.starred ? 'true' : 'false'}" aria-label="${esc(tr('pitchToggle'))}" data-tip-pos="top"><span class="lp-i lp-i-star" aria-hidden="true"></span></button>
@@ -1955,7 +2148,7 @@ async function assetCard(a, pins) {
       <span class="lp-menu-wrap"><button class="btn-icon sm" type="button" data-act="more" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(tr('moreActions'))}" data-tip-pos="top"><span class="lp-i lp-i-ellipsis" aria-hidden="true"></span></button>
         <div class="lp-menu" role="menu" hidden>
           ${['note', 'link', 'image', 'video', 'file', 'audio'].includes(a.kind) && !a.retiredAt ? `<button type="button" role="menuitem" data-act="edit">${esc(tr('edit'))}</button>` : ''}
-          ${S.sections ? `<button type="button" role="menuitem" data-secassign="${esc(a.id)}">${esc(tr('secAssign'))}${assetSectionIds(a.id).length ? ' (' + assetSectionIds(a.id).length + ')' : ''}</button>` : ''}
+          ${S.sections ? `<button type="button" role="menuitem" data-secassign="${esc(a.id)}">${esc(trf('secAssign'))}${assetSectionIds(a.id).length ? ' (' + assetSectionIds(a.id).length + ')' : ''}</button>` : ''}
           ${S.sections && S.sections.sections.length ? `<button type="button" role="menuitem" data-act="moodcopy">${esc(tr('moodCopy'))}</button>` : ''}
           <button type="button" role="menuitem" data-act="unpin">${esc(tr('unpinKeepInProject'))}</button>
           <hr>
@@ -1968,9 +2161,11 @@ async function assetCard(a, pins) {
   if (a.kind === 'track') mountTrack(el.querySelector('[data-role="player"]'), a.trackId);
   if (a.kind === 'sfx') el.querySelectorAll('[data-sfxplay]').forEach(b => b.onclick = () => playSfx(b, b.dataset.sfxplay));
   if (a.kind === 'montage') mountMontagePlayer(el, a);
+  wireDescBox(el);
   if (act('open')) act('open').onclick = async () => { const u = await fileUrl(a.fileId); if (u) window.open(u, '_blank', 'noopener'); };
   if (act('watch')) act('watch').onclick = () => openInVideos(a.id);
-  if (act('play')) act('play').onclick = () => playPreview(el, a);
+  if (act('play')) act('play').onclick = () => playPreview(el, a) || (a.url && window.open(a.url, '_blank', 'noopener'));
+  wireVisual(el, a);
   const sec = boardSection();
   act('star').onclick = async () => after(sec ? await PJ.starSectionPin(sec, a.id, !a.starred) : await PJ.star(a.id, !a.starred));
   act('unpin').onclick = async () => after(sec ? await PJ.pinInSection(sec, a.id, false) : await PJ.pin(a.id, false));
@@ -1980,16 +2175,16 @@ async function assetCard(a, pins) {
   // Modifier le titre et le commentaire sur place (une note épinglée se corrige sans la recréer) ; update_project_asset existait déjà.
   if (act('edit')) act('edit').onclick = () => {
     if (el.querySelector('.edit-form')) return;
-    const titleEl = el.querySelector('.item-title'), bodyEl = el.querySelector('.item-body');
+    const titleEl = el.querySelector('.item-title'), bodyEl = el.querySelector('.item-body, .desc-box'), mine = isMineAsset(a);
     const form = document.createElement('div'); form.className = 'edit-form';
-    form.innerHTML = `<input type="text" class="e-title" maxlength="300" value="${esc(a.title || '')}" placeholder="${esc(tr('itemTitle'))}"><textarea class="e-body" rows="5" placeholder="${esc(tr('itemBody'))}">${esc(a.body || '')}</textarea>
+    form.innerHTML = `<input type="text" class="e-title" maxlength="300" value="${esc(a.title || '')}" placeholder="${esc(tr('itemTitle'))}">${mine ? `<textarea class="e-body" rows="5" placeholder="${esc(tr(S.lot7 ? 'descLabel' : 'itemBody'))}">${esc(a.body || '')}</textarea>` : `<p class="hint">${esc(tr('descAuthorOnly'))}</p>`}
       ${canCover ? `<div class="cover-edit">${coverSrc ? `<img src="${esc(coverSrc)}" alt="">` : ''}<button class="btn" type="button" data-x="cover">${esc(tr(coverSrc ? 'coverChange' : 'coverAdd'))}</button>${coverSrc ? `<button class="btn" type="button" data-x="uncover">${esc(tr('coverRemove'))}</button>` : ''}</div>` : ''}
       <div class="bar"><button class="btn primary" type="button" data-x="save">${esc(tr('save'))}</button><button class="btn" type="button" data-x="cancel">${esc(tr('cancel'))}</button></div>`;
     titleEl.hidden = true; if (bodyEl) bodyEl.hidden = true;
     titleEl.after(form);
     form.querySelector('.e-title').focus();
     form.querySelector('[data-x="cancel"]').onclick = () => { form.remove(); titleEl.hidden = false; if (bodyEl) bodyEl.hidden = false; };
-    form.querySelector('[data-x="save"]').onclick = async () => after(await PJ.updateAsset(a.id, { title: form.querySelector('.e-title').value.trim(), body: form.querySelector('.e-body').value }));
+    form.querySelector('[data-x="save"]').onclick = async () => after(await PJ.updateAsset(a.id, mine ? { title: form.querySelector('.e-title').value.trim(), body: form.querySelector('.e-body').value } : { title: form.querySelector('.e-title').value.trim() }));
     const cv = form.querySelector('[data-x="cover"]'); if (cv) cv.onclick = () => pickCover(a, after);
     const uc = form.querySelector('[data-x="uncover"]'); if (uc) uc.onclick = () => setCover(a, null, after);
   };
@@ -1997,6 +2192,26 @@ async function assetCard(a, pins) {
   act('notes').onclick = () => { S.openNotes[a.id] = !S.openNotes[a.id]; const box = el.querySelector('[data-role="notes"]'); box.hidden = !S.openNotes[a.id]; if (!box.hidden) renderNotes(box, 'asset', a.id, mediaFor(el, a)); };
   if (S.openNotes[a.id]) renderNotes(el.querySelector('[data-role="notes"]'), 'asset', a.id, mediaFor(el, a));
   return el;
+}
+// Toute vignette répond au clic (lot 7, retour bêta) : le geste naturel de l'objet, en attendant la vue en grand (lot 8).
+// Les boutons, liens, lecteurs et vidéos gardent leur propre clic.
+function wireVisual(el, a) {
+  const v = el.querySelector('.item-visual'); if (!v) return;
+  const own = 'button, a, audio, video, iframe, input';
+  const open = async () => {
+    if (a.fileId && (a.kind === 'image' || a.kind === 'file')) { const u = await fileUrl(a.fileId); if (u) window.open(u, '_blank', 'noopener'); return; }
+    if (a.kind === 'video') return openInVideos(a.id);
+    if (a.kind === 'link' && /^https?:\/\//i.test(a.url || '')) return window.open(a.url, '_blank', 'noopener');
+    if (a.kind === 'pack') return window.open('./pack.html?id=' + encodeURIComponent(a.packId) + '&lang=' + pageLang, '_blank', 'noopener');
+    const player = el.querySelector('[data-sfxplay], [data-role="player"] button');
+    if (player) return player.click();
+    const audio = el.querySelector('audio');
+    if (audio) return audio.paused ? audio.play() : audio.pause();
+    const notes = el.querySelector('[data-act="notes"]'); if (notes) notes.click(); // note, album… : son fil de notes
+  };
+  if (a.kind === 'montage') return; // le montage est lui-même un lecteur
+  v.classList.add('clickable');
+  v.addEventListener('click', e => { if (!e.target.closest(own)) open(); });
 }
 // Montage vidéo (versions vidéo, 21/10, migration 20261021050000) : même lecteur que les AdReels -- menu « Version vidéo » (même
 // instant) et étiquette « ce qui joue », lus en direct : une version retouchée dans l'outil de Versioning apparaît ici sans rien refaire.
@@ -2172,12 +2387,14 @@ function wireNotes(box, list, refresh) {
 // ---- Images : toutes les images du Projet, d'où qu'elles viennent (Moodboard, discussion, cet onglet) — 28/09 ----
 async function renderImages(panel) {
   const imgs = forSel((S.content.assets || []).filter(a => a.kind === 'image'));
-  panel.innerHTML = `${DEMO ? '' : `<details class="add-fold"><summary>${esc(tr('addImageOpen'))}</summary><div class="card"><p class="hint">${esc(tr('imagesIntro'))}</p>
+  const lot7 = S.lot7;
+  panel.innerHTML = `${DEMO ? '' : `<details class="add-fold${lot7 ? ' tile-fold' : ''}"><summary>${esc(tr('addImageOpen'))}</summary><div class="card"><p class="hint">${esc(tr('imagesIntro'))}</p>
       <div class="bar"><input type="file" id="iFile" multiple accept="image/jpeg,image/png,image/webp,image/gif" style="flex:1 1 240px">
         <label class="choice" style="margin:0"><input type="checkbox" id="iReference"> ${esc(tr('uploadIsReference'))}</label>
         <button class="btn" id="iUploadBtn" type="button">${esc(tr('uploadImages'))}</button></div>
       <div class="msg" id="iMsg"></div></div></details>`}
-    <div class="grid" id="imgGrid">${imgs.length ? '' : `<div class="empty" style="grid-column:1/-1">${esc(tr('noImages'))}</div>`}</div>`;
+    <div class="grid" id="imgGrid">${lot7 ? dropTileHtml('images') : ''}${imgs.length || lot7 ? '' : `<div class="empty" style="grid-column:1/-1">${esc(tr('noImages'))}</div>`}</div>`;
+  if (lot7) wireDropTile();
   if ($('iUploadBtn')) $('iUploadBtn').onclick = async () => {
     const files = [...$('iFile').files]; if (!files.length) return say('iMsg', tr('chooseFile'));
     $('iUploadBtn').disabled = true;
@@ -2216,11 +2433,14 @@ async function renderImages(panel) {
     grid.appendChild(el);
   }
 }
+// Texte d'en-tête d'un onglet (lot 7, admin) avec son tutoriel, ouvert dans une nouvelle page.
+const tabIntroHtml = (tab, lesson) => S.lot7 ? `<p class="hint tab-intro">${esc(tr('tabIntro_' + tab))} <a href="./layerpitch-backstage.html?tuto&lesson=${lesson}&lang=${pageLang}" target="_blank" rel="noopener">${esc(tr('tabIntroTuto'))} ↗</a></p>` : '';
 function renderVideos(panel) {
   const vids = forSel((S.content.assets || []).filter(a => a.kind === 'video'));
   const montages = forSel((S.content.assets || []).filter(a => a.kind === 'montage'));
   // Visiteur de la démo : il ne peut rien ajouter, donc ni formulaire d'ajout ni liste de vidéos vide (retour Joris).
-  panel.innerHTML = `${DEMO ? '' : `<details class="add-fold"><summary>${esc(tr('addVideoOpen'))}</summary><div class="card">
+  const lot7 = S.lot7;
+  panel.innerHTML = `${tabIntroHtml('videos', 'versioning')}${lot7 ? dropTileHtml('videos') : ''}${DEMO ? '' : `<details class="add-fold${lot7 ? ' tile-fold' : ''}"><summary>${esc(tr('addVideoOpen'))}</summary><div class="card">
       <p class="hint">${esc(tr('videosIntro'))}</p>
       <div class="bar"><input type="url" id="vUrl" placeholder="${esc(tr('videoLinkPlaceholder'))}" style="flex:1 1 240px"><button class="btn" id="vLinkBtn" type="button">${esc(tr('addVideoLink'))}</button></div>
       <div class="bar" style="margin-top:8px"><input type="file" id="vFile" accept="video/mp4,video/webm,video/quicktime,.mov" style="flex:1 1 240px"><button class="btn" id="vUploadBtn" type="button">${esc(tr('uploadVideo'))}</button></div>
@@ -2855,7 +3075,7 @@ async function renderMusicBlocks(panel) {
       ${S.myComposerId ? `<label for="mbNewAlbum">${esc(tr('mb_createAlbum'))}</label><div class="bar"><input type="text" id="mbNewAlbum" maxlength="120" placeholder="${esc(tr('mb_albumTitlePh'))}" style="flex:1 1 220px"><button class="btn" id="mbNewAlbumBtn" type="button">${esc(tr('mb_createAlbum'))}</button></div>` : ''}${msg('mbAlbumMsg')}` },
   };
   const order = musicBlockOrder();
-  panel.innerHTML = order.map((k, i) => `<div class="card mb-block" data-mblock="${k}">
+  panel.innerHTML = tabIntroHtml('music', 'upload') + order.map((k, i) => `<div class="card mb-block" data-mblock="${k}">
       <div class="mb-head"><span class="drag-handle mb-grip" title="${esc(tr('mb_drag'))}" aria-hidden="true">${DRAG_HANDLE_SVG}</span><h2>${esc(blocks[k].title)}</h2>
         <span class="mb-move"><button class="btn-icon" type="button" data-mbmove="${k}" data-dir="-1" aria-label="${esc(tr('mb_up'))}"${i === 0 ? ' disabled' : ''}><span class="lp-i lp-i-arrow-up" aria-hidden="true"></span></button><button class="btn-icon" type="button" data-mbmove="${k}" data-dir="1" aria-label="${esc(tr('mb_down'))}"${i === order.length - 1 ? ' disabled' : ''}><span class="lp-i lp-i-arrow-down" aria-hidden="true"></span></button></span></div>
       ${blocks[k].body}</div>`).join('');

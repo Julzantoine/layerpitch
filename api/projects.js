@@ -127,6 +127,8 @@
     // addAsset renvoie { data: { id, existed } } : existed = la même chose était déjà dans le Projet.
     addAsset: (id, asset, pin) => rpc('add_project_asset', { p_project_id: id, p: asset, p_pin: !!pin }),
     updateAsset: (assetId, patch) => rpc('update_project_asset', { p_asset_id: assetId, p: patch }),
+    // Objets que j'ai ajoutés (seul l'auteur modifie la description d'un objet).
+    myAssetIds: id => rpc('my_project_asset_ids', { p_project_id: id }),
     // Supprimer du Projet : la base rend le chemin du fichier envoyé (s'il y en a un), effacé ensuite du stockage.
     async deleteAsset(assetId) {
       const r = await rpc('delete_project_asset', { p_asset_id: assetId });

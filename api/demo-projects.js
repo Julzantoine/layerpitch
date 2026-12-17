@@ -228,6 +228,7 @@
         assets.push(a); if (pin) moodboard.push(a.id); activity('asset_added', { kind: a.kind, title: a.title });
         return ok({ id: a.id, existed: false });
       },
+      myAssetIds: async () => ok(assets.map(a => a.id)),
       updateAsset: async (aid, patch) => { const a = asset(aid); if (a && patch) ['title', 'body', 'url'].forEach(k => { if (k in patch) a[k] = patch[k]; }); return ok(null); },
       deleteAsset: async aid => {
         const i = assets.findIndex(a => a.id === aid); if (i >= 0) assets.splice(i, 1);
