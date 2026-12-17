@@ -181,7 +181,8 @@
   .mood-grid .item[hidden] { display: none; } /* sans cela, display:flex de .item l'emporte sur l'attribut hidden et les filtres n'ont aucun effet */
   .mood-grid .item > :not(.item-visual) { margin-left: 14px; margin-right: 14px; }
   .mood-grid .item > .item-kind { margin-top: 12px; }
-  .mood-grid .item > .item-title { margin-top: 4px; font-size: 17px; font-weight: 600; }
+  .mood-grid .item > .item-kind + .item-title { margin-top: 4px; }
+  .mood-grid .item > .item-title { margin-top: 12px; font-size: 17px; font-weight: 600; }
   .mood-grid .item > .item-body { margin-top: 4px; }
   .mood-grid .item > .meta { margin-top: 6px; }
   .mood-grid .item > .item-actions { margin-top: 10px; margin-bottom: 12px; }
@@ -275,6 +276,8 @@
   .item.pitch { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
   .item-kind { font-family: var(--font-mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dimmer); }
   .item-title { font-family: var(--font-title); font-size: 15px; overflow-wrap: anywhere; }
+  .item-title-row { display: flex; align-items: baseline; gap: 8px; }
+  .item-title-row > .lp-i { flex: none; color: var(--accent); align-self: center; }
   .item-body { font-size: 13px; color: var(--text-dim); white-space: pre-wrap; overflow-wrap: anywhere; }
   .item img { width: 100%; border-radius: 6px; object-fit: cover; max-height: 200px; }
   .item audio { width: 100%; }
@@ -2459,6 +2462,9 @@ async function setCover(a, fileId, after) {
   return after(r);
 }
 // Description façon YouTube (lot 7, admin) : boîte grise, deux lignes puis « afficher plus ». C'est le champ « Commentaire » de l'objet.
+// Icône de l'en-tête de carte : une par type d'objet (le lien reste un lien même s'il pointe vers de la musique), pour ne plus avoir la même note pour « Mon morceau », « Audio » et « Lien ».
+const CARD_KIND_ICON = { track: 'music', audio: 'headphones', sfx: 'volume-2', pack: 'shopping-bag', link: 'link' };
+const cardKindIcon = (a, cat) => a.retiredAt || !CARD_KIND_ICON[a.kind] ? MOOD_ICONS[cat] : `<span class="lp-i lp-i-${CARD_KIND_ICON[a.kind]}" aria-hidden="true"></span>`;
 const PH_TYPE_ICON = { note: 'message-square', file: 'file-text', audio: 'headphones', track: 'headphones', sfx: 'headphones', link: 'link', pack: 'shopping-bag', album: 'disc' };
 const descBoxHtml = a => `<div class="desc-box"><div class="desc-text${a.body.length > 110 || a.body.includes('\n') ? ' clamp' : ''}">${esc(a.body)}</div>${a.body.length > 110 || a.body.includes('\n') ? `<button class="desc-more" type="button">${esc(tr('descMore'))}</button>` : ''}</div>`;
 function wireDescBox(el) {
@@ -2490,8 +2496,8 @@ async function assetCard(a, pins) {
   const topVisual = coverSrc ? `<div class="item-visual"><img src="${esc(coverSrc)}" alt=""></div>`
     : visual ? `<div class="item-visual">${media}</div>`
     : canCover ? `<div class="item-visual item-ph${S.lot7 ? ' ph-neutral' : ''}" aria-hidden="false">${S.lot7 ? `<span class="ph-type" title="${esc(assetKindLabel(a))}"><span class="lp-i lp-i-${PH_TYPE_ICON[a.kind] || 'file-text'}" aria-hidden="true"></span></span>` : ''}${S.lot7 ? `<span class="ph-avatar" title="${esc(nameOf(a.authorName))}">${av(a.authorName, a.authorKind)}</span>` : `<span aria-hidden="true">${MOOD_ICONS[cat]}</span>`}<button class="ph-add" type="button" data-act="cover">${esc(tr('coverAdd'))}</button></div>` : '';
-  el.innerHTML = `${topVisual}<div class="item-kind">${MOOD_ICONS[cat]} ${esc(assetKindLabel(a))}${a.starred ? ' · ★ ' + esc(tr('inPitch')) : ''}</div>
-    <div class="item-title">${esc(assetTitle(a))}</div>
+  el.innerHTML = `${topVisual}${a.starred ? `<div class="item-kind">★ ${esc(tr('inPitch'))}</div>` : ''}
+    <div class="item-title item-title-row" title="${esc(assetKindLabel(a))}">${cardKindIcon(a, cat)}<span class="item-title-text">${esc(assetTitle(a))}</span></div>
     ${previewMetaHtml(a)}
     ${visual ? '' : media}
     ${a.body ? (S.lot7 ? descBoxHtml(a) : `<div class="item-body">${esc(a.body)}</div>`) : ''}
@@ -2774,8 +2780,8 @@ async function renderImages(panel) {
     el.className = 'item';
     if (S.sections) { el.draggable = true; el.dataset.dragasset = a.id; }
     const u = await fileUrl(a.fileId);
-    el.innerHTML = `<div class="item-kind">${esc(tr('kind_image'))}${a.pinned ? ' · ' + esc(tr('pinnedPill')) : ''}</div>
-      <div class="item-title">${esc(assetTitle(a))}</div>
+    el.innerHTML = `${a.pinned ? `<div class="item-kind">${esc(tr('pinnedPill'))}</div>` : ''}
+      <div class="item-title item-title-row" title="${esc(tr('kind_image'))}"><span class="lp-i lp-i-image" aria-hidden="true"></span><span class="item-title-text">${esc(assetTitle(a))}</span></div>
       ${u ? `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt=""></a>` : ''}
       ${a.body ? `<div class="item-body">${esc(a.body)}</div>` : ''}
       <div class="meta">${av(a.authorName, a.authorKind)}${esc(nameOf(a.authorName))}</div>
