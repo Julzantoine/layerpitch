@@ -1,7 +1,8 @@
 // Racine nue de beta.layerpitch.com -> landing ; liens partagés intacts.
 const fs = require('fs'), vm = require('vm');
-const html = fs.readFileSync(__dirname + '/index.html', 'utf-8');
-const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+const script = fs.readFileSync(__dirname + '/layerpitch-racine.js', 'utf-8');
+check0();
+function check0() { if (!/layerpitch-racine\.js/.test(fs.readFileSync(__dirname + '/index.html', 'utf-8'))) { console.log('FAIL - index.html charge layerpitch-racine.js'); process.exit(1); } }
 let failures = 0;
 const check = (l, c) => { console.log((c ? 'OK  ' : 'FAIL') + ' - ' + l); if (!c) failures++; };
 function go(host, pathname, search, hash) {
