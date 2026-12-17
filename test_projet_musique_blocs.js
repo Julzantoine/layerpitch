@@ -78,10 +78,13 @@ const { JSDOM } = require('jsdom');
   // ---- Admin
   c = await boot(true);
   await tab(c, 'music');
-  check('4 blocs, ordre par défaut', order(c) === 'music,sfx,refs,albums');
+  check('3 blocs (Sfx dans son onglet), ordre par défaut', order(c) === 'music,refs,albums'); // lot 7 bis : le bloc Sfx est devenu l'onglet Sfx
   check('plus de bloc « Packs du Projet »', !/Packs du Projet/.test(c.d.getElementById('panel').textContent));
   check('Musique : le morceau, avec son lecteur et ses notes', /Thème principal/.test(block(c, 'music').textContent) && !!block(c, 'music').querySelector('[data-role="player"]') && /Notes \(2\)/.test(block(c, 'music').textContent));
-  check('Sfx : le Sfx, avec « Écouter », pas dans Musique', /Porte qui grince/.test(block(c, 'sfx').textContent) && !!block(c, 'sfx').querySelector('[data-sfxplay="s1"]') && !/Porte qui grince/.test(block(c, 'music').textContent.split('Ajouter de la musique')[0]));
+  check('Sfx : pas dans l\'onglet Musique', !/Porte qui grince/.test(block(c, 'music').textContent) && !block(c, 'sfx'));
+  await tab(c, 'sfx');
+  check('Sfx : onglet Sfx avec le Sfx et « Écouter »', /Porte qui grince/.test(c.d.getElementById('panel').textContent) && !!c.d.querySelector('[data-sfxplay="s1"]'));
+  await tab(c, 'music');
   check('Références : le lien Deezer seulement', /OST Dofus/.test(block(c, 'refs').textContent) && !/Un article/.test(block(c, 'refs').textContent));
   check('Albums : vide, rattacher et créer proposés', /Aucune Adaptive OST/.test(block(c, 'albums').textContent) && !!c.d.getElementById('mbAlbum') && !!c.d.getElementById('mbNewAlbumBtn'));
 
@@ -102,20 +105,21 @@ const { JSDOM } = require('jsdom');
   check('une seule source visible : pack', !pane('pack').hidden && pane('library').hidden);
   click(c.w, fold.querySelector('[data-mbsrc="music:library"]')); await wait(50);
   check('choisir « Depuis ma bibliothèque » : sa liste seule visible', pane('pack').hidden && !pane('library').hidden && fold.querySelector('[data-mbsrc="music:library"]').classList.contains('on'));
-  check('Sfx : bouton « + Ajouter des Sfx » avec pack et bibliothèque', JSON.stringify([...block(c, 'sfx').querySelectorAll('[data-mbsrc]')].map(b => b.dataset.mbsrc)) === JSON.stringify(['sfx:pack', 'sfx:library']));
 
   // Ordre : flèches, retenu pour la personne
   click(c.w, block(c, 'albums').querySelector('[data-mbmove="albums"][data-dir="-1"]')); await wait(100);
-  check('flèche ↑ : Albums monte d\'un cran', order(c) === 'music,sfx,albums,refs');
+  check('flèche ↑ : Albums monte d\'un cran', order(c) === 'music,albums,refs');
   check('premier bloc : ↑ grisé', block(c, 'music').querySelector('[data-dir="-1"]').disabled);
-  check('ordre retenu dans le navigateur', c.w.localStorage.getItem('layerpitch_project_music_blocks') === JSON.stringify(['music', 'sfx', 'albums', 'refs']));
+  check('ordre retenu dans le navigateur', c.w.localStorage.getItem('layerpitch_project_music_blocks') === JSON.stringify(['music', 'albums', 'refs']));
   const c2 = await boot(true, { layerpitch_project_music_blocks: JSON.stringify(['refs', 'bidon', 'music']) });
   await tab(c2, 'music');
-  check('ordre relu ; inconnu ignoré, blocs manquants ajoutés à la fin', order(c2) === 'refs,music,sfx,albums');
+  check('ordre relu ; inconnu ignoré, blocs manquants ajoutés à la fin', order(c2) === 'refs,music,albums');
 
-  // Sfx : import depuis un pack et choix parmi mes Sfx
-  check('mes Sfx proposés : ceux pas encore dans le Projet', c.d.querySelectorAll('#mbSfxList input[value]').length === 1 && !!c.d.querySelector('#mbSfxList input[value="s3"]'));
-  click(c.w, c.d.getElementById('mbSfxPackBtn')); await wait(250);
+  // Sfx : import depuis un pack et choix parmi mes Sfx (onglet Sfx)
+  await tab(c, 'sfx');
+  check('mes Sfx proposés : ceux pas encore dans le Projet', c.d.querySelectorAll('#l7SfxList input[value]').length === 1 && !!c.d.querySelector('#l7SfxList input[value="s3"]'));
+  click(c.w, c.d.getElementById('l7SfxPackBtn')); await wait(250);
+  await tab(c, 'music');
   check('import des Sfx du pack (s1 déjà là, s2 ajouté), pas épinglés', JSON.stringify(c.calls.filter(x => x[0] === 'add').map(x => x[1] + ':' + x[2] + ':' + x[3])) === JSON.stringify(['sfx:s1:false', 'sfx:s2:false']));
   check('bilan Sfx', c.toasts.some(t => t[0] === 'info' && /1 Sfx ajouté/.test(t[1]) && /1 déjà dans le Projet/.test(t[1])));
   check('import des morceaux d\'un pack acheté proposé (studio)', /Pack du studio · acheté/.test((c.d.querySelector('#mbPack option') || {}).textContent || ''));
@@ -140,6 +144,23 @@ const { JSDOM } = require('jsdom');
   check('son éditeur s\'ouvre dans un nouvel onglet', c.opened.length === 1 && c.opened[0].location.href.includes('layerpitch-backstage.html?tab=albums&album=' + created[1]));
   click(c.w, c.d.getElementById('mbLinkAlbum')); await wait(250);
   check('rattacher un de mes albums', c.calls.some(x => x[0] === 'linkAlbum' && x[1] === 'al1' && x[2] === true));
+
+  // Replier / déplier un bloc (18/12) : flèche ou titre, retenu pour la personne, rien n'est supprimé
+  c = await boot(true); await tab(c, 'music');
+  const nAssets = c.calls.length;
+  check('blocs dépliés au départ', !block(c, 'music').querySelector('[data-mbbody]').hidden && block(c, 'music').querySelector('[data-mbfold]').getAttribute('aria-expanded') === 'true');
+  click(c.w, block(c, 'music').querySelector('[data-mbfold]'));
+  check('la flèche replie le bloc (titre gardé, contenu masqué)', block(c, 'music').querySelector('[data-mbbody]').hidden && /Musique du Projet/.test(block(c, 'music').querySelector('h2').textContent));
+  check('replier n\'appelle rien (pas une suppression)', c.calls.length === nAssets && !c.calls.some(x => /del|remove/i.test(String(x[0]))));
+  check('état retenu pour la personne', c.w.localStorage.getItem('layerpitch_project_music_folded') === JSON.stringify(['music']));
+  click(c.w, block(c, 'music').querySelector('[data-mbfoldtitle]'));
+  check('un clic sur le titre déplie', !block(c, 'music').querySelector('[data-mbbody]').hidden && c.w.localStorage.getItem('layerpitch_project_music_folded') === '[]');
+  const c3 = await boot(true, { layerpitch_project_music_folded: JSON.stringify(['refs']) }); await tab(c3, 'music');
+  check('bloc replié relu au rechargement', block(c3, 'refs').querySelector('[data-mbbody]').hidden && !block(c3, 'music').querySelector('[data-mbbody]').hidden);
+  // Morceau : lecteur replié / déplié
+  const fb = block(c3, 'music').querySelector('[data-foldid="a0"]'), pl = block(c3, 'music').querySelector('[data-asset="a0"] [data-role="player"]');
+  click(c3.w, fb); check('lecteur du morceau replié', pl.hidden && fb.getAttribute('aria-expanded') === 'false');
+  click(c3.w, fb); check('lecteur du morceau déplié', !pl.hidden);
 
   console.log(failures ? `\n${failures} ÉCHEC(S)` : '\nALL CHECKS PASSED');
   process.exit(failures ? 1 : 0);
