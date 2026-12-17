@@ -12,11 +12,14 @@ const path = require('path');
   let failures = 0;
   const check = (label, cond) => { console.log((cond ? 'OK  ' : 'FAIL') + ' - ' + label); if (!cond) failures++; };
   const settle = () => new Promise(r => setTimeout(r, 100));
+  // Attend une condition (jusqu'à 5 s) au lieu d'un délai fixe : robuste quand la machine est chargée (tests en parallèle).
+  const waitFor = async cond => { for (let i = 0; i < 250 && !cond(); i++) await new Promise(r => setTimeout(r, 20)); await settle(); };
 
   const data = { library: [], packs: [], collections: [], sfxLibrary: [], socials: [], customFonts: [],
     adReels: [{ id: 'main', label: 'Principal', blocks: [], profile: {} }, { id: 'r1', label: 'Pitch Ubisoft été', blocks: [], profile: {}, slug: null }] };
   w.fetchSiteData = async () => JSON.parse(JSON.stringify(data));
   const rpcCalls = [];
+  const slugCalls = () => rpcCalls.filter(c => c.name === 'set_my_ad_reel_slug'); // d'autres appels (notes, cloche…) passent aussi par rpc
   let rpcReply = { data: 'pitch-ubisoft-ete', error: null };
   w.loadPostgresReadScripts = async () => {};
   w.LayerPitchSupabaseClient = { getClient: () => ({ rpc: async (name, args) => { rpcCalls.push({ name, args }); return rpcReply; } }) };
@@ -30,11 +33,11 @@ const path = require('path');
   check('AdReel r1 : champ actif, nom proposé à partir du titre', !$('appSlug').disabled && $('appSlug').placeholder.includes('pitch-ubisoft-ete'));
   check('sans nom : lien par code', ev("computeAdReelUrl('r1')") === 'https://beta.layerpitch.com/jean/?adreel=r1');
   $('appSlug').value = 'Pitch Ubisoft Été';
-  $('btnSaveSlug').click(); await settle();
-  check('enregistrement : nom nettoyé envoyé au serveur', rpcCalls.length === 1 && rpcCalls[0].name === 'set_my_ad_reel_slug' && rpcCalls[0].args.p_ad_reel_id === 'r1' && rpcCalls[0].args.p_slug === 'pitch-ubisoft-ete');
+  $('btnSaveSlug').click(); await waitFor(() => slugCalls().length >= 1);
+  check('enregistrement : nom nettoyé envoyé au serveur', slugCalls().length === 1 && slugCalls()[0].args.p_ad_reel_id === 'r1' && slugCalls()[0].args.p_slug === 'pitch-ubisoft-ete');
   check('lien public : /jean/pitch-ubisoft-ete, affiché dans le message', ev("computeAdReelUrl('r1')") === 'https://beta.layerpitch.com/jean/pitch-ubisoft-ete' && /jean\/pitch-ubisoft-ete/.test($('appSlugMsg').textContent));
   rpcReply = { data: null, error: { message: 'AdReel introuvable', hint: 'unpublished' } };
-  $('btnSaveSlug').click(); await settle();
+  $('btnSaveSlug').click(); await waitFor(() => slugCalls().length >= 2);
   check('AdReel pas encore publié : message clair', /Publie d’abord/.test($('appSlugMsg').textContent));
   ev("currentUserIsAdmin = false; myFlags = {}; myEntitlements = {}; fillAdReelSlugField(adReels.find(a => a.id === 'r1'));");
   check('non admin : champ grisé (bêta)', $('appSlug').disabled && $('btnSaveSlug').disabled && /administrateur/.test($('appSlugHint').textContent));
