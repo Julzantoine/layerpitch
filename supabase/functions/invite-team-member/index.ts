@@ -7,6 +7,7 @@
 // E-mail via Resend (RESEND_API_KEY, RESEND_FROM_ADDRESS). Échec d'envoi : le lien est renvoyé pour être transmis à la main.
 // NON TESTÉE EN RÉEL au 28/09 : à déployer (supabase functions deploy invite-team-member).
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.0';
+import { branded, brandedMail } from '../_shared/email.ts';
 
 const ALLOWED_ORIGINS = new Set([
   'https://beta.layerpitch.com',
@@ -56,6 +57,14 @@ Deno.serve(async (req) => {
     if (!apiKey || !fromAddress) return json({ error: 'Secrets Resend non configurés.' }, 502); // jamais de lien renvoyé (12/12) : pour un compte existant, c'est un lien de connexion à ce compte
     const inviter = (await adminClient.from('profiles').select('display_name').eq('id', callerData.user.id).maybeSingle()).data?.display_name || 'Un studio'; // nom affiché, jamais l'adresse (lot 5, 17/12)
     const intro = `${inviter} t'invite à rejoindre son équipe studio sur LayerPitch : bibliothèque de musiques et de Sfx, packs custom et Projets partagés.`;
+    const mail = (await branded(adminClient, callerData.user.id))
+      ? brandedMail({
+        title: { fr: `${inviter} t'invite dans son équipe`, en: `${inviter} invites you to their team` },
+        body: [{ fr: 'Une équipe studio sur LayerPitch : bibliothèque de musiques et de Sfx, packs custom et Projets partagés.', en: 'A studio team on LayerPitch: music and Sfx library, custom packs and shared Projects.' }],
+        button: { fr: 'Voir l\'invitation', en: 'See the invitation' }, link: actionLink,
+        why: { fr: `Tu reçois cet e-mail parce que ${inviter} a saisi ton adresse sur LayerPitch. Si tu n'attendais rien, ignore-le.`, en: `You're receiving this because ${inviter} entered your address on LayerPitch. If you weren't expecting it, just ignore it.` },
+      })
+      : null;
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
@@ -64,6 +73,7 @@ Deno.serve(async (req) => {
         subject: 'Invitation dans une équipe studio — LayerPitch',
         html: `<div style="font-family:sans-serif;color:#262521;max-width:520px;"><h2>Rejoindre une équipe studio</h2><p>${escapeHtml(intro)}</p><p><a href="${actionLink}" style="display:inline-block;padding:10px 24px;background:#c9713c;color:#fff;text-decoration:none;border-radius:4px;">Voir l'invitation</a></p><p style="font-size:12px;color:#6f6b62;">Si le bouton ne fonctionne pas : ${actionLink}</p></div>`,
         text: [intro, '', 'Voir l\'invitation :', actionLink].join('\n'),
+        ...(mail || {}),
       }),
     }).catch(() => null);
     if (!res || !res.ok) return json({ error: 'L\'e-mail n\'est pas parti.' }, 502); // jamais de lien renvoyé (12/12) : pour un compte existant, c'est un lien de connexion à ce compte

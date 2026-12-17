@@ -102,7 +102,8 @@ async function applyMerged(session) {
   document.title = merged ? 'LayerPitch — ' + tr('mergedTitle') : tr('pageTitle');
   document.getElementById('receivedTitle').hidden = !merged;
   const section = document.getElementById('inviteSection');
-  section.hidden = !(merged && flags.projects);
+  // Lot 6 (17/12, feu vert invite_window) : l'envoi passe dans l'onglet Membres du Projet ; ici, seulement les invitations reçues.
+  section.hidden = !(merged && flags.projects) || !!flags.invite_window;
   if (section.hidden) return;
   document.getElementById('inviteIntro').textContent = ((window.LAYERPITCH_I18N[pageLang] || {}).inviter || {}).intro || '';
   if (inviter) inviter.render();

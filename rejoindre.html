@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>LayerPitch — Invitation</title>
+<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797528280079">
+<link rel="stylesheet" href="layerpitch-buttons.css?v=1797528280079">
+<link rel="stylesheet" href="layerpitch-icons.css?v=1797528280079">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1797528280079">
+<style>
+  :root {
+    --bg: #f5f6f8; --bg-card: #ffffff; --border: #e2e2e6;
+    --text: #24262b; --text-dim: #5f636b; --accent: #2f80c0; --accent-soft: #e6eef8; --on-accent: #ffffff;
+    --font-body: 'Inter', system-ui, sans-serif; --font-title: 'Space Grotesk', 'Inter', sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px 16px 0; background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 14px; line-height: 1.55; }
+  main { width: 100%; max-width: 400px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 26px 24px; }
+  main .lp-logo { --lp-logo-w: 118px; display: block; margin-bottom: 18px; }
+  h1 { font-family: var(--font-title); font-size: 21px; line-height: 1.3; margin: 0 0 18px; overflow-wrap: anywhere; }
+  p { margin: 0 0 16px; color: var(--text-dim); overflow-wrap: anywhere; }
+  label.field, legend { display: block; font-size: 13px; margin-bottom: 4px; padding: 0; }
+  input[type="text"] { width: 100%; font: inherit; padding: 10px 11px; border-radius: 7px; border: 1px solid var(--border); background: var(--bg); color: var(--text); margin-bottom: 16px; }
+  fieldset { border: 0; margin: 0 0 20px; padding: 0; }
+  legend span { color: var(--text-dim); }
+  .roles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .roles button { font: inherit; font-size: 13px; line-height: 1.35; padding: 12px 8px; border-radius: 9px; border: 1px solid var(--border); background: none; color: var(--text); cursor: pointer; }
+  .roles button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+  .roles i { display: block; margin: 0 auto 6px; font-size: 22px; color: var(--accent); }
+  main .btn { width: 100%; justify-content: center; }
+  .msg { font-size: 13px; margin: 10px 0 0; min-height: 1em; }
+</style>
+</head>
+<body>
+<main>
+  <span class="lp-logo" role="img" aria-label="LayerPitch"></span>
+  <div id="content"></div>
+</main>
+<script src="vendor/lib/supabase-js@2.119.0.js?v=1797528280079" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+<script defer src="layerpitch-legal-links.js?v=1797528280079"></script>
+<script src="layerpitch-i18n.js?v=1797528280079"></script>
+<script src="api/supabase-client.js?v=1797528280079"></script>
+<script src="api/auth.js?v=1797528280079"></script>
+<script src="layerpitch-appearance.js?v=1797528280079"></script>
+<script>
+// rejoindre.html — la fenêtre d'accueil unique d'une invitation à un Projet (lot 6, 17/12). Arrivée par l'e-mail :
+// « #i=<lien> » (14 jours, fonction project-invite-link) ou, après un lien de connexion redemandé, « ?m=<invitation> ».
+// Rien d'autre à l'écran : qui invite, le nom affiché, le métier (facultatif), « Rejoindre le projet ».
+(function () {
+  const query = new URLSearchParams(location.search);
+  let lang = query.get('lang');
+  try { lang = lang || localStorage.getItem('layerpitch_lang'); } catch (e) { /* stockage indisponible */ }
+  lang = (lang || navigator.language || 'fr').slice(0, 2) === 'en' ? 'en' : 'fr';
+  const tr = (key, vars) => {
+    const I = window.LAYERPITCH_I18N || {};
+    let s = ((I[lang] || {}).join || {})[key] || ((I.fr || {}).join || {})[key] || key;
+    Object.keys(vars || {}).forEach(k => { s = s.split('{' + k + '}').join(vars[k]); });
+    return s;
+  };
+  document.documentElement.lang = lang;
+  document.title = tr('pageTitle');
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const content = document.getElementById('content');
+  const client = window.LayerPitchSupabaseClient.getClient();
+  const token = new URLSearchParams(location.hash.slice(1)).get('i');
+  const memberParam = query.get('m');
+  const call = async action => {
+    const { data, error } = await client.functions.invoke('project-invite-link', { body: { action, token } });
+    if (!error) return data || {};
+    let body = null;
+    try { body = await error.context.json(); } catch (e) { /* pas de corps lisible */ }
+    return { error: (body && body.error) || 'failed' };
+  };
+  const heading = inv => '<h1>' + esc(tr('title', { name: inv.inviterName || tr('someone'), project: inv.projectTitle || 'LayerPitch' })) + '</h1>';
+  const button = (label, id) => '<button class="btn primary" type="button" id="' + id + '">' + esc(label) + '</button><p class="msg" id="msg" role="status"></p>';
+  const say = text => { document.getElementById('msg').textContent = text; };
+  const signInPage = './invitation.html?lang=' + lang;
+
+  function showDead() {
+    content.innerHTML = '<h1>' + esc(tr('deadTitle')) + '</h1><p>' + esc(tr('deadText')) + '</p>' + button(tr('signIn'), 'go');
+    document.getElementById('go').onclick = () => { location.href = signInPage; };
+  }
+  function showKnown(inv) {
+    content.innerHTML = heading(inv) + '<p>' + esc(tr('knownText', { email: inv.maskedEmail })) + '</p>' + button(tr('sendLink'), 'go');
+    const go = document.getElementById('go');
+    go.onclick = async () => {
+      go.disabled = true; say('…');
+      const r = await call('send-link');
+      if (r.ok) return say(tr('linkSent'));
+      go.disabled = false; say(tr(r.error === 'wait' ? 'wait' : 'errGeneric'));
+    };
+  }
+  function showOther(inv) {
+    content.innerHTML = heading(inv) + '<p>' + esc(tr('otherText', { current: inv.currentEmail, email: inv.maskedEmail })) + '</p>' + button(tr('signOut'), 'go');
+    document.getElementById('go').onclick = async () => { await client.auth.signOut({ scope: 'local' }); start(); };
+  }
+  // Métier choisi par un compte qui n'a pas fini son arrivée : même préparation que le bandeau du Projet (projet.html,
+  // guestWelcomeChoose), sans quitter le Projet ni reposer la question. Au mieux : un échec laisse le bandeau faire.
+  async function prepareAccount(role, projectId, projectTitle) {
+    if (!role) return;
+    try {
+      const auth = window.LayerPitchAuth;
+      const pr = await auth.getMyProfile();
+      if (!pr.profile || pr.profile.onboardingCompleted) return;
+      const studio = role === 'studio';
+      const made = studio ? await auth.ensureMyStudioProfile() : await auth.ensureMyComposerProfile();
+      if (made.error || !(await auth.markOnboardingComplete()).ok) return;
+      await client.rpc('seed_my_demo_project', { p_as_studio: studio });
+      localStorage.setItem('lp_has_studio', studio ? '1' : '0');
+      localStorage.setItem('lp_studio_only', studio ? '1' : '0');
+      if (!studio) localStorage.setItem('lp_invited_project', JSON.stringify({ id: projectId, title: projectTitle }));
+    } catch (e) { console.warn('préparation du compte', e && e.message); }
+  }
+  // state 'new' (pas encore de session) ou 'ready' (connecté avec l'adresse invitée).
+  function showJoin(inv) {
+    let signedIn = inv.state === 'ready', role = inv.role || null;
+    content.innerHTML = heading(inv) +
+      '<form id="form" novalidate><label class="field" for="name">' + esc(tr('nameLabel')) + '</label>' +
+      '<input type="text" id="name" maxlength="40" autocomplete="nickname" placeholder="' + esc(tr('namePlaceholder')) + '" value="' + esc(inv.name || '') + '">' +
+      '<fieldset><legend>' + esc(tr('roleLabel')) + ' <span>' + esc(tr('optional')) + '</span></legend><div class="roles">' +
+      [['composer', 'roleComposer', 'music'], ['studio', 'roleStudio', 'gamepad-2']].map(([v, k, i]) =>
+        '<button type="button" data-role="' + v + '" aria-pressed="' + (role === v) + '"><i class="lp-i lp-i-' + i + '" aria-hidden="true"></i>' + esc(tr(k)) + '</button>').join('') +
+      '</div></fieldset><button class="btn primary" type="submit" id="go">' + esc(tr('join')) + '</button><p class="msg" id="msg" role="status"></p></form>';
+    const roles = content.querySelectorAll('[data-role]');
+    roles.forEach(b => b.onclick = () => {
+      role = role === b.dataset.role ? null : b.dataset.role;
+      roles.forEach(o => o.setAttribute('aria-pressed', String(o.dataset.role === role)));
+    });
+    document.getElementById('form').onsubmit = async e => {
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      if (!name || name.includes('@')) return say(tr(name ? 'errAt' : 'errName'));
+      const go = document.getElementById('go');
+      go.disabled = true; say(tr('joining'));
+      const fail = () => { go.disabled = false; say(tr('errGeneric')); };
+      try {
+        if (!signedIn) {
+          const link = await call('join');
+          if (!link.session) return link.error === 'refused' ? start() : fail();
+          const { error } = await client.auth.setSession(link.session);
+          if (error) return fail();
+          signedIn = true;
+        }
+        const who = await client.rpc('set_my_identity', { p_name: name, p_role: role });
+        if (who.error) return fail();
+        const res = await client.rpc('respond_project_invitation', { p_member_id: inv.memberId, p_accept: true });
+        if (res.error || !res.data) return fail();
+        await prepareAccount(role, res.data, inv.projectTitle);
+        location.replace('./projet.html?id=' + encodeURIComponent(res.data) + '&joined=1&lang=' + lang);
+      } catch (err) { fail(); }
+    };
+  }
+  // Retour d'un lien de connexion redemandé : l'invitation est lue avec le compte de la personne.
+  async function fromMember() {
+    const { data } = await client.auth.getSession();
+    if (!data.session) return showDead();
+    const [invites, who] = await Promise.all([client.rpc('my_project_invitations'), client.rpc('get_my_identity')]);
+    const found = (invites.data || []).find(i => i.id === memberParam);
+    if (!found) return showDead();
+    showJoin({ state: 'ready', memberId: found.id, projectTitle: found.projectTitle, inviterName: found.inviterName,
+      name: (who.data && who.data.name) || '', role: who.data && who.data.role });
+  }
+  async function start() {
+    content.innerHTML = '<p>' + esc(tr('loading')) + '</p>';
+    try {
+      if (!token) return memberParam ? await fromMember() : showDead();
+      const inv = await call('open');
+      if (inv.state === 'new' || inv.state === 'ready') return showJoin(inv);
+      if (inv.state === 'known') return showKnown(inv);
+      if (inv.state === 'other') return showOther(inv);
+      if (inv.state === 'dead') return showDead();
+      content.innerHTML = '<p>' + esc(tr('errGeneric')) + '</p>';
+    } catch (e) { content.innerHTML = '<p>' + esc(tr('errGeneric')) + '</p>'; }
+  }
+  start();
+})();
+</script>
+</body>
+</html>

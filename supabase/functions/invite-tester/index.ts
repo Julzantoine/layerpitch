@@ -32,6 +32,7 @@
 // journal du 7 septembre pour le raisonnement complet). Plus nécessaire — Cloudflare Access ne
 // protège désormais plus que admin.html, jamais le parcours compositeur ordinaire.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.0';
+import { brandedMail } from '../_shared/email.ts';
 
 // Autorise uniquement les origines LayerPitch connues plutôt que '*' -- ces fonctions manipulent
 // paiement/facturation/média/admin ; un JWT qui fuit ailleurs ne doit pas pouvoir être rejoué
@@ -55,10 +56,6 @@ function corsHeadersFor(req: Request): Record<string, string> {
 // Échappement HTML minimal -- personalMessage vient directement de la saisie de Jules-Antoine dans
 // le backstage, jamais d'un visiteur non authentifié, mais on ne prend pas le risque d'injecter du
 // HTML non échappé dans un email envoyé sous le nom de LayerPitch.
-function escapeHtml(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-
 // Textes de l'invitation (4 novembre) : FR ou EN selon le sélecteur « Langue » du formulaire admin
 // (avant : toujours en français), bouton au bleu LayerPitch (avant : orange), texte par défaut qui
 // annonce le menu « Tutoriel ». Le message personnalisé, s'il y en a un, remplace le texte par défaut.
@@ -88,26 +85,12 @@ async function sendInviteEmail(email: string, actionLink: string, personalMessag
     return { ok: false, error: 'Secrets Resend non configurés côté Supabase (RESEND_API_KEY / RESEND_FROM_ADDRESS).' };
   }
   const copy = INVITE_COPY[lang] || INVITE_COPY.fr;
-  const messageHtml = personalMessage
-    ? `<p>${escapeHtml(personalMessage).replace(/\n/g, '<br>')}</p>`
-    : `<p>${escapeHtml(copy.intro)}</p><p>${escapeHtml(copy.tutorial)}</p>`;
-  const html = `
-    <div style="font-family:sans-serif;color:#262521;max-width:480px;">
-      <h2 style="font-family:sans-serif;">${escapeHtml(copy.heading)}</h2>
-      ${messageHtml}
-      <p><a href="${actionLink}" style="display:inline-block;padding:10px 24px;background:#2f80c0;color:#fff;text-decoration:none;border-radius:4px;">${escapeHtml(copy.button)}</a></p>
-      <p style="font-size:12px;color:#6f6b62;">${escapeHtml(copy.fallback)}<br>${actionLink}</p>
-    </div>`;
-  // Version texte brut (20 septembre) : un email HTML seul, sans alternative texte, est un signal
-  // spam classique -- un testeur (Fastmail) a vu son invitation classée en spam.
-  const text = [
-    copy.heading,
-    '',
-    personalMessage || (copy.intro + '\n\n' + copy.tutorial),
-    '',
-    copy.button + (lang === 'en' ? ':' : ' :'),
-    actionLink,
-  ].join('\n');
+  // Habillage commun (lot 6, 17/12) : cette fonction n'est appelée que par l'admin. Une seule langue, choisie au formulaire.
+  const one = (t: string) => ({ fr: t, en: t });
+  const mail = brandedMail({
+    title: one(copy.heading), body: (personalMessage ? [personalMessage] : [copy.intro, copy.tutorial]).map(one),
+    button: one(copy.button), link: actionLink,
+  });
   try {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -116,8 +99,8 @@ async function sendInviteEmail(email: string, actionLink: string, personalMessag
         from: fromAddress,
         to: email,
         subject: copy.subject,
-        html,
-        text,
+        html: mail.html,
+        text: mail.text,
         // Réponses des testeurs vers la boîte contact, pas vers l'adresse d'envoi (20 septembre).
         reply_to: 'contact@layerpitch.com',
       }),

@@ -11,6 +11,7 @@
 // NON TESTÉE EN RÉEL au 29/09 : à déployer (supabase functions deploy invite-album-contributor) puis essayer sur une
 // adresse de test ; l'URL de retour doit figurer dans les URLs autorisées de Supabase Auth.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.0';
+import { branded, brandedMail, type Mail } from '../_shared/email.ts';
 
 const ALLOWED_ORIGINS = new Set([
   'https://beta.layerpitch.com',
@@ -29,7 +30,7 @@ function escapeHtml(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-async function sendEmail(to: string, albumTitle: string, studioName: string, link: string) {
+async function sendEmail(to: string, albumTitle: string, studioName: string, link: string, mail?: Mail) {
   const apiKey = Deno.env.get('RESEND_API_KEY');
   const fromAddress = Deno.env.get('RESEND_FROM_ADDRESS');
   if (!apiKey || !fromAddress) return { ok: false, error: 'Secrets Resend non configurés (RESEND_API_KEY / RESEND_FROM_ADDRESS).' };
@@ -47,7 +48,7 @@ async function sendEmail(to: string, albumTitle: string, studioName: string, lin
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: fromAddress, to, subject: `Invitation sur « ${albumTitle} » — LayerPitch`, html, text }),
+      body: JSON.stringify({ from: fromAddress, to, subject: `Invitation sur « ${albumTitle} » — LayerPitch`, html, text, ...(mail || {}) }),
     });
     if (!res.ok) return { ok: false, error: `Resend a refusé l'envoi (${res.status})` };
     return { ok: true };
@@ -86,7 +87,18 @@ Deno.serve(async (req) => {
     const actionLink = link.data?.properties?.action_link;
     if (link.error || !actionLink) return json({ error: 'Lien d\'invitation impossible : ' + (link.error?.message || 'réponse vide') }, 400);
 
-    const sent = await sendEmail(contributor.email, album?.title || 'album', studio?.display_name || (await adminClient.from('profiles').select('display_name').eq('id', callerData.user.id).maybeSingle()).data?.display_name || 'Un studio', actionLink);
+    const inviter = studio?.display_name || (await adminClient.from('profiles').select('display_name').eq('id', callerData.user.id).maybeSingle()).data?.display_name || 'Un studio';
+    const title = album?.title || 'album';
+    const mail = (await branded(adminClient, callerData.user.id))
+      ? brandedMail({
+        title: { fr: `${inviter} t'invite sur « ${title} »`, en: `${inviter} invites you to “${title}”` },
+        body: [{ fr: 'Tu y ajoutes tes morceaux et tu fixes leur version officielle. L\'album reste celui du studio, qui le met en vente. Tu peux le quitter à tout moment : tes morceaux en sortent alors.', en: 'You add your tracks and set their official version. The album remains the studio\'s, which sells it. You can leave at any time: your tracks are then removed.' }],
+        button: { fr: 'Voir et répondre', en: 'View and answer' }, link: actionLink,
+        note: { fr: 'Les accords entre le studio et toi (droits, rémunération) se règlent entre vous ; LayerPitch n\'intervient pas.', en: 'Agreements between the studio and you (rights, payment) are between you; LayerPitch is not involved.' },
+        why: { fr: `Tu reçois cet e-mail parce que ${inviter} a saisi ton adresse sur LayerPitch. Si tu n'attendais rien, ignore-le.`, en: `You're receiving this because ${inviter} entered your address on LayerPitch. If you weren't expecting it, just ignore it.` },
+      })
+      : undefined;
+    const sent = await sendEmail(contributor.email, title, inviter, actionLink, mail);
     if (!sent.ok) return json({ error: 'Invitation prête, mais l\'e-mail n\'est pas parti : ' + sent.error }, 502); // jamais de lien renvoyé (12/12) : pour un compte existant, c'est un lien de connexion à ce compte
     return json({ ok: true });
   } catch (e) {

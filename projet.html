@@ -939,6 +939,8 @@ async function load() {
   S.isGuest = !p.data.isDemo && !TUTO && !!meRow && meRow.source === 'guest'; // invité seulement (ni créateur, ni équipe d'un studio)
   S.needsWelcome = false;
   if (S.isGuest) { const pr = await LayerPitchAuth.getMyProfile(); S.needsWelcome = !pr.error && !!pr.profile && !pr.profile.onboardingCompleted; }
+  // Arrivée depuis « Rejoindre le projet » (lot 6, 17/12) : la question vient d'être posée, pas de second bandeau cette fois-ci.
+  if (new URLSearchParams(location.search).has('joined')) S.needsWelcome = false;
   if (window.LayerPitchShell) window.LayerPitchShell.update({ crumbs: [{ label: shellTr('item_projects'), href: 'projets.html' }, { label: p.data.title }] });
   document.title = SOLO_MAP ? tr('map_title') + ' · ' + S.project.title : tr('pageTitleProject', { title: S.project.title });
   const [c, composer] = await Promise.all([PJ.content(projectId), LayerPitchAuth.getMyComposerId()]);
@@ -1093,6 +1095,9 @@ async function loadUiLevel() {
   if (!DEMO && !TUTO && window.LayerPitchStudio && window.LayerPitchStudio.myFeatureFlags) {
     try {
       const f = await window.LayerPitchStudio.myFeatureFlags();
+      // Lot 6 (17/12, feu vert invite_window) : plusieurs adresses à la fois dans l'onglet Membres (ex-« Inviter des personnes »).
+      S.inviteMulti = !!(f.flags && f.flags.invite_window);
+      if (S.inviteMulti && S.tab === 'members' && $('invEmail')) renderMembers($('invEmail').closest('.card').parentElement);
       if (f.flags && f.flags.simple_advanced_ui) {
         let prefs = {}; try { prefs = JSON.parse(localStorage.getItem(UI_PREFS_LOCAL) || '{}') || {}; } catch (e) { /* stockage indisponible */ }
         const { data } = await window.LayerPitchSupabaseClient.getClient().from('profiles').select('home_prefs').maybeSingle();
@@ -3403,16 +3408,27 @@ function renderMembers(panel) {
         ${m.id && admin && m.status === 'invited' ? `<button class="btn" type="button" data-act="resend">${esc(tr('resend'))}</button>` : ''}
         ${m.id && (admin || m.me) ? `<button class="btn danger" type="button" data-act="remove">${esc(tr(m.me ? 'leave' : 'remove'))}</button>` : ''}
         ${m.source === 'former_owner' && (admin || m.me) ? `<button class="btn danger" type="button" data-former-owner>${esc(tr(m.me ? 'leave' : 'remove'))}</button>` : ''}</div>`).join('')}
-    ${admin ? `<label>${esc(tr('inviteLabel'))}</label><div class="bar"><input type="email" id="invEmail" placeholder="${esc(tr('emailPlaceholder'))}" style="flex:1 1 220px"><button class="btn primary" id="invBtn" type="button">${esc(tr('invite'))}</button></div>
+    ${admin ? `<label>${esc(tr(S.inviteMulti ? 'inviteLabelMany' : 'inviteLabel'))}</label><div class="bar"><input type="${S.inviteMulti ? 'text' : 'email'}" id="invEmail" placeholder="${esc(tr(S.inviteMulti ? 'inviteManyPlaceholder' : 'emailPlaceholder'))}" style="flex:1 1 220px"><button class="btn primary" id="invBtn" type="button">${esc(tr('invite'))}</button></div>
       <p class="hint" style="margin-top:6px">${esc(tr('inviteFreeHint'))}</p>` : ''}
     <div class="msg" id="memMsg"></div></div><div id="transferBox"></div>`;
   renderTransfer();
   if ($('invBtn')) $('invBtn').onclick = async () => {
-    const email = $('invEmail').value.trim(); if (!email) return;
-    const r = await PJ.invite(projectId, email, redirect);
-    if (r.error) return say('memMsg', tr('errorPrefix', { message: r.error }));
-    say('memMsg', r.emailError ? tr('inviteNoEmail', { error: r.emailError }) : tr('inviteSent'), !r.emailError);
-    const g = await PJ.get(projectId); if (!g.error) { S.project = g.data; setTimeout(() => renderMembers(panel), 1200); }
+    const typed = $('invEmail').value.trim(); if (!typed) return;
+    const emails = S.inviteMulti ? [...new Set(typed.split(/[\s,;]+/).filter(Boolean).map(e => e.toLowerCase()))] : [typed];
+    if (emails.length === 1) {
+      const r = await PJ.invite(projectId, emails[0], redirect);
+      if (r.error) return say('memMsg', tr('errorPrefix', { message: r.error }));
+      say('memMsg', r.emailError ? tr('inviteNoEmail', { error: r.emailError }) : tr('inviteSent'), !r.emailError);
+    } else {
+      $('invBtn').disabled = true;
+      const failed = [];
+      for (const email of emails) {
+        const r = await PJ.invite(projectId, email, redirect);
+        if (r.error || r.emailError) failed.push(email + ' : ' + (r.error || r.emailError));
+      }
+      say('memMsg', failed.length ? tr('errorPrefix', { message: failed.join(' · ') }) : tr('inviteSentMany', { n: emails.length }), !failed.length);
+    }
+    const g = await PJ.get(projectId); if (!g.error) { S.project = g.data; setTimeout(() => renderMembers(panel), emails.length > 1 ? 4000 : 1200); }
   };
   // Ancien propriétaire (Projet transféré à un studio, 12/12) : retiré par un admin du studio, ou part de lui-même. Le serveur vérifie.
   const fo = panel.querySelector('[data-former-owner]');

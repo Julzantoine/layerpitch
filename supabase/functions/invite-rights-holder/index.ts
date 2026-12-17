@@ -12,6 +12,7 @@
 // NON TESTÉE EN RÉEL au 28/09 : à déployer (supabase functions deploy invite-rights-holder) puis essayer sur une
 // adresse de test ; l'URL de retour doit figurer dans les URLs autorisées de Supabase Auth.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.0';
+import { branded, brandedMail, type Mail } from '../_shared/email.ts';
 
 const ALLOWED_ORIGINS = new Set([
   'https://beta.layerpitch.com',
@@ -31,7 +32,7 @@ function escapeHtml(s: string): string {
 }
 const pct = (bps: number) => (bps / 100).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' %';
 
-async function sendEmail(to: string, albumTitle: string, sellerName: string, shareBps: number, link: string) {
+async function sendEmail(to: string, albumTitle: string, sellerName: string, shareBps: number, link: string, mail?: Mail) {
   const apiKey = Deno.env.get('RESEND_API_KEY');
   const fromAddress = Deno.env.get('RESEND_FROM_ADDRESS');
   if (!apiKey || !fromAddress) return { ok: false, error: 'Secrets Resend non configurés (RESEND_API_KEY / RESEND_FROM_ADDRESS).' };
@@ -49,7 +50,7 @@ async function sendEmail(to: string, albumTitle: string, sellerName: string, sha
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: fromAddress, to, subject: `Co-ayant droit de « ${albumTitle} » — LayerPitch`, html, text }),
+      body: JSON.stringify({ from: fromAddress, to, subject: `Co-ayant droit de « ${albumTitle} » — LayerPitch`, html, text, ...(mail || {}) }),
     });
     if (!res.ok) return { ok: false, error: `Resend a refusé l'envoi (${res.status})` };
     return { ok: true };
@@ -87,7 +88,20 @@ Deno.serve(async (req) => {
     const actionLink = link.data?.properties?.action_link;
     if (link.error || !actionLink) return json({ error: 'Lien d\'invitation impossible : ' + (link.error?.message || 'réponse vide') }, 400);
 
-    const sent = await sendEmail(holder.email, album?.title || 'album', (await adminClient.from('profiles').select('display_name').eq('id', callerData.user.id).maybeSingle()).data?.display_name || 'Un vendeur', holder.shareBps, actionLink);
+    const seller = (await adminClient.from('profiles').select('display_name').eq('id', callerData.user.id).maybeSingle()).data?.display_name || 'Un vendeur';
+    const title = album?.title || 'album';
+    const mail = (await branded(adminClient, callerData.user.id))
+      ? brandedMail({
+        title: { fr: `${seller} te déclare co-ayant droit de « ${title} »`, en: `${seller} lists you as a co-rights holder of “${title}”` },
+        body: [
+          { fr: `Ta part : ${pct(holder.shareBps)} de chaque vente. Tant que tu n'as pas accepté ou refusé, l'album ne peut pas être vendu avec partage automatique. Si tu acceptes, ta part te sera versée à chaque vente (versement Stripe à activer).`, en: `Your share: ${holder.shareBps / 100}% of each sale. Until you accept or decline, the album can't be sold with automatic sharing. If you accept, your share is paid to you on each sale (Stripe payouts to be enabled).` },
+        ],
+        button: { fr: 'Voir et répondre', en: 'View and answer' }, link: actionLink,
+        note: { fr: 'La répartition se négocie entre ayants droit ; LayerPitch ne peut être tenu responsable d\'une erreur dans la répartition déclarée.', en: 'The split is negotiated between rights holders; LayerPitch can\'t be held liable for an error in the declared split.' },
+        why: { fr: `Tu reçois cet e-mail parce que ${seller} a saisi ton adresse sur LayerPitch. Si tu n'attendais rien, ignore-le.`, en: `You're receiving this because ${seller} entered your address on LayerPitch. If you weren't expecting it, just ignore it.` },
+      })
+      : undefined;
+    const sent = await sendEmail(holder.email, title, seller, holder.shareBps, actionLink, mail);
     if (!sent.ok) return json({ error: 'Invitation prête, mais l\'e-mail n\'est pas parti : ' + sent.error }, 502); // jamais de lien renvoyé (12/12) : pour un compte existant, c'est un lien de connexion à ce compte
     return json({ ok: true });
   } catch (e) {

@@ -13,6 +13,7 @@
 // E-mails bilingues (11/12) : on ne connaît pas la langue d'une personne invitée (souvent sans compte) ; chaque e-mail porte
 // le texte en français puis en anglais, un seul bouton. Couleurs de la charte (bleu), plus d'orange.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.0';
+import { branded, brandedMail, type Mail } from '../_shared/email.ts';
 
 const ALLOWED_ORIGINS = new Set([
   'https://beta.layerpitch.com',
@@ -50,6 +51,31 @@ async function send(to: string, subject: Txt, intro: Txt, button: Txt, link: str
   return res && res.ok ? { ok: true } : { ok: false, error: 'L\'e-mail n\'est pas parti.' };
 }
 
+// Envoi d'un e-mail habillé (lot 6, 17/12 ; feu vert « invite_window »).
+async function sendMail(to: string, mail: Mail) {
+  const apiKey = Deno.env.get('RESEND_API_KEY');
+  const fromAddress = Deno.env.get('RESEND_FROM_ADDRESS');
+  if (!apiKey || !fromAddress) return { ok: false, error: 'Secrets Resend non configurés.' };
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from: fromAddress, to, ...mail }),
+  }).catch(() => null);
+  return res && res.ok ? { ok: true } : { ok: false, error: 'L\'e-mail n\'est pas parti.' };
+}
+// Lien d'invitation de 14 jours : 32 octets au hasard ; seule son empreinte est gardée. Un renvoi remplace l'ancien lien.
+// Le lien est après « # » : le navigateur ne l'envoie à aucun serveur.
+// deno-lint-ignore no-explicit-any
+async function inviteLink(adminClient: any, memberId: string): Promise<string | null> {
+  const token = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token)))].map(b => b.toString(16).padStart(2, '0')).join('');
+  const { data, error } = await adminClient.from('project_members')
+    .update({ invite_token_hash: hash, invite_expires_at: new Date(Date.now() + 14 * 864e5).toISOString() })
+    .eq('id', memberId).eq('status', 'invited').select('id');
+  if (error || !data?.length) { console.error('project-notify: lien', error); return null; }
+  return `https://beta.layerpitch.com/rejoindre.html#i=${token}`;
+}
+
 type RecapNotice = { id: number; authorName: string | null; excerpt: string | null; atSeconds: number | null; atPart: string | null; onYourTrack: boolean };
 type Recap = { profileId: string; lang: string | null; projectId: string; projectTitle: string | null; notices: RecapNotice[] };
 function composeRecap(r: Recap) {
@@ -70,7 +96,7 @@ function composeRecap(r: Recap) {
     <p><a href="${link}" style="display:inline-block;padding:10px 24px;background:#2f80c0;color:#fff;text-decoration:none;border-radius:6px;">${esc(button)}</a></p>
     <p style="font-size:12px;color:#667">${esc(tip)}</p></div>`;
   const text = [intro, '', ...lines.map(l => '- ' + l), '', button + ' : ' + link].join('\n');
-  return { subject, html, text };
+  return { subject, html, text, lines };
 }
 
 // Envoie les récapitulatifs dus (appelé par la tâche programmée). Un e-mail par destinataire et par Projet.
@@ -86,7 +112,18 @@ async function sendDueRecaps(adminClient: any) {
     const { data: who } = await adminClient.auth.admin.getUserById(r.profileId);
     const to = who?.user?.email;
     if (!to || !apiKey || !fromAddress) { await release(); continue; }
-    const mail = composeRecap(r);
+    const plain = composeRecap(r);
+    let mail: Mail = { subject: plain.subject, html: plain.html, text: plain.text };
+    if (await branded(adminClient, r.profileId)) {
+      const en = r.lang === 'en', same = (t: string) => ({ fr: t, en: t });
+      mail = brandedMail({
+        title: same(mail.subject),
+        body: [same(composeRecap(r).lines.join('\n\n'))],
+        button: same(en ? 'Open the Project' : 'Ouvrir le Projet'),
+        link: `https://beta.layerpitch.com/projet.html?id=${encodeURIComponent(r.projectId)}`,
+        note: same(en ? 'On a track, “▶” replays it exactly as the author heard it.' : 'Sur un morceau, « ▶ » le rejoue tel que l’auteur l’entendait.'),
+      });
+    }
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
@@ -129,6 +166,19 @@ Deno.serve(async (req) => {
       if (!memberRow || memberRow.status !== 'invited') return json({ error: 'Invitation introuvable.' }, 404);
       const { data: project, error } = await callerClient.rpc('get_project', { p_project_id: memberRow.project_id });
       if (error || !project || project.role !== 'admin') return json({ error: 'Seul l\'administrateur du Projet invite.' }, 403);
+      if (await branded(adminClient, callerData.user.id)) {
+        // Aucun compte créé à l'envoi : il le sera au clic sur « Rejoindre le projet ».
+        const link14 = await inviteLink(adminClient, memberRow.id);
+        if (!link14) return json({ error: 'Lien d\'invitation impossible.' }, 500);
+        const sent14 = await sendMail(memberRow.email, brandedMail({
+          title: { fr: `${me.fr} t'invite sur ${project.title}`, en: `${me.en} invites you to ${project.title}` },
+          body: [{ fr: 'Un espace de travail partagé pour la musique du jeu : références, vidéos annotées, discussion. C\'est gratuit pour toi.', en: 'A shared workspace for the game\'s music: references, annotated videos, discussion. It\'s free for you.' }],
+          button: { fr: 'Rejoindre le projet', en: 'Join the project' }, link: link14,
+          note: { fr: 'Ce lien est personnel et valable 14 jours. Ne le transfère pas.', en: 'This link is personal and valid for 14 days. Please don\'t forward it.' },
+          why: { fr: `Tu reçois cet e-mail parce que ${me.fr} a saisi ton adresse sur LayerPitch. Si tu n'attendais rien, ignore-le.`, en: `You're receiving this because ${me.en} entered your address on LayerPitch. If you weren't expecting it, just ignore it.` },
+        }));
+        return sent14.ok ? json({ ok: true }) : json({ error: sent14.error }, 502);
+      }
       const target = safeUrl(body.redirectTo, 'https://beta.layerpitch.com/invitation.html');
       let link = await adminClient.auth.admin.generateLink({ type: 'invite', email: memberRow.email, options: { redirectTo: target } });
       if (link.error) link = await adminClient.auth.admin.generateLink({ type: 'magiclink', email: memberRow.email, options: { redirectTo: target } });
@@ -153,6 +203,15 @@ Deno.serve(async (req) => {
       const where = a.at_seconds != null ? ` (à ${clock(Number(a.at_seconds))})` : '';
       const link = safeUrl(body.projectUrl, `https://beta.layerpitch.com/projet.html?id=${a.project_id}`);
       const note = String(a.body).slice(0, 400);
+      if (await branded(adminClient, callerData.user.id)) {
+        const title = project?.title || 'LayerPitch';
+        const sentN = await sendMail(to, brandedMail({
+          title: { fr: `${me.fr} t'a laissé une note sur ${title}`, en: `${me.en} left you a note on ${title}` },
+          body: [{ fr: `« ${note} »${where}`, en: `“${note}”${where.replace('à ', 'at ')}` }],
+          button: { fr: 'Ouvrir le Projet', en: 'Open the Project' }, link,
+        }));
+        return sentN.ok ? json({ ok: true }) : json({ error: sentN.error }, 502);
+      }
       const sent = await send(to,
         { fr: `Une note pour toi dans « ${project?.title || 'ton Projet'} »`, en: `A note for you in “${project?.title || 'your Project'}”` },
         { fr: `${me.fr} t'a laissé une note${where} :\n« ${note} »`, en: `${me.en} left you a note${where.replace('à ', 'at ')}:\n“${note}”` },
