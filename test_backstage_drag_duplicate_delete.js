@@ -51,7 +51,7 @@ const path = require('path');
     return reordering;
   }
   const slotItem = si => q(`#libraryContainer .seq-master-item[data-action="select-seq-slot"][data-si="${si}"]`);
-  const labels = () => ev('library[0].segmentSlots.map(s => s.label).join("|")');
+  const labels = () => ev('library.find(t => t.id === "trk").segmentSlots.map(s => s.label).join("|")');
 
   ev("currentUserIsAdmin = true; myFlags = new Proxy({}, { get: () => true }); myEntitlements = new Proxy({}, { get: () => ({ allowed: true, level: 'saved', amount: null }) });"); // Alt + glisser et touche Supprimer : réservés à l'admin (voir fin du test)
   click(q('.nav-item[data-tab="library"]')); // la touche Supprimer n'agit que dans l'onglet affiché
@@ -118,12 +118,12 @@ const path = require('path');
 
   // ---- Sections du vertical-random : Alt + glisser ----
   click(doc.getElementById('btnAddLibraryTrack'));
-  setValue(q('#libraryContainer select[data-field="mode"][data-ti="1"]'), 'vertical-random');
-  ev(`library[1].sections = [{ id: 'secA', label: 'Calme', pools: [] }, { id: 'secB', label: 'Combat', pools: [] }]; renderLibrary();`);
-  const secItem = i => q(`#libraryContainer .seq-master-item[data-ti="1"][data-si="${i}"]`);
+  setValue(q('#libraryContainer select[data-field="mode"][data-ti="0"]'), 'vertical-random');
+  ev(`library[0].sections = [{ id: 'secA', label: 'Calme', pools: [] }, { id: 'secB', label: 'Combat', pools: [] }]; renderLibrary();`);
+  const secItem = i => q(`#libraryContainer .seq-master-item[data-ti="0"][data-si="${i}"]`);
   check('sections : poignées présentes', !!(secItem(0) && secItem(0).querySelector('.block-drag-handle')));
   dragItem(secItem(0), secItem(1), true);
-  check('sections : Alt + glisser copie "Calme" après "Combat"', ev('library[1].sections.map(s => s.label).join("|")') === 'Calme|Combat|Calme (copie)');
+  check('sections : Alt + glisser copie "Calme" après "Combat"', ev('library[0].sections.map(s => s.label).join("|")') === 'Calme|Combat|Calme (copie)');
 
   // ---- Blocs de contenu d'un AdReel : Alt + glisser copie un bloc texte, jamais un bloc unique (Header) ----
   click(q('.nav-item[data-tab="content"]'));
@@ -168,7 +168,7 @@ const path = require('path');
   check('aucun glisser de bloc resté en cours', ev('draggedBlockId') === null);
 
   // ---- Hors admin : Alt + glisser déplace, la touche Supprimer ne fait rien ----
-  ev("currentUserIsAdmin = false; myFlags = {}; myEntitlements = {};"); click(q('.nav-item[data-tab="library"]')); ev('manageLibrarySelectedId = library[0].id; renderLibrary()');
+  ev("currentUserIsAdmin = false; myFlags = {}; myEntitlements = {};"); click(q('.nav-item[data-tab="library"]')); ev('manageLibrarySelectedId = library.find(t => t.id === "trk").id; renderLibrary()');
   click(slotItem(0));
   dragItem(slotItem(0), slotItem(1), true);
   check('non-admin : Alt + glisser déplace sans copier', labels() === 'C|A');

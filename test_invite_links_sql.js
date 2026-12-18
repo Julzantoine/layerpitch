@@ -34,6 +34,21 @@
   const g = await q(`select has_function_privilege('anon', 'public.invite_link_lookup(text)', 'execute') as a, has_function_privilege('authenticated', 'public.invite_link_lookup(text)', 'execute') as b`);
   check('lecture du lien interdite au navigateur', !g[0].a && !g[0].b);
 
+  // Invitation annulée : la ligne disparaît, le lien avec elle.
+  const idC = await invite(p1, 'annule@x.test', 'h4');
+  check('lien valable avant annulation', !!(await look('h4')));
+  await q(`select set_config('test.uid', $1, false)`, [U(1)]);
+  await q(`update public.feature_flags set released = true where key in ('projects', 'studio_space')`);
+  await q(`select public.remove_project_member($1)`, [idC]);
+  check('invitation annulée : le lien ne fonctionne plus', (await look('h4')) === null);
+  // Limite : 30 nouvelles invitations par heure et par personne, annulées comprises.
+  let refused = null, done = 0;
+  for (let i = 0; i < 32; i++) {
+    try { const m = (await q(`select public.invite_project_member($1, $2) as id`, [p1, `eq${i}@x.test`]))[0].id; done++; if (i % 2) await q(`select public.remove_project_member($1)`, [m]); }
+    catch (e) { refused = e.message; break; }
+  }
+  check('31e invitation de l\'heure refusée, annulées comprises', done === 30 && /Trop d'invitations/.test(refused || ''));
+
   console.log(failures ? `\n${failures} échec(s)` : '\nTout est bon.');
   process.exit(failures ? 1 : 0);
 })();
