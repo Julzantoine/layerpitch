@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="pageTitle">LayerPitch — Projet</title>
-<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797582980782">
-<link rel="stylesheet" href="layerpitch-guide.css?v=1797582980782">
-<link rel="stylesheet" href="player.css?v=1797582980782">
-<link rel="stylesheet" href="layerpitch-buttons.css?v=1797582980782">
-<link rel="stylesheet" href="layerpitch-icons.css?v=1797582980782">
+<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797592898846">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1797592898846">
+<link rel="stylesheet" href="player.css?v=1797592898846">
+<link rel="stylesheet" href="layerpitch-buttons.css?v=1797592898846">
+<link rel="stylesheet" href="layerpitch-icons.css?v=1797592898846">
 <style>
   :root {
     --bg: #f5f6f8; --bg-card: #ffffff; --border: #e2e2e6;
@@ -255,9 +255,16 @@
   .drop-tile input[type="url"] { flex: 1 1 160px; min-width: 0; }
   .drop-plus { width: 34px; height: 34px; opacity: .5; }
   .item.drop-tile.tile3 { flex-direction: row; align-items: stretch; gap: 14px; min-height: 0; padding: 16px; }
-  .tile3-cell { flex: 1 1 0; min-width: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; }
+  .tile3-cell { flex: 1 1 0; min-width: 160px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; }
   .tile3-cell + .tile3-cell { border-left: 1px solid var(--border); padding-left: 14px; }
-  @media (max-width: 720px) { .item.drop-tile.tile3 { flex-direction: column; } .tile3-cell + .tile3-cell { border-left: 0; padding-left: 0; border-top: 1px solid var(--border); padding-top: 12px; } }
+  .tile3-cell { overflow-wrap: anywhere; }
+  .tile3-cell .bar { flex-wrap: wrap; }
+  .tile3-cell input[type="url"] { width: 100%; min-width: 0; }
+  .mood-grid .item.drop-tile.tile3 { grid-column: 1 / -1; } /* la tuile à trois zones prend toute la ligne de la grille (sinon ses zones débordent et sont rognées) */
+  .mood-grid { container-type: inline-size; }
+  /* empilée dès que la place manque : largeur de la grille (conteneur), pas celle de l'écran (la barre latérale et le tchat en prennent une part) */
+  @container (max-width: 640px) { .item.drop-tile.tile3 { flex-direction: column; } .tile3-cell { min-width: 0; } .tile3-cell + .tile3-cell { border-left: 0; padding-left: 0; border-top: 1px solid var(--border); padding-top: 12px; } }
+  @media (max-width: 720px) { .item.drop-tile.tile3 { flex-direction: column; } .tile3-cell { min-width: 0; } .tile3-cell + .tile3-cell { border-left: 0; padding-left: 0; border-top: 1px solid var(--border); padding-top: 12px; } }
   .tile-fold:not([open]) > summary { display: none; }
   .tile-fold:not([open]) { margin: 0 !important; }
   .board-head.quiet { display: none; }
@@ -412,43 +419,43 @@ body.lp-ui-simple [data-adv] { display: none !important; }
 .lp-adv-hint { margin: 12px 0 4px; font-size: 11px; opacity: .75; }
 .lp-adv-hint .lp-adv-show { background: none; border: 0; padding: 0; margin-left: 4px; font: inherit; color: #2f80c0; cursor: pointer; text-decoration: underline; }
 </style>
-<link rel="stylesheet" href="layerpitch-logo.css?v=1797582980782">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1797592898846">
 </head>
 <body>
 <div class="page">
   <div id="content"></div>
 </div>
-<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797582980782" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="vendor/lib/supabase-js@2.119.0.js?v=1797582980782" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script src="layerpitch-i18n.js?v=1797582980782"></script>
-<script src="layerpitch-notify.js?v=1797582980782"></script>
-<script src="player.js?v=1797582980782"></script>
-<script src="layerpitch-review-state.js?v=1797582980782"></script>
-<script src="api/supabase-client.js?v=1797582980782"></script>
-<script src="api/auth.js?v=1797582980782"></script>
-<script src="layerpitch-people.js?v=1797582980782"></script>
-<script src="layerpitch-appearance.js?v=1797582980782"></script>
-<script src="layerpitch-font-picker.js?v=1797582980782"></script>
-<script src="layerpitch-help.js?v=1797582980782"></script>
-<script src="layerpitch-help-engine.js?v=1797582980782"></script>
-<script src="layerpitch-shell.js?v=1797582980782"></script>
-<script src="api/tracks.js?v=1797582980782"></script>
-<script src="api/packs.js?v=1797582980782"></script>
-<script src="api/albums.js?v=1797582980782"></script>
-<script src="api/studio.js?v=1797582980782"></script>
-<script src="api/adreels.js?v=1797582980782"></script>
-<script src="api/demo-client.js?v=1797582980782"></script>
-<script src="api/demo-projects.js?v=1797582980782"></script>
-<script src="layerpitch-tuto.js?v=1797582980782"></script>
-<script src="layerpitch-guide.js?v=1797582980782"></script>
-<script src="layerpitch-lesson-previews.js?v=1797582980782"></script>
-<script src="projet-lecons.js?v=1797582980782"></script>
-<script src="projet-demo-en.js?v=1797582980782"></script>
-<script src="layerpitch-video-versions.js?v=1797582980782"></script>
-<script src="api/projects.js?v=1797582980782"></script>
-<script src="api/sfx.js?v=1797582980782"></script>
-<script src="projet-carte-audio.js?v=1797582980782"></script>
-<script src="projet-carte.js?v=1797582980782"></script>
+<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797592898846" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
+<script src="vendor/lib/supabase-js@2.119.0.js?v=1797592898846" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+<script src="layerpitch-i18n.js?v=1797592898846"></script>
+<script src="layerpitch-notify.js?v=1797592898846"></script>
+<script src="player.js?v=1797592898846"></script>
+<script src="layerpitch-review-state.js?v=1797592898846"></script>
+<script src="api/supabase-client.js?v=1797592898846"></script>
+<script src="api/auth.js?v=1797592898846"></script>
+<script src="layerpitch-people.js?v=1797592898846"></script>
+<script src="layerpitch-appearance.js?v=1797592898846"></script>
+<script src="layerpitch-font-picker.js?v=1797592898846"></script>
+<script src="layerpitch-help.js?v=1797592898846"></script>
+<script src="layerpitch-help-engine.js?v=1797592898846"></script>
+<script src="layerpitch-shell.js?v=1797592898846"></script>
+<script src="api/tracks.js?v=1797592898846"></script>
+<script src="api/packs.js?v=1797592898846"></script>
+<script src="api/albums.js?v=1797592898846"></script>
+<script src="api/studio.js?v=1797592898846"></script>
+<script src="api/adreels.js?v=1797592898846"></script>
+<script src="api/demo-client.js?v=1797592898846"></script>
+<script src="api/demo-projects.js?v=1797592898846"></script>
+<script src="layerpitch-tuto.js?v=1797592898846"></script>
+<script src="layerpitch-guide.js?v=1797592898846"></script>
+<script src="layerpitch-lesson-previews.js?v=1797592898846"></script>
+<script src="projet-lecons.js?v=1797592898846"></script>
+<script src="projet-demo-en.js?v=1797592898846"></script>
+<script src="layerpitch-video-versions.js?v=1797592898846"></script>
+<script src="api/projects.js?v=1797592898846"></script>
+<script src="api/sfx.js?v=1797592898846"></script>
+<script src="projet-carte-audio.js?v=1797592898846"></script>
+<script src="projet-carte.js?v=1797592898846"></script>
 <script>
 const shellTr = k => (window.LayerPitchShell ? window.LayerPitchShell.tr(k) : k); // libellés de la barre commune
 // projet.html — espace de travail d'un Projet (chantier profils et permissions, étape 5, 28/09 ; cadrage du 11/09 et D35-D39).
