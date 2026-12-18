@@ -299,6 +299,11 @@
   .add-fold > summary { cursor: pointer; display: inline-block; list-style: none; border: 1px solid var(--border); border-radius: 999px; padding: 5px 14px; font-size: 13px; color: var(--accent); background: var(--bg-card); }
   .add-fold > summary::-webkit-details-marker { display: none; }
   .add-fold[open] > summary { margin-bottom: 10px; }
+  .snap-fold > summary { cursor: pointer; list-style: none; }
+  .snap-fold > summary::-webkit-details-marker { display: none; }
+  .snap-fold > summary::after { content: ' ▾'; color: var(--accent); }
+  .snap-fold[open] > summary { margin-bottom: 8px; }
+  .snap-fold[open] > summary::after { content: ' ▴'; }
   /* Montages vidéo : un lecteur par ligne, grand (retour Joris : « au moins à cette taille »). */
   .grid.grid-wide { grid-template-columns: minmax(0, 1fr); max-width: 880px; }
   .grid.grid-wide .item { padding: 16px; gap: 10px; }
@@ -2526,15 +2531,15 @@ async function renderBoard(panel) {
       <div class="msg" id="boardMsg"></div>
     </div>
     <div class="grid mood-grid" id="grid">${lot7 ? dropTileHtml() : ''}${pins.length || (lot7 && !allPins.length) ? '' : `<div class="empty"${lot7 ? '' : ' style="grid-column:1/-1"'}>${esc(tr(allPins.length ? 'filterNone' : 'boardEmpty'))}</div>`}</div>
-    ${sec ? '' : `<div class="card" style="margin-top:14px">
-      <h2>${esc(tr('versionsTitle'))}</h2>
+    ${sec ? '' : `<details class="card snap-fold" id="snapFold" style="margin-top:14px"${S.snapOpen || TUTO || DEMO ? ' open' : ''}>
+      <summary><h2 style="display:inline">${esc(tr('versionsTitle'))}</h2></summary>
       <p class="hint">${esc(tr('versionsIntro'))}</p>
       <div class="bar"><input type="text" id="snapLabel" placeholder="${esc(tr('snapPlaceholder'))}" style="flex:1 1 220px"><button class="btn" data-help="projet_snapBtn" id="snapBtn" type="button">${esc(tr('snapBtn'))}</button></div>
       <div class="bar" style="margin-top:8px"><label for="autoSnap" style="margin:0">${esc(tr('autoSnapLabel'))}</label>
         <select id="autoSnap" data-help="projet_autoSnap" style="max-width:200px" ${S.project.role === 'admin' ? '' : 'disabled'}>${['off', 'daily', 'weekly'].map(m => `<option value="${m}"${(S.content.autoSnapshot || 'weekly') === m ? ' selected' : ''}>${esc(tr('autoSnap_' + m))}</option>`).join('')}</select>
         <span class="meta">${esc(tr('autoSnapHint'))}</span></div>
       <div id="snapList" class="scroll-list" style="margin-top:8px"></div><div class="msg" id="snapMsg"></div>
-    </div>`}`;
+    </details>`}`;
   const renderAddForm = () => {
     const kind = $('addKind').value;
     const f = $('addForm');
@@ -2569,6 +2574,7 @@ async function renderBoard(panel) {
     });
   }
   if (sec) return;
+  $('snapFold').addEventListener('toggle', e => { S.snapOpen = e.target.open; });
   $('autoSnap').onchange = async e => {
     const r = await PJ.setAutoSnapshot(projectId, e.target.value);
     if (r.error) return say('snapMsg', tr('errorPrefix', { message: r.error }));
