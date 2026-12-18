@@ -1,4 +1,4 @@
-// Description d'un objet épinglé (lot 7, migration 20261218020000) : seul son auteur la modifie, le titre reste ouvert aux membres,
+// Description d'un objet épinglé (lot 7, migration 20261218020000) : tout membre la modifie (migration 20261218130000, qui remplace la règle « auteur seul »),
 // my_project_asset_ids rend les objets que j'ai ajoutés. Base jetable PGlite.
 (async () => {
   process.on('unhandledRejection', e => { console.log('FAIL - erreur inattendue : ' + (e && e.message)); process.exit(1); });
@@ -29,10 +29,10 @@
   check('my_project_asset_ids rend mes objets', (await one(`select public.my_project_asset_ids($1) as r`, [p])).r.includes(note));
   await as(2);
   check('un autre membre ne les voit pas dans sa liste', !(await one(`select public.my_project_asset_ids($1) as r`, [p])).r.includes(note));
-  let err = null; try { await q(`select public.update_project_asset($1, '{"body":"piratée"}'::jsonb)`, [note]); } catch (e) { err = e; }
-  check('un autre membre ne modifie pas la description', !!err && /auteur/.test(err.message) && (await body()) === 'corrigée');
-  await q(`select public.update_project_asset($1, '{"title":"Autre titre","body":"corrigée"}'::jsonb)`, [note]);
-  check('il peut changer le titre (description inchangée acceptée)', (await one(`select title from public.project_assets where id = $1`, [note])).title === 'Autre titre');
+  await q(`select public.update_project_asset($1, '{"body":"par un autre membre"}'::jsonb)`, [note]);
+  check('un autre membre modifie la description', (await body()) === 'par un autre membre');
+  await q(`select public.update_project_asset($1, '{"title":"Autre titre"}'::jsonb)`, [note]);
+  check('il peut aussi changer le titre', (await one(`select title from public.project_assets where id = $1`, [note])).title === 'Autre titre');
   console.log(failures ? `\n${failures} échec(s)` : '\nTout est bon.');
   process.exit(failures ? 1 : 0);
 })();

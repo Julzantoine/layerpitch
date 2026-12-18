@@ -200,6 +200,7 @@
   .item [hidden] { display: none; }
   .mood-grid .item[hidden] { display: none; } /* sans cela, display:flex de .item l'emporte sur l'attribut hidden et les filtres n'ont aucun effet */
   .mood-grid .item > :not(.item-visual) { margin-left: 14px; margin-right: 14px; }
+  .mood-grid .item > audio { width: calc(100% - 28px); box-sizing: border-box; } /* width:100% + marges de 14 px débordait de la carte (18/12) */
   .mood-grid .item > .item-kind { margin-top: 12px; }
   .mood-grid .item > .item-kind + .item-title { margin-top: 4px; }
   .mood-grid .item > .item-title { margin-top: 12px; font-size: 17px; font-weight: 600; }
@@ -2842,7 +2843,7 @@ async function assetCard(a, pins) {
   // Modifier le titre et le commentaire sur place (une note épinglée se corrige sans la recréer) ; update_project_asset existait déjà.
   if (act('edit')) act('edit').onclick = () => {
     if (el.querySelector('.edit-form')) return;
-    const titleEl = el.querySelector('.item-title'), bodyEl = el.querySelector('.item-body, .desc-box'), mine = isMineAsset(a);
+    const titleEl = el.querySelector('.item-title'), bodyEl = el.querySelector('.item-body, .desc-box'), mine = true; // description modifiable par tout membre (migration 20261218130000, 18/12)
     const form = document.createElement('div'); form.className = 'edit-form';
     const refKind = ['track', 'pack', 'album', 'sfx', 'montage'].includes(a.kind); // morceau, pack, album, Sfx ou montage LayerPitch : son titre vient de la bibliothèque, seule la description (pourquoi je l'ai épinglé) se modifie ici
     form.innerHTML = `${refKind ? '' : `<input type="text" class="e-title" maxlength="300" value="${esc(a.title || '')}" placeholder="${esc(tr('itemTitle'))}">`}${mine ? `<textarea class="e-body" rows="5" placeholder="${esc(tr(S.lot7 ? 'descLabel' : 'itemBody'))}">${esc(a.body || '')}</textarea>` : `<p class="hint">${esc(tr('descAuthorOnly'))}</p>`}
