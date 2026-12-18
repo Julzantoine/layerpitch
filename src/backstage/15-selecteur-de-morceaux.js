@@ -79,8 +79,8 @@ function buildTrackSelectorWidget(hostEl, selectedIds, onChange, overridesObj, a
       const row = document.createElement('div');
       row.dataset.dragId = id;
       const headButtons = `
-        <button type="button" class="btn btn-icon" data-sel-action="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''}><span class="lp-i lp-i-arrow-up" aria-hidden="true"></span></button>
-        <button type="button" class="btn btn-icon" data-sel-action="down" data-idx="${idx}" ${idx === selectedIds.length - 1 ? 'disabled' : ''}><span class="lp-i lp-i-arrow-down" aria-hidden="true"></span></button>
+        <button type="button" class="btn btn-icon" aria-label="${tr('moveUp')}" title="${tr('moveUp')}" data-sel-action="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''}><span class="lp-i lp-i-arrow-up" aria-hidden="true"></span></button>
+        <button type="button" class="btn btn-icon" aria-label="${tr('moveDown')}" title="${tr('moveDown')}" data-sel-action="down" data-idx="${idx}" ${idx === selectedIds.length - 1 ? 'disabled' : ''}><span class="lp-i lp-i-arrow-down" aria-hidden="true"></span></button>
         <button type="button" class="btn btn-icon btn-danger" data-sel-action="remove" data-idx="${idx}">${tr('removeBtn')}</button>
       `;
       if (!overridesObj) {
@@ -97,7 +97,7 @@ function buildTrackSelectorWidget(hostEl, selectedIds, onChange, overridesObj, a
       row.innerHTML = `
         <div style="display:flex; align-items:center; gap:10px;">
           ${dragHandleHtml()}
-          <button type="button" class="btn btn-icon" data-sel-action="toggle-override" data-track-id="${track.id}">${expanded ? '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>'}</button>
+          <button type="button" class="btn btn-icon" aria-label="${tr('toggleOpenTitle')}" title="${tr('toggleOpenTitle')}" data-sel-action="toggle-override" data-track-id="${track.id}">${expanded ? '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>'}</button>
           <span style="flex:1">${hasOverride ? '✎ ' : ''}${escapeAttr(track.title) || tr('untitledFallback')}</span>
           ${headButtons}
         </div>

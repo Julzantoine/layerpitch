@@ -48,9 +48,10 @@ body.dark, html.dark, [data-theme="dark"], .theme-dark { --lp-danger: #e0745e; -
 .btn .lp-i { width: 15px; height: 15px; }
 
 /* ---------- 1. Principal : bleu plein, un seul par écran ---------- */
-.btn.primary, .btn.btn-primary { background: var(--accent, #2f80c0); border-color: var(--accent, #2f80c0); color: var(--on-accent, #fff); font-weight: 600; }
+/* Contraste (relecture 18/12) : le bleu #2f80c0 sous du texte blanc n'atteignait que 4,2:1 ; le fond est assombri de 12 % (≈ 5:1), quelle que soit la couleur d'accent de la page. */
+.btn.primary, .btn.btn-primary { background: color-mix(in srgb, var(--accent, #2f80c0) 88%, #000); border-color: color-mix(in srgb, var(--accent, #2f80c0) 88%, #000); color: var(--on-accent, #fff); font-weight: 600; }
 /* Au survol, le texte RESTE blanc (lot 0, 16/12 : le survol bleu des autres boutons le rendait invisible). */
-.btn.primary:hover:not(:disabled), .btn.btn-primary:hover:not(:disabled) { background: var(--accent, #2f80c0); border-color: var(--accent, #2f80c0); color: var(--on-accent, #fff); filter: brightness(1.07); }
+.btn.primary:hover:not(:disabled), .btn.btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent, #2f80c0) 88%, #000); border-color: color-mix(in srgb, var(--accent, #2f80c0) 88%, #000); color: var(--on-accent, #fff); filter: brightness(1.07); }
 
 /* ---------- 3. Discret : texte seul ---------- */
 .btn.quiet { background: transparent; border-color: transparent; color: var(--text-dim, #5f636b); }
@@ -183,3 +184,10 @@ body.dark, html.dark, [data-theme="dark"], .theme-dark { --lp-danger: #e0745e; -
 .lp-menu hr { border: none; border-top: 1px solid var(--border, #e2e2e6); margin: 4px 2px; }
 .lp-menu .danger { color: var(--lp-danger); }
 .lp-menu .danger:hover { background: var(--lp-danger-soft); }
+
+/* ---------- Écrans tactiles (relecture 18/12) : zones à toucher d'au moins 40 px ---------- */
+@media (pointer: coarse) {
+  .btn, .btn.sm, .btn.btn-small { min-height: 40px; }
+  .btn-icon, .btn-icon.sm, .btn-icon.lg { width: 40px; height: 40px; min-width: 40px; }
+  .btn-icon:has(.count) { width: auto; }
+}

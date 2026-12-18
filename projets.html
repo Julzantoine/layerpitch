@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="pageTitle">LayerPitch — Mes Projets</title>
-<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797596409050">
-<link rel="stylesheet" href="layerpitch-buttons.css?v=1797596409050">
-<link rel="stylesheet" href="layerpitch-icons.css?v=1797596409050">
+<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797609200970">
+<link rel="stylesheet" href="layerpitch-buttons.css?v=1797609200970">
+<link rel="stylesheet" href="layerpitch-icons.css?v=1797609200970">
 <style>
   :root {
     --bg: #f5f6f8; --bg-card: #ffffff; --border: #e2e2e6;
@@ -41,29 +41,29 @@
   .choice input { width: auto; margin: 0; }
   .empty { color: var(--text-dimmer); text-align: center; padding: 24px 0; }
 </style>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1797596409050">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1797609200970">
 </head>
 <body>
 <div class="page">
   <div class="top"><h1 data-i18n="h1">Mes Projets</h1></div>
   <div id="content"></div>
 </div>
-<script src="vendor/lib/supabase-js@2.119.0.js?v=1797596409050" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1797596409050"></script>
-<script src="layerpitch-i18n.js?v=1797596409050"></script>
-<script src="layerpitch-notify.js?v=1797596409050"></script>
-<script src="api/supabase-client.js?v=1797596409050"></script>
-<script src="api/auth.js?v=1797596409050"></script>
-<script src="layerpitch-people.js?v=1797596409050"></script>
-<script src="layerpitch-appearance.js?v=1797596409050"></script>
-<script src="layerpitch-shell.js?v=1797596409050"></script>
-<script src="api/studio.js?v=1797596409050"></script>
-<script src="api/demo-client.js?v=1797596409050"></script>
-<script src="api/demo-projects.js?v=1797596409050"></script>
-<script src="layerpitch-guide.js?v=1797596409050"></script>
-<script src="layerpitch-lesson-previews.js?v=1797596409050"></script>
-<script src="projet-lecons.js?v=1797596409050"></script>
-<script src="api/projects.js?v=1797596409050"></script>
+<script src="vendor/lib/supabase-js@2.119.0.js?v=1797609200970" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+<script src="layerpitch-tuto.js?v=1797609200970"></script>
+<script src="layerpitch-i18n.js?v=1797609200970"></script>
+<script src="layerpitch-notify.js?v=1797609200970"></script>
+<script src="api/supabase-client.js?v=1797609200970"></script>
+<script src="api/auth.js?v=1797609200970"></script>
+<script src="layerpitch-people.js?v=1797609200970"></script>
+<script src="layerpitch-appearance.js?v=1797609200970"></script>
+<script src="layerpitch-shell.js?v=1797609200970"></script>
+<script src="api/studio.js?v=1797609200970"></script>
+<script src="api/demo-client.js?v=1797609200970"></script>
+<script src="api/demo-projects.js?v=1797609200970"></script>
+<script src="layerpitch-guide.js?v=1797609200970"></script>
+<script src="layerpitch-lesson-previews.js?v=1797609200970"></script>
+<script src="projet-lecons.js?v=1797609200970"></script>
+<script src="api/projects.js?v=1797609200970"></script>
 <script>
 // projets.html — liste et création des Projets (chantier profils et permissions, étape 5, 28/09 ; D20, D24, D36).
 // Créer : compositeur (Warrior 1, Boss 5) ou studio (Indie 1, AA 5, AAA illimité) ; les invités ne paient jamais.
@@ -96,6 +96,21 @@ const PJ = TUTO ? window.LayerPitchDemoProjects.create({ startEmpty: !PJ_LESSON_
 const TUTO_LESSONS = TUTO ? window.LayerPitchProjetLessons.init({ lang: pageLang, S: {}, $ }) : { list: [], start: () => false };
 // Les leçons se lancent depuis le menu des tutos (?lesson=…) ; exposées pour les tests, qui les enchaînent sur une seule page.
 if (TUTO) window.LayerPitchTutoLessons = TUTO_LESSONS;
+
+// Invitations en attente : celles des Projets (traitées sur place) et le nombre des autres (équipe, Adaptive OST, droits), traitées sur invitation.html.
+async function pendingInvitations() {
+  const out = { projects: [], others: 0 };
+  try {
+    const client = window.LayerPitchSupabaseClient && window.LayerPitchSupabaseClient.getClient();
+    const pr = await PJ.myInvitations();
+    out.projects = ((pr && pr.data) || []).filter(x => !x.status || x.status === 'pending' || x.status === 'invited');
+    if (client) {
+      const rs = await Promise.all(['my_rights_invitations', 'my_team_invitations', 'my_album_invitations'].map(f => client.rpc(f)));
+      out.others = rs.reduce((n, r) => n + (Array.isArray(r.data) ? r.data.filter(x => !x.status || x.status === 'pending' || x.status === 'invited').length : 0), 0);
+    }
+  } catch (e) { /* les invitations restent joignables par la cloche */ }
+  return out;
+}
 
 async function render() {
   const { session } = await LayerPitchAuth.getSession();
@@ -150,7 +165,29 @@ async function render() {
       </a>`).join('') : `<div class="empty">${esc(tr('none'))}</div>`}
   </div>`;
   html += createHtml;
+  // Invitations en attente (R3, 18/12) : la pastille de la barre compte aussi les invitations de Projet ; elles se traitent ici, en haut.
+  const inv = TUTO ? { projects: [], others: 0 } : await pendingInvitations();
+  if (inv.projects.length || inv.others) {
+    html = `<div class="card" id="invitesCard"><h2>${esc(tr('invPendingTitle'))}</h2>` + inv.projects.map(pi => `<div class="row" data-invite="${esc(pi.id)}">
+        <div class="row-main"><div class="row-title">${esc(tr('invProjectLine', { who: pi.inviterName ? (window.LayerPitchPeople ? window.LayerPitchPeople.label(pi.inviterName) : pi.inviterName) : tr('invAnonymous'), title: pi.projectTitle || '' }))}</div><div class="msg" data-role="msg"></div></div>
+        <button class="btn primary" type="button" data-act="join">${esc(tr('invJoin'))}</button>
+        <button class="btn" type="button" data-act="decline">${esc(tr('invDecline'))}</button></div>`).join('')
+      + (inv.others ? `<p class="hint" style="margin:8px 0 0">${esc(tr('invOthers', { n: inv.others }))} · <a href="./invitation.html?lang=${pageLang}">${esc(tr('invOthersLink'))}</a></p>` : '') + `</div>` + html;
+  }
   content.innerHTML = html;
+  content.querySelectorAll('[data-invite]').forEach(row => {
+    const msg = row.querySelector('[data-role="msg"]');
+    const answer = async accept => {
+      row.querySelectorAll('button').forEach(b => { b.disabled = true; });
+      const r = await PJ.respondInvitation(row.dataset.invite, accept);
+      if (r.error) { msg.textContent = tr('errorPrefix', { message: r.error }); msg.className = 'msg err'; row.querySelectorAll('button').forEach(b => { b.disabled = false; }); return; }
+      if (window.LayerPitchShell && window.LayerPitchShell.refreshInbox) { try { window.LayerPitchShell.refreshInbox(); } catch (e) { /* la pastille se mettra à jour plus tard */ } }
+      if (accept && r.data) { location.href = './projet.html?id=' + encodeURIComponent(r.data) + '&lang=' + pageLang; return; }
+      render();
+    };
+    row.querySelector('[data-act="join"]').onclick = () => answer(true);
+    row.querySelector('[data-act="decline"]').onclick = () => answer(false);
+  });
   $('archivedToggle').onchange = e => { showArchived = e.target.checked; render(); };
   // « Supprimer la démo » (18/11) : efface d'un coup la copie de démonstration ; le bouton est dans la ligne, qui est un lien : on l'arrête.
   content.querySelectorAll('[data-remove-demo]').forEach(b => b.onclick = async e => {

@@ -319,7 +319,7 @@
       },
       // Fin de la visite de la démo : le tutoriel complet (Projet d'exemple « Music City ») s'ouvre dans un nouvel onglet.
       choiceAction: action => {
-        if (action === 'visitBack') { const c = visitCtx(); location.href = c.from ? './projet.html?id=' + encodeURIComponent(c.from) + '&lang=' + encodeURIComponent(ctx.lang || 'fr') : './projets.html?lang=' + encodeURIComponent(ctx.lang || 'fr'); return; }
+        if (action === 'visitBack') { const c = visitCtx(); try { sessionStorage.removeItem('lp_visit_ctx'); } catch (e) { /* stockage indisponible */ } location.href = c.from ? './projet.html?id=' + encodeURIComponent(c.from) + '&lang=' + encodeURIComponent(ctx.lang || 'fr') : './projets.html?lang=' + encodeURIComponent(ctx.lang || 'fr'); return; }
         if (action === 'visitStay') return;
         if (action === 'tuto') window.open('./tutoriels.html?lang=' + encodeURIComponent(ctx.lang || 'fr'), '_blank', 'noopener'); },
       onLessonDone: id => { try { const d = JSON.parse(localStorage.getItem('layerpitch_lessons_done_v1') || '{}'); d[id] = true; localStorage.setItem('layerpitch_lessons_done_v1', JSON.stringify(d)); } catch (e) { /* stockage indisponible */ } },
@@ -388,9 +388,10 @@
     // Se joue dans le projet de démo « Dernier Étage » (bac à sable, projet.html?tuto&lesson=pj-visite-comp|pj-visite-studio), proposée
     // après « Rejoindre ». Deux parcours : un compositeur invité par un studio (6 étapes), un studio invité par un compositeur (5 étapes).
     // Chaque étape parle directement à la personne ; la frise (cardTop) n'affiche que SES étapes, dans son ordre. Le contexte (nom du Projet,
-    // prénom, Projet d'origine) est posé par projet.html dans localStorage « lp_visit_ctx » avant l'ouverture du bac à sable.
+    // prénom, Projet d'origine) est posé par projet.html dans sessionStorage « lp_visit_ctx » avant l'ouverture du bac à sable.
     const VISIT_FRISE = { comp: ['viFrC1', 'viFrC2', 'viFrC3', 'viFrC4', 'viFrC5', 'viFrC6'], studio: ['viFrS1', 'viFrS2', 'viFrS3', 'viFrS4', 'viFrS5'] };
-    const visitCtx = () => { try { return JSON.parse(localStorage.getItem('lp_visit_ctx') || '{}') || {}; } catch (e) { return {}; } };
+    // Contexte gardé dans l'onglet seulement (sessionStorage, R3 18/12) : le prénom de la personne ne reste pas dans le navigateur après la visite.
+    const visitCtx = () => { try { return JSON.parse(sessionStorage.getItem('lp_visit_ctx') || '{}') || {}; } catch (e) { return {}; } };
     const markVisitDone = () => { try { const c = visitCtx(); const d = JSON.parse(localStorage.getItem('layerpitch_visite_done_v1') || '{}'); d[c.from || '_'] = true; localStorage.setItem('layerpitch_visite_done_v1', JSON.stringify(d)); } catch (e) { /* stockage indisponible */ } };
     function visitSteps(kind) {
       const c = visitCtx();

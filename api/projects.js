@@ -97,7 +97,11 @@
     // Membres et invitations
     async invite(id, email, redirectTo) {
       const r = await rpc('invite_project_member', { p_project_id: id, p_email: email });
-      if (r.error) return r;
+      if (r.error) {
+        const A = window.LayerPitchAuth;
+        const limit = /\[invite_limit\]/.test(r.error);
+        return { ...r, error: A && A.storageError ? A.storageError(r.error) : r.error, limit };
+      }
       const mail = await invoke('project-notify', { action: 'invite', memberId: r.data, redirectTo });
       return { data: r.data, error: null, emailError: mail.error };
     },

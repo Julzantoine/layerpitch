@@ -3,6 +3,21 @@
 -- l'ajout groupé de musique, la trace « Retiré par le compositeur » et le transfert d'un Projet à un studio.
 -- Les conditions admin codées en dur (S.lot7, S.lot9, onglet Musique en 4 blocs, leçons) sont retirées dans le code, dans le même lot.
 -- NON appliquée tant que Jules-Antoine n'a pas dit « dcpf ».
+-- Relecture du 18/12 (3) : pas de rafale au premier passage du récapitulatif des ajouts. Chaque membre actif part d'un repère à maintenant :
+-- seuls les ajouts faits APRÈS l'ouverture seront signalés par e-mail (la cloche garde l'historique).
+-- Rejouable (relecture du 18/12) : le repère n'est posé qu'au premier passage, tant que le feu vert est encore fermé ; rejouée, la migration ne masque pas les ajouts en attente.
+do $do$
+begin
+  if exists (select 1 from public.feature_flags where key = 'project_asset_digest' and released = false) then
+    insert into public.project_asset_digest_sent (profile_id, project_id, sent_through)
+      select distinct m.profile_id, m.project_id, now()
+        from (select p.id as project_id, p.created_by as profile_id from public.projects p where p.created_by is not null
+              union select pm.project_id, pm.profile_id from public.project_members pm where pm.status = 'active' and pm.profile_id is not null) m
+    on conflict (profile_id, project_id) do update set sent_through = greatest(public.project_asset_digest_sent.sent_through, excluded.sent_through);
+  end if;
+end
+$do$;
+
 update public.feature_flags
    set released = true, released_at = now()
  where key in ('invite_window', 'project_note_threads', 'project_asset_digest',
@@ -46,11 +61,3 @@ $$;
 update public.project_notifications n set payload = (n.payload - 'authorEmail')
     || jsonb_strip_nulls(jsonb_build_object('authorId', (select u.id from auth.users u where lower(u.email) = lower(n.payload->>'authorEmail') limit 1)))
   where n.payload ? 'authorEmail';
-
--- Relecture du 18/12 (3) : pas de rafale au premier passage du récapitulatif des ajouts. Chaque membre actif part d'un repère à maintenant :
--- seuls les ajouts faits APRÈS l'ouverture seront signalés par e-mail (la cloche garde l'historique).
-insert into public.project_asset_digest_sent (profile_id, project_id, sent_through)
-  select distinct m.profile_id, m.project_id, now()
-    from (select p.id as project_id, p.created_by as profile_id from public.projects p where p.created_by is not null
-          union select pm.project_id, pm.profile_id from public.project_members pm where pm.status = 'active' and pm.profile_id is not null) m
-on conflict (profile_id, project_id) do update set sent_through = greatest(public.project_asset_digest_sent.sent_through, excluded.sent_through);

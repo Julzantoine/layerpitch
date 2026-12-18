@@ -31,7 +31,7 @@ function renderPacks() {
     el.innerHTML = framed ? '<div class="seq-detail-col" data-role="packDetail"></div>' : `
       <div class="list-block-head">
         <div class="list-block-head-left">
-          <button class="btn btn-icon btn-toggle-collapse" data-action="toggle-collapse-pack" data-pi="${pi}" type="button">${packCollapsed ? '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>'}</button>
+          <button class="btn btn-icon btn-toggle-collapse" aria-label="${tr('toggleOpenTitle')}" title="${tr('toggleOpenTitle')}" data-action="toggle-collapse-pack" data-pi="${pi}" type="button">${packCollapsed ? '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>'}</button>
           <input type="text" class="seq-header-title" data-pack-field="title" data-pi="${pi}" value="${escapeAttr(pack.title)}" placeholder="${tr('packFallback', { n: pi + 1 })}">
           ${packKindBadge}
           ${isExample(pack) ? exampleBadgeHtml() : ''}

@@ -67,7 +67,7 @@ const path = require('path');
   await q(`select public.offer_project_transfer($1, $2)`, [pid, U(2)]);
   await as(2);
   const st3 = await one(`select public.project_transfer_state($1)`, [pid]);
-  check('invitée : l’offre lui est adressée', st3.pending && st3.pending.mine === true && st3.pending.fromName === null && st3.pending.fromEmail === undefined);
+  check('invitée : l’offre lui est adressée', st3.pending && st3.pending.mine === true && /^Membre · \d{4}$/.test(st3.pending.fromName) && st3.pending.fromEmail === undefined);
   await as(3);
   check('un autre membre ne peut pas l’accepter', /Aucun transfert/.test(await err(`select public.respond_project_transfer($1, true)`, [pid])));
 
