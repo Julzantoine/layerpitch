@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="pageTitle">LayerPitch — Projet</title>
-<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797594026690">
-<link rel="stylesheet" href="layerpitch-guide.css?v=1797594026690">
-<link rel="stylesheet" href="player.css?v=1797594026690">
-<link rel="stylesheet" href="layerpitch-buttons.css?v=1797594026690">
-<link rel="stylesheet" href="layerpitch-icons.css?v=1797594026690">
+<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797594737923">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1797594737923">
+<link rel="stylesheet" href="player.css?v=1797594737923">
+<link rel="stylesheet" href="layerpitch-buttons.css?v=1797594737923">
+<link rel="stylesheet" href="layerpitch-icons.css?v=1797594737923">
 <style>
   :root {
     --bg: #f5f6f8; --bg-card: #ffffff; --border: #e2e2e6;
@@ -122,17 +122,12 @@
   .bubble.mine { align-self: flex-end; background: var(--accent-soft); border-color: transparent; }
   .bubble-body { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
   /* Sections (7/10) : colonne de navigation à gauche des onglets Images / Vidéos / Musique */
-  .lvl-two { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 14px; align-items: start; }
-  .lvl-two.closed { grid-template-columns: 44px minmax(0, 1fr); }
   .lvl-line { display: flex; align-items: center; gap: 2px; } .lvl-line .lvl-row { flex: 1; } .lvl-line input { width: 100%; margin: 2px 0; }
   .lvl-new { background: none; border: 0; text-align: left; padding: 8px 10px; font: inherit; cursor: pointer; color: var(--text-dim, #888); border-radius: 8px; } .lvl-new:hover { background: rgba(127,127,127,.12); }
-  .lvl-top { display: flex; justify-content: space-between; align-items: center; padding: 2px 4px 6px 10px; font-size: 13px; }
-  .lvl-tree.lvl-rail { padding: 0; border: 0; background: none; }
-  .lvl-tree { display: flex; flex-direction: column; gap: 2px; padding: 8px; }
+  .lvl-tree { display: flex; flex-direction: column; gap: 2px; min-width: 260px; max-height: 60vh; overflow-y: auto; }
   .lvl-row { display: flex; justify-content: space-between; gap: 8px; text-align: left; background: none; border: 0; border-radius: 8px; padding: 7px 10px; font: inherit; cursor: pointer; color: inherit; }
   .lvl-row:hover { background: rgba(127,127,127,.12); }
   .lvl-row.on { background: rgba(37,99,235,.14); font-weight: 600; }
-  @media (max-width: 900px) { .lvl-two { grid-template-columns: minmax(0, 1fr); } }
   .sec-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 14px; align-items: start; }
   .sec-nav { position: sticky; top: 8px; padding: 10px; margin: 0; max-height: calc(100vh - 24px); overflow-y: auto; }
   .sec-nav h3 { margin: 0 0 6px; font-size: 13px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
@@ -432,43 +427,43 @@ body.lp-ui-simple [data-adv] { display: none !important; }
 .lp-adv-hint { margin: 12px 0 4px; font-size: 11px; opacity: .75; }
 .lp-adv-hint .lp-adv-show { background: none; border: 0; padding: 0; margin-left: 4px; font: inherit; color: #2f80c0; cursor: pointer; text-decoration: underline; }
 </style>
-<link rel="stylesheet" href="layerpitch-logo.css?v=1797594026690">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1797594737923">
 </head>
 <body>
 <div class="page">
   <div id="content"></div>
 </div>
-<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797594026690" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="vendor/lib/supabase-js@2.119.0.js?v=1797594026690" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script src="layerpitch-i18n.js?v=1797594026690"></script>
-<script src="layerpitch-notify.js?v=1797594026690"></script>
-<script src="player.js?v=1797594026690"></script>
-<script src="layerpitch-review-state.js?v=1797594026690"></script>
-<script src="api/supabase-client.js?v=1797594026690"></script>
-<script src="api/auth.js?v=1797594026690"></script>
-<script src="layerpitch-people.js?v=1797594026690"></script>
-<script src="layerpitch-appearance.js?v=1797594026690"></script>
-<script src="layerpitch-font-picker.js?v=1797594026690"></script>
-<script src="layerpitch-help.js?v=1797594026690"></script>
-<script src="layerpitch-help-engine.js?v=1797594026690"></script>
-<script src="layerpitch-shell.js?v=1797594026690"></script>
-<script src="api/tracks.js?v=1797594026690"></script>
-<script src="api/packs.js?v=1797594026690"></script>
-<script src="api/albums.js?v=1797594026690"></script>
-<script src="api/studio.js?v=1797594026690"></script>
-<script src="api/adreels.js?v=1797594026690"></script>
-<script src="api/demo-client.js?v=1797594026690"></script>
-<script src="api/demo-projects.js?v=1797594026690"></script>
-<script src="layerpitch-tuto.js?v=1797594026690"></script>
-<script src="layerpitch-guide.js?v=1797594026690"></script>
-<script src="layerpitch-lesson-previews.js?v=1797594026690"></script>
-<script src="projet-lecons.js?v=1797594026690"></script>
-<script src="projet-demo-en.js?v=1797594026690"></script>
-<script src="layerpitch-video-versions.js?v=1797594026690"></script>
-<script src="api/projects.js?v=1797594026690"></script>
-<script src="api/sfx.js?v=1797594026690"></script>
-<script src="projet-carte-audio.js?v=1797594026690"></script>
-<script src="projet-carte.js?v=1797594026690"></script>
+<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797594737923" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
+<script src="vendor/lib/supabase-js@2.119.0.js?v=1797594737923" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+<script src="layerpitch-i18n.js?v=1797594737923"></script>
+<script src="layerpitch-notify.js?v=1797594737923"></script>
+<script src="player.js?v=1797594737923"></script>
+<script src="layerpitch-review-state.js?v=1797594737923"></script>
+<script src="api/supabase-client.js?v=1797594737923"></script>
+<script src="api/auth.js?v=1797594737923"></script>
+<script src="layerpitch-people.js?v=1797594737923"></script>
+<script src="layerpitch-appearance.js?v=1797594737923"></script>
+<script src="layerpitch-font-picker.js?v=1797594737923"></script>
+<script src="layerpitch-help.js?v=1797594737923"></script>
+<script src="layerpitch-help-engine.js?v=1797594737923"></script>
+<script src="layerpitch-shell.js?v=1797594737923"></script>
+<script src="api/tracks.js?v=1797594737923"></script>
+<script src="api/packs.js?v=1797594737923"></script>
+<script src="api/albums.js?v=1797594737923"></script>
+<script src="api/studio.js?v=1797594737923"></script>
+<script src="api/adreels.js?v=1797594737923"></script>
+<script src="api/demo-client.js?v=1797594737923"></script>
+<script src="api/demo-projects.js?v=1797594737923"></script>
+<script src="layerpitch-tuto.js?v=1797594737923"></script>
+<script src="layerpitch-guide.js?v=1797594737923"></script>
+<script src="layerpitch-lesson-previews.js?v=1797594737923"></script>
+<script src="projet-lecons.js?v=1797594737923"></script>
+<script src="projet-demo-en.js?v=1797594737923"></script>
+<script src="layerpitch-video-versions.js?v=1797594737923"></script>
+<script src="api/projects.js?v=1797594737923"></script>
+<script src="api/sfx.js?v=1797594737923"></script>
+<script src="projet-carte-audio.js?v=1797594737923"></script>
+<script src="projet-carte.js?v=1797594737923"></script>
 <script>
 const shellTr = k => (window.LayerPitchShell ? window.LayerPitchShell.tr(k) : k); // libellés de la barre commune
 // projet.html — espace de travail d'un Projet (chantier profils et permissions, étape 5, 28/09 ; cadrage du 11/09 et D35-D39).
@@ -618,7 +613,7 @@ const inKinds = a => !S.fKinds.size || S.fKinds.has(moodCategory(a));
 // Lot 7 (admin) : un Moodboard général + un par « niveau » (= une section), choisi par les pastilles en haut de l'onglet Moodboard.
 // Niveaux (Moodboard général + un par niveau) : réservés à l'admin jusqu'au feu vert (18/12), même si le lot 7 est ouvert à tous.
 const lvlOn = () => !!(S.lot7 && S.sections && S.platformAdmin);
-S.boardSec = null; S.lvlEdit = null; try { S.lvlClosed = !!localStorage.getItem('layerpitch_lvl_closed'); } catch (e) { S.lvlClosed = false; }
+S.boardSec = null; S.lvlEdit = null;
 const boardSection = () => (lvlOn() && S.tab === 'board' && S.boardSec && secById(S.boardSec)) ? S.boardSec : null;
 const sectionPinned = (secId) => S.secPins.filter(k => k.sectionId === secId).sort((a, b) => a.position - b.position);
 const forSel = list => S.sections ? sortAssets(list.filter(a => inSelection(a) && matchesBar(a))) : list;
@@ -692,6 +687,7 @@ function renderSecNav() {
   });
   const clr = nav.querySelector('[data-fclear]'); if (clr) clr.onclick = e => { e.preventDefault(); S.fTags = new Set(); S.fKinds = new Set(); S.fSearch = ''; S.fDate = 'all'; syncSel(); renderPanel(); };
   if (S.lot7) wireFilterBar(nav);
+  if (lvlOn()) wireLevelTree(nav);
   nav.querySelectorAll('[name="fmode"]').forEach(r => r.onchange = () => { S.fMode = r.value; try { localStorage.setItem('layerpitch_project_filter_mode', r.value); } catch (e) {} renderPanel(); });
   nav.querySelectorAll('[data-secact]').forEach(b => b.onclick = async () => {
     const id = b.dataset.id, act = b.dataset.secact;
@@ -735,6 +731,7 @@ function filterBarHtml({ board, tabAssets, tagCount, noneCount, picked, editRow 
     ...(S.fDate !== 'all' ? [['date', '', dates.find(d => d[0] === S.fDate)[1]]] : []), ...(S.fSearch.trim() ? [['search', '', '« ' + S.fSearch.trim() + ' »']] : [])];
   return `<div class="fb-line">
       <input type="search" id="fbSearch" value="${esc(S.fSearch)}" placeholder="${esc(tr('fbSearch'))}" aria-label="${esc(tr('fbSearch'))}">
+      ${lvlOn() ? levelTreeHtml() : ''}
       ${board ? `<details class="fb-dd" id="fbType"${S.fbOpen === 'type' ? ' open' : ''}><summary class="chip-btn${S.fKinds.size ? ' on' : ''}">${esc(tr('facetType'))}${S.fKinds.size ? ' · ' + S.fKinds.size : ''} ▾</summary><div class="fb-pop">${FACET_KINDS.map(k => `<label class="fct-row${S.fKinds.has(k) ? ' on' : ''}"><input type="checkbox" data-fkind="${k}"${S.fKinds.has(k) ? ' checked' : ''}><span class="fct-name"><span class="lp-i lp-i-${FACET_ICONS[k]}" aria-hidden="true"></span> ${esc(kindLabel(k))}</span><span class="meta">${tabAssets.filter(a => moodCategory(a) === k).length}</span></label>`).join('')}</div></details>` : ''}
       <label class="fb-sel">${esc(tr('fbDate'))} <select id="fbDate">${opts(dates, S.fDate)}</select></label>
       <label class="fb-sel">${esc(tr('fbSort'))} <select id="fbSort">${opts(sorts, board || S.fSort !== 'manual' ? S.fSort : 'new')}</select></label>
@@ -1658,11 +1655,7 @@ async function renderPanel() {
   if (S.sections && SECTION_TABS.includes(S.tab)) {
     panel.innerHTML = `<div class="sec-layout${S.lot7 ? ' fb-layout' : ''}"><nav class="card sec-nav${S.lot7 ? ' fbar' : ''}" id="secNav" aria-label="${esc(trf('secTitle'))}"></nav><div id="secMain" style="min-width:0"></div></div>`;
     renderSecNav(); host = $('secMain'); decorateSelection();
-    if (lvlOn()) { // un seul arbre de niveaux pour les cinq onglets : le niveau choisi vaut pour tout le Projet
-      applyLevel();
-      host.innerHTML = `<div class="lvl-two${S.lvlClosed ? ' closed' : ''}">${levelTreeHtml()}<div id="lvlBody" style="min-width:0"></div></div>`;
-      wireLevelTree(host); host = $('lvlBody');
-    }
+    if (lvlOn()) applyLevel(); // un seul arbre de niveaux pour les cinq onglets (menu « Niveau » de la barre du haut) : le niveau choisi vaut pour tout le Projet
   }
   if (!DEMO && ['board', 'images', 'videos', 'music', 'sfx'].includes(S.tab)) wireBulkDrop(host);
   if (S.tab === 'board') return renderBoard(host);
@@ -1721,24 +1714,23 @@ function applyLevel() {
   if (S.boardSec && S.boardSec !== 'none' && !secById(S.boardSec)) S.boardSec = null; // niveau supprimé
   if (S.tab !== 'board') { S.fTags = S.boardSec ? new Set([S.boardSec]) : new Set(); syncSel(); }
 }
-function levelTreeHtml() {
+function levelTreeHtml() { // menu déroulant « Niveau » de la barre de filtres (à la place de l'ancienne colonne de gauche)
   const board = S.tab === 'board', cur = S.boardSec, sec = boardSection(), assets = board ? [] : tabAssetsList();
   const cnt = id => board ? sectionPinned(id).length : assets.filter(a => assetSectionIds(a.id).includes(id)).length;
   const topOn = !cur || (board && cur === 'none');
   const curLabel = sec ? secById(sec).title : (!board && cur === 'none') ? tr('lvlNone') : tr(board ? 'boardLevelGeneral' : 'lvlAll');
-  if (S.lvlClosed) return `<nav class="card lvl-tree lvl-rail" aria-label="${esc(tr('boardLevelsLabel'))}"><button type="button" class="chat-rail" data-lvltoggle title="${esc(tr('boardLevelsLabel'))}"><span class="lp-i lp-i-chevrons-right" aria-hidden="true"></span><span class="lp-i lp-i-folder-input" aria-hidden="true"></span><span class="chat-rail-label">${esc(curLabel)}</span></button></nav>`;
   const input = `<input type="text" id="lvlInput" maxlength="120" placeholder="${esc(tr('lvlNamePh'))}">`;
   const rows = secFlat().map(x => `<div class="lvl-line" style="padding-left:${x.depth * 16}px"><button type="button" class="lvl-row${cur === x.id ? ' on' : ''}" data-lvl="${esc(x.id)}"><span>${esc(x.title)}</span><span class="meta">${cnt(x.id)}</span></button>${cur === x.id ? `<button type="button" class="btn-icon sm" data-lvladd="${esc(x.id)}" title="${esc(tr('lvlAddSub'))}" aria-label="${esc(tr('lvlAddSub'))}"><span class="lp-i lp-i-plus" aria-hidden="true"></span></button>` : ''}</div>${S.lvlEdit && S.lvlEdit.parent === x.id ? `<div class="lvl-line" style="padding-left:${(x.depth + 1) * 16}px">${input}</div>` : ''}`).join('');
-  return `<nav class="card lvl-tree" aria-label="${esc(tr('boardLevelsLabel'))}"><div class="lvl-top"><b>${esc(tr('boardLevelsLabel'))}</b><button type="button" class="btn-icon" data-lvltoggle aria-label="Replier"><span class="lp-i lp-i-chevrons-left" aria-hidden="true"></span></button></div>`
+  return `<details class="fb-dd" id="fbLvl"${S.fbOpen === 'lvl' || S.lvlEdit ? ' open' : ''}><summary class="chip-btn${cur ? ' on' : ''}" aria-label="${esc(tr('boardLevelsLabel'))}"><span class="lp-i lp-i-folder-input" aria-hidden="true"></span> ${esc(tr('boardLevelsLabel'))} : ${esc(curLabel)} ▾</summary><div class="fb-pop lvl-tree">`
     + `<button type="button" class="lvl-row${topOn ? ' on' : ''}" data-lvl=""><span>${esc(tr(board ? 'boardLevelGeneral' : 'lvlAll'))}</span><span class="meta">${board ? (S.content.moodboard || []).length : assets.length}</span></button>`
     + rows + (S.lvlEdit && S.lvlEdit.parent === '' ? `<div class="lvl-line">${input}</div>` : '')
     + (board ? '' : `<button type="button" class="lvl-row${cur === 'none' ? ' on' : ''}" data-lvl="none"><span>${esc(tr('lvlNone'))}</span><span class="meta">${assets.filter(a => !assetSectionIds(a.id).length).length}</span></button>`)
-    + `<button type="button" class="lvl-new" data-lvladd="">＋ ${esc(tr('lvlNew'))}</button></nav>`;
+    + `<button type="button" class="lvl-new" data-lvladd="">＋ ${esc(tr('lvlNew'))}</button></div></details>`;
 }
 function wireLevelTree(root) {
-  root.querySelectorAll('[data-lvl]').forEach(b => b.onclick = () => { S.boardSec = b.dataset.lvl || null; renderPanel(); });
-  root.querySelectorAll('[data-lvltoggle]').forEach(b => b.onclick = () => { S.lvlClosed = !S.lvlClosed; try { localStorage.setItem('layerpitch_lvl_closed', S.lvlClosed ? '1' : ''); } catch (e) {} renderPanel(); });
-  root.querySelectorAll('[data-lvladd]').forEach(b => b.onclick = () => { S.lvlEdit = { parent: b.dataset.lvladd }; renderPanel(); });
+  root.querySelectorAll('[data-lvl]').forEach(b => b.onclick = () => { S.boardSec = b.dataset.lvl || null; S.fbOpen = null; renderPanel(); }); // choisir un niveau referme le menu
+  root.querySelectorAll('[data-lvladd]').forEach(b => b.onclick = () => { S.lvlEdit = { parent: b.dataset.lvladd }; S.fbOpen = 'lvl'; renderPanel(); });
+  const dd = root.querySelector('#fbLvl'); if (dd) dd.addEventListener('toggle', () => { S.fbOpen = dd.open ? 'lvl' : (S.fbOpen === 'lvl' ? null : S.fbOpen); });
   const inp = root.querySelector('#lvlInput'); if (!inp) return;
   inp.focus();
   inp.onkeydown = async e => {
