@@ -2493,7 +2493,7 @@ async function assetCard(a, pins) {
       ${pins.length > 1 ? dragHandle() : ''}
       <span class="lp-menu-wrap"><button class="btn-icon sm" type="button" data-act="more" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(tr('moreActions'))}" data-tip-pos="top"><span class="lp-i lp-i-ellipsis" aria-hidden="true"></span></button>
         <div class="lp-menu" role="menu" hidden>
-          ${['note', 'link', 'image', 'video', 'file', 'audio'].includes(a.kind) && !a.retiredAt ? `<button type="button" role="menuitem" data-act="edit">${esc(tr('edit'))}</button>` : ''}
+          ${['note', 'link', 'image', 'video', 'file', 'audio', 'track', 'pack', 'album'].includes(a.kind) && !a.retiredAt ? `<button type="button" role="menuitem" data-act="edit">${esc(tr('edit'))}</button>` : ''}
           ${S.sections ? `<button type="button" role="menuitem" data-secassign="${esc(a.id)}">${esc(trf('secAssign'))}${assetSectionIds(a.id).length ? ' (' + assetSectionIds(a.id).length + ')' : ''}</button>` : ''}
           ${S.sections && S.sections.sections.length ? `<button type="button" role="menuitem" data-act="moodcopy">${esc(tr('moodCopy'))}</button>` : ''}
           <button type="button" role="menuitem" data-act="unpin">${esc(tr('unpinKeepInProject'))}</button>
@@ -2523,14 +2523,15 @@ async function assetCard(a, pins) {
     if (el.querySelector('.edit-form')) return;
     const titleEl = el.querySelector('.item-title'), bodyEl = el.querySelector('.item-body, .desc-box'), mine = isMineAsset(a);
     const form = document.createElement('div'); form.className = 'edit-form';
-    form.innerHTML = `<input type="text" class="e-title" maxlength="300" value="${esc(a.title || '')}" placeholder="${esc(tr('itemTitle'))}">${mine ? `<textarea class="e-body" rows="5" placeholder="${esc(tr(S.lot7 ? 'descLabel' : 'itemBody'))}">${esc(a.body || '')}</textarea>` : `<p class="hint">${esc(tr('descAuthorOnly'))}</p>`}
+    const refKind = ['track', 'pack', 'album'].includes(a.kind); // morceau, pack ou album LayerPitch : son titre vient de la bibliothèque, seule la description (pourquoi je l'ai épinglé) se modifie ici
+    form.innerHTML = `${refKind ? '' : `<input type="text" class="e-title" maxlength="300" value="${esc(a.title || '')}" placeholder="${esc(tr('itemTitle'))}">`}${mine ? `<textarea class="e-body" rows="5" placeholder="${esc(tr(S.lot7 ? 'descLabel' : 'itemBody'))}">${esc(a.body || '')}</textarea>` : `<p class="hint">${esc(tr('descAuthorOnly'))}</p>`}
       ${canCover ? `<div class="cover-edit">${coverSrc ? `<img src="${esc(coverSrc)}" alt="">` : ''}<button class="btn" type="button" data-x="cover">${esc(tr(coverSrc ? 'coverChange' : 'coverAdd'))}</button>${coverSrc ? `<button class="btn" type="button" data-x="uncover">${esc(tr('coverRemove'))}</button>` : ''}</div>` : ''}
       <div class="bar"><button class="btn primary" type="button" data-x="save">${esc(tr('save'))}</button><button class="btn" type="button" data-x="cancel">${esc(tr('cancel'))}</button></div>`;
-    titleEl.hidden = true; if (bodyEl) bodyEl.hidden = true;
+    if (!refKind) titleEl.hidden = true; if (bodyEl) bodyEl.hidden = true;
     titleEl.after(form);
-    form.querySelector('.e-title').focus();
+    (form.querySelector('.e-title') || form.querySelector('.e-body') || form).focus();
     form.querySelector('[data-x="cancel"]').onclick = () => { form.remove(); titleEl.hidden = false; if (bodyEl) bodyEl.hidden = false; };
-    form.querySelector('[data-x="save"]').onclick = async () => after(await PJ.updateAsset(a.id, mine ? { title: form.querySelector('.e-title').value.trim(), body: form.querySelector('.e-body').value } : { title: form.querySelector('.e-title').value.trim() }));
+    form.querySelector('[data-x="save"]').onclick = async () => after(await PJ.updateAsset(a.id, refKind ? { body: form.querySelector('.e-body') ? form.querySelector('.e-body').value : a.body } : mine ? { title: form.querySelector('.e-title').value.trim(), body: form.querySelector('.e-body').value } : { title: form.querySelector('.e-title').value.trim() }));
     const cv = form.querySelector('[data-x="cover"]'); if (cv) cv.onclick = () => pickCover(a, after);
     const uc = form.querySelector('[data-x="uncover"]'); if (uc) uc.onclick = () => setCover(a, null, after);
   };
