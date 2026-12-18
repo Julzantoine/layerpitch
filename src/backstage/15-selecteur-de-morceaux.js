@@ -395,7 +395,7 @@ function renderManageAdreels() {
   `;
 }
 document.getElementById('btnAddAdReelFolder').addEventListener('click', () => {
-  adReelFolders.push({ id: genId(), label: tr('defaultOrgFolderLabel', { n: adReelFolders.length + 1 }) });
+  adReelFolders.unshift({ id: genId(), label: tr('defaultOrgFolderLabel', { n: adReelFolders.length + 1 }) });
   hasUnsavedEdits = true;
   renderManageAdreels();
 });
