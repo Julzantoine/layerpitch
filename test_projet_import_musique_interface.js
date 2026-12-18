@@ -10,7 +10,10 @@ const { JSDOM } = require('jsdom');
   const check = (label, cond) => { console.log((cond ? 'OK  ' : 'FAIL') + ' - ' + label); if (!cond) failures++; };
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const html = fs.readFileSync(path.join(__dirname, 'projet.html'), 'utf8');
-  const inline = html.match(/<script>\n(const shellTr[\s\S]*?)<\/script>/)[1];
+  const inlineAll = html.match(/<script>\n(const shellTr[\s\S]*?)<\/script>/)[1];
+  // Ouvert à tous le 18/12 : l'onglet Musique en 4 blocs remplace l'ancienne page. Ce test garde l'ancienne page (encore servie en démo et tutoriel).
+  const inline = inlineAll.replace('if (!DEMO && !TUTO) return renderMusicBlocks(panel);', '').replace('S.lot7 = (!DEMO && !TUTO) || VISITE_LESSON;', 'S.lot7 = false;');
+  if (inline === inlineAll) throw new Error('motif introuvable');
 
   async function boot(open, admin, extra) {
     const dom = new JSDOM('<div id="content"></div><div id="presence"></div>', { url: 'https://beta.layerpitch.com/projet.html?id=p1&lang=fr', runScripts: 'outside-only', pretendToBeVisual: true });

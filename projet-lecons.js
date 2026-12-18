@@ -384,7 +384,7 @@
         ];
       };
     }
-    // ---- Visite guidée d'un invité (lot 9, 18/12 ; réservée à l'admin tant que le feu vert n'est pas ouvert) ----
+    // ---- Visite guidée d'un invité (lot 9, 18/12) ----
     // Se joue dans le projet de démo « Dernier Étage » (bac à sable, projet.html?tuto&lesson=pj-visite-comp|pj-visite-studio), proposée
     // après « Rejoindre ». Deux parcours : un compositeur invité par un studio (6 étapes), un studio invité par un compositeur (5 étapes).
     // Chaque étape parle directement à la personne ; la frise (cardTop) n'affiche que SES étapes, dans son ordre. Le contexte (nom du Projet,

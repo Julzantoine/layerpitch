@@ -14,6 +14,7 @@
   const as = n => db.query(`select set_config('test.uid', $1, false)`, [U(n)]);
   for (const n of [1, 2, 3]) { await q(`insert into auth.users (id, email) values ($1, $2)`, [U(n), `u${n}@x.test`]); await q(`insert into public.profiles (id, display_name) values ($1, $2) on conflict (id) do update set display_name = $2`, [U(n), 'Perso ' + n]); await q(`insert into public.composer_profiles (profile_id, plan) values ($1, 'pro')`, [U(n)]); }
   await q(`update public.feature_flags set released = true where key = 'projects'`);
+  await q(`update public.feature_flags set released = false where key in ('project_asset_digest')`); // ouverts à tous le 18/12 (migration 20261218110000) : on les referme ici pour tester le feu vert fermé
   await as(1); const p = await val(`select public.create_project('OST')`);
   const inv = await val(`select public.invite_project_member($1, 'u2@x.test')`, [p]);
   await as(2); await q(`select public.respond_project_invitation($1, true)`, [inv]);

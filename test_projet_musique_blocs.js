@@ -70,10 +70,10 @@ const { JSDOM } = require('jsdom');
   const order = c => [...c.d.querySelectorAll('[data-mblock]')].map(b => b.dataset.mblock).join(',');
   const block = (c, k) => c.d.querySelector(`[data-mblock="${k}"]`);
 
-  // ---- Non-admin : l'ancienne page
+  // ---- Non-admin : ouvert à tous le 18/12, mêmes blocs
   let c = await boot(false);
   await tab(c, 'music');
-  check('non-admin : pas de blocs déplaçables', !c.d.querySelector('[data-mblock]'));
+  check('non-admin : blocs déplaçables aussi (ouvert à tous)', !!c.d.querySelector('[data-mblock]'));
 
   // ---- Admin
   c = await boot(true);

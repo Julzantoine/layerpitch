@@ -20,6 +20,7 @@
   await q(`insert into public.composer_profiles (profile_id, plan) values ($1, 'pro')`, [U(3)]);
   await q(`insert into public.admins (profile_id) values ($1)`, [U(3)]);
   await q(`update public.feature_flags set released = true where key in ('projects', 'studio_space')`);
+  await q(`update public.feature_flags set released = false where key in ('project_retired_trace')`); // ouverts à tous le 18/12 (migration 20261218110000) : on les referme ici pour tester le feu vert fermé
   await q(`insert into public.tracks (id, owner_id, title, mode) values ('t1', $1, 'Thème forêt', 'static'), ('t2', $1, 'Autre', 'static')`, [c1]);
   await q(`insert into public.packs (id, owner_id, title, price_eur_cents) values ('pk1', $1, 'Pack forêt', 1000)`, [c1]);
 
