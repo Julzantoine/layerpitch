@@ -79,7 +79,7 @@ Deno.serve(async (req) => {
       const apiKey = Deno.env.get('RESEND_API_KEY');
       const fromAddress = Deno.env.get('RESEND_FROM_ADDRESS');
       if (!actionLink || !apiKey || !fromAddress) return json({ error: 'failed' }, 502);
-      const title = inv.projectTitle || 'LayerPitch';
+      const title = (String(inv.projectTitle || '').replace(/\s+/g, ' ').trim().slice(0, 80)) || 'LayerPitch'; // 80 caractères au plus (relecture du 18/12)
       const mail = brandedMail({
         title: { fr: `Ton lien pour rejoindre ${title}`, en: `Your link to join ${title}` },
         body: [{ fr: 'Clique pour te connecter et rejoindre le projet. Ce lien vaut 24 heures et ne sert qu\'une fois.', en: 'Click to sign in and join the project. This link is valid for 24 hours and works once.' }],
