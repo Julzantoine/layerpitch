@@ -7,7 +7,10 @@ const { JSDOM } = require('jsdom');
   const check = (label, cond) => { console.log((cond ? 'OK  ' : 'FAIL') + ' - ' + label); if (!cond) failures++; };
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const html = fs.readFileSync(path.join(__dirname, 'projet.html'), 'utf8');
-  const inline = html.match(/<script>\n(const shellTr[\s\S]*?)<\/script>/)[1];
+  const inlineAll = html.match(/<script>\n(const shellTr[\s\S]*?)<\/script>/)[1];
+  // Ouvert à tous le 18/12 : la barre de filtres du lot 7 remplace la colonne. Ce test garde l'ancienne colonne (encore servie en démo et tutoriel) : on force S.lot7 à faux.
+  const inline = inlineAll.replace('S.lot7 = (!DEMO && !TUTO) || VISITE_LESSON;', 'S.lot7 = false;');
+  if (inline === inlineAll) throw new Error('S.lot7 introuvable');
 
   async function boot(locked, channel, seed, opts) {
     opts = opts || {};
