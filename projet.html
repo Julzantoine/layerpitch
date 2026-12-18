@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="pageTitle">LayerPitch — Projet</title>
-<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797583040374">
-<link rel="stylesheet" href="layerpitch-guide.css?v=1797583040374">
-<link rel="stylesheet" href="player.css?v=1797583040374">
-<link rel="stylesheet" href="layerpitch-buttons.css?v=1797583040374">
-<link rel="stylesheet" href="layerpitch-icons.css?v=1797583040374">
+<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797593023407">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1797593023407">
+<link rel="stylesheet" href="player.css?v=1797593023407">
+<link rel="stylesheet" href="layerpitch-buttons.css?v=1797593023407">
+<link rel="stylesheet" href="layerpitch-icons.css?v=1797593023407">
 <style>
   :root {
     --bg: #f5f6f8; --bg-card: #ffffff; --border: #e2e2e6;
@@ -256,6 +256,10 @@
   .drop-tile .bar { justify-content: center; width: 100%; }
   .drop-tile input[type="url"] { flex: 1 1 160px; min-width: 0; }
   .drop-plus { width: 34px; height: 34px; opacity: .5; }
+  .item.drop-tile.tile3 { flex-direction: row; align-items: stretch; gap: 14px; min-height: 0; padding: 16px; }
+  .tile3-cell { flex: 1 1 0; min-width: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; }
+  .tile3-cell + .tile3-cell { border-left: 1px solid var(--border); padding-left: 14px; }
+  @media (max-width: 720px) { .item.drop-tile.tile3 { flex-direction: column; } .tile3-cell + .tile3-cell { border-left: 0; padding-left: 0; border-top: 1px solid var(--border); padding-top: 12px; } }
   .tile-fold:not([open]) > summary { display: none; }
   .tile-fold:not([open]) { margin: 0 !important; }
   .board-head.quiet { display: none; }
@@ -410,43 +414,43 @@ body.lp-ui-simple [data-adv] { display: none !important; }
 .lp-adv-hint { margin: 12px 0 4px; font-size: 11px; opacity: .75; }
 .lp-adv-hint .lp-adv-show { background: none; border: 0; padding: 0; margin-left: 4px; font: inherit; color: #2f80c0; cursor: pointer; text-decoration: underline; }
 </style>
-<link rel="stylesheet" href="layerpitch-logo.css?v=1797583040374">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1797593023407">
 </head>
 <body>
 <div class="page">
   <div id="content"></div>
 </div>
-<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797583040374" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="vendor/lib/supabase-js@2.119.0.js?v=1797583040374" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script src="layerpitch-i18n.js?v=1797583040374"></script>
-<script src="layerpitch-notify.js?v=1797583040374"></script>
-<script src="player.js?v=1797583040374"></script>
-<script src="layerpitch-review-state.js?v=1797583040374"></script>
-<script src="api/supabase-client.js?v=1797583040374"></script>
-<script src="api/auth.js?v=1797583040374"></script>
-<script src="layerpitch-people.js?v=1797583040374"></script>
-<script src="layerpitch-appearance.js?v=1797583040374"></script>
-<script src="layerpitch-font-picker.js?v=1797583040374"></script>
-<script src="layerpitch-help.js?v=1797583040374"></script>
-<script src="layerpitch-help-engine.js?v=1797583040374"></script>
-<script src="layerpitch-shell.js?v=1797583040374"></script>
-<script src="api/tracks.js?v=1797583040374"></script>
-<script src="api/packs.js?v=1797583040374"></script>
-<script src="api/albums.js?v=1797583040374"></script>
-<script src="api/studio.js?v=1797583040374"></script>
-<script src="api/adreels.js?v=1797583040374"></script>
-<script src="api/demo-client.js?v=1797583040374"></script>
-<script src="api/demo-projects.js?v=1797583040374"></script>
-<script src="layerpitch-tuto.js?v=1797583040374"></script>
-<script src="layerpitch-guide.js?v=1797583040374"></script>
-<script src="layerpitch-lesson-previews.js?v=1797583040374"></script>
-<script src="projet-lecons.js?v=1797583040374"></script>
-<script src="projet-demo-en.js?v=1797583040374"></script>
-<script src="layerpitch-video-versions.js?v=1797583040374"></script>
-<script src="api/projects.js?v=1797583040374"></script>
-<script src="api/sfx.js?v=1797583040374"></script>
-<script src="projet-carte-audio.js?v=1797583040374"></script>
-<script src="projet-carte.js?v=1797583040374"></script>
+<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797593023407" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
+<script src="vendor/lib/supabase-js@2.119.0.js?v=1797593023407" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+<script src="layerpitch-i18n.js?v=1797593023407"></script>
+<script src="layerpitch-notify.js?v=1797593023407"></script>
+<script src="player.js?v=1797593023407"></script>
+<script src="layerpitch-review-state.js?v=1797593023407"></script>
+<script src="api/supabase-client.js?v=1797593023407"></script>
+<script src="api/auth.js?v=1797593023407"></script>
+<script src="layerpitch-people.js?v=1797593023407"></script>
+<script src="layerpitch-appearance.js?v=1797593023407"></script>
+<script src="layerpitch-font-picker.js?v=1797593023407"></script>
+<script src="layerpitch-help.js?v=1797593023407"></script>
+<script src="layerpitch-help-engine.js?v=1797593023407"></script>
+<script src="layerpitch-shell.js?v=1797593023407"></script>
+<script src="api/tracks.js?v=1797593023407"></script>
+<script src="api/packs.js?v=1797593023407"></script>
+<script src="api/albums.js?v=1797593023407"></script>
+<script src="api/studio.js?v=1797593023407"></script>
+<script src="api/adreels.js?v=1797593023407"></script>
+<script src="api/demo-client.js?v=1797593023407"></script>
+<script src="api/demo-projects.js?v=1797593023407"></script>
+<script src="layerpitch-tuto.js?v=1797593023407"></script>
+<script src="layerpitch-guide.js?v=1797593023407"></script>
+<script src="layerpitch-lesson-previews.js?v=1797593023407"></script>
+<script src="projet-lecons.js?v=1797593023407"></script>
+<script src="projet-demo-en.js?v=1797593023407"></script>
+<script src="layerpitch-video-versions.js?v=1797593023407"></script>
+<script src="api/projects.js?v=1797593023407"></script>
+<script src="api/sfx.js?v=1797593023407"></script>
+<script src="projet-carte-audio.js?v=1797593023407"></script>
+<script src="projet-carte.js?v=1797593023407"></script>
 <script>
 const shellTr = k => (window.LayerPitchShell ? window.LayerPitchShell.tr(k) : k); // libellés de la barre commune
 // projet.html — espace de travail d'un Projet (chantier profils et permissions, étape 5, 28/09 ; cadrage du 11/09 et D35-D39).
@@ -714,8 +718,6 @@ function filterBarHtml({ board, tabAssets, tagCount, noneCount, picked, editRow 
       ${board ? '' : `<button class="btn-icon sm${S.selMode ? ' on' : ''}" type="button" data-secact="select" aria-label="${esc(tr('selToggle'))}"><span class="lp-i lp-i-square-check" aria-hidden="true"></span></button>`}
       <button class="btn-icon sm" type="button" data-secact="download" aria-label="${esc(picked ? trf('dlSection') : tr('dlAll'))}"><span class="lp-i lp-i-download" aria-hidden="true"></span></button>
     </div>
-    <div class="fb-line fb-folders"><button class="btn sm" type="button" data-secact="add" data-id="">＋ ${esc(tr('fbFolder'))}</button>${board ? `<button class="btn sm" type="button" id="fbNote">＋ ${esc(tr('fbNote'))}</button>` : ''}${S.secEdit && S.secEdit.add === '' ? editRow('') : ''}${folders}${chip('none', trf('tagNone'), noneCount)}</div>
-    ${acts}
     ${applied.length ? `<div class="fb-line fb-applied"><span class="meta">${esc(tr('filtersApplied', { n: applied.length }))}</span>${applied.map(c => `<button type="button" class="chip-btn" data-fremove="${c[0]}" data-fval="${esc(c[1])}">${esc(c[2])} <span class="lp-i lp-i-x" aria-hidden="true"></span></button>`).join('')}<a href="#" data-fclear>${esc(tr('filtersClear'))}</a>${S.fTags.size > 1 ? `<span class="fct-mode">${esc(tr('filtersMode'))} <label><input type="radio" name="fmode" value="any"${S.fMode === 'any' ? ' checked' : ''}><span>${esc(tr('filtersModeAny'))}</span></label><label><input type="radio" name="fmode" value="all"${S.fMode === 'all' ? ' checked' : ''}><span>${esc(tr('filtersModeAll'))}</span></label></span>` : ''}</div>` : ''}`;
 }
 // La recherche ne redessine que la liste (pas la barre), pour que le champ garde le curseur.
@@ -1158,8 +1160,8 @@ async function load() {
   S.content = c.data || { assets: [], moodboard: [], packs: [], albums: [] };
   S.myComposerId = composer.composerId || null;
   if (!DEMO && !TUTO) { try { S.platformAdmin = (await window.LayerPitchSupabaseClient.getClient().rpc('is_admin')).data === true; } catch (e) { S.platformAdmin = false; } }
-  S.lot7 = (!DEMO && !TUTO && !!S.platformAdmin) || VISITE_LESSON;
-  S.lot9 = !DEMO && !TUTO && !!S.platformAdmin; // lot 9 (visite guidée d'un invité) : admin seulement jusqu'au feu vert commun des 10 lots
+  S.lot7 = (!DEMO && !TUTO) || VISITE_LESSON; // ouvert à tous le 18/12 (lots 7 et 7 bis, barre du haut, Moodboard)
+  S.lot9 = !DEMO && !TUTO; // lot 9 (visite guidée d'un invité) : ouvert à tous le 18/12
   S.myName = (meRow && meRow.name) || '';
   await loadMyAssets(); await loadUsage();
   await loadSections();
@@ -1402,7 +1404,7 @@ async function showAdvanced() {
   render();
 }
 advObserver = new MutationObserver(() => { if (!S.uiSimple || advRaf) return; advRaf = requestAnimationFrame(() => { advRaf = 0; refreshAdvHint(); }); });
-// Nom du Projet et onglets dans la barre du haut (18/12, schéma de Jules-Antoine) : admin seulement jusqu'au feu vert (S.lot7).
+// Nom du Projet et onglets dans la barre du haut (18/12, schéma de Jules-Antoine) : ouvert à tous (S.lot7).
 const tabsHtml = (tail = '') => `<div class="tabs" role="tablist">${visibleTabs().map(t => `<button class="tab" role="tab" type="button" data-help="projet_tab_${t}" data-tab="${t}" aria-selected="${S.tab === t}">${esc(tr('tab_' + t + (S.lot7 && t === 'images' ? 'Docs' : '')))}</button>`).join('')}${tail}</div>`;
 const actionsHtml = p => `<span id="openNotesSlot">${openNotesBtnHtml()}</span>${p.archived ? `<span class="pill">${esc(tr('archived'))}</span>` : ''}
         ${DEMO || !(S.demoStatus && S.demoStatus.eligible) ? '' : `<label class="demo-switch" title="${esc(tr('demoSwitchHint'))}" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;margin-right:6px"><input type="checkbox" id="demoSwitch" ${S.demoStatus.projectId === p.id ? 'checked' : ''} style="width:auto;margin:0"> ${esc(tr('demoSwitchLabel'))}</label>${S.demoStatus.projectId === p.id ? `<button class="btn" type="button" id="demoPublishBtn" title="${esc(tr('demoPublishHint'))}">${esc(tr('demoPublishBtn'))}</button>` : ''}${S.demoStatus.projectId ? `<a class="btn" href="./projet.html?demo&lang=${pageLang}" target="_blank" rel="noopener">${esc(tr('demoViewLink'))}</a>` : ''}`}
@@ -1661,6 +1663,13 @@ function wireBulkDrop(host) {
 // kind : 'board' (tout), 'images' (galerie : pas de lien) ou 'videos' (ligne large : lien YouTube / Vimeo ou fichier vidéo).
 const TILE_ACCEPT = { board: 'image/jpeg,image/png,image/webp,image/gif,audio/*,video/mp4,video/webm,video/quicktime,.mov,application/pdf', images: 'image/jpeg,image/png,image/webp,image/gif,application/pdf', sfx: 'audio/*,.aif,.aiff,.zip', videos: 'video/mp4,video/webm,video/quicktime,.mov' };
 function dropTileHtml(kind = 'board') {
+  if (kind === 'board') { // trois espaces côte à côte (17/12) : créer une note, coller un lien, glisser un fichier
+    return `<div class="item drop-tile wide tile3" id="dropTile">
+    <div class="tile3-cell"><span class="lp-i lp-i-file-text drop-plus" aria-hidden="true"></span><strong>${esc(tr('tile3Note'))}</strong><div class="bar"><button class="btn sm" id="tileNote" type="button">${esc(tr('tile3NoteBtn'))}</button></div></div>
+    <div class="tile3-cell"><span class="lp-i lp-i-link drop-plus" aria-hidden="true"></span><strong>${esc(tr('tile3Link'))}</strong><div class="bar"><input type="url" id="tileUrl" placeholder="${esc(tr('tilePlaceholder'))}" aria-label="${esc(tr('tilePlaceholder'))}"></div><span class="meta tile-auto">${esc(tr('tileAuto'))}</span></div>
+    <div class="tile3-cell"><span class="lp-i lp-i-plus drop-plus" aria-hidden="true"></span><strong>${esc(tr('tile3File'))}</strong><div class="bar"><button class="btn sm" id="tilePick" type="button">${esc(tr('tilePick'))}</button></div></div>
+    <input type="file" id="tileFile" multiple hidden accept="${TILE_ACCEPT[kind]}"></div>`;
+  }
   return `<div class="item drop-tile${kind === 'videos' || kind === 'sfx' ? ' wide' : ''}" id="dropTile"><span class="lp-i lp-i-plus drop-plus" aria-hidden="true"></span>
     <strong>${esc(tr('tileTitle_' + kind))}</strong>
     ${kind === 'images' || kind === 'sfx' ? '' : `<div class="bar"><input type="url" id="tileUrl" placeholder="${esc(tr('tilePlaceholder'))}" aria-label="${esc(tr('tilePlaceholder'))}"></div><span class="meta tile-auto">${esc(tr('tileAuto'))}</span>`}
@@ -1668,6 +1677,7 @@ function dropTileHtml(kind = 'board') {
     <input type="file" id="tileFile" multiple hidden accept="${TILE_ACCEPT[kind]}">${kind === 'sfx' ? '<input type="file" id="tileDirInput" webkitdirectory multiple hidden>' : ''}</div>`;
 }
 function wireDropTile() {
+  if ($('tileNote')) $('tileNote').onclick = openNoteDialog;
   if (!$('tileUrl')) { // galerie d'images : pas de lien
     $('tilePick').onclick = () => $('tileFile').click();
     $('tileFile').onchange = e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) dropIntoProject(f, []); };
@@ -3159,7 +3169,7 @@ async function renderVideoStage() {
   $('noteHere').onclick = () => { V.pause(); S.noteAt = V.get(); $('noteForm').hidden = false; $('vNoteBody').focus(); $('noteHere').textContent = tr('noteAt', { t: clock(S.noteAt) }); };
   $('vNoteSave').onclick = async () => {
     const body = $('vNoteBody').value.trim(); if (!body) return;
-    const r = await PJ.annotate(projectId, 'asset', v.id, Math.round((S.noteAt || 0) * 10) / 10, body, $('vNoteTo').value || null, location.href);
+    const r = await PJ.annotate(projectId, 'asset', v.id, Math.round((S.noteAt || 0) * 10) / 10, body, $('vNoteTo').value || null, location.href, null, { recap: !!S.trackNotes });
     if (r.error) return window.LayerPitchNotify.error(tr('errorPrefix', { message: r.error }));
     $('vNoteBody').value = ''; $('noteForm').hidden = true; $('noteHere').textContent = tr('noteHere');
     await loadVideoNotes(); renderVideoNotes(); drawTimeline(); refreshOpenNotesCount(); broadcast('notes');
@@ -3407,7 +3417,7 @@ async function renderMusic(panel) {
   await ensureMyPacks();
   if (S.platformAdmin === undefined) { try { S.platformAdmin = (await window.LayerPitchSupabaseClient.getClient().rpc('is_admin')).data === true; } catch (e) { S.platformAdmin = false; } }
   // Nouvelle page en 4 blocs (15/12) : admin seulement jusqu'au feu vert ; jamais dans la démo ni le tutoriel (leurs leçons visent l'ancienne).
-  if (S.platformAdmin && !DEMO && !TUTO) return renderMusicBlocks(panel);
+  if (!DEMO && !TUTO) return renderMusicBlocks(panel); // ouvert à tous le 18/12
   // Ajouter ses morceaux et importer ceux d'un AdReel (12/12, admin tant que pas de feu vert) : la musique entre sans passer par un pack.
   if (S.musicImport) {
     await Promise.all([ensureMyTracks(), ensureMyAdReels(), ensureMyTrackFolders()]);
@@ -4312,6 +4322,7 @@ function renderMembers(panel) {
   if ($('invBtn')) $('invBtn').onclick = async () => {
     const typed = $('invEmail').value.trim(); if (!typed) return;
     const emails = S.inviteMulti ? [...new Set(typed.split(/[\s,;]+/).filter(Boolean).map(e => e.toLowerCase()))] : [typed];
+    if (emails.length > 10) return say('memMsg', tr('inviteTooMany'));
     if (emails.length === 1) {
       const r = await PJ.invite(projectId, emails[0], redirect);
       if (r.error) return say('memMsg', tr('errorPrefix', { message: r.error }));
@@ -4321,7 +4332,7 @@ function renderMembers(panel) {
       const failed = [];
       for (const email of emails) {
         const r = await PJ.invite(projectId, email, redirect);
-        if (r.error || r.emailError) failed.push(email + ' : ' + (r.error || r.emailError));
+        if (r.error || r.emailError) { failed.push(email + ' : ' + (r.error || r.emailError)); if (/Trop d'invitations/.test(r.error || '')) break; } // limite atteinte : inutile d'insister sur les autres
       }
       say('memMsg', failed.length ? tr('errorPrefix', { message: failed.join(' · ') }) : tr('inviteSentMany', { n: emails.length }), !failed.length);
     }

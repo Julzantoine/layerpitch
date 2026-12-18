@@ -25,6 +25,7 @@
   await as(1);
   check('feu vert fermé : création refusée à un non-admin', await fails(`select public.create_project('X')`, [], /pas inclus/));
   await db.query(`update public.feature_flags set released = true where key in ('projects', 'studio_space')`);
+  await db.query(`update public.feature_flags set released = false where key in ('project_note_threads', 'project_track_notes')`); // ouverts à tous le 18/12 (migration 20261218110000) : on les referme ici pour tester le feu vert fermé
   const pc = await val(`select public.create_project('Jeu forêt', 'préprod')`);
   check('compositeur Warrior : 1 Projet créé', !!pc);
   check('compositeur Warrior : 2e Projet refusé (limite 1)', await fails(`select public.create_project('Deux')`, [], /Limite atteinte : 1/));

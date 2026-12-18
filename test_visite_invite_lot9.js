@@ -59,8 +59,8 @@ check('« À essayer » et lien de tutoriel dans la bulle', /À essayer/.test(ho
 
 // ---- accès : bac à sable réservé à l'admin, entrée proposée (pas imposée) ----
 const tuto = read('layerpitch-tuto.js'), proj = read('projet.html');
-check('leçons de la visite réservées aux admins (layerpitch-tuto.js)', /ADMIN_ONLY_LESSONS = \[[^\]]*'pj-visite-comp'[^\]]*'pj-visite-studio'/.test(tuto));
-check('lot 9 : S.lot9 = admin seulement, jamais en démo ni en tutoriel', /S\.lot9 = !DEMO && !TUTO && !!S\.platformAdmin/.test(proj));
+check('leçons de la visite ouvertes à tous (plus dans ADMIN_ONLY_LESSONS)', !/ADMIN_ONLY_LESSONS = \[[^\]]*'pj-visite/.test(tuto));
+check('lot 9 : S.lot9 ouvert à tous, jamais en démo ni en tutoriel', /S\.lot9 = !DEMO && !TUTO;/.test(proj));
 check('l\'entrée « Plus tard » existe et ne perd rien', /viEntryLater/.test(proj) && /visitEntryLater/.test(proj));
 check('parcours choisi d\'après le type de Projet', /ownerKind === 'studio' \? 'comp' : 'studio'/.test(proj));
 check('sans feu vert ouvert, l\'ancienne visite reste en place pour les invités', /else if \(S\.isGuest && !S\.needsWelcome\) maybeGuestTour\(\)/.test(proj));

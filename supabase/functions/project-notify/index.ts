@@ -219,12 +219,14 @@ Deno.serve(async (req) => {
     const me = { fr: myName || 'Un membre', en: myName || 'A member' };
 
     if (body.action === 'invite') {
-      const { data: memberRow } = await adminClient.from('project_members').select('id, project_id, email, status').eq('id', body.memberId).maybeSingle();
+      const { data: memberRow } = await adminClient.from('project_members').select('id, project_id, email, status, invite_expires_at').eq('id', body.memberId).maybeSingle();
       if (!memberRow || memberRow.status !== 'invited') return json({ error: 'Invitation introuvable.' }, 404);
       const { data: project, error } = await callerClient.rpc('get_project', { p_project_id: memberRow.project_id });
       if (error || !project || project.role !== 'admin') return json({ error: 'Seul l\'administrateur du Projet invite.' }, 403);
       if (await branded(adminClient, callerData.user.id)) {
         // Aucun compte créé à l'envoi : il le sera au clic sur « Rejoindre le projet ».
+        // Un renvoi par minute et par personne : l'échéance du lien (14 jours après l'envoi) dit quand le dernier est parti.
+        if (memberRow.invite_expires_at && new Date(memberRow.invite_expires_at).getTime() - 14 * 864e5 > Date.now() - 60_000) return json({ error: 'Invitation déjà envoyée à l\'instant : attends une minute avant de la renvoyer.' }, 429);
         const link14 = await inviteLink(adminClient, memberRow.id);
         if (!link14) return json({ error: 'Lien d\'invitation impossible.' }, 500);
         const sent14 = await sendMail(memberRow.email, brandedMail({
