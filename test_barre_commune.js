@@ -46,7 +46,8 @@ async function open({ flags, composer = true, studio = true, active = 'projects'
 
   // Lot 2 du 16/12 (retour bêta) : barre compositeur sans Invitations, Collections, Boutique, Mes Adaptive OST ni Tarifs.
   const hrefs = p.links();
-  check('compositeur : ni Invitations, ni Collections, ni Boutique, ni Mes Adaptive OST, ni Tarifs', !hrefs.some(h => /invitation\.html|tab=collections|shop\.html|mes-albums\.html|tarifs\.html/.test(h)));
+  check('compositeur : ni Invitations, ni Boutique, ni Mes Adaptive OST, ni Tarifs', !hrefs.some(h => /invitation\.html|shop\.html|mes-albums\.html|tarifs\.html/.test(h)));
+  check('compositeur : Collections de retour dans Créations (18/12)', hrefs.includes('layerpitch-backstage.html?tab=collections'));
   check('compositeur : Adaptive OST cliquable quand la vente est ouverte', hrefs.includes('layerpitch-backstage.html?tab=albums') && p.nav.textContent.includes('Adaptive OST'));
   p = await open({ flags: all, header: 'shell.item_projects' });
   check('compositeur : Boutique dans le menu du compte (roue)', [...p.w.document.querySelectorAll('#lpGearExtra a')].map(a => a.getAttribute('href')).join() === 'shop.html');

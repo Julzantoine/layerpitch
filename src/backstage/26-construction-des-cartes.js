@@ -16,13 +16,13 @@ function makeCardShell(block) {
       <span class="block-drag-handle" aria-hidden="true" title="${tr('dragHandleTitle')}">
         <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>
       </span>
-      <button class="btn btn-icon btn-toggle-collapse" data-action="toggle-collapse" type="button">${blockCollapsed ? '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>'}</button>
+      <button class="btn btn-icon btn-toggle-collapse" aria-label="${tr('toggleOpenTitle')}" title="${tr('toggleOpenTitle')}" data-action="toggle-collapse" type="button">${blockCollapsed ? '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>'}</button>
       <span class="pos"></span>
       <strong>${BLOCK_LABELS[block.type] || block.type}</strong>
       <span class="block-summary"></span>
     </div>
     <div class="block-order-btns">
-      ${canDelete ? `<button class="btn btn-icon" data-action="remove-block"><span class="lp-i lp-i-x" aria-hidden="true"></span></button>` : ''}
+      ${canDelete ? `<button class="btn btn-icon btn-danger" data-action="remove-block" type="button" aria-label="${tr('removeBlockTitle')}" title="${tr('removeBlockTitle')}"><span class="lp-i lp-i-x" aria-hidden="true"></span></button>` : ''}
     </div>
   `;
   const body = document.createElement('div');

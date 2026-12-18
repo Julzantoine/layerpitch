@@ -49,6 +49,7 @@
     inviter: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M19 8v6M22 11h-6"/>',
     invitations: '<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM22 6l-10 7L2 6"/>',
     albums: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/>',
+    collections: '<rect x="3.5" y="8.5" width="11" height="11" rx="2"/><rect x="9.5" y="4.5" width="11" height="11" rx="2"/>',
     video: '<rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4z"/>',
     account: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8"/>',
     appearance: '<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
@@ -761,6 +762,7 @@
         { key: 'creations', title: 'navSecCreations', help: 'navHelpCreations', items: mine ? [
           { id: 'backstage', icon: 'adreels', href: bk('content'), label: 'new_adreels' },
           { id: 'composer.packs', icon: 'custom', href: bk('packs'), label: 'new_packs' },
+          { id: 'composer.collections', icon: 'collections', href: bk('collections'), label: 'new_collections' },
           { id: 'composer.albums', icon: 'albums', href: bk('albums'), label: 'item_studio.albums', soon: !f.sell_albums },
           { id: 'composer.montage', icon: 'montage', href: bk('videoLibrary', '&sub=capture'), label: 'new_montage', soon: !f.video_upload },
         ] : [] },
