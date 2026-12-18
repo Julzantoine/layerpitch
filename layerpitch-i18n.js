@@ -5820,7 +5820,7 @@ window.LAYERPITCH_I18N = {
       inviteSent: "Invitation envoyée.",
       inviteLabelMany: "Inviter des personnes (une ou plusieurs adresses)",
       inviteManyPlaceholder: "son@email.com, autre@email.com",
-      inviteSentMany: "{n} invitations envoyées.",
+      inviteSentMany: "{n} invitations envoyées.", inviteTooMany: "10 adresses au maximum par envoi (30 invitations par heure). Envoie les autres un peu plus tard.",
       inviteNoEmail: "Invitation enregistrée, mais l'e-mail n'est pas parti ({error}). Réessaie avec « Relancer » dans un moment.",
     },
     tutorials: {
@@ -12602,7 +12602,7 @@ window.LAYERPITCH_I18N = {
       inviteSent: "Invitation sent.",
       inviteLabelMany: "Invite people (one or several addresses)",
       inviteManyPlaceholder: "their@email.com, other@email.com",
-      inviteSentMany: "{n} invitations sent.",
+      inviteSentMany: "{n} invitations sent.", inviteTooMany: "10 addresses at most per send (30 invitations per hour). Send the others a little later.",
       inviteNoEmail: "Invitation saved, but the email was not sent ({error}). Try “Resend” again in a moment.",
     },
     tutorials: {
