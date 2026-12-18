@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="pageTitle">LayerPitch — Projet</title>
-<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797594026690">
-<link rel="stylesheet" href="layerpitch-guide.css?v=1797594026690">
-<link rel="stylesheet" href="player.css?v=1797594026690">
-<link rel="stylesheet" href="layerpitch-buttons.css?v=1797594026690">
-<link rel="stylesheet" href="layerpitch-icons.css?v=1797594026690">
+<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797594816577">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1797594816577">
+<link rel="stylesheet" href="player.css?v=1797594816577">
+<link rel="stylesheet" href="layerpitch-buttons.css?v=1797594816577">
+<link rel="stylesheet" href="layerpitch-icons.css?v=1797594816577">
 <style>
   :root {
     --bg: #f5f6f8; --bg-card: #ffffff; --border: #e2e2e6;
@@ -200,6 +200,7 @@
   .item [hidden] { display: none; }
   .mood-grid .item[hidden] { display: none; } /* sans cela, display:flex de .item l'emporte sur l'attribut hidden et les filtres n'ont aucun effet */
   .mood-grid .item > :not(.item-visual) { margin-left: 14px; margin-right: 14px; }
+  .mood-grid .item > audio { width: calc(100% - 28px); box-sizing: border-box; } /* width:100% + marges de 14 px débordait de la carte (18/12) */
   .mood-grid .item > .item-kind { margin-top: 12px; }
   .mood-grid .item > .item-kind + .item-title { margin-top: 4px; }
   .mood-grid .item > .item-title { margin-top: 12px; font-size: 17px; font-weight: 600; }
@@ -437,43 +438,43 @@ body.lp-ui-simple [data-adv] { display: none !important; }
 .lp-adv-hint { margin: 12px 0 4px; font-size: 11px; opacity: .75; }
 .lp-adv-hint .lp-adv-show { background: none; border: 0; padding: 0; margin-left: 4px; font: inherit; color: #2f80c0; cursor: pointer; text-decoration: underline; }
 </style>
-<link rel="stylesheet" href="layerpitch-logo.css?v=1797594026690">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1797594816577">
 </head>
 <body>
 <div class="page">
   <div id="content"></div>
 </div>
-<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797594026690" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="vendor/lib/supabase-js@2.119.0.js?v=1797594026690" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script src="layerpitch-i18n.js?v=1797594026690"></script>
-<script src="layerpitch-notify.js?v=1797594026690"></script>
-<script src="player.js?v=1797594026690"></script>
-<script src="layerpitch-review-state.js?v=1797594026690"></script>
-<script src="api/supabase-client.js?v=1797594026690"></script>
-<script src="api/auth.js?v=1797594026690"></script>
-<script src="layerpitch-people.js?v=1797594026690"></script>
-<script src="layerpitch-appearance.js?v=1797594026690"></script>
-<script src="layerpitch-font-picker.js?v=1797594026690"></script>
-<script src="layerpitch-help.js?v=1797594026690"></script>
-<script src="layerpitch-help-engine.js?v=1797594026690"></script>
-<script src="layerpitch-shell.js?v=1797594026690"></script>
-<script src="api/tracks.js?v=1797594026690"></script>
-<script src="api/packs.js?v=1797594026690"></script>
-<script src="api/albums.js?v=1797594026690"></script>
-<script src="api/studio.js?v=1797594026690"></script>
-<script src="api/adreels.js?v=1797594026690"></script>
-<script src="api/demo-client.js?v=1797594026690"></script>
-<script src="api/demo-projects.js?v=1797594026690"></script>
-<script src="layerpitch-tuto.js?v=1797594026690"></script>
-<script src="layerpitch-guide.js?v=1797594026690"></script>
-<script src="layerpitch-lesson-previews.js?v=1797594026690"></script>
-<script src="projet-lecons.js?v=1797594026690"></script>
-<script src="projet-demo-en.js?v=1797594026690"></script>
-<script src="layerpitch-video-versions.js?v=1797594026690"></script>
-<script src="api/projects.js?v=1797594026690"></script>
-<script src="api/sfx.js?v=1797594026690"></script>
-<script src="projet-carte-audio.js?v=1797594026690"></script>
-<script src="projet-carte.js?v=1797594026690"></script>
+<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797594816577" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
+<script src="vendor/lib/supabase-js@2.119.0.js?v=1797594816577" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+<script src="layerpitch-i18n.js?v=1797594816577"></script>
+<script src="layerpitch-notify.js?v=1797594816577"></script>
+<script src="player.js?v=1797594816577"></script>
+<script src="layerpitch-review-state.js?v=1797594816577"></script>
+<script src="api/supabase-client.js?v=1797594816577"></script>
+<script src="api/auth.js?v=1797594816577"></script>
+<script src="layerpitch-people.js?v=1797594816577"></script>
+<script src="layerpitch-appearance.js?v=1797594816577"></script>
+<script src="layerpitch-font-picker.js?v=1797594816577"></script>
+<script src="layerpitch-help.js?v=1797594816577"></script>
+<script src="layerpitch-help-engine.js?v=1797594816577"></script>
+<script src="layerpitch-shell.js?v=1797594816577"></script>
+<script src="api/tracks.js?v=1797594816577"></script>
+<script src="api/packs.js?v=1797594816577"></script>
+<script src="api/albums.js?v=1797594816577"></script>
+<script src="api/studio.js?v=1797594816577"></script>
+<script src="api/adreels.js?v=1797594816577"></script>
+<script src="api/demo-client.js?v=1797594816577"></script>
+<script src="api/demo-projects.js?v=1797594816577"></script>
+<script src="layerpitch-tuto.js?v=1797594816577"></script>
+<script src="layerpitch-guide.js?v=1797594816577"></script>
+<script src="layerpitch-lesson-previews.js?v=1797594816577"></script>
+<script src="projet-lecons.js?v=1797594816577"></script>
+<script src="projet-demo-en.js?v=1797594816577"></script>
+<script src="layerpitch-video-versions.js?v=1797594816577"></script>
+<script src="api/projects.js?v=1797594816577"></script>
+<script src="api/sfx.js?v=1797594816577"></script>
+<script src="projet-carte-audio.js?v=1797594816577"></script>
+<script src="projet-carte.js?v=1797594816577"></script>
 <script>
 const shellTr = k => (window.LayerPitchShell ? window.LayerPitchShell.tr(k) : k); // libellés de la barre commune
 // projet.html — espace de travail d'un Projet (chantier profils et permissions, étape 5, 28/09 ; cadrage du 11/09 et D35-D39).
@@ -2826,7 +2827,7 @@ async function assetCard(a, pins) {
       ${pins.length > 1 ? dragHandle() : ''}
       <span class="lp-menu-wrap"><button class="btn-icon sm" type="button" data-act="more" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(tr('moreActions'))}" data-tip-pos="top"><span class="lp-i lp-i-ellipsis" aria-hidden="true"></span></button>
         <div class="lp-menu" role="menu" hidden>
-          ${['note', 'link', 'image', 'video', 'file', 'audio', 'track', 'pack', 'album'].includes(a.kind) && !a.retiredAt ? `<button type="button" role="menuitem" data-act="edit">${esc(tr('edit'))}</button>` : ''}
+          ${['note', 'link', 'image', 'video', 'file', 'audio', 'track', 'pack', 'album', 'sfx', 'montage'].includes(a.kind) && !a.retiredAt ? `<button type="button" role="menuitem" data-act="edit">${esc(tr('edit'))}</button>` : ''}
           ${S.sections ? `<button type="button" role="menuitem" data-secassign="${esc(a.id)}">${esc(trf('secAssign'))}${assetSectionIds(a.id).length ? ' (' + assetSectionIds(a.id).length + ')' : ''}</button>` : ''}
           ${S.sections && S.sections.sections.length ? `<button type="button" role="menuitem" data-act="moodcopy">${esc(tr('moodCopy'))}</button>` : ''}
           <button type="button" role="menuitem" data-act="unpin">${esc(tr('unpinKeepInProject'))}</button>
@@ -2855,9 +2856,9 @@ async function assetCard(a, pins) {
   // Modifier le titre et le commentaire sur place (une note épinglée se corrige sans la recréer) ; update_project_asset existait déjà.
   if (act('edit')) act('edit').onclick = () => {
     if (el.querySelector('.edit-form')) return;
-    const titleEl = el.querySelector('.item-title'), bodyEl = el.querySelector('.item-body, .desc-box'), mine = isMineAsset(a);
+    const titleEl = el.querySelector('.item-title'), bodyEl = el.querySelector('.item-body, .desc-box'), mine = true; // description modifiable par tout membre (migration 20261218130000, 18/12)
     const form = document.createElement('div'); form.className = 'edit-form';
-    const refKind = ['track', 'pack', 'album'].includes(a.kind); // morceau, pack ou album LayerPitch : son titre vient de la bibliothèque, seule la description (pourquoi je l'ai épinglé) se modifie ici
+    const refKind = ['track', 'pack', 'album', 'sfx', 'montage'].includes(a.kind); // morceau, pack, album, Sfx ou montage LayerPitch : son titre vient de la bibliothèque, seule la description (pourquoi je l'ai épinglé) se modifie ici
     form.innerHTML = `${refKind ? '' : `<input type="text" class="e-title" maxlength="300" value="${esc(a.title || '')}" placeholder="${esc(tr('itemTitle'))}">`}${mine ? `<textarea class="e-body" rows="5" placeholder="${esc(tr(S.lot7 ? 'descLabel' : 'itemBody'))}">${esc(a.body || '')}</textarea>` : `<p class="hint">${esc(tr('descAuthorOnly'))}</p>`}
       ${canCover ? `<div class="cover-edit">${coverSrc ? `<img src="${esc(coverSrc)}" alt="">` : ''}<button class="btn" type="button" data-x="cover">${esc(tr(coverSrc ? 'coverChange' : 'coverAdd'))}</button>${coverSrc ? `<button class="btn" type="button" data-x="uncover">${esc(tr('coverRemove'))}</button>` : ''}</div>` : ''}
       <div class="bar"><button class="btn primary" type="button" data-x="save">${esc(tr('save'))}</button><button class="btn" type="button" data-x="cancel">${esc(tr('cancel'))}</button></div>`;
