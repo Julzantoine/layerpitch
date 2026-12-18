@@ -38,7 +38,7 @@
     const st = document.createElement('style');
     st.id = 'lpPeopleStyle';
     st.textContent = `
-      .lp-av { position: relative; display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; margin-right: 6px;
+      .lp-av { position: relative; display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; margin-right: 11px;
         border-radius: 50%; background: var(--accent-soft, #dbe9f6); color: var(--accent, #2f80c0); font-size: 10px; font-weight: 600; line-height: 1; vertical-align: middle; }
       .lp-av-kind { position: absolute; right: -4px; bottom: -3px; display: grid; place-items: center; width: 13px; height: 13px; border-radius: 50%;
         background: var(--surface, #fff); color: var(--accent, #2f80c0); font-size: 9px; }
