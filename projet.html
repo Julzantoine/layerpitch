@@ -620,7 +620,7 @@ const inKinds = a => !S.fKinds.size || S.fKinds.has(moodCategory(a));
 // Un seul Moodboard par Projet : l'étiquette ne fait plus que filtrer (décision du 19/11 ; les épingles par section restent en base).
 // Lot 7 (admin) : un Moodboard général + un par « niveau » (= une section), choisi par les pastilles en haut de l'onglet Moodboard.
 // Niveaux (Moodboard général + un par niveau) : réservés à l'admin jusqu'au feu vert (18/12), même si le lot 7 est ouvert à tous.
-const lvlOn = () => !!(S.lot7 && S.sections && S.platformAdmin);
+const lvlOn = () => !!(S.lot7 && S.sections); // niveaux ouverts à tous (18/12)
 S.boardSec = null; S.lvlEdit = null;
 const boardSection = () => (lvlOn() && S.tab === 'board' && S.boardSec && secById(S.boardSec)) ? S.boardSec : null;
 const sectionPinned = (secId) => S.secPins.filter(k => k.sectionId === secId).sort((a, b) => a.position - b.position);
@@ -2740,7 +2740,7 @@ const MUSIC_LINK_HOSTS = /^https?:\/\/([a-z0-9-]+\.)*(soundcloud\.com|spotify\.c
 const isMusicLink = a => a.kind === 'link' && ((a.preview && MUSIC_PROVIDERS.includes(a.preview.provider)) || MUSIC_LINK_HOSTS.test(a.url || ''));
 // Onglet Musique : morceaux, fichiers audio, traces de morceaux supprimés ; les liens de musique en plus (admin d'abord, 10/12).
 const musicServiceName = a => PROVIDER_NAMES[(a.preview || {}).provider] || ((String(a.url || '').match(/(soundcloud|spotify|deezer|bandcamp)\./i) || [])[1] || '').replace(/^./, c => c.toUpperCase()).replace('Soundcloud', 'SoundCloud');
-const inMusicTab = a => a.kind === 'track' || (a.kind === 'audio' && !(S.lot7 && S.usage[a.id] === 'sfx')) || (a.kind === 'sfx' && !S.lot7) || (!!a.retiredAt && !(S.lot7 && a.retiredKind === 'sfx')) || (!!S.platformAdmin && isMusicLink(a));
+const inMusicTab = a => a.kind === 'track' || (a.kind === 'audio' && !(S.lot7 && S.usage[a.id] === 'sfx')) || (a.kind === 'sfx' && !S.lot7) || (!!a.retiredAt && !(S.lot7 && a.retiredKind === 'sfx')) || isMusicLink(a);
 function moodCategory(a) {
   if (a.retiredAt) return 'music'; // morceau ou pack supprimé par le compositeur : trace gardée (migration 20261209050000)
   if (a.kind === 'track' || a.kind === 'audio' || a.kind === 'pack' || a.kind === 'sfx') return 'music';
@@ -3545,7 +3545,7 @@ async function renderMusic(panel) {
   const albums = S.content.albums || [];
   const studioProject = S.project.ownerKind === 'studio';
   // Tri (10/12, admin tant que pas de feu vert) : tout, la musique du Projet (maison ou LayerPitch), ou les références (origin external).
-  const musicSort = S.platformAdmin ? (S.musicOrigin || 'all') : 'all';
+  const musicSort = S.musicOrigin || 'all';
   const allMusic = forSel((S.content.assets || []).filter(inMusicTab));
   const musicAssets = allMusic.filter(a => musicSort === 'all' || (musicSort === 'refs' ? a.origin === 'external' : a.origin !== 'external'));
   // Bloc d'ajout : mes morceaux pas encore dans le Projet (cases à cocher), et mes AdReels qui ont des morceaux à moi.
@@ -3564,8 +3564,8 @@ async function renderMusic(panel) {
           <label class="choice" style="font-weight:600;margin-top:8px"><input type="checkbox" data-folderall="${esc(g.id)}"> 📁 ${esc(g.label)} <span class="meta">(${g.tracks.length})</span></label>
           ${g.tracks.map(t => `<label class="choice" style="margin-left:22px" data-trackrow="${esc((t.title || '').toLowerCase())}"><input type="checkbox" value="${esc(t.id)}"> ${esc(t.title || t.id)}</label>`).join('')}</div>`).join('')}</div>
         <div class="bar"><button class="btn" id="addTracksBtn" type="button" disabled>${esc(tr('addTracksBtn'))}</button></div></details>` : ''}
-      ${S.platformAdmin ? `<p class="hint">${esc(tr('addMusicAdminHint'))}</p>` : ''}<div class="msg" id="addMusicMsg"></div></div>` : '';
-  const musicSortBar = S.platformAdmin ? `<div class="bar" role="group" aria-label="${esc(tr('musicSortLabel'))}">${['all', 'project', 'refs'].map(k => `<button class="chip-btn${musicSort === k ? ' on' : ''}" type="button" data-musicsort="${k}" aria-pressed="${musicSort === k}">${esc(tr('musicSort_' + k))}</button>`).join('')}</div><p class="hint">${esc(tr('musicAdminHint'))}</p>` : '';
+      <div class="msg" id="addMusicMsg"></div></div>` : '';
+  const musicSortBar = `<div class="bar" role="group" aria-label="${esc(tr('musicSortLabel'))}">${['all', 'project', 'refs'].map(k => `<button class="chip-btn${musicSort === k ? ' on' : ''}" type="button" data-musicsort="${k}" aria-pressed="${musicSort === k}">${esc(tr('musicSort_' + k))}</button>`).join('')}</div>`;
   panel.innerHTML = `<div class="card"><h2>${esc(tr('packsTitle'))}</h2>${shared.length ? '' : `<p class="hint">${esc(tr('packsIntro'))}</p>`}
       ${shared.length ? shared.map(p => `<div class="list-row"><div class="list-main">${esc(p.title)} <span class="pill">${esc(tr('mode_' + p.mode))}</span>
           <span class="meta">· ${esc(tr('sharedBy', { email: nameOf(p.sharedByName) }))}</span></div>
@@ -3581,7 +3581,7 @@ async function renderMusic(panel) {
           ${S.myAlbums.some(m => m.id === a.albumId) ? `<button class="btn" type="button" data-unlink="${esc(a.albumId)}">${esc(tr('unlinkAlbum'))}</button>` : ''}</div>`).join('') : `<div class="empty">${esc(tr('noAlbums'))}</div>`}
       ${S.myAlbums.filter(m => !albums.some(a => a.albumId === m.id)).length ? `<label>${esc(tr('linkAlbum'))}</label><div class="bar"><select id="myAlbum" style="flex:1 1 200px">${S.myAlbums.filter(m => !albums.some(a => a.albumId === m.id)).map(a => `<option value="${esc(a.id)}">${esc(a.title)}</option>`).join('')}</select><button class="btn" id="linkAlbumBtn" type="button">${esc(tr('link'))}</button></div>` : ''}
       <div class="msg" id="albumMsg"></div></div>
-    <div class="card"><h2>${esc(tr(S.platformAdmin ? 'musicAssetsTitleLinks' : 'musicAssetsTitle'))}</h2>${musicSortBar}
+    <div class="card"><h2>${esc(tr('musicAssetsTitleLinks'))}</h2>${musicSortBar}
       ${musicAssets.length ? musicAssets.map(a => `<div class="list-row"${S.sections ? ` draggable="true" data-dragasset="${esc(a.id)}"` : ''}>${a.kind === 'link' ? assetThumbHtml(a) : ''}<div class="list-main">${esc(assetTitle(a))} <span class="meta">· ${esc(assetKindLabel(a))} · ${esc(tr('noteCount', { n: a.notes }))}</span>${a.pinned ? ` <span class="pill">${esc(tr('pinnedPill'))}</span>` : ''}</div>
           ${a.kind === 'link' && /^https?:\/\//i.test(a.url || '') ? `<a class="btn" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(tr('openOn', { service: musicServiceName(a) }))} ↗</a>` : ''}${secBtn(a, 'btn')}<button class="btn" type="button" data-pin="${esc(a.id)}">${esc(tr(a.pinned ? 'unpin' : 'pinBtn'))}</button></div>`).join('') : `<div class="empty">${esc(tr(allMusic.length ? 'musicSortNone' : S.platformAdmin ? 'musicAssetsNoneLinks' : 'musicAssetsNone'))}</div>`}${addMusicHtml}</div>`;
   musicAssets.forEach(requestPreview);
