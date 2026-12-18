@@ -69,7 +69,7 @@ const path = require('path');
 
   // ---- Vertical-random : toute la carte d'un pool est une zone de dépôt ----
   click(q('#btnAddLibraryTrack'));
-  const ti = window.eval('library.length - 1');
+  const ti = window.eval('0');
   setValue(q(`#libraryContainer select[data-field="mode"][data-ti="${ti}"]`), 'vertical-random');
   const pools = () => window.eval(`library[${ti}].sections[0] && library[${ti}].sections[0].pools`);
   if (!window.eval(`(library[${ti}].sections || []).length`)) click(q(`[data-action="add-section"][data-ti="${ti}"]`));
