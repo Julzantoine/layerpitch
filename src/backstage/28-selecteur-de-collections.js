@@ -4,6 +4,10 @@ function buildCollectionSelectorWidget(hostEl, selectedIds, onChange) {
     hostEl.innerHTML = '';
     if (collections.length === 0) {
       hostEl.innerHTML = `<div class="hint">${tr('noCollectionsCreated')}</div>`;
+      // Lien direct vers la section Collections (18/12) : l'aide seule ne suffit pas quand l'entrée de la barre est repliée.
+      const go = document.createElement('button'); go.type = 'button'; go.className = 'btn small'; go.textContent = tr('navCollections');
+      go.addEventListener('click', () => openTab('collections'));
+      hostEl.firstChild.appendChild(document.createTextNode(' ')); hostEl.firstChild.appendChild(go);
       return;
     }
     selectedIds.slice().forEach((id, idx) => {
@@ -13,8 +17,8 @@ function buildCollectionSelectorWidget(hostEl, selectedIds, onChange) {
       row.className = 'layer-row';
       row.innerHTML = `
         <span style="flex:1">${escapeAttr(collection.title) || tr('untitledFallback')}</span>
-        <button type="button" class="btn btn-icon" data-sel-action="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''}><span class="lp-i lp-i-arrow-up" aria-hidden="true"></span></button>
-        <button type="button" class="btn btn-icon" data-sel-action="down" data-idx="${idx}" ${idx === selectedIds.length - 1 ? 'disabled' : ''}><span class="lp-i lp-i-arrow-down" aria-hidden="true"></span></button>
+        <button type="button" class="btn btn-icon" aria-label="${tr('moveUp')}" title="${tr('moveUp')}" data-sel-action="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''}><span class="lp-i lp-i-arrow-up" aria-hidden="true"></span></button>
+        <button type="button" class="btn btn-icon" aria-label="${tr('moveDown')}" title="${tr('moveDown')}" data-sel-action="down" data-idx="${idx}" ${idx === selectedIds.length - 1 ? 'disabled' : ''}><span class="lp-i lp-i-arrow-down" aria-hidden="true"></span></button>
         <button type="button" class="btn btn-icon btn-danger" data-sel-action="remove" data-idx="${idx}">${tr('removeBtn')}</button>
       `;
       hostEl.appendChild(row);

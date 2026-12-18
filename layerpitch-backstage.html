@@ -11,12 +11,12 @@
      avant tout autre script ; le paramètre est ensuite retiré de l'adresse, pour qu'un rechargement (bouton FR/EN) ne le réimpose pas.
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
-<script src="vendor/lib/WasmMediaEncoder@0.7.0.min.js?v=1797595847877" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1797595847877">
-<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797595847877">
-<link rel="stylesheet" href="layerpitch-logo.css?v=1797595847877">
-<link rel="stylesheet" href="layerpitch-buttons.css?v=1797595847877">
-<link rel="stylesheet" href="layerpitch-icons.css?v=1797595847877">
+<script src="vendor/lib/WasmMediaEncoder@0.7.0.min.js?v=1797608377897" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="layerpitch-guide.css?v=1797608377897">
+<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797608377897">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1797608377897">
+<link rel="stylesheet" href="layerpitch-buttons.css?v=1797608377897">
+<link rel="stylesheet" href="layerpitch-icons.css?v=1797608377897">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -1585,6 +1585,7 @@
   .nn-more { position: relative; }
   .nn-more-pop { display: none; position: absolute; right: 0; top: calc(100% + 6px); z-index: 400; min-width: 190px; flex-direction: column; padding: 6px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 10px 28px rgba(20,30,50,.16); }
   .nn-more-open .nn-more-pop { display: flex; }
+  @media (max-width: 600px) { .nn-more-pop { position: fixed; left: 8px; right: 8px; top: 56px; min-width: 0; max-height: calc(100vh - 72px); overflow: auto; } }
   .backstage-content .nn-more-pop .btn { width: 100%; margin: 0; padding: 7px 10px !important; border: 0; background: none; text-align: left; font-size: 12px; }
   .backstage-content .nn-more-pop .btn:hover:not(:disabled) { background: var(--bg-card); }
   .backstage-content .nn-more-pop .btn-danger { color: #b5442e; border-top: 1px solid var(--border); border-radius: 0; }
@@ -2738,25 +2739,25 @@
 
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
-<script defer src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797595847877" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1797595847877"></script>
-<script src="layerpitch-i18n.js?v=1797595847877"></script>
-<script src="layerpitch-import-engine.js?v=1797595847877"></script>
-<script src="layerpitch-appearance.js?v=1797595847877"></script>
-<script src="layerpitch-font-picker.js?v=1797595847877"></script>
-<script src="layerpitch-album-shared.js?v=1797595847877"></script>
-<script src="layerpitch-album-editor.js?v=1797595847877"></script>
-<script src="layerpitch-shell.js?v=1797595847877"></script>
-<script src="layerpitch-people.js?v=1797595847877" data-ask="no"></script>
-<script src="layerpitch-social-icons.js?v=1797595847877"></script>
-<script src="layerpitch-notify.js?v=1797595847877"></script>
-<script src="layerpitch-image-resize.js?v=1797595847877"></script>
-<script src="layerpitch-version-check.js?v=1797595847877"></script>
-<script src="layerpitch-guide.js?v=1797595847877"></script>
-<script src="layerpitch-lesson-previews.js?v=1797595847877"></script>
-<script src="layerpitch-help.js?v=1797595847877"></script>
-<script src="player.js?v=1797595847877"></script>
-<script src="layerpitch-review-state.js?v=1797595847877"></script>
+<script defer src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797608377897" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
+<script src="layerpitch-tuto.js?v=1797608377897"></script>
+<script src="layerpitch-i18n.js?v=1797608377897"></script>
+<script src="layerpitch-import-engine.js?v=1797608377897"></script>
+<script src="layerpitch-appearance.js?v=1797608377897"></script>
+<script src="layerpitch-font-picker.js?v=1797608377897"></script>
+<script src="layerpitch-album-shared.js?v=1797608377897"></script>
+<script src="layerpitch-album-editor.js?v=1797608377897"></script>
+<script src="layerpitch-shell.js?v=1797608377897"></script>
+<script src="layerpitch-people.js?v=1797608377897" data-ask="no"></script>
+<script src="layerpitch-social-icons.js?v=1797608377897"></script>
+<script src="layerpitch-notify.js?v=1797608377897"></script>
+<script src="layerpitch-image-resize.js?v=1797608377897"></script>
+<script src="layerpitch-version-check.js?v=1797608377897"></script>
+<script src="layerpitch-guide.js?v=1797608377897"></script>
+<script src="layerpitch-lesson-previews.js?v=1797608377897"></script>
+<script src="layerpitch-help.js?v=1797608377897"></script>
+<script src="player.js?v=1797608377897"></script>
+<script src="layerpitch-review-state.js?v=1797608377897"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -5827,7 +5828,7 @@ function renderOrgMasterList(masterHost, items, folders, collapsedFolderIds, opt
     group.innerHTML = `
       <div class="org-folder-header">
         ${dragHandleHtml('folder-drag-handle')}
-        <button class="btn btn-icon" data-action="${opts.toggleFolderAction}" data-folder-id="${folder.id}" type="button">${collapsed ? '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>'}</button>
+        <button class="btn btn-icon" data-action="${opts.toggleFolderAction}" aria-label="${tr('toggleOpenTitle')}" title="${tr('toggleOpenTitle')}" data-folder-id="${folder.id}" type="button">${collapsed ? '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>'}</button>
         <input type="text" class="org-folder-title" ${opts.folderFieldAttr}="label" data-folder-id="${folder.id}" value="${escapeAttr(folder.label)}" placeholder="${tr(opts.folderFallbackKey)}">
         ${isExample(folder) ? exampleBadgeHtml() : ''}
         ${opts.packFromFolderAction && !isExample(folder) ? `<button type="button" class="btn btn-small org-folder-pack-btn" data-action="${opts.packFromFolderAction}" data-folder-id="${folder.id}" ${flagOpen('pack_from_folder') ? '' : 'disabled'} title="${escapeAttr(tr(flagOpen('pack_from_folder') ? 'packFromFolderHint' : 'packFromFolderLockedHint'))}">${tr('packFromFolderBtn')}</button>` : ''}
@@ -6428,8 +6429,8 @@ function buildTrackSelectorWidget(hostEl, selectedIds, onChange, overridesObj, a
       const row = document.createElement('div');
       row.dataset.dragId = id;
       const headButtons = `
-        <button type="button" class="btn btn-icon" data-sel-action="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''}><span class="lp-i lp-i-arrow-up" aria-hidden="true"></span></button>
-        <button type="button" class="btn btn-icon" data-sel-action="down" data-idx="${idx}" ${idx === selectedIds.length - 1 ? 'disabled' : ''}><span class="lp-i lp-i-arrow-down" aria-hidden="true"></span></button>
+        <button type="button" class="btn btn-icon" aria-label="${tr('moveUp')}" title="${tr('moveUp')}" data-sel-action="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''}><span class="lp-i lp-i-arrow-up" aria-hidden="true"></span></button>
+        <button type="button" class="btn btn-icon" aria-label="${tr('moveDown')}" title="${tr('moveDown')}" data-sel-action="down" data-idx="${idx}" ${idx === selectedIds.length - 1 ? 'disabled' : ''}><span class="lp-i lp-i-arrow-down" aria-hidden="true"></span></button>
         <button type="button" class="btn btn-icon btn-danger" data-sel-action="remove" data-idx="${idx}">${tr('removeBtn')}</button>
       `;
       if (!overridesObj) {
@@ -6446,7 +6447,7 @@ function buildTrackSelectorWidget(hostEl, selectedIds, onChange, overridesObj, a
       row.innerHTML = `
         <div style="display:flex; align-items:center; gap:10px;">
           ${dragHandleHtml()}
-          <button type="button" class="btn btn-icon" data-sel-action="toggle-override" data-track-id="${track.id}">${expanded ? '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>'}</button>
+          <button type="button" class="btn btn-icon" aria-label="${tr('toggleOpenTitle')}" title="${tr('toggleOpenTitle')}" data-sel-action="toggle-override" data-track-id="${track.id}">${expanded ? '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>'}</button>
           <span style="flex:1">${hasOverride ? '✎ ' : ''}${escapeAttr(track.title) || tr('untitledFallback')}</span>
           ${headButtons}
         </div>
@@ -12919,13 +12920,13 @@ function makeCardShell(block) {
       <span class="block-drag-handle" aria-hidden="true" title="${tr('dragHandleTitle')}">
         <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>
       </span>
-      <button class="btn btn-icon btn-toggle-collapse" data-action="toggle-collapse" type="button">${blockCollapsed ? '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>'}</button>
+      <button class="btn btn-icon btn-toggle-collapse" aria-label="${tr('toggleOpenTitle')}" title="${tr('toggleOpenTitle')}" data-action="toggle-collapse" type="button">${blockCollapsed ? '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>'}</button>
       <span class="pos"></span>
       <strong>${BLOCK_LABELS[block.type] || block.type}</strong>
       <span class="block-summary"></span>
     </div>
     <div class="block-order-btns">
-      ${canDelete ? `<button class="btn btn-icon" data-action="remove-block"><span class="lp-i lp-i-x" aria-hidden="true"></span></button>` : ''}
+      ${canDelete ? `<button class="btn btn-icon btn-danger" data-action="remove-block" type="button" aria-label="${tr('removeBlockTitle')}" title="${tr('removeBlockTitle')}"><span class="lp-i lp-i-x" aria-hidden="true"></span></button>` : ''}
     </div>
   `;
   const body = document.createElement('div');
@@ -13165,8 +13166,8 @@ function buildPackSelectorWidget(hostEl, selectedIds, onChange, allowExamples) {
       row.className = 'layer-row';
       row.innerHTML = `
         <span style="flex:1">${escapeAttr(pack.title) || tr('untitledFallback')}</span>
-        <button type="button" class="btn btn-icon" data-sel-action="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''}><span class="lp-i lp-i-arrow-up" aria-hidden="true"></span></button>
-        <button type="button" class="btn btn-icon" data-sel-action="down" data-idx="${idx}" ${idx === selectedIds.length - 1 ? 'disabled' : ''}><span class="lp-i lp-i-arrow-down" aria-hidden="true"></span></button>
+        <button type="button" class="btn btn-icon" aria-label="${tr('moveUp')}" title="${tr('moveUp')}" data-sel-action="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''}><span class="lp-i lp-i-arrow-up" aria-hidden="true"></span></button>
+        <button type="button" class="btn btn-icon" aria-label="${tr('moveDown')}" title="${tr('moveDown')}" data-sel-action="down" data-idx="${idx}" ${idx === selectedIds.length - 1 ? 'disabled' : ''}><span class="lp-i lp-i-arrow-down" aria-hidden="true"></span></button>
         <button type="button" class="btn btn-icon btn-danger" data-sel-action="remove" data-idx="${idx}">${tr('removeBtn')}</button>
       `;
       hostEl.appendChild(row);
@@ -13228,6 +13229,10 @@ function buildCollectionSelectorWidget(hostEl, selectedIds, onChange) {
     hostEl.innerHTML = '';
     if (collections.length === 0) {
       hostEl.innerHTML = `<div class="hint">${tr('noCollectionsCreated')}</div>`;
+      // Lien direct vers la section Collections (18/12) : l'aide seule ne suffit pas quand l'entrée de la barre est repliée.
+      const go = document.createElement('button'); go.type = 'button'; go.className = 'btn small'; go.textContent = tr('navCollections');
+      go.addEventListener('click', () => openTab('collections'));
+      hostEl.firstChild.appendChild(document.createTextNode(' ')); hostEl.firstChild.appendChild(go);
       return;
     }
     selectedIds.slice().forEach((id, idx) => {
@@ -13237,8 +13242,8 @@ function buildCollectionSelectorWidget(hostEl, selectedIds, onChange) {
       row.className = 'layer-row';
       row.innerHTML = `
         <span style="flex:1">${escapeAttr(collection.title) || tr('untitledFallback')}</span>
-        <button type="button" class="btn btn-icon" data-sel-action="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''}><span class="lp-i lp-i-arrow-up" aria-hidden="true"></span></button>
-        <button type="button" class="btn btn-icon" data-sel-action="down" data-idx="${idx}" ${idx === selectedIds.length - 1 ? 'disabled' : ''}><span class="lp-i lp-i-arrow-down" aria-hidden="true"></span></button>
+        <button type="button" class="btn btn-icon" aria-label="${tr('moveUp')}" title="${tr('moveUp')}" data-sel-action="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''}><span class="lp-i lp-i-arrow-up" aria-hidden="true"></span></button>
+        <button type="button" class="btn btn-icon" aria-label="${tr('moveDown')}" title="${tr('moveDown')}" data-sel-action="down" data-idx="${idx}" ${idx === selectedIds.length - 1 ? 'disabled' : ''}><span class="lp-i lp-i-arrow-down" aria-hidden="true"></span></button>
         <button type="button" class="btn btn-icon btn-danger" data-sel-action="remove" data-idx="${idx}">${tr('removeBtn')}</button>
       `;
       hostEl.appendChild(row);
@@ -13310,8 +13315,8 @@ function buildSfxSelectorWidget(hostEl, selectedIds, onChange, allowExamples) {
       row.className = 'layer-row';
       row.innerHTML = `
         <span style="flex:1">${escapeAttr(sfx.title) || tr('sfxFallback', { n: idx + 1 })}</span>
-        <button type="button" class="btn btn-icon" data-sel-action="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''}><span class="lp-i lp-i-arrow-up" aria-hidden="true"></span></button>
-        <button type="button" class="btn btn-icon" data-sel-action="down" data-idx="${idx}" ${idx === selectedIds.length - 1 ? 'disabled' : ''}><span class="lp-i lp-i-arrow-down" aria-hidden="true"></span></button>
+        <button type="button" class="btn btn-icon" aria-label="${tr('moveUp')}" title="${tr('moveUp')}" data-sel-action="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''}><span class="lp-i lp-i-arrow-up" aria-hidden="true"></span></button>
+        <button type="button" class="btn btn-icon" aria-label="${tr('moveDown')}" title="${tr('moveDown')}" data-sel-action="down" data-idx="${idx}" ${idx === selectedIds.length - 1 ? 'disabled' : ''}><span class="lp-i lp-i-arrow-down" aria-hidden="true"></span></button>
         <button type="button" class="btn btn-icon btn-danger" data-sel-action="remove" data-idx="${idx}">${tr('removeBtn')}</button>
       `;
       hostEl.appendChild(row);
@@ -13862,7 +13867,7 @@ function appendBlockAppearanceSection(body, block) {
   wrap.innerHTML = `
     <div class="list-block-head" style="margin-bottom:0;cursor:pointer" data-role="appearanceToggleHead">
       <div class="list-block-head-left">
-        <button class="btn btn-icon btn-toggle-collapse" type="button" data-role="appearanceToggleBtn">${expanded ? '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>'}</button>
+        <button class="btn btn-icon btn-toggle-collapse" aria-label="${tr('toggleOpenTitle')}" title="${tr('toggleOpenTitle')}" type="button" data-role="appearanceToggleBtn">${expanded ? '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>'}</button>
         <strong data-i18n="blockAppearanceTitle">${tr('blockAppearanceTitle')}</strong>
       </div>
     </div>
@@ -13997,7 +14002,7 @@ function appendElementAppearanceSection(body, block) {
   wrap.innerHTML = `
     <div class="list-block-head" style="margin-bottom:0;cursor:pointer" data-role="elAppearanceToggleHead">
       <div class="list-block-head-left">
-        <button class="btn btn-icon btn-toggle-collapse" type="button" data-role="elAppearanceToggleBtn">${expanded ? '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>'}</button>
+        <button class="btn btn-icon btn-toggle-collapse" aria-label="${tr('toggleOpenTitle')}" title="${tr('toggleOpenTitle')}" type="button" data-role="elAppearanceToggleBtn">${expanded ? '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>'}</button>
         <strong>${tr('elementAppearanceTitle')}</strong>
       </div>
     </div>
@@ -14292,7 +14297,7 @@ function renderPacks() {
     el.innerHTML = framed ? '<div class="seq-detail-col" data-role="packDetail"></div>' : `
       <div class="list-block-head">
         <div class="list-block-head-left">
-          <button class="btn btn-icon btn-toggle-collapse" data-action="toggle-collapse-pack" data-pi="${pi}" type="button">${packCollapsed ? '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>'}</button>
+          <button class="btn btn-icon btn-toggle-collapse" aria-label="${tr('toggleOpenTitle')}" title="${tr('toggleOpenTitle')}" data-action="toggle-collapse-pack" data-pi="${pi}" type="button">${packCollapsed ? '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>'}</button>
           <input type="text" class="seq-header-title" data-pack-field="title" data-pi="${pi}" value="${escapeAttr(pack.title)}" placeholder="${tr('packFallback', { n: pi + 1 })}">
           ${packKindBadge}
           ${isExample(pack) ? exampleBadgeHtml() : ''}
@@ -14908,7 +14913,7 @@ function renderCollections() {
     el.innerHTML = framed ? '<div class="seq-detail-col" data-role="collectionDetail"></div>' : `
       <div class="list-block-head">
         <div class="list-block-head-left">
-          <button class="btn btn-icon btn-toggle-collapse" data-action="toggle-collapse-collection" data-ci="${ci}" type="button">${collCollapsed ? '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>'}</button>
+          <button class="btn btn-icon btn-toggle-collapse" aria-label="${tr('toggleOpenTitle')}" title="${tr('toggleOpenTitle')}" data-action="toggle-collapse-collection" data-ci="${ci}" type="button">${collCollapsed ? '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>'}</button>
           <input type="text" class="seq-header-title" data-collection-field="title" data-ci="${ci}" value="${escapeAttr(coll.title)}" placeholder="${tr('collectionFallback', { n: ci + 1 })}">
         </div>
         <button class="btn btn-small btn-danger" data-action="remove-collection" data-ci="${ci}">${tr('deleteBtn')}</button>
@@ -23720,7 +23725,8 @@ function buildNewNav() {
   adreels.addEventListener('click', () => { openTab('content'); trackBackstageEvent('tab_switch', { tab: 'content' }); });
   buildAdreelPageHead();
   navMove(byTab('packs'), body('creations'));
-  // Retours bêta du 16/12 (lot 2) : l'ordre reste le même ; Collections sort de la barre (rangée plus bas) ; Adaptive OST
+  navMove(byTab('collections'), body('creations')); // remise le 18/12 (relecture) : sans elle, plus aucun moyen de créer une première collection
+  // Retours bêta du 16/12 (lot 2) : l'ordre reste le même ; Collections était sortie de la barre, remise dans Créations le 18/12 ; Adaptive OST
   // (ex-Albums) est grisée « Bientôt » tant que la vente d'Adaptive OST est fermée pour le compte (navSyncSoon).
   navMove(byId('navItemAlbums'), body('creations'));
   navCreate(body('creations'), navSoonEntry('navItemAlbumsSoon', 'albums', 'navAlbums'));
@@ -23760,11 +23766,10 @@ function buildNewNav() {
   navMove(byId('navLinkDirectory'), parked);
   // Les liens Studio sont remplacés par le sélecteur.
   ['navLinkStudioLibrary', 'navLinkStudioTeam', 'navLinkStudioPlan'].forEach(id => navMove(byId(id), parked));
-  // Retirés de la barre le 16/12 (retour bêta) : Invitations, Boutique (menu du compte), Collections. Rangés hors de vue :
+  // Retirés de la barre le 16/12 (retour bêta) : Invitations, Boutique (menu du compte) ; Collections est revenue dans Créations le 18/12. Rangés hors de vue :
   // leurs écouteurs restent, et l'ancien placement revient tel quel si la nouvelle barre est retirée.
   navMove(byId('navLinkInvitations'), parked);
   navMove(byId('navLinkCatalog'), parked);
-  navMove(byTab('collections'), parked);
   navSyncSpace();
   navSyncSoon();
 

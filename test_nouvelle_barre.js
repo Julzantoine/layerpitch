@@ -63,10 +63,10 @@ myFlags = { new_nav: true, projects: true, video_upload: true }; syncNewNav();
 check('feu vert : nouvelle barre posée, bouton « Ancienne barre » toujours caché (retiré le 16/12)', !!document.querySelector('.nn-root') && sw().hidden);
 check('Ressources = Musiques, Sfx, Vidéos', keys('resources').join() === 'library,sfxLibrary,videoLibrary');
 // Retours bêta du 16/12 (lot 2) : même ordre ; Collections, Invitations et Boutique sortent ; vente et Adaptive OST grisées « Bientôt ».
-check('Créations = AdReels (une seule ligne), Packs, Adaptive OST, Montage', keys('creations').join() === 'navItemAdreels,packs,albums,navItemAlbumsSoon,navItemMontage');
+check('Créations = AdReels (une seule ligne), Packs, Adaptive OST, Montage', keys('creations').join() === 'navItemAdreels,packs,collections,albums,navItemAlbumsSoon,navItemMontage');
 check('Commun = Projets, Bibliothèque', keys('common').join() === 'navLinkProjects,navLinkLibrary');
 check('Audience = Analytics, Envois, Ventes et versements, Réseaux sociaux', keys('audience').join() === 'analytics,sends,navLinkSales,navLinkSalesSoon,socials');
-check('Collections, Invitations et Boutique rangées hors de la barre', ['navLinkInvitations', 'navLinkCatalog'].every(id => !!document.getElementById(id).closest('.nav-parked')) && !!bar().querySelector('.nav-parked [data-tab="collections"]'));
+check('Invitations et Boutique rangées hors de la barre ; Collections de retour dans Créations (18/12)', ['navLinkInvitations', 'navLinkCatalog'].every(id => !!document.getElementById(id).closest('.nav-parked')) && !bar().querySelector('.nav-parked [data-tab="collections"]'));
 const soonOn = id => { const el = document.getElementById(id); return !el.hidden && el.disabled && !!el.querySelector('.nav-badge'); };
 check('vente fermée : Adaptive OST et Ventes grisées « Bientôt », entrées réelles cachées', soonOn('navItemAlbumsSoon') && soonOn('navLinkSalesSoon') && document.getElementById('navItemAlbums').hidden && document.getElementById('navLinkSales').hidden);
 check('Adaptive OST : le nouveau nom', document.querySelector('#navItemAlbumsSoon [data-i18n]').textContent === 'Adaptive OST');

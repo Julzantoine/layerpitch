@@ -32,6 +32,8 @@ function corsHeadersFor(req: Request): Record<string, string> {
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 // Adresse fournie par la page : seulement layerpitch.com, et sans guillemet, chevron ni espace (11/12, relecture).
 const safeUrl = (u: unknown, fallback: string) => (typeof u === 'string' && /^https:\/\/(beta\.|www\.)?layerpitch\.com\/[^\s"'<>]*$/.test(u) ? u : fallback);
+// Titre de Projet dans un e-mail : 80 caractères au plus, sur une ligne (un titre choisi par un tiers ne doit pas devenir un message).
+const cap = (t: unknown, fallback = '') => { const v = String(t ?? '').replace(/\s+/g, ' ').trim(); return v ? (v.length > 80 ? v.slice(0, 79).trimEnd() + '…' : v) : fallback; };
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 type Txt = { fr: string; en: string };
@@ -64,24 +66,28 @@ async function sendMail(to: string, mail: Mail) {
   }).catch(() => null);
   return res && res.ok ? { ok: true } : { ok: false, error: 'L\'e-mail n\'est pas parti.' };
 }
-// Lien d'invitation de 14 jours : 32 octets au hasard ; seule son empreinte est gardée. Un renvoi remplace l'ancien lien.
+// Lien d'invitation de 14 jours : 32 octets au hasard ; seule son empreinte est gardée. Un renvoi remplace l'ancien lien, mais
+// seulement APRÈS un envoi réussi (relecture du 18/12) : newInviteLink prépare, storeInviteLink enregistre.
 // Le lien est après « # » : le navigateur ne l'envoie à aucun serveur.
-// deno-lint-ignore no-explicit-any
-async function inviteLink(adminClient: any, memberId: string): Promise<string | null> {
+async function newInviteLink() {
   const token = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token)))].map(b => b.toString(16).padStart(2, '0')).join('');
+  return { hash, url: `https://beta.layerpitch.com/rejoindre.html#i=${token}` };
+}
+// deno-lint-ignore no-explicit-any
+async function storeInviteLink(adminClient: any, memberId: string, hash: string): Promise<boolean> {
   const { data, error } = await adminClient.from('project_members')
     .update({ invite_token_hash: hash, invite_expires_at: new Date(Date.now() + 14 * 864e5).toISOString() })
     .eq('id', memberId).eq('status', 'invited').select('id');
-  if (error || !data?.length) { console.error('project-notify: lien', error); return null; }
-  return `https://beta.layerpitch.com/rejoindre.html#i=${token}`;
+  if (error || !data?.length) { console.error('project-notify: lien', error); return false; }
+  return true;
 }
 
 type RecapNotice = { id: number; authorName: string | null; excerpt: string | null; atSeconds: number | null; atPart: string | null; onYourTrack: boolean };
 type Recap = { profileId: string; lang: string | null; projectId: string; projectTitle: string | null; notices: RecapNotice[] };
 function composeRecap(r: Recap) {
   const en = r.lang === 'en';
-  const title = r.projectTitle || (en ? 'your Project' : 'ton Projet');
+  const title = cap(r.projectTitle, en ? 'your Project' : 'ton Projet');
   const lines = r.notices.map(n => {
     const at = [n.atPart, n.atSeconds != null ? clock(Number(n.atSeconds)) : null].filter(Boolean).join(' · ');
     const mine = n.onYourTrack ? (en ? ' (on your track)' : ' (sur ton morceau)') : '';
@@ -144,7 +150,7 @@ const KIND_FR: Record<string, string> = { file: 'fichier', link: 'lien', note: '
 const KIND_EN: Record<string, string> = { file: 'file', link: 'link', note: 'note', image: 'image', video: 'video', sfx: 'Sfx', track: 'track', pack: 'pack', album: 'album' };
 function composeAssetRecap(r: AssetRecap) {
   const en = r.lang === 'en';
-  const title = r.projectTitle || (en ? 'your Project' : 'ton Projet');
+  const title = cap(r.projectTitle, en ? 'your Project' : 'ton Projet');
   const kinds = en ? KIND_EN : KIND_FR;
   const names = [...new Set(r.items.map(i => i.authorName || (en ? 'A member' : 'Un membre')))];
   const MAX = 25;
@@ -219,37 +225,45 @@ Deno.serve(async (req) => {
     const me = { fr: myName || 'Un membre', en: myName || 'A member' };
 
     if (body.action === 'invite') {
-      const { data: memberRow } = await adminClient.from('project_members').select('id, project_id, email, status, invite_expires_at').eq('id', body.memberId).maybeSingle();
+      const { data: memberRow } = await adminClient.from('project_members').select('id, project_id, email, status').eq('id', body.memberId).maybeSingle();
       if (!memberRow || memberRow.status !== 'invited') return json({ error: 'Invitation introuvable.' }, 404);
       const { data: project, error } = await callerClient.rpc('get_project', { p_project_id: memberRow.project_id });
       if (error || !project || project.role !== 'admin') return json({ error: 'Seul l\'administrateur du Projet invite.' }, 403);
+      // Droits, un envoi par minute et par invitation (réservation atomique), limite par personne (renvois compris) : tout en base.
+      const begin = await callerClient.rpc('invite_send_begin', { p_member_id: memberRow.id });
+      if (begin.error) return json({ error: begin.error.message || 'Envoi refusé.' }, begin.error.hint === 'wait' || begin.error.hint === 'rate_limit' ? 429 : 403);
+      const projectTitle = cap(project.title, 'LayerPitch');
+      const fail = async (message: string, status: number) => { await adminClient.rpc('invite_send_failed', { p_member_id: memberRow.id }); return json({ error: message }, status); };
       if (await branded(adminClient, callerData.user.id)) {
         // Aucun compte créé à l'envoi : il le sera au clic sur « Rejoindre le projet ».
-        // Un renvoi par minute et par personne : l'échéance du lien (14 jours après l'envoi) dit quand le dernier est parti.
-        if (memberRow.invite_expires_at && new Date(memberRow.invite_expires_at).getTime() - 14 * 864e5 > Date.now() - 60_000) return json({ error: 'Invitation déjà envoyée à l\'instant : attends une minute avant de la renvoyer.' }, 429);
-        const link14 = await inviteLink(adminClient, memberRow.id);
-        if (!link14) return json({ error: 'Lien d\'invitation impossible.' }, 500);
+        const fresh = await newInviteLink();
         const sent14 = await sendMail(memberRow.email, brandedMail({
-          title: { fr: `${me.fr} t'invite sur ${project.title}`, en: `${me.en} invites you to ${project.title}` },
+          title: { fr: `${me.fr} t'invite sur ${projectTitle}`, en: `${me.en} invites you to ${projectTitle}` },
           body: [{ fr: 'Un espace de travail partagé pour la musique du jeu : références, vidéos annotées, discussion. C\'est gratuit pour toi.', en: 'A shared workspace for the game\'s music: references, annotated videos, discussion. It\'s free for you.' }],
-          button: { fr: 'Rejoindre le projet', en: 'Join the project' }, link: link14,
+          button: { fr: 'Rejoindre le projet', en: 'Join the project' }, link: fresh.url,
           note: { fr: 'Ce lien est personnel et valable 14 jours. Ne le transfère pas.', en: 'This link is personal and valid for 14 days. Please don\'t forward it.' },
           why: { fr: `Tu reçois cet e-mail parce que ${me.fr} a saisi ton adresse sur LayerPitch. Si tu n'attendais rien, ignore-le.`, en: `You're receiving this because ${me.en} entered your address on LayerPitch. If you weren't expecting it, just ignore it.` },
         }));
-        return sent14.ok ? json({ ok: true }) : json({ error: sent14.error }, 502);
+        if (!sent14.ok) return fail(sent14.error || 'L\'e-mail n\'est pas parti.', 502);
+        // L'ancien lien reste valable jusqu'ici : si l'envoi a échoué, rien n'a changé.
+        if (!(await storeInviteLink(adminClient, memberRow.id, fresh.hash))) return fail('Lien d\'invitation impossible.', 500);
+        { const done = await adminClient.rpc('invite_send_done', { p_member_id: memberRow.id }); if (done.error) console.error('project-notify: invite_send_done', done.error); }
+        return json({ ok: true });
       }
       const target = safeUrl(body.redirectTo, 'https://beta.layerpitch.com/invitation.html');
       let link = await adminClient.auth.admin.generateLink({ type: 'invite', email: memberRow.email, options: { redirectTo: target } });
       if (link.error) link = await adminClient.auth.admin.generateLink({ type: 'magiclink', email: memberRow.email, options: { redirectTo: target } });
       const actionLink = link.data?.properties?.action_link;
-      if (!actionLink) return json({ error: 'Lien d\'invitation impossible.' }, 400);
+      if (!actionLink) return fail('Lien d\'invitation impossible.', 400);
       const sent = await send(memberRow.email,
-        { fr: `Invitation au Projet « ${project.title} » — LayerPitch`, en: `Invitation to the “${project.title}” Project` },
-        { fr: `${me.fr} t'invite à rejoindre le Projet « ${project.title} » sur LayerPitch : un espace de travail partagé pour la musique du jeu (références, vidéos annotées, discussion). C'est gratuit pour toi.`,
-          en: `${me.en} invites you to join the “${project.title}” Project on LayerPitch: a shared workspace for the game's music (references, annotated videos, discussion). It's free for you.` },
+        { fr: `Invitation au Projet « ${projectTitle} » — LayerPitch`, en: `Invitation to the “${projectTitle}” Project` },
+        { fr: `${me.fr} t'invite à rejoindre le Projet « ${projectTitle} » sur LayerPitch : un espace de travail partagé pour la musique du jeu (références, vidéos annotées, discussion). C'est gratuit pour toi.`,
+          en: `${me.en} invites you to join the “${projectTitle}” Project on LayerPitch: a shared workspace for the game's music (references, annotated videos, discussion). It's free for you.` },
         { fr: 'Voir l\'invitation', en: 'See the invitation' }, actionLink);
       // Jamais de lien renvoyé à l'administrateur (12/12) : pour un compte existant, c'est un lien de connexion à CE compte.
-      return sent.ok ? json({ ok: true }) : json({ error: sent.error }, 502);
+      if (!sent.ok) return fail(sent.error || 'L\'e-mail n\'est pas parti.', 502);
+      { const done = await adminClient.rpc('invite_send_done', { p_member_id: memberRow.id }); if (done.error) console.error('project-notify: invite_send_done', done.error); }
+      return json({ ok: true });
     }
 
     if (body.action === 'annotation') {
@@ -263,7 +277,7 @@ Deno.serve(async (req) => {
       const link = safeUrl(body.projectUrl, `https://beta.layerpitch.com/projet.html?id=${a.project_id}`);
       const note = String(a.body).slice(0, 400);
       if (await branded(adminClient, callerData.user.id)) {
-        const title = project?.title || 'LayerPitch';
+        const title = cap(project?.title, 'LayerPitch');
         const sentN = await sendMail(to, brandedMail({
           title: { fr: `${me.fr} t'a laissé une note sur ${title}`, en: `${me.en} left you a note on ${title}` },
           body: [{ fr: `« ${note} »${where}`, en: `“${note}”${where.replace('à ', 'at ')}` }],
@@ -272,7 +286,7 @@ Deno.serve(async (req) => {
         return sentN.ok ? json({ ok: true }) : json({ error: sentN.error }, 502);
       }
       const sent = await send(to,
-        { fr: `Une note pour toi dans « ${project?.title || 'ton Projet'} »`, en: `A note for you in “${project?.title || 'your Project'}”` },
+        { fr: `Une note pour toi dans « ${cap(project?.title, 'ton Projet')} »`, en: `A note for you in “${cap(project?.title, 'your Project')}”` },
         { fr: `${me.fr} t'a laissé une note${where} :\n« ${note} »`, en: `${me.en} left you a note${where.replace('à ', 'at ')}:\n“${note}”` },
         { fr: 'Ouvrir le Projet', en: 'Open the Project' }, link);
       return sent.ok ? json({ ok: true }) : json({ error: sent.error }, 502);

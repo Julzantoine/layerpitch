@@ -117,7 +117,8 @@ function buildNewNav() {
   adreels.addEventListener('click', () => { openTab('content'); trackBackstageEvent('tab_switch', { tab: 'content' }); });
   buildAdreelPageHead();
   navMove(byTab('packs'), body('creations'));
-  // Retours bêta du 16/12 (lot 2) : l'ordre reste le même ; Collections sort de la barre (rangée plus bas) ; Adaptive OST
+  navMove(byTab('collections'), body('creations')); // remise le 18/12 (relecture) : sans elle, plus aucun moyen de créer une première collection
+  // Retours bêta du 16/12 (lot 2) : l'ordre reste le même ; Collections était sortie de la barre, remise dans Créations le 18/12 ; Adaptive OST
   // (ex-Albums) est grisée « Bientôt » tant que la vente d'Adaptive OST est fermée pour le compte (navSyncSoon).
   navMove(byId('navItemAlbums'), body('creations'));
   navCreate(body('creations'), navSoonEntry('navItemAlbumsSoon', 'albums', 'navAlbums'));
@@ -157,11 +158,10 @@ function buildNewNav() {
   navMove(byId('navLinkDirectory'), parked);
   // Les liens Studio sont remplacés par le sélecteur.
   ['navLinkStudioLibrary', 'navLinkStudioTeam', 'navLinkStudioPlan'].forEach(id => navMove(byId(id), parked));
-  // Retirés de la barre le 16/12 (retour bêta) : Invitations, Boutique (menu du compte), Collections. Rangés hors de vue :
+  // Retirés de la barre le 16/12 (retour bêta) : Invitations, Boutique (menu du compte) ; Collections est revenue dans Créations le 18/12. Rangés hors de vue :
   // leurs écouteurs restent, et l'ancien placement revient tel quel si la nouvelle barre est retirée.
   navMove(byId('navLinkInvitations'), parked);
   navMove(byId('navLinkCatalog'), parked);
-  navMove(byTab('collections'), parked);
   navSyncSpace();
   navSyncSoon();
 

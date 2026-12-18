@@ -486,7 +486,7 @@ function renderOrgMasterList(masterHost, items, folders, collapsedFolderIds, opt
     group.innerHTML = `
       <div class="org-folder-header">
         ${dragHandleHtml('folder-drag-handle')}
-        <button class="btn btn-icon" data-action="${opts.toggleFolderAction}" data-folder-id="${folder.id}" type="button">${collapsed ? '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>'}</button>
+        <button class="btn btn-icon" data-action="${opts.toggleFolderAction}" aria-label="${tr('toggleOpenTitle')}" title="${tr('toggleOpenTitle')}" data-folder-id="${folder.id}" type="button">${collapsed ? '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>'}</button>
         <input type="text" class="org-folder-title" ${opts.folderFieldAttr}="label" data-folder-id="${folder.id}" value="${escapeAttr(folder.label)}" placeholder="${tr(opts.folderFallbackKey)}">
         ${isExample(folder) ? exampleBadgeHtml() : ''}
         ${opts.packFromFolderAction && !isExample(folder) ? `<button type="button" class="btn btn-small org-folder-pack-btn" data-action="${opts.packFromFolderAction}" data-folder-id="${folder.id}" ${flagOpen('pack_from_folder') ? '' : 'disabled'} title="${escapeAttr(tr(flagOpen('pack_from_folder') ? 'packFromFolderHint' : 'packFromFolderLockedHint'))}">${tr('packFromFolderBtn')}</button>` : ''}

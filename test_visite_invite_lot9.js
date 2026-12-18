@@ -12,7 +12,7 @@ w.eval(read('layerpitch-i18n.js'));
 let host = null;
 w.LayerPitchGuide = { create: h => { host = h; return { open() {}, close() {}, root: null }; } };
 w.eval(read('projet-lecons.js'));
-w.localStorage.setItem('lp_visit_ctx', JSON.stringify({ project: 'Kou de Maître', name: 'Camille', from: 'p1' }));
+w.sessionStorage.setItem('lp_visit_ctx', JSON.stringify({ project: 'Kou de Maître', name: 'Camille', from: 'p1' }));
 const L = w.LayerPitchProjetLessons.init({ lang: 'fr', S: {}, $: () => null, demo: false });
 const I = w.LAYERPITCH_I18N;
 
