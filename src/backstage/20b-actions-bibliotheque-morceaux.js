@@ -33,7 +33,7 @@ function trimCommonNames(alts, preferred) {
 }
 document.getElementById('btnAddLibraryTrack').addEventListener('click', () => {
   const newTrack = { id: genId(), title: tr('defaultTrackTitle'), description: '', mode: 'vertical', duration: 0, base: '', loopable: false, startTrackBeat: 0, maxLoops: null, maxChainLoops: null, normalizeVolume: false, layers: [{ id: genId(), label: tr('defaultLevelLabel'), remoteFile: null, pendingFile: null }], stingers: [], sfxIds: [], folderId: null };
-  library.push(newTrack);
+  library.unshift(newTrack);
   manageLibrarySelectedId = newTrack.id;
   hasUnsavedEdits = true;
   trackBackstageEvent('track_add', {});
@@ -62,7 +62,7 @@ document.getElementById('btnRecomputeAllNormalization').addEventListener('click'
   renderLibrary();
 });
 document.getElementById('btnAddLibraryFolder').addEventListener('click', () => {
-  libraryFolders.push({ id: genId(), label: tr('defaultOrgFolderLabel', { n: libraryFolders.length + 1 }) });
+  libraryFolders.unshift({ id: genId(), label: tr('defaultOrgFolderLabel', { n: libraryFolders.length + 1 }) });
   hasUnsavedEdits = true;
   renderLibrary();
 });
