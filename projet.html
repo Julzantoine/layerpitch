@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="pageTitle">LayerPitch — Projet</title>
-<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797595543059">
-<link rel="stylesheet" href="layerpitch-guide.css?v=1797595543059">
-<link rel="stylesheet" href="player.css?v=1797595543059">
-<link rel="stylesheet" href="layerpitch-buttons.css?v=1797595543059">
-<link rel="stylesheet" href="layerpitch-icons.css?v=1797595543059">
+<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797595778412">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1797595778412">
+<link rel="stylesheet" href="player.css?v=1797595778412">
+<link rel="stylesheet" href="layerpitch-buttons.css?v=1797595778412">
+<link rel="stylesheet" href="layerpitch-icons.css?v=1797595778412">
 <style>
   :root {
     --bg: #f5f6f8; --bg-card: #ffffff; --border: #e2e2e6;
@@ -295,6 +295,11 @@
   .add-fold > summary { cursor: pointer; display: inline-block; list-style: none; border: 1px solid var(--border); border-radius: 999px; padding: 5px 14px; font-size: 13px; color: var(--accent); background: var(--bg-card); }
   .add-fold > summary::-webkit-details-marker { display: none; }
   .add-fold[open] > summary { margin-bottom: 10px; }
+  .snap-fold > summary { cursor: pointer; list-style: none; }
+  .snap-fold > summary::-webkit-details-marker { display: none; }
+  .snap-fold > summary::after { content: ' ▾'; color: var(--accent); }
+  .snap-fold[open] > summary { margin-bottom: 8px; }
+  .snap-fold[open] > summary::after { content: ' ▴'; }
   /* Montages vidéo : un lecteur par ligne, grand (retour Joris : « au moins à cette taille »). */
   .grid.grid-wide { grid-template-columns: minmax(0, 1fr); max-width: 880px; }
   .grid.grid-wide .item { padding: 16px; gap: 10px; }
@@ -358,8 +363,6 @@
   .reply-form[hidden] { display: none; }
   .reply-form textarea { flex: 1 1 auto; }
   .note.flash { background: var(--accent-soft); border-radius: 6px; transition: background .3s; }
-  .bubble.file-comment .fc-btn { all: unset; cursor: pointer; display: flex; flex-direction: column; gap: 2px; width: 100%; }
-  .bubble.file-comment { border-left: 3px solid var(--accent); }
   /* Onglet Musique en blocs déplaçables (15/12) */
   .mb-head { display: flex; align-items: center; gap: 8px; }
   .mb-head h2 { margin: 0; flex: 1 1 auto; }
@@ -428,43 +431,43 @@ body.lp-ui-simple [data-adv] { display: none !important; }
 .lp-adv-hint { margin: 12px 0 4px; font-size: 11px; opacity: .75; }
 .lp-adv-hint .lp-adv-show { background: none; border: 0; padding: 0; margin-left: 4px; font: inherit; color: #2f80c0; cursor: pointer; text-decoration: underline; }
 </style>
-<link rel="stylesheet" href="layerpitch-logo.css?v=1797595543059">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1797595778412">
 </head>
 <body>
 <div class="page">
   <div id="content"></div>
 </div>
-<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797595543059" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="vendor/lib/supabase-js@2.119.0.js?v=1797595543059" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script src="layerpitch-i18n.js?v=1797595543059"></script>
-<script src="layerpitch-notify.js?v=1797595543059"></script>
-<script src="player.js?v=1797595543059"></script>
-<script src="layerpitch-review-state.js?v=1797595543059"></script>
-<script src="api/supabase-client.js?v=1797595543059"></script>
-<script src="api/auth.js?v=1797595543059"></script>
-<script src="layerpitch-people.js?v=1797595543059"></script>
-<script src="layerpitch-appearance.js?v=1797595543059"></script>
-<script src="layerpitch-font-picker.js?v=1797595543059"></script>
-<script src="layerpitch-help.js?v=1797595543059"></script>
-<script src="layerpitch-help-engine.js?v=1797595543059"></script>
-<script src="layerpitch-shell.js?v=1797595543059"></script>
-<script src="api/tracks.js?v=1797595543059"></script>
-<script src="api/packs.js?v=1797595543059"></script>
-<script src="api/albums.js?v=1797595543059"></script>
-<script src="api/studio.js?v=1797595543059"></script>
-<script src="api/adreels.js?v=1797595543059"></script>
-<script src="api/demo-client.js?v=1797595543059"></script>
-<script src="api/demo-projects.js?v=1797595543059"></script>
-<script src="layerpitch-tuto.js?v=1797595543059"></script>
-<script src="layerpitch-guide.js?v=1797595543059"></script>
-<script src="layerpitch-lesson-previews.js?v=1797595543059"></script>
-<script src="projet-lecons.js?v=1797595543059"></script>
-<script src="projet-demo-en.js?v=1797595543059"></script>
-<script src="layerpitch-video-versions.js?v=1797595543059"></script>
-<script src="api/projects.js?v=1797595543059"></script>
-<script src="api/sfx.js?v=1797595543059"></script>
-<script src="projet-carte-audio.js?v=1797595543059"></script>
-<script src="projet-carte.js?v=1797595543059"></script>
+<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797595778412" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
+<script src="vendor/lib/supabase-js@2.119.0.js?v=1797595778412" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+<script src="layerpitch-i18n.js?v=1797595778412"></script>
+<script src="layerpitch-notify.js?v=1797595778412"></script>
+<script src="player.js?v=1797595778412"></script>
+<script src="layerpitch-review-state.js?v=1797595778412"></script>
+<script src="api/supabase-client.js?v=1797595778412"></script>
+<script src="api/auth.js?v=1797595778412"></script>
+<script src="layerpitch-people.js?v=1797595778412"></script>
+<script src="layerpitch-appearance.js?v=1797595778412"></script>
+<script src="layerpitch-font-picker.js?v=1797595778412"></script>
+<script src="layerpitch-help.js?v=1797595778412"></script>
+<script src="layerpitch-help-engine.js?v=1797595778412"></script>
+<script src="layerpitch-shell.js?v=1797595778412"></script>
+<script src="api/tracks.js?v=1797595778412"></script>
+<script src="api/packs.js?v=1797595778412"></script>
+<script src="api/albums.js?v=1797595778412"></script>
+<script src="api/studio.js?v=1797595778412"></script>
+<script src="api/adreels.js?v=1797595778412"></script>
+<script src="api/demo-client.js?v=1797595778412"></script>
+<script src="api/demo-projects.js?v=1797595778412"></script>
+<script src="layerpitch-tuto.js?v=1797595778412"></script>
+<script src="layerpitch-guide.js?v=1797595778412"></script>
+<script src="layerpitch-lesson-previews.js?v=1797595778412"></script>
+<script src="projet-lecons.js?v=1797595778412"></script>
+<script src="projet-demo-en.js?v=1797595778412"></script>
+<script src="layerpitch-video-versions.js?v=1797595778412"></script>
+<script src="api/projects.js?v=1797595778412"></script>
+<script src="api/sfx.js?v=1797595778412"></script>
+<script src="projet-carte-audio.js?v=1797595778412"></script>
+<script src="projet-carte.js?v=1797595778412"></script>
 <script>
 const shellTr = k => (window.LayerPitchShell ? window.LayerPitchShell.tr(k) : k); // libellés de la barre commune
 // projet.html — espace de travail d'un Projet (chantier profils et permissions, étape 5, 28/09 ; cadrage du 11/09 et D35-D39).
@@ -1562,21 +1565,6 @@ function gotoAsset(a) {
   stopMedia(); render();
   setTimeout(() => { const box2 = document.querySelector('[data-role="notes"]:not([hidden])'); if (box2) box2.closest('.item, .card').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 400);
 }
-// Lignes « X a commenté <fichier> · 3 réponses » du tchat général, mêlées aux messages par date.
-function mergeFileComments(msgs) {
-  if (!S.threads || S.query || !S.fileComments.length) return msgs;
-  const since = S.moreMessages && msgs.length ? String(msgs[0].createdAt) : '';
-  const lines = groupNotes(S.fileComments.map(n => Object.assign({}, n))).filter(n => !since || String(n.createdAt) >= since)
-    .filter(n => assetById(n.targetId) && !n.resolved)
-    .map(n => ({ fileComment: true, id: 'fc-' + n.id, authorName: n.authorName, authorKind: n.authorKind, createdAt: n.createdAt, assetId: n.targetId, replies: n.replies.length, body: n.body }));
-  return msgs.concat(lines).sort((x, y) => String(x.createdAt).localeCompare(String(y.createdAt)));
-}
-function fileCommentLine(m) {
-  const a = assetById(m.assetId);
-  return `<div class="bubble file-comment" data-fc="${esc(m.id)}"><button type="button" class="fc-btn" data-openthread="${esc(m.assetId)}">
-    <span class="meta">${av(m.authorName, m.authorKind)}${esc(new Date(m.createdAt).toLocaleString(pageLang))}</span>
-    <span><strong>${esc(tr('thCommented', { name: nameOf(m.authorName), title: assetTitle(a) }))}</strong>${m.replies ? ` · ${esc(tr('thRepliesN', { n: m.replies }))}` : ''}</span></button></div>`;
-}
 // Le fil d'un fichier, dans la colonne du tchat (même liste que les notes du fichier, avec réponses et instants).
 function renderThreadChat(aside) {
   const a = assetById(S.thread);
@@ -2278,7 +2266,6 @@ function renderSectionChat(aside) {
       <div class="msg" id="threadMsg"></div></div>`;
   const th = $('thread'); th.scrollTop = th.scrollHeight;
   aside.querySelectorAll('[data-file]').forEach(async el => { const u = await fileUrl(el.dataset.file); if (u) el.src = u; });
-  aside.querySelectorAll('[data-openthread]').forEach(b => b.onclick = () => openThread(b.dataset.openthread));
   aside.querySelectorAll('[data-watch]').forEach(b => b.onclick = async () => { await reloadContent(); openInVideos(b.dataset.watch); if (isPhone()) setChatOpen(false); });
   aside.querySelectorAll('[data-openfile]').forEach(b => b.onclick = async () => { const u = await fileUrl(b.dataset.openfile); if (u) window.open(u, '_blank', 'noopener'); });
   wireComposer(aside); // pièces jointes : le même mécanisme que le tchat général (📎, glisser-déposer, coller)
@@ -2341,12 +2328,12 @@ function drawChat() {
   if (S.threads && S.thread && renderThreadChat(aside)) return;
   if (S.chan && S.sections && secById(S.chan)) return renderSectionChat(aside);
   const msgs = S.messages.slice().reverse();
-  const feed = mergeFileComments(msgs);
+  const feed = msgs;
   aside.innerHTML = `${chatHeadHtml(true)}
     <div class="chat-search"${S.searchOpen || S.query ? '' : ' hidden'}><input type="search" id="q" placeholder="${esc(tr('searchPlaceholder'))}" value="${esc(S.query)}" style="flex:1 1 120px">
       ${S.query ? `<button class="btn" id="clearSearch" type="button">${esc(tr('clearSearch'))}</button>` : ''}</div>
     ${S.moreMessages ? `<div style="text-align:center;margin-bottom:6px"><button class="btn" id="olderBtn" type="button">${esc(tr('olderMessages'))}</button></div>` : ''}
-    <div class="thread" id="thread">${feed.length ? feed.map(m => m.fileComment ? fileCommentLine(m) : `${m.id === S.firstUnreadId ? `<div class="new-divider">${esc(tr('newMessages'))}</div>` : ''}<div class="bubble${m.mine ? ' mine' : ''}" data-id="${esc(m.id)}">
+    <div class="thread" id="thread">${feed.length ? feed.map(m => `${m.id === S.firstUnreadId ? `<div class="new-divider">${esc(tr('newMessages'))}</div>` : ''}<div class="bubble${m.mine ? ' mine' : ''}" data-id="${esc(m.id)}">
         <div class="meta">${av(m.authorName, m.authorKind)}${esc(nameOf(m.authorName))} · ${esc(new Date(m.createdAt).toLocaleString(pageLang))}${m.editedAt ? ' · ' + esc(tr('edited')) : ''}</div>
         ${m.body ? `<div class="bubble-body">${linkifyText(m.body)}</div>` : ''}
         ${attachmentsHtml(m)}
@@ -2517,15 +2504,15 @@ async function renderBoard(panel) {
       <div class="msg" id="boardMsg"></div>
     </div>
     <div class="grid mood-grid" id="grid">${lot7 ? dropTileHtml() : ''}${pins.length || (lot7 && !allPins.length) ? '' : `<div class="empty"${lot7 ? '' : ' style="grid-column:1/-1"'}>${esc(tr(allPins.length ? 'filterNone' : 'boardEmpty'))}</div>`}</div>
-    ${sec ? '' : `<div class="card" style="margin-top:14px">
-      <h2>${esc(tr('versionsTitle'))}</h2>
+    ${sec ? '' : `<details class="card snap-fold" id="snapFold" style="margin-top:14px"${S.snapOpen || TUTO || DEMO ? ' open' : ''}>
+      <summary><h2 style="display:inline">${esc(tr('versionsTitle'))}</h2></summary>
       <p class="hint">${esc(tr('versionsIntro'))}</p>
       <div class="bar"><input type="text" id="snapLabel" placeholder="${esc(tr('snapPlaceholder'))}" style="flex:1 1 220px"><button class="btn" data-help="projet_snapBtn" id="snapBtn" type="button">${esc(tr('snapBtn'))}</button></div>
       <div class="bar" style="margin-top:8px"><label for="autoSnap" style="margin:0">${esc(tr('autoSnapLabel'))}</label>
         <select id="autoSnap" data-help="projet_autoSnap" style="max-width:200px" ${S.project.role === 'admin' ? '' : 'disabled'}>${['off', 'daily', 'weekly'].map(m => `<option value="${m}"${(S.content.autoSnapshot || 'weekly') === m ? ' selected' : ''}>${esc(tr('autoSnap_' + m))}</option>`).join('')}</select>
         <span class="meta">${esc(tr('autoSnapHint'))}</span></div>
       <div id="snapList" class="scroll-list" style="margin-top:8px"></div><div class="msg" id="snapMsg"></div>
-    </div>`}`;
+    </details>`}`;
   const renderAddForm = () => {
     const kind = $('addKind').value;
     const f = $('addForm');
@@ -2560,6 +2547,7 @@ async function renderBoard(panel) {
     });
   }
   if (sec) return;
+  $('snapFold').addEventListener('toggle', e => { S.snapOpen = e.target.open; });
   $('autoSnap').onchange = async e => {
     const r = await PJ.setAutoSnapshot(projectId, e.target.value);
     if (r.error) return say('snapMsg', tr('errorPrefix', { message: r.error }));
