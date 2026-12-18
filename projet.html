@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="pageTitle">LayerPitch — Projet</title>
-<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797593774873">
-<link rel="stylesheet" href="layerpitch-guide.css?v=1797593774873">
-<link rel="stylesheet" href="player.css?v=1797593774873">
-<link rel="stylesheet" href="layerpitch-buttons.css?v=1797593774873">
-<link rel="stylesheet" href="layerpitch-icons.css?v=1797593774873">
+<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797593798184">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1797593798184">
+<link rel="stylesheet" href="player.css?v=1797593798184">
+<link rel="stylesheet" href="layerpitch-buttons.css?v=1797593798184">
+<link rel="stylesheet" href="layerpitch-icons.css?v=1797593798184">
 <style>
   :root {
     --bg: #f5f6f8; --bg-card: #ffffff; --border: #e2e2e6;
@@ -122,6 +122,17 @@
   .bubble.mine { align-self: flex-end; background: var(--accent-soft); border-color: transparent; }
   .bubble-body { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
   /* Sections (7/10) : colonne de navigation à gauche des onglets Images / Vidéos / Musique */
+  .lvl-two { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 14px; align-items: start; }
+  .lvl-two.closed { grid-template-columns: 44px minmax(0, 1fr); }
+  .lvl-line { display: flex; align-items: center; gap: 2px; } .lvl-line .lvl-row { flex: 1; } .lvl-line input { width: 100%; margin: 2px 0; }
+  .lvl-new { background: none; border: 0; text-align: left; padding: 8px 10px; font: inherit; cursor: pointer; color: var(--text-dim, #888); border-radius: 8px; } .lvl-new:hover { background: rgba(127,127,127,.12); }
+  .lvl-top { display: flex; justify-content: space-between; align-items: center; padding: 2px 4px 6px 10px; font-size: 13px; }
+  .lvl-tree.lvl-rail { padding: 0; border: 0; background: none; }
+  .lvl-tree { display: flex; flex-direction: column; gap: 2px; padding: 8px; }
+  .lvl-row { display: flex; justify-content: space-between; gap: 8px; text-align: left; background: none; border: 0; border-radius: 8px; padding: 7px 10px; font: inherit; cursor: pointer; color: inherit; }
+  .lvl-row:hover { background: rgba(127,127,127,.12); }
+  .lvl-row.on { background: rgba(37,99,235,.14); font-weight: 600; }
+  @media (max-width: 900px) { .lvl-two { grid-template-columns: minmax(0, 1fr); } }
   .sec-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 14px; align-items: start; }
   .sec-nav { position: sticky; top: 8px; padding: 10px; margin: 0; max-height: calc(100vh - 24px); overflow-y: auto; }
   .sec-nav h3 { margin: 0 0 6px; font-size: 13px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
@@ -414,43 +425,43 @@ body.lp-ui-simple [data-adv] { display: none !important; }
 .lp-adv-hint { margin: 12px 0 4px; font-size: 11px; opacity: .75; }
 .lp-adv-hint .lp-adv-show { background: none; border: 0; padding: 0; margin-left: 4px; font: inherit; color: #2f80c0; cursor: pointer; text-decoration: underline; }
 </style>
-<link rel="stylesheet" href="layerpitch-logo.css?v=1797593774873">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1797593798184">
 </head>
 <body>
 <div class="page">
   <div id="content"></div>
 </div>
-<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797593774873" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="vendor/lib/supabase-js@2.119.0.js?v=1797593774873" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script src="layerpitch-i18n.js?v=1797593774873"></script>
-<script src="layerpitch-notify.js?v=1797593774873"></script>
-<script src="player.js?v=1797593774873"></script>
-<script src="layerpitch-review-state.js?v=1797593774873"></script>
-<script src="api/supabase-client.js?v=1797593774873"></script>
-<script src="api/auth.js?v=1797593774873"></script>
-<script src="layerpitch-people.js?v=1797593774873"></script>
-<script src="layerpitch-appearance.js?v=1797593774873"></script>
-<script src="layerpitch-font-picker.js?v=1797593774873"></script>
-<script src="layerpitch-help.js?v=1797593774873"></script>
-<script src="layerpitch-help-engine.js?v=1797593774873"></script>
-<script src="layerpitch-shell.js?v=1797593774873"></script>
-<script src="api/tracks.js?v=1797593774873"></script>
-<script src="api/packs.js?v=1797593774873"></script>
-<script src="api/albums.js?v=1797593774873"></script>
-<script src="api/studio.js?v=1797593774873"></script>
-<script src="api/adreels.js?v=1797593774873"></script>
-<script src="api/demo-client.js?v=1797593774873"></script>
-<script src="api/demo-projects.js?v=1797593774873"></script>
-<script src="layerpitch-tuto.js?v=1797593774873"></script>
-<script src="layerpitch-guide.js?v=1797593774873"></script>
-<script src="layerpitch-lesson-previews.js?v=1797593774873"></script>
-<script src="projet-lecons.js?v=1797593774873"></script>
-<script src="projet-demo-en.js?v=1797593774873"></script>
-<script src="layerpitch-video-versions.js?v=1797593774873"></script>
-<script src="api/projects.js?v=1797593774873"></script>
-<script src="api/sfx.js?v=1797593774873"></script>
-<script src="projet-carte-audio.js?v=1797593774873"></script>
-<script src="projet-carte.js?v=1797593774873"></script>
+<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797593798184" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
+<script src="vendor/lib/supabase-js@2.119.0.js?v=1797593798184" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+<script src="layerpitch-i18n.js?v=1797593798184"></script>
+<script src="layerpitch-notify.js?v=1797593798184"></script>
+<script src="player.js?v=1797593798184"></script>
+<script src="layerpitch-review-state.js?v=1797593798184"></script>
+<script src="api/supabase-client.js?v=1797593798184"></script>
+<script src="api/auth.js?v=1797593798184"></script>
+<script src="layerpitch-people.js?v=1797593798184"></script>
+<script src="layerpitch-appearance.js?v=1797593798184"></script>
+<script src="layerpitch-font-picker.js?v=1797593798184"></script>
+<script src="layerpitch-help.js?v=1797593798184"></script>
+<script src="layerpitch-help-engine.js?v=1797593798184"></script>
+<script src="layerpitch-shell.js?v=1797593798184"></script>
+<script src="api/tracks.js?v=1797593798184"></script>
+<script src="api/packs.js?v=1797593798184"></script>
+<script src="api/albums.js?v=1797593798184"></script>
+<script src="api/studio.js?v=1797593798184"></script>
+<script src="api/adreels.js?v=1797593798184"></script>
+<script src="api/demo-client.js?v=1797593798184"></script>
+<script src="api/demo-projects.js?v=1797593798184"></script>
+<script src="layerpitch-tuto.js?v=1797593798184"></script>
+<script src="layerpitch-guide.js?v=1797593798184"></script>
+<script src="layerpitch-lesson-previews.js?v=1797593798184"></script>
+<script src="projet-lecons.js?v=1797593798184"></script>
+<script src="projet-demo-en.js?v=1797593798184"></script>
+<script src="layerpitch-video-versions.js?v=1797593798184"></script>
+<script src="api/projects.js?v=1797593798184"></script>
+<script src="api/sfx.js?v=1797593798184"></script>
+<script src="projet-carte-audio.js?v=1797593798184"></script>
+<script src="projet-carte.js?v=1797593798184"></script>
 <script>
 const shellTr = k => (window.LayerPitchShell ? window.LayerPitchShell.tr(k) : k); // libellés de la barre commune
 // projet.html — espace de travail d'un Projet (chantier profils et permissions, étape 5, 28/09 ; cadrage du 11/09 et D35-D39).
@@ -597,14 +608,21 @@ function inSelection(a) {
 const inKinds = a => !S.fKinds.size || S.fKinds.has(moodCategory(a));
 // Moodboard à l'écran : null = le général, sinon l'identifiant de la section choisie (sur « Sans section », le général).
 // Un seul Moodboard par Projet : l'étiquette ne fait plus que filtrer (décision du 19/11 ; les épingles par section restent en base).
-const boardSection = () => null;
+// Lot 7 (admin) : un Moodboard général + un par « niveau » (= une section), choisi par les pastilles en haut de l'onglet Moodboard.
+// Niveaux (Moodboard général + un par niveau) : réservés à l'admin jusqu'au feu vert (18/12), même si le lot 7 est ouvert à tous.
+const lvlOn = () => !!(S.lot7 && S.sections && S.platformAdmin);
+S.boardSec = null; S.lvlEdit = null; try { S.lvlClosed = !!localStorage.getItem('layerpitch_lvl_closed'); } catch (e) { S.lvlClosed = false; }
+const boardSection = () => (lvlOn() && S.tab === 'board' && S.boardSec && secById(S.boardSec)) ? S.boardSec : null;
 const sectionPinned = (secId) => S.secPins.filter(k => k.sectionId === secId).sort((a, b) => a.position - b.position);
 const forSel = list => S.sections ? sortAssets(list.filter(a => inSelection(a) && matchesBar(a))) : list;
 // Un objet ajouté pendant qu'une section est choisie y est rangé tout de suite (il reste de toute façon dans la réserve).
 async function addAsset(id, payload, pin) {
   const sec = boardSection();
   const r = await PJ.addAsset(id, payload, sec ? false : pin); // dans le Moodboard d'une section : épinglé là, pas au général
-  if (!r.error && r.data && r.data.id && S.sections && S.sel !== 'all' && S.sel !== 'none') await (sec && pin ? PJ.pinInSection(sec, r.data.id, true) : PJ.addAssetsToSection(S.sel, [r.data.id]));
+  if (!r.error && r.data && r.data.id && S.sections) {
+    if (sec && pin) await PJ.pinInSection(sec, r.data.id, true); // Moodboard d'un niveau : épinglé là seulement
+    else if (S.sel !== 'all' && S.sel !== 'none') await PJ.addAssetsToSection(S.sel, [r.data.id]);
+  }
   return r;
 }
 const secBtn = (a, cls) => S.sections ? `<button class="${cls || 'btn-icon'}" type="button" data-secassign="${esc(a.id)}" aria-label="${esc(trf('secAssign'))}"><span class="lp-i lp-i-folder-input" aria-hidden="true"></span>${assetSectionIds(a.id).length ? ' ' + assetSectionIds(a.id).length : ''}</button>` : '';
@@ -619,11 +637,10 @@ function renderSecNav() {
   const nav = $('secNav'); if (!nav || !S.sections) return;
   const board = S.tab === 'board';
   // Objets de l'onglet, pour les compteurs : le Moodboard compte ses épingles, les autres onglets leurs objets.
-  const tabAssets = board ? (S.content.moodboard || []).map(assetById).filter(Boolean)
-    : (S.content.assets || []).filter(a => (S.tab === 'images' && (a.kind === 'image' || (S.lot7 && a.kind === 'file'))) || (S.tab === 'sfx' && inSfxTab(a)) || (S.tab === 'videos' && (a.kind === 'video' || a.kind === 'montage')) || (S.tab === 'music' && inMusicTab(a)));
+  const tabAssets = tabAssetsList();
   const tagCount = id => tabAssets.filter(a => assetSectionIds(a.id).includes(id)).length;
   const noneCount = tabAssets.filter(a => !assetSectionIds(a.id).length).length;
-  const picked = S.fTags.size === 1 && S.sel !== 'none' ? secById(S.sel) : null;
+  const picked = lvlOn() ? ((S.boardSec && secById(S.boardSec)) || null) : (S.fTags.size === 1 && S.sel !== 'none' ? secById(S.sel) : null); // lot 7 : le niveau choisi dans l'arbre
   const n = S.fTags.size + (board ? S.fKinds.size : 0) + (S.lot7 ? (S.fDate !== 'all') + !!S.fSearch.trim() : 0);
   const layout = nav.closest('.sec-layout');
   if (layout) layout.classList.toggle('sec-collapsed', !S.lot7 && !S.secOpen);
@@ -707,7 +724,7 @@ function filterBarHtml({ board, tabAssets, tagCount, noneCount, picked, editRow 
   const chip = (id, label, count, unread) => `<label class="fct-row fb-folder${S.fTags.has(id) ? ' on' : ''}"${id === 'none' ? '' : ` data-dropsec="${esc(id)}"`}><input type="checkbox" data-ftag="${esc(id)}"${S.fTags.has(id) ? ' checked' : ''}><span class="lp-i lp-i-folder-input" aria-hidden="true"></span><span class="fct-name">${esc(label)}</span>${unread ? `<span class="sec-unread" title="${esc(tr('chanUnread'))}">${unread}</span>` : ''}<span class="meta">${count}</span></label>`;
   const folders = secFlat().map(x => S.secEdit && S.secEdit.rename === x.id ? editRow(x.title) : chip(x.id, secPath(x.id), tagCount(x.id), chanUnread(x.id))).join('');
   const acts = picked ? `<span class="sec-acts">${[['rename', 'pencil', 'secActRename', trf('secRename')], ['chat', 'message-circle', 'secActChat', tr('chanOpen')], ['map', 'map', 'secActMap', tr('secMapLink')], ['del', 'trash-2', 'secActDel', trf('secDelete')]].map(([act, ic, lab, tip]) => `<button class="btn sm sec-act${act === 'del' ? ' danger' : ''}" type="button" data-secact="${act}" data-id="${esc(picked.id)}" title="${esc(tip)}"><span class="lp-i lp-i-${ic}" aria-hidden="true"></span> ${esc(tr(lab))}</button>`).join('')}${picked.mapId ? `<button class="btn sm" type="button" data-openmap="${esc(picked.mapId)}"><span class="lp-i lp-i-map" aria-hidden="true"></span> ${esc(tr('secMapOpen'))}</button>` : ''}</span>` : '';
-  const applied = [...(board ? [...S.fKinds].map(k => ['kind', k, kindLabel(k)]) : []), ...[...S.fTags].map(t => ['tag', t, t === 'none' ? trf('tagNone') : secPath(t)]),
+  const applied = [...(board ? [...S.fKinds].map(k => ['kind', k, kindLabel(k)]) : []),
     ...(S.fDate !== 'all' ? [['date', '', dates.find(d => d[0] === S.fDate)[1]]] : []), ...(S.fSearch.trim() ? [['search', '', '« ' + S.fSearch.trim() + ' »']] : [])];
   return `<div class="fb-line">
       <input type="search" id="fbSearch" value="${esc(S.fSearch)}" placeholder="${esc(tr('fbSearch'))}" aria-label="${esc(tr('fbSearch'))}">
@@ -718,6 +735,8 @@ function filterBarHtml({ board, tabAssets, tagCount, noneCount, picked, editRow 
       ${board ? '' : `<button class="btn-icon sm${S.selMode ? ' on' : ''}" type="button" data-secact="select" aria-label="${esc(tr('selToggle'))}"><span class="lp-i lp-i-square-check" aria-hidden="true"></span></button>`}
       <button class="btn-icon sm" type="button" data-secact="download" aria-label="${esc(picked ? trf('dlSection') : tr('dlAll'))}"><span class="lp-i lp-i-download" aria-hidden="true"></span></button>
     </div>
+    ${S.secEdit && S.secEdit.rename && secById(S.secEdit.rename) ? `<div class="fb-line fb-folders">${editRow(secById(S.secEdit.rename).title)}</div>` : ''}
+    ${acts}
     ${applied.length ? `<div class="fb-line fb-applied"><span class="meta">${esc(tr('filtersApplied', { n: applied.length }))}</span>${applied.map(c => `<button type="button" class="chip-btn" data-fremove="${c[0]}" data-fval="${esc(c[1])}">${esc(c[2])} <span class="lp-i lp-i-x" aria-hidden="true"></span></button>`).join('')}<a href="#" data-fclear>${esc(tr('filtersClear'))}</a>${S.fTags.size > 1 ? `<span class="fct-mode">${esc(tr('filtersMode'))} <label><input type="radio" name="fmode" value="any"${S.fMode === 'any' ? ' checked' : ''}><span>${esc(tr('filtersModeAny'))}</span></label><label><input type="radio" name="fmode" value="all"${S.fMode === 'all' ? ' checked' : ''}><span>${esc(tr('filtersModeAll'))}</span></label></span>` : ''}</div>` : ''}`;
 }
 // La recherche ne redessine que la liste (pas la barre), pour que le champ garde le curseur.
@@ -750,7 +769,7 @@ function openNoteDialog() {
   };
 }
 function redrawTab() {
-  const host = $('secMain'); if (!host) return;
+  const host = $('lvlBody') || $('secMain'); if (!host) return;
   stopMedia();
   if (S.tab === 'board') return renderBoard(host);
   if (S.tab === 'videos') return renderVideos(host);
@@ -784,10 +803,11 @@ function openAssignDialog(assetId) {
   };
 }
 // Copier une carte vers d'autres Moodboards : une épingle indépendante par Moodboard (ordre, ★, retrait), le même objet derrière.
-function openMoodboardsDialog(assetId) {
+const hasLevels = () => lvlOn() && S.sections.sections.length > 0;
+function openMoodboardsDialog(assetId, pinMode) {
   const a = assetById(assetId); if (!a || !S.sections) return;
   const here = new Set(S.secPins.filter(k => k.assetId === assetId).map(k => k.sectionId)), flat = secFlat();
-  const { box, close } = openOverlay(`<h2>${esc(tr('moodCopyTitle', { title: assetTitle(a) }))}</h2><p class="hint">${esc(tr('moodCopyHint'))}</p>
+  const { box, close } = openOverlay(`<h2>${esc(tr(pinMode ? 'moodPinTitle' : 'moodCopyTitle', { title: assetTitle(a) }))}</h2><p class="hint">${esc(tr('moodCopyHint'))}</p>
     <label class="sec-pick"><input type="checkbox" value="" ${a.pinned ? 'checked' : ''}> ${esc(tr('secBoardGeneral'))}</label>
     ${flat.map(x => `<label class="sec-pick" style="padding-left:${(x.depth + 1) * 16}px"><input type="checkbox" value="${esc(x.id)}" ${here.has(x.id) ? 'checked' : ''}> ${esc(x.title)}</label>`).join('')}
     <div class="bar" style="margin-top:12px;justify-content:flex-end"><button class="btn" type="button" data-x="cancel">${esc(tr('secCancel'))}</button><button class="btn primary" type="button" data-x="save">${esc(tr('save'))}</button></div>`);
@@ -1622,7 +1642,8 @@ async function renderOpenNotes() {
 async function renderPanel() {
   const panel = $('panel');
   if (!panel) return;
-  if (S.lastPanelTab !== S.tab) { S.lastPanelTab = S.tab; invalidateComposerCaches(); } // changer d'onglet = relire les packs et morceaux
+  if (S.lastPanelTab !== S.tab) { S.lastPanelTab = S.tab; invalidateComposerCaches(); }
+  if (lvlOn()) applyLevel(); // changer d'onglet = relire les packs et morceaux
   if (S.tab === 'map') return renderMap(panel);
   if (S.tab === 'tasks') return renderTasks(panel);
   // Moodboard / Images / Vidéos / Musique : colonne « Sections » à gauche (si le feu vert est ouvert), l'onglet à droite.
@@ -1630,6 +1651,11 @@ async function renderPanel() {
   if (S.sections && SECTION_TABS.includes(S.tab)) {
     panel.innerHTML = `<div class="sec-layout${S.lot7 ? ' fb-layout' : ''}"><nav class="card sec-nav${S.lot7 ? ' fbar' : ''}" id="secNav" aria-label="${esc(trf('secTitle'))}"></nav><div id="secMain" style="min-width:0"></div></div>`;
     renderSecNav(); host = $('secMain'); decorateSelection();
+    if (lvlOn()) { // un seul arbre de niveaux pour les cinq onglets : le niveau choisi vaut pour tout le Projet
+      applyLevel();
+      host.innerHTML = `<div class="lvl-two${S.lvlClosed ? ' closed' : ''}">${levelTreeHtml()}<div id="lvlBody" style="min-width:0"></div></div>`;
+      wireLevelTree(host); host = $('lvlBody');
+    }
   }
   if (!DEMO && ['board', 'images', 'videos', 'music', 'sfx'].includes(S.tab)) wireBulkDrop(host);
   if (S.tab === 'board') return renderBoard(host);
@@ -1667,16 +1693,97 @@ function dropTileHtml(kind = 'board') {
     return `<div class="item drop-tile wide tile3" id="dropTile">
     <div class="tile3-cell"><span class="lp-i lp-i-file-text drop-plus" aria-hidden="true"></span><strong>${esc(tr('tile3Note'))}</strong><div class="bar"><button class="btn sm" id="tileNote" type="button">${esc(tr('tile3NoteBtn'))}</button></div></div>
     <div class="tile3-cell"><span class="lp-i lp-i-link drop-plus" aria-hidden="true"></span><strong>${esc(tr('tile3Link'))}</strong><div class="bar"><input type="url" id="tileUrl" placeholder="${esc(tr('tilePlaceholder'))}" aria-label="${esc(tr('tilePlaceholder'))}"></div><span class="meta tile-auto">${esc(tr('tileAuto'))}</span></div>
-    <div class="tile3-cell"><span class="lp-i lp-i-plus drop-plus" aria-hidden="true"></span><strong>${esc(tr('tile3File'))}</strong><div class="bar"><button class="btn sm" id="tilePick" type="button">${esc(tr('tilePick'))}</button></div></div>
+    <div class="tile3-cell"><span class="lp-i lp-i-plus drop-plus" aria-hidden="true"></span><strong>${esc(tr('tile3File'))}</strong><div class="bar"><button class="btn sm" id="tilePick" type="button">${esc(tr('tilePick'))}</button>${boardSection() ? `<button class="btn sm" id="tileFromMood" type="button">${esc(tr('tileFromMood'))}</button>` : ''}</div></div>
     <input type="file" id="tileFile" multiple hidden accept="${TILE_ACCEPT[kind]}"></div>`;
   }
   return `<div class="item drop-tile${kind === 'videos' || kind === 'sfx' ? ' wide' : ''}" id="dropTile"><span class="lp-i lp-i-plus drop-plus" aria-hidden="true"></span>
     <strong>${esc(tr('tileTitle_' + kind))}</strong>
     ${kind === 'images' || kind === 'sfx' ? '' : `<div class="bar"><input type="url" id="tileUrl" placeholder="${esc(tr('tilePlaceholder'))}" aria-label="${esc(tr('tilePlaceholder'))}"></div><span class="meta tile-auto">${esc(tr('tileAuto'))}</span>`}
-    <div class="bar"><button class="btn sm" id="tilePick" type="button">${esc(tr('tilePick'))}</button>${kind === 'sfx' ? `<button class="btn sm" id="tileDir" type="button">${esc(tr('l7_pickFolder'))}</button>` : kind === 'board' ? '' : `<button class="btn sm" id="tileOther" type="button">${esc(tr('tileOther'))}</button>`}</div>
+    <div class="bar"><button class="btn sm" id="tilePick" type="button">${esc(tr('tilePick'))}</button>${kind === 'sfx' ? `<button class="btn sm" id="tileDir" type="button">${esc(tr('l7_pickFolder'))}</button>` : `<button class="btn sm" id="tileOther" type="button">${esc(tr('tileOther'))}</button>`}</div>
     <input type="file" id="tileFile" multiple hidden accept="${TILE_ACCEPT[kind]}">${kind === 'sfx' ? '<input type="file" id="tileDirInput" webkitdirectory multiple hidden>' : ''}</div>`;
 }
+// ---- Arbre des niveaux (lot 7) : un moodboard général + un par niveau ; le même niveau vaut pour Moodboard, Musique, Sfx, Images, Vidéos ----
+// S.boardSec = null (tout le Projet / moodboard général) | identifiant de niveau | 'none' (« Sans niveau », onglets de fichiers seulement).
+// Sur le Moodboard le niveau choisit les épingles affichées ; sur les autres onglets il filtre les objets rangés dans ce niveau (S.fTags).
+function tabAssetsList() {
+  if (S.tab === 'board') return (S.content.moodboard || []).map(assetById).filter(Boolean);
+  return (S.content.assets || []).filter(a => (S.tab === 'images' && (a.kind === 'image' || (S.lot7 && a.kind === 'file'))) || (S.tab === 'sfx' && inSfxTab(a)) || (S.tab === 'videos' && (a.kind === 'video' || a.kind === 'montage')) || (S.tab === 'music' && inMusicTab(a)));
+}
+function applyLevel() {
+  if (!lvlOn()) return;
+  if (S.boardSec && S.boardSec !== 'none' && !secById(S.boardSec)) S.boardSec = null; // niveau supprimé
+  if (S.tab !== 'board') { S.fTags = S.boardSec ? new Set([S.boardSec]) : new Set(); syncSel(); }
+}
+function levelTreeHtml() {
+  const board = S.tab === 'board', cur = S.boardSec, sec = boardSection(), assets = board ? [] : tabAssetsList();
+  const cnt = id => board ? sectionPinned(id).length : assets.filter(a => assetSectionIds(a.id).includes(id)).length;
+  const topOn = !cur || (board && cur === 'none');
+  const curLabel = sec ? secById(sec).title : (!board && cur === 'none') ? tr('lvlNone') : tr(board ? 'boardLevelGeneral' : 'lvlAll');
+  if (S.lvlClosed) return `<nav class="card lvl-tree lvl-rail" aria-label="${esc(tr('boardLevelsLabel'))}"><button type="button" class="chat-rail" data-lvltoggle title="${esc(tr('boardLevelsLabel'))}"><span class="lp-i lp-i-chevrons-right" aria-hidden="true"></span><span class="lp-i lp-i-folder-input" aria-hidden="true"></span><span class="chat-rail-label">${esc(curLabel)}</span></button></nav>`;
+  const input = `<input type="text" id="lvlInput" maxlength="120" placeholder="${esc(tr('lvlNamePh'))}">`;
+  const rows = secFlat().map(x => `<div class="lvl-line" style="padding-left:${x.depth * 16}px"><button type="button" class="lvl-row${cur === x.id ? ' on' : ''}" data-lvl="${esc(x.id)}"><span>${esc(x.title)}</span><span class="meta">${cnt(x.id)}</span></button>${cur === x.id ? `<button type="button" class="btn-icon sm" data-lvladd="${esc(x.id)}" title="${esc(tr('lvlAddSub'))}" aria-label="${esc(tr('lvlAddSub'))}"><span class="lp-i lp-i-plus" aria-hidden="true"></span></button>` : ''}</div>${S.lvlEdit && S.lvlEdit.parent === x.id ? `<div class="lvl-line" style="padding-left:${(x.depth + 1) * 16}px">${input}</div>` : ''}`).join('');
+  return `<nav class="card lvl-tree" aria-label="${esc(tr('boardLevelsLabel'))}"><div class="lvl-top"><b>${esc(tr('boardLevelsLabel'))}</b><button type="button" class="btn-icon" data-lvltoggle aria-label="Replier"><span class="lp-i lp-i-chevrons-left" aria-hidden="true"></span></button></div>`
+    + `<button type="button" class="lvl-row${topOn ? ' on' : ''}" data-lvl=""><span>${esc(tr(board ? 'boardLevelGeneral' : 'lvlAll'))}</span><span class="meta">${board ? (S.content.moodboard || []).length : assets.length}</span></button>`
+    + rows + (S.lvlEdit && S.lvlEdit.parent === '' ? `<div class="lvl-line">${input}</div>` : '')
+    + (board ? '' : `<button type="button" class="lvl-row${cur === 'none' ? ' on' : ''}" data-lvl="none"><span>${esc(tr('lvlNone'))}</span><span class="meta">${assets.filter(a => !assetSectionIds(a.id).length).length}</span></button>`)
+    + `<button type="button" class="lvl-new" data-lvladd="">＋ ${esc(tr('lvlNew'))}</button></nav>`;
+}
+function wireLevelTree(root) {
+  root.querySelectorAll('[data-lvl]').forEach(b => b.onclick = () => { S.boardSec = b.dataset.lvl || null; renderPanel(); });
+  root.querySelectorAll('[data-lvltoggle]').forEach(b => b.onclick = () => { S.lvlClosed = !S.lvlClosed; try { localStorage.setItem('layerpitch_lvl_closed', S.lvlClosed ? '1' : ''); } catch (e) {} renderPanel(); });
+  root.querySelectorAll('[data-lvladd]').forEach(b => b.onclick = () => { S.lvlEdit = { parent: b.dataset.lvladd }; renderPanel(); });
+  const inp = root.querySelector('#lvlInput'); if (!inp) return;
+  inp.focus();
+  inp.onkeydown = async e => {
+    if (e.key === 'Escape') { S.lvlEdit = null; return renderPanel(); }
+    if (e.key !== 'Enter') return;
+    const title = inp.value.trim(), ed = S.lvlEdit; S.lvlEdit = null;
+    if (!title) return renderPanel();
+    const r = await PJ.createSection(projectId, title, ed.parent || null);
+    if (secError(r)) return renderPanel();
+    if (r.data && r.data.id) S.boardSec = r.data.id; // on arrive directement sur le nouveau niveau
+    await sectionsChanged();
+  };
+  inp.onblur = () => { if (S.lvlEdit && !inp.value.trim()) { S.lvlEdit = null; renderPanel(); } };
+}
+// « Depuis un autre moodboard » (vignette d'un moodboard secondaire) : on choisit un moodboard source, puis les cartes à y reprendre.
+// Chaque carte reprise devient une épingle indépendante dans ce moodboard (le même objet derrière).
+function openImportFromMoodboard() {
+  const here = boardSection(); if (!here || !S.sections) return;
+  const sources = [{ id: '', title: tr('boardLevelGeneral'), ids: (S.content.moodboard || []).slice() },
+    ...secFlat().filter(x => x.id !== here).map(x => ({ id: x.id, title: secPath(x.id), ids: sectionPinned(x.id).map(k => k.assetId) }))];
+  const mine = new Set(sectionPinned(here).map(k => k.assetId));
+  let cur = sources[0];
+  const kinds = new Set(); // filtre par type (aucun = tous)
+  const { box, close } = openOverlay(`<h2>${esc(tr('importMoodTitle', { title: secById(here).title }))}</h2>
+    <label for="imSrc">${esc(tr('importMoodSource'))}</label>
+    <select id="imSrc">${sources.map((x, i) => `<option value="${i}">${esc(x.title)} (${x.ids.length})</option>`).join('')}</select>
+    <div class="fb-line" id="imKinds" style="margin-top:10px">${FACET_KINDS.map(k => `<button type="button" class="chip-btn" data-imkind="${k}"><span class="lp-i lp-i-${FACET_ICONS[k]}" aria-hidden="true"></span> ${esc(kindLabel(k))}</button>`).join('')}</div>
+    <div id="imList" style="margin-top:10px;max-height:46vh;overflow:auto"></div>
+    <div class="bar" style="margin-top:12px;justify-content:flex-end"><button class="btn" type="button" data-x="cancel">${esc(tr('secCancel'))}</button><button class="btn primary" type="button" data-x="save" disabled></button></div>`);
+  const list = box.querySelector('#imList'), save = box.querySelector('[data-x="save"]');
+  const count = () => box.querySelectorAll('#imList input:checked').length;
+  const sync = () => { const n = count(); save.disabled = !n; save.textContent = tr('importMoodBtn', { n }); };
+  const draw = () => {
+    const items = cur.ids.map(assetById).filter(a => a && (!kinds.size || kinds.has(moodCategory(a))));
+    list.innerHTML = items.length ? `<label class="sec-pick"><input type="checkbox" id="imAll"> <b>${esc(tr('importMoodAll'))}</b></label>` + items.map(a => `<label class="sec-pick"><input type="checkbox" value="${esc(a.id)}"${mine.has(a.id) ? ' disabled' : ''}> ${esc(assetTitle(a))}${mine.has(a.id) ? ` <span class="meta">${esc(tr('importMoodHere'))}</span>` : ''}</label>`).join('') : `<p class="hint">${esc(tr('importMoodNone'))}</p>`;
+    const all = list.querySelector('#imAll');
+    if (all) all.onchange = () => { list.querySelectorAll('input[value]:not(:disabled)').forEach(i => { i.checked = all.checked; }); sync(); };
+    list.querySelectorAll('input[value]').forEach(i => i.onchange = sync);
+    sync();
+  };
+  box.querySelectorAll('[data-imkind]').forEach(b => b.onclick = () => { const k = b.dataset.imkind; if (kinds.has(k)) kinds.delete(k); else kinds.add(k); b.classList.toggle('on', kinds.has(k)); draw(); });
+  box.querySelector('#imSrc').onchange = e => { cur = sources[+e.target.value]; draw(); };
+  box.querySelector('[data-x="cancel"]').onclick = close;
+  save.onclick = async () => {
+    save.disabled = true;
+    for (const i of list.querySelectorAll('input[value]:checked')) { if (secError(await PJ.pinInSection(here, i.value, true))) return; }
+    close(); await reloadContent(); await loadSections(); renderPanel(); broadcast('content'); broadcast('sections');
+  };
+  draw();
+}
 function wireDropTile() {
+  if ($('tileFromMood')) $('tileFromMood').onclick = openImportFromMoodboard;
   if ($('tileNote')) $('tileNote').onclick = openNoteDialog;
   if (!$('tileUrl')) { // galerie d'images : pas de lien
     $('tilePick').onclick = () => $('tileFile').click();
@@ -1954,7 +2061,7 @@ function wireL7Rows(panel, redraw) {
     b.onclick = () => { S.openNotes[a.id] = !S.openNotes[a.id]; noteToggled(a); const box = row.querySelector('[data-role="notes"]'); box.hidden = !S.openNotes[a.id]; b.setAttribute('aria-expanded', String(!box.hidden)); if (!box.hidden) open(); };
     if (S.openNotes[a.id]) open();
   });
-  panel.querySelectorAll('[data-pin]').forEach(b => b.onclick = async () => { const a = assetById(b.dataset.pin); const r = await PJ.pin(a.id, !a.pinned); if (r.error) return window.LayerPitchNotify.error(tr('errorPrefix', { message: r.error })); redraw(); });
+  panel.querySelectorAll('[data-pin]').forEach(b => b.onclick = async () => { const a = assetById(b.dataset.pin); if (hasLevels()) return openMoodboardsDialog(a.id, true); const r = await PJ.pin(a.id, !a.pinned); if (r.error) return window.LayerPitchNotify.error(tr('errorPrefix', { message: r.error })); redraw(); });
 }
 async function renderSfxTab(panel) {
   stopL7Audio();
@@ -2384,8 +2491,8 @@ async function renderBoard(panel) {
   // Moodboard d'une section : ses propres épingles (ordre, ★), sur les mêmes objets de la réserve.
   const allPins = sec ? sectionPinned(sec).map(k => { const a = assetById(k.assetId); return a ? Object.assign({}, a, { starred: k.starred }) : null; }).filter(Boolean)
     : (S.content.moodboard || []).map(assetById).filter(Boolean);
-  const pins = sortAssets(allPins.filter(a => inSelection(a) && inKinds(a) && matchesBar(a))); // filtres et tri de la barre
-  const lot7 = S.lot7 && !sec, manual = !S.lot7 || !S.sections || S.fSort === 'manual';
+  const pins = sortAssets(allPins.filter(a => (lvlOn() || inSelection(a)) && inKinds(a) && matchesBar(a))); // filtres et tri de la barre
+  const lot7 = S.lot7, manual = !S.lot7 || !S.sections || S.fSort === 'manual';
   const unpinned = sec ? (S.content.assets || []).filter(a => !sectionPinned(sec).some(k => k.assetId === a.id)) : (S.content.assets || []).filter(a => !a.pinned);
   const shared = S.content.packs || [];
   const packChoices = [...S.myPacks.map(p => ({ id: p.id, title: p.title })), ...shared.filter(s => !S.myPacks.some(p => p.id === s.packId)).map(s => ({ id: s.packId, title: s.title }))];
@@ -3036,7 +3143,7 @@ async function renderImages(panel) {
         <button class="btn-icon danger" type="button" data-act="del" aria-label="${esc(tr('deleteFromProject'))}"><span class="lp-i lp-i-trash-2" aria-hidden="true"></span></button>
       </div>
       <div class="notes" data-role="notes" ${S.openNotes[a.id] ? '' : 'hidden'}></div>`;
-    el.querySelector('[data-act="pin"]').onclick = async () => { const r = await PJ.pin(a.id, !a.pinned); if (r.error) return say('iMsg', tr('errorPrefix', { message: r.error })); await reloadContent(); renderImages(panel); broadcast('content'); };
+    el.querySelector('[data-act="pin"]').onclick = async () => { if (hasLevels()) return openMoodboardsDialog(a.id, true); const r = await PJ.pin(a.id, !a.pinned); if (r.error) return say('iMsg', tr('errorPrefix', { message: r.error })); await reloadContent(); renderImages(panel); broadcast('content'); };
     el.querySelector('[data-act="del"]').onclick = () => deleteAsset(a);
     const box = el.querySelector('[data-role="notes"]');
     el.querySelector('[data-act="notes"]').onclick = () => { S.openNotes[a.id] = !S.openNotes[a.id]; noteToggled(a); box.hidden = !S.openNotes[a.id]; if (!box.hidden) renderNotes(box, 'asset', a.id); };
@@ -3089,7 +3196,7 @@ function renderVideos(panel) {
       <div class="notes" data-role="notes" ${S.openNotes[a.id] ? '' : 'hidden'}></div>`;
     mg.appendChild(el); mountMontagePlayer(el, a);
     const pinB = el.querySelector('[data-act="pin"]');
-    if (pinB) pinB.onclick = async () => { const r = await PJ.pin(a.id, !a.pinned); if (r.error) return window.LayerPitchNotify.error(tr('errorPrefix', { message: r.error })); await reloadContent(); renderVideos(panel); broadcast('content'); };
+    if (pinB) pinB.onclick = async () => { if (hasLevels()) return openMoodboardsDialog(a.id, true); const r = await PJ.pin(a.id, !a.pinned); if (r.error) return window.LayerPitchNotify.error(tr('errorPrefix', { message: r.error })); await reloadContent(); renderVideos(panel); broadcast('content'); };
     // Notes horodatées (instant + version regardée), les mêmes que sur la carte du Moodboard.
     const box = el.querySelector('[data-role="notes"]');
     el.querySelector('[data-act="notes"]').onclick = () => { S.openNotes[a.id] = !S.openNotes[a.id]; noteToggled(a); box.hidden = !S.openNotes[a.id]; if (!box.hidden) renderNotes(box, 'asset', a.id, mediaFor(el, a)); };
@@ -3114,6 +3221,7 @@ function renderVideos(panel) {
   panel.querySelectorAll('[data-open]').forEach(b => b.onclick = async () => { S.video = vids.find(v => v.id === b.dataset.open); await openVideo(); renderVideos(panel); });
   panel.querySelectorAll('[data-pin]').forEach(b => b.onclick = async () => {
     const v = assetById(b.dataset.pin);
+    if (hasLevels()) return openMoodboardsDialog(v.id, true);
     const r = await PJ.pin(v.id, !v.pinned); if (r.error) return window.LayerPitchNotify.error(tr('errorPrefix', { message: r.error }));
     await reloadContent(); renderVideos(panel); broadcast('content');
   });
@@ -3537,7 +3645,7 @@ async function renderMusic(panel) {
   panel.querySelectorAll('[data-unshare]').forEach(b => b.onclick = async () => { const r = await PJ.unsharePack(projectId, b.dataset.unshare); if (r.error) return say('musicMsg', tr('errorPrefix', { message: r.error })); await reloadContent(); renderMusic(panel); broadcast('content'); });
   if ($('linkAlbumBtn')) $('linkAlbumBtn').onclick = async () => { const r = await PJ.linkAlbum(projectId, $('myAlbum').value, true); if (r.error) return say('albumMsg', tr('errorPrefix', { message: r.error })); await reloadContent(); renderMusic(panel); broadcast('content'); };
   panel.querySelectorAll('[data-unlink]').forEach(b => b.onclick = async () => { await PJ.linkAlbum(projectId, b.dataset.unlink, false); await reloadContent(); renderMusic(panel); broadcast('content'); });
-  panel.querySelectorAll('[data-pin]').forEach(b => b.onclick = async () => { const a = assetById(b.dataset.pin); const r = await PJ.pin(a.id, !a.pinned); if (r.error) return say('musicMsg', tr('errorPrefix', { message: r.error })); await reloadContent(); renderMusic(panel); broadcast('content'); });
+  panel.querySelectorAll('[data-pin]').forEach(b => b.onclick = async () => { const a = assetById(b.dataset.pin); if (hasLevels()) return openMoodboardsDialog(a.id, true); const r = await PJ.pin(a.id, !a.pinned); if (r.error) return say('musicMsg', tr('errorPrefix', { message: r.error })); await reloadContent(); renderMusic(panel); broadcast('content'); });
 }
 
 // ---- Onglet Musique en 4 blocs déplaçables (15/12, demande de Jules-Antoine ; admin d'abord, l'ancienne page reste pour les autres) ----
@@ -3779,7 +3887,7 @@ async function renderMusicBlocks(panel) {
     if (S.openNotes[a.id]) openNotes(row, a);
   });
   panel.querySelectorAll('[data-mbdel]').forEach(b => b.onclick = () => { const a = assetById(b.dataset.mbdel); if (a) deleteAsset(a); }); // redessine lui-même
-  panel.querySelectorAll('[data-pin]').forEach(b => b.onclick = async () => { const a = assetById(b.dataset.pin); const r = await PJ.pin(a.id, !a.pinned); if (r.error) return window.LayerPitchNotify.error(tr('errorPrefix', { message: r.error })); redraw(); });
+  panel.querySelectorAll('[data-pin]').forEach(b => b.onclick = async () => { const a = assetById(b.dataset.pin); if (hasLevels()) return openMoodboardsDialog(a.id, true); const r = await PJ.pin(a.id, !a.pinned); if (r.error) return window.LayerPitchNotify.error(tr('errorPrefix', { message: r.error })); redraw(); });
 
   // Ajouts groupés : un objet par morceau / Sfx (le serveur vérifie le droit et renvoie l'existant s'il y est déjà).
   const addMany = async (kind, ids, btn, msgId) => {
@@ -3826,7 +3934,11 @@ async function renderMusicBlocks(panel) {
   });
   panel.querySelectorAll('[data-unshare]').forEach(b => b.onclick = async () => { const r = await PJ.unsharePack(projectId, b.dataset.unshare); if (r.error) return fail('mbMusicMsg', r); redraw(); });
   panel.querySelectorAll('[data-packpin]').forEach(b => b.onclick = async () => { // épingler / retirer le pack du Moodboard (l'objet « pack » est créé au besoin)
-    const a = packAsset(b.dataset.packpin);
+    let a = packAsset(b.dataset.packpin);
+    if (hasLevels()) { // moodboards secondaires : on choisit dans lesquels épingler (l'objet « pack » est créé au besoin)
+      if (!a) { const c = await addAsset(projectId, { kind: 'pack', packId: b.dataset.packpin, body: '' }, false); if (c.error) return fail('mbMusicMsg', c); await reloadContent(); a = packAsset(b.dataset.packpin); }
+      return a && openMoodboardsDialog(a.id, true);
+    }
     const r = a ? await PJ.pin(a.id, !a.pinned) : await addAsset(projectId, { kind: 'pack', packId: b.dataset.packpin, body: '' }, true);
     if (r.error) return fail('mbMusicMsg', r); redraw();
   });
