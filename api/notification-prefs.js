@@ -30,5 +30,15 @@
     return { ok: !error, error: error ? error.message : null };
   }
 
-  window.LayerPitchNotificationPrefs = { syncMyLang, getMyPrefs, setEmailAnnouncements };
+  // E-mails RÉCAPITULATIFS des Projets (notes, ajouts) : un réglage par personne, pour tous les Projets (lot R2, 18/12).
+  async function getRecapEmails() {
+    const { data, error } = await getClient().rpc('get_my_recap_emails');
+    return error ? { enabled: null, error: error.message } : { enabled: data !== false, error: null };
+  }
+  async function setRecapEmails(enabled) {
+    const { error } = await getClient().rpc('set_my_recap_emails', { p_enabled: !!enabled });
+    return { ok: !error, error: error ? error.message : null };
+  }
+
+  window.LayerPitchNotificationPrefs = { syncMyLang, getMyPrefs, setEmailAnnouncements, getRecapEmails, setRecapEmails };
 })();
