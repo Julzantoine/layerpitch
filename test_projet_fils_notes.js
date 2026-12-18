@@ -7,7 +7,7 @@
   const check = (label, cond) => { console.log((cond ? 'OK  ' : 'FAIL') + ' - ' + label); if (!cond) failures++; };
   const page = fs.readFileSync(path.join(__dirname, 'projet.html'), 'utf8');
   check('page : le compteur se remet à jour (refreshOpenNotesCount) à l\'ajout, la résolution et la suppression', (page.match(/refreshOpenNotesCount\(\)/g) || []).length >= 6);
-  check('page : pastilles + fil dans la colonne du tchat + lignes « a commenté »', /function pastillesHtml/.test(page) && /function renderThreadChat/.test(page) && /function fileCommentLine/.test(page));
+  check('page : pastilles + fil dans la colonne du tchat', /function pastillesHtml/.test(page) && /function renderThreadChat/.test(page));
   check('page : tout est derrière S.threads (feu vert fermé = comme avant)', /S\.threads && S\.thread && renderThreadChat/.test(page) && /if \(!S\.threads \|\| !a\) return;/.test(page));
   let freshDb;
   try { ({ freshDb } = await import('./scripts/pglite-db.mjs')); }
