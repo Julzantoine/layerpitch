@@ -303,7 +303,8 @@
 
     const G = window.LayerPitchGuide.create({
       tr,
-      cardExtras: step => (step.emptyTab ? `<p class="tour-empty-note">${tr('stPjEmptyNote')}</p>` : '') + (step.preview && PV ? PV.html(step.preview, tr) : '')
+      cardTop: step => visitTop(step),
+      cardExtras: step => visitExtras(step) + (step.emptyTab ? `<p class="tour-empty-note">${tr('stPjEmptyNote')}</p>` : '') + (step.preview && PV ? PV.html(step.preview, tr) : '')
         + (step.emptyTab ? `<p><a class="tour-demo-link" href="./projet.html?demo&tab=${encodeURIComponent(step.emptyTab)}&lang=${encodeURIComponent(ctx.lang || 'fr')}" target="_blank" rel="noopener">${tr('stPjDemoLink')} ↗</a></p>` : ''),
       textVars: step => step.textVars || {},
       nextLesson: lessonId => {
@@ -317,7 +318,10 @@
         start(id);
       },
       // Fin de la visite de la démo : le tutoriel complet (Projet d'exemple « Music City ») s'ouvre dans un nouvel onglet.
-      choiceAction: action => { if (action === 'tuto') window.open('./tutoriels.html?lang=' + encodeURIComponent(ctx.lang || 'fr'), '_blank', 'noopener'); },
+      choiceAction: action => {
+        if (action === 'visitBack') { const c = visitCtx(); location.href = c.from ? './projet.html?id=' + encodeURIComponent(c.from) + '&lang=' + encodeURIComponent(ctx.lang || 'fr') : './projets.html?lang=' + encodeURIComponent(ctx.lang || 'fr'); return; }
+        if (action === 'visitStay') return;
+        if (action === 'tuto') window.open('./tutoriels.html?lang=' + encodeURIComponent(ctx.lang || 'fr'), '_blank', 'noopener'); },
       onLessonDone: id => { try { const d = JSON.parse(localStorage.getItem('layerpitch_lessons_done_v1') || '{}'); d[id] = true; localStorage.setItem('layerpitch_lessons_done_v1', JSON.stringify(d)); } catch (e) { /* stockage indisponible */ } },
     });
     // Visite du projet d'exemple « Music City » (14/11) : proposée en fin de la visite de la page Projets (projets.html). Onglet par onglet, sans
@@ -380,6 +384,48 @@
         ];
       };
     }
+    // ---- Visite guidée d'un invité (lot 9, 18/12) ----
+    // Se joue dans le projet de démo « Dernier Étage » (bac à sable, projet.html?tuto&lesson=pj-visite-comp|pj-visite-studio), proposée
+    // après « Rejoindre ». Deux parcours : un compositeur invité par un studio (6 étapes), un studio invité par un compositeur (5 étapes).
+    // Chaque étape parle directement à la personne ; la frise (cardTop) n'affiche que SES étapes, dans son ordre. Le contexte (nom du Projet,
+    // prénom, Projet d'origine) est posé par projet.html dans localStorage « lp_visit_ctx » avant l'ouverture du bac à sable.
+    const VISIT_FRISE = { comp: ['viFrC1', 'viFrC2', 'viFrC3', 'viFrC4', 'viFrC5', 'viFrC6'], studio: ['viFrS1', 'viFrS2', 'viFrS3', 'viFrS4', 'viFrS5'] };
+    const visitCtx = () => { try { return JSON.parse(localStorage.getItem('lp_visit_ctx') || '{}') || {}; } catch (e) { return {}; } };
+    const markVisitDone = () => { try { const c = visitCtx(); const d = JSON.parse(localStorage.getItem('layerpitch_visite_done_v1') || '{}'); d[c.from || '_'] = true; localStorage.setItem('layerpitch_visite_done_v1', JSON.stringify(d)); } catch (e) { /* stockage indisponible */ } };
+    function visitSteps(kind) {
+      const c = visitCtx();
+      const K = kind === 'comp' ? 'C' : 'S';
+      const vars = { project: c.project || tr('viEndProjectFallback'), name: c.name ? ', ' + c.name : '' };
+      const st = (i, o) => Object.assign({ visit: { kind, i }, textVars: vars }, o);
+      const page = (i, tab, sel, key, o) => st(i, Object.assign({ selector: sel, titleKey: 'vi' + K + key + 'Title', textKey: 'vi' + K + key + 'Text', tryKey: 'vi' + K + key + 'Try', enter: openTab(tab) }, o || {}));
+      const welcome = st(-1, { titleKey: 'viWelcomeTitle', textKey: 'vi' + K + 'WelcomeText', enter: openTab('board') });
+      const end = st(VISIT_FRISE[kind].length, { titleKey: 'viEndTitle', textKey: 'vi' + K + 'EndText', enter: () => { openTab('board')(); markVisitDone(); },
+        choices: [{ labelKey: 'viEndGo', labelVars: vars, action: 'visitBack' }, { labelKey: 'viEndStay', action: 'visitStay' }] });
+      if (kind === 'comp') return [welcome,
+        page(0, 'board', '#panel', 'Board'),
+        page(1, 'board', '#chat', 'Notes'),
+        page(2, 'map', '#panel', 'Map'),
+        page(3, 'music', '#panel', 'Music', { tuto: true }),
+        page(4, 'videos', '#panel', 'Video', { tuto: true }),
+        page(5, 'showcase', '#panel', 'Vit'),
+        end];
+      return [welcome,
+        page(0, 'board', '#panel', 'Board'),
+        page(1, 'videos', '#panel', 'Video', { tuto: true }),
+        page(2, 'music', '#panel', 'Music'),
+        page(3, 'map', '#panel', 'Map'),
+        page(4, 'showcase', '#panel', 'Vit'),
+        end];
+    }
+    lessons['pj-visite-comp'] = () => visitSteps('comp');
+    lessons['pj-visite-studio'] = () => visitSteps('studio');
+    const visitTop = step => {
+      if (!step.visit) return '';
+      const labels = VISIT_FRISE[step.visit.kind], now = step.visit.i;
+      return '<div class="tour-frise" role="list">' + labels.map((k, i) => `<span role="listitem" class="${i < now ? 'done' : i === now ? 'now' : ''}">${tr(k)}</span>`).join('') + '</div>';
+    };
+    const visitExtras = step => (step.tryKey ? `<div class="tour-try"><b>${tr('viTryLabel')}</b> ${tr(step.tryKey)}</div>` : '')
+      + (step.tuto ? `<a class="tour-link" href="./tutoriels.html?lang=${encodeURIComponent(ctx.lang || 'fr')}" target="_blank" rel="noopener">${tr('viTutoLink')} ↗</a>` : '');
     // Compteur sur toute la leçon (12/12) : une leçon du projet passe par le Backstage, la liste des projets puis le projet.
     // ?lstep=<n> = étapes déjà vues sur les pages d'avant ; « Ouvre le projet » (pj-open) ajoute celles du projet qui suivent.
     const lstep = () => Math.max(0, Number(new URLSearchParams(location.search).get('lstep')) || 0);
@@ -388,6 +434,7 @@
       const meta = LESSON_LIST.find(l => l.id === id);
       if (!steps || (meta && meta.soon)) return false;
       const target = new URLSearchParams(location.search).get('lesson');
+      if (id.indexOf('pj-visite-') === 0) { G.open('tour', steps, 'section:' + id, null); return true; } // visite guidée d'un invité (lot 9)
       const span = id === 'pj-tour' ? null : { before: lstep(), after: id === 'pj-open' ? countSteps(target) : 0 };
       G.open(id === 'pj-tour' ? 'tour' : 'lesson', steps, id === 'pj-tour' ? 'section:project-tour' : id, span);
       return true;

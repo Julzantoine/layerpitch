@@ -432,8 +432,8 @@
         <span class="tour-admin-msg" data-tour="adm-msg">${esc(guide.adminMsg || '')}</span></div>` : '';
         card.innerHTML = `
       <div class="tour-count"><span>${stepCounter()}</span><span class="tour-grip" title="${esc(tr('lessonMoveHint'))}" aria-hidden="true">⠿</span></div>
+      ${host.cardTop ? host.cardTop(step, guide) : ''}
       <div class="tour-title">${esc(tr(step.titleKey, vars))}</div>
-      <div class="tour-move-note">${esc(tr('lessonMoveNote'))}</div>
       <div class="tour-text">${esc(tr(step.textKey, vars).replace(/\n/g, '\n\n'))}</div>
       ${extras}
       ${guide.kind === 'lesson' && guide.index === 0 && !guide.before ? `<div class="tour-desktop">${esc(tr('lessonDesktopNote'))}</div>` : ''}
@@ -441,7 +441,7 @@
       ${(guide.kind === 'lesson' && step.final) || step.beta ? `<div class="tour-ps">${esc(tr(step.betaPsKey || 'lessonBetaPs'))} <a href="#" data-tour="beta">${esc(tr(step.betaLinkKey || 'lessonBetaLink'))}</a></div>` : ''}
       ${auto || (listening && !guide.clicked && !revisiting) ? `<div class="tour-waiting">${esc(tr('lessonDoIt'))}</div>` : ''}
       ${listening && guide.clicked ? `<div class="tour-waiting">${esc(tr('lessonListening'))}</div>` : ''}
-      ${step.choices && step.choices.length ? `<div class="tour-choices">${step.choices.map(c => `<button class="btn btn-primary" type="button" data-tour="choice" data-lesson="${esc(c.lesson || '')}" data-action="${esc(c.action || '')}">${esc(tr(c.labelKey))}</button>`).join('')}</div>` : ''}
+      ${step.choices && step.choices.length ? `<div class="tour-choices">${step.choices.map(c => `<button class="btn btn-primary" type="button" data-tour="choice" data-lesson="${esc(c.lesson || '')}" data-action="${esc(c.action || '')}">${esc(tr(c.labelKey, c.labelVars))}</button>`).join('')}</div>` : ''}
       ${adminHtml}
       <div class="tour-actions">
         <button class="btn btn-small" type="button" data-tour="skip">${esc(tr(last ? 'tourClose' : (guide.kind === 'lesson' ? 'lessonQuit' : 'tourSkip')))}</button>
