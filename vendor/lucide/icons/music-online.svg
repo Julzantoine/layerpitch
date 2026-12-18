@@ -1,0 +1,18 @@
+<!-- Icône maison (17/12), dessinée dans le style Lucide (grille 24, trait 2) : une note + des ondes = musique écoutée en ligne. Licence : la nôtre. -->
+<svg
+  class="lucide lucide-music-online"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="6" cy="18" r="3" />
+  <path d="M9 18V4l5 3" />
+  <path d="M14 13a4 4 0 0 1 4 4" />
+  <path d="M14 8.5a8.5 8.5 0 0 1 8.5 8.5" />
+</svg>
