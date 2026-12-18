@@ -338,8 +338,6 @@
   .reply-form[hidden] { display: none; }
   .reply-form textarea { flex: 1 1 auto; }
   .note.flash { background: var(--accent-soft); border-radius: 6px; transition: background .3s; }
-  .bubble.file-comment .fc-btn { all: unset; cursor: pointer; display: flex; flex-direction: column; gap: 2px; width: 100%; }
-  .bubble.file-comment { border-left: 3px solid var(--accent); }
   /* Onglet Musique en blocs déplaçables (15/12) */
   .mb-head { display: flex; align-items: center; gap: 8px; }
   .mb-head h2 { margin: 0; flex: 1 1 auto; }
@@ -1535,21 +1533,6 @@ function gotoAsset(a) {
   stopMedia(); render();
   setTimeout(() => { const box2 = document.querySelector('[data-role="notes"]:not([hidden])'); if (box2) box2.closest('.item, .card').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 400);
 }
-// Lignes « X a commenté <fichier> · 3 réponses » du tchat général, mêlées aux messages par date.
-function mergeFileComments(msgs) {
-  if (!S.threads || S.query || !S.fileComments.length) return msgs;
-  const since = S.moreMessages && msgs.length ? String(msgs[0].createdAt) : '';
-  const lines = groupNotes(S.fileComments.map(n => Object.assign({}, n))).filter(n => !since || String(n.createdAt) >= since)
-    .filter(n => assetById(n.targetId) && !n.resolved)
-    .map(n => ({ fileComment: true, id: 'fc-' + n.id, authorName: n.authorName, authorKind: n.authorKind, createdAt: n.createdAt, assetId: n.targetId, replies: n.replies.length, body: n.body }));
-  return msgs.concat(lines).sort((x, y) => String(x.createdAt).localeCompare(String(y.createdAt)));
-}
-function fileCommentLine(m) {
-  const a = assetById(m.assetId);
-  return `<div class="bubble file-comment" data-fc="${esc(m.id)}"><button type="button" class="fc-btn" data-openthread="${esc(m.assetId)}">
-    <span class="meta">${av(m.authorName, m.authorKind)}${esc(new Date(m.createdAt).toLocaleString(pageLang))}</span>
-    <span><strong>${esc(tr('thCommented', { name: nameOf(m.authorName), title: assetTitle(a) }))}</strong>${m.replies ? ` · ${esc(tr('thRepliesN', { n: m.replies }))}` : ''}</span></button></div>`;
-}
 // Le fil d'un fichier, dans la colonne du tchat (même liste que les notes du fichier, avec réponses et instants).
 function renderThreadChat(aside) {
   const a = assetById(S.thread);
@@ -2161,7 +2144,6 @@ function renderSectionChat(aside) {
       <div class="msg" id="threadMsg"></div></div>`;
   const th = $('thread'); th.scrollTop = th.scrollHeight;
   aside.querySelectorAll('[data-file]').forEach(async el => { const u = await fileUrl(el.dataset.file); if (u) el.src = u; });
-  aside.querySelectorAll('[data-openthread]').forEach(b => b.onclick = () => openThread(b.dataset.openthread));
   aside.querySelectorAll('[data-watch]').forEach(b => b.onclick = async () => { await reloadContent(); openInVideos(b.dataset.watch); if (isPhone()) setChatOpen(false); });
   aside.querySelectorAll('[data-openfile]').forEach(b => b.onclick = async () => { const u = await fileUrl(b.dataset.openfile); if (u) window.open(u, '_blank', 'noopener'); });
   wireComposer(aside); // pièces jointes : le même mécanisme que le tchat général (📎, glisser-déposer, coller)
@@ -2224,12 +2206,12 @@ function drawChat() {
   if (S.threads && S.thread && renderThreadChat(aside)) return;
   if (S.chan && S.sections && secById(S.chan)) return renderSectionChat(aside);
   const msgs = S.messages.slice().reverse();
-  const feed = mergeFileComments(msgs);
+  const feed = msgs;
   aside.innerHTML = `${chatHeadHtml(true)}
     <div class="chat-search"${S.searchOpen || S.query ? '' : ' hidden'}><input type="search" id="q" placeholder="${esc(tr('searchPlaceholder'))}" value="${esc(S.query)}" style="flex:1 1 120px">
       ${S.query ? `<button class="btn" id="clearSearch" type="button">${esc(tr('clearSearch'))}</button>` : ''}</div>
     ${S.moreMessages ? `<div style="text-align:center;margin-bottom:6px"><button class="btn" id="olderBtn" type="button">${esc(tr('olderMessages'))}</button></div>` : ''}
-    <div class="thread" id="thread">${feed.length ? feed.map(m => m.fileComment ? fileCommentLine(m) : `${m.id === S.firstUnreadId ? `<div class="new-divider">${esc(tr('newMessages'))}</div>` : ''}<div class="bubble${m.mine ? ' mine' : ''}" data-id="${esc(m.id)}">
+    <div class="thread" id="thread">${feed.length ? feed.map(m => `${m.id === S.firstUnreadId ? `<div class="new-divider">${esc(tr('newMessages'))}</div>` : ''}<div class="bubble${m.mine ? ' mine' : ''}" data-id="${esc(m.id)}">
         <div class="meta">${av(m.authorName, m.authorKind)}${esc(nameOf(m.authorName))} · ${esc(new Date(m.createdAt).toLocaleString(pageLang))}${m.editedAt ? ' · ' + esc(tr('edited')) : ''}</div>
         ${m.body ? `<div class="bubble-body">${linkifyText(m.body)}</div>` : ''}
         ${attachmentsHtml(m)}
