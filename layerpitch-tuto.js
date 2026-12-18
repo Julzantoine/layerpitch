@@ -49,7 +49,7 @@
   // `opts.adminOnly` : page réservée aux admins même quand le tutoriel public est ouvert (leçons « Préproduction » pas encore vérifiées, 26/10).
   // Leçons jouées hors du Backstage et réservées aux admins jusqu'à leur feu vert, quelle que soit la page qui les accueille (05/11 :
   // « Jouer en direct sur une vidéo », sur la page du pack). À retirer de cette liste à l'ouverture de la leçon.
-  const ADMIN_ONLY_LESSONS = ['live-play', 'versioning', 'versioning-adreel', 'versioning-pas', 'pj-annotate', 'shortcuts']; // 12/11 : leçons Versioning vidéo refermées le temps de les refaire
+  const ADMIN_ONLY_LESSONS = ['live-play', 'versioning', 'versioning-adreel', 'versioning-pas', 'shortcuts']; // 12/11 : leçons Versioning vidéo refermées le temps de les refaire
   const lessonAdminOnly = () => ADMIN_ONLY_LESSONS.includes(new URLSearchParams(window.location.search).get('lesson'));
   // Leçons réservées aux studios (11/12 : les vitrines de Projet sont réservées aux studios). Visibles mais grisées pour les
   // compositeurs (« Réservé aux studios »). Le tutoriel joue sur un faux compte : on se souvient, dans ce navigateur, si le vrai

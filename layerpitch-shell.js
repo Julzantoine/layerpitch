@@ -49,6 +49,7 @@
     inviter: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M19 8v6M22 11h-6"/>',
     invitations: '<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM22 6l-10 7L2 6"/>',
     albums: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/>',
+    collections: '<rect x="3.5" y="8.5" width="11" height="11" rx="2"/><rect x="9.5" y="4.5" width="11" height="11" rx="2"/>',
     video: '<rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4z"/>',
     account: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8"/>',
     appearance: '<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
@@ -434,7 +435,8 @@
     if (u.newMessages) parts.push(tr('inboxMessages', { n: u.newMessages }));
     if (u.addressedNotes) parts.push(tr('inboxNotes', { n: u.addressedNotes }));
     if (u.assignedTasks) parts.push(tr('inboxTasks', { n: u.assignedTasks })); // tâches qui te sont assignées (4/11)
-    if (u.changes) parts.push(tr('inboxChanges', { n: u.changes }));
+    if (u.addedAssets) parts.push(tr('inboxAssets', { n: u.addedAssets })); // dépôt groupé = une seule mention (lot 10, 18/12)
+    if (u.changes - (u.addedAssets || 0) > 0) parts.push(tr('inboxChanges', { n: u.changes - (u.addedAssets || 0) }));
     const c = (u.lastChanges || [])[0];
     const detail = u.lastMessage && (!c || u.lastMessage.createdAt >= c.createdAt)
       ? `${personName(u.lastMessage.authorName)} : « ${u.lastMessage.excerpt || '📎'} »`
@@ -760,6 +762,7 @@
         { key: 'creations', title: 'navSecCreations', help: 'navHelpCreations', items: mine ? [
           { id: 'backstage', icon: 'adreels', href: bk('content'), label: 'new_adreels' },
           { id: 'composer.packs', icon: 'custom', href: bk('packs'), label: 'new_packs' },
+          { id: 'composer.collections', icon: 'collections', href: bk('collections'), label: 'new_collections' },
           { id: 'composer.albums', icon: 'albums', href: bk('albums'), label: 'item_studio.albums', soon: !f.sell_albums },
           { id: 'composer.montage', icon: 'montage', href: bk('videoLibrary', '&sub=capture'), label: 'new_montage', soon: !f.video_upload },
         ] : [] },
@@ -997,6 +1000,19 @@
   // droite), identique sur toutes les pages qui le demandent. Posé au-dessus du fil d'Ariane ; la cloche y loge.
   const GEAR_ICON = '<span class="lp-i lp-i-settings" aria-hidden="true" style="width:17px;height:17px"></span>'; // Lucide (lot 3)
   const CAP_ICON = '<span class="lp-i lp-i-graduation-cap" aria-hidden="true"></span>'; // Lucide (lot 3)
+  // Emplacement libre dans la barre du haut (18/12) : une page y pose un élément (titre, onglets) qui reste entre le titre de la
+  // barre et ses actions, même quand la barre est redessinée. setHeaderSlot(null) le retire.
+  let headerSlotEl = null;
+  function placeHeaderSlot(bar) {
+    bar = bar || document.querySelector('.lp-shell > .lp-header'); if (!bar) return;
+    if (!headerSlotEl) return;
+    const actions = bar.querySelector('.lp-header-actions');
+    if (headerSlotEl.parentNode !== bar || headerSlotEl.nextElementSibling !== actions) bar.insertBefore(headerSlotEl, actions);
+  }
+  function setHeaderSlot(el) {
+    if (headerSlotEl && headerSlotEl !== el && headerSlotEl.parentNode) headerSlotEl.parentNode.removeChild(headerSlotEl);
+    headerSlotEl = el || null; placeHeaderSlot();
+  }
   function renderHeader() {
     const shell = document.querySelector('.lp-shell'); if (!shell || !state.header || state.bare) return;
     shell.classList.add('lp-framed'); document.documentElement.classList.add('lp-framed');
@@ -1015,6 +1031,7 @@
           </div>
         </div>
       </div>`;
+    placeHeaderSlot(bar);
     const gear = bar.querySelector('#lpGear');
     gear.onclick = () => { const pop = bar.querySelector('#lpGearPop'); pop.hidden = !pop.hidden; gear.setAttribute('aria-expanded', String(!pop.hidden)); };
     bar.querySelector('#lpGearSignOut').onclick = async () => { await window.LayerPitchAuth.signOut(); location.href = withLang('mon-compte.html'); };
@@ -1183,5 +1200,5 @@
     if (window.LayerPitchAuth.onAuthStateChange) window.LayerPitchAuth.onAuthStateChange((event, session) => { if (event === 'SIGNED_IN') resumeTrack(session); });
   }
 
-  window.LayerPitchShell = { storageGauge, mount, update, onNavigate, tr, collapsible, isCollapsed, setCollapsed, helpIsOff, helpSetOff, setHelpAllowed, startInbox, onInbox, refreshInbox, markInboxSeen, relTime };
+  window.LayerPitchShell = { setHeaderSlot, storageGauge, mount, update, onNavigate, tr, collapsible, isCollapsed, setCollapsed, helpIsOff, helpSetOff, setHelpAllowed, startInbox, onInbox, refreshInbox, markInboxSeen, relTime };
 })();

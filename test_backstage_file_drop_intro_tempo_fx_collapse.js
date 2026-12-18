@@ -63,7 +63,7 @@ const path = require('path');
   click(fxToggle());
   check('un clic déplie les effets', !fxBody().classList.contains('collapsed'));
   setValue(q('input[data-field="title"]'), 'Statique'); // n'importe quelle saisie
-  click(q('#libraryMaster .org-row:last-child') || q('#libraryMaster .org-row')); // force un re-rendu
+  click(q('#libraryMaster .org-row:first-child') || q('#libraryMaster .org-row')); // force un re-rendu
   check('l\'état déplié survit à un re-rendu', fxToggle() && !fxBody().classList.contains('collapsed'));
   click(fxToggle());
   check('un second clic replie', fxBody().classList.contains('collapsed'));

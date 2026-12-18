@@ -132,7 +132,9 @@ function makeWindow({ url, session, isAdmin }) {
   // L'Atelier ne pause pas la barre quand c'est le morceau vivant de la barre lui-même qui démarre ; il la pause sinon
   doc.querySelector('[data-dice="t1"]').click(); await wait(10); // t1 de nouveau vivant
   state.started.length = 0;
-  doc.querySelector('[data-play="t1"]').click(); await wait(40);
+  doc.querySelector('[data-play="t1"]').click();
+  // Attente du vrai démarrage (et non d'un délai fixe) : sous charge, le départ du morceau vivant dépasse 40 ms.
+  for (let i = 0; i < 100 && !state.rows.t1.lpControl._on; i++) await wait(20);
   w.document.dispatchEvent(new w.CustomEvent('layerpitch-capture-mark', { detail: { name: 'track_play', detail: { trackId: 't1' } } }));
   await wait(10);
   check('le démarrage du morceau vivant de la barre ne la met pas en pause', state.rows.t1.lpControl._on === true);

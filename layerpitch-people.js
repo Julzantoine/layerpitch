@@ -19,11 +19,14 @@
     if (vars) Object.keys(vars).forEach(k => { s = s.split('{' + k + '}').join(vars[k]); });
     return s;
   }
-  const label = name => name || tr('unnamed');
+  // « Membre · 4821 » : nom provisoire donné par le serveur à qui n'a pas encore choisi le sien (migration 20261218150000) ;
+  // le mot est traduit ici, les quatre chiffres restent ceux du serveur (stables pour une même personne).
+  const PLACEHOLDER = /^Membre · (\d{4})$/;
+  const label = name => { const m = PLACEHOLDER.exec(name || ''); return m ? tr('unnamedNum', { n: m[1] }) : (name || tr('unnamed')); };
   // Initiales : première lettre du premier et du dernier mot (« Jean-Marc Dupont » → JD, « Alexandre » → A).
   function initials(name) {
     const words = String(name || '').trim().split(/\s+/).filter(Boolean);
-    if (!words.length) return '?';
+    if (!words.length || PLACEHOLDER.test(String(name).trim())) return '?';
     const first = w => Array.from(w)[0] || '';
     return (first(words[0]) + (words.length > 1 ? first(words[words.length - 1]) : '')).toUpperCase();
   }
@@ -38,7 +41,7 @@
     const st = document.createElement('style');
     st.id = 'lpPeopleStyle';
     st.textContent = `
-      .lp-av { position: relative; display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; margin-right: 6px;
+      .lp-av { position: relative; display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; margin-right: 11px;
         border-radius: 50%; background: var(--accent-soft, #dbe9f6); color: var(--accent, #2f80c0); font-size: 10px; font-weight: 600; line-height: 1; vertical-align: middle; }
       .lp-av-kind { position: absolute; right: -4px; bottom: -3px; display: grid; place-items: center; width: 13px; height: 13px; border-radius: 50%;
         background: var(--surface, #fff); color: var(--accent, #2f80c0); font-size: 9px; }
@@ -127,6 +130,8 @@
           box.querySelector('[data-who-later]').addEventListener('click', () => {
             try { sessionStorage.setItem(LATER_KEY, '1'); } catch (e) { /* stockage indisponible */ }
             close();
+            // Rappel doux (R3, 18/12) : rien ne bloque, mais on dit où le faire et ce que les autres voient en attendant.
+            if (window.LayerPitchNotify && window.LayerPitchNotify.info) window.LayerPitchNotify.info(tr('laterHint'));
           });
           box.querySelector('#lpWhoName').focus();
         });

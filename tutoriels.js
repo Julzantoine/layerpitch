@@ -42,7 +42,7 @@
     ['versioning', 'preprod', 'lvTitle', 'lvDesc', true],
     ['versioning-adreel', 'preprod', 'lvaTitle', 'lvaDesc', true],
     ['versioning-pas', 'preprod', 'lvpTitle', 'lvpDesc', true],
-    ['pj-annotate', 'preprod', 'plAnnTitle', 'plAnnDesc', true],
+    ['pj-annotate', 'preprod', 'plAnnTitle', 'plAnnDesc'],
     // Vitrines réservées aux studios (10/12) : visibles, grisées « Réservé aux studios » pour un compte sans studio (11/12).
     ['pj-vitrine', 'preprod', 'plVitTitle', 'plVitDesc', 'studio'],
     ['pj-vitrine-look', 'preprod', 'plLookTitle', 'plLookDesc', 'studio'],
