@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // scripts/run-tests.js — lance tous les tests hors base de données (test_*.js et test-*.js à la racine) et résume.
-//   npm test                 (en parallèle, sur tous les cœurs moins un)
+//   npm test                 (6 fichiers en parallèle au plus, moins sur une petite machine ; plus chargé, des tests
+//                             basés sur des délais ratent)
 //   npm test -- --jobs=1     (un par un, comme avant)
 //   npm test -- --slow       (affiche aussi les 10 fichiers les plus lents)
 //   npm test -- motif        (ne lance que les fichiers dont le nom contient « motif »)
@@ -13,7 +14,7 @@ const path = require('path');
 const root = path.join(__dirname, '..');
 const args = process.argv.slice(2);
 const jobsArg = args.find(a => a.startsWith('--jobs='));
-const jobs = Math.max(1, jobsArg ? parseInt(jobsArg.slice(7), 10) || 1 : Math.max(1, os.cpus().length - 1));
+const jobs = Math.max(1, jobsArg ? parseInt(jobsArg.slice(7), 10) || 1 : Math.max(1, Math.min(6, os.cpus().length - 1)));
 const showSlow = args.includes('--slow');
 const filters = args.filter(a => !a.startsWith('--'));
 const files = fs.readdirSync(root)
