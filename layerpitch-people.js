@@ -92,6 +92,12 @@
       btn.disabled = false;
       if (error) { msg.textContent = tr('errGeneric', { message: error.message }); return; }
       msg.textContent = tr('saved');
+      // Nom proche de celui d'une personne avec qui tu partages un Projet : signalé, jamais refusé (pas d'unicité stricte).
+      if (data && Array.isArray(data.similar) && data.similar.length) {
+        const text = tr('similarNames', { names: data.similar.slice(0, 3).join(', ') });
+        msg.textContent = text;
+        if (window.LayerPitchNotify && window.LayerPitchNotify.info) window.LayerPitchNotify.info(text);
+      }
       onSaved(data || { name, role });
     });
   }

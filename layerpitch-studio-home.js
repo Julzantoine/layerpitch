@@ -141,7 +141,7 @@ body.lp-help-off #panel:not(.home-root) .hint { display: none; }
   let ctx = null, root = null;
   let prefs = null, prefsDbOk = true;
   let projects = [], projectsLoaded = false;
-  let chat = { projectId: null, messages: [], loaded: false, sending: false, error: '' };
+  let chat = { projectId: null, messages: [], loaded: false, sending: false, error: '', drafts: {} }; // drafts : texte en cours, PAR Projet (jamais envoyé au mauvais)
   let inboxItems = null, inboxWired = false, mailAll = false;
   let activity = { state: 'idle', visits: 0, hasVitrine: false };
   let learnOpen = false;
@@ -276,7 +276,7 @@ body.lp-help-off #panel:not(.home-root) .hint { display: none; }
       : `<div class="home-empty">${esc(tr('home_chatEmpty'))}</div>`;
     const body = `<div class="home-chat-bar">${sel}<a class="home-link" href="${esc(projUrl(chat.projectId))}">${esc(tr('home_chatOpen'))}</a></div>
       <div class="home-thread" id="homeThread">${list}</div>
-      <div class="home-compose"><textarea id="homeMsg" rows="2" placeholder="${esc(tr('home_chatPlaceholder', { title: (projects.find(p => p.id === chat.projectId) || projects[0]).title }))}"></textarea><button class="btn primary" id="homeSend" type="button"${chat.sending ? ' disabled' : ''}>${esc(tr('home_chatSend'))}</button></div>
+      <div class="home-compose"><textarea id="homeMsg" rows="2" data-project="${esc(chat.projectId || '')}" placeholder="${esc(tr('home_chatPlaceholder', { title: (projects.find(p => p.id === chat.projectId) || projects[0]).title }))}"></textarea><button class="btn primary" id="homeSend" type="button"${chat.sending ? ' disabled' : ''}>${esc(tr('home_chatSend'))}</button></div>
       <div class="msg" id="homeChatMsg"></div>`;
     return card('home-chat', tr('home_chatTitle'), body, '', 'home-chat');
   }
@@ -285,12 +285,14 @@ body.lp-help-off #panel:not(.home-root) .hint { display: none; }
   }
   async function sendMessage() {
     const box = $('homeMsg'); if (!box || chat.sending) return;
-    const text = box.value.trim(); if (!text || !chat.projectId) return;
+    const text = box.value.trim(); if (!text || !chat.projectId || box.dataset.project !== chat.projectId) return; // le texte est celui d'un autre Projet : rien ne part
+    const sentTo = chat.projectId;
     chat.sending = true; $('homeSend').disabled = true;
-    const r = await PJ().post(chat.projectId, text, []);
+    const r = await PJ().post(sentTo, text, []);
     chat.sending = false;
     if (r.error) { $('homeSend').disabled = false; const m = $('homeChatMsg'); if (m) { m.textContent = tr('errorPrefix', { message: r.error }); m.className = 'msg err'; } return; }
-    if ($('homeMsg') && $('homeMsg').value.trim() === text) $('homeMsg').value = ''; // parti : ne pas le réafficher
+    chat.drafts[sentTo] = '';
+    if ($('homeMsg') && $('homeMsg').dataset.project === sentTo && $('homeMsg').value.trim() === text) $('homeMsg').value = ''; // parti : ne pas le réafficher
     await loadChat(); await loadProjects(); render();
     const th = $('homeThread'); if (th) th.scrollTop = th.scrollHeight;
   }
@@ -356,12 +358,14 @@ body.lp-help-off #panel:not(.home-root) .hint { display: none; }
   function render() {
     if (!root || !root.isConnected) return;
     // Le message en cours d'écriture survit au redessin (message reçu, boîte aux lettres…), curseur compris.
-    const old = $('homeMsg'), keepMsg = (old || {}).value || '', focused = old && document.activeElement === old;
+    const old = $('homeMsg'), focused = old && document.activeElement === old;
+    if (old) chat.drafts[old.dataset.project || ''] = old.value || ''; // le brouillon reste lié au Projet pour lequel il a été écrit
+    const keepMsg = () => chat.drafts[chat.projectId || ''] || '';
     const menuOpen = !!(root.querySelector('.home-menu') && root.querySelector('.home-menu').open);
     root.innerHTML = `<header class="home-greeting"><h2>${esc(tr('home_greeting'))}</h2></header>
       ${reminderHtml()}${cardOn('question') ? questionHtml() : ''}${cardOn('chat') ? chatHtml() : ''}${cardOn('mail') ? mailHtml() : ''}
       <div class="home-cards">${cardOn('continue') ? continueHtml() : ''}${cardOn('essentials') ? essentialsHtml() : ''}${cardOn('team') ? teamHtml() : ''}${cardOn('packs') ? packsHtml() : ''}${cardOn('activity') ? activityHtml() : ''}${cardOn('news') ? newsHtml() : ''}${quickHtml()}</div>`;
-    const box = $('homeMsg'); if (box && keepMsg) box.value = keepMsg;
+    const box = $('homeMsg'); if (box && keepMsg()) box.value = keepMsg();
     if (box && focused) { box.focus(); box.setSelectionRange(old.selectionStart, old.selectionEnd); }
     const menuBox = root.querySelector('.home-menu'); if (menuBox && menuOpen) menuBox.open = true;
     const th = $('homeThread'); if (th) th.scrollTop = th.scrollHeight;
