@@ -135,6 +135,8 @@
     myAssetIds: id => rpc('my_project_asset_ids', { p_project_id: id }),
     // Lot 7 bis : usage d'un fichier audio déposé (sfx / music / reference), noté à chaque dépôt.
     assetsUsage: id => rpc('project_assets_usage', { p_project_id: id }),
+    // { identifiant de fichier : { hash, size } } des fichiers du Projet qui ont une empreinte (lot R4 : doublons reconnus sur le contenu).
+    fileHashes: id => rpc('project_file_hashes', { p_project_id: id }),
     setAssetsUsage: (id, assetIds, usage) => rpc('set_assets_usage', { p_project_id: id, p_asset_ids: assetIds, p_usage: usage || null }),
     // Supprimer du Projet : la base rend le chemin du fichier envoyé (s'il y en a un), effacé ensuite du stockage.
     async deleteAsset(assetId) {
@@ -201,7 +203,17 @@
     vitrineStats: (vitrineId, days) => rpc('get_vitrine_stats', { p_vitrine_id: vitrineId, p_days: days || 30 }),
     getVitrine: ({ slug, token, id } = {}) => rpc('get_vitrine', { p_slug: slug || null, p_token: token || null, p_id: id || null }),
     // Fichiers : réservation + envoi (URL signée, type et taille verrouillés), lecture signée, effacement.
-    async upload(id, file, onProgress) {
+    // Empreinte SHA-256 du contenu (hexadécimal), ou null : fichier trop gros pour être lu d'un bloc, ou navigateur sans crypto.subtle.
+    // Au-delà de HASH_MAX_BYTES on ne calcule rien : le fichier n'est alors jamais reconnu comme doublon (il est envoyé).
+    async hashFile(file) {
+      try {
+        if (!file || file.size > P.HASH_MAX_BYTES || !(window.crypto && window.crypto.subtle) || !file.arrayBuffer) return null;
+        const d = await window.crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+        return Array.from(new Uint8Array(d)).map(b => b.toString(16).padStart(2, '0')).join('');
+      } catch (e) { return null; }
+    },
+    HASH_MAX_BYTES: 100 * 1024 * 1024,
+    async upload(id, file, onProgress, knownHash) {
       const signed = await invoke('project-file-url', { action: 'upload', projectId: id, name: file.name, size: file.size });
       if (signed.error) return { data: null, error: signed.error };
       const res = await fetch(signed.data.url, { method: 'PUT', headers: signed.data.headers || {}, body: file }).catch(e => ({ ok: false, statusText: e.message }));
@@ -209,7 +221,8 @@
         await rpc('delete_project_file', { p_file_id: signed.data.fileId });
         return { data: null, error: 'Envoi interrompu (' + (res.statusText || res.status) + ')' };
       }
-      const done = await rpc('complete_project_file', { p_file_id: signed.data.fileId });
+      const hash = knownHash !== undefined ? knownHash : await P.hashFile(file);
+      const done = await rpc('complete_project_file', hash ? { p_file_id: signed.data.fileId, p_hash: hash } : { p_file_id: signed.data.fileId });
       if (onProgress) onProgress(1);
       return done.error ? done : { data: { fileId: signed.data.fileId }, error: null };
     },
