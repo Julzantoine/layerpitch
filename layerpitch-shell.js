@@ -455,9 +455,19 @@
       text: u.lastMessage ? `${personName(u.lastMessage.authorName)} : « ${u.lastMessage.excerpt || '📎'} »` : '',
       href: 'projet.html?id=' + encodeURIComponent(u.projectId) + '&channel=' + encodeURIComponent(u.sectionId) };
   }
+  // Notification déjà vue (19/12, migration 20261219100000) : événement des 30 derniers jours antérieur à ta dernière visite du Projet ;
+  // elle reste dans la cloche, sans point ni compte, et mène au Projet. Feu vert fermé ou base pas migrée = aucune ligne.
+  function historyItem(u) {
+    const who = personName(u.actorName);
+    const what = u.source === 'message' ? `« ${u.excerpt || '📎'} »`
+      : i18nOf('projects', 'act_' + u.kind, { title: (u.payload && (u.payload.title || u.payload.label)) || (/^(member|transfer|project_transferred)/.test(u.kind) ? personName('') : '') });
+    return { key: 'history:' + u.projectId + ':' + u.kind + ':' + u.createdAt, kind: 'history', unread: false, createdAt: u.createdAt, projectTitle: u.title,
+      title: tr('inboxHistoryTitle', { title: u.title }), text: u.source === 'message' ? `${who} : ${what}` : `${who} ${what}`,
+      href: 'projet.html?id=' + encodeURIComponent(u.projectId) };
+  }
   async function fetchInbox() {
     const client = window.LayerPitchSupabaseClient.getClient();
-    const [ann, reads, contact, updates, invitations, sectionUpdates, accessReqs, reviews] = await Promise.all([
+    const [ann, reads, contact, updates, invitations, sectionUpdates, accessReqs, reviews, history] = await Promise.all([
       client.from('admin_messages').select('id, body, title, created_at').order('created_at', { ascending: false }).limit(20),
       client.from('admin_message_reads').select('message_id'),
       client.from('contact_messages').select('id, ad_reel_label, sender_name, sender_email, created_at, seen_at').order('created_at', { ascending: false }).limit(20),
@@ -466,6 +476,7 @@
       client.rpc('my_section_updates'), // canaux de section suivis (migration 20261007070000) ; absent ou fermé = liste vide
       client.rpc('get_pending_access_requests'), // demandes d'accès à la bêta en attente : liste vide pour un compte non admin (filtrée par is_admin() côté base)
       client.rpc('my_review_updates'), // relecture client (23/11, migration 20261123010000) : remarques et décisions reçues ; base pas migrée = erreur, ignorée
+      client.rpc('my_project_history'), // notifications déjà vues, 30 jours (19/12) ; feu vert fermé ou base pas migrée = liste vide
     ]);
     const seen = new Set((reads.data || []).map(r => r.message_id));
     const L = lang();
@@ -476,6 +487,7 @@
       title: i18nOf('backstage', 'inboxContactTitle', { name: m.sender_name }), text: i18nOf('backstage', 'inboxContactBody', { adreel: m.ad_reel_label, email: m.sender_email }) }));
     (Array.isArray(updates.data) ? updates.data : []).forEach(u => list.push(projectItem(u)));
     (Array.isArray(sectionUpdates && sectionUpdates.data) ? sectionUpdates.data : []).forEach(u => list.push(sectionItem(u)));
+    (Array.isArray(history && history.data) ? history.data : []).forEach(u => list.push(historyItem(u)));
     // Demandes d'accès à la bêta en attente (admin) : une seule ligne, dont la clé change à chaque nouvelle demande (donc le bandeau
     // d'arrivée s'affiche) ; un clic mène au panneau admin, famille « Accès et invitations ».
     const pending = Array.isArray(accessReqs && accessReqs.data) ? accessReqs.data : [];
@@ -501,7 +513,9 @@
     if (invitations) list.push({ key: 'invitations:' + invitations, kind: 'invitation', unread: true, createdAt: new Date().toISOString(),
       title: tr('inboxInvitations', { n: invitations }), text: '', href: 'invitation.html' });
     list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-    return list.slice(0, 30);
+    // Le non lu passe toujours ; les éléments déjà vus (dont l'historique des Projets) complètent jusqu'à 30.
+    const room = Math.max(0, 30 - list.filter(it => it.unread).length); let kept = 0;
+    return list.filter(it => it.unread || kept++ < room);
   }
   // Début d'un texte pour le petit bandeau d'arrivée : une ligne, coupé proprement sur un mot.
   function toastExcerpt(text, max) {
