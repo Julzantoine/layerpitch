@@ -87,6 +87,7 @@
   .lp-ap-btn:hover { background: rgba(47, 128, 192, .08); }
   .lp-ap-pop { position: fixed; left: 244px; bottom: 16px; z-index: 1100; width: min(320px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow-y: auto; box-sizing: border-box;
     background: var(--bg-card, #fff); border: 1px solid var(--border, #e2e2e6); border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,.18); padding: 14px; }
+  .lp-ap-pop.from-gear { left: auto; right: 16px; top: 64px; bottom: auto; }
   .lp-ap-pop-head { font-weight: 600; font-size: 13px; margin-bottom: 10px; color: var(--text, #24262b); }
   html.lp-sidebar-collapsed .lp-ap-pop { left: 76px; }
   html.lp-sidebar-collapsed .lp-ap-btn span { display: none; }
@@ -594,15 +595,16 @@
   // Fenêtre « Apparence » (jour / nuit, couleur de fond, image de fond) : réglage local et commun à toutes les pages,
   // dessiné par layerpitch-appearance.js.
   function closeAppearance() { const p = document.getElementById('lpApPop'); if (p) p.remove(); }
-  function toggleAppearance() {
+  // fromGear : ouvert depuis le menu de la roue (pages à barre du haut, 19/12) ; sinon depuis la colonne de gauche (pages sans barre du haut).
+  function toggleAppearance(fromGear) {
     if (document.getElementById('lpApPop')) { closeAppearance(); return; }
-    const pop = document.createElement('div'); pop.className = 'lp-ap-pop'; pop.id = 'lpApPop'; pop.setAttribute('role', 'dialog');
+    const pop = document.createElement('div'); pop.className = 'lp-ap-pop' + (fromGear ? ' from-gear' : ''); pop.id = 'lpApPop'; pop.setAttribute('role', 'dialog');
     pop.innerHTML = `<div class="lp-ap-pop-head">${esc(tr('appearance'))}</div><div id="lpApHost"></div>`;
     document.body.appendChild(pop);
     window.LayerPitchAppearance.mountPanel(pop.querySelector('#lpApHost'));
   }
   // composedPath : le panneau se redessine au clic, l'élément cliqué n'est alors plus dans la page au moment du test.
-  document.addEventListener('click', e => { if (!e.composedPath().some(n => n.id === 'lpApPop' || n.id === 'lpApBtn')) closeAppearance(); });
+  document.addEventListener('click', e => { if (!e.composedPath().some(n => n.id === 'lpApPop' || n.id === 'lpApBtn' || n.id === 'lpGearAp')) closeAppearance(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAppearance(); });
 
   let state = { active: null, crumbs: [], ctx: null, navHandler: null };
@@ -851,7 +853,7 @@
   function renderNav() {
     const nav = document.querySelector('.lp-nav'); if (!nav || !state.ctx) return;
     const ctx = state.ctx;
-    syncHomeLinks(ctx); syncGearMenu(ctx);
+    syncHomeLinks(ctx);
     const fresh = useNewNav(ctx);
     nav.classList.toggle('lp-nav-new', fresh);
     const isActive = id => state.active === id || (state.active || '').startsWith(id + '.');
@@ -876,7 +878,8 @@
       // Lien Tarifs retiré (12/12, repris dans le lot 2 du 16/12) ; la page tarifs.html reste en place.
     }
     if (ctx.isAdmin) html += previewHtml(ctx.preview || {});
-    if (window.LayerPitchAppearance) html += `<button type="button" class="lp-ap-btn" id="lpApBtn" title="${esc(tr('appearance'))}">${icon('appearance')}<span>${esc(tr('appearance'))}</span></button>`;
+    // Pages à barre du haut : « Apparence » est dans le menu de la roue (19/12, tous les réglages au même endroit) ; les autres pages gardent le bouton ici.
+    if (window.LayerPitchAppearance && !state.header) html += `<button type="button" class="lp-ap-btn" id="lpApBtn" title="${esc(tr('appearance'))}">${icon('appearance')}<span>${esc(tr('appearance'))}</span></button>`;
     // Confidentialité et mentions légales (audit vie privée du 9/12, B2) : liens discrets en bas de la barre.
     const legal = lang() === 'en' ? ['https://www.layerpitch.com/en/privacy', 'Privacy', 'https://www.layerpitch.com/en/legal', 'Legal notice']
       : ['https://www.layerpitch.com/confidentialite', 'Confidentialité', 'https://www.layerpitch.com/mentions-legales', 'Mentions légales'];
@@ -1040,7 +1043,7 @@
           <button type="button" class="lp-header-btn" id="lpGear" aria-haspopup="true" aria-expanded="false" title="${esc(tr('headerSettings'))}" aria-label="${esc(tr('headerSettings'))}">${GEAR_ICON}</button>
           <div class="lp-header-pop" id="lpGearPop" hidden>
             <a href="${esc(withLang('mon-compte.html'))}">${esc(tr('item_account'))}</a>
-            <span id="lpGearExtra"></span>
+            ${window.LayerPitchAppearance ? `<button type="button" id="lpGearAp">${icon('appearance')} ${esc(tr('appearance'))}</button>` : ''}
             <button type="button" id="lpGearSignOut">${esc(tr('signOut'))}</button>
             ${versionBlock()}
           </div>
@@ -1056,17 +1059,10 @@
       try { await fetch(location.href, { cache: 'reload' }); } catch (e) { /* hors ligne : rechargement simple */ }
       location.reload();
     };
+    const gearAp = bar.querySelector('#lpGearAp');
+    if (gearAp) gearAp.onclick = e => { e.stopPropagation(); closeGear(); toggleAppearance(true); };
     bar.querySelector('#lpGearSignOut').onclick = async () => { await window.LayerPitchAuth.signOut(); location.href = withLang('mon-compte.html'); };
   }
-  // Boutique et Mes Adaptive OST (16/12, retour bêta) : sortis de la barre, rangés dans ce menu du compte. Mêmes conditions
-  // qu'avant : feu vert « shop » pour la Boutique, admin pour Mes Adaptive OST.
-  function syncGearMenu(ctx) {
-    const host = document.getElementById('lpGearExtra'); if (!host || !ctx) return;
-    const f = ctx.flags || {}, admin = ctx.isAdmin && !(ctx.preview && ctx.preview.hideUnreleased);
-    host.innerHTML = (f.shop ? `<a href="${esc(withLang('shop.html'))}">${esc(tr('new_shop'))}</a>` : '')
-      + (admin ? `<a href="${esc(withLang('mes-albums.html'))}">${esc(tr('item_albums'))}</a>` : '');
-  }
-
   // « Faire un retour » pour un compte sans espace compositeur (16/12) : même destinataire que le formulaire du Backstage
   // (src/backstage/22-retour-beta.js), texte seul.
   const FEEDBACK_ENDPOINT = 'https://formspree.io/f/mojognrj';

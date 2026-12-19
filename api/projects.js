@@ -80,8 +80,6 @@
     reorderTasks: (id, taskIds) => rpc('reorder_project_tasks', { p_project_id: id, p_task_ids: taskIds || [] }),
     deleteTask: taskId => rpc('delete_project_task', { p_task_id: taskId }),
     // Apparence d'équipe d'un Projet (migration 20261008010000) : { bg, image, opacity, fixed } ; {} = rien de réglé. Réglage : administrateur du Projet.
-    appearance: id => rpc('get_project_appearance', { p_project_id: id }),
-    setAppearance: (id, p) => rpc('set_project_appearance', { p_project_id: id, p: p || {} }),
     create: (title, description, asStudio) => rpc('create_project', { p_title: title, p_description: description || '', p_as_studio: !!asStudio }),
     get: id => rpc('get_project', { p_project_id: id }),
     content: id => rpc('get_project_content', { p_project_id: id }),

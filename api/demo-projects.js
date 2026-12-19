@@ -131,7 +131,6 @@
       maps.push({ id: 'map-dernier-etage', title: 'Niveau 1 : le bureau, le couloir, les archives', updatedAt: now(), data });
     }
     const snapshots = [];
-    let appearance = {};
     // Leçons Vitrine (opts.seedVitrine) : images, vidéo de gameplay et morceaux favoris dans la réserve ; opts.seedVitrineBuilt ajoute
     // la vitrine déjà construite (leçon « apparence »).
     const vitrines = [];
@@ -196,7 +195,6 @@
       remove: async () => ok({ filePaths: [] }),
       content: async () => ok({ assets: assets.map(assetView), moodboard: moodboard.slice(), packs: sharedPacks.map(p => Object.assign({}, p)), albums: [], openAnnotations: annotations.filter(n => !n.resolved && !n.parentId).length, autoSnapshot: 'weekly' }),
       markRead: async () => ok(null), markSeen: async () => ok(null),
-      appearance: async () => ok(appearance), setAppearance: async (id, p) => { appearance = p || {}; return ok(null); },
       // Membres : invitations simulées (aucun courriel).
       invite: async (id, email) => { members.push({ id: nid('inv'), email, status: 'invited', source: 'guest', role: 'editor', me: false }); return { data: nid('inv'), error: null, emailError: null, actionLink: null }; },
       resendInvite: async () => ok(null), removeMember: async () => ok(null), myInvitations: async () => ok([]), respondInvitation: async () => ok(null),

@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="pageTitle">LayerPitch — Projet</title>
-<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797685709653">
-<link rel="stylesheet" href="layerpitch-guide.css?v=1797685709653">
-<link rel="stylesheet" href="player.css?v=1797685709653">
-<link rel="stylesheet" href="layerpitch-buttons.css?v=1797685709653">
-<link rel="stylesheet" href="layerpitch-icons.css?v=1797685709653">
+<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797686543387">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1797686543387">
+<link rel="stylesheet" href="player.css?v=1797686543387">
+<link rel="stylesheet" href="layerpitch-buttons.css?v=1797686543387">
+<link rel="stylesheet" href="layerpitch-icons.css?v=1797686543387">
 <style>
   :root {
     --bg: #f5f6f8; --bg-card: #ffffff; --border: #e2e2e6;
@@ -183,9 +183,9 @@
   .sec-rail.on { border-color: var(--accent); color: var(--accent); }
   @media (max-width: 900px) { .sec-layout.sec-collapsed { grid-template-columns: minmax(0, 1fr); } .sec-rail { flex-direction: row; width: auto; min-height: 0; padding: 8px 14px; } .sec-rail .chat-rail-label { writing-mode: horizontal-tb; } }
   /* Tableau */
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(230px * var(--thumb-scale, 1)), 1fr)); gap: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(230px * var(--thumb-scale, 1)), var(--thumb-max-grid, 1fr))); gap: 12px; }
   /* Moodboard : le visuel domine (retour Joris). Grille régulière, visuels recadrés en 4/3, étiquette de catégorie en tête. */
-  .mood-grid { grid-template-columns: repeat(auto-fill, minmax(calc(300px * var(--thumb-scale, 1)), 1fr)); gap: 18px; }
+  .mood-grid { grid-template-columns: repeat(auto-fill, minmax(calc(300px * var(--thumb-scale, 1)), var(--thumb-max-mood, 1fr))); gap: 18px; }
   .mood-grid .item { padding: 0; gap: 0; } /* pas d'overflow:hidden : il rognait le menu « ⋯ » et les bulles (lot 3) ; le visuel arrondit ses propres coins */
   .mood-grid .item-visual { border-radius: 10px 10px 0 0; overflow: hidden; }
   .item.is-fullscreen { overflow: auto; margin: 0; max-width: none; padding: 32px max(24px, 12vw) !important; background: var(--bg-card); box-sizing: border-box; }
@@ -257,14 +257,16 @@
   .fbar .sec-acts { flex: 0 0 auto; padding: 0; }
   .fb-applied a { font-size: 12px; color: var(--text); }
   /* Première vignette vide du Moodboard (lot 7) */
-  .item.drop-tile { border: 1.5px dashed var(--border); align-items: center; justify-content: center; text-align: center; min-height: 260px; padding: 18px; gap: 12px; }
-  .item.drop-tile:hover, .drop-files .drop-tile { border-color: var(--accent); background: var(--accent-soft); }
+  .item.drop-tile { border: 2px dashed var(--accent); background: var(--accent-soft); align-items: center; justify-content: center; text-align: center; min-height: 260px; padding: 18px; gap: 12px; }
+  .item.drop-tile:hover, .drop-files .drop-tile { border-style: solid; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
   .item.drop-tile.wide { min-height: 0; margin-bottom: 14px; }
   #imgGrid .item.drop-tile { min-height: 220px; }
   .mood-grid .item.drop-tile > * { margin: 0; }
   .drop-tile .bar { justify-content: center; width: 100%; }
   .drop-tile input[type="url"] { flex: 1 1 160px; min-width: 0; }
-  .drop-plus { width: 34px; height: 34px; opacity: .5; }
+  .drop-plus { width: 38px; height: 38px; opacity: .9; color: var(--accent); }
+  .item.drop-tile > strong { color: var(--accent); }
+  .item.drop-tile input[type="url"] { background: var(--bg-card); }
   .mood-grid { container-type: inline-size; }
   .tile-fold:not([open]) > summary { display: none; }
   .tile-fold:not([open]) { margin: 0 !important; }
@@ -424,44 +426,44 @@ body.lp-ui-simple [data-adv] { display: none !important; }
 .lp-adv-hint { margin: 12px 0 4px; font-size: 11px; opacity: .75; }
 .lp-adv-hint .lp-adv-show { background: none; border: 0; padding: 0; margin-left: 4px; font: inherit; color: #2f80c0; cursor: pointer; text-decoration: underline; }
 </style>
-<link rel="stylesheet" href="layerpitch-logo.css?v=1797685709653">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1797686543387">
 </head>
 <body>
 <div class="page">
   <div id="content"></div>
 </div>
-<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797685709653" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="vendor/lib/supabase-js@2.119.0.js?v=1797685709653" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script src="layerpitch-i18n.js?v=1797685709653"></script>
-<script src="layerpitch-version-check.js?v=1797685709653"></script>
-<script src="layerpitch-notify.js?v=1797685709653"></script>
-<script src="player.js?v=1797685709653"></script>
-<script src="layerpitch-review-state.js?v=1797685709653"></script>
-<script src="api/supabase-client.js?v=1797685709653"></script>
-<script src="api/auth.js?v=1797685709653"></script>
-<script src="layerpitch-people.js?v=1797685709653"></script>
-<script src="layerpitch-appearance.js?v=1797685709653"></script>
-<script src="layerpitch-font-picker.js?v=1797685709653"></script>
-<script src="layerpitch-help.js?v=1797685709653"></script>
-<script src="layerpitch-help-engine.js?v=1797685709653"></script>
-<script src="layerpitch-shell.js?v=1797685709653"></script>
-<script src="api/tracks.js?v=1797685709653"></script>
-<script src="api/packs.js?v=1797685709653"></script>
-<script src="api/albums.js?v=1797685709653"></script>
-<script src="api/studio.js?v=1797685709653"></script>
-<script src="api/adreels.js?v=1797685709653"></script>
-<script src="api/demo-client.js?v=1797685709653"></script>
-<script src="api/demo-projects.js?v=1797685709653"></script>
-<script src="layerpitch-tuto.js?v=1797685709653"></script>
-<script src="layerpitch-guide.js?v=1797685709653"></script>
-<script src="layerpitch-lesson-previews.js?v=1797685709653"></script>
-<script src="projet-lecons.js?v=1797685709653"></script>
-<script src="projet-demo-en.js?v=1797685709653"></script>
-<script src="layerpitch-video-versions.js?v=1797685709653"></script>
-<script src="api/projects.js?v=1797685709653"></script>
-<script src="api/sfx.js?v=1797685709653"></script>
-<script src="projet-carte-audio.js?v=1797685709653"></script>
-<script src="projet-carte.js?v=1797685709653"></script>
+<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797686543387" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
+<script src="vendor/lib/supabase-js@2.119.0.js?v=1797686543387" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+<script src="layerpitch-i18n.js?v=1797686543387"></script>
+<script src="layerpitch-version-check.js?v=1797686543387"></script>
+<script src="layerpitch-notify.js?v=1797686543387"></script>
+<script src="player.js?v=1797686543387"></script>
+<script src="layerpitch-review-state.js?v=1797686543387"></script>
+<script src="api/supabase-client.js?v=1797686543387"></script>
+<script src="api/auth.js?v=1797686543387"></script>
+<script src="layerpitch-people.js?v=1797686543387"></script>
+<script src="layerpitch-appearance.js?v=1797686543387"></script>
+<script src="layerpitch-font-picker.js?v=1797686543387"></script>
+<script src="layerpitch-help.js?v=1797686543387"></script>
+<script src="layerpitch-help-engine.js?v=1797686543387"></script>
+<script src="layerpitch-shell.js?v=1797686543387"></script>
+<script src="api/tracks.js?v=1797686543387"></script>
+<script src="api/packs.js?v=1797686543387"></script>
+<script src="api/albums.js?v=1797686543387"></script>
+<script src="api/studio.js?v=1797686543387"></script>
+<script src="api/adreels.js?v=1797686543387"></script>
+<script src="api/demo-client.js?v=1797686543387"></script>
+<script src="api/demo-projects.js?v=1797686543387"></script>
+<script src="layerpitch-tuto.js?v=1797686543387"></script>
+<script src="layerpitch-guide.js?v=1797686543387"></script>
+<script src="layerpitch-lesson-previews.js?v=1797686543387"></script>
+<script src="projet-lecons.js?v=1797686543387"></script>
+<script src="projet-demo-en.js?v=1797686543387"></script>
+<script src="layerpitch-video-versions.js?v=1797686543387"></script>
+<script src="api/projects.js?v=1797686543387"></script>
+<script src="api/sfx.js?v=1797686543387"></script>
+<script src="projet-carte-audio.js?v=1797686543387"></script>
+<script src="projet-carte.js?v=1797686543387"></script>
 <script>
 const shellTr = k => (window.LayerPitchShell ? window.LayerPitchShell.tr(k) : k); // libellés de la barre commune
 // projet.html — espace de travail d'un Projet (chantier profils et permissions, étape 5, 28/09 ; cadrage du 11/09 et D35-D39).
@@ -544,7 +546,6 @@ if (TUTO) window.LayerPitchTutoLessons = TUTO_LESSONS;
 // S.sections = { sections: [{ id, parentId, title, position }], links: [{ sectionId, assetId }] }, ou null tant que le feu vert
 // 'project_sections' est fermé (ou en démonstration) : alors rien n'apparaît. S.sel = 'all' | 'none' | identifiant de section.
 const SECTION_TABS = ['board', 'images', 'videos', 'music', 'sfx']; // sur « Moodboard », la section choisie = son propre Moodboard
-S.appearance = null; // apparence d'équipe : null = pas ouverte, {} = rien de réglé
 S.secPins = []; S.selMode = false; S.selected = new Set(); S.chan = null; S.chanState = []; S.secMsgs = []; S.secMore = false; // S.chan = canal du tchat : null = général, sinon une section
 S.sections = null; S.sel = 'all'; S.secEdit = null; S.secLocked = false;
 // Filtres (colonne de gauche, façon boutique, 19/11) : plusieurs étiquettes cochées élargissent (« l'une ou l'autre », réglable en
@@ -788,7 +789,18 @@ function redrawTab() {
   if (S.tab === 'sfx') return renderSfxTab(host);
 }
 // Le menu « Type » se ferme quand on clique ailleurs.
-document.addEventListener('click', e => { const dd = document.getElementById('fbType'); if (dd && dd.open && e.target.isConnected && !dd.contains(e.target)) { dd.open = false; S.fbOpen = null; } });
+// Menus déroulants (filtres Type / Niveau, menu « … » du Projet) : un clic n'importe où ailleurs les referme (19/12, comme dans les autres
+// applications) ; un clic sur une action du menu « … » le referme aussi. Échap les referme. S.fbOpen retient le filtre ouvert entre deux dessins.
+function closeDropdowns(except) {
+  document.querySelectorAll('details.fb-dd[open], details.pj-more[open]').forEach(dd => { if (dd !== except) { dd.open = false; if (dd.classList.contains('fb-dd')) S.fbOpen = null; } });
+}
+document.addEventListener('click', e => {
+  if (!e.target.isConnected) return;
+  const inside = e.target.closest && e.target.closest('details.fb-dd, details.pj-more');
+  closeDropdowns(inside || null);
+  if (inside && inside.classList.contains('pj-more') && e.target.closest('.pj-more-pop .btn, .pj-more-pop a')) inside.open = false;
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDropdowns(null); });
 function openOverlay(html) {
   const o = document.createElement('div'); o.className = 'sec-overlay'; o.innerHTML = `<div class="sec-dialog" role="dialog" aria-modal="true">${html}</div>`;
   document.body.appendChild(o);
@@ -997,70 +1009,6 @@ function openMapSectionsDialog(m) {
     close(); S.openMapId = m.id; await sectionsChanged();
   };
 }
-// ---- Apparence du Projet (8/10) : couleur et image de fond d'équipe, au choix de chacun ----
-// L'administrateur du Projet règle ; chacun voit l'apparence d'équipe, ou garde la sienne (choix local, par Projet). Le thème Jour / Nuit
-// reste personnel. Le moteur est celui des réglages d'interface (layerpitch-appearance.js, setOverride).
-const MINE_KEY = () => 'layerpitch_project_appearance_mine_' + projectId;
-const useMine = () => { try { return localStorage.getItem(MINE_KEY()) === '1'; } catch (e) { return false; } };
-function applyProjectAppearance(draft) {
-  const A = window.LayerPitchAppearance; if (!A || !A.setOverride) return;
-  const a = draft || (S.appearance && !useMine() ? S.appearance : null);
-  A.setOverride(a && (a.bg || a.image) ? a : null);
-}
-function openAppearanceDialog() {
-  if (S.appearance == null) return;
-  const admin = S.project.role === 'admin', A = window.LayerPitchAppearance, has = !!(S.appearance.bg || S.appearance.image);
-  const d = { bg: S.appearance.bg || null, image: S.appearance.image || null, opacity: S.appearance.opacity == null ? 8 : S.appearance.opacity, fixed: S.appearance.fixed !== false };
-  let err = '', mine = useMine();
-  const { box, close } = openOverlay('');
-  const done = () => { applyProjectAppearance(); close(); };
-  const draw = () => {
-    box.innerHTML = `<h2>${esc(tr('appTitle'))}</h2><p class="hint">${esc(tr('appIntro'))}</p>
-      ${has ? `<label class="sec-pick"><input type="radio" name="appWho" value="team" ${mine ? '' : 'checked'}> ${esc(tr('appUseTeam'))}</label>
-        <label class="sec-pick"><input type="radio" name="appWho" value="mine" ${mine ? 'checked' : ''}> ${esc(tr('appUseMine'))}</label>` : `<div class="meta">${esc(tr(admin ? 'appNoneAdmin' : 'appNone'))}</div>`}
-      ${admin ? `<div class="sec-sep"></div><strong>${esc(tr('appTeamSetting'))}</strong>
-        <label class="sec-pick"><input type="checkbox" id="appBgOn" ${d.bg ? 'checked' : ''}> ${esc(tr('appBgColor'))} <input type="color" id="appBg" value="${esc(d.bg || '#f5f6f8')}" style="width:48px;height:26px;padding:0"></label>
-        <div class="meta">${esc(tr('appBgHint'))}</div>
-        <div class="bar" style="margin-top:8px"><button class="btn" type="button" id="appPick">${esc(tr('appImagePick'))}</button>${d.image ? `<button class="btn" type="button" id="appClear">${esc(tr('appImageClear'))}</button>` : ''}<input type="file" id="appFile" accept="image/jpeg,image/png,image/webp" hidden></div>
-        ${d.image ? `<label style="margin-top:8px">${esc(tr('appOpacity'))}</label><input type="range" id="appOp" min="0" max="100" step="1" value="${esc(d.opacity)}">
-          <label class="sec-pick"><input type="checkbox" id="appFixed" ${d.fixed ? 'checked' : ''}> ${esc(tr('appFixed'))}</label>` : ''}
-        ${err ? `<div class="msg err">${esc(err)}</div>` : ''}` : ''}
-      <div class="bar" style="margin-top:12px;justify-content:flex-end">${admin && has ? `<button class="btn danger" type="button" data-x="clear">${esc(tr('appRemove'))}</button>` : ''}<button class="btn" type="button" data-x="cancel">${esc(tr('secCancel'))}</button><button class="btn primary" type="button" data-x="save">${esc(tr('save'))}</button></div>`;
-    box.querySelectorAll('[name="appWho"]').forEach(r => r.onchange = () => { mine = r.value === 'mine'; });
-    if (admin) {
-      const live = () => applyProjectAppearance(d.bg || d.image ? d : null); // aperçu pendant le réglage
-      $('appBgOn').onchange = () => { d.bg = $('appBgOn').checked ? $('appBg').value : null; live(); };
-      $('appBg').oninput = () => { $('appBgOn').checked = true; d.bg = $('appBg').value; live(); };
-      $('appPick').onclick = () => $('appFile').click();
-      $('appFile').onchange = async e => {
-        const f = e.target.files[0]; if (!f) return;
-        const r = await A.scaleImage(f, 450000);
-        if (r.error) { err = tr(r.error === 'appearanceImageUnreadable' ? 'appErrImage' : 'appErrTooBig'); return draw(); }
-        d.image = r.dataUrl; err = ''; live(); draw();
-      };
-      if ($('appClear')) $('appClear').onclick = () => { d.image = null; applyProjectAppearance(d.bg ? d : null); draw(); };
-      if ($('appOp')) $('appOp').oninput = () => { d.opacity = Number($('appOp').value); live(); };
-      if ($('appFixed')) $('appFixed').onchange = () => { d.fixed = $('appFixed').checked; live(); };
-      const rm = box.querySelector('[data-x="clear"]');
-      if (rm) rm.onclick = async () => {
-        if (!(await window.LayerPitchNotify.confirm(tr('appRemoveConfirm'), { okLabel: tr('appRemove'), danger: true }))) return;
-        if (secError(await PJ.setAppearance(projectId, {}))) return;
-        S.appearance = {}; broadcast('appearance'); done(); render();
-      };
-    }
-    box.querySelector('[data-x="cancel"]').onclick = () => { applyProjectAppearance(); close(); };
-    box.querySelector('[data-x="save"]').onclick = async () => {
-      try { localStorage.setItem(MINE_KEY(), mine ? '1' : '0'); } catch (e) {}
-      if (admin) {
-        const next = { bg: d.bg, image: d.image, opacity: d.opacity, fixed: d.fixed };
-        const changed = JSON.stringify(next) !== JSON.stringify({ bg: S.appearance.bg || null, image: S.appearance.image || null, opacity: S.appearance.opacity == null ? 8 : S.appearance.opacity, fixed: S.appearance.fixed !== false });
-        if (changed) { if (secError(await PJ.setAppearance(projectId, next.bg || next.image ? next : {}))) return; S.appearance = next.bg || next.image ? next : {}; broadcast('appearance'); }
-      }
-      done(); render();
-    };
-  };
-  draw();
-}
 // Relier une section à une carte de niveau (un simple lien : la section propose d'ouvrir cette carte).
 async function openMapLinkDialog(id) {
   const x = secById(id); if (!x) return;
@@ -1208,7 +1156,6 @@ async function load() {
   await loadSections();
   await loadTasks();
   await loadUiLevel();
-  const ap = await PJ.appearance(projectId); S.appearance = ap.error ? null : (ap.data || {}); applyProjectAppearance(); // null = pas ouvert
   S.demoStatus = (await PJ.demoStatus()).data || { eligible: false }; // interrupteur « Démo publique » (admins et compte de démo)
   // Notes de morceau (11/12, feu vert project_track_notes, ouvert pour moi OU pour le créateur du Projet) : état du lecteur.
   S.trackNotes = !DEMO && !TUTO && !!window.LayerPitchReviewState && PJ.trackNotesOpen ? await PJ.trackNotesOpen(projectId) : false;
@@ -1338,7 +1285,6 @@ function joinChannel() {
         renderChat();
       }
       else if (payload.what === 'content') { await reloadContent(); if (S.video) S.video = assetById(S.video.id) || null; if (['board', 'videos', 'images', 'music', 'sfx', 'showcase'].includes(S.tab) && !(S.tab === 'showcase' && S.vitrineDraft)) renderPanel(); /* jamais pendant l'édition d'une vitrine */ }
-      else if (payload.what === 'appearance') { const ap = await PJ.appearance(projectId); if (!ap.error) { S.appearance = ap.data || {}; applyProjectAppearance(); } }
       else if (payload.what === 'secmessages') {
         await loadSections();
         if (S.chan && S.chan === payload.sectionId) { await loadSecMessages(); if (chatVisible()) await PJ.markSectionRead(S.chan); await loadSections(); }
@@ -1465,7 +1411,6 @@ advObserver = new MutationObserver(() => { if (!S.uiSimple || advRaf) return; ad
 const tabsHtml = (tail = '') => `<div class="tabs" role="tablist">${visibleTabs().map(t => `<button class="tab" role="tab" type="button" data-help="projet_tab_${t}" data-tab="${t}" aria-selected="${S.tab === t}">${esc(tr('tab_' + t + (S.lot7 && t === 'images' ? 'Docs' : '')))}</button>`).join('')}${tail}</div>`;
 const actionsHtml = p => `<span id="openNotesSlot">${openNotesBtnHtml()}</span>${p.archived ? `<span class="pill">${esc(tr('archived'))}</span>` : ''}
         ${DEMO || !(S.demoStatus && S.demoStatus.eligible) ? '' : `<label class="demo-switch" title="${esc(tr('demoSwitchHint'))}" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;margin-right:6px"><input type="checkbox" id="demoSwitch" ${S.demoStatus.projectId === p.id ? 'checked' : ''} style="width:auto;margin:0"> ${esc(tr('demoSwitchLabel'))}</label>${S.demoStatus.projectId === p.id ? `<button class="btn" type="button" id="demoPublishBtn" title="${esc(tr('demoPublishHint'))}">${esc(tr('demoPublishBtn'))}</button>` : ''}${S.demoStatus.projectId ? `<a class="btn" href="./projet.html?demo&lang=${pageLang}" target="_blank" rel="noopener">${esc(tr('demoViewLink'))}</a>` : ''}`}
-        ${DEMO || S.appearance == null ? '' : `<button class="btn" data-adv data-help="projet_appearanceBtn" id="appearanceBtn" type="button" title="${esc(tr('appTitle'))}"><span class="lp-i lp-i-palette" aria-hidden="true"></span> ${esc(tr('appBtn'))}</button>`}
         ${DEMO ? '' : `<button class="btn" data-help="projet_editBtn" id="editBtn" type="button"><span class="lp-i lp-i-settings" aria-hidden="true"></span> ${esc(tr('projectSettings'))}</button>`}
         ${p.role === 'admin' ? `<button class="btn" id="archiveBtn" type="button">${esc(tr(p.archived ? 'restoreProject' : 'archiveProject'))}</button>
         <button class="btn danger" id="deleteBtn" type="button">${esc(tr('deleteProject'))}</button>` : ''}`;
@@ -1506,7 +1451,6 @@ function render() {
   if (inBar) mountBarSlot(p); else if (window.LayerPitchShell && window.LayerPitchShell.setHeaderSlot) window.LayerPitchShell.setHeaderSlot(null);
   (inBar ? document.getElementById('pjBarSlot') : content).querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; stopMedia(); render(); });
   if ($('editBtn')) $('editBtn').onclick = editProject;
-  if ($('appearanceBtn')) $('appearanceBtn').onclick = openAppearanceDialog;
   if ($('demoSwitch')) $('demoSwitch').onchange = async e => {
     const on = e.target.checked;
     // Un seul Projet est la démo à la fois : en poser une nouvelle remplace l'ancienne, on demande confirmation.
