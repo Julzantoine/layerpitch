@@ -163,6 +163,9 @@
     font: inherit; font-size: 13px; color: var(--text, #24262b); text-decoration: none; cursor: pointer; }
   .lp-header-pop a:hover, .lp-header-pop button:hover { background: rgba(47, 128, 192, .08); }
   .lp-header-pop[hidden] { display: none; }
+  .lp-version-row { margin-top: 4px; padding: 6px 4px 2px; border-top: 1px solid var(--border, #e2e2e6); font-size: 11.5px; color: var(--muted, #6b6f78); }
+  .lp-version-label { display: block; padding: 0 6px 2px; }
+  .lp-header-pop .lp-version-row button { display: flex; align-items: center; gap: 6px; padding: 5px 6px; font-size: 12px; color: inherit; }
   /* Disposition « Backstage » (28/11, mode Projet) : bandeau sur toute la largeur, puis barre de gauche en bloc et contenu,
      mêmes dimensions et mêmes couleurs que layerpitch-backstage.html (src/backstage/02-styles.css). */
   :where(html.lp-framed) { --backstage-bg: #f2f3f5; --bg-sidebar: #e9ebef; }
@@ -1013,6 +1016,18 @@
     if (headerSlotEl && headerSlotEl !== el && headerSlotEl.parentNode) headerSlotEl.parentNode.removeChild(headerSlotEl);
     headerSlotEl = el || null; placeHeaderSlot();
   }
+  // Pastille « version » du menu du compte (19/12) : le numéro « ?v= » des scripts de la page chargée, en date lisible, pour qu'un
+  // testeur puisse la lire en une seconde ; « Recharger » redemande la page sans cache.
+  function versionBlock() {
+    const tag = document.querySelector('script[src*="layerpitch-i18n.js?v="]');
+    const m = /[?&]v=(\d+)/.exec((tag && tag.getAttribute('src')) || '');
+    if (!m) return '';
+    const d = new Date(Number(m[1]));
+    if (isNaN(d)) return '';
+    const p = n => String(n).padStart(2, '0');
+    const when = p(d.getDate()) + '/' + p(d.getMonth() + 1) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    return `<div class="lp-version-row"><span class="lp-version-label">${esc(tr('versionLabel', { when }))}</span><button type="button" id="lpGearReload" title="${esc(tr('versionReloadHint'))}"><span class="lp-i lp-i-refresh-cw" aria-hidden="true"></span>${esc(tr('versionReload'))}</button></div>`;
+  }
   function renderHeader() {
     const shell = document.querySelector('.lp-shell'); if (!shell || !state.header || state.bare) return;
     shell.classList.add('lp-framed'); document.documentElement.classList.add('lp-framed');
@@ -1027,12 +1042,20 @@
             <a href="${esc(withLang('mon-compte.html'))}">${esc(tr('item_account'))}</a>
             <span id="lpGearExtra"></span>
             <button type="button" id="lpGearSignOut">${esc(tr('signOut'))}</button>
+            ${versionBlock()}
           </div>
         </div>
       </div>`;
     placeHeaderSlot(bar);
     const gear = bar.querySelector('#lpGear');
     gear.onclick = () => { const pop = bar.querySelector('#lpGearPop'); pop.hidden = !pop.hidden; gear.setAttribute('aria-expanded', String(!pop.hidden)); };
+    const reload = bar.querySelector('#lpGearReload');
+    if (reload) reload.onclick = async () => {
+      reload.disabled = true;
+      // Recharge sans cache : on redemande la page au serveur (elle porte le numéro de version des scripts), puis on recharge.
+      try { await fetch(location.href, { cache: 'reload' }); } catch (e) { /* hors ligne : rechargement simple */ }
+      location.reload();
+    };
     bar.querySelector('#lpGearSignOut').onclick = async () => { await window.LayerPitchAuth.signOut(); location.href = withLang('mon-compte.html'); };
   }
   // Boutique et Mes Adaptive OST (16/12, retour bêta) : sortis de la barre, rangés dans ce menu du compte. Mêmes conditions
