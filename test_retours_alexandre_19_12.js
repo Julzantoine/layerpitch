@@ -12,5 +12,8 @@ check('barre du haut : plus de bouton Tutoriel (déjà dans la colonne de gauche
 check('bandeaux : ✕ sur visite, démo, copie de démo ; « Plus tard » sur la bienvenue', ['visit', 'demo', 'copy', 'welcome'].every(k => pj.includes(`bannerX('${k}')`) && pj.includes(`bannerClosed('${k}')`)));
 check('bandeaux : fermeture retenue par Projet (session pour la bienvenue)', /lp_banner_closed:/.test(pj) && /kind === 'welcome' \? sessionStorage : localStorage/.test(pj));
 check('textes « Plus tard » en FR et EN', /bannerLater: "Plus tard"/.test(i18n) && /bannerLater: "Later"/.test(i18n));
+check('Moodboard : import en une vignette de la taille d\'une carte (plus de bande à trois zones)', !/tile3-cell|wide tile3/.test(pj) && /tileTitle_board/.test(pj) && /id="tileNote"/.test(pj));
+check('taille des vignettes : curseur 50-100 % dans Apparence, lu par les grilles Moodboard et Images', /lpApThumb/.test(ap) && /setThumbSize/.test(ap) && /300px \* var\(--thumb-scale, 1\)/.test(pj) && /230px \* var\(--thumb-scale, 1\)/.test(pj));
+check('texte du curseur en FR et EN', /appearanceThumbSize: "Taille des vignettes"/.test(i18n) && /appearanceThumbSize: "Thumbnail size"/.test(i18n));
 if (failures) { console.log(failures + ' échec(s)'); process.exit(1); }
 console.log('Tout est bon.');

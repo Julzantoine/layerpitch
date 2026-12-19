@@ -16,6 +16,7 @@
   const KEYS = {
     theme: 'layerpitch_backstage_theme', bg: 'layerpitch_backstage_bg_color', image: 'layerpitch_backstage_watermark_image',
     opacity: 'layerpitch_backstage_watermark_opacity', fixed: 'layerpitch_backstage_watermark_fixed',
+    thumb: 'layerpitch_thumb_size',
   };
   const html = document.documentElement;
   const CHARTE_KEY = 'lp_charte_on';
@@ -82,6 +83,11 @@
     const v = (cs.getPropertyValue('--backstage-bg') || cs.getPropertyValue('--bg') || '').trim();
     return /^#[0-9a-f]{6}$/i.test(v) ? v : '#f2f3f5';
   }
+  // Taille des vignettes (19/12, retour d'Alexandre) : 50 à 100 % de la largeur minimale d'une carte (Moodboard : 300 px, galeries : 230 px).
+  // Confort d'écran personnel, mémorisé sur cet ordinateur ; les pages lisent --thumb-scale (1 = taille d'origine).
+  function getThumbSize() { const n = parseInt(read(KEYS.thumb), 10); return isNaN(n) ? 100 : Math.min(100, Math.max(50, n)); }
+  function setThumbSize(n) { n = Math.min(100, Math.max(50, parseInt(n, 10) || 100)); if (n === 100) drop(KEYS.thumb); else write(KEYS.thumb, String(n)); html.style.setProperty('--thumb-scale', String(n / 100)); }
+  html.style.setProperty('--thumb-scale', String(getThumbSize() / 100));
   function getTheme() { return read(KEYS.theme) === 'dark' ? 'dark' : 'light'; }
   // Réglage imposé par une page (apparence d'équipe d'un Projet, 8/10) : { bg, image, opacity, fixed }. Il remplace couleur et image
   // locales tant qu'il est posé, sans toucher aux réglages enregistrés ; le thème Jour / Nuit reste celui de chacun. null = retiré.
@@ -167,14 +173,18 @@
       host.innerHTML = `<div class="lp-ap">
         <label class="lp-ap-label">${esc(tr('appearanceTheme'))}</label>
         <div class="lp-ap-row"><button type="button" data-theme="light" class="${dark ? '' : 'on'}"><span class="lp-i lp-i-sun" aria-hidden="true"></span> ${esc(tr('appearanceLight'))}</button><button type="button" data-theme="dark" class="${dark ? 'on' : ''}"><span class="lp-i lp-i-moon" aria-hidden="true"></span> ${esc(tr('appearanceDark'))}</button></div>
+        <label class="lp-ap-label">${esc(tr('appearanceThumbSize'))} <span id="lpApThumbVal">${getThumbSize()} %</span></label>
+        <input type="range" id="lpApThumb" min="50" max="100" step="5" value="${getThumbSize()}" aria-label="${esc(tr('appearanceThumbSize'))}">
         ${errKey ? `<div class="lp-ap-err">${esc(tr(errKey))}</div>` : ''}
         <div class="lp-ap-hint">${esc(tr('appearanceHint'))}</div></div>`;
       host.querySelectorAll('[data-theme]').forEach(b => { b.onclick = () => setTheme(b.dataset.theme); });
+      const th = host.querySelector('#lpApThumb');
+      if (th) th.oninput = () => { setThumbSize(th.value); host.querySelector('#lpApThumbVal').textContent = getThumbSize() + ' %'; };
     }
     draw();
     // Un autre panneau de la même page (ou l'autre onglet) a changé le réglage : on se redessine.
     document.addEventListener('lp-appearance-change', () => { if (host.isConnected) draw(); });
   }
 
-  window.LayerPitchAppearance = { mountPanel, getTheme, setTheme, setCharte, setOverride, scaleImage };
+  window.LayerPitchAppearance = { mountPanel, getTheme, setTheme, getThumbSize, setThumbSize, setCharte, setOverride, scaleImage };
 })();
