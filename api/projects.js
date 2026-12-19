@@ -125,6 +125,8 @@
     markRead: id => rpc('mark_project_notifications_read', { p_project_id: id || null }),
     // Dernière visite de ce Projet (cloche commune : « nouveau depuis ta dernière visite », suit d'un appareil à l'autre).
     markSeen: id => rpc('mark_project_seen', { p_project_id: id }),
+    // Date de ta dernière visite (serveur, par compte) : repère de la pastille du tchat replié, valable sur tout appareil (19/12).
+    lastSeen: id => rpc('project_last_seen', { p_project_id: id }),
     // Réserve de contenus (un objet par chose réelle du Projet) et Moodboard (épingles), étape 1 du 28/09.
     // addAsset renvoie { data: { id, existed } } : existed = la même chose était déjà dans le Projet.
     addAsset: (id, asset, pin) => rpc('add_project_asset', { p_project_id: id, p: asset, p_pin: !!pin }),

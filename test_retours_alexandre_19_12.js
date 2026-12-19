@@ -32,5 +32,7 @@ check('Fixer en haut : textes FR et EN, trace dans l\'activité', /fixTop: "Fixe
   check('un autre Moodboard (dossier) a ses propres cartes fixées', fixedFirst([{ id: 'x' }, { id: 'y' }], 's1').map(x => x.id).join('') === 'xy' && fixedFirst(list, 's2').map(x => x.id).join('') === 'abcd');
   check('une carte fixée absente de la liste (filtrée) est ignorée', fixedFirst(list.filter(x => x.id !== 'c'), null).map(x => x.id).join('') === 'abd');
 }
+// Pastille du tchat replié par compte (19/12)
+check('non-lus : repère serveur lu avant markProjectSeen, le plus récent des deux gagne', /S\.serverSeen = null;[\s\S]{0,260}PJ\.lastSeen\(projectId\)[\s\S]{0,200}markProjectSeen\(\);\n  await loadMessages/.test(pj) && /Math\.max\(t\(lastSeen\(\)\), t\(S\.serverSeen\)\)/.test(pj));
 if (failures) { console.log(failures + ' échec(s)'); process.exit(1); }
 console.log('Tout est bon.');
