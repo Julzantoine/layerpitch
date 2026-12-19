@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LayerPitch — Panneau admin</title>
-<link rel="stylesheet" href="layerpitch-buttons.css?v=1797688141131">
-<link rel="stylesheet" href="layerpitch-icons.css?v=1797688141131">
+<link rel="stylesheet" href="layerpitch-buttons.css?v=1797688755773">
+<link rel="stylesheet" href="layerpitch-icons.css?v=1797688755773">
 <style>
   :root {
     --bg: #ffffff;
@@ -88,7 +88,7 @@
   @media (max-width: 1100px) { .access-cols { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 760px) { .admin-layout { grid-template-columns: minmax(0, 1fr); } .admin-nav { position: static; flex-direction: row; flex-wrap: wrap; } }
 </style>
-<link rel="stylesheet" href="layerpitch-logo.css?v=1797688141131">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1797688755773">
 </head>
 <body>
 <div class="page">
@@ -248,6 +248,7 @@
       </table>
       </div>
       <div id="accountsMsg" class="msg"></div>
+      <div id="accountViewBox" class="card" hidden style="margin-top:12px;"></div>
     </div>
         </section>
 
@@ -382,16 +383,16 @@
   </div>
 </div>
 
-<script src="vendor/lib/supabase-js@2.119.0.js?v=1797688141131" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script src="api/supabase-client.js?v=1797688141131"></script>
-<script src="api/auth.js?v=1797688141131"></script>
-<script src="layerpitch-admin-report.js?v=1797688141131"></script>
-<script src="api/admin.js?v=1797688141131"></script>
-<script src="api/access-requests.js?v=1797688141131"></script>
-<script src="api/invites.js?v=1797688141131"></script>
-<script src="layerpitch-i18n.js?v=1797688141131"></script>
-<script src="layerpitch-version-check.js?v=1797688141131"></script>
-<script src="layerpitch-notify.js?v=1797688141131"></script>
+<script src="vendor/lib/supabase-js@2.119.0.js?v=1797688755773" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+<script src="api/supabase-client.js?v=1797688755773"></script>
+<script src="api/auth.js?v=1797688755773"></script>
+<script src="layerpitch-admin-report.js?v=1797688755773"></script>
+<script src="api/admin.js?v=1797688755773"></script>
+<script src="api/access-requests.js?v=1797688755773"></script>
+<script src="api/invites.js?v=1797688755773"></script>
+<script src="layerpitch-i18n.js?v=1797688755773"></script>
+<script src="layerpitch-version-check.js?v=1797688755773"></script>
+<script src="layerpitch-notify.js?v=1797688755773"></script>
 <script>
 // i18n minimal (zone "admin" + repli "shared") — même patron que layerpitch-backstage.html.
 function currentLang() { return localStorage.getItem('layerpitch_lang') || 'fr'; }
@@ -919,6 +920,36 @@ async function loadLandingStats() {
 }
 document.getElementById('landingPeriod').addEventListener('change', loadLandingStats);
 
+// ---- Ce que voit ce compte (19/12) : fiche en lecture seule, calculée côté base (admin_account_view) ----
+const PLAN_SOURCES = { admin: 'compte admin', beta: 'interrupteur bêta, tout le monde', trial: 'période d\'essai', plan: 'palier enregistré sur le compte' };
+async function showAccountView(profileId) {
+  const box = document.getElementById('accountViewBox');
+  box.hidden = false; box.textContent = 'Chargement…';
+  const { view, error } = await window.LayerPitchAdmin.getAccountView(profileId);
+  if (error || !view) { box.textContent = 'Erreur : ' + (error || ''); return; }
+  const d = x => x ? new Date(x).toLocaleString() : 'jamais';
+  const plans = [
+    view.isAdmin ? 'Admin LayerPitch : voit tout, même ce qui est fermé' : '',
+    view.composer ? 'Compositeur' + (view.composer.handle ? ' « ' + view.composer.handle + ' »' : '') + ' : palier ' + (view.composer.plan || '?') + ' (' + (PLAN_SOURCES[view.composer.source] || view.composer.source || '') + ')' : '',
+    view.studio ? 'Studio : palier ' + (view.studio.plan || '?') + ' (' + (PLAN_SOURCES[view.studio.source] || view.studio.source || '') + ')' : '',
+    view.isFan ? 'Fan' : '',
+  ].filter(Boolean);
+  const hidden = view.flags.filter(f => !f.visible), shown = view.flags.filter(f => f.visible);
+  const feats = (view.features || []).filter(f => view.composer && f.kind === 'composer' || view.studio && f.kind === 'studio');
+  const row = (f) => `<tr><td><code>${escapeHtml(f.key)}</code></td><td>${escapeHtml(f.description || '')}</td><td>${f.allowed ? '<span class="badge open">oui</span>' : '<span class="badge closed">non</span>'}${f.valueType === 'quota' && f.allowed ? ' ' + escapeHtml(f.amount) : ''}${f.level ? ' ' + escapeHtml(f.level) : ''}</td><td>${f.blockedByFlag ? 'fermé par le feu vert <code>' + escapeHtml(f.flag) + '</code>' : (f.allowed ? '' : 'pas dans son palier')}</td></tr>`;
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;"><h3 class="lp-h" style="margin:0;">Ce que voit ${escapeHtml(view.email || '')}</h3><button type="button" class="secondary" id="accountViewClose">Fermer</button></div>
+    <p class="hint">Compte créé le ${escapeHtml(d(view.createdAt))} · dernière connexion : ${escapeHtml(d(view.lastSignInAt))}${view.suspended ? ' · <strong>suspendu</strong>' : ''}. La version de la page qu'il a chargée n'est pas enregistrée : s'il voit une ancienne interface, c'est un cache à recharger (menu de la roue, « Recharger »).</p>
+    <p>${plans.map(escapeHtml).join('<br>')}${view.betaFullAccess ? '<br>Interrupteur bêta : tout le monde est traité comme Pro (compositeur) / AA (studio).' : ''}</p>
+    <h4 class="lp-h">Feux verts : ${hidden.length} fermé${hidden.length > 1 ? 's' : ''} pour ce compte, ${shown.length} ouvert${shown.length > 1 ? 's' : ''}</h4>
+    ${hidden.length ? '<p>Il ne voit pas : ' + hidden.map(f => '<code>' + escapeHtml(f.key) + '</code>').join(', ') + '</p>' : '<p>Tout est ouvert pour lui.</p>'}
+    <details><summary>Feux verts ouverts (${shown.length})</summary><p>${shown.map(f => '<code>' + escapeHtml(f.key) + '</code>').join(', ')}</p></details>
+    <h4 class="lp-h">Fonctions de son palier</h4>
+    <div class="scroll-list"><table><thead><tr><th>Fonction</th><th>Description</th><th>Accordée</th><th>Pourquoi pas</th></tr></thead><tbody>${feats.map(row).join('')}</tbody></table></div>`;
+  box.querySelector('#accountViewClose').onclick = () => { box.hidden = true; };
+  box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
 // ---- Comptes / suspension ----
 async function loadAccounts(search) {
   const tbody = document.getElementById('accountsBody');
@@ -943,10 +974,11 @@ async function loadAccounts(search) {
       <td>${new Date(acc.createdAt).toLocaleDateString()}</td>
       <td>${badges}</td>
       <td>${statusBadge}</td>
-      <td>${actionCell} <button class="danger delete-account-btn" data-id="${acc.profileId}" data-email="${escapeHtml(acc.email || '')}" title="${tr('deleteAccountTitle')}">${tr('deleteAccountBtn')}</button></td>
+      <td><button class="secondary view-account-btn" data-id="${acc.profileId}" title="Ce que voit ce compte">Voir</button> ${actionCell} <button class="danger delete-account-btn" data-id="${acc.profileId}" data-email="${escapeHtml(acc.email || '')}" title="${tr('deleteAccountTitle')}">${tr('deleteAccountBtn')}</button></td>
     </tr>`;
   }).join('');
 
+  tbody.querySelectorAll('.view-account-btn').forEach(btn => btn.addEventListener('click', () => showAccountView(btn.dataset.id)));
   tbody.querySelectorAll('.suspend-btn').forEach(btn => btn.addEventListener('click', async () => {
     const id = btn.dataset.id, email = btn.dataset.email;
     if (!(await window.LayerPitchNotify.confirm(tr('suspendConfirm', { email }), { danger: true }))) return;

@@ -34,5 +34,11 @@ check('Fixer en haut : textes FR et EN, trace dans l\'activité', /fixTop: "Fixe
 }
 // Pastille du tchat replié par compte (19/12)
 check('non-lus : repère serveur lu avant markProjectSeen, le plus récent des deux gagne', /S\.serverSeen = null;[\s\S]{0,260}PJ\.lastSeen\(projectId\)[\s\S]{0,200}markProjectSeen\(\);\n  await loadMessages/.test(pj) && /Math\.max\(t\(lastSeen\(\)\), t\(S\.serverSeen\)\)/.test(pj));
+// « Ce que voit ce compte » (19/12)
+{
+  const adm = fs.readFileSync(path.join(__dirname, 'admin.html'), 'utf8'), apiAdm = fs.readFileSync(path.join(__dirname, 'api', 'admin.js'), 'utf8');
+  check('fiche admin : bouton Voir par compte, panneau, appel de admin_account_view', /view-account-btn/.test(adm) && /async function showAccountView/.test(adm) && /admin_account_view/.test(apiAdm) && /getAccountView/.test(apiAdm));
+  check('fiche admin : lecture seule (aucune écriture dans le panneau)', !/set_feature_released|\.update\(|\.insert\(/.test(adm.slice(adm.indexOf('async function showAccountView'), adm.indexOf('// ---- Comptes / suspension ----'))));
+}
 if (failures) { console.log(failures + ' échec(s)'); process.exit(1); }
 console.log('Tout est bon.');
