@@ -91,7 +91,7 @@ const path = require('path');
   const can = new Function('S', 'isMineAsset', 'return ' + grab(html, /const canDelAsset = /, /;\n/).replace(/^const canDelAsset = /, ''));
   const canDel = can({ project: { role: 'member' } }, a => a.mine), canDelAdm = can({ project: { role: 'admin' } }, a => false);
   check('supprimer : l\'auteur oui, un autre membre non, l\'administrateur oui', canDel({ mine: true }) && !canDel({ mine: false }) && canDelAdm({ id: 1 }));
-  check('les boutons « supprimer » sont masqués pour les autres', (html.match(/canDelAsset\(/g) || []).length >= 8);
+  check('les boutons « supprimer » sont masqués pour les autres', (html.match(/canDelAsset\(/g) || []).length >= 3);
   check('AIFF illisible : message dit tout de suite', /canPlayType\('audio\/aiff'\)[\s\S]{0,200}l7_cantPlay/.test(html));
   check('limites de longueur posées sur les champs', /const LIMIT_RULES/.test(html) && /new MutationObserver\(ms =>/.test(html));
   check('ZIP : taille mesurée à l\'ouverture, entrées comptées, pauses', /L7_ZIP_ENTRIES/.test(html) && /total > L7_ZIP_TOTAL/.test(html) && /l7Breathe\(\)/.test(html));

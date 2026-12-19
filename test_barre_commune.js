@@ -50,7 +50,7 @@ async function open({ flags, composer = true, studio = true, active = 'projects'
   check('compositeur : Collections de retour dans Créations (18/12)', hrefs.includes('layerpitch-backstage.html?tab=collections'));
   check('compositeur : Adaptive OST cliquable quand la vente est ouverte', hrefs.includes('layerpitch-backstage.html?tab=albums') && p.nav.textContent.includes('Adaptive OST'));
   p = await open({ flags: all, header: 'shell.item_projects' });
-  check('compositeur : Boutique dans le menu du compte (roue)', [...p.w.document.querySelectorAll('#lpGearExtra a')].map(a => a.getAttribute('href')).join() === 'shop.html');
+  check('menu du compte (roue) : plus de Boutique ni de Mes Adaptive OST (destinées à la colonne de gauche, 19/12)', !p.w.document.getElementById('lpGearExtra') && ![...p.w.document.querySelectorAll('#lpGearPop a')].some(a => /shop\.html|mes-albums\.html/.test(a.getAttribute('href'))));
   p = await open({ flags: all.filter(f => f !== 'sell_albums') });
   const grey = () => [...p.nav.querySelectorAll('.lp-disabled')].map(e => e.textContent);
   check('vente fermée : Adaptive OST et Ventes grisées « Bientôt »', grey().some(t => t.startsWith('Adaptive OST')) && grey().some(t => t.startsWith('Ventes')) && !p.links().includes('layerpitch-backstage.html?tab=albums'));

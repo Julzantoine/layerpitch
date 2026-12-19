@@ -11,7 +11,7 @@ const read = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
 // ---- Page Projet : détection, bandeau, choix ----
 const pj = read('projet.html');
 check('invité = membre invité (ni créateur, ni équipe d’un studio), hors démo et hors tutoriel', /S\.isGuest = !p\.data\.isDemo && !TUTO && !!meRow && meRow\.source === 'guest'/.test(pj));
-check('bandeau seulement pour un compte dont l’accueil n’est pas fait', /S\.needsWelcome = !pr\.error && !!pr\.profile && !pr\.profile\.onboardingCompleted/.test(pj) && /\$\{S\.needsWelcome \? `<div class="demo-banner" data-guest-welcome>/.test(pj));
+check('bandeau seulement pour un compte dont l’accueil n’est pas fait', /S\.needsWelcome = !pr\.error && !!pr\.profile && !pr\.profile\.onboardingCompleted/.test(pj) && /\$\{S\.needsWelcome && !bannerClosed\('welcome'\) \? `<div class="demo-banner" data-guest-welcome>/.test(pj));
 check('deux boutons : compositeur et studio', /data-guest-as="composer"/.test(pj) && /data-guest-as="studio"/.test(pj));
 const choose = pj.slice(pj.indexOf('async function guestWelcomeChoose'), pj.indexOf('async function reloadContent'));
 check('choix : profil studio ou compositeur, accueil marqué fait, démo préparée', /ensureMyStudioProfile\(\) : await LayerPitchAuth\.ensureMyComposerProfile\(\)/.test(choose) && /markOnboardingComplete\(\)/.test(choose) && /seed_my_demo_project', \{ p_as_studio: !!asStudio \}/.test(choose));

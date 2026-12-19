@@ -87,6 +87,7 @@
   .lp-ap-btn:hover { background: rgba(47, 128, 192, .08); }
   .lp-ap-pop { position: fixed; left: 244px; bottom: 16px; z-index: 1100; width: min(320px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow-y: auto; box-sizing: border-box;
     background: var(--bg-card, #fff); border: 1px solid var(--border, #e2e2e6); border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,.18); padding: 14px; }
+  .lp-ap-pop.from-gear { left: auto; right: 16px; top: 64px; bottom: auto; }
   .lp-ap-pop-head { font-weight: 600; font-size: 13px; margin-bottom: 10px; color: var(--text, #24262b); }
   html.lp-sidebar-collapsed .lp-ap-pop { left: 76px; }
   html.lp-sidebar-collapsed .lp-ap-btn span { display: none; }
@@ -163,6 +164,9 @@
     font: inherit; font-size: 13px; color: var(--text, #24262b); text-decoration: none; cursor: pointer; }
   .lp-header-pop a:hover, .lp-header-pop button:hover { background: rgba(47, 128, 192, .08); }
   .lp-header-pop[hidden] { display: none; }
+  .lp-version-row { margin-top: 4px; padding: 6px 4px 2px; border-top: 1px solid var(--border, #e2e2e6); font-size: 11.5px; color: var(--muted, #6b6f78); }
+  .lp-version-label { display: block; padding: 0 6px 2px; }
+  .lp-header-pop .lp-version-row button { display: flex; align-items: center; gap: 6px; padding: 5px 6px; font-size: 12px; color: inherit; }
   /* Disposition « Backstage » (28/11, mode Projet) : bandeau sur toute la largeur, puis barre de gauche en bloc et contenu,
      mêmes dimensions et mêmes couleurs que layerpitch-backstage.html (src/backstage/02-styles.css). */
   :where(html.lp-framed) { --backstage-bg: #f2f3f5; --bg-sidebar: #e9ebef; }
@@ -451,9 +455,19 @@
       text: u.lastMessage ? `${personName(u.lastMessage.authorName)} : « ${u.lastMessage.excerpt || '📎'} »` : '',
       href: 'projet.html?id=' + encodeURIComponent(u.projectId) + '&channel=' + encodeURIComponent(u.sectionId) };
   }
+  // Notification déjà vue (19/12, migration 20261219100000) : événement des 30 derniers jours antérieur à ta dernière visite du Projet ;
+  // elle reste dans la cloche, sans point ni compte, et mène au Projet. Feu vert fermé ou base pas migrée = aucune ligne.
+  function historyItem(u) {
+    const who = personName(u.actorName);
+    const what = u.source === 'message' ? `« ${u.excerpt || '📎'} »`
+      : i18nOf('projects', 'act_' + u.kind, { title: (u.payload && (u.payload.title || u.payload.label)) || (/^(member|transfer|project_transferred)/.test(u.kind) ? personName('') : '') });
+    return { key: 'history:' + u.projectId + ':' + u.kind + ':' + u.createdAt, kind: 'history', unread: false, createdAt: u.createdAt, projectTitle: u.title,
+      title: tr('inboxHistoryTitle', { title: u.title }), text: u.source === 'message' ? `${who} : ${what}` : `${who} ${what}`,
+      href: 'projet.html?id=' + encodeURIComponent(u.projectId) };
+  }
   async function fetchInbox() {
     const client = window.LayerPitchSupabaseClient.getClient();
-    const [ann, reads, contact, updates, invitations, sectionUpdates, accessReqs, reviews] = await Promise.all([
+    const [ann, reads, contact, updates, invitations, sectionUpdates, accessReqs, reviews, history] = await Promise.all([
       client.from('admin_messages').select('id, body, title, created_at').order('created_at', { ascending: false }).limit(20),
       client.from('admin_message_reads').select('message_id'),
       client.from('contact_messages').select('id, ad_reel_label, sender_name, sender_email, created_at, seen_at').order('created_at', { ascending: false }).limit(20),
@@ -462,6 +476,7 @@
       client.rpc('my_section_updates'), // canaux de section suivis (migration 20261007070000) ; absent ou fermé = liste vide
       client.rpc('get_pending_access_requests'), // demandes d'accès à la bêta en attente : liste vide pour un compte non admin (filtrée par is_admin() côté base)
       client.rpc('my_review_updates'), // relecture client (23/11, migration 20261123010000) : remarques et décisions reçues ; base pas migrée = erreur, ignorée
+      client.rpc('my_project_history'), // notifications déjà vues, 30 jours (19/12) ; feu vert fermé ou base pas migrée = liste vide
     ]);
     const seen = new Set((reads.data || []).map(r => r.message_id));
     const L = lang();
@@ -472,6 +487,7 @@
       title: i18nOf('backstage', 'inboxContactTitle', { name: m.sender_name }), text: i18nOf('backstage', 'inboxContactBody', { adreel: m.ad_reel_label, email: m.sender_email }) }));
     (Array.isArray(updates.data) ? updates.data : []).forEach(u => list.push(projectItem(u)));
     (Array.isArray(sectionUpdates && sectionUpdates.data) ? sectionUpdates.data : []).forEach(u => list.push(sectionItem(u)));
+    (Array.isArray(history && history.data) ? history.data : []).forEach(u => list.push(historyItem(u)));
     // Demandes d'accès à la bêta en attente (admin) : une seule ligne, dont la clé change à chaque nouvelle demande (donc le bandeau
     // d'arrivée s'affiche) ; un clic mène au panneau admin, famille « Accès et invitations ».
     const pending = Array.isArray(accessReqs && accessReqs.data) ? accessReqs.data : [];
@@ -497,7 +513,9 @@
     if (invitations) list.push({ key: 'invitations:' + invitations, kind: 'invitation', unread: true, createdAt: new Date().toISOString(),
       title: tr('inboxInvitations', { n: invitations }), text: '', href: 'invitation.html' });
     list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-    return list.slice(0, 30);
+    // Le non lu passe toujours ; les éléments déjà vus (dont l'historique des Projets) complètent jusqu'à 30.
+    const room = Math.max(0, 30 - list.filter(it => it.unread).length); let kept = 0;
+    return list.filter(it => it.unread || kept++ < room);
   }
   // Début d'un texte pour le petit bandeau d'arrivée : une ligne, coupé proprement sur un mot.
   function toastExcerpt(text, max) {
@@ -591,15 +609,16 @@
   // Fenêtre « Apparence » (jour / nuit, couleur de fond, image de fond) : réglage local et commun à toutes les pages,
   // dessiné par layerpitch-appearance.js.
   function closeAppearance() { const p = document.getElementById('lpApPop'); if (p) p.remove(); }
-  function toggleAppearance() {
+  // fromGear : ouvert depuis le menu de la roue (pages à barre du haut, 19/12) ; sinon depuis la colonne de gauche (pages sans barre du haut).
+  function toggleAppearance(fromGear) {
     if (document.getElementById('lpApPop')) { closeAppearance(); return; }
-    const pop = document.createElement('div'); pop.className = 'lp-ap-pop'; pop.id = 'lpApPop'; pop.setAttribute('role', 'dialog');
+    const pop = document.createElement('div'); pop.className = 'lp-ap-pop' + (fromGear ? ' from-gear' : ''); pop.id = 'lpApPop'; pop.setAttribute('role', 'dialog');
     pop.innerHTML = `<div class="lp-ap-pop-head">${esc(tr('appearance'))}</div><div id="lpApHost"></div>`;
     document.body.appendChild(pop);
     window.LayerPitchAppearance.mountPanel(pop.querySelector('#lpApHost'));
   }
   // composedPath : le panneau se redessine au clic, l'élément cliqué n'est alors plus dans la page au moment du test.
-  document.addEventListener('click', e => { if (!e.composedPath().some(n => n.id === 'lpApPop' || n.id === 'lpApBtn')) closeAppearance(); });
+  document.addEventListener('click', e => { if (!e.composedPath().some(n => n.id === 'lpApPop' || n.id === 'lpApBtn' || n.id === 'lpGearAp')) closeAppearance(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAppearance(); });
 
   let state = { active: null, crumbs: [], ctx: null, navHandler: null };
@@ -848,7 +867,7 @@
   function renderNav() {
     const nav = document.querySelector('.lp-nav'); if (!nav || !state.ctx) return;
     const ctx = state.ctx;
-    syncHomeLinks(ctx); syncGearMenu(ctx);
+    syncHomeLinks(ctx);
     const fresh = useNewNav(ctx);
     nav.classList.toggle('lp-nav-new', fresh);
     const isActive = id => state.active === id || (state.active || '').startsWith(id + '.');
@@ -873,7 +892,8 @@
       // Lien Tarifs retiré (12/12, repris dans le lot 2 du 16/12) ; la page tarifs.html reste en place.
     }
     if (ctx.isAdmin) html += previewHtml(ctx.preview || {});
-    if (window.LayerPitchAppearance) html += `<button type="button" class="lp-ap-btn" id="lpApBtn" title="${esc(tr('appearance'))}">${icon('appearance')}<span>${esc(tr('appearance'))}</span></button>`;
+    // Pages à barre du haut : « Apparence » est dans le menu de la roue (19/12, tous les réglages au même endroit) ; les autres pages gardent le bouton ici.
+    if (window.LayerPitchAppearance && !state.header) html += `<button type="button" class="lp-ap-btn" id="lpApBtn" title="${esc(tr('appearance'))}">${icon('appearance')}<span>${esc(tr('appearance'))}</span></button>`;
     // Confidentialité et mentions légales (audit vie privée du 9/12, B2) : liens discrets en bas de la barre.
     const legal = lang() === 'en' ? ['https://www.layerpitch.com/en/privacy', 'Privacy', 'https://www.layerpitch.com/en/legal', 'Legal notice']
       : ['https://www.layerpitch.com/confidentialite', 'Confidentialité', 'https://www.layerpitch.com/mentions-legales', 'Mentions légales'];
@@ -1013,6 +1033,18 @@
     if (headerSlotEl && headerSlotEl !== el && headerSlotEl.parentNode) headerSlotEl.parentNode.removeChild(headerSlotEl);
     headerSlotEl = el || null; placeHeaderSlot();
   }
+  // Pastille « version » du menu du compte (19/12) : le numéro « ?v= » des scripts de la page chargée, en date lisible, pour qu'un
+  // testeur puisse la lire en une seconde ; « Recharger » redemande la page sans cache.
+  function versionBlock() {
+    const tag = document.querySelector('script[src*="layerpitch-i18n.js?v="]');
+    const m = /[?&]v=(\d+)/.exec((tag && tag.getAttribute('src')) || '');
+    if (!m) return '';
+    const d = new Date(Number(m[1]));
+    if (isNaN(d)) return '';
+    const p = n => String(n).padStart(2, '0');
+    const when = p(d.getDate()) + '/' + p(d.getMonth() + 1) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    return `<div class="lp-version-row"><span class="lp-version-label">${esc(tr('versionLabel', { when }))}</span><button type="button" id="lpGearReload" title="${esc(tr('versionReloadHint'))}"><span class="lp-i lp-i-refresh-cw" aria-hidden="true"></span>${esc(tr('versionReload'))}</button></div>`;
+  }
   function renderHeader() {
     const shell = document.querySelector('.lp-shell'); if (!shell || !state.header || state.bare) return;
     shell.classList.add('lp-framed'); document.documentElement.classList.add('lp-framed');
@@ -1021,30 +1053,30 @@
     bar.innerHTML = `<div class="lp-header-title lp-logo-title"><a class="lp-home-link" href="${esc(withLang(homeHref(state.ctx)))}" title="${esc(tr('item_studio.home'))}"><span class="lp-logo" role="img" aria-label="LayerPitch"></span></a><span>${esc(tr(state.header).replace(/^LayerPitch\s*—\s*/, ''))}</span></div>
       <div class="lp-header-actions">
         <span class="lp-bell-host" id="lpBellHost"></span>
-        <a class="lp-header-btn" href="${esc(withLang('tutoriels.html'))}">${CAP_ICON}<span>${esc(tr('headerTutorial'))}</span></a>
         <div class="lp-header-menu">
           <button type="button" class="lp-header-btn" id="lpGear" aria-haspopup="true" aria-expanded="false" title="${esc(tr('headerSettings'))}" aria-label="${esc(tr('headerSettings'))}">${GEAR_ICON}</button>
           <div class="lp-header-pop" id="lpGearPop" hidden>
             <a href="${esc(withLang('mon-compte.html'))}">${esc(tr('item_account'))}</a>
-            <span id="lpGearExtra"></span>
+            ${window.LayerPitchAppearance ? `<button type="button" id="lpGearAp">${icon('appearance')} ${esc(tr('appearance'))}</button>` : ''}
             <button type="button" id="lpGearSignOut">${esc(tr('signOut'))}</button>
+            ${versionBlock()}
           </div>
         </div>
       </div>`;
     placeHeaderSlot(bar);
     const gear = bar.querySelector('#lpGear');
     gear.onclick = () => { const pop = bar.querySelector('#lpGearPop'); pop.hidden = !pop.hidden; gear.setAttribute('aria-expanded', String(!pop.hidden)); };
+    const reload = bar.querySelector('#lpGearReload');
+    if (reload) reload.onclick = async () => {
+      reload.disabled = true;
+      // Recharge sans cache : on redemande la page au serveur (elle porte le numéro de version des scripts), puis on recharge.
+      try { await fetch(location.href, { cache: 'reload' }); } catch (e) { /* hors ligne : rechargement simple */ }
+      location.reload();
+    };
+    const gearAp = bar.querySelector('#lpGearAp');
+    if (gearAp) gearAp.onclick = e => { e.stopPropagation(); closeGear(); toggleAppearance(true); };
     bar.querySelector('#lpGearSignOut').onclick = async () => { await window.LayerPitchAuth.signOut(); location.href = withLang('mon-compte.html'); };
   }
-  // Boutique et Mes Adaptive OST (16/12, retour bêta) : sortis de la barre, rangés dans ce menu du compte. Mêmes conditions
-  // qu'avant : feu vert « shop » pour la Boutique, admin pour Mes Adaptive OST.
-  function syncGearMenu(ctx) {
-    const host = document.getElementById('lpGearExtra'); if (!host || !ctx) return;
-    const f = ctx.flags || {}, admin = ctx.isAdmin && !(ctx.preview && ctx.preview.hideUnreleased);
-    host.innerHTML = (f.shop ? `<a href="${esc(withLang('shop.html'))}">${esc(tr('new_shop'))}</a>` : '')
-      + (admin ? `<a href="${esc(withLang('mes-albums.html'))}">${esc(tr('item_albums'))}</a>` : '');
-  }
-
   // « Faire un retour » pour un compte sans espace compositeur (16/12) : même destinataire que le formulaire du Backstage
   // (src/backstage/22-retour-beta.js), texte seul.
   const FEEDBACK_ENDPOINT = 'https://formspree.io/f/mojognrj';

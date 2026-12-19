@@ -117,6 +117,7 @@
     const moodboard = [];              // identifiants épinglés au Moodboard général (ordre)
     const sections = SEED.sections.map((title, i) => ({ id: nid('s'), parentId: null, title, position: i, mapId: null }));
     let links = [];                    // { sectionId, assetId }
+    let fixedList = [];                // « Fixer en haut » : { sectionId|null, assetId, fixedAt }
     let secPins = [];                  // { sectionId, assetId, position, starred }
     const annotations = [];
     // Musique du Projet : un pack déjà partagé par un autre compositeur ; le pack du compositeur fictif (api/demo-client.js) se partage en leçon.
@@ -131,7 +132,6 @@
       maps.push({ id: 'map-dernier-etage', title: 'Niveau 1 : le bureau, le couloir, les archives', updatedAt: now(), data });
     }
     const snapshots = [];
-    let appearance = {};
     // Leçons Vitrine (opts.seedVitrine) : images, vidéo de gameplay et morceaux favoris dans la réserve ; opts.seedVitrineBuilt ajoute
     // la vitrine déjà construite (leçon « apparence »).
     const vitrines = [];
@@ -196,7 +196,6 @@
       remove: async () => ok({ filePaths: [] }),
       content: async () => ok({ assets: assets.map(assetView), moodboard: moodboard.slice(), packs: sharedPacks.map(p => Object.assign({}, p)), albums: [], openAnnotations: annotations.filter(n => !n.resolved && !n.parentId).length, autoSnapshot: 'weekly' }),
       markRead: async () => ok(null), markSeen: async () => ok(null),
-      appearance: async () => ok(appearance), setAppearance: async (id, p) => { appearance = p || {}; return ok(null); },
       // Membres : invitations simulées (aucun courriel).
       invite: async (id, email) => { members.push({ id: nid('inv'), email, status: 'invited', source: 'guest', role: 'editor', me: false }); return { data: nid('inv'), error: null, emailError: null, actionLink: null }; },
       resendInvite: async () => ok(null), removeMember: async () => ok(null), myInvitations: async () => ok([]), respondInvitation: async () => ok(null),
@@ -240,6 +239,13 @@
       preview: async aid => { const a = asset(aid); if (!a || !a.url) return ok({ preview: { failed: true } }); a.preview = previewFromUrl(a.url); return ok({ preview: a.preview }); },
       pin: async (aid, pinned) => { const j = moodboard.indexOf(aid); if (pinned && j < 0) moodboard.push(aid); if (!pinned && j >= 0) moodboard.splice(j, 1); return ok(null); },
       star: async (aid, starred) => { const a = asset(aid); if (a) a.starred = !!starred; return ok(null); },
+      boardFixed: async () => ok(fixedList.slice()),
+      setBoardFixed: async (id, sid, aid, fixed) => {
+        const has = fixedList.findIndex(k => (k.sectionId || null) === (sid || null) && k.assetId === aid);
+        if (fixed && has < 0) { if (fixedList.filter(k => (k.sectionId || null) === (sid || null)).length >= 6) return { data: null, error: 'Six cartes fixées au plus : détache-en une d\'abord' }; fixedList.push({ sectionId: sid || null, assetId: aid, fixedAt: now() }); }
+        if (!fixed && has >= 0) fixedList.splice(has, 1);
+        return ok(null);
+      },
       reorderMoodboard: async (id, ids) => { moodboard.splice(0, moodboard.length, ...ids.filter(x => asset(x))); return ok(null); },
       setAutoSnapshot: async () => ok(null),
       snapshot: async (id, label) => { snapshots.unshift({ id: nid('v'), label: label || '', createdAt: now(), auto: false, assetIds: moodboard.slice() }); return ok(null); },

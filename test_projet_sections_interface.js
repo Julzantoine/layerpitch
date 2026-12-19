@@ -344,25 +344,9 @@ const { JSDOM } = require('jsdom');
   k.calls.length = 0; k.w.eval("openMapSectionsDialog({ isNew: true, title: 'x' })"); await wait(50);
   check('carte pas encore enregistrée : pas de boîte, on demande d\'enregistrer', !k.d.querySelector('.sec-dialog'));
 
-  // ---- Apparence du Projet
-  const ap0 = await boot(true, null, null, { appearance: 'locked' });
-  check('apparence fermée : pas de bouton', !ap0.d.getElementById('appearanceBtn'));
-  const ap1 = await boot(false, null, null, { role: 'admin', appearance: {} });
-  check('apparence ouverte : bouton « Apparence » dans la barre du Projet', !!ap1.d.getElementById('appearanceBtn'));
-  click(ap1.w, ap1.d.getElementById('appearanceBtn')); await wait(50);
-  check('administrateur : réglage d\'équipe proposé, aucun choix « équipe / moi » tant que rien n\'est réglé', !!ap1.d.getElementById('appBgOn') && !ap1.d.querySelector('[name="appWho"]'));
-  const bgIn = ap1.d.getElementById('appBg'); bgIn.value = '#336699'; bgIn.dispatchEvent(new ap1.w.Event('input', { bubbles: true }));
-  check('aperçu en direct de la couleur', ap1.d.documentElement.style.getPropertyValue('--backstage-bg') === '#336699' && ap1.d.getElementById('appBgOn').checked);
-  click(ap1.w, ap1.d.querySelector('.sec-dialog [data-x="save"]')); await wait(150);
-  check('enregistrement du réglage d\'équipe', ap1.calls.some(x => x[0] === 'setApp' && x[1].bg === '#336699'));
-  const ap2 = await boot(false, null, null, { role: 'member', appearance: { bg: '#112233', image: null, opacity: 8, fixed: true } });
-  check('membre : l\'apparence d\'équipe est appliquée d\'office', ap2.d.documentElement.style.getPropertyValue('--backstage-bg') === '#112233');
-  click(ap2.w, ap2.d.getElementById('appearanceBtn')); await wait(50);
-  check('membre : pas de réglage d\'équipe, mais le choix équipe / ma propre apparence', !ap2.d.getElementById('appBgOn') && ap2.d.querySelectorAll('[name="appWho"]').length === 2);
-  ap2.d.querySelector('[name="appWho"][value="mine"]').checked = true; ap2.d.querySelector('[name="appWho"][value="mine"]').dispatchEvent(new ap2.w.Event('change', { bubbles: true }));
-  click(ap2.w, ap2.d.querySelector('.sec-dialog [data-x="save"]')); await wait(150);
-  check('« ma propre apparence » : l\'apparence d\'équipe n\'est plus appliquée, et le choix est mémorisé', ap2.d.documentElement.style.getPropertyValue('--backstage-bg') === '' && ap2.w.localStorage.getItem('layerpitch_project_appearance_mine_p1') === '1');
-  check('un membre n\'écrit jamais l\'apparence d\'équipe', !ap2.calls.some(x => x[0] === 'setApp'));
+  // ---- Apparence du Projet : le décor d'équipe a été retiré le 19/12 (tous les réglages d'apparence au même endroit)
+  const ap1 = await boot(false, null, null, { role: 'admin' });
+  check('plus de bouton « Apparence » dans la barre du Projet', !ap1.d.getElementById('appearanceBtn'));
 
   // ---- Modifier une note épinglée sur place (18/11)
   const ed = await boot(false, null, db => { db.assets.push({ id: 'n1', kind: 'note', origin: 'own', title: 'Ma note', body: 'Texte', notes: 0, pinned: true }); db.mood.push('n1'); });

@@ -1,0 +1,31 @@
+// project_last_seen (migration 20261219020000) : date de dernière visite par compte, lisible seulement par un membre. Base jetable PGlite.
+(async () => {
+  process.on('unhandledRejection', e => { console.log('FAIL - erreur inattendue : ' + (e && e.message)); process.exit(1); });
+  const { freshDb } = await import('./scripts/pglite-db.mjs');
+  const db = await freshDb(); let failures = 0;
+  const check = (l, c) => { console.log((c ? 'OK  ' : 'FAIL') + ' - ' + l); if (!c) failures++; };
+  const U = n => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
+  const as = n => db.query(`select set_config('test.uid', $1, false)`, [n ? U(n) : '']);
+  const q = async (s, a) => (await db.query(s, a)).rows;
+  const val = async (s, a) => Object.values((await q(s, a))[0])[0];
+  const fails = async (s, a, re) => { try { await db.query(s, a); return false; } catch (e) { return re ? re.test(e.message) : true; } };
+  const mk = async (n, e) => { await q(`insert into auth.users (id, email) values ($1, $2)`, [U(n), e]); await q(`insert into public.profiles (id) values ($1) on conflict do nothing`, [U(n)]); };
+  await mk(1, 'a@x.test'); await mk(2, 'm@x.test'); await mk(3, 'i@x.test');
+  await q(`insert into public.composer_profiles (profile_id, plan) values ($1, 'pro')`, [U(1)]);
+  await q(`insert into public.composer_profiles (profile_id, plan) values ($1, 'pro')`, [U(2)]);
+  await q(`insert into public.admins (profile_id) values ($1)`, [U(1)]);
+  await q(`update public.feature_flags set released = true where key in ('projects', 'studio_space')`);
+  await as(1);
+  const pid = await val(`select public.create_project('Hollow Manor')`);
+  const inv = await val(`select public.invite_project_member($1, 'm@x.test')`, [pid]);
+  await as(2); await q(`select public.respond_project_invitation($1, true)`, [inv]);
+  await q(`delete from public.project_reads where profile_id = $1 and project_id = $2`, [U(2), pid]);
+  check('jamais visité : null (pas de fausse alerte)', (await val(`select public.project_last_seen($1)`, [pid])) === null);
+  await q(`select public.mark_project_seen($1)`, [pid]);
+  check('après une visite : la date est lue', (await val(`select public.project_last_seen($1)`, [pid])) !== null);
+  await as(1);
+  check('chaque compte a la sienne', await val(`select public.project_last_seen($1) is distinct from (select last_seen_at from public.project_reads where profile_id = $2 and project_id = $1)`, [pid, U(2)]) === true);
+  await as(3);
+  check('un intrus ne peut pas la lire', await fails(`select public.project_last_seen($1)`, [pid], /introuvable/));
+  console.log(failures ? `\n${failures} échec(s)` : '\nTout est bon.'); process.exit(failures ? 1 : 0);
+})();

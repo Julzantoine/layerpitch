@@ -80,8 +80,6 @@
     reorderTasks: (id, taskIds) => rpc('reorder_project_tasks', { p_project_id: id, p_task_ids: taskIds || [] }),
     deleteTask: taskId => rpc('delete_project_task', { p_task_id: taskId }),
     // Apparence d'équipe d'un Projet (migration 20261008010000) : { bg, image, opacity, fixed } ; {} = rien de réglé. Réglage : administrateur du Projet.
-    appearance: id => rpc('get_project_appearance', { p_project_id: id }),
-    setAppearance: (id, p) => rpc('set_project_appearance', { p_project_id: id, p: p || {} }),
     create: (title, description, asStudio) => rpc('create_project', { p_title: title, p_description: description || '', p_as_studio: !!asStudio }),
     get: id => rpc('get_project', { p_project_id: id }),
     content: id => rpc('get_project_content', { p_project_id: id }),
@@ -127,6 +125,8 @@
     markRead: id => rpc('mark_project_notifications_read', { p_project_id: id || null }),
     // Dernière visite de ce Projet (cloche commune : « nouveau depuis ta dernière visite », suit d'un appareil à l'autre).
     markSeen: id => rpc('mark_project_seen', { p_project_id: id }),
+    // Date de ta dernière visite (serveur, par compte) : repère de la pastille du tchat replié, valable sur tout appareil (19/12).
+    lastSeen: id => rpc('project_last_seen', { p_project_id: id }),
     // Réserve de contenus (un objet par chose réelle du Projet) et Moodboard (épingles), étape 1 du 28/09.
     // addAsset renvoie { data: { id, existed } } : existed = la même chose était déjà dans le Projet.
     addAsset: (id, asset, pin) => rpc('add_project_asset', { p_project_id: id, p: asset, p_pin: !!pin }),
@@ -148,6 +148,9 @@
     preview: assetId => invoke('link-preview', { assetId }),
     pin: (assetId, pinned) => rpc('pin_project_asset', { p_asset_id: assetId, p_pinned: !!pinned }),
     star: (assetId, starred) => rpc('star_project_asset', { p_asset_id: assetId, p_starred: !!starred }),
+    // « Fixer en haut » (19/12) : cartes restant en tête d'un Moodboard (sectionId null = général), six au plus ; ouvert à tout membre.
+    boardFixed: id => rpc('list_board_fixed', { p_project_id: id }),
+    setBoardFixed: (id, sectionId, assetId, fixed) => rpc('set_board_fixed', { p_project_id: id, p_section_id: sectionId || null, p_asset_id: assetId, p_fixed: !!fixed }),
     reorderMoodboard: (id, assetIds) => rpc('reorder_moodboard', { p_project_id: id, p_asset_ids: assetIds }),
     // Sauvegarde auto du Moodboard (étape 4) : 'off' | 'daily' | 'weekly' (administrateur du Projet).
     setAutoSnapshot: (id, mode) => rpc('set_project_auto_snapshot', { p_project_id: id, p_mode: mode }),
