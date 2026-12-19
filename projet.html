@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="pageTitle">LayerPitch — Projet</title>
-<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797617408648">
-<link rel="stylesheet" href="layerpitch-guide.css?v=1797617408648">
-<link rel="stylesheet" href="player.css?v=1797617408648">
-<link rel="stylesheet" href="layerpitch-buttons.css?v=1797617408648">
-<link rel="stylesheet" href="layerpitch-icons.css?v=1797617408648">
+<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797683105722">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1797683105722">
+<link rel="stylesheet" href="player.css?v=1797683105722">
+<link rel="stylesheet" href="layerpitch-buttons.css?v=1797683105722">
+<link rel="stylesheet" href="layerpitch-icons.css?v=1797683105722">
 <style>
   :root {
     --bg: #f5f6f8; --bg-card: #ffffff; --border: #e2e2e6;
@@ -38,8 +38,6 @@
   /* Cloche, Tutoriel, réglages : toujours à droite, même quand la barre passe sur deux lignes. */
   .lp-header-actions { margin-left: auto; }
   h1#pTitle.in-bar { display: none; }
-  .pj-bar-back { display: inline-flex; align-items: center; gap: 6px; flex: none; font-size: 13px; color: var(--accent, #2f80c0); text-decoration: none; border: 1px solid var(--border); border-radius: 999px; padding: 4px 11px; background: var(--bg-card); }
-  .pj-bar-back:hover { text-decoration: underline; }
   .pj-more { position: relative; flex: none; margin-left: auto; }
   .pj-bar-slot .tabs { align-items: center; }
   .pj-more > summary { list-style: none; cursor: pointer; }
@@ -395,6 +393,7 @@
   /* Même bandeau que les leçons du Backstage : une fine bande bleue, le texte et « Quitter » ; la leçon se lance depuis le menu des tutos. */
   .tuto-banner { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; background: #e6f0fa; border: 1px solid #b9d3ec; border-radius: 8px; padding: 6px 12px; margin-bottom: 12px; font-size: 12px; color: #1d4a73; }
   .tuto-banner .btn { padding: 3px 10px; font-size: 12px; }
+  .demo-banner .banner-x { margin-left: 8px; vertical-align: middle; }
   .demo-banner { background: var(--accent-soft); border: 1px solid var(--accent); color: var(--text); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
   /* Démo : le tchat se lit (la liste des messages défile) mais on n'y écrit pas. */
   body.demo #chat { opacity: .55; user-select: none; }
@@ -435,43 +434,43 @@ body.lp-ui-simple [data-adv] { display: none !important; }
 .lp-adv-hint { margin: 12px 0 4px; font-size: 11px; opacity: .75; }
 .lp-adv-hint .lp-adv-show { background: none; border: 0; padding: 0; margin-left: 4px; font: inherit; color: #2f80c0; cursor: pointer; text-decoration: underline; }
 </style>
-<link rel="stylesheet" href="layerpitch-logo.css?v=1797617408648">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1797683105722">
 </head>
 <body>
 <div class="page">
   <div id="content"></div>
 </div>
-<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797617408648" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="vendor/lib/supabase-js@2.119.0.js?v=1797617408648" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script src="layerpitch-i18n.js?v=1797617408648"></script>
-<script src="layerpitch-notify.js?v=1797617408648"></script>
-<script src="player.js?v=1797617408648"></script>
-<script src="layerpitch-review-state.js?v=1797617408648"></script>
-<script src="api/supabase-client.js?v=1797617408648"></script>
-<script src="api/auth.js?v=1797617408648"></script>
-<script src="layerpitch-people.js?v=1797617408648"></script>
-<script src="layerpitch-appearance.js?v=1797617408648"></script>
-<script src="layerpitch-font-picker.js?v=1797617408648"></script>
-<script src="layerpitch-help.js?v=1797617408648"></script>
-<script src="layerpitch-help-engine.js?v=1797617408648"></script>
-<script src="layerpitch-shell.js?v=1797617408648"></script>
-<script src="api/tracks.js?v=1797617408648"></script>
-<script src="api/packs.js?v=1797617408648"></script>
-<script src="api/albums.js?v=1797617408648"></script>
-<script src="api/studio.js?v=1797617408648"></script>
-<script src="api/adreels.js?v=1797617408648"></script>
-<script src="api/demo-client.js?v=1797617408648"></script>
-<script src="api/demo-projects.js?v=1797617408648"></script>
-<script src="layerpitch-tuto.js?v=1797617408648"></script>
-<script src="layerpitch-guide.js?v=1797617408648"></script>
-<script src="layerpitch-lesson-previews.js?v=1797617408648"></script>
-<script src="projet-lecons.js?v=1797617408648"></script>
-<script src="projet-demo-en.js?v=1797617408648"></script>
-<script src="layerpitch-video-versions.js?v=1797617408648"></script>
-<script src="api/projects.js?v=1797617408648"></script>
-<script src="api/sfx.js?v=1797617408648"></script>
-<script src="projet-carte-audio.js?v=1797617408648"></script>
-<script src="projet-carte.js?v=1797617408648"></script>
+<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797683105722" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
+<script src="vendor/lib/supabase-js@2.119.0.js?v=1797683105722" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+<script src="layerpitch-i18n.js?v=1797683105722"></script>
+<script src="layerpitch-notify.js?v=1797683105722"></script>
+<script src="player.js?v=1797683105722"></script>
+<script src="layerpitch-review-state.js?v=1797683105722"></script>
+<script src="api/supabase-client.js?v=1797683105722"></script>
+<script src="api/auth.js?v=1797683105722"></script>
+<script src="layerpitch-people.js?v=1797683105722"></script>
+<script src="layerpitch-appearance.js?v=1797683105722"></script>
+<script src="layerpitch-font-picker.js?v=1797683105722"></script>
+<script src="layerpitch-help.js?v=1797683105722"></script>
+<script src="layerpitch-help-engine.js?v=1797683105722"></script>
+<script src="layerpitch-shell.js?v=1797683105722"></script>
+<script src="api/tracks.js?v=1797683105722"></script>
+<script src="api/packs.js?v=1797683105722"></script>
+<script src="api/albums.js?v=1797683105722"></script>
+<script src="api/studio.js?v=1797683105722"></script>
+<script src="api/adreels.js?v=1797683105722"></script>
+<script src="api/demo-client.js?v=1797683105722"></script>
+<script src="api/demo-projects.js?v=1797683105722"></script>
+<script src="layerpitch-tuto.js?v=1797683105722"></script>
+<script src="layerpitch-guide.js?v=1797683105722"></script>
+<script src="layerpitch-lesson-previews.js?v=1797683105722"></script>
+<script src="projet-lecons.js?v=1797683105722"></script>
+<script src="projet-demo-en.js?v=1797683105722"></script>
+<script src="layerpitch-video-versions.js?v=1797683105722"></script>
+<script src="api/projects.js?v=1797683105722"></script>
+<script src="api/sfx.js?v=1797683105722"></script>
+<script src="projet-carte-audio.js?v=1797683105722"></script>
+<script src="projet-carte.js?v=1797683105722"></script>
 <script>
 const shellTr = k => (window.LayerPitchShell ? window.LayerPitchShell.tr(k) : k); // libellés de la barre commune
 // projet.html — espace de travail d'un Projet (chantier profils et permissions, étape 5, 28/09 ; cadrage du 11/09 et D35-D39).
@@ -1461,9 +1460,14 @@ const actionsHtml = p => `<span id="openNotesSlot">${openNotesBtnHtml()}</span>$
 function mountBarSlot(p) {
   let slot = document.getElementById('pjBarSlot');
   if (!slot) { slot = document.createElement('div'); slot.id = 'pjBarSlot'; slot.className = 'pj-bar-slot'; }
-  slot.innerHTML = `<a class="pj-bar-back" href="projets.html?lang=${pageLang}"><span class="lp-i lp-i-arrow-left" aria-hidden="true"></span>${esc(shellTr('item_projects'))}</a><span class="pj-bar-title" title="${esc(p.title)}">${esc(p.title)}</span>${tabsHtml(`<details class="pj-more" id="pjMore"><summary class="btn-icon lg bordered" aria-label="${esc(tr('moreActions'))}" title="${esc(tr('moreActions'))}"><span class="lp-i lp-i-ellipsis" aria-hidden="true"></span></summary><div class="pj-more-pop">${actionsHtml(p)}</div></details>`)}`;
+  slot.innerHTML = `<span class="pj-bar-title" title="${esc(p.title)}">${esc(p.title)}</span>${tabsHtml(`<details class="pj-more" id="pjMore"><summary class="btn-icon lg bordered" aria-label="${esc(tr('moreActions'))}" title="${esc(tr('moreActions'))}"><span class="lp-i lp-i-ellipsis" aria-hidden="true"></span></summary><div class="pj-more-pop">${actionsHtml(p)}</div></details>`)}`;
   window.LayerPitchShell.setHeaderSlot(slot);
 }
+// Bandeaux d'information du Projet (visite, bienvenue, démo) : fermables par un ✕, la fermeture est retenue par Projet et par personne
+// sur cet ordinateur. Le bandeau de bienvenue (question « tu composes ou tu crées un jeu ? ») se ferme seulement pour la session (« Plus tard »).
+function bannerKey(kind) { return 'lp_banner_closed:' + kind + ':' + ((S.project && S.project.id) || 'demo'); }
+function bannerClosed(kind) { try { return (kind === 'welcome' ? sessionStorage : localStorage).getItem(bannerKey(kind)) === '1'; } catch (e) { return false; } }
+function bannerX(kind) { return `<button class="btn-icon sm banner-x" type="button" data-banner-close="${kind}" aria-label="${esc(tr(kind === 'welcome' ? 'bannerLater' : 'closeLabel'))}" title="${esc(tr(kind === 'welcome' ? 'bannerLater' : 'closeLabel'))}">${kind === 'welcome' ? esc(tr('bannerLater')) : '<span class="lp-i lp-i-x" aria-hidden="true"></span>'}</button>`; }
 function visitSandboxBanner() {
   let c = {}; try { c = JSON.parse(sessionStorage.getItem('lp_visit_ctx') || '{}') || {}; } catch (e) { /* stockage indisponible */ }
   const back = c.from ? './projet.html?id=' + encodeURIComponent(c.from) + '&lang=' + pageLang : './projets.html?lang=' + pageLang;
@@ -1476,10 +1480,10 @@ function render() {
   if (!visibleTabs().includes(S.tab)) S.tab = 'board'; // onglet demandé mais absent pour ce compte
   content.innerHTML = `
     ${TUTO && VISITE_LESSON ? visitSandboxBanner() : TUTO ? `<div class="tuto-banner"><span>${esc(tr('tutoBannerText'))}</span><a class="btn" href="./projets.html?lang=${pageLang}">${esc(tr('tutoQuit'))}</a></div>` : ''}
-    ${S.lot9 && !DEMO && !TUTO && (S.isGuest || params.get('visite')) ? `<div class="demo-banner" data-visit-banner><span>${esc(tr('viBannerText'))}</span><span><button class="btn primary" type="button" id="visitBannerBtn">${esc(tr(visitDone() ? 'viBannerAgain' : 'viBannerGo'))}</button> <a class="btn" href="./projet.html?tuto&lang=${pageLang}">${esc(tr('viBannerDemo'))}</a></span></div>` : ''}
-    ${DEMO ? `<div class="demo-banner"><span>${esc(tr('demoBanner'))}</span><span><button class="btn" type="button" id="demoTourBtn">${esc(tr('demoTour'))}</button> <a class="btn" id="demoTutoBtn" href="./tutoriels.html?lang=${pageLang}" target="_blank" rel="noopener">${esc(tr('demoTutorial'))}</a> <a class="btn primary" href="https://layerpitch.com/">${esc(tr('demoCta'))}</a></span></div>` : ''}
-    ${S.needsWelcome ? `<div class="demo-banner" data-guest-welcome><span><b>${esc(tr('guestWelcomeTitle'))}</b> ${esc(tr('guestWelcomeText'))}</span><span><button class="btn primary" type="button" data-guest-as="composer">${esc(tr('guestWelcomeComposer'))}</button> <button class="btn primary" type="button" data-guest-as="studio">${esc(tr('guestWelcomeStudio'))}</button></span></div>` : ''}
-    ${p.isDemo && !DEMO && !TUTO ? `<div class="demo-banner"><span>${esc(tr('demoCopyBanner'))}</span><span><button class="btn" type="button" id="demoCopyTourBtn">${esc(tr('demoTour'))}</button> <button class="btn danger" type="button" id="demoCopyRemoveBtn">${esc(tr('demoCopyRemove'))}</button></span></div>` : ''}
+    ${S.lot9 && !DEMO && !TUTO && (S.isGuest || params.get('visite')) && !bannerClosed('visit') ? `<div class="demo-banner" data-visit-banner><span>${esc(tr('viBannerText'))}</span><span><button class="btn primary" type="button" id="visitBannerBtn">${esc(tr(visitDone() ? 'viBannerAgain' : 'viBannerGo'))}</button> <a class="btn" href="./projet.html?tuto&lang=${pageLang}">${esc(tr('viBannerDemo'))}</a>${bannerX('visit')}</span></div>` : ''}
+    ${DEMO && !bannerClosed('demo') ? `<div class="demo-banner"><span>${esc(tr('demoBanner'))}</span><span><button class="btn" type="button" id="demoTourBtn">${esc(tr('demoTour'))}</button> <a class="btn" id="demoTutoBtn" href="./tutoriels.html?lang=${pageLang}" target="_blank" rel="noopener">${esc(tr('demoTutorial'))}</a> <a class="btn primary" href="https://layerpitch.com/">${esc(tr('demoCta'))}</a>${bannerX('demo')}</span></div>` : ''}
+    ${S.needsWelcome && !bannerClosed('welcome') ? `<div class="demo-banner" data-guest-welcome><span><b>${esc(tr('guestWelcomeTitle'))}</b> ${esc(tr('guestWelcomeText'))}</span><span><button class="btn primary" type="button" data-guest-as="composer">${esc(tr('guestWelcomeComposer'))}</button> <button class="btn primary" type="button" data-guest-as="studio">${esc(tr('guestWelcomeStudio'))}</button>${bannerX('welcome')}</span></div>` : ''}
+    ${p.isDemo && !DEMO && !TUTO && !bannerClosed('copy') ? `<div class="demo-banner"><span>${esc(tr('demoCopyBanner'))}</span><span><button class="btn" type="button" id="demoCopyTourBtn">${esc(tr('demoTour'))}</button> <button class="btn danger" type="button" id="demoCopyRemoveBtn">${esc(tr('demoCopyRemove'))}</button>${bannerX('copy')}</span></div>` : ''}
     <div class="top"><h1 id="pTitle"${inBar ? ' class="in-bar"' : ''}>${esc(p.title)}</h1>
       ${inBar ? '' : `<div class="bar">${actionsHtml(p)}</div>`}</div>
     ${p.description ? `<div class="desc">${esc(p.description)}</div>` : ''}
@@ -1510,6 +1514,7 @@ function render() {
   wireOpenNotesBtn();
   renderOpenNotes();
   if ($('visitBannerBtn')) $('visitBannerBtn').onclick = visitStart;
+  document.querySelectorAll('[data-banner-close]').forEach(b => { b.onclick = () => { try { (b.dataset.bannerClose === 'welcome' ? sessionStorage : localStorage).setItem(bannerKey(b.dataset.bannerClose), '1'); } catch (e) { /* stockage indisponible : se ferme quand même */ } const box = b.closest('.demo-banner'); if (box) box.remove(); }; });
   if ($('demoCopyTourBtn')) $('demoCopyTourBtn').onclick = () => TUTO_LESSONS.start('pj-tour');
   document.querySelectorAll('[data-guest-as]').forEach(b => { b.onclick = () => guestWelcomeChoose(b.dataset.guestAs === 'studio'); });
   if ($('demoCopyRemoveBtn')) $('demoCopyRemoveBtn').onclick = async () => {

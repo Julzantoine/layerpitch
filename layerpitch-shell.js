@@ -1021,7 +1021,6 @@
     bar.innerHTML = `<div class="lp-header-title lp-logo-title"><a class="lp-home-link" href="${esc(withLang(homeHref(state.ctx)))}" title="${esc(tr('item_studio.home'))}"><span class="lp-logo" role="img" aria-label="LayerPitch"></span></a><span>${esc(tr(state.header).replace(/^LayerPitch\s*—\s*/, ''))}</span></div>
       <div class="lp-header-actions">
         <span class="lp-bell-host" id="lpBellHost"></span>
-        <a class="lp-header-btn" href="${esc(withLang('tutoriels.html'))}">${CAP_ICON}<span>${esc(tr('headerTutorial'))}</span></a>
         <div class="lp-header-menu">
           <button type="button" class="lp-header-btn" id="lpGear" aria-haspopup="true" aria-expanded="false" title="${esc(tr('headerSettings'))}" aria-label="${esc(tr('headerSettings'))}">${GEAR_ICON}</button>
           <div class="lp-header-pop" id="lpGearPop" hidden>

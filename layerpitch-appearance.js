@@ -90,9 +90,9 @@
     const dark = getTheme() === 'dark';
     html.setAttribute('data-theme', dark ? 'dark' : 'light');
     // La couleur perso ne veut dire quelque chose qu'en Jour : en style inline elle l'emporterait sur le thème Nuit.
-    const bg = over ? over.bg : read(KEYS.bg);
+    const bg = over ? over.bg : null; // couleur de fond locale retirée du panneau (19/12, retour Alexandre) : les anciens réglages restent stockés mais ne s'appliquent plus
     if (!dark && bg) html.style.setProperty('--backstage-bg', bg); else html.style.removeProperty('--backstage-bg');
-    const img = over ? over.image : read(KEYS.image);
+    const img = over ? over.image : null;
     layer.style.backgroundImage = img ? `url(${img})` : 'none';
     html.classList.toggle('lp-has-bg-image', !!img); // les pages s'en servent pour garder les textes lisibles par-dessus (voile)
     const op = parseInt(over ? String(over.opacity == null ? 8 : over.opacity) : (read(KEYS.opacity) || '8'), 10);
@@ -163,36 +163,13 @@
   function mountPanel(host) {
     if (!host) return;
     function draw(errKey) {
-      const dark = getTheme() === 'dark', hasImg = !!read(KEYS.image), hasBg = !!read(KEYS.bg);
+      const dark = getTheme() === 'dark';
       host.innerHTML = `<div class="lp-ap">
         <label class="lp-ap-label">${esc(tr('appearanceTheme'))}</label>
         <div class="lp-ap-row"><button type="button" data-theme="light" class="${dark ? '' : 'on'}"><span class="lp-i lp-i-sun" aria-hidden="true"></span> ${esc(tr('appearanceLight'))}</button><button type="button" data-theme="dark" class="${dark ? 'on' : ''}"><span class="lp-i lp-i-moon" aria-hidden="true"></span> ${esc(tr('appearanceDark'))}</button></div>
-        <label class="lp-ap-label">${esc(tr('appearanceBgColor'))}</label>
-        <div class="lp-ap-row" style="align-items:center;"><input type="color" id="lpApBg" value="${esc(read(KEYS.bg) || defaultBg())}" ${dark ? 'disabled' : ''}>${hasBg ? `<button type="button" id="lpApBgReset">${esc(tr('appearanceBgReset'))}</button>` : ''}</div>
-        <div class="lp-ap-hint">${esc(tr(dark ? 'appearanceBgHintDark' : 'appearanceBgHint'))}</div>
-        <label class="lp-ap-label">${esc(tr('appearanceImage'))}</label>
-        <div class="lp-ap-row"><button type="button" id="lpApPick">${esc(tr('appearanceImagePick'))}</button>${hasImg ? `<button type="button" id="lpApClear">${esc(tr('appearanceImageClear'))}</button>` : ''}</div>
-        <input type="file" id="lpApFile" accept="image/*" hidden>
-        ${hasImg ? `<label class="lp-ap-label">${esc(tr('appearanceOpacity'))}</label><input type="range" id="lpApOp" min="0" max="100" step="1" value="${esc(read(KEYS.opacity) || '8')}">
-          <label style="display:flex;align-items:center;gap:8px;margin-top:8px;"><input type="checkbox" id="lpApFixed" ${read(KEYS.fixed) === '0' ? '' : 'checked'}> ${esc(tr('appearanceImageFixed'))}</label>` : ''}
         ${errKey ? `<div class="lp-ap-err">${esc(tr(errKey))}</div>` : ''}
         <div class="lp-ap-hint">${esc(tr('appearanceHint'))}</div></div>`;
       host.querySelectorAll('[data-theme]').forEach(b => { b.onclick = () => setTheme(b.dataset.theme); });
-      const bg = host.querySelector('#lpApBg');
-      // Pendant le choix : appliqué en direct sans redessiner le panneau (sinon le sélecteur de couleur se fermerait).
-      bg.oninput = () => { write(KEYS.bg, bg.value); apply(); };
-      // Le bouton « Couleur par défaut » n'apparaît qu'une fois une couleur choisie : on redessine au premier choix (à la fermeture du sélecteur).
-      bg.onchange = () => { if (!host.querySelector('#lpApBgReset')) changed(); };
-      const bgReset = host.querySelector('#lpApBgReset');
-      if (bgReset) bgReset.onclick = () => { drop(KEYS.bg); changed(); };
-      host.querySelector('#lpApPick').onclick = () => host.querySelector('#lpApFile').click();
-      host.querySelector('#lpApFile').onchange = async e => { const f = e.target.files[0]; if (f) { const err = await saveImage(f); draw(err); } };
-      const clear = host.querySelector('#lpApClear');
-      if (clear) clear.onclick = () => { drop(KEYS.image); changed(); };
-      const op = host.querySelector('#lpApOp');
-      if (op) op.oninput = () => { write(KEYS.opacity, op.value); apply(); };
-      const fx = host.querySelector('#lpApFixed');
-      if (fx) fx.onchange = () => { write(KEYS.fixed, fx.checked ? '1' : '0'); apply(); };
     }
     draw();
     // Un autre panneau de la même page (ou l'autre onglet) a changé le réglage : on se redessine.
