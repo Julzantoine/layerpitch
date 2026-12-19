@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="pageTitle">LayerPitch — Projet</title>
-<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797686543387">
-<link rel="stylesheet" href="layerpitch-guide.css?v=1797686543387">
-<link rel="stylesheet" href="player.css?v=1797686543387">
-<link rel="stylesheet" href="layerpitch-buttons.css?v=1797686543387">
-<link rel="stylesheet" href="layerpitch-icons.css?v=1797686543387">
+<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797686825498">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1797686825498">
+<link rel="stylesheet" href="player.css?v=1797686825498">
+<link rel="stylesheet" href="layerpitch-buttons.css?v=1797686825498">
+<link rel="stylesheet" href="layerpitch-icons.css?v=1797686825498">
 <style>
   :root {
     --bg: #f5f6f8; --bg-card: #ffffff; --border: #e2e2e6;
@@ -298,6 +298,9 @@
   .grid.grid-wide { grid-template-columns: minmax(0, 1fr); max-width: 880px; }
   .grid.grid-wide .item { padding: 16px; gap: 10px; }
   .item.retired { opacity: 0.65; border-style: dashed; }
+  .item.is-fixed { position: relative; }
+  .item .fixed-badge, .mood-grid .item > .fixed-badge { position: absolute; top: 10px; right: 10px; margin: 0; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; box-shadow: 0 1px 4px rgba(0,0,0,.25); z-index: 2; pointer-events: none; }
+  .fixed-badge .lp-i { width: 14px; height: 14px; }
   .item { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .item.pitch { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
   .item-kind { font-family: var(--font-mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dimmer); }
@@ -426,44 +429,44 @@ body.lp-ui-simple [data-adv] { display: none !important; }
 .lp-adv-hint { margin: 12px 0 4px; font-size: 11px; opacity: .75; }
 .lp-adv-hint .lp-adv-show { background: none; border: 0; padding: 0; margin-left: 4px; font: inherit; color: #2f80c0; cursor: pointer; text-decoration: underline; }
 </style>
-<link rel="stylesheet" href="layerpitch-logo.css?v=1797686543387">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1797686825498">
 </head>
 <body>
 <div class="page">
   <div id="content"></div>
 </div>
-<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797686543387" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="vendor/lib/supabase-js@2.119.0.js?v=1797686543387" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script src="layerpitch-i18n.js?v=1797686543387"></script>
-<script src="layerpitch-version-check.js?v=1797686543387"></script>
-<script src="layerpitch-notify.js?v=1797686543387"></script>
-<script src="player.js?v=1797686543387"></script>
-<script src="layerpitch-review-state.js?v=1797686543387"></script>
-<script src="api/supabase-client.js?v=1797686543387"></script>
-<script src="api/auth.js?v=1797686543387"></script>
-<script src="layerpitch-people.js?v=1797686543387"></script>
-<script src="layerpitch-appearance.js?v=1797686543387"></script>
-<script src="layerpitch-font-picker.js?v=1797686543387"></script>
-<script src="layerpitch-help.js?v=1797686543387"></script>
-<script src="layerpitch-help-engine.js?v=1797686543387"></script>
-<script src="layerpitch-shell.js?v=1797686543387"></script>
-<script src="api/tracks.js?v=1797686543387"></script>
-<script src="api/packs.js?v=1797686543387"></script>
-<script src="api/albums.js?v=1797686543387"></script>
-<script src="api/studio.js?v=1797686543387"></script>
-<script src="api/adreels.js?v=1797686543387"></script>
-<script src="api/demo-client.js?v=1797686543387"></script>
-<script src="api/demo-projects.js?v=1797686543387"></script>
-<script src="layerpitch-tuto.js?v=1797686543387"></script>
-<script src="layerpitch-guide.js?v=1797686543387"></script>
-<script src="layerpitch-lesson-previews.js?v=1797686543387"></script>
-<script src="projet-lecons.js?v=1797686543387"></script>
-<script src="projet-demo-en.js?v=1797686543387"></script>
-<script src="layerpitch-video-versions.js?v=1797686543387"></script>
-<script src="api/projects.js?v=1797686543387"></script>
-<script src="api/sfx.js?v=1797686543387"></script>
-<script src="projet-carte-audio.js?v=1797686543387"></script>
-<script src="projet-carte.js?v=1797686543387"></script>
+<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797686825498" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
+<script src="vendor/lib/supabase-js@2.119.0.js?v=1797686825498" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+<script src="layerpitch-i18n.js?v=1797686825498"></script>
+<script src="layerpitch-version-check.js?v=1797686825498"></script>
+<script src="layerpitch-notify.js?v=1797686825498"></script>
+<script src="player.js?v=1797686825498"></script>
+<script src="layerpitch-review-state.js?v=1797686825498"></script>
+<script src="api/supabase-client.js?v=1797686825498"></script>
+<script src="api/auth.js?v=1797686825498"></script>
+<script src="layerpitch-people.js?v=1797686825498"></script>
+<script src="layerpitch-appearance.js?v=1797686825498"></script>
+<script src="layerpitch-font-picker.js?v=1797686825498"></script>
+<script src="layerpitch-help.js?v=1797686825498"></script>
+<script src="layerpitch-help-engine.js?v=1797686825498"></script>
+<script src="layerpitch-shell.js?v=1797686825498"></script>
+<script src="api/tracks.js?v=1797686825498"></script>
+<script src="api/packs.js?v=1797686825498"></script>
+<script src="api/albums.js?v=1797686825498"></script>
+<script src="api/studio.js?v=1797686825498"></script>
+<script src="api/adreels.js?v=1797686825498"></script>
+<script src="api/demo-client.js?v=1797686825498"></script>
+<script src="api/demo-projects.js?v=1797686825498"></script>
+<script src="layerpitch-tuto.js?v=1797686825498"></script>
+<script src="layerpitch-guide.js?v=1797686825498"></script>
+<script src="layerpitch-lesson-previews.js?v=1797686825498"></script>
+<script src="projet-lecons.js?v=1797686825498"></script>
+<script src="projet-demo-en.js?v=1797686825498"></script>
+<script src="layerpitch-video-versions.js?v=1797686825498"></script>
+<script src="api/projects.js?v=1797686825498"></script>
+<script src="api/sfx.js?v=1797686825498"></script>
+<script src="projet-carte-audio.js?v=1797686825498"></script>
+<script src="projet-carte.js?v=1797686825498"></script>
 <script>
 const shellTr = k => (window.LayerPitchShell ? window.LayerPitchShell.tr(k) : k); // libellés de la barre commune
 // projet.html — espace de travail d'un Projet (chantier profils et permissions, étape 5, 28/09 ; cadrage du 11/09 et D35-D39).
@@ -546,6 +549,7 @@ if (TUTO) window.LayerPitchTutoLessons = TUTO_LESSONS;
 // S.sections = { sections: [{ id, parentId, title, position }], links: [{ sectionId, assetId }] }, ou null tant que le feu vert
 // 'project_sections' est fermé (ou en démonstration) : alors rien n'apparaît. S.sel = 'all' | 'none' | identifiant de section.
 const SECTION_TABS = ['board', 'images', 'videos', 'music', 'sfx']; // sur « Moodboard », la section choisie = son propre Moodboard
+S.fixed = []; // « Fixer en haut » (19/12) : [{ sectionId|null, assetId, fixedAt }]
 S.secPins = []; S.selMode = false; S.selected = new Set(); S.chan = null; S.chanState = []; S.secMsgs = []; S.secMore = false; // S.chan = canal du tchat : null = général, sinon une section
 S.sections = null; S.sel = 'all'; S.secEdit = null; S.secLocked = false;
 // Filtres (colonne de gauche, façon boutique, 19/11) : plusieurs étiquettes cochées élargissent (« l'une ou l'autre », réglable en
@@ -1147,6 +1151,7 @@ async function load() {
   document.title = SOLO_MAP ? tr('map_title') + ' · ' + S.project.title : tr('pageTitleProject', { title: S.project.title });
   const [c, composer] = await Promise.all([PJ.content(projectId), LayerPitchAuth.getMyComposerId()]);
   S.content = c.data || { assets: [], moodboard: [], packs: [], albums: [] };
+  await loadFixed();
   S.myComposerId = composer.composerId || null;
   if (!DEMO && !TUTO) { try { S.platformAdmin = (await window.LayerPitchSupabaseClient.getClient().rpc('is_admin')).data === true; } catch (e) { S.platformAdmin = false; } }
   S.lot7 = (!DEMO && !TUTO) || VISITE_LESSON; // ouvert à tous le 18/12 (lots 7 et 7 bis, barre du haut, Moodboard)
@@ -1270,7 +1275,11 @@ S.myAssets = null;
 async function loadMyAssets() { if (!PJ.myAssetIds) return; const r = await PJ.myAssetIds(projectId); S.myAssets = r.error || !Array.isArray(r.data) ? null : new Set(r.data); }
 async function loadUsage() { S.usage = {}; if (!S.lot7 || !PJ.assetsUsage) return; const r = await PJ.assetsUsage(projectId); if (!r.error && r.data) S.usage = r.data; }
 const isMineAsset = a => !S.myAssets || S.myAssets.has(a.id);
-async function reloadContent() { const c = await PJ.content(projectId); if (!c.error) S.content = c.data; await loadMyAssets(); await loadUsage(); await loadSections(); if ($('secNav')) renderSecNav(); }
+// « Fixer en haut » (19/12, retour d'Alexandre) : cartes gardées en tête d'un Moodboard (général : sectionId null), pour tout le Projet, six au plus.
+async function loadFixed() { const r = PJ.boardFixed ? await PJ.boardFixed(projectId) : null; S.fixed = r && !r.error && Array.isArray(r.data) ? r.data : []; }
+const fixedIds = sec => S.fixed.filter(k => (k.sectionId || null) === (sec || null)).map(k => k.assetId);
+function fixedFirst(list, sec) { const ids = fixedIds(sec); if (!ids.length) return list; return ids.map(id => list.find(a => a.id === id)).filter(Boolean).concat(list.filter(a => !ids.includes(a.id))); }
+async function reloadContent() { const c = await PJ.content(projectId); if (!c.error) S.content = c.data; await loadFixed(); await loadMyAssets(); await loadUsage(); await loadSections(); if ($('secNav')) renderSecNav(); }
 function joinChannel() {
   if (S.channel) return;
   try {
@@ -2456,7 +2465,7 @@ async function renderBoard(panel) {
   // Moodboard d'une section : ses propres épingles (ordre, ★), sur les mêmes objets de la réserve.
   const allPins = sec ? sectionPinned(sec).map(k => { const a = assetById(k.assetId); return a ? Object.assign({}, a, { starred: k.starred }) : null; }).filter(Boolean)
     : (S.content.moodboard || []).map(assetById).filter(Boolean);
-  const pins = sortAssets(allPins.filter(a => (lvlOn() || inSelection(a)) && inKinds(a) && matchesBar(a))); // filtres et tri de la barre
+  const pins = fixedFirst(sortAssets(allPins.filter(a => (lvlOn() || inSelection(a)) && inKinds(a) && matchesBar(a))), sec); // filtres et tri de la barre ; les cartes fixées restent en tête
   const lot7 = S.lot7, manual = !S.lot7 || !S.sections || S.fSort === 'manual';
   const unpinned = sec ? (S.content.assets || []).filter(a => !sectionPinned(sec).some(k => k.assetId === a.id)) : (S.content.assets || []).filter(a => !a.pinned);
   const shared = S.content.packs || [];
@@ -2743,7 +2752,8 @@ function wireDescBox(el) {
 }
 async function assetCard(a, pins) {
   const el = document.createElement('div');
-  el.className = 'item' + (a.starred ? ' pitch' : '') + (a.retiredAt ? ' retired' : '');
+  const fixedHere = fixedIds(boardSection()).includes(a.id);
+  el.className = 'item' + (a.starred ? ' pitch' : '') + (a.retiredAt ? ' retired' : '') + (fixedHere ? ' is-fixed' : '');
   let media = '';
   if (a.kind === 'image') { const u = await fileUrl(a.fileId); media = u ? `<img src="${esc(u)}" alt="">` : ''; }
   if (a.kind === 'audio') { const u = await fileUrl(a.fileId); media = u ? `<audio controls preload="none" src="${esc(u)}"></audio>` : ''; }
@@ -2766,7 +2776,8 @@ async function assetCard(a, pins) {
   const topVisual = coverSrc ? `<div class="item-visual"><img src="${esc(coverSrc)}" alt=""></div>`
     : visual ? `<div class="item-visual">${media}</div>`
     : canCover ? `<div class="item-visual item-ph${S.lot7 ? ' ph-neutral' : ''}" aria-hidden="false">${S.lot7 ? `<span class="ph-type" title="${esc(assetKindLabel(a))}"><span class="lp-i lp-i-${a.kind === 'link' && isMusicLink(a) ? 'music-online' : PH_TYPE_ICON[a.kind] || 'file-text'}" aria-hidden="true"></span></span>` : ''}${S.lot7 ? `<span class="ph-avatar" title="${esc(nameOf(a.authorName))}">${av(a.authorName, a.authorKind)}</span>` : `<span aria-hidden="true">${MOOD_ICONS[cat]}</span>`}<button class="ph-add" type="button" data-act="cover">${esc(tr('coverAdd'))}</button></div>` : '';
-  el.innerHTML = `${topVisual}${a.starred ? `<div class="item-kind">★ ${esc(tr('inPitch'))}</div>` : ''}
+  const fixedBadge = fixedHere ? `<span class="fixed-badge" title="${esc(tr('fixedBadge'))}" aria-label="${esc(tr('fixedBadge'))}"><span class="lp-i lp-i-pin" aria-hidden="true"></span></span>` : '';
+  el.innerHTML = `${fixedBadge}${topVisual}${a.starred ? `<div class="item-kind">★ ${esc(tr('inPitch'))}</div>` : ''}
     <div class="item-title item-title-row" title="${esc(assetKindLabel(a))}">${cardKindIcon(a, cat)}<span class="item-title-text">${esc(assetTitle(a))}</span></div>
     ${previewMetaHtml(a)}
     ${visual ? '' : media}
@@ -2785,6 +2796,7 @@ async function assetCard(a, pins) {
           ${a.kind === 'sfx' && a.sfxId && !a.retiredAt ? `<button type="button" role="menuitem" data-act="sfxdl">${esc(tr('mb_sfxDownload'))}</button>` : a.fileId && !a.retiredAt ? `<button type="button" role="menuitem" data-act="filedl">${esc(tr('mb_sfxDownload'))}</button>` : ''}
           ${S.sections ? `<button type="button" role="menuitem" data-secassign="${esc(a.id)}">${esc(trf('secAssign'))}${assetSectionIds(a.id).length ? ' (' + assetSectionIds(a.id).length + ')' : ''}</button>` : ''}
           ${S.sections && S.sections.sections.length ? `<button type="button" role="menuitem" data-act="moodcopy">${esc(tr('moodCopy'))}</button>` : ''}
+          ${PJ.setBoardFixed ? `<button type="button" role="menuitem" data-act="fix">${esc(tr(fixedHere ? 'unfixTop' : 'fixTop'))}</button>` : ''}
           <button type="button" role="menuitem" data-act="unpin">${esc(tr('unpinKeepInProject'))}</button>
           <hr>
           <button type="button" role="menuitem" class="danger" data-act="del">${esc(tr('deleteFromProject'))}</button>
@@ -2806,6 +2818,7 @@ async function assetCard(a, pins) {
   act('star').onclick = async () => after(sec ? await PJ.starSectionPin(sec, a.id, !a.starred) : await PJ.star(a.id, !a.starred));
   if (act('sfxdl')) act('sfxdl').onclick = () => downloadSfx(a.sfxId);
   if (act('filedl')) act('filedl').onclick = () => downloadAssetFile(a);
+  if (act('fix')) act('fix').onclick = async () => after(await PJ.setBoardFixed(projectId, sec, a.id, !fixedHere));
   act('unpin').onclick = async () => after(sec ? await PJ.pinInSection(sec, a.id, false) : await PJ.pin(a.id, false));
   if (act('moodcopy')) act('moodcopy').onclick = () => openMoodboardsDialog(a.id);
   act('del').onclick = () => deleteAsset(a);

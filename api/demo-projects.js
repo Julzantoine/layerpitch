@@ -117,6 +117,7 @@
     const moodboard = [];              // identifiants épinglés au Moodboard général (ordre)
     const sections = SEED.sections.map((title, i) => ({ id: nid('s'), parentId: null, title, position: i, mapId: null }));
     let links = [];                    // { sectionId, assetId }
+    let fixedList = [];                // « Fixer en haut » : { sectionId|null, assetId, fixedAt }
     let secPins = [];                  // { sectionId, assetId, position, starred }
     const annotations = [];
     // Musique du Projet : un pack déjà partagé par un autre compositeur ; le pack du compositeur fictif (api/demo-client.js) se partage en leçon.
@@ -238,6 +239,13 @@
       preview: async aid => { const a = asset(aid); if (!a || !a.url) return ok({ preview: { failed: true } }); a.preview = previewFromUrl(a.url); return ok({ preview: a.preview }); },
       pin: async (aid, pinned) => { const j = moodboard.indexOf(aid); if (pinned && j < 0) moodboard.push(aid); if (!pinned && j >= 0) moodboard.splice(j, 1); return ok(null); },
       star: async (aid, starred) => { const a = asset(aid); if (a) a.starred = !!starred; return ok(null); },
+      boardFixed: async () => ok(fixedList.slice()),
+      setBoardFixed: async (id, sid, aid, fixed) => {
+        const has = fixedList.findIndex(k => (k.sectionId || null) === (sid || null) && k.assetId === aid);
+        if (fixed && has < 0) { if (fixedList.filter(k => (k.sectionId || null) === (sid || null)).length >= 6) return { data: null, error: 'Six cartes fixées au plus : détache-en une d\'abord' }; fixedList.push({ sectionId: sid || null, assetId: aid, fixedAt: now() }); }
+        if (!fixed && has >= 0) fixedList.splice(has, 1);
+        return ok(null);
+      },
       reorderMoodboard: async (id, ids) => { moodboard.splice(0, moodboard.length, ...ids.filter(x => asset(x))); return ok(null); },
       setAutoSnapshot: async () => ok(null),
       snapshot: async (id, label) => { snapshots.unshift({ id: nid('v'), label: label || '', createdAt: now(), auto: false, assetIds: moodboard.slice() }); return ok(null); },

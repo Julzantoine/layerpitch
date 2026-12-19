@@ -20,5 +20,17 @@ check('Apparence : contraste renforcé (classe lp-contrast, mémorisé), bouton 
 check('Apparence : dans le menu de la roue sur les pages à barre du haut, dans la colonne sinon', /id="lpGearAp"/.test(shell) && /window\.LayerPitchAppearance && !state\.header\) html \+= `<button type="button" class="lp-ap-btn"/.test(shell));
 check('menu de la roue : plus de Boutique ni de Mes Adaptive OST', !/syncGearMenu|lpGearExtra/.test(shell));
 check('menus déroulants du Projet : un clic ailleurs ou Échap les referme', /function closeDropdowns/.test(pj) && /details\.fb-dd\[open\], details\.pj-more\[open\]/.test(pj));
+// « Fixer en haut » (19/12)
+check('Fixer en haut : entrée du menu de la carte, punaise, rechargement des cartes fixées', /data-act="fix"/.test(pj) && /fixed-badge/.test(pj) && /async function loadFixed/.test(pj) && /await loadFixed\(\);\n  S\.myComposerId/.test(pj) && /fixedFirst\(sortAssets/.test(pj));
+check('Fixer en haut : textes FR et EN, trace dans l\'activité', /fixTop: "Fixer en haut"/.test(i18n) && /fixTop: "Pin to top"/.test(i18n) && /act_asset_fixed:/.test(i18n));
+{
+  const src = pj.match(/const fixedIds = [^\n]*\nfunction fixedFirst[^\n]*\n/)[0];
+  const S = { fixed: [{ sectionId: null, assetId: 'c' }, { sectionId: 's1', assetId: 'x' }, { sectionId: null, assetId: 'a' }] };
+  const { fixedFirst } = new Function('S', src + 'return { fixedFirst };')(S);
+  const list = ['a', 'b', 'c', 'd'].map(id => ({ id }));
+  check('les cartes fixées passent en tête dans l\'ordre de fixation, les autres gardent leur ordre', fixedFirst(list, null).map(x => x.id).join('') === 'cabd');
+  check('un autre Moodboard (dossier) a ses propres cartes fixées', fixedFirst([{ id: 'x' }, { id: 'y' }], 's1').map(x => x.id).join('') === 'xy' && fixedFirst(list, 's2').map(x => x.id).join('') === 'abcd');
+  check('une carte fixée absente de la liste (filtrée) est ignorée', fixedFirst(list.filter(x => x.id !== 'c'), null).map(x => x.id).join('') === 'abd');
+}
 if (failures) { console.log(failures + ' échec(s)'); process.exit(1); }
 console.log('Tout est bon.');

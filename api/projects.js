@@ -144,6 +144,9 @@
     preview: assetId => invoke('link-preview', { assetId }),
     pin: (assetId, pinned) => rpc('pin_project_asset', { p_asset_id: assetId, p_pinned: !!pinned }),
     star: (assetId, starred) => rpc('star_project_asset', { p_asset_id: assetId, p_starred: !!starred }),
+    // « Fixer en haut » (19/12) : cartes restant en tête d'un Moodboard (sectionId null = général), six au plus ; ouvert à tout membre.
+    boardFixed: id => rpc('list_board_fixed', { p_project_id: id }),
+    setBoardFixed: (id, sectionId, assetId, fixed) => rpc('set_board_fixed', { p_project_id: id, p_section_id: sectionId || null, p_asset_id: assetId, p_fixed: !!fixed }),
     reorderMoodboard: (id, assetIds) => rpc('reorder_moodboard', { p_project_id: id, p_asset_ids: assetIds }),
     // Sauvegarde auto du Moodboard (étape 4) : 'off' | 'daily' | 'weekly' (administrateur du Projet).
     setAutoSnapshot: (id, mode) => rpc('set_project_auto_snapshot', { p_project_id: id, p_mode: mode }),
