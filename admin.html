@@ -347,8 +347,8 @@
         <section data-section="flags" hidden>
           <div class="card" id="panelFeatureFlags">
             <h2>Feux verts</h2>
-            <p class="subtitle" style="margin:0 0 10px;font-size:12px;">Une fonction « admin seulement » n'est visible que par les admins. « Ouvrir à tous » la rend visible à tous les comptes tout de suite ; « Refermer » la réserve de nouveau aux admins. Chaque changement demande confirmation.</p>
-            <div class="row"><input type="text" id="featureFlagsSearch" placeholder="Rechercher un feu vert…" style="flex:1;min-width:180px;"><span class="subtitle" id="featureFlagsCount" style="margin:0;font-size:12px;"></span></div>
+            <p class="subtitle" style="margin:0 0 10px;font-size:12px;">Une fonction « admin seulement » n'est visible que par les admins. « Ouvrir à tous » la rend visible à tous les comptes tout de suite ; « Refermer » la réserve de nouveau aux admins. Chaque changement demande confirmation. Sous chaque feu vert : les notes du doc (où l'essayer, quoi vérifier, état des migrations).</p>
+            <div class="row"><input type="text" id="featureFlagsSearch" placeholder="Rechercher un feu vert ou un mot des notes…" style="flex:1;min-width:180px;"><span class="subtitle" id="featureFlagsCount" style="margin:0;font-size:12px;"></span></div>
             <div id="featureFlagsList" class="list-scroll" style="margin-top:8px;">Chargement…</div>
           </div>
         </section>
@@ -583,33 +583,57 @@ document.getElementById('btnInviteTester').addEventListener('click', async () =>
 
 // Feux verts : table feature_flags (lisible par tous), changement par set_feature_released (vérifie is_admin côté base).
 // Ouvrir un feu vert l'ouvre à TOUS les comptes : confirmation avant chaque changement.
-let featureFlagRows = [];
+let featureFlagRows = [], featureNoteRows = [];
+// Notes (table feature_notes, admin seulement, importée du doc feux-verts-admin.md) : texte simple, gras et code seulement.
+function noteMarkdown(src) {
+  const inline = (t) => escapeHtml(t).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  const out = []; let list = false;
+  for (const line of String(src || '').split('\n')) {
+    const li = line.match(/^\s*[-*] (.*)$/);
+    if (li) { if (!list) { out.push('<ul style="margin:4px 0 4px 18px;padding:0;">'); list = true; } out.push('<li>' + inline(li[1]) + '</li>'); continue; }
+    if (list) { out.push('</ul>'); list = false; }
+    if (line.trim()) out.push('<p style="margin:4px 0;">' + inline(line) + '</p>');
+  }
+  if (list) out.push('</ul>');
+  return out.join('');
+}
+function featureNoteHtml(n, open) {
+  return `<details${open ? ' open' : ''} style="margin-top:6px;"><summary style="cursor:pointer;font-size:12px;">${escapeHtml(n.title)}</summary><div style="font-size:12px;color:var(--text-dim);padding:4px 0 4px 10px;max-width:880px;">${noteMarkdown(n.body)}</div></details>`;
+}
 async function loadFeatureFlagsPanel() {
   const listEl = document.getElementById('featureFlagsList');
   if (!listEl) return;
-  const { data, error } = await window.LayerPitchSupabaseClient.getClient().from('feature_flags').select('key, released, released_at, description').order('key');
+  const client = window.LayerPitchSupabaseClient.getClient();
+  const { data, error } = await client.from('feature_flags').select('key, released, released_at, description').order('key');
   if (error) { listEl.textContent = 'Erreur : ' + error.message; return; }
   featureFlagRows = data || [];
+  const notes = await client.from('feature_notes').select('slug, title, flag_keys, body, sort').order('sort');
+  featureNoteRows = notes.error ? [] : (notes.data || []); // migration pas encore appliquée : le panneau marche comme avant
   renderFeatureFlagsPanel();
 }
 function renderFeatureFlagsPanel() {
   const listEl = document.getElementById('featureFlagsList'), countEl = document.getElementById('featureFlagsCount');
   if (!listEl) return;
   const filter = ((document.getElementById('featureFlagsSearch') || {}).value || '').trim().toLowerCase();
+  const noteHit = (n) => !filter || (n.title + ' ' + n.body + ' ' + (n.flag_keys || []).join(' ')).toLowerCase().includes(filter);
+  const notesOf = (key) => featureNoteRows.filter(n => (n.flag_keys || []).includes(key));
   const rows = featureFlagRows
-    .filter(r => !filter || r.key.toLowerCase().includes(filter) || (r.description || '').toLowerCase().includes(filter))
+    .filter(r => !filter || r.key.toLowerCase().includes(filter) || (r.description || '').toLowerCase().includes(filter) || notesOf(r.key).some(noteHit))
     .sort((a, b) => (a.released === b.released ? a.key.localeCompare(b.key) : (a.released ? 1 : -1))); // fermés d'abord
   const closed = featureFlagRows.filter(r => !r.released).length;
   if (countEl) countEl.textContent = closed + ' fermé' + (closed > 1 ? 's' : '') + ' (admin seulement) sur ' + featureFlagRows.length;
-  if (!rows.length) { listEl.textContent = 'Aucun feu vert ne correspond.'; return; }
+  const loose = featureNoteRows.filter(n => !(n.flag_keys || []).length && noteHit(n));
+  const looseHtml = loose.length ? `<div style="border-top:1px solid var(--border);padding-top:10px;margin-top:6px;"><div style="color:var(--text);">Notes sans feu vert en base <span class="subtitle" style="font-size:12px;">(${loose.length} : admin seulement par condition dans le code, historique, guides de test)</span></div>${loose.map(n => featureNoteHtml(n, false)).join('')}</div>` : '';
+  if (!rows.length && !loose.length) { listEl.textContent = 'Aucun feu vert ne correspond.'; return; }
   listEl.innerHTML = rows.map(r => `
     <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-top:1px solid var(--border);">
       <div style="flex:1;min-width:0;">
         <div style="color:var(--text);"><code>${escapeHtml(r.key)}</code> <span class="badge ${r.released ? 'open' : 'closed'}">${r.released ? 'ouvert à tous' : 'admin seulement'}</span></div>
         <div style="font-size:12px;color:var(--text-dimmer);margin-top:2px;">${escapeHtml(r.description || '')}</div>
+        ${notesOf(r.key).filter(noteHit).map(n => featureNoteHtml(n, !!filter && !r.key.toLowerCase().includes(filter))).join('')}
       </div>
       <button type="button" class="${r.released ? 'secondary' : ''}" data-flag-key="${escapeAttr(r.key)}" data-flag-open="${r.released ? '0' : '1'}" style="padding:5px 10px;">${r.released ? 'Refermer' : 'Ouvrir à tous'}</button>
-    </div>`).join('');
+    </div>`).join('') + looseHtml;
 }
 async function toggleFeatureFlag(key, open) {
   const msg = open
@@ -942,11 +966,15 @@ async function showAccountView(profileId) {
     <p class="hint">Compte créé le ${escapeHtml(d(view.createdAt))} · dernière connexion : ${escapeHtml(d(view.lastSignInAt))}${view.suspended ? ' · <strong>suspendu</strong>' : ''}. La version de la page qu'il a chargée n'est pas enregistrée : s'il voit une ancienne interface, c'est un cache à recharger (menu de la roue, « Recharger »).</p>
     <p>${plans.map(escapeHtml).join('<br>')}${view.betaFullAccess ? '<br>Interrupteur bêta : tout le monde est traité comme Pro (compositeur) / AA (studio).' : ''}</p>
     <h4 class="lp-h">Feux verts : ${hidden.length} fermé${hidden.length > 1 ? 's' : ''} pour ce compte, ${shown.length} ouvert${shown.length > 1 ? 's' : ''}</h4>
-    ${hidden.length ? '<p>Il ne voit pas : ' + hidden.map(f => '<code>' + escapeHtml(f.key) + '</code>').join(', ') + '</p>' : '<p>Tout est ouvert pour lui.</p>'}
+    ${hidden.length ? '<p>Il ne voit pas : ' + hidden.map(f => '<a href="#" data-goto-flag="' + escapeAttr(f.key) + '" title="Voir ses notes"><code>' + escapeHtml(f.key) + '</code></a>').join(', ') + '</p>' : '<p>Tout est ouvert pour lui.</p>'}
     <details><summary>Feux verts ouverts (${shown.length})</summary><p>${shown.map(f => '<code>' + escapeHtml(f.key) + '</code>').join(', ')}</p></details>
     <h4 class="lp-h">Fonctions de son palier</h4>
     <div class="scroll-list"><table><thead><tr><th>Fonction</th><th>Description</th><th>Accordée</th><th>Pourquoi pas</th></tr></thead><tbody>${feats.map(row).join('')}</tbody></table></div>`;
   box.querySelector('#accountViewClose').onclick = () => { box.hidden = true; };
+  box.querySelectorAll('[data-goto-flag]').forEach(a => a.addEventListener('click', (e) => {
+    e.preventDefault(); showAdminSection('flags');
+    document.getElementById('featureFlagsSearch').value = a.dataset.gotoFlag; renderFeatureFlagsPanel();
+  }));
   box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
