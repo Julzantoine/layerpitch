@@ -4408,7 +4408,10 @@ async function renderTasks(panel) {
   $('taskAddBtn').onclick = add;
   $('taskNew').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); add(); } };
   $('taskMoreBtn').onclick = () => openTaskDialog(null, { title: $('taskNew').value.trim() });
-  if ($('taskSec')) $('taskSec').onchange = e => { setFilterTo(e.target.value); renderPanel(); };
+  if ($('taskSec')) $('taskSec').onchange = e => { // niveaux ouverts à tous : le niveau commun (S.boardSec) est relu à chaque affichage, c'est lui qu'il faut changer
+    if (lvlOn()) S.boardSec = e.target.value === 'all' ? null : e.target.value; else setFilterTo(e.target.value);
+    renderPanel();
+  };
   $('taskMine').onchange = e => { S.taskMine = e.target.checked; renderPanel(); };
   if ($('taskDoneToggle')) $('taskDoneToggle').onclick = () => { S.taskShowDone = !S.taskShowDone; renderPanel(); };
   panel.querySelectorAll('[data-task]').forEach(row => {
