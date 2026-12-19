@@ -81,6 +81,11 @@ Deno.serve(async (req) => {
         ? await callerClient.rpc('can_hear_sfx_by_review', { p_sfx_id: id, ...args })
         : await callerClient.rpc('can_hear_track_by_review', { p_track_id: id, ...args }));
     }
+    // Téléchargement d'un morceau d'un Projet (19/12, migration 20261219120000) : membre d'un Projet où le compositeur a autorisé l'équipe
+    // à télécharger ce morceau. Télécharger suppose d'écouter : les liens signés valent aussi pour l'écoute dans le Projet.
+    if (!allowed && !accessError && !isSfx && authHeader) {
+      ({ data: allowed, error: accessError } = await callerClient.rpc('can_download_track_in_project', { p_track_id: id }));
+    }
     if (accessError) { console.error('track-audio-url: can_hear', accessError); return json({ error: 'Erreur interne. Réessaie dans un instant.' }, 500); }
     if (!allowed) return json({ error: isSfx ? 'Cet effet sonore est protégé.' : 'Ce morceau est réservé aux acheteurs.' }, 403);
 

@@ -184,6 +184,9 @@
     trackNotesOpen: async id => { const r = await rpc('project_track_notes_open', { p_project_id: id }); return r.data === true; },
     // Onglet Musique (12/12, feu vert project_music_import) : ajout groupé, import d'un AdReel ou d'un pack.
     musicImportOpen: async id => { const r = await rpc('project_music_import_open', { p_project_id: id }); return r.data === true; },
+    // Télécharger un morceau du Projet (19/12, feu vert project_track_download) : le compositeur autorise l'équipe, morceau par morceau.
+    trackDownloadOpen: async id => { const r = await rpc('project_track_download_open', { p_project_id: id }); return r.data === true; },
+    setTeamDownload: (assetId, on) => rpc('set_track_team_download', { p_asset_id: assetId, p_on: !!on }),
     importablePacks: id => rpc('project_importable_packs', { p_project_id: id }),
     resolve: (annotationId, resolved) => rpc('resolve_project_annotation', { p_annotation_id: annotationId, p_resolved: !!resolved }),
     deleteAnnotation: annotationId => rpc('delete_project_annotation', { p_annotation_id: annotationId }),
