@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="pageTitle">LayerPitch — Projet</title>
-<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797848510040">
-<link rel="stylesheet" href="layerpitch-guide.css?v=1797848510040">
-<link rel="stylesheet" href="player.css?v=1797848510040">
-<link rel="stylesheet" href="layerpitch-buttons.css?v=1797848510040">
-<link rel="stylesheet" href="layerpitch-icons.css?v=1797848510040">
+<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1797849462699">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1797849462699">
+<link rel="stylesheet" href="player.css?v=1797849462699">
+<link rel="stylesheet" href="layerpitch-buttons.css?v=1797849462699">
+<link rel="stylesheet" href="layerpitch-icons.css?v=1797849462699">
 <style>
   :root {
     --bg: #f5f6f8; --bg-card: #ffffff; --border: #e2e2e6;
@@ -210,6 +210,16 @@
   .mood-grid .item-visual .preview-thumb img { aspect-ratio: 4 / 3; max-height: none; }
   .mood-grid .item-visual .preview-meta { padding: 6px 14px 0; }
   /* Vignette de remplacement (note, lien sans aperçu, morceau…) : carte régulière, grande icône de catégorie, invitation à poser une image */
+  /* Note sans fichier (21/12) : vignette en feuille de papier avec le début du texte ; un clic ouvre la page de lecture. */
+  .item-page { cursor: pointer; background: var(--bg); padding: 14px 14px 0; aspect-ratio: 4 / 3; overflow: hidden; display: block; }
+  .item-page .page-sheet { background: #fbfaf6; color: #2b2b2b; border-radius: 4px 4px 0 0; height: 100%; padding: 12px 14px; box-shadow: 0 1px 6px rgba(0,0,0,.35); font-size: 11.5px; line-height: 1.45; white-space: pre-wrap; overflow: hidden; position: relative; word-break: break-word; }
+  .item-page .page-sheet::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 36px; background: linear-gradient(to bottom, rgba(251,250,246,0), #fbfaf6); }
+  .item-page:hover .page-sheet, .item-page:focus-visible .page-sheet { box-shadow: 0 2px 10px rgba(0,0,0,.5); }
+  .note-reader { width: min(720px, 94vw); }
+  .sec-dialog.note-reader { max-height: 88vh; }
+  .note-reader .note-page { background: #fbfaf6; color: #2b2b2b; border-radius: 6px; padding: 22px 26px; margin: 10px 0; font-size: 15px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+  .note-reader textarea { width: 100%; box-sizing: border-box; min-height: 50vh; font: inherit; }
+  .note-reader input[type=text] { width: 100%; box-sizing: border-box; }
   .item-ph { position: relative; aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; background: var(--accent-soft); color: var(--accent); font-size: 44px; }
   .item-ph .ph-add { position: absolute; right: 8px; bottom: 8px; font-size: 12px; padding: 3px 10px; border: 1px dashed var(--accent); border-radius: 999px; background: var(--bg-card); color: var(--accent); cursor: pointer; font: inherit; font-size: 12px; opacity: .85; }
   .item-ph .ph-add:hover { opacity: 1; }
@@ -429,44 +439,44 @@ body.lp-ui-simple [data-adv] { display: none !important; }
 .lp-adv-hint { margin: 12px 0 4px; font-size: 11px; opacity: .75; }
 .lp-adv-hint .lp-adv-show { background: none; border: 0; padding: 0; margin-left: 4px; font: inherit; color: #2f80c0; cursor: pointer; text-decoration: underline; }
 </style>
-<link rel="stylesheet" href="layerpitch-logo.css?v=1797848510040">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1797849462699">
 </head>
 <body>
 <div class="page">
   <div id="content"></div>
 </div>
-<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797848510040" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="vendor/lib/supabase-js@2.119.0.js?v=1797848510040" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script src="layerpitch-i18n.js?v=1797848510040"></script>
-<script src="layerpitch-version-check.js?v=1797848510040"></script>
-<script src="layerpitch-notify.js?v=1797848510040"></script>
-<script src="player.js?v=1797848510040"></script>
-<script src="layerpitch-review-state.js?v=1797848510040"></script>
-<script src="api/supabase-client.js?v=1797848510040"></script>
-<script src="api/auth.js?v=1797848510040"></script>
-<script src="layerpitch-people.js?v=1797848510040"></script>
-<script src="layerpitch-appearance.js?v=1797848510040"></script>
-<script src="layerpitch-font-picker.js?v=1797848510040"></script>
-<script src="layerpitch-help.js?v=1797848510040"></script>
-<script src="layerpitch-help-engine.js?v=1797848510040"></script>
-<script src="layerpitch-shell.js?v=1797848510040"></script>
-<script src="api/tracks.js?v=1797848510040"></script>
-<script src="api/packs.js?v=1797848510040"></script>
-<script src="api/albums.js?v=1797848510040"></script>
-<script src="api/studio.js?v=1797848510040"></script>
-<script src="api/adreels.js?v=1797848510040"></script>
-<script src="api/demo-client.js?v=1797848510040"></script>
-<script src="api/demo-projects.js?v=1797848510040"></script>
-<script src="layerpitch-tuto.js?v=1797848510040"></script>
-<script src="layerpitch-guide.js?v=1797848510040"></script>
-<script src="layerpitch-lesson-previews.js?v=1797848510040"></script>
-<script src="projet-lecons.js?v=1797848510040"></script>
-<script src="projet-demo-en.js?v=1797848510040"></script>
-<script src="layerpitch-video-versions.js?v=1797848510040"></script>
-<script src="api/projects.js?v=1797848510040"></script>
-<script src="api/sfx.js?v=1797848510040"></script>
-<script src="projet-carte-audio.js?v=1797848510040"></script>
-<script src="projet-carte.js?v=1797848510040"></script>
+<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1797849462699" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
+<script src="vendor/lib/supabase-js@2.119.0.js?v=1797849462699" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+<script src="layerpitch-i18n.js?v=1797849462699"></script>
+<script src="layerpitch-version-check.js?v=1797849462699"></script>
+<script src="layerpitch-notify.js?v=1797849462699"></script>
+<script src="player.js?v=1797849462699"></script>
+<script src="layerpitch-review-state.js?v=1797849462699"></script>
+<script src="api/supabase-client.js?v=1797849462699"></script>
+<script src="api/auth.js?v=1797849462699"></script>
+<script src="layerpitch-people.js?v=1797849462699"></script>
+<script src="layerpitch-appearance.js?v=1797849462699"></script>
+<script src="layerpitch-font-picker.js?v=1797849462699"></script>
+<script src="layerpitch-help.js?v=1797849462699"></script>
+<script src="layerpitch-help-engine.js?v=1797849462699"></script>
+<script src="layerpitch-shell.js?v=1797849462699"></script>
+<script src="api/tracks.js?v=1797849462699"></script>
+<script src="api/packs.js?v=1797849462699"></script>
+<script src="api/albums.js?v=1797849462699"></script>
+<script src="api/studio.js?v=1797849462699"></script>
+<script src="api/adreels.js?v=1797849462699"></script>
+<script src="api/demo-client.js?v=1797849462699"></script>
+<script src="api/demo-projects.js?v=1797849462699"></script>
+<script src="layerpitch-tuto.js?v=1797849462699"></script>
+<script src="layerpitch-guide.js?v=1797849462699"></script>
+<script src="layerpitch-lesson-previews.js?v=1797849462699"></script>
+<script src="projet-lecons.js?v=1797849462699"></script>
+<script src="projet-demo-en.js?v=1797849462699"></script>
+<script src="layerpitch-video-versions.js?v=1797849462699"></script>
+<script src="api/projects.js?v=1797849462699"></script>
+<script src="api/sfx.js?v=1797849462699"></script>
+<script src="projet-carte-audio.js?v=1797849462699"></script>
+<script src="projet-carte.js?v=1797849462699"></script>
 <script>
 const shellTr = k => (window.LayerPitchShell ? window.LayerPitchShell.tr(k) : k); // libellés de la barre commune
 // projet.html — espace de travail d'un Projet (chantier profils et permissions, étape 5, 28/09 ; cadrage du 11/09 et D35-D39).
@@ -790,6 +800,37 @@ function openNoteDialog() {
     if (r.error) { save.disabled = false; return window.LayerPitchNotify.error(tr('errorPrefix', { message: r.error })); }
     close(); await reloadContent(); renderPanel(); broadcast('content'); if (S.sections) broadcast('sections');
   };
+}
+// Page de lecture d'une note (21/12) : le texte en entier sur une « feuille » ; tout membre peut la modifier (update_project_asset). Si quelqu'un
+// d'autre l'a changée entre-temps, on prévient avant d'écraser (dernier enregistrement gagnant sinon).
+function openNoteReader(a) {
+  const { box, close } = openOverlay('');
+  box.classList.add('note-reader');
+  const view = () => {
+    box.innerHTML = `<h2>${esc(assetTitle(a))}</h2><div class="meta">${av(a.authorName, a.authorKind)}${esc(nameOf(a.authorName))}</div>
+      <div class="note-page">${esc(a.body || '')}</div>
+      <div class="bar" style="justify-content:flex-end"><button class="btn" type="button" data-x="close">${esc(tr('closeLabel'))}</button><button class="btn primary" type="button" data-x="edit">${esc(tr('noteEdit'))}</button></div>`;
+    box.querySelector('[data-x="close"]').onclick = close;
+    box.querySelector('[data-x="edit"]').onclick = edit;
+  };
+  const edit = () => {
+    box.innerHTML = `<h2>${esc(tr('noteEdit'))}</h2><label for="nrTitle">${esc(tr('itemTitle'))}</label><input type="text" id="nrTitle" maxlength="300" value="${esc(a.title || '')}">
+      <label for="nrBody">${esc(tr('itemBody'))}</label><textarea id="nrBody">${esc(a.body || '')}</textarea>
+      <div class="bar" style="margin-top:10px;justify-content:flex-end"><button class="btn" type="button" data-x="cancel">${esc(tr('secCancel'))}</button><button class="btn primary" type="button" data-x="save">${esc(tr('save'))}</button></div>`;
+    const bodyEl = box.querySelector('#nrBody'); bodyEl.focus();
+    box.querySelector('[data-x="cancel"]').onclick = view;
+    box.querySelector('[data-x="save"]').onclick = async () => {
+      const title = box.querySelector('#nrTitle').value.trim(), body = bodyEl.value;
+      await reloadContent();
+      const cur = assetById(a.id);
+      if (cur && (cur.body || '') !== (a.body || '') && !confirm(tr('noteChanged'))) return;
+      const r = await PJ.updateAsset(a.id, { title, body });
+      if (r && r.error) return window.LayerPitchNotify.error(tr('errorPrefix', { message: r.error }));
+      a.title = title; a.body = body;
+      await reloadContent(); renderPanel(); broadcast('content'); view();
+    };
+  };
+  view();
 }
 function redrawTab() {
   const host = $('lvlBody') || $('secMain'); if (!host) return;
@@ -2859,7 +2900,9 @@ async function assetCard(a, pins) {
   const canCover = !['image', 'video', 'montage'].includes(a.kind);
   const coverSrc = canCover && a.coverFileId ? await fileUrl(a.coverFileId) : null;
   const visual = ownVisual && !coverSrc;
+  const notePage = a.kind === 'note' && !coverSrc && !!(a.body || '').trim();
   const topVisual = coverSrc ? `<div class="item-visual"><img src="${esc(coverSrc)}" alt=""></div>`
+    : notePage ? `<div class="item-visual item-page" data-act="readnote" role="button" tabindex="0" title="${esc(tr('noteRead'))}"><div class="page-sheet">${esc(a.body.slice(0, 700))}</div></div>`
     : visual ? `<div class="item-visual">${media}</div>`
     : canCover ? `<div class="item-visual item-ph${S.lot7 ? ' ph-neutral' : ''}" aria-hidden="false">${S.lot7 ? `<span class="ph-type" title="${esc(assetKindLabel(a))}"><span class="lp-i lp-i-${a.kind === 'link' && isMusicLink(a) ? 'music-online' : PH_TYPE_ICON[a.kind] || 'file-text'}" aria-hidden="true"></span></span>` : ''}${S.lot7 ? `<span class="ph-avatar" title="${esc(nameOf(a.authorName))}">${av(a.authorName, a.authorKind)}</span>` : `<span aria-hidden="true">${MOOD_ICONS[cat]}</span>`}<button class="ph-add" type="button" data-act="cover">${esc(tr('coverAdd'))}</button></div>` : '';
   const fixedBadge = fixedHere ? `<span class="fixed-badge" title="${esc(tr('fixedBadge'))}" aria-label="${esc(tr('fixedBadge'))}"><span class="lp-i lp-i-pin" aria-hidden="true"></span></span>` : '';
@@ -2867,7 +2910,7 @@ async function assetCard(a, pins) {
     <div class="item-title item-title-row" title="${esc(assetKindLabel(a))}">${cardKindIcon(a, cat)}<span class="item-title-text">${esc(assetTitle(a))}</span></div>
     ${previewMetaHtml(a)}
     ${visual ? '' : media}
-    ${a.body ? (S.lot7 ? descBoxHtml(a) : `<div class="item-body">${esc(a.body)}</div>`) : ''}
+    ${a.body && !notePage ? (S.lot7 ? descBoxHtml(a) : `<div class="item-body">${esc(a.body)}</div>`) : ''}
     <div class="meta">${av(a.authorName, a.authorKind)}${esc(nameOf(a.authorName))}</div>
     <div class="item-actions lp-thumb-actions">
       <button class="btn-icon sm${a.starred ? ' on' : ''}" type="button" data-act="star" aria-pressed="${a.starred ? 'true' : 'false'}" aria-label="${esc(tr('pitchToggle'))}" data-tip-pos="top"><span class="lp-i lp-i-star" aria-hidden="true"></span></button>
@@ -2911,6 +2954,7 @@ async function assetCard(a, pins) {
   if (act('del')) act('del').onclick = () => deleteAsset(a);
   wireMoreMenu(act('more'));
   // Modifier le titre et le commentaire sur place (une note épinglée se corrige sans la recréer) ; update_project_asset existait déjà.
+  if (act('readnote')) { const rn = act('readnote'); rn.onclick = () => openNoteReader(a); rn.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openNoteReader(a); } }; }
   if (act('edit')) act('edit').onclick = () => {
     if (el.querySelector('.edit-form')) return;
     const titleEl = el.querySelector('.item-title'), bodyEl = el.querySelector('.item-body, .desc-box'), mine = true; // description modifiable par tout membre (migration 20261218130000, 18/12)
