@@ -50,6 +50,7 @@ Les fichiers sont des **tranches de la même page**, collées dans l'ordre de le
 | 27-selecteur-de-packs.js | sélecteur de packs (bloc « Packs ») |
 | 28-selecteur-de-collections.js | sélecteur de collections |
 | 29-selecteur-de-sfx.js | sélecteur de Sfx (bloc « Sfx ») et suite des blocs |
+| 29a-histoire.js | bloc « Histoire guidée » : morceau, étapes, actions, phrase de fin |
 | 30-packs.js | onglet Packs |
 | 41a-page-montage.js | nouvelle barre : cadre « Projet vidéo en cours » et onglets de la page Montage (disposition seulement) |
 | 33a-page-albums.js | nouvelle barre : page Albums encadrée (cadre, onglets par rubrique de l'éditeur d'albums commun) |
