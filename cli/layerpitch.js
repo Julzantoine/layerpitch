@@ -3,7 +3,7 @@
 //   layerpitch login <jeton>                 enregistre le jeton créé dans Mon compte → Connecter un assistant
 //   layerpitch import <dossier> [options]    dépose les .wav du dossier dans la zone d'attente de ton compte LayerPitch
 //     --adreel adreel.json                   AdReel à créer avec le morceau (blocs, images du dossier, texte du lien)
-//     --settings fiche.json                  réglages dictés par le compositeur (couches additives et embranchement, voir help)
+//     --settings fiche.json                  réglages dictés par le compositeur (toutes les structures sauf statique, voir help)
 //   layerpitch logout                        oublie le jeton
 //   layerpitch help [--lang fr|en]           le guide destiné à l'assistant IA (cli/guide.*.md)
 // Options d'import : --title "Nom"  --mode vertical|vertical-random|sequential|embranchement-vertical|static  --yes  --dry-run
@@ -170,6 +170,27 @@ function embranchementRecap(recipe, files) {
     '  description : ' + (r.description ? clean(r.description) : 'aucune (habituel)') + ' · mots-clés (tags) : ' + (r.tags ? clean(r.tags.join(', ')) : 'aucun (habituel)') + ' · note : ' + (r.note ? clean(r.note) : 'aucune (habituel)')].join('\n');
 }
 
+// Récapitulatif d'un séquentiel ou d'un tirage au sort : les groupes, l'intro, l'outro et les réglages, avec la valeur prise.
+function groupedRecap(mode, recipe, files) {
+  const r = recipe || {};
+  const seq = mode === 'sequential';
+  const key = seq ? 'slots' : 'pools';
+  const guess = seq ? engine.groupFilesBySequentialSlot(files) : engine.groupFilesByNameFamily(files, true);
+  const groups = r[key] || guess.groups.map((g) => ({ name: g.label, files: g.files.map((f) => engine.recipeFileKey(f.name)) }));
+  const solo = (k) => (r[key] ? r[k] : guess[k] && engine.recipeFileKey(guess[k].name));
+  return ['Fiche du morceau (' + MODE_LABEL[mode] + ')' + (r[key] ? '' : ' — groupes devinés dans les noms, à confirmer'),
+    '  intro : ' + (solo('intro') ? clean(solo('intro')) : 'aucune'),
+    ...groups.map((g, i) => '  ' + (i + 1) + '. ' + (seq ? 'étape ' : 'groupe ') + '« ' + clean(g.name) + ' » : ' + clean(g.files.join(', '))
+      + (seq ? ' · coupure (cut) : ' + (g.cut === 'hard' ? 'nette' : g.cut === 'fade' ? 'fondu' : 'fondu (habituel)')
+        + ' · pas deux fois de suite la même variante (noRepeat) : ' + (g.noRepeat === false ? 'non' : 'oui' + (g.noRepeat === undefined ? ' (habituel)' : '')) + (g.bpm ? ' · ' + g.bpm + ' BPM' : '')
+        : ' · silence possible (silent) : ' + (g.silent ? 'oui' : 'non' + (g.silent === undefined ? ' (habituel)' : '')))),
+    '  outro : ' + (solo('outro') ? clean(solo('outro')) : 'aucune'),
+    '  tempo (bpm) : ' + (r.bpm || 'habituel, ou lu dans les noms') + ' · temps par mesure (beatsPerBar) : ' + (r.beatsPerBar || '4 (habituel)')
+      + (seq ? '' : ' · boucle : ' + (r.loopEndBar ? 'mesures ' + ((r.introBars || 0) + 1) + ' à ' + r.loopEndBar : 'habituelle')),
+    '  volume harmonisé (normalizeVolume) : ' + (r.normalizeVolume ? 'oui' : 'non' + (r.normalizeVolume === undefined ? ' (habituel)' : '')),
+    '  description : ' + (r.description ? clean(r.description) : 'aucune (habituel)') + ' · mots-clés (tags) : ' + (r.tags ? clean(r.tags.join(', ')) : 'aucun (habituel)') + ' · note : ' + (r.note ? clean(r.note) : 'aucune (habituel)')].join('\n');
+}
+
 // Fiche d'AdReel lue et contrôlée avec les mêmes règles que le Backstage.
 function readAdreel(file, imageNames) {
   let raw;
@@ -271,7 +292,7 @@ async function cmdImport(args) {
   skipped.forEach(([n, why]) => console.log('  ✗ ' + clean(n) + ' — ' + why));
   console.log(`Structure proposée : ${MODE_LABEL[guess.mode]} (${guess.why === 'chosen' ? 'choisie par toi' : WHY[guess.why] || guess.why})`);
   if (toConfirm) console.log('  → ce n\'est qu\'une suggestion : demande au compositeur, puis envoie avec --mode ' + MODES.join('|') + '.');
-  if (engine.RECIPE_MODES.includes(guess.mode)) console.log('\n' + (guess.mode === 'vertical' ? verticalRecap : embranchementRecap)(recipe, files));
+  if (engine.RECIPE_MODES.includes(guess.mode)) console.log('\n' + (guess.mode === 'vertical' ? verticalRecap(recipe, files) : guess.mode === 'embranchement-vertical' ? embranchementRecap(recipe, files) : groupedRecap(guess.mode, recipe, files)));
   if (adreel) console.log('\n' + adreelRecap(adreel, (args.title || folderName).slice(0, 120)));
   if (args.dryRun) { console.log('\n(essai à blanc : rien n\'a été envoyé)'); return; }
   const token = readToken();

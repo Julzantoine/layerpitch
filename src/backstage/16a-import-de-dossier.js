@@ -181,6 +181,10 @@ function recipeSummaryHtml(recipe) {
     if (det) bits.push(tr('importRecipeDetours', { n: det }));
     if (ret) bits.push(tr('importRecipeReturns', { n: ret }));
   }
+  if (recipe.slots) bits.push(tr('importRecipeSlots', { n: recipe.slots.length }));
+  if (recipe.pools) bits.push(tr('importRecipePools', { n: recipe.pools.length }));
+  if (recipe.intro) bits.push(tr('importRecipeHasIntro'));
+  if (recipe.outro) bits.push(tr('importRecipeHasOutro'));
   if (recipe.control) bits.push(tr(recipe.control === 'slider' ? 'importRecipeSlider' : 'importRecipeButtons'));
   if (recipe.loopEngine) bits.push(tr(recipe.loopEngine === 'simple' ? 'importRecipeSimple' : 'importRecipeQuantized'));
   if (recipe.bpm) bits.push(recipe.bpm + ' BPM');
@@ -403,14 +407,50 @@ function importFolderAsEmbranchement(title, files, recipe) {
   });
 }
 
-function importFolderAsVerticalRandom(title, files) {
-  const guess = groupFilesByNameFamily(files, true);
+// Fiche -> groupes de la fenêtre, avec les vrais fichiers ; le compositeur les corrige à l'écran avant de valider.
+function recipeGroupsGuess(files, list, recipe) {
+  const byName = new Map(files.map(f => [recipeFileKey(f.name), f]));
+  return { intro: byName.get(recipe.intro) || null, outro: byName.get(recipe.outro) || null,
+    groups: list.map(g => ({ label: g.name, silent: !!g.silent, files: g.files.map(n => byName.get(n)).filter(Boolean) })) };
+}
+// Réglages d'un groupe retrouvés par ses fichiers (le compositeur a pu renommer le groupe).
+function recipeGroupFor(list, group) {
+  return list.find(r => group.files.some(f => r.files.includes(recipeFileKey(f.name)))) || null;
+}
+function applyRecipeCommon(track, recipe) {
+  if (recipe.normalizeVolume !== undefined) track.normalizeVolume = recipe.normalizeVolume;
+  if (recipe.description) track.description = recipe.description;
+  if (recipe.tags) track.tags = recipe.tags.join(', ');
+  if (recipe.note) track.implementationNote = recipe.note;
+}
+function applySequentialRecipe(track, slotFiles, recipe) {
+  applyRecipeCommon(track, recipe);
+  if (recipe.bpm) track.bpm = recipe.bpm;
+  if (recipe.beatsPerBar) track.beatsPerBar = recipe.beatsPerBar;
+  track.segmentSlots.forEach((slot, i) => {
+    const r = recipeGroupFor(recipe.slots, slotFiles[i]);
+    if (!r) return;
+    if (r.bpm) slot.bpm = r.bpm;
+    if (r.cut) slot.cutStyle = r.cut;
+    if (r.noRepeat !== undefined) slot.avoidImmediateRepeat = r.noRepeat;
+  });
+}
+function applyRandomRecipe(track, section, recipe) {
+  applyRecipeCommon(track, recipe);
+  if (recipe.bpm) section.bpm = recipe.bpm;
+  if (recipe.beatsPerBar) section.beatsPerBar = recipe.beatsPerBar;
+  const bpb = section.beatsPerBar || 4;
+  if (recipe.introBars) section.loopInBeat = recipe.introBars * bpb;
+  if (recipe.loopEndBar) section.loopOutBeat = recipe.loopEndBar * bpb;
+}
+function importFolderAsVerticalRandom(title, files, recipe) {
+  const guess = recipe && recipe.pools ? recipeGroupsGuess(files, recipe.pools, recipe) : groupFilesByNameFamily(files, true);
   const found = firstFilenameHints(files);
   openGroupedDropDialog({
     files, groupKind: 'pool', withIntroOutro: true, withSilent: true,
     title: tr('importFolderGroupedTitle', { title }),
-    groups: guess.groups, intro: guess.intro, outro: guess.outro,
-    checks: found ? [{ id: 'hints', checked: true, text: tr('vrsBatchApplyHintsLabel', { hints: hintsText(found.hints), file: escapeHtml(found.file.name) }) }] : [],
+    groups: guess.groups, intro: guess.intro, outro: guess.outro, note: recipe ? recipeSummaryHtml(recipe) : '',
+    checks: found && !(recipe && recipe.bpm) ? [{ id: 'hints', checked: true, text: tr('vrsBatchApplyHintsLabel', { hints: hintsText(found.hints), file: escapeHtml(found.file.name) }) }] : [],
     confirmLabel: tr('importFolderConfirmBtn'),
     onConfirm: res => {
       const track = newFolderImportTrack(title, 'vertical-random');
@@ -418,18 +458,19 @@ function importFolderAsVerticalRandom(title, files) {
       track.sections.push(section);
       registerImportedTrack(track, files.length);
       applyVrsBatchDrop(track, section, files, res, res.checks.hints && found ? found.hints : null);
+      if (recipe) applyRandomRecipe(track, section, recipe);
     }
   });
 }
-function importFolderAsSequential(title, files) {
-  const guess = groupFilesBySequentialSlot(files);
+function importFolderAsSequential(title, files, recipe) {
+  const guess = recipe && recipe.slots ? recipeGroupsGuess(files, recipe.slots, recipe) : groupFilesBySequentialSlot(files);
   const found = firstFilenameHints(files);
   openGroupedDropDialog({
     files, groupKind: 'pool', withIntroOutro: true, withSilent: false,
     labels: { summary: 'importFolderSlotsSummary', option: 'importFolderSlotOption', fallback: 'importFolderSlotFallback', empty: 'importFolderSlotEmpty', placeholder: 'slotNamePlaceholder', addGroup: 'addSegmentSlotBtn' },
     title: tr('importFolderGroupedTitle', { title }),
-    groups: guess.groups, intro: guess.intro, outro: guess.outro,
-    checks: found && found.hints.bpm ? [{ id: 'hints', checked: true, text: tr('hintsConfirmTrackBpm', { bpm: found.hints.bpm, file: escapeHtml(found.file.name) }) }] : [],
+    groups: guess.groups, intro: guess.intro, outro: guess.outro, note: recipe ? recipeSummaryHtml(recipe) : '',
+    checks: found && found.hints.bpm && !(recipe && recipe.bpm) ? [{ id: 'hints', checked: true, text: tr('hintsConfirmTrackBpm', { bpm: found.hints.bpm, file: escapeHtml(found.file.name) }) }] : [],
     confirmLabel: tr('importFolderConfirmBtn'),
     onConfirm: res => {
       const track = newFolderImportTrack(title, 'sequential');
@@ -453,6 +494,7 @@ function importFolderAsSequential(title, files) {
       }
       if (res.outro) { track.outro.pendingFile = res.outro; track.outro.label = titleFromFilenameStrippingHints(res.outro.name); touched.push(res.outro); }
       if (res.checks.hints && found && found.hints.bpm) track.bpm = found.hints.bpm;
+      if (recipe) applySequentialRecipe(track, res.groups, recipe);
       registerImportedTrack(track, files.length);
       Promise.all(touched.map(probeAudioDuration)).then(durs => {
         const maxDur = Math.max(0, ...durs);
@@ -545,8 +587,8 @@ function openFolderImportDialog(folder) {
     const title = (state.title || '').trim() || tr('defaultTrackTitle');
     if (state.mode === 'static-batch') importFilesAsStaticTracks(files);
     else if (state.mode === 'static') importFolderAsStatic(title, files);
-    else if (state.mode === 'vertical-random') importFolderAsVerticalRandom(title, files);
-    else if (state.mode === 'sequential') importFolderAsSequential(title, files);
+    else if (state.mode === 'vertical-random') importFolderAsVerticalRandom(title, files, state.mode === folder.presetMode ? folder.recipe : null);
+    else if (state.mode === 'sequential') importFolderAsSequential(title, files, state.mode === folder.presetMode ? folder.recipe : null);
     else if (state.mode === 'embranchement-vertical') importFolderAsEmbranchement(title, files, state.mode === folder.presetMode ? folder.recipe : null);
     // La fiche ne vaut que pour la structure pour laquelle elle a été écrite : changée à l'écran, elle est laissée de côté.
     else importFolderAsVertical(title, files, state.mode === folder.presetMode ? folder.recipe : null);

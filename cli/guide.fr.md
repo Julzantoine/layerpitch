@@ -44,7 +44,7 @@ N'utilise jamais `static` avec plusieurs fichiers.
 
 Les structures hybrides (plusieurs structures dans un même morceau) et les bifurcations d'un séquentiel ne s'importent pas : le compositeur les monte ensuite dans le Backstage.
 
-## La fiche de réglages (couches additives et embranchement)
+## La fiche de réglages (toutes les structures sauf statique)
 
 Le compositeur peut dicter les réglages en parlant : « trois couches d'intensité, avec un curseur, à 120 bpm ». Tu les écris dans un petit fichier JSON, **hors du dossier audio**, et tu ajoutes `--settings fiche.json` à l'essai à blanc puis à l'envoi (avec `--mode vertical`).
 
@@ -104,6 +104,22 @@ Des **boucles** entre lesquelles l'auditeur bascule, avec au besoin une **transi
 {"bpm": 120, "loops": [
   {"file": "exploration.wav", "name": "Exploration", "initial": true},
   {"file": "combat.wav", "name": "Combat", "transition": "transition combat.wav", "switch": "bar"}
+]}
+```
+
+### Fiche d'un séquentiel ou d'un tirage au sort
+
+Des fichiers rangés par **groupes**, avec au besoin une intro et une outro. Chaque fichier est cité **une fois** : dans un groupe, en `intro` ou en `outro`.
+
+- **Séquentiel** (`sequential`) : `slots` = les étapes, dans l'ordre ; chaque étape a `name`, `files` (ses variantes) et au besoin `bpm`, `cut` (`fade` ou `hard`), `noRepeat` (ne pas rejouer deux fois de suite la même variante).
+- **Tirage au sort** (`vertical-random`) : `pools` = les groupes joués ensemble, dans lesquels une variante est tirée ; `name`, `files`, `silent` (le groupe peut se taire). `introBars` et `loopEndBar` règlent la boucle.
+
+Clés communes : `intro`, `outro`, `bpm`, `beatsPerBar`, `normalizeVolume`, `description`, `tags`, `note`. Les couches libres (rubato) se règlent dans le Backstage.
+
+```json
+{"bpm": 100, "intro": "intro.wav", "outro": "fin.wav", "slots": [
+  {"name": "Couplet", "files": ["couplet A.wav", "couplet B.wav"]},
+  {"name": "Refrain", "files": ["refrain.wav"], "cut": "hard"}
 ]}
 ```
 

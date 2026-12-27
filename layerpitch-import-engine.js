@@ -223,11 +223,46 @@ const folderImportByName = (a, b) => a.name.localeCompare(b.name, undefined, { n
 // UNE seule définition, contrôlée deux fois : par le programme local avant l'envoi, puis par le Backstage avant d'appliquer (le plan
 // reçu est une donnée non fiable). Une clé inconnue est refusée : l'assistant ne doit pas promettre ce que LayerPitch ne sait pas faire.
 // Branchement mode par mode ; aujourd'hui : couches additives (vertical).
-const RECIPE_MODES = ['vertical', 'embranchement-vertical'];
+const RECIPE_MODES = ['vertical', 'embranchement-vertical', 'sequential', 'vertical-random'];
 const RECIPE_KEYS = {
   vertical: ['layers', 'control', 'sliderLabel', 'sliderPoints', 'sliderStart', 'loopEngine', 'bpm', 'beatsPerBar', 'introBars', 'loopEndBar', 'loopCount', 'normalizeVolume', 'description', 'tags', 'note'],
   'embranchement-vertical': ['loops', 'bpm', 'beatsPerBar', 'normalizeVolume', 'description', 'tags', 'note'],
+  sequential: ['slots', 'intro', 'outro', 'bpm', 'beatsPerBar', 'normalizeVolume', 'description', 'tags', 'note'],
+  'vertical-random': ['pools', 'intro', 'outro', 'bpm', 'beatsPerBar', 'introBars', 'loopEndBar', 'normalizeVolume', 'description', 'tags', 'note'],
 };
+// Étapes d'un séquentiel et groupes d'un tirage au sort : des fichiers rangés ensemble, avec l'intro et l'outro à part.
+const RECIPE_GROUP_KEYS = { slots: ['name', 'files', 'bpm', 'cut', 'noRepeat'], pools: ['name', 'files', 'silent'] };
+function checkRecipeGroups(key, raw, names, errors) {
+  const list = Array.isArray(raw[key]) ? raw[key] : [];
+  const seen = new Set(), out = {}, groups = [], used = new Set();
+  const fail = m => errors.push(key + ' : ' + m);
+  const cite = (v, where) => {
+    const f = typeof v === 'string' ? recipeFileKey(v) : '';
+    if (!names.includes(f)) { errors.push(where + ' : fichier inconnu « ' + f.slice(0, 80) + ' »'); return null; }
+    if (seen.has(f)) { errors.push(where + ' : fichier cité deux fois « ' + f.slice(0, 80) + ' »'); return null; }
+    seen.add(f); return f;
+  };
+  ['intro', 'outro'].forEach(k => { if (raw[k] !== undefined && raw[k] !== null) { const f = cite(raw[k], k); if (f) out[k] = f; } });
+  if (!list.length) fail('au moins un groupe de fichiers');
+  list.forEach(g => {
+    if (!g || typeof g !== 'object') { fail('chaque groupe est un objet'); return; }
+    Object.keys(g).forEach(k => { if (!RECIPE_GROUP_KEYS[key].includes(k)) fail('réglage inconnu « ' + String(k).slice(0, 40) + ' »'); });
+    const name = typeof g.name === 'string' && g.name.trim() && g.name.length <= 80 ? g.name.trim() : null;
+    if (!name) { fail('chaque groupe a un « name » (80 caractères au plus)'); return; }
+    if (used.has(name.toLowerCase())) fail('deux groupes portent le nom « ' + name.slice(0, 40) + ' »');
+    used.add(name.toLowerCase());
+    const files = (Array.isArray(g.files) ? g.files : []).map(f => cite(f, key)).filter(Boolean);
+    if (!files.length) fail('le groupe « ' + name.slice(0, 40) + ' » n\'a aucun fichier');
+    const o = { name, files };
+    if (g.bpm !== undefined) { if (typeof g.bpm === 'number' && g.bpm >= 20 && g.bpm <= 400) o.bpm = g.bpm; else fail('« bpm » : un nombre de 20 à 400'); }
+    if (g.cut !== undefined) { if (['fade', 'hard'].includes(g.cut)) o.cut = g.cut; else fail('« cut » : « fade » ou « hard »'); }
+    ['noRepeat', 'silent'].forEach(k => { if (g[k] !== undefined) { if (typeof g[k] === 'boolean') o[k] = g[k]; else fail('« ' + k + ' » : true ou false'); } });
+    groups.push(o);
+  });
+  if (seen.size !== names.length) fail('cite chaque fichier une fois, dans un groupe, « intro » ou « outro »');
+  out[key] = groups;
+  return out;
+}
 // Réglages d'une boucle d'embranchement : les mêmes que ceux de la fenêtre du morceau, avec les mêmes conditions.
 const RECIPE_LOOP_KEYS = ['file', 'name', 'transition', 'initial', 'bars', 'switch', 'cut', 'detour', 'detourMode', 'autoReturn'];
 function checkRecipeLoops(raw, names, errors) {
@@ -296,6 +331,7 @@ function checkRecipe(mode, raw, fileNames) {
     if (list.length !== names.length || seen.size !== names.length) errors.push('layers : cite chaque fichier une fois, de la première couche à la dernière');
     out.layers = layers;
   }
+  if (mode === 'sequential' || mode === 'vertical-random') Object.assign(out, checkRecipeGroups(mode === 'sequential' ? 'slots' : 'pools', raw, names, errors));
   if (has('loops')) out.loops = checkRecipeLoops(raw.loops, names, errors);
   if (has('control')) take('control', ['buttons', 'slider'].includes(raw.control) ? raw.control : null, '« buttons » ou « slider »');
   if (out.control === 'slider' && names.length < 2) errors.push('control : un curseur demande au moins deux couches');
@@ -316,8 +352,8 @@ function checkRecipe(mode, raw, fileNames) {
   // Un moteur « simple » reboucle tout le fichier : les réglages au tempo n'existent qu'en « quantized » (donner « loopEndBar » le suffit).
   const quantized = raw.loopEngine === 'quantized' || (!has('loopEngine') && has('loopEndBar'));
   if (raw.loopEngine === 'simple' && ['introBars', 'loopEndBar', 'loopCount'].some(has)) errors.push('loopEngine : « simple » reboucle le fichier entier, sans « introBars », « loopEndBar » ni « loopCount »');
-  else if (!quantized && (has('introBars') || has('loopCount'))) errors.push('introBars / loopCount : demandent « loopEngine » : « quantized »');
-  if (quantized && !has('bpm')) errors.push('loopEngine : le bouclage quantifié demande « bpm »');
+  else if (mode === 'vertical' && !quantized && (has('introBars') || has('loopCount'))) errors.push('introBars / loopCount : demandent « loopEngine » : « quantized »');
+  if (mode === 'vertical' && quantized && !has('bpm')) errors.push('loopEngine : le bouclage quantifié demande « bpm »');
   if (out.introBars && out.loopEndBar && out.introBars >= out.loopEndBar) errors.push('introBars : doit être plus petit que « loopEndBar »');
   if (has('normalizeVolume')) take('normalizeVolume', typeof raw.normalizeVolume === 'boolean' ? raw.normalizeVolume : null, 'true ou false');
   if (has('description')) take('description', text(raw.description, 1000), '1000 caractères au plus');

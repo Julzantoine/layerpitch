@@ -19,7 +19,7 @@ const refused = (raw, mode, names) => {
   const r = engine.checkRecipe(mode || 'vertical', raw, names || files);
   assert.ok(r.errors.length && r.recipe === null, 'devait être refusé : ' + JSON.stringify(raw));
 };
-refused(null); refused([]); refused({ bpm: 120 }, 'sequential');
+refused(null); refused([]); refused({ bpm: 120 }, 'static');
 refused({ reverb: 'hall' }); refused({ layers: [{ file: 'calme.wav' }] }); refused({ layers: [{ file: '../x.wav' }] });
 refused({ layers: [{ file: 'calme.wav' }, { file: 'calme.wav' }, { file: 'combat.wav' }] });
 refused({ control: 'knob' }); refused({ control: 'slider' }, 'vertical', ['seul.wav']);
@@ -93,6 +93,32 @@ assert.deepStrictEqual([l[2].isDetour, l[2].detourMode, l[2].bars], [true, 'loop
 for (const lang of ['fr', 'en']) {
   const guide = fs.readFileSync(path.join(__dirname, 'cli/guide.' + lang + '.md'), 'utf8');
   ['loops', 'transition', 'initial', 'switch', 'cut', 'detour', 'detourMode', 'autoReturn'].forEach(k => assert.ok(guide.includes('`' + k + '`'), lang + ' : ' + k));
+}
+
+// Séquentiel et tirage au sort : groupes, intro et outro, puis application.
+const gf = ['intro.wav', 'a1.wav', 'a2.wav', 'b.wav', 'fin.wav'];
+const seqRaw = { bpm: 100, intro: 'intro.wav', outro: 'fin.wav', slots: [{ name: 'Couplet', files: ['a1.wav', 'a2.wav'], noRepeat: false }, { name: 'Refrain', files: ['b.wav'], cut: 'hard', bpm: 90 }] };
+const sok = engine.checkRecipe('sequential', seqRaw, gf);
+assert.deepStrictEqual(sok.errors, []);
+const pok = engine.checkRecipe('vertical-random', { bpm: 80, introBars: 2, loopEndBar: 10, intro: 'intro.wav', pools: [{ name: 'A', files: ['a1.wav', 'a2.wav', 'fin.wav'], silent: true }, { name: 'B', files: ['b.wav'] }] }, gf);
+assert.deepStrictEqual(pok.errors, []);
+const badSeq = x => refused(Object.assign({}, seqRaw, x), 'sequential', gf);
+badSeq({ slots: [] }); badSeq({ intro: 'x.wav' }); badSeq({ outro: 'intro.wav' }); badSeq({ slots: [{ name: 'S', files: ['a1.wav'] }] });
+badSeq({ slots: [{ files: ['a1.wav', 'a2.wav', 'b.wav'] }] }); badSeq({ slots: [{ name: 'S', files: ['a1.wav', 'a2.wav', 'b.wav'], silent: true }] });
+badSeq({ slots: [{ name: 'S', files: ['a1.wav', 'a2.wav', 'b.wav'], cut: 'x' }] }); refused({ pools: [] }, 'sequential', gf);
+vm.runInContext(src.slice(src.indexOf('function recipeGroupsGuess'), src.indexOf('function importFolderAsVerticalRandom')), ctx);
+const gfiles = gf.map(name => ({ name }));
+const guess = ctx.recipeGroupsGuess(gfiles, sok.recipe.slots, sok.recipe);
+assert.deepStrictEqual([guess.intro.name, guess.outro.name, guess.groups.map(g => g.label + ':' + g.files.length).join()], ['intro.wav', 'fin.wav', 'Couplet:2,Refrain:1']);
+const st = { segmentSlots: [{ avoidImmediateRepeat: true }, { avoidImmediateRepeat: true }] };
+ctx.applySequentialRecipe(st, [{ files: [{ name: 'a2.wav' }] }, { files: [{ name: 'b.wav' }] }], sok.recipe);
+assert.deepStrictEqual([st.bpm, st.segmentSlots[0].avoidImmediateRepeat, st.segmentSlots[1].cutStyle, st.segmentSlots[1].bpm], [100, false, 'hard', 90]);
+const sec = { beatsPerBar: 4 };
+ctx.applyRandomRecipe({}, sec, pok.recipe);
+assert.deepStrictEqual([sec.bpm, sec.loopInBeat, sec.loopOutBeat], [80, 8, 40]);
+for (const lang of ['fr', 'en']) {
+  const guide = fs.readFileSync(path.join(__dirname, 'cli/guide.' + lang + '.md'), 'utf8');
+  ['slots', 'pools', 'intro', 'outro', 'noRepeat', 'silent', 'files'].forEach(k => assert.ok(guide.includes('`' + k + '`'), lang + ' : ' + k));
 }
 
 // Les clés du moteur sont toutes décrites dans les deux guides.

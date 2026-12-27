@@ -84,6 +84,22 @@ Not settable here yet (the composer does it in the Backstage): a layer's volume,
 }
 ```
 
+### Settings for a sequential or random track
+
+Files sorted into **groups**, with an optional intro and outro. **Every file is named once**: in a group, as `intro` or as `outro`.
+
+- **Sequential**: `slots` = the steps, in order; each has `name`, `files` (its variants) and optionally `bpm`, `cut` (`fade`, `hard`), `noRepeat` (never the same variant twice in a row).
+- **Random** (`vertical-random`): `pools` = groups played together, one variant drawn from each; `name`, `files`, `silent` (the group may stay quiet). `introBars` and `loopEndBar` set the loop.
+
+Common keys: `intro`, `outro`, `bpm`, `beatsPerBar`, `normalizeVolume`, `description`, `tags`, `note`. Free (rubato) layers are set in the Backstage.
+
+```json
+{"bpm": 100, "intro": "intro.wav", "outro": "end.wav", "slots": [
+  {"name": "Verse", "files": ["verse A.wav", "verse B.wav"]},
+  {"name": "Chorus", "files": ["chorus.wav"], "cut": "hard"}
+]}
+```
+
 ### Settings for a branching track
 
 **Loops** the listener switches between, with an optional **transition** played when switching. Keys: `loops`, `bpm`, `beatsPerBar`, `normalizeVolume`, `description`, `tags`, `note`. `loops` names **every file once**, as a loop (`file`) or as a `transition`. Loop keys: `file`, `name`, `transition`, `initial` (one only, else the first), `bars`, `switch` (`immediate`, `beat`, `bar`), `cut` (`fade`, `hard`), `detour` (with `detourMode`: `once` or `loop`), `autoReturn` (`{"after": 4, "unit": "bars"}`, units `beats`, `bars`, `seconds`). `detour` and `autoReturn` exclude each other and never apply to the starting loop. **Ask when the switch should happen** if the composer did not say.

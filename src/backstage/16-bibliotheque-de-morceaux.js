@@ -108,7 +108,7 @@ if (typeof window !== 'undefined') window.firstFilenameHints = firstFilenameHint
 //   onConfirm({ groups: [{ label, silent, files }], intro, outro, checks: { id: bool } })
 function openGroupedDropDialog(opts) {
   const files = opts.files;
-  const groups = opts.groups.map(g => ({ id: genId(), label: g.label, silent: false }));
+  const groups = opts.groups.map(g => ({ id: genId(), label: g.label, silent: !!g.silent }));
   const dest = new Map(); // fichier -> 'intro' | 'outro' | 'skip' | id de groupe
   if (opts.intro) dest.set(opts.intro, 'intro');
   if (opts.outro) dest.set(opts.outro, 'outro');
@@ -173,7 +173,7 @@ function openGroupedDropDialog(opts) {
     const introHints = introHintText();
     modal.innerHTML = `
       <h3>${escapeHtml(opts.title)}</h3>
-      <div class="hint-inline">${tr(L.summary, { files: files.length, pools: filled.length })}</div>
+      <div class="hint-inline">${tr(L.summary, { files: files.length, pools: filled.length })}${opts.note || ''}</div>
       <div class="vrs-batch-body">
         ${opts.withSilent ? `
           <label class="vrs-batch-check vrs-batch-silent-all">
