@@ -24,7 +24,7 @@
     album_payouts.beneficiary_profile_id album_purchases.buyer_id album_rights_holders.holder_profile_id album_track_settings.buyer_id album_fan_prefs.buyer_id album_track_versions.buyer_id
     album_tracks.added_by albums.seller_id composer_profiles.profile_id fan_profiles.profile_id invites.user_id invites.invited_by invoices.beneficiary_profile_id
     pack_purchases.studio_id playlists.buyer_id project_activity.actor_id project_albums.linked_by project_annotations.resolved_by project_annotations.addressee_id
-    project_annotations.author_id project_assets.created_by project_files.uploaded_by project_members.profile_id project_members.invited_by project_messages.author_id
+    project_annotations.author_id project_assets.created_by project_files.uploaded_by project_game_access.created_by project_game_lines.created_by project_game_line_versions.created_by project_members.profile_id project_members.invited_by project_messages.author_id
     project_moodboard_pins.pinned_by project_notifications.profile_id project_reads.profile_id project_asset_digest_sent.profile_id invite_send_log.actor_id project_shared_packs.shared_by project_snapshots.created_by
     project_vitrines.created_by project_maps.created_by project_map_publications.created_by project_sections.created_by project_section_assets.added_by project_section_pins.pinned_by project_section_messages.author_id project_section_follows.profile_id project_tasks.created_by project_tasks.assignee_id project_tasks.done_by project_appearance.updated_by projects.owner_profile_id projects.created_by studio_credit_ledger.actor_id studio_members.profile_id studio_profiles.profile_id
     profiles.id

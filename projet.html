@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="pageTitle">LayerPitch — Projet</title>
-<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1798400862073">
-<link rel="stylesheet" href="layerpitch-guide.css?v=1798400862073">
-<link rel="stylesheet" href="player.css?v=1798400862073">
-<link rel="stylesheet" href="layerpitch-buttons.css?v=1798400862073">
-<link rel="stylesheet" href="layerpitch-icons.css?v=1798400862073">
+<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1798412474678">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1798412474678">
+<link rel="stylesheet" href="player.css?v=1798412474678">
+<link rel="stylesheet" href="layerpitch-buttons.css?v=1798412474678">
+<link rel="stylesheet" href="layerpitch-icons.css?v=1798412474678">
 <style>
   :root {
     --bg: #f5f6f8; --bg-card: #ffffff; --border: #e2e2e6;
@@ -438,45 +438,54 @@
 body.lp-ui-simple [data-adv] { display: none !important; }
 .lp-adv-hint { margin: 12px 0 4px; font-size: 11px; opacity: .75; }
 .lp-adv-hint .lp-adv-show { background: none; border: 0; padding: 0; margin-left: 4px; font: inherit; color: #2f80c0; cursor: pointer; text-decoration: underline; }
+  /* Onglet « Jeu » */
+  .gm-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 14px; }
+  .gm-form label { display: flex; flex-direction: column; gap: 4px; min-width: 150px; }
+  .gm-form input { padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-card); color: inherit; font: inherit; }
+  .gm-form [hidden] { display: none; }
+  .gm-line { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--border); }
+  .gm-journal { max-height: 280px; overflow: auto; }
+  .gm-code { overflow-x: auto; white-space: pre; user-select: all; }
 </style>
-<link rel="stylesheet" href="layerpitch-logo.css?v=1798400862073">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1798412474678">
 </head>
 <body>
 <div class="page">
   <div id="content"></div>
 </div>
-<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1798400862073" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="vendor/lib/supabase-js@2.119.0.js?v=1798400862073" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script src="layerpitch-i18n.js?v=1798400862073"></script>
-<script src="layerpitch-version-check.js?v=1798400862073"></script>
-<script src="layerpitch-notify.js?v=1798400862073"></script>
-<script src="player.js?v=1798400862073"></script>
-<script src="layerpitch-review-state.js?v=1798400862073"></script>
-<script src="api/supabase-client.js?v=1798400862073"></script>
-<script src="api/auth.js?v=1798400862073"></script>
-<script src="layerpitch-people.js?v=1798400862073"></script>
-<script src="layerpitch-appearance.js?v=1798400862073"></script>
-<script src="layerpitch-font-picker.js?v=1798400862073"></script>
-<script src="layerpitch-help.js?v=1798400862073"></script>
-<script src="layerpitch-help-engine.js?v=1798400862073"></script>
-<script src="layerpitch-shell.js?v=1798400862073"></script>
-<script src="api/tracks.js?v=1798400862073"></script>
-<script src="api/packs.js?v=1798400862073"></script>
-<script src="api/albums.js?v=1798400862073"></script>
-<script src="api/studio.js?v=1798400862073"></script>
-<script src="api/adreels.js?v=1798400862073"></script>
-<script src="api/demo-client.js?v=1798400862073"></script>
-<script src="api/demo-projects.js?v=1798400862073"></script>
-<script src="layerpitch-tuto.js?v=1798400862073"></script>
-<script src="layerpitch-guide.js?v=1798400862073"></script>
-<script src="layerpitch-lesson-previews.js?v=1798400862073"></script>
-<script src="projet-lecons.js?v=1798400862073"></script>
-<script src="projet-demo-en.js?v=1798400862073"></script>
-<script src="layerpitch-video-versions.js?v=1798400862073"></script>
-<script src="api/projects.js?v=1798400862073"></script>
-<script src="api/sfx.js?v=1798400862073"></script>
-<script src="projet-carte-audio.js?v=1798400862073"></script>
-<script src="projet-carte.js?v=1798400862073"></script>
+<script src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1798412474678" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
+<script src="vendor/lib/supabase-js@2.119.0.js?v=1798412474678" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+<script src="layerpitch-i18n.js?v=1798412474678"></script>
+<script src="layerpitch-version-check.js?v=1798412474678"></script>
+<script src="layerpitch-notify.js?v=1798412474678"></script>
+<script src="player.js?v=1798412474678"></script>
+<script src="layerpitch-review-state.js?v=1798412474678"></script>
+<script src="api/supabase-client.js?v=1798412474678"></script>
+<script src="api/auth.js?v=1798412474678"></script>
+<script src="layerpitch-people.js?v=1798412474678"></script>
+<script src="layerpitch-appearance.js?v=1798412474678"></script>
+<script src="layerpitch-font-picker.js?v=1798412474678"></script>
+<script src="layerpitch-help.js?v=1798412474678"></script>
+<script src="layerpitch-help-engine.js?v=1798412474678"></script>
+<script src="layerpitch-shell.js?v=1798412474678"></script>
+<script src="api/tracks.js?v=1798412474678"></script>
+<script src="api/packs.js?v=1798412474678"></script>
+<script src="api/albums.js?v=1798412474678"></script>
+<script src="api/studio.js?v=1798412474678"></script>
+<script src="api/adreels.js?v=1798412474678"></script>
+<script src="api/demo-client.js?v=1798412474678"></script>
+<script src="api/demo-projects.js?v=1798412474678"></script>
+<script src="layerpitch-tuto.js?v=1798412474678"></script>
+<script src="layerpitch-guide.js?v=1798412474678"></script>
+<script src="layerpitch-lesson-previews.js?v=1798412474678"></script>
+<script src="projet-lecons.js?v=1798412474678"></script>
+<script src="projet-demo-en.js?v=1798412474678"></script>
+<script src="layerpitch-video-versions.js?v=1798412474678"></script>
+<script src="api/projects.js?v=1798412474678"></script>
+<script src="api/sfx.js?v=1798412474678"></script>
+<script src="projet-carte-audio.js?v=1798412474678"></script>
+<script src="projet-carte.js?v=1798412474678"></script>
+<script src="projet-jeu.js?v=1798412474678"></script>
 <script>
 const shellTr = k => (window.LayerPitchShell ? window.LayerPitchShell.tr(k) : k); // libellés de la barre commune
 // projet.html — espace de travail d'un Projet (chantier profils et permissions, étape 5, 28/09 ; cadrage du 11/09 et D35-D39).
@@ -547,7 +556,7 @@ const S = { tab: 'board', project: null, content: null, messages: [], query: '',
 const SOLO_MAP = params.get('solo') === 'map' && !DEMO && !TUTO;
 if (SOLO_MAP) { S.tab = 'map'; S.openMapId = params.get('map') || null; document.body.classList.add('solo-map'); }
 // Onglet demandé par l'adresse (?tab=map…) : l'Accueil de l'espace studio y mène directement. Un onglet absent pour ce compte (ex. Tâches fermé) retombe sur le Moodboard.
-if (!SOLO_MAP && ['board', 'tasks', 'map', 'videos', 'images', 'music', 'showcase', 'activity', 'members'].includes(params.get('tab'))) S.tab = params.get('tab');
+if (!SOLO_MAP && ['board', 'tasks', 'map', 'game', 'videos', 'images', 'music', 'showcase', 'activity', 'members'].includes(params.get('tab'))) S.tab = params.get('tab');
 // …&tab=map&map=<carte> ouvre directement cette carte (bouton « Modifier la carte » du bloc dans le Backstage).
 if (!SOLO_MAP && S.tab === 'map') S.openMapId = params.get('map') || null;
 
@@ -1209,6 +1218,7 @@ async function load() {
   await loadMyAssets(); await loadUsage();
   await loadSections();
   await loadTasks();
+  await loadGame();
   await loadUiLevel();
   S.demoStatus = (await PJ.demoStatus()).data || { eligible: false }; // interrupteur « Démo publique » (admins et compte de démo)
   // Notes de morceau (11/12, feu vert project_track_notes, ouvert pour moi OU pour le créateur du Projet) : état du lecteur.
@@ -1356,6 +1366,8 @@ function joinChannel() {
     // « project:<id> » (public) : les onglets restés sur l'ancienne version ne se mélangent plus à ceux-ci.
     S.channel = client.channel('projet-prive:' + projectId, { config: { private: true, presence: { key: S.me.id } } });
     S.channel.on('presence', { event: 'sync' }, renderPresence);
+    // Onglet « Jeu » : message du jeu, relayé par la fonction game-signal.
+    S.channel.on('broadcast', { event: 'game' }, ({ payload }) => { if (S.game && window.LayerPitchProjetJeu) window.LayerPitchProjetJeu.signal(payload); });
     S.channel.on('broadcast', { event: 'changed' }, async ({ payload }) => {
       markProjectSeen();
       if (payload.what === 'messages') {
@@ -1423,9 +1435,9 @@ function renderPresence() {
 }
 
 // ---- Rendu ----
-const TABS = ['board', 'tasks', 'music', 'sfx', 'map', 'videos', 'images', 'showcase', 'activity', 'members']; // Musique juste après Tâches (16/12 : « LayerPitch, c'est d'abord de la musique »). // la Discussion est dans la colonne de droite
+const TABS = ['board', 'tasks', 'music', 'sfx', 'map', 'game', 'videos', 'images', 'showcase', 'activity', 'members']; // Musique juste après Tâches (16/12 : « LayerPitch, c'est d'abord de la musique »). // la Discussion est dans la colonne de droite
 // « Tâches » n'apparaît que si son feu vert est ouvert pour ce compte (S.tasks rempli, voir loadTasks).
-const visibleTabs = () => TABS.filter(t => (t !== 'tasks' || S.tasks) && (t !== 'sfx' || S.lot7) && !(t === 'activity' && S.uiSimple));
+const visibleTabs = () => TABS.filter(t => (t !== 'game' || S.game) && (t !== 'tasks' || S.tasks) && (t !== 'sfx' || S.lot7) && !(t === 'activity' && S.uiSimple));
 
 // ---- Interface simple / avancée (14/11, feu vert simple_advanced_ui) ----
 // Même choix que le Backstage (home_prefs.ui_advanced du compte, repli dans ce navigateur) ; niveau de départ : simple. Les éléments portant
@@ -1698,6 +1710,7 @@ async function renderPanel() {
   if (lvlOn()) applyLevel(); // changer d'onglet = relire les packs et morceaux
   if (S.tab === 'map') return renderMap(panel);
   if (S.tab === 'tasks') return renderTasks(panel);
+  if (S.tab === 'game') return renderGame(panel);
   // Moodboard / Images / Vidéos / Musique : colonne « Sections » à gauche (si le feu vert est ouvert), l'onglet à droite.
   let host = panel;
   if (S.sections && SECTION_TABS.includes(S.tab)) {
@@ -2215,6 +2228,7 @@ function wireFold(root) {
   });
 }
 function stopMedia() {
+  if (window.LayerPitchProjetJeu) window.LayerPitchProjetJeu.stop(); // onglet « Jeu » : quitter l'onglet coupe l'écoute
   document.querySelectorAll('audio, video').forEach(m => { try { m.pause(); } catch (e) {} });
   if (typeof stopL7Audio === 'function') stopL7Audio();
   if (typeof stopSfx === 'function') stopSfx(); // Sfx écouté dans l'onglet Musique (hors de la page)
@@ -3480,6 +3494,25 @@ function mapAudioEnv() {
     schedule: (fn, at) => { const id = setTimeout(() => { pending.delete(id); fn(); }, Math.max(0, (at - P.audioNow()) * 1000)); pending.add(id); return () => { clearTimeout(id); pending.delete(id); }; },
   };
 }
+// ---- Onglet « Jeu » (27/12) : adresse du jeu, lignes reliées à un son du Projet, journal. Page : projet-jeu.js. L'onglet n'apparaît que si
+// la base l'accorde (feu vert project_game, ou administrateur).
+async function loadGame() {
+  S.game = false;
+  if (!DEMO && !TUTO && window.LayerPitchProjetJeu) {
+    try { S.game = !(await window.LayerPitchSupabaseClient.getClient().rpc('get_project_game', { p_project_id: projectId })).error; } catch (e) { /* onglet absent */ }
+  }
+  if (!S.game && S.tab === 'game') S.tab = 'board';
+}
+function renderGame(panel) {
+  const client = window.LayerPitchSupabaseClient.getClient();
+  return window.LayerPitchProjetJeu.mount(panel, {
+    projectId, lang: pageLang, notify: window.LayerPitchNotify, endpoint: client.supabaseUrl + '/functions/v1/game-signal',
+    rpc: async (name, args) => { const { data, error } = await client.rpc(name, args); return { data, error: error ? error.message || String(error) : null }; },
+    assets: () => (S.content.assets || []).filter(a => a.kind === 'track' || a.kind === 'audio').map(a => ({ id: a.id, kind: a.kind, title: assetTitle(a) })),
+    audioEnv: () => { const env = mapAudioEnv(); return env && Object.assign(env, { resume: () => window.LayerPlayerCore.resumeAudio() }); },
+  });
+}
+
 // ---- Carte détachée dans une autre fenêtre
 const mapPopupOpen = () => !!(S.mapPopup && !S.mapPopup.closed);
 function detachMap(m) {
