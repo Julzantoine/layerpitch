@@ -50,6 +50,8 @@ function blockSummaryText(block) {
       const n = socialsShownInBlock(block).length;
       return n ? trCount(n, 'blockSummarySocialsSingular', 'blockSummarySocials') : tr('blockSummarySocialsNone');
     }
+    case 'story':
+      return storyBlockSummary(block);
     case 'linkpreview': {
       const t = (block.title || '').trim();
       return (t ? truncateSummary(t) + ' · ' : '') + tr('blockSummaryLinkPreviewHidden');
@@ -71,6 +73,7 @@ function refreshAllBlockSummaries() {
     if (!card) return;
     const el = card.querySelector('.block-summary');
     if (el) el.textContent = blockSummaryText(b);
+    if (card._storyRefresh) card._storyRefresh(); // morceaux de l'AdReel changés : l'éditeur d'histoire suit
   });
 }
 

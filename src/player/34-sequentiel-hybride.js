@@ -77,12 +77,13 @@ function buildHybridRow(track, isNoAiCertified) {
   return wrapper;
 }
 
-function initHybridPlayer(track, wrapper, elementColors) {
+function initHybridPlayer(track, wrapper, elementColors, opts) {
+  const playKey = (opts && opts.playKey) || track.id;
   const sections = hybridPlayableSections(track);
   const q = role => wrapper.querySelector(`[data-role="${role}"]`);
   const playBtn = q('playBtn'), playIcon = q('playIcon'), stopBtn = q('stopBtn'), details = q('details');
   const statusEl = q('status'), nextBtn = q('hybridNext'), childrenHost = q('hybridChildren'), branchesEl = q('hybridBranches');
-  trackCollapsers[track.id] = () => setDetailsExpanded(details, false);
+  trackCollapsers[playKey] = () => setDetailsExpanded(details, false);
   if (!sections.length) { playIcon.classList.remove('loading-icon'); playIcon.innerHTML = HYBRID_PLAY_SVG; return; }
   const branchesBlock = q('hybridBranchesBlock'), mapNodes = q('hybridMapNodes'), mapLines = q('hybridMapLines'), mapCanvas = q('hybridMapCanvas');
   const visited = new Set();
@@ -242,7 +243,35 @@ function initHybridPlayer(track, wrapper, elementColors) {
     stopAll();
     if (endedCb) { const cb = endedCb; endedCb = null; try { cb(); } catch (e) { /* jamais bloquant */ } }
   }
+  // Histoire guidée (28/12) : réglages demandés pour une section qui ne sonne pas encore (couche, événement, Sfx), joués à son
+  // arrivée ; et section demandée pendant qu'un passage était déjà programmé.
+  const waiting = sections.map(() => []);
+  let wanted = -1;
+  function toSection(i, fn) {
+    const p = players[i == null ? cur : i];
+    if (!p) return false;
+    if (playing && (i == null || i === cur)) fn(p.control); else waiting[i == null ? Math.max(0, cur) : i].push(fn);
+    return true;
+  }
+  function goToSection(i) {
+    if (!playing || cur < 0 || !sections[i]) return false;
+    if (pending && pending.given) { wanted = i; return true; }
+    wanted = -1;
+    if (i === cur) return true;
+    const sec = sections[cur], first = !chosen && !pending && !ending;
+    chosen = { id: 'histoire:' + sections[i].id, targetId: sections[i].id, label: '' };
+    if (first) players[cur].control.finishAt(sec.switchMode || 'end', sec.transitionPoints, sec.fadeSec != null ? sec.fadeSec : 0.5);
+    else if (boundaryAt != null) planFrom(cur, boundaryAt);
+    refreshNext();
+    return true;
+  }
+  function flushStory() {
+    if (!playing || cur < 0) return;
+    if (wanted >= 0 && !pending) goToSection(wanted);
+    if (waiting[cur].length && players[cur].control.isPlaying()) waiting[cur].splice(0).forEach(fn => fn(players[cur].control));
+  }
   function tick() {
+    flushStory();
     if (!pending || !playing) return;
     const now = ctx.currentTime;
     if (pending.transBuf && pending.transAt - now < HYBRID_HANDOFF_LEAD_SEC) {
@@ -267,12 +296,12 @@ function initHybridPlayer(track, wrapper, elementColors) {
     }
   }
   function startChain() {
-    if (activeTrackId && activeTrackId !== track.id) {
+    if (activeTrackId && activeTrackId !== playKey) {
       lpStopOtherTrack(activeTrackId); // en fondu dans l'atelier vidéo (05/11)
       if (trackStingerKillers[activeTrackId]) trackStingerKillers[activeTrackId]();
     }
-    Object.keys(trackCollapsers).forEach(id => { if (id !== track.id) trackCollapsers[id](); });
-    activeTrackId = track.id;
+    Object.keys(trackCollapsers).forEach(id => { if (id !== playKey) trackCollapsers[id](); });
+    activeTrackId = playKey;
     resumeAudioContext();
     setDetailsExpanded(details, true);
   }
@@ -335,8 +364,9 @@ function initHybridPlayer(track, wrapper, elementColors) {
     resumeFresh = false;
     if (playing || paused) trackPublicEvent('track_stop', { trackId: track.id, mode: track.mode });
     playing = false; paused = false; ending = false; pending = null; queuedAt = null; chosen = null; cur = -1;
+    wanted = -1; waiting.forEach(w => { w.length = 0; });
     visited.clear();
-    if (activeTrackId === track.id) activeTrackId = null;
+    if (activeTrackId === playKey) activeTrackId = null;
     setPlayUI();
   }
 
@@ -369,8 +399,8 @@ function initHybridPlayer(track, wrapper, elementColors) {
     } else if (boundaryAt != null) planFrom(cur, boundaryAt);
     refreshNext();
   });
-  document.addEventListener('stop-track', e => { if (e.detail === track.id) { stopAll(); } });
-  document.addEventListener('fade-stop-track', e => { if (e.detail === track.id) fadeThenStopAll(); });
+  document.addEventListener('stop-track', e => { if (e.detail === playKey) { stopAll(); } });
+  document.addEventListener('fade-stop-track', e => { if (e.detail === playKey) fadeThenStopAll(); });
 
   // Le bouton Lecture s'active quand TOUTES les sections sont chargées : un passage ne peut pas attendre un téléchargement.
   const isReady = () => transitionsLoaded && players.every(p => p.control.isReady());
@@ -405,8 +435,14 @@ function initHybridPlayer(track, wrapper, elementColors) {
     isReady, isPlaying: () => playing, onEnded(cb) { endedCb = cb; },
     elapsed: () => 0, nextBoundary: () => null, setLevel() {},
     canRefreshPool: () => false, refreshPool: () => false,
-    layerCount: () => 0, layerKind: () => 'layers', layerLabels: () => null, layerAuto: () => 0, intensityLevel: () => 0, setIntensity() {},
+    layerCount: () => 0, layerKind: () => 'layers', layerLabels: () => null, layerAuto: () => 0, intensityLevel: () => 0,
+    // Histoire guidée : la section visée est précisée par l'appelant.
+    setIntensity(level, section) { toSection(section, c => c.setIntensity(level)); },
+    goToSection,
     sequenceCount: () => 0, sequenceLabels: () => null, sequenceCurrent: () => -1, sequenceReachable: () => [], sequencePending: () => -1, goToSequence: () => false,
+    eventList: () => [], isEventActive: () => false, sfxList: () => [],
+    setEvent: (id, on, section) => toSection(section, c => c.setEvent(id, on)),
+    playSfx: (id, section) => toSection(section, c => c.playSfx(id)),
   };
   // Relecture client (23/11) : la section entendue et l'état de son lecteur sont notés ; la remise en place se limite à relancer le
   // morceau depuis le début (le chef d'orchestre ne sait pas encore démarrer au milieu d'une section).

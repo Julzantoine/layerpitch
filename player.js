@@ -3248,10 +3248,63 @@ function disconnectLeakyFxNodes(fxChain) {
 function fxChainHasLeakyNode(fxChain) {
   return !!(fxChain && (fxChain.nodes.bitcrush || fxChain.nodes.pitchShift));
 }
+// ---- Histoire guidée (27/12) : format du bloc d'AdReel et application d'une étape au lecteur ----
+// Bloc rangé dans ad_reels.blocks, sans migration :
+//   { type:'story', id, trackId, endText, steps:[{ text, button, clicks, actions:[...] }] }
+// Une étape peut porter une image : { image, imageOriginalName } (et pendingImage, le fichier pas encore envoyé, dans le Backstage).
+// Actions : { type:'level', index } (couche ou boucle) | { type:'event', eventId, on } | { type:'sfx', sfxId }
+//           | { type:'sequence', index } (emplacement d'un morceau séquentiel)
+//           | { type:'section', index } (section d'un hybride à sections ; level, event et sfx portent alors « section »).
+// Fonctions PURES, ou pilotant le lecteur par wrapper.lpControl seulement.
+const STORY_MAX_STEPS = 40, STORY_MAX_ACTIONS = 8, STORY_MAX_CLICKS = 10;
+function normalizeStoryAction(a) {
+  if (!a) return null;
+  const index = Math.max(0, Math.round(+a.index) || 0);
+  const inSection = o => (a.section == null || a.section === '' ? o : Object.assign(o, { section: Math.max(0, Math.round(+a.section) || 0) }));
+  if (a.type === 'level') return inSection({ type: 'level', index });
+  if (a.type === 'sequence' || a.type === 'section') return { type: a.type, index };
+  if (a.type === 'event' && a.eventId) return inSection({ type: 'event', eventId: String(a.eventId), on: a.on !== false });
+  if (a.type === 'sfx' && a.sfxId) return inSection({ type: 'sfx', sfxId: String(a.sfxId) });
+  return null;
+}
+function normalizeStoryBlock(block) {
+  const b = block || {};
+  const str = (v, max) => String(v == null ? '' : v).slice(0, max);
+  return Object.assign({}, b, {
+    type: 'story',
+    trackId: b.trackId ? String(b.trackId) : null,
+    endText: str(b.endText, 300),
+    steps: (Array.isArray(b.steps) ? b.steps : []).filter(Boolean).slice(0, STORY_MAX_STEPS).map(s => Object.assign(
+      s.image ? { image: String(s.image), imageOriginalName: s.imageOriginalName || null } : {},
+      s.pendingImage ? { pendingImage: s.pendingImage } : {}, {
+      text: str(s.text, 300),
+      button: str(s.button, 60),
+      clicks: Math.min(STORY_MAX_CLICKS, Math.max(1, Math.round(+s.clicks) || 1)),
+      actions: (Array.isArray(s.actions) ? s.actions : []).map(normalizeStoryAction).filter(Boolean).slice(0, STORY_MAX_ACTIONS)
+    }))
+  });
+}
+// Une action sur un élément disparu du morceau (événement ou bruitage supprimé depuis) est ignorée.
+function runStoryStep(step, control) {
+  if (!control) return;
+  // Le changement de section d'abord : les autres actions de l'étape attendent que leur section sonne.
+  const actions = ((step && step.actions) || []).slice().sort((x, y) => (y.type === 'section') - (x.type === 'section'));
+  actions.forEach(a => {
+    const extra = a.section == null ? [] : [a.section];
+    if (a.type === 'level') control.setIntensity(a.index, ...extra);
+    else if (a.type === 'event') control.setEvent(a.eventId, a.on !== false, ...extra);
+    else if (a.type === 'sfx') control.playSfx(a.sfxId, ...extra);
+    else if (a.type === 'sequence') control.goToSequence(a.index);
+    else if (a.type === 'section' && control.goToSection) control.goToSection(a.index);
+  });
+}
 // opts.concurrent (6/10, Carte de niveau du Projet) : ce lecteur joue EN MÊME TEMPS que d'autres (fond d'ambiance, morceau qui entre pendant
 // que l'autre s'éteint) au lieu d'arrêter le morceau actif ; il expose alors wrapper.lpControl (voir 32-pause-reprise-lecture.js).
 function initTrackPlayer(track, wrapper, elementColors, opts) {
-  if (track.mode === HYBRID_MODE) return initHybridPlayer(track, wrapper, elementColors);
+  if (track.mode === HYBRID_MODE) return initHybridPlayer(track, wrapper, elementColors, opts);
+  // Identité de CE lecteur dans le registre « un seul morceau joue à la fois » : le morceau, sauf si le même morceau a un second
+  // lecteur sur la page (histoire guidée, 27/12) -- sans cela les deux joueraient l'un sur l'autre.
+  const playKey = (opts && opts.playKey) || track.id;
   const concurrent = !!(opts && opts.concurrent);
   // Section d'un séquentiel hybride (31/10) : le chef d'orchestre impose l'instant de départ (chainStartAt) et peut demander de finir à
   // la fin de la boucle en cours (chainFinishRequested) ; onFinalBoundary reçoit alors l'instant où la section suivante doit démarrer.
@@ -5280,7 +5333,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
       playingTrackIds.delete(track.id); releaseWakeLockIfIdle();
       setStoppedUI();
       if (goToEndBtn) { goToEndBtn.disabled = true; goToEndBtn.textContent = t('goToEndBtn'); }
-      if (activeTrackId === track.id) activeTrackId = null;
+      if (activeTrackId === playKey) activeTrackId = null;
     };
   }
   function seqSchedulerTick() {
@@ -5457,8 +5510,8 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     activeStingerSources = [];
     stopSfxLoops(0.05); // un autre morceau démarre : les boucles d'événement de celui-ci se taisent aussi
   }
-  trackCollapsers[track.id] = () => { setDetailsExpanded(details, false); updateStingerAvailability(); };
-  trackStingerKillers[track.id] = killStingers;
+  trackCollapsers[playKey] = () => { setDetailsExpanded(details, false); updateStingerAvailability(); };
+  trackStingerKillers[playKey] = killStingers;
 
   function updateProgressAt(elapsed) {
     if (!wrap) return;
@@ -5766,7 +5819,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
       offsetAt = startTrackSec;
       updateProgressAt(offsetAt);
       setStoppedUI();
-      if (activeTrackId === track.id) activeTrackId = null;
+      if (activeTrackId === playKey) activeTrackId = null;
     };
   }
   // Séquentiel hybride : position dans le fichier de ce qu'on entend, et limite au-delà de laquelle on ne coupe plus (fin de boucle).
@@ -6975,7 +7028,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
       setStoppedUI();
       if (goToEndBtn) { goToEndBtn.disabled = true; goToEndBtn.textContent = t('goToEndBtn'); }
       if (goToNextSectionBtn) goToNextSectionBtn.disabled = true;
-      if (activeTrackId === track.id) activeTrackId = null;
+      if (activeTrackId === playKey) activeTrackId = null;
   }
   function stopVerticalRandom() {
     vrFree = null;
@@ -7194,7 +7247,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     updateProgressAt(offsetAt);
     if (take) take.resumable = false;
     if (statusEl) statusEl.textContent = t('readyStatus');
-    if (activeTrackId === track.id) activeTrackId = null;
+    if (activeTrackId === playKey) activeTrackId = null;
     trackPublicEvent('track_stop', { trackId: track.id, mode: track.mode });
     updateStopBtn();
   }
@@ -7253,19 +7306,19 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     offsetAt = 0;
     updateProgressAt(0);
     setStoppedUI();
-    if (activeTrackId === track.id) activeTrackId = null;
+    if (activeTrackId === playKey) activeTrackId = null;
   }
   let lpPlayStartedAt = 0; // instant (horloge audio) du dernier vrai départ : repère de la grille musicale pour la Carte de niveau
   function playThisTrack(reroll, isContinuation) {
     if (!concurrent) {
-      if (activeTrackId && activeTrackId !== track.id) {
+      if (activeTrackId && activeTrackId !== playKey) {
         lpStopOtherTrack(activeTrackId); // en fondu dans l'atelier vidéo (05/11)
         if (trackStingerKillers[activeTrackId]) trackStingerKillers[activeTrackId]();
       }
       Object.keys(trackCollapsers).forEach(id => {
-        if (id !== track.id) trackCollapsers[id]();
+        if (id !== playKey) trackCollapsers[id]();
       });
-      activeTrackId = track.id;
+      activeTrackId = playKey;
     }
     lpPlayStartedAt = ctx.currentTime;
     lpManualStop = false;
@@ -7437,8 +7490,8 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     block.addEventListener('pointercancel', () => { dragging = false; });
   });
 
-  document.addEventListener('stop-track', (e) => { if (e.detail === track.id) stopAllSources(); });
-  document.addEventListener('fade-stop-track', (e) => { if (e.detail === track.id) fadeThenStop(() => stopAllSources()); });
+  document.addEventListener('stop-track', (e) => { if (e.detail === playKey) stopAllSources(); });
+  document.addEventListener('fade-stop-track', (e) => { if (e.detail === playKey) fadeThenStop(() => stopAllSources()); });
   // Reprise après mise en veille de l'écran ou passage en arrière-plan : les minuteurs de programmation
   // et l'horloge audio peuvent avoir été suspendus pendant ce temps, laissant une programmation obsolète
   // qui resterait silencieuse indéfiniment sans ça. On relance proprement depuis la position actuelle
@@ -7608,6 +7661,20 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
         const slots = track.segmentSlots || [], cur = slots[currentSeqBlockInfo.slotIdx], target = slots[i];
         if (!cur || !target || !(cur.nextOptions || []).some(o => o.targetId === target.id)) return false;
         handleSeqBranchChoice(target.id, cur);
+        return true;
+      },
+      // Histoire guidée (27/12) : les événements et les Sfx du morceau, déclenchés par programme. Les étapes internes d'un événement
+      // ne sont pas listées. setEvent passe par les mêmes règles que le bouton, sans la condition « Nécessite » (choix du compositeur).
+      // playSfx = appui sur le bouton du Sfx (tirage, spatialisation, coupures d'événement compris) ; faux tant que le morceau ne joue pas.
+      eventList: () => [...fxTriggerDefs.values()].filter(d => !d.stepOf).map((d, i) => ({ id: d.id, label: d.label || t('fxTriggerFallbackLabel', { n: i + 1 }), kind: triggerRowKind(d) })),
+      isEventActive: id => fxRules.isActive(id),
+      setEvent: (id, on) => setFxTrigger(id, on !== false, null, 'composer'),
+      sfxList: () => stingerBtns.map(b => ({ id: b.dataset.sfxId, label: b.textContent.trim() })),
+      playSfx(id) {
+        const btn = stingerBtns.find(b => b.dataset.sfxId === id);
+        if (!btn || btn.disabled) return false;
+        btn.dataset.lpProgram = '1'; // clic du programme : l'encart d'histoire, qui verrouille le lecteur, le laisse passer
+        try { btn.click(); } finally { delete btn.dataset.lpProgram; }
         return true;
       },
       nextBoundary(grid) {
@@ -8493,12 +8560,13 @@ function buildHybridRow(track, isNoAiCertified) {
   return wrapper;
 }
 
-function initHybridPlayer(track, wrapper, elementColors) {
+function initHybridPlayer(track, wrapper, elementColors, opts) {
+  const playKey = (opts && opts.playKey) || track.id;
   const sections = hybridPlayableSections(track);
   const q = role => wrapper.querySelector(`[data-role="${role}"]`);
   const playBtn = q('playBtn'), playIcon = q('playIcon'), stopBtn = q('stopBtn'), details = q('details');
   const statusEl = q('status'), nextBtn = q('hybridNext'), childrenHost = q('hybridChildren'), branchesEl = q('hybridBranches');
-  trackCollapsers[track.id] = () => setDetailsExpanded(details, false);
+  trackCollapsers[playKey] = () => setDetailsExpanded(details, false);
   if (!sections.length) { playIcon.classList.remove('loading-icon'); playIcon.innerHTML = HYBRID_PLAY_SVG; return; }
   const branchesBlock = q('hybridBranchesBlock'), mapNodes = q('hybridMapNodes'), mapLines = q('hybridMapLines'), mapCanvas = q('hybridMapCanvas');
   const visited = new Set();
@@ -8658,7 +8726,35 @@ function initHybridPlayer(track, wrapper, elementColors) {
     stopAll();
     if (endedCb) { const cb = endedCb; endedCb = null; try { cb(); } catch (e) { /* jamais bloquant */ } }
   }
+  // Histoire guidée (28/12) : réglages demandés pour une section qui ne sonne pas encore (couche, événement, Sfx), joués à son
+  // arrivée ; et section demandée pendant qu'un passage était déjà programmé.
+  const waiting = sections.map(() => []);
+  let wanted = -1;
+  function toSection(i, fn) {
+    const p = players[i == null ? cur : i];
+    if (!p) return false;
+    if (playing && (i == null || i === cur)) fn(p.control); else waiting[i == null ? Math.max(0, cur) : i].push(fn);
+    return true;
+  }
+  function goToSection(i) {
+    if (!playing || cur < 0 || !sections[i]) return false;
+    if (pending && pending.given) { wanted = i; return true; }
+    wanted = -1;
+    if (i === cur) return true;
+    const sec = sections[cur], first = !chosen && !pending && !ending;
+    chosen = { id: 'histoire:' + sections[i].id, targetId: sections[i].id, label: '' };
+    if (first) players[cur].control.finishAt(sec.switchMode || 'end', sec.transitionPoints, sec.fadeSec != null ? sec.fadeSec : 0.5);
+    else if (boundaryAt != null) planFrom(cur, boundaryAt);
+    refreshNext();
+    return true;
+  }
+  function flushStory() {
+    if (!playing || cur < 0) return;
+    if (wanted >= 0 && !pending) goToSection(wanted);
+    if (waiting[cur].length && players[cur].control.isPlaying()) waiting[cur].splice(0).forEach(fn => fn(players[cur].control));
+  }
   function tick() {
+    flushStory();
     if (!pending || !playing) return;
     const now = ctx.currentTime;
     if (pending.transBuf && pending.transAt - now < HYBRID_HANDOFF_LEAD_SEC) {
@@ -8683,12 +8779,12 @@ function initHybridPlayer(track, wrapper, elementColors) {
     }
   }
   function startChain() {
-    if (activeTrackId && activeTrackId !== track.id) {
+    if (activeTrackId && activeTrackId !== playKey) {
       lpStopOtherTrack(activeTrackId); // en fondu dans l'atelier vidéo (05/11)
       if (trackStingerKillers[activeTrackId]) trackStingerKillers[activeTrackId]();
     }
-    Object.keys(trackCollapsers).forEach(id => { if (id !== track.id) trackCollapsers[id](); });
-    activeTrackId = track.id;
+    Object.keys(trackCollapsers).forEach(id => { if (id !== playKey) trackCollapsers[id](); });
+    activeTrackId = playKey;
     resumeAudioContext();
     setDetailsExpanded(details, true);
   }
@@ -8751,8 +8847,9 @@ function initHybridPlayer(track, wrapper, elementColors) {
     resumeFresh = false;
     if (playing || paused) trackPublicEvent('track_stop', { trackId: track.id, mode: track.mode });
     playing = false; paused = false; ending = false; pending = null; queuedAt = null; chosen = null; cur = -1;
+    wanted = -1; waiting.forEach(w => { w.length = 0; });
     visited.clear();
-    if (activeTrackId === track.id) activeTrackId = null;
+    if (activeTrackId === playKey) activeTrackId = null;
     setPlayUI();
   }
 
@@ -8785,8 +8882,8 @@ function initHybridPlayer(track, wrapper, elementColors) {
     } else if (boundaryAt != null) planFrom(cur, boundaryAt);
     refreshNext();
   });
-  document.addEventListener('stop-track', e => { if (e.detail === track.id) { stopAll(); } });
-  document.addEventListener('fade-stop-track', e => { if (e.detail === track.id) fadeThenStopAll(); });
+  document.addEventListener('stop-track', e => { if (e.detail === playKey) { stopAll(); } });
+  document.addEventListener('fade-stop-track', e => { if (e.detail === playKey) fadeThenStopAll(); });
 
   // Le bouton Lecture s'active quand TOUTES les sections sont chargées : un passage ne peut pas attendre un téléchargement.
   const isReady = () => transitionsLoaded && players.every(p => p.control.isReady());
@@ -8821,8 +8918,14 @@ function initHybridPlayer(track, wrapper, elementColors) {
     isReady, isPlaying: () => playing, onEnded(cb) { endedCb = cb; },
     elapsed: () => 0, nextBoundary: () => null, setLevel() {},
     canRefreshPool: () => false, refreshPool: () => false,
-    layerCount: () => 0, layerKind: () => 'layers', layerLabels: () => null, layerAuto: () => 0, intensityLevel: () => 0, setIntensity() {},
+    layerCount: () => 0, layerKind: () => 'layers', layerLabels: () => null, layerAuto: () => 0, intensityLevel: () => 0,
+    // Histoire guidée : la section visée est précisée par l'appelant.
+    setIntensity(level, section) { toSection(section, c => c.setIntensity(level)); },
+    goToSection,
     sequenceCount: () => 0, sequenceLabels: () => null, sequenceCurrent: () => -1, sequenceReachable: () => [], sequencePending: () => -1, goToSequence: () => false,
+    eventList: () => [], isEventActive: () => false, sfxList: () => [],
+    setEvent: (id, on, section) => toSection(section, c => c.setEvent(id, on)),
+    playSfx: (id, section) => toSection(section, c => c.playSfx(id)),
   };
   // Relecture client (23/11) : la section entendue et l'état de son lecteur sont notés ; la remise en place se limite à relancer le
   // morceau depuis le début (le chef d'orchestre ne sait pas encore démarrer au milieu d'une section).
@@ -9310,6 +9413,9 @@ window.LayerPlayerCore = {
   liveFxLatencySec: () => fxSpLatencySec(ctx),
   CAPTURE_RAMPS: { intensity: INTENSITY_RAMP_SEC, voice: VOICE_RAMP_SEC, duckLevel: DUCK_LEVEL, duckAttack: DUCK_ATTACK_SEC, duckRelease: DUCK_RELEASE_SEC },
   createTriggerRuleEngine,
+  normalizeStoryBlock,
+  runStoryStep,
+  hybridPlayableSections,
   expandTriggerSteps,
   triggerTargets,
   fxEffectChipsHtml,
