@@ -47,6 +47,10 @@
       ${several ? `<h2>${esc(tr('storage_' + account.kind))}</h2>` : ''}
       <div class="lp-st-total">${esc(limit == null ? tr('storage_noLimit', { used: size(account.usedBytes) }) : tr('storage_ofLimit', { used: size(account.usedBytes), limit: size(limit) }))}</div>
       ${limit == null ? '' : `<div class="lp-st-meter${ratio >= 0.9 ? ' lp-st-high' : ''}"><i style="width:${Math.round(ratio * 100)}%"></i></div>`}
+      <div class="lp-st-clean" data-kind="${esc(account.kind)}">
+        <button type="button" class="btn btn-ghost lp-st-clean-btn">${esc(tr('storage_cleanCheck'))}</button>
+        <div class="hint lp-st-clean-out">${esc(tr('storage_cleanHint'))}</div>
+      </div>
       ${items.length ? `<ul class="lp-st-list">${items.map(i => rowHtml(i, account.kind, max)).join('')}</ul>` : `<div class="hint">${esc(tr('storage_empty'))}</div>`}
     </div>`;
   }
@@ -56,6 +60,9 @@
   .lp-st-meter { height: 6px; border-radius: 3px; background: var(--border, #e2e2e6); overflow: hidden; margin-bottom: 14px; }
   .lp-st-meter i { display: block; height: 100%; background: var(--accent, #2f80c0); }
   .lp-st-meter.lp-st-high i { background: #d0433a; }
+  .lp-st-clean { margin: 0 0 12px; }
+  .lp-st-clean-out { margin-top: 6px; }
+  .lp-st-clean-out ul { margin: 6px 0; padding-left: 18px; font-size: 13px; }
   .lp-st-list { list-style: none; margin: 0; padding: 0; }
   .lp-st-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 10px 0 8px; border-top: 1px solid var(--border, #e2e2e6); }
   .lp-st-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; min-width: 0; }
@@ -82,7 +89,46 @@
     return render(data);
   }
 
+  const invoke = async body => {
+    const { data, error } = await window.LayerPitchSupabaseClient.getClient().functions.invoke('clean-unused-files', { body });
+    if (error) throw new Error(await window.LayerPitchAuth.describeFunctionError(error));
+    if (data && data.error) throw new Error(data.error);
+    return data;
+  };
+
+  // « Nettoyer les fichiers inutilisés » : d'abord la liste (rien n'est effacé), puis, sur confirmation, l'effacement.
+  // Le serveur recalcule la liste au moment d'effacer : ce que montre l'écran n'est jamais envoyé comme ordre.
+  function wireClean(root) {
+    root.querySelectorAll('.lp-st-clean').forEach(box => {
+      const btn = box.querySelector('.lp-st-clean-btn'), out = box.querySelector('.lp-st-clean-out');
+      const kind = box.dataset.kind;
+      const show = html => { out.innerHTML = html; };
+      btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        try {
+          const found = await invoke({ action: 'list', kind });
+          if (!found.count) { show(esc(tr('storage_cleanNone'))); return; }
+          const rows = found.files.slice(0, 8).map(f => `<li>${esc(f.name)} — ${esc(size(f.bytes))}</li>`).join('');
+          show(`${esc(tr('storage_cleanFound', { n: found.count, size: size(found.bytes) }))}<ul>${rows}</ul>${found.count > 8 ? esc(tr('storage_cleanMore', { n: found.count - 8 })) + '<br>' : ''}`
+            + `<button type="button" class="btn btn-danger lp-st-clean-go">${esc(tr('storage_cleanGo'))}</button>`);
+          out.querySelector('.lp-st-clean-go').addEventListener('click', async go => {
+            if (!(await window.LayerPitchNotify.confirm(tr('storage_cleanConfirm', { n: found.count, size: size(found.bytes) }), { okLabel: tr('storage_cleanGo'), danger: true }))) return;
+            go.target.disabled = true;
+            try {
+              const done = await invoke({ action: 'erase', kind });
+              const html = await cardHtml();
+              root.innerHTML = html; wire(root);
+              const fresh = root.querySelector(`.lp-st-clean[data-kind="${kind}"] .lp-st-clean-out`);
+              if (fresh) fresh.textContent = tr('storage_cleanDone', { n: done.erased, size: size(done.freed) }) + (done.failed ? ' ' + tr('storage_cleanFailed', { n: done.failed }) : '');
+            } catch (e) { go.target.disabled = false; show(esc(e.message)); }
+          });
+        } catch (e) { show(esc(e.message)); } finally { btn.disabled = false; }
+      });
+    });
+  }
+
   function wire(root) {
+    wireClean(root);
     root.querySelectorAll('a.lp-st-go[data-warn]').forEach(a => a.addEventListener('click', async e => {
       e.preventDefault();
       if (await window.LayerPitchNotify.confirm(a.dataset.warn, { okLabel: tr('storage_warnGo'), danger: true })) location.href = a.href;
