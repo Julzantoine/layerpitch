@@ -384,6 +384,24 @@ const read = f => fs.readFileSync(path.join(__dirname, f), 'utf-8');
   click(nextButton(f3));
   check('couches libres en dernière position : « Aller vers la fin » arrête le morceau après le fondu', await waitUntil(() => rolePlay(f3).querySelector('svg').innerHTML.includes('M8 5v14l11-7z'), 3500));
 
+  // ---- Histoire guidée (28/12) : aller à une section quelconque, et régler une section qui ne sonne pas encore ----
+  starts.length = 0;
+  const h = mount([
+    { id: 'h1', label: 'Taverne', maxLoops: 0, track: stat('ht', 'taverne', true, 0.5) },
+    { id: 'h2', label: 'Milieu', maxLoops: 0, track: stat('hm', 'milieu', true, 0.5) },
+    { id: 'h3', label: 'Donjon', maxLoops: 0, track: vertical('hd', 'donjon') },
+  ]);
+  await waitUntil(() => !rolePlay(h).disabled, 2000);
+  check('histoire : à l\'arrêt, aucune section demandée', h.lpControl.goToSection(2) === false);
+  h.lpControl.start(1);
+  await waitUntil(() => firstStart('taverne.wav'), 1000);
+  h.lpControl.goToSection(2);
+  h.lpControl.setIntensity(1, 2);
+  check('histoire : saut direct à la 3e section', await waitUntil(() => shown(h) === 2, 4000) && !firstStart('milieu.wav'));
+  const donjon = rows(h)[2];
+  check('histoire : la couche demandée est posée à l\'arrivée', await waitUntil(() => donjon.lpControl.intensityLevel() === 1, 1500));
+  h.lpControl.stop();
+
   console.log('\n' + (failures === 0 ? 'ALL CHECKS PASSED' : failures + ' CHECK(S) FAILED'));
   process.exit(failures === 0 ? 0 : 1);
 })().catch(e => { console.error('TEST THREW:', e); process.exit(1); });

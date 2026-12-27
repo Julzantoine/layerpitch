@@ -1,19 +1,22 @@
 /* ---------------- Bloc « Histoire guidée » (27/12) ----------------
    Éditeur du bloc { type:'story', id, trackId, endText, steps } : format et bornes dans src/player/13-histoire.js, rendu public
-   dans src/reel/. Ajout réservé à l'admin jusqu'au feu vert (14-connexion-abonnement-admin.js) ; un bloc déjà posé reste modifiable.
+   dans src/reel/. Ajout sous le feu vert 'adreel_story' (14-connexion-abonnement-admin.js) ; un bloc déjà posé reste modifiable.
    Les actions proposées suivent ce que le lecteur sait piloter (wrapper.lpControl, 32-pause-reprise-lecture.js) : un morceau
    hybride-séquentiel ou d'un mode non lisible n'en propose aucune. */
 
-// Morceaux de l'AdReel, avec le titre que la page montrera (surcharge de l'AdReel comprise).
+// Toute la Bibliothèque (28/12) : ceux de l'AdReel d'abord, avec le titre que la page montrera (surcharge de l'AdReel comprise).
 function storyTracks() {
-  return trackIds.map(id => library.find(t => t.id === id)).filter(Boolean)
-    .map(t => ({ track: t, id: t.id, title: (trackOverrides[t.id] && trackOverrides[t.id].title) || t.title || t.id }));
+  const own = trackIds.map(id => library.find(t => t.id === id)).filter(Boolean);
+  const others = library.filter(t => !own.includes(t));
+  return own.concat(others).map(t => ({ track: t, id: t.id, inReel: own.includes(t),
+    title: (trackOverrides[t.id] && trackOverrides[t.id].title) || t.title || t.id }));
 }
 
 // Actions possibles pour un morceau : [{ group, label, action }].
 function storyActionChoices(track) {
   const core = window.LayerPlayerCore;
   const out = [];
+  if (track && track.mode === 'hybrid-sequential') return storyHybridChoices(track);
   if (!track || !['static', 'vertical', 'vertical-random', 'sequential', 'embranchement-vertical'].includes(track.mode)) return out;
   const add = (groupKey, label, action) => out.push({ group: tr(groupKey), label, action });
   if (track.mode === 'vertical' && (track.layers || []).length > 1) {
@@ -39,8 +42,22 @@ function storyActionChoices(track) {
   return out;
 }
 
+// Hybride à sections : aller à une section, puis les couches, événements et Sfx de chacune. L'indice est celui du lecteur
+// (sections jouables seulement).
+function storyHybridChoices(track) {
+  const core = window.LayerPlayerCore;
+  const sections = core.hybridPlayableSections(Object.assign({}, track, {
+    sections: (track.sections || []).map(s => Object.assign({}, s, { track: s.track || library.find(t => t.id === s.trackId) }))
+  }));
+  const names = sections.map((s, i) => s.label || s.track.title || tr('storySectionFallback', { n: i + 1 }));
+  const out = sections.map((s, i) => ({ group: tr('storyGroupSections'), label: tr('storySectionGo', { name: names[i] }), action: { type: 'section', index: i } }));
+  sections.forEach((s, i) => storyActionChoices(s.track).filter(c => ['level', 'event', 'sfx'].includes(c.action.type))
+    .forEach(c => out.push({ group: names[i] + ' — ' + c.group, label: c.label, action: Object.assign({}, c.action, { section: i }) })));
+  return out;
+}
+
 function storyActionKey(a) {
-  return a ? JSON.stringify([a.type, a.index, a.eventId, a.sfxId, a.on]) : '';
+  return a ? JSON.stringify([a.type, a.index, a.eventId, a.sfxId, a.on, a.section]) : '';
 }
 
 function storyBlockSummary(block) {
@@ -97,6 +114,9 @@ function buildStoryBlockCard(block) {
           ${iconBtn('removeStep', 'x', 'storyRemoveStep', false, ' btn-danger')}
         </div>
       </div>
+      <label>${tr('storyImageLabel')}</label>
+      <div data-story-image="${si}"></div>
+      ${step.image || step.pendingImage ? `<div class="actions"><button type="button" class="btn btn-small" data-story="removeImage" data-si="${si}">${tr('removeImageBtn')}</button></div>` : ''}
       <label>${tr('storyTextLabel')}</label>
       <textarea data-story="text" data-si="${si}" rows="2" maxlength="300">${escapeHtml(step.text)}</textarea>
       <div class="row">
@@ -114,14 +134,12 @@ function buildStoryBlockCard(block) {
     const chosen = tracks.find(t => t.id === block.trackId);
     const choices = chosen ? storyActionChoices(chosen.track) : [];
     signature = currentSignature();
-    const placeholder = !block.trackId ? tr('storyPickTrack') : (chosen ? '' : tr('storyTrackMissing'));
     main.innerHTML = `
       <div class="hint-inline">${tr('storyHint')}</div>
       <label>${tr('storyTrackLabel')}</label>
-      <select data-story="track">
-        ${placeholder ? `<option value="" selected>${placeholder}</option>` : ''}
-        ${tracks.map(t => `<option value="${escapeAttr(t.id)}"${t === chosen ? ' selected' : ''}>${escapeHtml(t.title)}</option>`).join('')}
-      </select>
+      ${chosen ? `<div class="layer-row" data-story-current><span style="flex:1">${escapeHtml(chosen.title)}</span></div>` : ''}
+      ${block.trackId && !chosen ? `<div class="hint-inline hint-keep">${tr('storyTrackMissing')}</div>` : ''}
+      <div data-story-picker></div>
       ${tracks.length ? '' : `<div class="hint-inline hint-keep">${tr('storyNoTracks')}</div>`}
       ${chosen && !choices.length ? `<div class="hint-inline hint-keep">${tr('storyNoActions')}</div>` : ''}
       ${choices.some(c => c.action.type === 'sequence') ? `<div class="hint-inline">${tr('storySlotHint')}</div>` : ''}
@@ -132,6 +150,17 @@ function buildStoryBlockCard(block) {
       <div class="actions"><button type="button" class="btn btn-small" data-story="test"${chosen && block.steps.length ? '' : ' disabled'}>${tr('storyTest')}</button></div>
       <div class="hint-inline">${tr('storyTestHint')}</div>
     `;
+    main.querySelectorAll('[data-story-image]').forEach(host => {
+      const step = block.steps[+host.dataset.storyImage];
+      host.innerHTML = fileCtrlHtml(tr('chooseImage'));
+      wireFileControl(host, 'image/*', () => step.pendingImage, () => step.image,
+        f => { step.pendingImage = f; changed(false); setTimeout(render, 0); }, () => step.imageOriginalName);
+    });
+    // Même menu que le bloc Musique (recherche, dossiers, tri) ; les exemples n'y sont que dans l'AdReel d'exemple.
+    const offered = new Set(exampleChoices(library, isExample(currentAdReelObj())).map(t => t.id));
+    const items = tracks.filter(t => offered.has(t.id) || t.inReel).map(t => ({ id: t.id, title: t.title, folderId: t.track.folderId }));
+    if (items.length) buildAddPicker(main.querySelector('[data-story-picker]'), items, libraryFolders,
+      tr(chosen ? 'storyChangeTrack' : 'storyPickTrack'), id => { block.trackId = id; changed(true); });
   }
   const chosenChoices = () => {
     const chosen = storyTracks().find(t => t.id === block.trackId);
@@ -149,7 +178,6 @@ function buildStoryBlockCard(block) {
   main.addEventListener('change', e => {
     const d = e.target.dataset;
     if (d.story === 'clicks') e.target.value = block.steps[+d.si].clicks; // valeur hors bornes ramenée à ce qui est gardé
-    else if (d.story === 'track') { block.trackId = e.target.value || null; changed(true); }
     else if (d.story === 'action') {
       const choice = e.target.value === '' ? null : chosenChoices()[+e.target.value];
       if (!choice) return;
@@ -184,6 +212,7 @@ function buildStoryBlockCard(block) {
       if (!first) return;
       steps[si].actions.push(Object.assign({}, first.action));
     }
+    else if (act === 'removeImage') { delete steps[si].image; delete steps[si].imageOriginalName; delete steps[si].pendingImage; }
     else if (act === 'removeAction') steps[si].actions.splice(+btn.dataset.ai, 1);
     else return;
     changed(true);
@@ -196,9 +225,8 @@ function buildStoryBlockCard(block) {
 }
 
 document.getElementById('btnAddStoryBlock').addEventListener('click', () => {
-  if (!currentUserIsAdmin) return;
-  const tracks = storyTracks();
-  const b = { id: genId(), type: 'story', trackId: tracks.length === 1 ? tracks[0].id : null, endText: '', steps: [] };
+  if (!(currentUserIsAdmin || flagOpen('adreel_story'))) return;
+  const b = { id: genId(), type: 'story', trackId: trackIds.length === 1 ? trackIds[0] : null, endText: '', steps: [] };
   blocks.push(b);
   blockCards[b.id] = buildCardForBlock(b);
   hasUnsavedEdits = true;

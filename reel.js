@@ -720,6 +720,7 @@ function renderStoryBlockItem(container, block, ctx) {
   const el = document.createElement('div');
   el.className = 'block reel-story';
   el.innerHTML = `<div class="reel-story-card">
+      <img class="reel-story-image" alt="" hidden>
       <p class="reel-story-text" aria-live="polite"></p>
       <div class="reel-story-foot">
         <button type="button" class="reel-story-btn"></button>
@@ -727,6 +728,8 @@ function renderStoryBlockItem(container, block, ctx) {
       </div>
     </div>
     <div class="reel-story-player"></div>`;
+  const imageEl = el.querySelector('.reel-story-image');
+  story.steps.forEach(s => { if (s.image) new Image().src = resolveImageUrl(s.image); }); // chargées d'avance : pas de trou au changement d'étape
   const textEl = el.querySelector('.reel-story-text'), btn = el.querySelector('.reel-story-btn');
   const host = el.querySelector('.reel-story-player'), dots = [...el.querySelectorAll('.reel-story-dots i')];
   const row = core.buildTrackRow(track, (ctx.packsByTrackId || {})[track.id] || [], ctx.noAiCertifiedGlobal);
@@ -740,7 +743,7 @@ function renderStoryBlockItem(container, block, ctx) {
   // Pendant l'histoire, le lecteur se regarde : seuls lecture / pause et stop restent au visiteur (pour couper le son).
   // Les clics lancés par l'histoire elle-même (les Sfx passent par leur bouton) sont laissés passer.
   const block_ = e => {
-    if (free || applying || e.key === 'Tab' || (e.target.closest && e.target.closest('.play-btn, .stop-btn'))) return;
+    if (free || applying || e.key === 'Tab' || (e.target.dataset && e.target.dataset.lpProgram) || (e.target.closest && e.target.closest('.play-btn, .stop-btn'))) return;
     e.preventDefault(); e.stopPropagation();
   };
   ['click', 'keydown', 'pointerdown', 'mousedown', 'touchstart'].forEach(type => host.addEventListener(type, block_, true));
@@ -752,6 +755,8 @@ function renderStoryBlockItem(container, block, ctx) {
   function show() {
     const step = story.steps[index];
     el.classList.toggle('is-locked', !free);
+    if (step.image) imageEl.src = resolveImageUrl(step.image);
+    imageEl.hidden = !step.image;
     textEl.textContent = free ? (story.endText || txt('free')) : step.text;
     const label = free ? txt('replay') : (step.button || txt('next'));
     btn.textContent = !free && step.clicks > 1 ? `${label} (${step.clicks - hits})` : label;

@@ -243,7 +243,35 @@ function initHybridPlayer(track, wrapper, elementColors, opts) {
     stopAll();
     if (endedCb) { const cb = endedCb; endedCb = null; try { cb(); } catch (e) { /* jamais bloquant */ } }
   }
+  // Histoire guidée (28/12) : réglages demandés pour une section qui ne sonne pas encore (couche, événement, Sfx), joués à son
+  // arrivée ; et section demandée pendant qu'un passage était déjà programmé.
+  const waiting = sections.map(() => []);
+  let wanted = -1;
+  function toSection(i, fn) {
+    const p = players[i == null ? cur : i];
+    if (!p) return false;
+    if (playing && (i == null || i === cur)) fn(p.control); else waiting[i == null ? Math.max(0, cur) : i].push(fn);
+    return true;
+  }
+  function goToSection(i) {
+    if (!playing || cur < 0 || !sections[i]) return false;
+    if (pending && pending.given) { wanted = i; return true; }
+    wanted = -1;
+    if (i === cur) return true;
+    const sec = sections[cur], first = !chosen && !pending && !ending;
+    chosen = { id: 'histoire:' + sections[i].id, targetId: sections[i].id, label: '' };
+    if (first) players[cur].control.finishAt(sec.switchMode || 'end', sec.transitionPoints, sec.fadeSec != null ? sec.fadeSec : 0.5);
+    else if (boundaryAt != null) planFrom(cur, boundaryAt);
+    refreshNext();
+    return true;
+  }
+  function flushStory() {
+    if (!playing || cur < 0) return;
+    if (wanted >= 0 && !pending) goToSection(wanted);
+    if (waiting[cur].length && players[cur].control.isPlaying()) waiting[cur].splice(0).forEach(fn => fn(players[cur].control));
+  }
   function tick() {
+    flushStory();
     if (!pending || !playing) return;
     const now = ctx.currentTime;
     if (pending.transBuf && pending.transAt - now < HYBRID_HANDOFF_LEAD_SEC) {
@@ -336,6 +364,7 @@ function initHybridPlayer(track, wrapper, elementColors, opts) {
     resumeFresh = false;
     if (playing || paused) trackPublicEvent('track_stop', { trackId: track.id, mode: track.mode });
     playing = false; paused = false; ending = false; pending = null; queuedAt = null; chosen = null; cur = -1;
+    wanted = -1; waiting.forEach(w => { w.length = 0; });
     visited.clear();
     if (activeTrackId === playKey) activeTrackId = null;
     setPlayUI();
@@ -406,9 +435,14 @@ function initHybridPlayer(track, wrapper, elementColors, opts) {
     isReady, isPlaying: () => playing, onEnded(cb) { endedCb = cb; },
     elapsed: () => 0, nextBoundary: () => null, setLevel() {},
     canRefreshPool: () => false, refreshPool: () => false,
-    layerCount: () => 0, layerKind: () => 'layers', layerLabels: () => null, layerAuto: () => 0, intensityLevel: () => 0, setIntensity() {},
+    layerCount: () => 0, layerKind: () => 'layers', layerLabels: () => null, layerAuto: () => 0, intensityLevel: () => 0,
+    // Histoire guidée : la section visée est précisée par l'appelant.
+    setIntensity(level, section) { toSection(section, c => c.setIntensity(level)); },
+    goToSection,
     sequenceCount: () => 0, sequenceLabels: () => null, sequenceCurrent: () => -1, sequenceReachable: () => [], sequencePending: () => -1, goToSequence: () => false,
-    eventList: () => [], isEventActive: () => false, setEvent: () => false, sfxList: () => [], playSfx: () => false,
+    eventList: () => [], isEventActive: () => false, sfxList: () => [],
+    setEvent: (id, on, section) => toSection(section, c => c.setEvent(id, on)),
+    playSfx: (id, section) => toSection(section, c => c.playSfx(id)),
   };
   // Relecture client (23/11) : la section entendue et l'état de son lecteur sont notés ; la remise en place se limite à relancer le
   // morceau depuis le début (le chef d'orchestre ne sait pas encore démarrer au milieu d'une section).

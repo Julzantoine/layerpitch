@@ -175,7 +175,10 @@ function buildDataSnapshot(effectivePlan, publishedAt, opts) {
         else if (b.type === 'collections') out = { id: b.id, type: 'collections', presentation: b.presentation || '', collectionIds: b.collectionIds || [] };
         else if (b.type === 'sfx') out = { id: b.id, type: 'sfx', sfxIds: b.sfxIds || [] };
         else if (b.type === 'map') out = { id: b.id, type: 'map', mapId: b.mapId || null, mapTitle: (b.mapTitle || '').trim(), versions: b.versions === 'all' ? 'all' : 'latest', skin: b.skin === 'light' || b.skin === 'page' ? b.skin : 'dark', accent: /^#[0-9a-f]{6}$/i.test(b.accent || '') ? b.accent : '' };
-        else if (b.type === 'story') out = window.LayerPlayerCore.normalizeStoryBlock({ id: b.id, trackId: b.trackId, endText: b.endText, steps: b.steps });
+        else if (b.type === 'story') {
+          out = window.LayerPlayerCore.normalizeStoryBlock({ id: b.id, trackId: b.trackId, endText: b.endText, steps: b.steps });
+          out.steps.forEach(s => { if (s.pendingImage) { s.image = previewUrl(s.pendingImage) || s.image; s.imageOriginalName = s.pendingImage.name || null; delete s.pendingImage; } });
+        }
         else if (b.type === 'socials') out = { id: b.id, type: 'socials', socialIds: b.socialIds || [] };
         else if (b.type === 'linkpreview') out = { id: b.id, type: 'linkpreview', title: (b.title || '').trim(), description: (b.description || '').trim(), image: b.image || null, imageOriginalName: b.imageOriginalName || null, autoFit: b.autoFit !== false, fitMode: b.fitMode === 'contain' ? 'contain' : 'fill', fitColor: /^#[0-9a-f]{6}$/i.test(b.fitColor || '') ? b.fitColor : '#ffffff' };
         else out = { id: b.id, type: b.type };
@@ -392,6 +395,18 @@ async function publishAll() {
             const fileName = freshImageName(`${myComposerId}/${b.id}-${i}`, img.pendingFile);
             await r2PutFile(`images/${fileName}`, bytes, imageContentType(extOf(fileName)));
             img.file = fileName; img.originalFileName = img.pendingFile.name; img.pendingFile = null;
+            log(tr('uploadedImageGeneric', { file: fileName }), 'ok');
+          }
+        }
+        if (b.type === 'story') {
+          for (let i = 0; i < (b.steps || []).length; i++) {
+            const s = b.steps[i];
+            if (!s.pendingImage) continue;
+            log(tr('uploadingBlockPhoto', { id: b.id, n: i + 1 }));
+            const bytes = new Uint8Array(await s.pendingImage.arrayBuffer());
+            const fileName = freshImageName(`${myComposerId}/${b.id}-step${i}`, s.pendingImage);
+            await r2PutFile(`images/${fileName}`, bytes, imageContentType(extOf(fileName)));
+            s.image = fileName; s.imageOriginalName = s.pendingImage.name; s.pendingImage = null;
             log(tr('uploadedImageGeneric', { file: fileName }), 'ok');
           }
         }

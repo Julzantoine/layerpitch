@@ -563,7 +563,8 @@
       playSfx(id) {
         const btn = stingerBtns.find(b => b.dataset.sfxId === id);
         if (!btn || btn.disabled) return false;
-        btn.click();
+        btn.dataset.lpProgram = '1'; // clic du programme : l'encart d'histoire, qui verrouille le lecteur, le laisse passer
+        try { btn.click(); } finally { delete btn.dataset.lpProgram; }
         return true;
       },
       nextBoundary(grid) {

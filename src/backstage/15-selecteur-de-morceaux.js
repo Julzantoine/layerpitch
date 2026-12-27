@@ -572,7 +572,7 @@ function buildBlocksForNewAdReel(source, importExtraBlocks) {
     if (b.type === 'collections') clone.collectionIds = (b.collectionIds || []).slice();
     if (b.type === 'sfx') clone.sfxIds = (b.sfxIds || []).slice();
     if (b.type === 'socials') clone.socialIds = (b.socialIds || []).slice();
-    if (b.type === 'story') clone.steps = JSON.parse(JSON.stringify(b.steps || []));
+    if (b.type === 'story') clone.steps = (b.steps || []).map(s => Object.assign({}, s, { actions: (s.actions || []).map(a => Object.assign({}, a)) })); // l'image en attente (File) suit
     // Aperçu du lien : l'image suit aussi depuis le 08/12. Les deux AdReels citent le même fichier, sans risque depuis le
     // 23/11 (une image n'est effacée que si plus rien ne la cite, voir allReferencedR2Keys) ; une image pas encore
     // publiée est envoyée une fois par AdReel, sous l'id de chaque bloc.

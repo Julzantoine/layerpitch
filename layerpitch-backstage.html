@@ -11,12 +11,12 @@
      avant tout autre script ; le paramètre est ensuite retiré de l'adresse, pour qu'un rechargement (bouton FR/EN) ne le réimpose pas.
      Nouvelle langue un jour : l'ajouter à la liste ci-dessous (et dans layerpitch-i18n.js). -->
 <script>try { const u = new URL(location.href), l = u.searchParams.get('lang'); if (l) { if (['fr', 'en'].includes(l)) localStorage.setItem('layerpitch_lang', l); u.searchParams.delete('lang'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } } catch (e) {}</script>
-<script src="vendor/lib/WasmMediaEncoder@0.7.0.min.js?v=1798412680234" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1798412680234">
-<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1798412680234">
-<link rel="stylesheet" href="layerpitch-logo.css?v=1798412680234">
-<link rel="stylesheet" href="layerpitch-buttons.css?v=1798412680234">
-<link rel="stylesheet" href="layerpitch-icons.css?v=1798412680234">
+<script src="vendor/lib/WasmMediaEncoder@0.7.0.min.js?v=1798415071844" integrity="sha384-jnL9yi4lELMxvcNwE9FNSNbrTe8Gstx6L6uycidp2ar4UTa3JrZzgbtG2ouao2z6" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="layerpitch-guide.css?v=1798415071844">
+<link rel="stylesheet" href="vendor/fonts/google/ui.css?v=1798415071844">
+<link rel="stylesheet" href="layerpitch-logo.css?v=1798415071844">
+<link rel="stylesheet" href="layerpitch-buttons.css?v=1798415071844">
+<link rel="stylesheet" href="layerpitch-icons.css?v=1798415071844">
 <style>
   :root {
     /* Hiérarchie de surfaces à trois niveaux (05/08 -> refonte lisibilité) : --bg-sidebar (le plus
@@ -2740,25 +2740,25 @@
 
 <!-- Décodeur Ogg Vorbis de secours (Safari/iOS, qui ne sait pas décoder l'Ogg nativement) — chargé en
      differé, n'est utilisé que si le décodage natif échoue, voir decodeAudioDataCompat dans player.js -->
-<script defer src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1798412680234" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
-<script src="layerpitch-tuto.js?v=1798412680234"></script>
-<script src="layerpitch-i18n.js?v=1798412680234"></script>
-<script src="layerpitch-import-engine.js?v=1798412680234"></script>
-<script src="layerpitch-appearance.js?v=1798412680234"></script>
-<script src="layerpitch-font-picker.js?v=1798412680234"></script>
-<script src="layerpitch-album-shared.js?v=1798412680234"></script>
-<script src="layerpitch-album-editor.js?v=1798412680234"></script>
-<script src="layerpitch-shell.js?v=1798412680234"></script>
-<script src="layerpitch-people.js?v=1798412680234" data-ask="no"></script>
-<script src="layerpitch-social-icons.js?v=1798412680234"></script>
-<script src="layerpitch-notify.js?v=1798412680234"></script>
-<script src="layerpitch-image-resize.js?v=1798412680234"></script>
-<script src="layerpitch-version-check.js?v=1798412680234"></script>
-<script src="layerpitch-guide.js?v=1798412680234"></script>
-<script src="layerpitch-lesson-previews.js?v=1798412680234"></script>
-<script src="layerpitch-help.js?v=1798412680234"></script>
-<script src="player.js?v=1798412680234"></script>
-<script src="layerpitch-review-state.js?v=1798412680234"></script>
+<script defer src="vendor/lib/ogg-vorbis-decoder@0.1.20.min.js?v=1798415071844" integrity="sha384-sdxz6qCuF82t3WXLw64JQQQV+ZWn2xEeS4QBBwtjTnDoexf2ik71oUbw7gwlYjAi" crossorigin="anonymous"></script>
+<script src="layerpitch-tuto.js?v=1798415071844"></script>
+<script src="layerpitch-i18n.js?v=1798415071844"></script>
+<script src="layerpitch-import-engine.js?v=1798415071844"></script>
+<script src="layerpitch-appearance.js?v=1798415071844"></script>
+<script src="layerpitch-font-picker.js?v=1798415071844"></script>
+<script src="layerpitch-album-shared.js?v=1798415071844"></script>
+<script src="layerpitch-album-editor.js?v=1798415071844"></script>
+<script src="layerpitch-shell.js?v=1798415071844"></script>
+<script src="layerpitch-people.js?v=1798415071844" data-ask="no"></script>
+<script src="layerpitch-social-icons.js?v=1798415071844"></script>
+<script src="layerpitch-notify.js?v=1798415071844"></script>
+<script src="layerpitch-image-resize.js?v=1798415071844"></script>
+<script src="layerpitch-version-check.js?v=1798415071844"></script>
+<script src="layerpitch-guide.js?v=1798415071844"></script>
+<script src="layerpitch-lesson-previews.js?v=1798415071844"></script>
+<script src="layerpitch-help.js?v=1798415071844"></script>
+<script src="player.js?v=1798415071844"></script>
+<script src="layerpitch-review-state.js?v=1798415071844"></script>
 <script>
 const { buildTrackRow, initTrackPlayer, layerHasSource } = window.LayerPlayerCore;
 
@@ -3202,6 +3202,7 @@ const ADMIN_ONLY_MARK_TARGETS = {
   adreel_socials: ['#btnAddSocialsBlock'],
   adreel_link_preview_block: ['#btnAddLinkPreviewBlock'],
   adreel_map: ['#btnAddMapBlock'],
+  adreel_story: ['#btnAddStoryBlock'],
   bulk_drop: ['#libraryFolderImport', '#sfxLibraryDrop'],
   audio_history: ['.lp-audio-history-btn'],
   sends_tracking: ['#navItemSends', '#btnSendAdReel']
@@ -3308,9 +3309,9 @@ async function renderAdminOnlyPanels(session) {
   // Bloc « Carte interactive » (5/12) : admin seulement jusqu'au feu vert 'adreel_map'.
   const mapBlockBtn = document.getElementById('btnAddMapBlock');
   if (mapBlockBtn) mapBlockBtn.hidden = !flagOpen('adreel_map');
-  // Bloc « Histoire guidée » (27/12) : admin seulement jusqu'au feu vert (pas encore de ligne dans feature_flags : lot 4).
+  // Bloc « Histoire guidée » (27/12) : admin seulement jusqu'au feu vert 'adreel_story'.
   const storyBlockBtn = document.getElementById('btnAddStoryBlock');
-  if (storyBlockBtn) storyBlockBtn.hidden = !isAdmin;
+  if (storyBlockBtn) storyBlockBtn.hidden = !(isAdmin || flagOpen('adreel_story')); // admin : visible même avant la migration du feu vert
   const folderImportHost = document.getElementById('libraryFolderImport');
   if (folderImportHost) folderImportHost.hidden = !flagOpen('bulk_drop'); // import d'un dossier -> morceau (11/10), même feu vert que les dépôts groupés
   if (typeof refreshPendingImports === 'function') refreshPendingImports(); // imports déposés par un assistant IA (feu vert assistant_import)
@@ -6926,7 +6927,7 @@ function buildBlocksForNewAdReel(source, importExtraBlocks) {
     if (b.type === 'collections') clone.collectionIds = (b.collectionIds || []).slice();
     if (b.type === 'sfx') clone.sfxIds = (b.sfxIds || []).slice();
     if (b.type === 'socials') clone.socialIds = (b.socialIds || []).slice();
-    if (b.type === 'story') clone.steps = JSON.parse(JSON.stringify(b.steps || []));
+    if (b.type === 'story') clone.steps = (b.steps || []).map(s => Object.assign({}, s, { actions: (s.actions || []).map(a => Object.assign({}, a)) })); // l'image en attente (File) suit
     // Aperçu du lien : l'image suit aussi depuis le 08/12. Les deux AdReels citent le même fichier, sans risque depuis le
     // 23/11 (une image n'est effacée que si plus rien ne la cite, voir allReferencedR2Keys) ; une image pas encore
     // publiée est envoyée une fois par AdReel, sous l'id de chaque bloc.
@@ -14274,20 +14275,23 @@ document.getElementById('btnAddContactBlock').addEventListener('click', () => {
 
 /* ---------------- Bloc « Histoire guidée » (27/12) ----------------
    Éditeur du bloc { type:'story', id, trackId, endText, steps } : format et bornes dans src/player/13-histoire.js, rendu public
-   dans src/reel/. Ajout réservé à l'admin jusqu'au feu vert (14-connexion-abonnement-admin.js) ; un bloc déjà posé reste modifiable.
+   dans src/reel/. Ajout sous le feu vert 'adreel_story' (14-connexion-abonnement-admin.js) ; un bloc déjà posé reste modifiable.
    Les actions proposées suivent ce que le lecteur sait piloter (wrapper.lpControl, 32-pause-reprise-lecture.js) : un morceau
    hybride-séquentiel ou d'un mode non lisible n'en propose aucune. */
 
-// Morceaux de l'AdReel, avec le titre que la page montrera (surcharge de l'AdReel comprise).
+// Toute la Bibliothèque (28/12) : ceux de l'AdReel d'abord, avec le titre que la page montrera (surcharge de l'AdReel comprise).
 function storyTracks() {
-  return trackIds.map(id => library.find(t => t.id === id)).filter(Boolean)
-    .map(t => ({ track: t, id: t.id, title: (trackOverrides[t.id] && trackOverrides[t.id].title) || t.title || t.id }));
+  const own = trackIds.map(id => library.find(t => t.id === id)).filter(Boolean);
+  const others = library.filter(t => !own.includes(t));
+  return own.concat(others).map(t => ({ track: t, id: t.id, inReel: own.includes(t),
+    title: (trackOverrides[t.id] && trackOverrides[t.id].title) || t.title || t.id }));
 }
 
 // Actions possibles pour un morceau : [{ group, label, action }].
 function storyActionChoices(track) {
   const core = window.LayerPlayerCore;
   const out = [];
+  if (track && track.mode === 'hybrid-sequential') return storyHybridChoices(track);
   if (!track || !['static', 'vertical', 'vertical-random', 'sequential', 'embranchement-vertical'].includes(track.mode)) return out;
   const add = (groupKey, label, action) => out.push({ group: tr(groupKey), label, action });
   if (track.mode === 'vertical' && (track.layers || []).length > 1) {
@@ -14313,8 +14317,22 @@ function storyActionChoices(track) {
   return out;
 }
 
+// Hybride à sections : aller à une section, puis les couches, événements et Sfx de chacune. L'indice est celui du lecteur
+// (sections jouables seulement).
+function storyHybridChoices(track) {
+  const core = window.LayerPlayerCore;
+  const sections = core.hybridPlayableSections(Object.assign({}, track, {
+    sections: (track.sections || []).map(s => Object.assign({}, s, { track: s.track || library.find(t => t.id === s.trackId) }))
+  }));
+  const names = sections.map((s, i) => s.label || s.track.title || tr('storySectionFallback', { n: i + 1 }));
+  const out = sections.map((s, i) => ({ group: tr('storyGroupSections'), label: tr('storySectionGo', { name: names[i] }), action: { type: 'section', index: i } }));
+  sections.forEach((s, i) => storyActionChoices(s.track).filter(c => ['level', 'event', 'sfx'].includes(c.action.type))
+    .forEach(c => out.push({ group: names[i] + ' — ' + c.group, label: c.label, action: Object.assign({}, c.action, { section: i }) })));
+  return out;
+}
+
 function storyActionKey(a) {
-  return a ? JSON.stringify([a.type, a.index, a.eventId, a.sfxId, a.on]) : '';
+  return a ? JSON.stringify([a.type, a.index, a.eventId, a.sfxId, a.on, a.section]) : '';
 }
 
 function storyBlockSummary(block) {
@@ -14371,6 +14389,9 @@ function buildStoryBlockCard(block) {
           ${iconBtn('removeStep', 'x', 'storyRemoveStep', false, ' btn-danger')}
         </div>
       </div>
+      <label>${tr('storyImageLabel')}</label>
+      <div data-story-image="${si}"></div>
+      ${step.image || step.pendingImage ? `<div class="actions"><button type="button" class="btn btn-small" data-story="removeImage" data-si="${si}">${tr('removeImageBtn')}</button></div>` : ''}
       <label>${tr('storyTextLabel')}</label>
       <textarea data-story="text" data-si="${si}" rows="2" maxlength="300">${escapeHtml(step.text)}</textarea>
       <div class="row">
@@ -14388,14 +14409,12 @@ function buildStoryBlockCard(block) {
     const chosen = tracks.find(t => t.id === block.trackId);
     const choices = chosen ? storyActionChoices(chosen.track) : [];
     signature = currentSignature();
-    const placeholder = !block.trackId ? tr('storyPickTrack') : (chosen ? '' : tr('storyTrackMissing'));
     main.innerHTML = `
       <div class="hint-inline">${tr('storyHint')}</div>
       <label>${tr('storyTrackLabel')}</label>
-      <select data-story="track">
-        ${placeholder ? `<option value="" selected>${placeholder}</option>` : ''}
-        ${tracks.map(t => `<option value="${escapeAttr(t.id)}"${t === chosen ? ' selected' : ''}>${escapeHtml(t.title)}</option>`).join('')}
-      </select>
+      ${chosen ? `<div class="layer-row" data-story-current><span style="flex:1">${escapeHtml(chosen.title)}</span></div>` : ''}
+      ${block.trackId && !chosen ? `<div class="hint-inline hint-keep">${tr('storyTrackMissing')}</div>` : ''}
+      <div data-story-picker></div>
       ${tracks.length ? '' : `<div class="hint-inline hint-keep">${tr('storyNoTracks')}</div>`}
       ${chosen && !choices.length ? `<div class="hint-inline hint-keep">${tr('storyNoActions')}</div>` : ''}
       ${choices.some(c => c.action.type === 'sequence') ? `<div class="hint-inline">${tr('storySlotHint')}</div>` : ''}
@@ -14406,6 +14425,17 @@ function buildStoryBlockCard(block) {
       <div class="actions"><button type="button" class="btn btn-small" data-story="test"${chosen && block.steps.length ? '' : ' disabled'}>${tr('storyTest')}</button></div>
       <div class="hint-inline">${tr('storyTestHint')}</div>
     `;
+    main.querySelectorAll('[data-story-image]').forEach(host => {
+      const step = block.steps[+host.dataset.storyImage];
+      host.innerHTML = fileCtrlHtml(tr('chooseImage'));
+      wireFileControl(host, 'image/*', () => step.pendingImage, () => step.image,
+        f => { step.pendingImage = f; changed(false); setTimeout(render, 0); }, () => step.imageOriginalName);
+    });
+    // Même menu que le bloc Musique (recherche, dossiers, tri) ; les exemples n'y sont que dans l'AdReel d'exemple.
+    const offered = new Set(exampleChoices(library, isExample(currentAdReelObj())).map(t => t.id));
+    const items = tracks.filter(t => offered.has(t.id) || t.inReel).map(t => ({ id: t.id, title: t.title, folderId: t.track.folderId }));
+    if (items.length) buildAddPicker(main.querySelector('[data-story-picker]'), items, libraryFolders,
+      tr(chosen ? 'storyChangeTrack' : 'storyPickTrack'), id => { block.trackId = id; changed(true); });
   }
   const chosenChoices = () => {
     const chosen = storyTracks().find(t => t.id === block.trackId);
@@ -14423,7 +14453,6 @@ function buildStoryBlockCard(block) {
   main.addEventListener('change', e => {
     const d = e.target.dataset;
     if (d.story === 'clicks') e.target.value = block.steps[+d.si].clicks; // valeur hors bornes ramenée à ce qui est gardé
-    else if (d.story === 'track') { block.trackId = e.target.value || null; changed(true); }
     else if (d.story === 'action') {
       const choice = e.target.value === '' ? null : chosenChoices()[+e.target.value];
       if (!choice) return;
@@ -14458,6 +14487,7 @@ function buildStoryBlockCard(block) {
       if (!first) return;
       steps[si].actions.push(Object.assign({}, first.action));
     }
+    else if (act === 'removeImage') { delete steps[si].image; delete steps[si].imageOriginalName; delete steps[si].pendingImage; }
     else if (act === 'removeAction') steps[si].actions.splice(+btn.dataset.ai, 1);
     else return;
     changed(true);
@@ -14470,9 +14500,8 @@ function buildStoryBlockCard(block) {
 }
 
 document.getElementById('btnAddStoryBlock').addEventListener('click', () => {
-  if (!currentUserIsAdmin) return;
-  const tracks = storyTracks();
-  const b = { id: genId(), type: 'story', trackId: tracks.length === 1 ? tracks[0].id : null, endText: '', steps: [] };
+  if (!(currentUserIsAdmin || flagOpen('adreel_story'))) return;
+  const b = { id: genId(), type: 'story', trackId: trackIds.length === 1 ? trackIds[0] : null, endText: '', steps: [] };
   blocks.push(b);
   blockCards[b.id] = buildCardForBlock(b);
   hasUnsavedEdits = true;
@@ -19858,7 +19887,10 @@ function buildDataSnapshot(effectivePlan, publishedAt, opts) {
         else if (b.type === 'collections') out = { id: b.id, type: 'collections', presentation: b.presentation || '', collectionIds: b.collectionIds || [] };
         else if (b.type === 'sfx') out = { id: b.id, type: 'sfx', sfxIds: b.sfxIds || [] };
         else if (b.type === 'map') out = { id: b.id, type: 'map', mapId: b.mapId || null, mapTitle: (b.mapTitle || '').trim(), versions: b.versions === 'all' ? 'all' : 'latest', skin: b.skin === 'light' || b.skin === 'page' ? b.skin : 'dark', accent: /^#[0-9a-f]{6}$/i.test(b.accent || '') ? b.accent : '' };
-        else if (b.type === 'story') out = window.LayerPlayerCore.normalizeStoryBlock({ id: b.id, trackId: b.trackId, endText: b.endText, steps: b.steps });
+        else if (b.type === 'story') {
+          out = window.LayerPlayerCore.normalizeStoryBlock({ id: b.id, trackId: b.trackId, endText: b.endText, steps: b.steps });
+          out.steps.forEach(s => { if (s.pendingImage) { s.image = previewUrl(s.pendingImage) || s.image; s.imageOriginalName = s.pendingImage.name || null; delete s.pendingImage; } });
+        }
         else if (b.type === 'socials') out = { id: b.id, type: 'socials', socialIds: b.socialIds || [] };
         else if (b.type === 'linkpreview') out = { id: b.id, type: 'linkpreview', title: (b.title || '').trim(), description: (b.description || '').trim(), image: b.image || null, imageOriginalName: b.imageOriginalName || null, autoFit: b.autoFit !== false, fitMode: b.fitMode === 'contain' ? 'contain' : 'fill', fitColor: /^#[0-9a-f]{6}$/i.test(b.fitColor || '') ? b.fitColor : '#ffffff' };
         else out = { id: b.id, type: b.type };
@@ -20075,6 +20107,18 @@ async function publishAll() {
             const fileName = freshImageName(`${myComposerId}/${b.id}-${i}`, img.pendingFile);
             await r2PutFile(`images/${fileName}`, bytes, imageContentType(extOf(fileName)));
             img.file = fileName; img.originalFileName = img.pendingFile.name; img.pendingFile = null;
+            log(tr('uploadedImageGeneric', { file: fileName }), 'ok');
+          }
+        }
+        if (b.type === 'story') {
+          for (let i = 0; i < (b.steps || []).length; i++) {
+            const s = b.steps[i];
+            if (!s.pendingImage) continue;
+            log(tr('uploadingBlockPhoto', { id: b.id, n: i + 1 }));
+            const bytes = new Uint8Array(await s.pendingImage.arrayBuffer());
+            const fileName = freshImageName(`${myComposerId}/${b.id}-step${i}`, s.pendingImage);
+            await r2PutFile(`images/${fileName}`, bytes, imageContentType(extOf(fileName)));
+            s.image = fileName; s.imageOriginalName = s.pendingImage.name; s.pendingImage = null;
             log(tr('uploadedImageGeneric', { file: fileName }), 'ok');
           }
         }

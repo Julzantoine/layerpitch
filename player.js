@@ -3251,16 +3251,20 @@ function fxChainHasLeakyNode(fxChain) {
 // ---- Histoire guidée (27/12) : format du bloc d'AdReel et application d'une étape au lecteur ----
 // Bloc rangé dans ad_reels.blocks, sans migration :
 //   { type:'story', id, trackId, endText, steps:[{ text, button, clicks, actions:[...] }] }
+// Une étape peut porter une image : { image, imageOriginalName } (et pendingImage, le fichier pas encore envoyé, dans le Backstage).
 // Actions : { type:'level', index } (couche ou boucle) | { type:'event', eventId, on } | { type:'sfx', sfxId }
-//           | { type:'sequence', index } (emplacement d'un morceau séquentiel).
+//           | { type:'sequence', index } (emplacement d'un morceau séquentiel)
+//           | { type:'section', index } (section d'un hybride à sections ; level, event et sfx portent alors « section »).
 // Fonctions PURES, ou pilotant le lecteur par wrapper.lpControl seulement.
 const STORY_MAX_STEPS = 40, STORY_MAX_ACTIONS = 8, STORY_MAX_CLICKS = 10;
 function normalizeStoryAction(a) {
   if (!a) return null;
   const index = Math.max(0, Math.round(+a.index) || 0);
-  if (a.type === 'level' || a.type === 'sequence') return { type: a.type, index };
-  if (a.type === 'event' && a.eventId) return { type: 'event', eventId: String(a.eventId), on: a.on !== false };
-  if (a.type === 'sfx' && a.sfxId) return { type: 'sfx', sfxId: String(a.sfxId) };
+  const inSection = o => (a.section == null || a.section === '' ? o : Object.assign(o, { section: Math.max(0, Math.round(+a.section) || 0) }));
+  if (a.type === 'level') return inSection({ type: 'level', index });
+  if (a.type === 'sequence' || a.type === 'section') return { type: a.type, index };
+  if (a.type === 'event' && a.eventId) return inSection({ type: 'event', eventId: String(a.eventId), on: a.on !== false });
+  if (a.type === 'sfx' && a.sfxId) return inSection({ type: 'sfx', sfxId: String(a.sfxId) });
   return null;
 }
 function normalizeStoryBlock(block) {
@@ -3270,7 +3274,9 @@ function normalizeStoryBlock(block) {
     type: 'story',
     trackId: b.trackId ? String(b.trackId) : null,
     endText: str(b.endText, 300),
-    steps: (Array.isArray(b.steps) ? b.steps : []).filter(Boolean).slice(0, STORY_MAX_STEPS).map(s => ({
+    steps: (Array.isArray(b.steps) ? b.steps : []).filter(Boolean).slice(0, STORY_MAX_STEPS).map(s => Object.assign(
+      s.image ? { image: String(s.image), imageOriginalName: s.imageOriginalName || null } : {},
+      s.pendingImage ? { pendingImage: s.pendingImage } : {}, {
       text: str(s.text, 300),
       button: str(s.button, 60),
       clicks: Math.min(STORY_MAX_CLICKS, Math.max(1, Math.round(+s.clicks) || 1)),
@@ -3281,11 +3287,15 @@ function normalizeStoryBlock(block) {
 // Une action sur un élément disparu du morceau (événement ou bruitage supprimé depuis) est ignorée.
 function runStoryStep(step, control) {
   if (!control) return;
-  ((step && step.actions) || []).forEach(a => {
-    if (a.type === 'level') control.setIntensity(a.index);
-    else if (a.type === 'event') control.setEvent(a.eventId, a.on !== false);
-    else if (a.type === 'sfx') control.playSfx(a.sfxId);
+  // Le changement de section d'abord : les autres actions de l'étape attendent que leur section sonne.
+  const actions = ((step && step.actions) || []).slice().sort((x, y) => (y.type === 'section') - (x.type === 'section'));
+  actions.forEach(a => {
+    const extra = a.section == null ? [] : [a.section];
+    if (a.type === 'level') control.setIntensity(a.index, ...extra);
+    else if (a.type === 'event') control.setEvent(a.eventId, a.on !== false, ...extra);
+    else if (a.type === 'sfx') control.playSfx(a.sfxId, ...extra);
     else if (a.type === 'sequence') control.goToSequence(a.index);
+    else if (a.type === 'section' && control.goToSection) control.goToSection(a.index);
   });
 }
 // opts.concurrent (6/10, Carte de niveau du Projet) : ce lecteur joue EN MÊME TEMPS que d'autres (fond d'ambiance, morceau qui entre pendant
@@ -7663,7 +7673,8 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
       playSfx(id) {
         const btn = stingerBtns.find(b => b.dataset.sfxId === id);
         if (!btn || btn.disabled) return false;
-        btn.click();
+        btn.dataset.lpProgram = '1'; // clic du programme : l'encart d'histoire, qui verrouille le lecteur, le laisse passer
+        try { btn.click(); } finally { delete btn.dataset.lpProgram; }
         return true;
       },
       nextBoundary(grid) {
@@ -8715,7 +8726,35 @@ function initHybridPlayer(track, wrapper, elementColors, opts) {
     stopAll();
     if (endedCb) { const cb = endedCb; endedCb = null; try { cb(); } catch (e) { /* jamais bloquant */ } }
   }
+  // Histoire guidée (28/12) : réglages demandés pour une section qui ne sonne pas encore (couche, événement, Sfx), joués à son
+  // arrivée ; et section demandée pendant qu'un passage était déjà programmé.
+  const waiting = sections.map(() => []);
+  let wanted = -1;
+  function toSection(i, fn) {
+    const p = players[i == null ? cur : i];
+    if (!p) return false;
+    if (playing && (i == null || i === cur)) fn(p.control); else waiting[i == null ? Math.max(0, cur) : i].push(fn);
+    return true;
+  }
+  function goToSection(i) {
+    if (!playing || cur < 0 || !sections[i]) return false;
+    if (pending && pending.given) { wanted = i; return true; }
+    wanted = -1;
+    if (i === cur) return true;
+    const sec = sections[cur], first = !chosen && !pending && !ending;
+    chosen = { id: 'histoire:' + sections[i].id, targetId: sections[i].id, label: '' };
+    if (first) players[cur].control.finishAt(sec.switchMode || 'end', sec.transitionPoints, sec.fadeSec != null ? sec.fadeSec : 0.5);
+    else if (boundaryAt != null) planFrom(cur, boundaryAt);
+    refreshNext();
+    return true;
+  }
+  function flushStory() {
+    if (!playing || cur < 0) return;
+    if (wanted >= 0 && !pending) goToSection(wanted);
+    if (waiting[cur].length && players[cur].control.isPlaying()) waiting[cur].splice(0).forEach(fn => fn(players[cur].control));
+  }
   function tick() {
+    flushStory();
     if (!pending || !playing) return;
     const now = ctx.currentTime;
     if (pending.transBuf && pending.transAt - now < HYBRID_HANDOFF_LEAD_SEC) {
@@ -8808,6 +8847,7 @@ function initHybridPlayer(track, wrapper, elementColors, opts) {
     resumeFresh = false;
     if (playing || paused) trackPublicEvent('track_stop', { trackId: track.id, mode: track.mode });
     playing = false; paused = false; ending = false; pending = null; queuedAt = null; chosen = null; cur = -1;
+    wanted = -1; waiting.forEach(w => { w.length = 0; });
     visited.clear();
     if (activeTrackId === playKey) activeTrackId = null;
     setPlayUI();
@@ -8878,9 +8918,14 @@ function initHybridPlayer(track, wrapper, elementColors, opts) {
     isReady, isPlaying: () => playing, onEnded(cb) { endedCb = cb; },
     elapsed: () => 0, nextBoundary: () => null, setLevel() {},
     canRefreshPool: () => false, refreshPool: () => false,
-    layerCount: () => 0, layerKind: () => 'layers', layerLabels: () => null, layerAuto: () => 0, intensityLevel: () => 0, setIntensity() {},
+    layerCount: () => 0, layerKind: () => 'layers', layerLabels: () => null, layerAuto: () => 0, intensityLevel: () => 0,
+    // Histoire guidée : la section visée est précisée par l'appelant.
+    setIntensity(level, section) { toSection(section, c => c.setIntensity(level)); },
+    goToSection,
     sequenceCount: () => 0, sequenceLabels: () => null, sequenceCurrent: () => -1, sequenceReachable: () => [], sequencePending: () => -1, goToSequence: () => false,
-    eventList: () => [], isEventActive: () => false, setEvent: () => false, sfxList: () => [], playSfx: () => false,
+    eventList: () => [], isEventActive: () => false, sfxList: () => [],
+    setEvent: (id, on, section) => toSection(section, c => c.setEvent(id, on)),
+    playSfx: (id, section) => toSection(section, c => c.playSfx(id)),
   };
   // Relecture client (23/11) : la section entendue et l'état de son lecteur sont notés ; la remise en place se limite à relancer le
   // morceau depuis le début (le chef d'orchestre ne sait pas encore démarrer au milieu d'une section).
@@ -9370,6 +9415,7 @@ window.LayerPlayerCore = {
   createTriggerRuleEngine,
   normalizeStoryBlock,
   runStoryStep,
+  hybridPlayableSections,
   expandTriggerSteps,
   triggerTargets,
   fxEffectChipsHtml,

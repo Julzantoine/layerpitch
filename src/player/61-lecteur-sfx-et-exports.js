@@ -321,6 +321,7 @@ window.LayerPlayerCore = {
   createTriggerRuleEngine,
   normalizeStoryBlock,
   runStoryStep,
+  hybridPlayableSections,
   expandTriggerSteps,
   triggerTargets,
   fxEffectChipsHtml,

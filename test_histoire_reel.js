@@ -31,6 +31,11 @@ const { JSDOM } = require('jsdom');
   const host = W.document.getElementById('host');
   const render = block => W.reelRenderBlocks(host, [block], { profile: {}, tier: 'free', libraryById: { st: track }, trackIds: [] });
 
+  W.resolveImageUrl = f => 'https://img/' + f; // définie par les pages publiques
+  render({ type: 'story', trackId: 'st', steps: [{ text: 'a', image: 'u/a.png' }] });
+  const pic = host.querySelector('.reel-story-image');
+  check('image d\'étape : affichée avec son adresse', !!pic && !pic.hidden && pic.getAttribute('src') === 'https://img/u/a.png');
+  host.innerHTML = '';
   render({ type: 'story', trackId: 'absent', steps: [{ text: 'x' }] });
   render({ type: 'story', trackId: 'st', steps: [] });
   check('bloc ignoré : morceau absent ou aucune étape', host.children.length === 0);

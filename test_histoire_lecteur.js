@@ -31,6 +31,15 @@ const { JSDOM } = require('jsdom');
   C.runStoryStep({ actions: [{ type: 'level', index: 1 }, { type: 'event', eventId: 'LL', on: false }, { type: 'sfx', sfxId: 'p' }, { type: 'sequence', index: 3 }] }, fake);
   check('étape : chaque action appelle sa commande', JSON.stringify(calls) === JSON.stringify([['setIntensity', 1], ['setEvent', 'LL', false], ['playSfx', 'p'], ['goToSequence', 3]]));
 
+  const hyb = C.normalizeStoryBlock({ steps: [{ actions: [{ type: 'level', index: 2, section: '1' }, { type: 'section', index: 1 }] }] }).steps[0];
+  check('hybride : la section est conservée', hyb.actions[0].section === 1 && hyb.actions[1].type === 'section');
+  calls.length = 0; fake.goToSection = i => calls.push(['goToSection', i]);
+  C.runStoryStep(hyb, fake);
+  check('hybride : le changement de section passe d\'abord', JSON.stringify(calls) === JSON.stringify([['goToSection', 1], ['setIntensity', 2, 1]]));
+
+  const img = C.normalizeStoryBlock({ steps: [{ image: 'u/a.png' }, {}] }).steps;
+  check('image d\'étape gardée, absente sinon', img[0].image === 'u/a.png' && !('image' in img[1]));
+
   const file = { name: 'a.wav', arrayBuffer: () => Promise.resolve(new ArrayBuffer(8)) };
   C.setSfxLibrary({ potion: { id: 'potion', title: 'Potion', alternatives: [{ localFile: file }] } });
   const track = { id: 'st', title: 'st', mode: 'vertical', description: '', duration: 10, base: '', publishedAt: 1, loopable: true, bpm: 120, beatsPerBar: 4,

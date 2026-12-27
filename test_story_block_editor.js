@@ -23,8 +23,8 @@ const { loadBackstage } = require('./scripts/test-harness.js');
   await load(data);
 
   const addBtn = doc.getElementById('btnAddStoryBlock');
-  ev('currentUserIsAdmin = false'); addBtn.click();
-  check('non-admin : aucun bloc ajouté', ev("blocks.filter(b => b.type === 'story').length") === 0);
+  ev('currentUserIsAdmin = false; myFlags = {}'); addBtn.click();
+  check('feu vert fermé, non-admin : aucun bloc ajouté', ev("blocks.filter(b => b.type === 'story').length") === 0);
   ev('currentUserIsAdmin = true'); addBtn.click();
   check('admin : bloc ajouté, seul morceau déjà choisi', ev("blocks.filter(b => b.type === 'story').length") === 1 && ev("blocks[1].trackId") === 't1');
 
@@ -75,6 +75,8 @@ const { loadBackstage } = require('./scripts/test-harness.js');
       { text: 'Deuxième', button: '', clicks: 1, actions: [] },
     ],
   };
+  ev("blocks[1].steps[1].image = 'u/pic.png'; blocks[1].steps[1].imageOriginalName = 'pic.png'");
+  expected.steps[1].image = 'u/pic.png'; expected.steps[1].imageOriginalName = 'pic.png';
   const strip = b => { const c = JSON.parse(JSON.stringify(b)); delete c.id; delete c.appearance; delete c.elementAppearance; return JSON.stringify(c, (k, v) => (v && typeof v === 'object' && !Array.isArray(v)) ? Object.fromEntries(Object.entries(v).sort()) : v); };
   const saved = ev("JSON.parse(JSON.stringify(buildDataSnapshot('pro', 2)))");
   const savedBlock = saved.adReels[0].blocks.find(b => b.type === 'story');
@@ -93,7 +95,9 @@ const { loadBackstage } = require('./scripts/test-harness.js');
   check('bruitage retiré : signalé « introuvable »', card().textContent.includes('Élément introuvable'));
   check('bruitage retiré : action conservée', ev('blocks[1].steps[0].actions.length') === 3);
   ev('trackIds.length = 0; refreshAllBlockSummaries();');
-  check('morceau retiré de l\'AdReel : signalé', card().textContent.includes('Morceau retiré'));
+  check('morceau absent du bloc Musique : toujours choisi (toute la Bibliothèque)', q('[data-story-current]').textContent.includes('Souterrain') && !card().textContent.includes('Morceau introuvable'));
+  ev('library.length = 0; refreshAllBlockSummaries();');
+  check('morceau supprimé de la Bibliothèque : signalé', card().textContent.includes('Morceau introuvable'));
 
   console.log(failures ? `\n${failures} échec(s)` : '\nTout est OK');
   process.exit(failures ? 1 : 0);
