@@ -314,8 +314,8 @@
     const { data, error } = await getClient().rpc('my_assistant_status');
     return error ? { status: null, error: error.message } : { status: data, error: null };
   }
-  async function createAssistantToken(label, days) {
-    const { data, error } = await getClient().rpc('create_assistant_token', { p_label: label, p_days: days });
+  async function createAssistantToken(label, days, scopes) {
+    const { data, error } = await getClient().rpc('create_assistant_token', { p_label: label, p_days: days, p_scopes: scopes });
     return error ? { token: null, error: error.message } : { token: data, error: null };
   }
   async function revokeAssistantToken(id) {

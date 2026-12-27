@@ -12,10 +12,24 @@ function assistantMainBlock(type) {
   return (main && main.blocks.find(b => b.type === type)) || null;
 }
 
+// Mode histoire : réservé comme le bouton « + Histoire guidée » (admin), et seulement si cette version de la page le connaît.
+function assistantStoryOpen() {
+  return currentUserIsAdmin && !!(window.LayerPlayerCore && window.LayerPlayerCore.normalizeStoryBlock);
+}
+// Étapes dictées -> format du bloc : un numéro (à partir de 1) devient la couche/boucle ou l'emplacement du morceau ; hors du morceau : ignoré.
+function assistantStorySteps(steps, track) {
+  const count = { level: (track.loops || []).length || (track.layers || []).length, sequence: (track.segmentSlots || []).length };
+  return steps.map(s => ({
+    text: s.text, button: s.button || '', clicks: s.clicks || 1,
+    actions: ['level', 'sequence'].filter(k => s[k] && s[k] <= count[k]).map(k => ({ type: k, index: s[k] - 1 })),
+  }));
+}
+
 // Texte du récapitulatif montré avant la création : une ligne par bloc, dans l'ordre de la page.
 function assistantAdreelSummary(a, tracks) {
   const line = b => {
     if (['video', 'packs', 'contact', 'socials'].includes(b.type)) return tr(assistantMainBlock(b.type) ? 'adreelAsstBlkCopied_' + b.type : 'adreelAsstBlkMissing_' + b.type);
+    if (b.type === 'story') return assistantStoryOpen() ? tr('adreelAsstBlkStory', { n: b.steps.length, title: tracks[0].title }) : tr('adreelAsstNoStory');
     if (b.type === 'text') return tr('adreelAsstBlkText', { text: b.content.length > 70 ? b.content.slice(0, 70) + '…' : b.content });
     if (b.type === 'tracks') return tr('adreelAsstBlkTracks', { title: tracks.map(t => t.title).join(', ') });
     if (b.type === 'bio') return tr(a.copyFrom ? 'adreelAsstBlkBioCopied' : 'adreelAsstBlkBioEmpty');
@@ -53,6 +67,10 @@ function createAdReelFromAssistant(a, tracks, images) {
     if (['video', 'packs', 'contact', 'socials'].includes(b.type)) { // même copie que « Dupliquer » un AdReel
       const src = assistantMainBlock(b.type);
       if (src) blocks.push(buildBlocksForNewAdReel({ blocks: [src] }, true)[0]);
+      return;
+    }
+    if (b.type === 'story') {
+      if (assistantStoryOpen()) blocks.push({ id: genId(), type: 'story', trackId: tracks[0].id, endText: b.endText || '', steps: assistantStorySteps(b.steps, tracks[0]) });
       return;
     }
     const o = { id: genId(), type: b.type };

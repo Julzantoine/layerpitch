@@ -105,6 +105,17 @@ const tracks = [{ id: 't1', title: 'Combat' }];
   assert.ok(full2.blocks[2].id !== 'm3' && /adreelAsstBlkMissing_contact/.test(calls.confirmMsg) && /adreelAsstBlkCopied_video/.test(calls.confirmMsg));
   assert.ok(engine.checkAdreelRecipe({ name: 'X', blocks: [{ type: 'tracks' }, { type: 'video' }] }, []).errors.some(x => /copyFrom/.test(x)), 'sans copyFrom : refusé');
 
+  // Mode histoire : des étapes sur le morceau importé ; numéros -> couches, hors du morceau ignoré ; page qui ne le connaît pas : laissé de côté.
+  const story = { name: 'Scène', blocks: [{ type: 'tracks' }, { type: 'story', endText: 'Fin', steps: [{ text: 'Grotte', button: 'Avancer', level: 1 }, { text: 'Ennemi', level: 3 }] }] };
+  const layered = [{ id: 't9', title: 'Combat', layers: [{}, {}] }];
+  id = await ctx.offerAssistantAdreel(story, layered, []);
+  assert.ok(!adReels.find(a => a.id === id).blocks.some(b => b.type === 'story') && /adreelAsstNoStory/.test(calls.confirmMsg));
+  ctx.window.LayerPlayerCore = { normalizeStoryBlock: x => x };
+  id = await ctx.offerAssistantAdreel(Object.assign({}, story, { name: 'Scène 2' }), layered, []);
+  const sb2 = adReels.find(a => a.id === id).blocks.find(b => b.type === 'story');
+  eq([sb2.trackId, sb2.endText, sb2.steps[0].actions, sb2.steps[1].actions, sb2.steps[0].button, sb2.steps[1].clicks], ['t9', 'Fin', [{ type: 'level', index: 0 }], [], 'Avancer', 1]);
+  assert.ok(engine.checkAdreelRecipe({ name: 'X', blocks: [{ type: 'tracks' }, { type: 'story', steps: [{ level: 0 }] }] }, []).errors.length >= 2);
+
   admin = false; linkOpen = false; calls.info.length = 0;
   id = await ctx.offerAssistantAdreel(Object.assign({}, full, { name: 'Sans droits' }), tracks, files());
   const lim = adReels.find(a => a.id === id);

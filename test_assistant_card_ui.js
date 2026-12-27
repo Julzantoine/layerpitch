@@ -17,7 +17,7 @@ const sb = { window: {} }; vm.createContext(sb);
 vm.runInContext(fs.readFileSync(path.join(__dirname, 'layerpitch-i18n.js'), 'utf8'), sb);
 const I = sb.window.LAYERPITCH_I18N;
 const keys = [...new Set([...block.matchAll(/tr\('(assistant\w+)'/g)].map(m => m[1]))].concat(['assistantErr_not_released', 'assistantErr_too_many_tokens', 'assistantErr_bad_duration']);
-check('tous les textes existent en FR et EN', keys.every(k => I.fr.monCompte[k] && I.en.monCompte[k]));
+check('tous les textes existent en FR et EN', keys.filter(k => !k.endsWith('_')).concat(['assistantScope_import', 'assistantScope_read', 'assistantScopeShort_import', 'assistantScopeShort_read']).every(k => I.fr.monCompte[k] && I.en.monCompte[k]));
 check('le texte à coller contient l\'adresse du programme et le jeton, et interdit de publier', /\{url\}/.test(I.fr.monCompte.assistantPrompt) && /\{token\}/.test(I.fr.monCompte.assistantPrompt) && /Ne publie rien/.test(I.fr.monCompte.assistantPrompt) && /--dry-run/.test(I.fr.monCompte.assistantPrompt));
 
 const TOKEN = 'lpa_' + 'cd'.repeat(32);
@@ -30,7 +30,7 @@ function page(status, createError) {
   w.LayerPitchNotify = { confirm: async () => true };
   w.LayerPitchAuth = {
     getAssistantStatus: async () => ({ status, error: null }),
-    createAssistantToken: async (label, days) => { calls.create.push([label, days]); return createError ? { token: null, error: createError } : { token: { id: 'x', token: TOKEN, prefix: TOKEN.slice(0, 12) }, error: null }; },
+    createAssistantToken: async (label, days, scopes) => { calls.create.push([label, days, Array.from(scopes)]); return createError ? { token: null, error: createError } : { token: { id: 'x', token: TOKEN, prefix: TOKEN.slice(0, 12) }, error: null }; },
     revokeAssistantToken: async id => { calls.revoke.push(id); return { ok: true }; },
   };
   w.eval(block);
@@ -54,7 +54,7 @@ const open = { open: true, tokens: [
   check('choix de durée : 7 / 30 / 90 jours / 1 an, 90 par défaut', [...s.d.querySelectorAll('#assistantDays option')].map(o => o.value).join() === '7,30,90,365' && s.d.getElementById('assistantDays').value === '90');
   s.d.getElementById('assistantLabel').value = 'Claude'; s.d.getElementById('assistantDays').value = '30';
   s.d.getElementById('btnCreateToken').click(); await tick(); await tick();
-  check('création : nom et durée choisis envoyés', JSON.stringify(s.calls.create) === JSON.stringify([['Claude', 30]]));
+  check('création : nom et durée choisis envoyés', JSON.stringify(s.calls.create) === JSON.stringify([['Claude', 30, ['import']]]));
   const prompt = s.d.getElementById('assistantPromptText');
   check('jeton affiché une fois dans le texte à coller, avec l\'adresse du programme', !!prompt && prompt.value.includes(TOKEN) && prompt.value.includes('http://localhost/layerpitch-cli.js'));
   check('le jeton n\'apparaît nulle part ailleurs dans la page', s.d.body.innerHTML.split(TOKEN).length - 1 <= 1 || s.d.getElementById('assistantPromptText').value.includes(TOKEN));

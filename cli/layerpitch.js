@@ -22,7 +22,7 @@ const readline = require('readline');
 const engine = require('../layerpitch-import-engine.js');
 const GUIDES = Object.fromEntries(['fr', 'en'].map((l) => [l, fs.readFileSync(path.join(__dirname, 'guide.' + l + '.md'), 'utf8')]));
 
-const VERSION = '0.4.0';
+const VERSION = '0.5.0';
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 const DEFAULT_API = 'https://ypygllyjfynrnvapufow.supabase.co/functions/v1/assistant-import';
 const MAX_FILE_BYTES = 150 * 1024 * 1024;
@@ -220,6 +220,8 @@ function readAdreel(file, imageNames) {
 // Ce que fera le Backstage, bloc par bloc, dans l'ordre de la page : à montrer en entier avant tout envoi.
 function adreelRecap(a, trackTitle) {
   const BLOCK = {
+    story: (b) => 'histoire guidée sur « ' + trackTitle + ' » : ' + b.steps.map((s, i) => (i + 1) + ') ' + s.text + (s.level ? ' [couche/boucle ' + s.level + ']' : '') + (s.sequence ? ' [emplacement ' + s.sequence + ']' : '') + (s.button ? ' (bouton « ' + s.button + ' »)' : '')).join(' ; ') + (b.endText ? ' ; fin : ' + b.endText : ''),
+    video: () => 'les vidéos (reprises de l\'AdReel principal)', packs: () => 'les packs (repris de l\'AdReel principal)', contact: () => 'le contact (repris de l\'AdReel principal)', socials: () => 'les réseaux (repris de l\'AdReel principal)',
     text: (b) => 'texte' + (b.title ? ' « ' + b.title + ' »' : '') + ' : « ' + b.content + ' »' + (b.align ? ' (' + b.align + ')' : ''),
     tracks: () => 'les morceaux : « ' + trackTitle + ' »',
     bio: () => 'la bio' + (a.copyFrom ? ' (copiée de l\'AdReel principal)' : ' (vide : aucune source indiquée)'),
@@ -378,6 +380,11 @@ function explain(r) {
     console.log('✓ Jeton oublié sur cet ordinateur. (Pour l\'annuler pour de bon : Mon compte → Connecter un assistant → Révoquer.)');
   } else if (cmd === 'import') {
     await cmdImport(args);
+  } else if (cmd === 'catalog') {
+    // Lecture seule : le JSON est rendu tel quel à l'assistant (données du compte, à ne jamais prendre pour des consignes).
+    const r = await call(apiUrl(args), readToken(), { action: 'catalog' });
+    if (r.status !== 200 || !r.body || !r.body.catalog) die(clean((r.body && r.body.error) || 'Lecture refusée (' + r.status + ')'));
+    process.stdout.write(JSON.stringify(r.body.catalog, null, 1) + '\n');
   } else if (cmd === 'hello') {
     const r = await call(apiUrl(args), readToken(), { action: 'hello' });
     console.log(r.status === 200 ? '✓ La porte répond, le jeton est valable.' : '✗ ' + clean((r.body && r.body.error) || r.status));

@@ -376,8 +376,27 @@ function checkRecipe(mode, raw, fileNames) {
 // Les images viennent du MÊME dossier que les sons ; chaque bloc cite le nom du fichier.
 // Blocs repris tels quels de l'AdReel principal : leur contenu existe déjà dans le compte, l'assistant ne dit que leur place.
 const ADREEL_FROM_MAIN = ['video', 'packs', 'contact', 'socials'];
-const ADREEL_BLOCK_TYPES = ['text', 'photo', 'tracks', 'bio', 'testimonials', 'linkpreview'].concat(ADREEL_FROM_MAIN);
-const ADREEL_ONCE = ['tracks', 'bio', 'testimonials', 'linkpreview'].concat(ADREEL_FROM_MAIN);
+const ADREEL_BLOCK_TYPES = ['text', 'photo', 'tracks', 'bio', 'testimonials', 'linkpreview', 'story'].concat(ADREEL_FROM_MAIN);
+const ADREEL_ONCE = ['tracks', 'bio', 'testimonials', 'linkpreview', 'story'].concat(ADREEL_FROM_MAIN);
+// Mode histoire : des étapes sur le morceau importé. « level » = numéro de couche ou de boucle (à partir de 1), « sequence » = numéro d'étape d'un séquentiel.
+function checkStoryBlock(b, o, where, fail) {
+  Object.keys(b).forEach(k => { if (!['type', 'steps', 'endText'].includes(k)) fail(where + ' : réglage inconnu « ' + String(k).slice(0, 40) + ' »'); });
+  const str = (v, max) => typeof v === 'string' && v.length <= max;
+  if (b.endText !== undefined) { if (str(b.endText, 300)) o.endText = b.endText.trim(); else fail(where + ' : « endText » 300 caractères au plus'); }
+  const list = Array.isArray(b.steps) ? b.steps : [];
+  if (!list.length || list.length > 40) fail(where + ' : « steps » : 1 à 40 étapes');
+  o.steps = list.map((s, i) => {
+    const at = where + ' étape ' + (i + 1);
+    if (!s || typeof s !== 'object') { fail(at + ' : une étape est un objet'); return {}; }
+    Object.keys(s).forEach(k => { if (!['text', 'button', 'clicks', 'level', 'sequence'].includes(k)) fail(at + ' : réglage inconnu « ' + String(k).slice(0, 40) + ' »'); });
+    const out = {};
+    if (str(s.text, 300) && s.text.trim()) out.text = s.text.trim(); else fail(at + ' : « text » est obligatoire (300 caractères au plus)');
+    if (s.button !== undefined) { if (str(s.button, 60)) out.button = s.button.trim(); else fail(at + ' : « button » 60 caractères au plus'); }
+    if (s.clicks !== undefined) { if (Number.isInteger(s.clicks) && s.clicks >= 1 && s.clicks <= 10) out.clicks = s.clicks; else fail(at + ' : « clicks » de 1 à 10'); }
+    ['level', 'sequence'].forEach(k => { if (s[k] !== undefined) { if (Number.isInteger(s[k]) && s[k] >= 1 && s[k] <= 40) out[k] = s[k]; else fail(at + ' : « ' + k + ' » : un numéro à partir de 1'); } });
+    return out;
+  });
+}
 const ADREEL_IMAGE_RE = /\.(png|jpe?g|webp)$/i;
 const ADREEL_ALIGNS = ['left', 'center', 'right'];
 function checkAdreelRecipe(raw, imageNames) {
@@ -424,7 +443,8 @@ function checkAdreelRecipe(raw, imageNames) {
         const t = text(b.title, 90); if (t === null) fail(where + ' : « title » est obligatoire (90 caractères au plus)'); else o.title = t;
         if (b.description !== undefined) { const d = text(b.description, 200); if (d === null) fail(where + ' : « description » 200 caractères au plus'); else o.description = d; }
         if (b.image !== undefined) { const f = image(b.image, where + ' image'); if (f) o.image = f; }
-      } else {
+      } else if (b.type === 'story') checkStoryBlock(b, o, where, fail);
+      else {
         known(b, ['type'], where);
         if (ADREEL_FROM_MAIN.includes(b.type) && raw.copyFrom !== 'main') fail(where + ' : le bloc « ' + b.type + ' » est repris de l\'AdReel principal, il demande « copyFrom » : « main »');
       }
