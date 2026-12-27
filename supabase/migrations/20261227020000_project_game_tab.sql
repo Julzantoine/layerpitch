@@ -12,7 +12,9 @@ create table public.project_game_access (
   created_by uuid not null references public.profiles(id) on delete cascade,
   created_at timestamptz not null default now(),
   window_start timestamptz not null default now(),  -- limite de cadence
-  window_count integer not null default 0
+  window_count integer not null default 0,
+  day_start date not null default current_date,      -- quota journalier (la clé est lisible dans le jeu)
+  day_count integer not null default 0
 );
 
 create table public.project_game_lines (
@@ -85,7 +87,8 @@ declare v_role text := public.assert_project_game_access(p_project_id);
 begin
   return jsonb_build_object(
     'canManageKey', v_role = 'admin',
-    'key', (select jsonb_build_object('hint', a.key_hint, 'createdAt', a.created_at) from public.project_game_access a where a.project_id = p_project_id),
+    'key', (select jsonb_build_object('hint', a.key_hint, 'createdAt', a.created_at,
+        'active', coalesce(public.project_role(a.project_id, a.created_by) = 'admin', false)) from public.project_game_access a where a.project_id = p_project_id),
     'lines', coalesce((select jsonb_agg(jsonb_build_object(
         'id', l.id, 'message', l.message, 'label', l.label, 'kind', l.kind, 'version', v.major || '.' || v.minor,
         'command', v.command, 'assetId', v.asset_id, 'params', v.params) order by l.position desc, l.created_at desc)
@@ -208,24 +211,28 @@ end;
 $$;
 revoke execute on function public.log_game_signal(uuid, text, double precision, text) from public, anon, authenticated;
 
--- Message venu du jeu : la clé fait foi (réservé à l'Edge Function, service_role). 100 messages par 10 s et par Projet.
+-- Message venu du jeu : la clé fait foi (réservé à l'Edge Function, service_role). Par Projet : 100 messages par 10 s et 20 000 par jour,
+-- messages invalides compris. La clé cesse de valoir quand la personne qui l'a créée n'administre plus le Projet.
 create or replace function public.record_game_signal(p_key_hash text, p_message text, p_value double precision default null)
 returns jsonb language plpgsql security definer set search_path = public as $$
-declare a public.project_game_access; v_count integer;
+declare a public.project_game_access; v_count integer; v_day integer;
 begin
   select * into a from public.project_game_access where key_hash = p_key_hash for update;
   -- Feu vert fermé : seules les clés créées par un admin LayerPitch fonctionnent. Projet archivé : plus rien n'entre.
   if not found or not public.feature_released('project_game', a.created_by)
+     or public.project_role(a.project_id, a.created_by) is distinct from 'admin'
      or exists (select 1 from public.projects where id = a.project_id and archived_at is not null) then
     return jsonb_build_object('ok', false, 'error', 'key');
   end if;
+  v_day := case when a.day_start = current_date then a.day_count + 1 else 1 end;
+  if v_day > 20000 then return jsonb_build_object('ok', false, 'error', 'quota'); end if;
+  v_count := case when a.window_start > now() - interval '10 seconds' then a.window_count + 1 else 1 end;
+  if v_count > 100 then return jsonb_build_object('ok', false, 'error', 'rate'); end if;
+  update public.project_game_access set window_count = v_count, day_count = v_day, day_start = current_date,
+    window_start = case when v_count = 1 then now() else window_start end where project_id = a.project_id;
   if coalesce(p_message, '') !~ '^[a-z0-9_]{1,60}$' or p_value in ('NaN'::double precision, 'Infinity'::double precision, '-Infinity'::double precision) then
     return jsonb_build_object('ok', false, 'error', 'message');
   end if;
-  v_count := case when a.window_start > now() - interval '10 seconds' then a.window_count + 1 else 1 end;
-  if v_count > 100 then return jsonb_build_object('ok', false, 'error', 'rate'); end if;
-  update public.project_game_access set window_count = v_count,
-    window_start = case when v_count = 1 then now() else window_start end where project_id = a.project_id;
   perform public.log_game_signal(a.project_id, p_message, p_value, 'game');
   return jsonb_build_object('ok', true, 'projectId', a.project_id,
     'known', exists (select 1 from public.project_game_lines where project_id = a.project_id and message = p_message));

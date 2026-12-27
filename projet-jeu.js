@@ -10,7 +10,7 @@
   // Règles (18/12) : la dernière musique demandée gagne ; la redemander pendant qu'elle joue est ignoré ; un Sfx ou un stinger
   // ne coupe jamais la musique ; une valeur d'intensité reste retenue pour la musique suivante.
   function createConductor(env) {
-    let music = null, musicKey = null, token = 0, intensity = null;
+    let music = null, musicKey = null, playingKey = null, pending = false, token = 0, stopCount = 0, intensity = null;
     const shots = new Set(), stops = new Map(); // voix d'un morceau réutilisée : annuler l'arrêt différé avant de la relancer
     const safe = fn => { try { return fn(); } catch (e) { return undefined; } };
     const cancelStop = v => { const c = stops.get(v); if (c) { c(); stops.delete(v); } };
@@ -28,13 +28,21 @@
     async function playMusic(assetId) {
       if (musicKey === assetId) {
         // Encore en chargement, ou en train de jouer : ignoré.
-        if (!music || (music.isReady && !safe(() => music.isReady())) || safe(() => music.isPlaying())) return 'ignored';
+        if (pending || (music && safe(() => music.isPlaying()))) return 'ignored';
       }
       musicKey = assetId;
+      pending = true;
       const my = ++token;
       const next = await env.voiceFactory({ kind: 'asset', id: assetId });
       if (my !== token) return 'replaced';
-      if (!next) { musicKey = music ? musicKey : null; return 'nosound'; }
+      // L'ancienne musique continue tant que la nouvelle n'est pas chargée (2 minutes au plus).
+      for (let waited = 0; next && next.isReady && !safe(() => next.isReady()) && waited < 1200; waited++) {
+        await new Promise(done => env.schedule(done, 0.1));
+        if (my !== token) return 'replaced';
+      }
+      pending = false;
+      if (!next || (next.isReady && !safe(() => next.isReady()))) { musicKey = music ? playingKey : null; return 'nosound'; }
+      playingKey = assetId;
       const old = music;
       music = next;
       cancelStop(next);
@@ -48,13 +56,15 @@
         if (!line) return 'unknown';
         if (line.command === 'play') return line.assetId ? playMusic(line.assetId) : 'nosound';
         if (line.command === 'stop') {
-          token++; musicKey = null;
+          token++; musicKey = null; pending = false;
           if (!music) return 'nomusic';
           fadeOut(music); music = null;
           return 'stopped';
         }
         if (line.command === 'sfx') {
+          const gen = stopCount;
           const v = line.assetId ? await env.voiceFactory({ kind: 'asset', id: line.assetId, oneShot: true }) : null;
+          if (gen !== stopCount) return 'off'; // écoute arrêtée pendant le chargement
           if (!v) return 'nosound';
           shots.forEach(s => { if (!safe(() => s.isPlaying())) shots.delete(s); });
           shots.add(v); v.start(1);
@@ -75,7 +85,7 @@
         return 'unknown';
       },
       stopAll() {
-        token++; musicKey = null; intensity = null;
+        token++; stopCount++; musicKey = null; pending = false; intensity = null;
         stops.forEach(c => c()); stops.forEach((c, v) => safe(() => v.stop())); stops.clear();
         if (music) safe(() => music.stop());
         shots.forEach(v => safe(() => v.stop())); shots.clear();
@@ -89,6 +99,7 @@
       title: 'Jeu', intro: 'Le jeu envoie ce qui se passe, LayerPitch joue le son correspondant.',
       address: 'Adresse du jeu', addressLabel: 'Adresse', noKey: 'Aucune clé : le jeu ne peut rien envoyer.', keyHint: 'Clé active, terminée par {hint}.',
       createKey: 'Créer une clé', newKey: 'Nouvelle clé', revokeKey: 'Couper l’accès', keyAdmin: 'Seul un administrateur du Projet gère la clé.',
+      keyDead: 'Cette clé ne fonctionne plus : la personne qui l’a créée n’administre plus ce Projet.',
       keyOnce: 'Copie cette clé maintenant : elle ne sera plus jamais affichée.', example: 'Exemple à donner au développeur', copy: 'Copier', copied: 'Copié.',
       confirmNewKey: 'Créer une nouvelle clé ? L’ancienne cessera aussitôt de fonctionner.', confirmRevoke: 'Couper l’accès ? Le jeu ne pourra plus rien envoyer.',
       listen: 'Activer l’écoute', listenStop: 'Arrêter l’écoute', listenOn: 'À l’écoute : garde cet onglet ouvert.', listenOff: 'L’écoute est coupée : les messages sont notés, rien ne joue.',
@@ -103,6 +114,7 @@
       title: 'Game', intro: 'The game sends what happens, LayerPitch plays the matching sound.',
       address: 'Game address', addressLabel: 'Address', noKey: 'No key: the game cannot send anything.', keyHint: 'Active key, ending in {hint}.',
       createKey: 'Create a key', newKey: 'New key', revokeKey: 'Cut access', keyAdmin: 'Only a Project admin manages the key.',
+      keyDead: 'This key no longer works: the person who created it no longer administers this Project.',
       keyOnce: 'Copy this key now: it will never be shown again.', example: 'Example to give the developer', copy: 'Copy', copied: 'Copied.',
       confirmNewKey: 'Create a new key? The old one stops working at once.', confirmRevoke: 'Cut access? The game will not be able to send anything.',
       listen: 'Start listening', listenStop: 'Stop listening', listenOn: 'Listening: keep this tab open.', listenOff: 'Not listening: messages are logged, nothing plays.',
@@ -166,11 +178,21 @@
     return Promise.resolve('off');
   }
 
-  // Message venu du jeu (canal privé du Projet).
-  async function signal(payload) {
+  // Comme log_game_signal en base : répétition dans les 5 s = un compteur ; 200 entrées au plus.
+  function addToJournal(message, value) {
+    const list = cur.data.journal, top = list[0], now = Date.now();
+    if (top && top.message === message && top.value === value && top.source === 'game' && now - new Date(top.at).getTime() < 5000) { top.count++; top.at = new Date(now).toISOString(); }
+    else list.unshift({ message, value, source: 'game', count: 1, at: new Date(now).toISOString() });
+    if (list.length > 200) list.length = 200;
+  }
+
+  // Message venu du jeu (canal privé du Projet). Aucun appel à la base : l'onglet relit tout quand on l'ouvre.
+  function signal(payload) {
     if (!cur || !cur.data || !payload || typeof payload.message !== 'string') return;
-    play(payload.message, typeof payload.value === 'number' ? payload.value : null);
-    if (await reload()) drawJournal();
+    const value = typeof payload.value === 'number' ? payload.value : null;
+    play(payload.message, value);
+    addToJournal(payload.message, value);
+    if (cur.host.isConnected && !cur.drawing) cur.drawing = setTimeout(() => { cur.drawing = null; drawJournal(); }, 250);
   }
 
   async function simulate(line, value) {
@@ -199,7 +221,7 @@
     part('gmListenBtn').onclick = () => { if (cur.listening) { stop(); drawListen(); } else startListening(); };
   }
 
-  const soundsFor = command => cur.env.assets().filter(a => command === 'sfx' ? a.kind === 'audio' : a.kind === 'track' || a.kind === 'audio');
+  const soundsFor = command => cur.env.assets().filter(a => !a.retired).filter(a => command === 'sfx' ? a.kind === 'audio' : a.kind === 'track' || a.kind === 'audio');
 
   function drawForm() {
     const box = part('gmForm'); if (!box) return;
@@ -284,6 +306,7 @@
     const key = cur.data.key, admin = cur.data.canManageKey;
     box.innerHTML = `<p class="meta">${esc(t('addressLabel'))} : <code>${esc(cur.env.endpoint)}</code></p>
       <p class="hint">${esc(key ? t('keyHint', { hint: key.hint }) : t('noKey'))}</p>
+      ${key && key.active === false ? `<p><b>${esc(t('keyDead'))}</b></p>` : ''}
       ${cur.newKey ? `<p><b>${esc(t('keyOnce'))}</b></p><pre class="gm-code">${esc(cur.newKey)}</pre><button class="btn" type="button" data-copy="key">${esc(t('copy'))}</button>` : ''}
       <p class="meta">${esc(t('example'))}</p><pre class="gm-code">${esc(example(cur.newKey || 'lpg_…'))}</pre><button class="btn" type="button" data-copy="example">${esc(t('copy'))}</button>
       <div class="bar">${admin ? `<button class="btn" type="button" id="gmNewKey">${esc(t(key ? 'newKey' : 'createKey'))}</button>${key ? `<button class="btn danger" type="button" id="gmRevoke">${esc(t('revokeKey'))}</button>` : ''}` : `<span class="hint">${esc(t('keyAdmin'))}</span>`}</div>`;
