@@ -33,6 +33,8 @@
   try { await db.query(`select public.set_video_capture_version_export('ver2', 'v2', $1::jsonb)`, [JSON.stringify(cues2)]); } catch (e) { versionErr = e.message; }
   check('la version retient sa vidéo et ses étiquettes (palier versioning « saved » : admin)', versionErr === null && (await q(`select last_export_video_id from public.video_capture_versions where id = 'ver2'`))[0].last_export_video_id === 'v2');
 
+  // Lecture publique = montage placé dans un AdReel de son propriétaire (audit sécurité M2, 27/12).
+  await db.query(`insert into public.ad_reels (id, owner_id, label, blocks) values ('reel-m', $1, 'R', $2::jsonb)`, [owner, JSON.stringify([{ id: 'b1', type: 'video', videos: [{ source: 'library', montageId: 'cap1' }] }])]);
   await as(null);
   await db.exec('set role anon'); // visiteur sans compte : droits réels du rôle anon
   const m = (await q(`select public.get_public_video_montage('cap1') as m`))[0].m;

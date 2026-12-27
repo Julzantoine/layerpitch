@@ -40,7 +40,10 @@
   async function loadMontage(montageId) {
     const c = await client();
     if (!c) return null;
-    const { data, error } = await c.rpc('get_public_video_montage', { p_capture_id: montageId });
+    // Vitrine ouverte avec son jeton secret (vitrine.html) : le jeton prouve l'accès à la vitrine (audit sécurité M2, 27/12).
+    const args = { p_capture_id: montageId };
+    if (typeof window.LpVitrineToken === 'string' && window.LpVitrineToken) args.p_vitrine_token = window.LpVitrineToken;
+    const { data, error } = await c.rpc('get_public_video_montage', args);
     return error ? null : data;
   }
 

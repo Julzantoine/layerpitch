@@ -41,6 +41,8 @@ const fs = require('fs');
   check('le montage d\'un autre compte ne peut pas recevoir de vignette', !!err);
   check('ni la lire par la lecture privée', (await q(`select public.get_video_capture_cover('cap1') as c`))[0].c === null);
 
+  // Lecture publique = montage placé dans un AdReel de son propriétaire (audit sécurité M2, 27/12).
+  await db.query(`insert into public.ad_reels (id, owner_id, label, blocks) values ('reel-m', $1, 'R', $2::jsonb)`, [owner, JSON.stringify([{ id: 'b1', type: 'video', videos: [{ source: 'library', montageId: 'cap1' }] }])]);
   await as(null);
   await db.exec('set role anon');
   const m = (await q(`select public.get_public_video_montage('cap1') as m`))[0].m;
