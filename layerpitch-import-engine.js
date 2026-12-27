@@ -289,8 +289,10 @@ function checkRecipe(mode, raw, fileNames) {
 // ---- Fiche d'AdReel (13/12) : l'AdReel que l'assistant propose de créer avec le morceau importé ----
 // Même principe que la fiche de réglages : définition unique, contrôle strict (clé inconnue = fiche refusée), refait côté Backstage.
 // Les images viennent du MÊME dossier que les sons ; chaque bloc cite le nom du fichier.
-const ADREEL_BLOCK_TYPES = ['text', 'photo', 'tracks', 'bio', 'testimonials', 'linkpreview'];
-const ADREEL_ONCE = ['tracks', 'bio', 'testimonials', 'linkpreview'];
+// Blocs repris tels quels de l'AdReel principal : leur contenu existe déjà dans le compte, l'assistant ne dit que leur place.
+const ADREEL_FROM_MAIN = ['video', 'packs', 'contact', 'socials'];
+const ADREEL_BLOCK_TYPES = ['text', 'photo', 'tracks', 'bio', 'testimonials', 'linkpreview'].concat(ADREEL_FROM_MAIN);
+const ADREEL_ONCE = ['tracks', 'bio', 'testimonials', 'linkpreview'].concat(ADREEL_FROM_MAIN);
 const ADREEL_IMAGE_RE = /\.(png|jpe?g|webp)$/i;
 const ADREEL_ALIGNS = ['left', 'center', 'right'];
 function checkAdreelRecipe(raw, imageNames) {
@@ -337,7 +339,10 @@ function checkAdreelRecipe(raw, imageNames) {
         const t = text(b.title, 90); if (t === null) fail(where + ' : « title » est obligatoire (90 caractères au plus)'); else o.title = t;
         if (b.description !== undefined) { const d = text(b.description, 200); if (d === null) fail(where + ' : « description » 200 caractères au plus'); else o.description = d; }
         if (b.image !== undefined) { const f = image(b.image, where + ' image'); if (f) o.image = f; }
-      } else known(b, ['type'], where);
+      } else {
+        known(b, ['type'], where);
+        if (ADREEL_FROM_MAIN.includes(b.type) && raw.copyFrom !== 'main') fail(where + ' : le bloc « ' + b.type + ' » est repris de l\'AdReel principal, il demande « copyFrom » : « main »');
+      }
       blocks.push(o);
     });
     if (!seen.tracks) fail('blocks : il faut un bloc « tracks » (c\'est lui qui montre le morceau importé)');

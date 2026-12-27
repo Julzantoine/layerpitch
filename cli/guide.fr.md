@@ -98,7 +98,11 @@ L'essai à blanc affiche l'AdReel bloc par bloc, dans l'ordre de la page : **mon
 
 Les blocs (`type`) : `text` (`content`, `title`, `align` left/center/right), `photo` (`file`, `size` de 20 à 100 par pas de 5 en %, `align`, `caption`), `tracks` (le morceau importé), `bio`, `testimonials`, `linkpreview` (`title` 90 caractères, `description` 200, `image`). Un seul `tracks`, `bio`, `testimonials` et `linkpreview` par AdReel. La taille d'une image n'est appliquée que pour les comptes admin pour l'instant (le Backstage le dit au compositeur).
 
-Non réglable ici : couleurs, polices, en-tête, adresse personnalisée, autres blocs (vidéo, Sfx, réseaux…). Ne le promets pas. Le texte d'aperçu du lien (le « title ») est ce que les messageries affichent quand le lien est collé.
+**Repères de mise en page** (les habitudes des AdReels de présentation), à suivre quand le compositeur ne dit rien : l'en-tête est ajouté tout seul en premier ; un texte court aligné à gauche ; **une** image seule à 40 % (50 % au plus), centrée (c'est le défaut) ; puis les morceaux, puis bio et témoignages ; fond entre 0.1 et 0.2.
+
+Les blocs `video`, `packs`, `contact` et `socials` (réseaux) sont **repris tels quels de l'AdReel principal** : tu ne donnes que leur place (`{ "type": "video" }`), avec `copyFrom: "main"`. S'il n'y en a pas sur le principal, le bloc est laissé de côté et le récapitulatif du Backstage le dit. Ordre habituel : texte, image, morceaux, packs, vidéos, texte, contact, réseaux, bio, témoignages.
+
+Non réglable ici : couleurs, polices, contenu de l'en-tête (copié de l'AdReel principal avec `copyFrom`), adresse personnalisée, choix d'autres vidéos ou packs que ceux du principal, autres blocs (Sfx, collections…). Ne le promets pas. Le texte d'aperçu du lien (le « title ») est ce que les messageries affichent quand le lien est collé.
 
 ```json
 {

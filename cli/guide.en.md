@@ -69,6 +69,8 @@ Write only what they said or confirmed: a missing setting keeps its usual value.
 
 An additive-layers track **always loops**: "loop or not" is not a setting here. But **ask how it loops**: "does the file simply restart, or is the loop locked to the tempo with the ending ringing over it?"
 
+**Layout habits** (from the presentation AdReels), to follow when the composer says nothing: the header is added automatically first; a short left-aligned text; **one** single image at 40% (50% at most), centred (the default); then the tracks, then bio and testimonials; background opacity 0.1 to 0.2.
+
 Not settable here yet (the composer does it in the Backstage): a layer's volume, effects, events, attached sounds, publishing, adding to an AdReel. Do not promise it.
 
 ```json
@@ -98,7 +100,9 @@ The dry run prints the AdReel block by block, in page order: **show it all befor
 
 Blocks (`type`): `text` (`content`, `title`, `align` left/center/right), `photo` (`file`, `size` 20 to 100 in steps of 5, in %, `align`, `caption`), `tracks` (the imported track), `bio`, `testimonials`, `linkpreview` (`title` 90 characters, `description` 200, `image`). One each of `tracks`, `bio`, `testimonials` and `linkpreview` per AdReel. An image's size is only applied for admin accounts for now (the Backstage tells the composer).
 
-Not settable here: colours, fonts, header, custom address, other blocks (video, Sfx, socials…). Do not promise it. The link preview `title` is what messaging apps show when the link is pasted.
+The `video`, `packs`, `contact` and `socials` blocks are **taken as they are from the main AdReel**: you only give their position (`{ "type": "video" }`), with `copyFrom: "main"`. If the main AdReel has none, the block is left out and the Backstage recap says so. Usual order: text, image, tracks, packs, videos, text, contact, socials, bio, testimonials.
+
+Not settable here: colours, fonts, header content (copied from the main AdReel with `copyFrom`), custom address, choosing other videos or packs than the main AdReel's, other blocks (Sfx, collections…). Do not promise it. The link preview `title` is what messaging apps show when the link is pasted.
 
 ```json
 {

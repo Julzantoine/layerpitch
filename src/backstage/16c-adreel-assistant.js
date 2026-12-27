@@ -5,9 +5,17 @@
    rien n'est publié avant « Sauvegarder / publier ». Les images restent en mémoire jusqu'à la publication (pendingFile, comme un
    fichier choisi à la main). La fiche reçue est une donnée non fiable : revérifiée ici par le moteur partagé. */
 
+// Bloc de l'AdReel principal qu'un AdReel proposé peut reprendre (vidéo, packs, contact, réseaux), ou null (absent, masqué faute de feu vert).
+function assistantMainBlock(type) {
+  if (type === 'socials' && !flagOpen('adreel_socials')) return null;
+  const main = adReels.find(x => x.id === 'main');
+  return (main && main.blocks.find(b => b.type === type)) || null;
+}
+
 // Texte du récapitulatif montré avant la création : une ligne par bloc, dans l'ordre de la page.
 function assistantAdreelSummary(a, tracks) {
   const line = b => {
+    if (['video', 'packs', 'contact', 'socials'].includes(b.type)) return tr(assistantMainBlock(b.type) ? 'adreelAsstBlkCopied_' + b.type : 'adreelAsstBlkMissing_' + b.type);
     if (b.type === 'text') return tr('adreelAsstBlkText', { text: b.content.length > 70 ? b.content.slice(0, 70) + '…' : b.content });
     if (b.type === 'tracks') return tr('adreelAsstBlkTracks', { title: tracks.map(t => t.title).join(', ') });
     if (b.type === 'bio') return tr(a.copyFrom ? 'adreelAsstBlkBioCopied' : 'adreelAsstBlkBioEmpty');
@@ -15,7 +23,7 @@ function assistantAdreelSummary(a, tracks) {
     if (b.type === 'photo') return tr('adreelAsstBlkPhoto', { file: b.file, size: b.size && currentUserIsAdmin ? b.size + ' %' : tr('adreelAsstFullSize') });
     return tr('adreelAsstBlkLink', { title: b.title, image: b.image || tr('adreelAsstNoImage') });
   };
-  const lines = a.blocks.map((b, i) => (i + 1) + '. ' + line(b));
+  const lines = [tr(a.copyFrom ? 'adreelAsstBlkHeaderCopied' : 'adreelAsstBlkHeaderEmpty')].concat(a.blocks.map(line)).map((l, i) => (i + 1) + '. ' + l);
   if (a.background && a.background.file) lines.push(tr('adreelAsstBackground', { file: a.background.file, pct: Math.round((a.background.opacity || NEW_BG_IMAGE_OPACITY) * 100) }));
   return lines.join('\n');
 }
@@ -31,17 +39,28 @@ function createAdReelFromAssistant(a, tracks, images) {
   const profile = { title: '', subtitle: '', bio: '', contactEmail: '', contactUrl: '', logo: null, photo: null, theme: Object.assign({}, DEFAULT_THEME) };
   const has = type => a.blocks.some(b => b.type === type);
   if (main && has('bio')) { profile.bio = main.profile.bio || ''; profile.photo = main.profile.photo || null; profile.photoOriginalName = main.profile.photoOriginalName || null; }
+  // Tous les AdReels du compositeur commencent par l'en-tête (nom, accroche, logo) : on le pose toujours, rempli depuis le principal.
+  if (main) ['title', 'subtitle', 'logo', 'logoOriginalName', 'contactEmail', 'contactUrl'].forEach(k => { if (main.profile[k]) profile[k] = main.profile[k]; });
   const bg = a.background && file(a.background.file);
   if (bg) { profile.theme.bgImageOriginalName = a.background.file; if (a.background.opacity) profile.theme.bgImageOpacity = a.background.opacity; }
   const sameTypeInMain = type => (main && main.blocks.find(b => b.type === type)) || null;
-  const blocks = [];
+  const header = { id: genId(), type: 'header' };
+  const mainHeader = sameTypeInMain('header');
+  if (mainHeader && mainHeader.appearance) header.appearance = Object.assign({}, mainHeader.appearance);
+  if (mainHeader && mainHeader.elementAppearance) header.elementAppearance = JSON.parse(JSON.stringify(mainHeader.elementAppearance));
+  const blocks = [header];
   a.blocks.forEach(b => {
+    if (['video', 'packs', 'contact', 'socials'].includes(b.type)) { // même copie que « Dupliquer » un AdReel
+      const src = assistantMainBlock(b.type);
+      if (src) blocks.push(buildBlocksForNewAdReel({ blocks: [src] }, true)[0]);
+      return;
+    }
     const o = { id: genId(), type: b.type };
     if (b.type === 'text') { o.content = b.content; o.align = b.align || 'left'; if (b.title) o.title = b.title; }
     else if (b.type === 'photo') {
       const f = file(b.file);
       if (!f) return;
-      o.align = b.align || 'left'; o.images = [{ file: null, originalFileName: b.file, pendingFile: f }];
+      o.align = b.align || 'center'; o.images = [{ file: null, originalFileName: b.file, pendingFile: f }];
       if (b.caption) o.caption = b.caption;
       if (b.size) { if (currentUserIsAdmin) o.size = b.size; else window.LayerPitchNotify.info(tr('adreelAsstPhotoSize')); } // même réserve que le curseur de taille de l'écran
     } else if (b.type === 'linkpreview') {

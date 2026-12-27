@@ -21,6 +21,16 @@ async function refreshPendingImports() {
   pendingImportsList = error ? [] : (data || []);
   renderPendingImports();
 }
+// Ce que contient un import et ce qui reste à faire : plusieurs imports (au titre parfois identique) doivent se distinguer d'un coup d'œil.
+function pendingImportDetails(p) {
+  const files = p.files || [], plan = p.plan || {};
+  const images = files.filter(f => ADREEL_IMAGE_RE.test(f.name || '')).length;
+  const mode = ['vertical', 'vertical-random', 'sequential', 'embranchement-vertical', 'static'].includes(plan.mode) ? tr('pendingImportsMode_' + plan.mode.replace(/-/g, '_')) : '';
+  const content = [tr('pendingImportsSounds', { n: files.length - images }) + (mode ? ' (' + mode + ')' : ''), images ? tr('pendingImportsImages', { n: images }) : ''].filter(Boolean).join(' + ');
+  const received = p.created_at ? tr('pendingImportsReceived', { date: new Date(p.created_at).toLocaleString(currentLang(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }) + ' · ' : '';
+  const adreel = plan.adreel && typeof plan.adreel.name === 'string' ? plan.adreel.name.slice(0, 80) : '';
+  return { what: received + content, todo: adreel ? tr('pendingImportsTodoAdreel', { name: adreel }) : tr('pendingImportsTodoTrack') };
+}
 function renderPendingImports() {
   const host = document.getElementById('pendingImports');
   if (!host) return;
@@ -32,7 +42,9 @@ function renderPendingImports() {
     const busy = pendingImportDownload && pendingImportDownload.id === p.id;
     const incomplete = p.status === 'uploading'; // envoi interrompu (ou encore en cours) : rien à construire, on peut seulement écarter
     return `<div class="pending-import-row" data-pi="${escapeAttr(p.id)}" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--border)">
-      <span style="flex:1;min-width:180px"><strong>${escapeHtml(p.title || '…')}</strong> — ${tr('pendingImportsSummary', { files: (p.files || []).length, mb: mb(bytes), date: new Date(p.expires_at).toLocaleDateString(currentLang()) })}${incomplete ? ` <em>${tr('pendingImportsIncomplete')}</em>` : ''}</span>
+      <span style="flex:1;min-width:180px"><strong>${escapeHtml(p.title || '…')}</strong>
+        <span class="hint-inline" style="display:block" data-pi-what>${escapeHtml(pendingImportDetails(p).what)} · ${tr('pendingImportsSummary', { mb: mb(bytes), date: new Date(p.expires_at).toLocaleDateString(currentLang()) })}</span>
+        ${incomplete ? `<em>${tr('pendingImportsIncomplete')}</em>` : `<span style="display:block" data-pi-todo>${escapeHtml(pendingImportDetails(p).todo)}</span>`}</span>
       <span data-pi-status></span>
       ${busy ? `<button class="btn btn-small" type="button" data-pi-btn="cancel">${tr('cancel')}</button>`
         : `${incomplete ? '' : `<button class="btn btn-small btn-primary" type="button" data-pi-btn="open">${tr('pendingImportsBuild')}</button>`}
