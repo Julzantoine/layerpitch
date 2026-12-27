@@ -44,7 +44,7 @@ N'utilise jamais `static` avec plusieurs fichiers.
 
 Les structures hybrides (plusieurs structures dans un même morceau) et les bifurcations d'un séquentiel ne s'importent pas : le compositeur les monte ensuite dans le Backstage.
 
-## La fiche de réglages (couches additives seulement, pour l'instant)
+## La fiche de réglages (couches additives et embranchement)
 
 Le compositeur peut dicter les réglages en parlant : « trois couches d'intensité, avec un curseur, à 120 bpm ». Tu les écris dans un petit fichier JSON, **hors du dossier audio**, et tu ajoutes `--settings fiche.json` à l'essai à blanc puis à l'envoi (avec `--mode vertical`).
 
@@ -80,6 +80,31 @@ Pas encore réglable ici (le compositeur le fait dans le Backstage) : le volume 
   "bpm": 120,
   "loopEndBar": 16
 }
+```
+
+### Fiche d'un embranchement
+
+Des **boucles** entre lesquelles l'auditeur bascule, avec au besoin une **transition** jouée à la bascule. Clés : `loops`, `bpm`, `beatsPerBar`, `normalizeVolume`, `description`, `tags`, `note`. `loops` cite **chaque fichier une fois**, comme boucle (`file`) ou comme `transition` :
+
+| clé d'une boucle | sens |
+| --- | --- |
+| `file` | le fichier de la boucle |
+| `name` | son nom à l'écran |
+| `transition` | le fichier joué quand on bascule vers elle (ou rien) |
+| `initial` | `true` sur la boucle de départ (une seule ; la première sinon) |
+| `bars` | sa longueur en mesures |
+| `switch` | quand la bascule se fait : `immediate`, `beat` (prochain temps), `bar` (prochaine mesure) |
+| `cut` | comment l'ancienne boucle s'arrête : `fade` ou `hard` |
+| `detour` | `true` : passage ponctuel qui revient ensuite ; `detourMode` : `once` ou `loop` |
+| `autoReturn` | `{"after": 4, "unit": "bars"}` (`beats`, `bars`, `seconds`) : retour automatique |
+
+`detour` et `autoReturn` ne valent ni ensemble ni pour la boucle de départ. **Pose la question de la bascule** (tout de suite, au temps, à la mesure) si le compositeur ne l'a pas dite.
+
+```json
+{"bpm": 120, "loops": [
+  {"file": "exploration.wav", "name": "Exploration", "initial": true},
+  {"file": "combat.wav", "name": "Combat", "transition": "transition combat.wav", "switch": "bar"}
+]}
 ```
 
 ## Proposer un AdReel avec le morceau (fiche d'AdReel)

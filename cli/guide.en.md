@@ -84,6 +84,17 @@ Not settable here yet (the composer does it in the Backstage): a layer's volume,
 }
 ```
 
+### Settings for a branching track
+
+**Loops** the listener switches between, with an optional **transition** played when switching. Keys: `loops`, `bpm`, `beatsPerBar`, `normalizeVolume`, `description`, `tags`, `note`. `loops` names **every file once**, as a loop (`file`) or as a `transition`. Loop keys: `file`, `name`, `transition`, `initial` (one only, else the first), `bars`, `switch` (`immediate`, `beat`, `bar`), `cut` (`fade`, `hard`), `detour` (with `detourMode`: `once` or `loop`), `autoReturn` (`{"after": 4, "unit": "bars"}`, units `beats`, `bars`, `seconds`). `detour` and `autoReturn` exclude each other and never apply to the starting loop. **Ask when the switch should happen** if the composer did not say.
+
+```json
+{"bpm": 120, "loops": [
+  {"file": "exploration.wav", "name": "Exploration", "initial": true},
+  {"file": "combat.wav", "name": "Combat", "transition": "transition combat.wav", "switch": "bar"}
+]}
+```
+
 ## Suggesting an AdReel with the track (AdReel sheet)
 
 An **AdReel** is the presentation page sent to a studio: blocks (text, tracks, bio, testimonials, image, link preview) in a chosen order. The composer may ask: "make a track, create an AdReel "Studio Z", put this text on top, then the music, the bio and the testimonials from my main AdReel, this image as a watermark and for the link preview". Write an **AdReel sheet** (JSON, outside the audio folder) and add `--adreel adreel.json` (with `--mode`, like settings; it combines with `--settings`). The images the sheet names are uploaded with the sounds: put them in the **same folder** (png, jpg or webp, 10 MB max each). An image the sheet does not name stays where it is.

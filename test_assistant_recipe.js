@@ -68,6 +68,33 @@ assert.ok(!t3.fxSliders && notes.includes('importRecipeSliderClosed'));
 assert.ok(!ctx.recipeSummaryHtml({ tags: ['<img>'] }).includes('<img>'));
 assert.strictEqual(ctx.recipeSummaryHtml({}), '');
 
+// Embranchement : mêmes règles de contrôle strict, puis application aux boucles retrouvées par leur fichier.
+const ef = ['explo.wav', 'combat.wav', 'transition combat.wav', 'fuite.wav'];
+const emb = { bpm: 100, loops: [
+  { file: 'explo.wav', name: 'Exploration' },
+  { file: 'combat.wav', transition: 'transition combat.wav', switch: 'bar', cut: 'hard', autoReturn: { after: 8, unit: 'bars' } },
+  { file: 'fuite.wav', detour: true, detourMode: 'loop', bars: 4 },
+] };
+const eok = engine.checkRecipe('embranchement-vertical', emb, ef);
+assert.deepStrictEqual(eok.errors, []);
+const badLoops = loops => refused({ loops }, 'embranchement-vertical', ef);
+badLoops([{ file: 'explo.wav' }]); // pas tous les fichiers
+const three = x => [{ file: 'explo.wav' }, Object.assign({ file: 'combat.wav', transition: 'transition combat.wav' }, x), { file: 'fuite.wav' }];
+badLoops(three({ switch: 'now' })); badLoops(three({ cut: 'x' })); badLoops(three({ detourMode: 'loop' })); badLoops(three({ detour: true, autoReturn: { after: 2, unit: 'bars' } }));
+badLoops(three({ autoReturn: { after: 0, unit: 'bars' } })); badLoops(three({ transition: 'fuite.wav' })); badLoops(three({ volume: 1 }));
+badLoops(three({ initial: true, detour: true }));
+refused({ control: 'slider' }, 'embranchement-vertical', ef); refused({ loops: [] }, 'vertical');
+vm.runInContext(src.slice(src.indexOf('function applyEmbranchementRecipe'), src.indexOf('function importFolderAsEmbranchement')), ctx);
+const et = { loops: ['explo.wav', 'combat.wav', 'fuite.wav'].map((f, i) => ({ label: f, bars: 8, isInitial: i === 0, switchQuantize: 'immediate', cutStyle: 'fade', isDetour: false, autoReturnEnabled: false })) };
+ctx.applyEmbranchementRecipe(et, ['explo.wav', 'combat.wav', 'fuite.wav'].map(name => ({ name })), eok.recipe);
+const l = JSON.parse(JSON.stringify(et.loops));
+assert.deepStrictEqual([et.bpm, l[0].label, l[1].switchQuantize, l[1].cutStyle, l[1].autoReturnEnabled, l[1].autoReturnValue, l[1].autoReturnUnit], [100, 'Exploration', 'bar', 'hard', true, 8, 'bars']);
+assert.deepStrictEqual([l[2].isDetour, l[2].detourMode, l[2].bars], [true, 'loop', 4]);
+for (const lang of ['fr', 'en']) {
+  const guide = fs.readFileSync(path.join(__dirname, 'cli/guide.' + lang + '.md'), 'utf8');
+  ['loops', 'transition', 'initial', 'switch', 'cut', 'detour', 'detourMode', 'autoReturn'].forEach(k => assert.ok(guide.includes('`' + k + '`'), lang + ' : ' + k));
+}
+
 // Les clés du moteur sont toutes décrites dans les deux guides.
 for (const lang of ['fr', 'en']) {
   const guide = fs.readFileSync(path.join(__dirname, 'cli/guide.' + lang + '.md'), 'utf8');

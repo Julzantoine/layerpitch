@@ -3,7 +3,7 @@
 //   layerpitch login <jeton>                 enregistre le jeton créé dans Mon compte → Connecter un assistant
 //   layerpitch import <dossier> [options]    dépose les .wav du dossier dans la zone d'attente de ton compte LayerPitch
 //     --adreel adreel.json                   AdReel à créer avec le morceau (blocs, images du dossier, texte du lien)
-//     --settings fiche.json                  réglages dictés par le compositeur (couches additives pour l'instant, voir help)
+//     --settings fiche.json                  réglages dictés par le compositeur (couches additives et embranchement, voir help)
 //   layerpitch logout                        oublie le jeton
 //   layerpitch help [--lang fr|en]           le guide destiné à l'assistant IA (cli/guide.*.md)
 // Options d'import : --title "Nom"  --mode vertical|vertical-random|sequential|embranchement-vertical|static  --yes  --dry-run
@@ -146,6 +146,30 @@ function readRecipe(file, mode, names) {
 
 // Récapitulatif des couches additives : TOUS les réglages possibles, avec la valeur qui sera prise -- c'est ainsi que le
 // compositeur découvre ce qu'il peut demander. « habituel » : réglage de l'application, repris si rien n'est dicté.
+// Récapitulatif d'un embranchement : boucles, transitions et réglages, avec la valeur qui sera prise.
+function embranchementRecap(recipe, files) {
+  const r = recipe || {};
+  const guessed = engine.pairLoopsWithTransitions(files);
+  const loops = r.loops || (guessed.pairs.length ? guessed.pairs : files.map((f) => ({ loop: f }))).map((p) => ({
+    file: engine.recipeFileKey(p.loop.name), transition: p.transition ? engine.recipeFileKey(p.transition.name) : undefined,
+  }));
+  const start = loops.find((l) => l.initial) || loops[0];
+  const SWITCH = { immediate: 'immédiate', beat: 'au prochain temps', bar: 'à la prochaine mesure' };
+  const UNIT = { beats: 'temps', bars: 'mesures', seconds: 'secondes' };
+  return ['Fiche du morceau (embranchement)' + (r.loops ? '' : ' — boucles et transitions devinées dans les noms, à confirmer'),
+    ...loops.map((l, i) => '  ' + (i + 1) + '. ' + clean(l.name || engine.titleFromFilenameStrippingHints(l.file)) + '  ← ' + clean(l.file)
+      + (l === start ? '  [départ]' : '')
+      + '\n       transition : ' + (l.transition ? clean(l.transition) : 'aucune')
+      + ' · bascule (switch) : ' + (l.switch ? SWITCH[l.switch] : 'immédiate (habituel)')
+      + ' · coupure (cut) : ' + (l.cut === 'hard' ? 'nette' : l.cut === 'fade' ? 'fondu' : 'fondu (habituel)')
+      + (l.bars ? ' · ' + l.bars + ' mesures' : '')
+      + (l.detour ? ' · détour (' + (l.detourMode === 'loop' ? 'bouclé' : 'une fois') + ')' : '')
+      + (l.autoReturn ? ' · retour automatique après ' + l.autoReturn.after + ' ' + UNIT[l.autoReturn.unit] : '')),
+    '  tempo (bpm) : ' + (r.bpm || '120 (habituel)') + ' · temps par mesure (beatsPerBar) : ' + (r.beatsPerBar || '4 (habituel)'),
+    '  volume harmonisé (normalizeVolume) : ' + (r.normalizeVolume ? 'oui' : 'non' + (r.normalizeVolume === undefined ? ' (habituel)' : '')),
+    '  description : ' + (r.description ? clean(r.description) : 'aucune (habituel)') + ' · mots-clés (tags) : ' + (r.tags ? clean(r.tags.join(', ')) : 'aucun (habituel)') + ' · note : ' + (r.note ? clean(r.note) : 'aucune (habituel)')].join('\n');
+}
+
 // Fiche d'AdReel lue et contrôlée avec les mêmes règles que le Backstage.
 function readAdreel(file, imageNames) {
   let raw;
@@ -247,7 +271,7 @@ async function cmdImport(args) {
   skipped.forEach(([n, why]) => console.log('  ✗ ' + clean(n) + ' — ' + why));
   console.log(`Structure proposée : ${MODE_LABEL[guess.mode]} (${guess.why === 'chosen' ? 'choisie par toi' : WHY[guess.why] || guess.why})`);
   if (toConfirm) console.log('  → ce n\'est qu\'une suggestion : demande au compositeur, puis envoie avec --mode ' + MODES.join('|') + '.');
-  if (engine.RECIPE_MODES.includes(guess.mode)) console.log('\n' + verticalRecap(recipe, files));
+  if (engine.RECIPE_MODES.includes(guess.mode)) console.log('\n' + (guess.mode === 'vertical' ? verticalRecap : embranchementRecap)(recipe, files));
   if (adreel) console.log('\n' + adreelRecap(adreel, (args.title || folderName).slice(0, 120)));
   if (args.dryRun) { console.log('\n(essai à blanc : rien n\'a été envoyé)'); return; }
   const token = readToken();

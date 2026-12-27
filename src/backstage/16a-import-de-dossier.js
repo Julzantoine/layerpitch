@@ -174,6 +174,13 @@ function applyVerticalRecipe(track, layerFiles, recipe) {
 // Ce que la fenêtre de confirmation montre de la fiche, pour que le compositeur le voie AVANT de créer le morceau.
 function recipeSummaryHtml(recipe) {
   const bits = [];
+  if (recipe.loops) {
+    bits.push(tr('importRecipeLoops', { n: recipe.loops.length }));
+    const sw = recipe.loops.filter(l => l.switch).length, det = recipe.loops.filter(l => l.detour).length, ret = recipe.loops.filter(l => l.autoReturn).length;
+    if (sw) bits.push(tr('importRecipeSwitch', { n: sw }));
+    if (det) bits.push(tr('importRecipeDetours', { n: det }));
+    if (ret) bits.push(tr('importRecipeReturns', { n: ret }));
+  }
   if (recipe.control) bits.push(tr(recipe.control === 'slider' ? 'importRecipeSlider' : 'importRecipeButtons'));
   if (recipe.loopEngine) bits.push(tr(recipe.loopEngine === 'simple' ? 'importRecipeSimple' : 'importRecipeQuantized'));
   if (recipe.bpm) bits.push(recipe.bpm + ' BPM');
@@ -306,16 +313,42 @@ function buildEmbranchementTrack(title, pairs) {
   pairs.forEach((pr, i) => track.loops.push(makeEmbranchementLoop(track, pr.loop, pr.transition, i === 0)));
   return track;
 }
-function finishEmbranchementImport(track, pairs, files) {
+function finishEmbranchementImport(track, pairs, files, dictatedTempo) {
   registerImportedTrack(track, files.length);
   probeImportedDurations(track, track.loops.map((l, i) => [l, pairs[i].loop]));
   track.loops.forEach((l, i) => { if (l.transition && pairs[i].transition) probeAudioDuration(pairs[i].transition).then(dur => { l.transition.duration = dur; renderLibrary(); }); });
-  offerTrackTempoFromFilenames(track, pairs.map(p => p.loop), false);
+  if (!dictatedTempo) offerTrackTempoFromFilenames(track, pairs.map(p => p.loop), false);
 }
 // Embranchement : grille de rôles (boucle / transition / ne pas importer) ; les transitions sont rattachées par le numéro
 // commun, sinon par l'ordre, et le compositeur corrige chaque rattachement et choisit la boucle de départ.
-function importFolderAsEmbranchement(title, files) {
-  const roleFor = f => (isTransitionFile(f.name) && files.some(x => !isTransitionFile(x.name)) ? 'transition' : 'loop');
+// Réglages dictés posés sur le morceau construit ; chaque boucle est retrouvée par son fichier (le compositeur a pu en changer le rôle).
+function applyEmbranchementRecipe(track, loopFiles, recipe) {
+  if (recipe.bpm) track.bpm = recipe.bpm;
+  if (recipe.beatsPerBar) track.beatsPerBar = recipe.beatsPerBar;
+  if (recipe.normalizeVolume !== undefined) track.normalizeVolume = recipe.normalizeVolume;
+  if (recipe.description) track.description = recipe.description;
+  if (recipe.tags) track.tags = recipe.tags.join(', ');
+  if (recipe.note) track.implementationNote = recipe.note;
+  const byFile = new Map((recipe.loops || []).map(l => [l.file, l]));
+  track.loops.forEach((loop, i) => {
+    const r = byFile.get(recipeFileKey(loopFiles[i].name));
+    if (!r) return;
+    if (r.name) loop.label = r.name;
+    if (r.bars) loop.bars = r.bars;
+    if (r.switch) loop.switchQuantize = r.switch;
+    if (r.cut) loop.cutStyle = r.cut;
+    if (loop.isInitial) return; // détour et retour automatique n'existent pas pour la boucle de départ
+    if (r.detour) { loop.isDetour = true; loop.detourMode = r.detourMode || 'once'; }
+    if (r.autoReturn) { loop.autoReturnEnabled = true; loop.autoReturnValue = r.autoReturn.after; loop.autoReturnUnit = r.autoReturn.unit; }
+  });
+}
+function importFolderAsEmbranchement(title, files, recipe) {
+  const dictated = new Map(((recipe && recipe.loops) || []).map(l => [l.file, l]));
+  const dictatedTransitions = new Set([...dictated.values()].map(l => l.transition).filter(Boolean));
+  const roleFor = f => {
+    if (dictated.size) return dictatedTransitions.has(recipeFileKey(f.name)) ? 'transition' : 'loop';
+    return isTransitionFile(f.name) && files.some(x => !isTransitionFile(x.name)) ? 'transition' : 'loop';
+  };
   function recompute(st) { // rattachement par défaut, recalculé à chaque changement de rôle
     const loops = files.filter((f, i) => st.roles[i] === 'loop');
     const trans = files.filter((f, i) => st.roles[i] === 'transition');
@@ -326,6 +359,14 @@ function importFolderAsEmbranchement(title, files) {
       return pr && pr.transition ? trans.indexOf(pr.transition) : -1;
     });
     st.initial = 0;
+    if (dictated.size) { // rattachements et boucle de départ dictés, à la place des rapprochements par le nom
+      loops.forEach((l, i) => {
+        const r = dictated.get(recipeFileKey(l.name));
+        if (!r) return;
+        st.choice[i] = r.transition ? trans.findIndex(t => recipeFileKey(t.name) === r.transition) : -1;
+        if (r.initial) st.initial = i;
+      });
+    }
   }
   const extra = st => {
     if (!st.loops.length) return '';
@@ -343,7 +384,7 @@ function importFolderAsEmbranchement(title, files) {
   };
   openRoleGridDialog({
     title: tr('importFolderGroupedTitle', { title }), files, requiredRole: 'loop',
-    summary: tr('importFolderEmbrGridSummary', { files: files.length }),
+    summary: tr('importFolderEmbrGridSummary', { files: files.length }) + (recipe ? recipeSummaryHtml(recipe) : ''),
     roles: [{ value: 'loop', label: tr('importFolderRoleLoop') }, { value: 'transition', label: tr('importFolderRoleTransition') }, { value: 'skip', label: tr('vrsBatchSkipOption') }],
     defaultRole: roleFor,
     onRolesChanged: recompute,
@@ -356,7 +397,8 @@ function importFolderAsEmbranchement(title, files) {
       const pairs = st.loops.map((l, i) => ({ loop: l, transition: st.choice[i] >= 0 ? st.trans[st.choice[i]] : null }));
       const track = buildEmbranchementTrack(title, pairs);
       track.loops.forEach((l, i) => { l.isInitial = i === st.initial; });
-      finishEmbranchementImport(track, pairs, st.loops.concat(pairs.map(p => p.transition).filter(Boolean)));
+      if (recipe) applyEmbranchementRecipe(track, st.loops, recipe);
+      finishEmbranchementImport(track, pairs, st.loops.concat(pairs.map(p => p.transition).filter(Boolean)), !!(recipe && recipe.bpm));
     }
   });
 }
@@ -505,7 +547,7 @@ function openFolderImportDialog(folder) {
     else if (state.mode === 'static') importFolderAsStatic(title, files);
     else if (state.mode === 'vertical-random') importFolderAsVerticalRandom(title, files);
     else if (state.mode === 'sequential') importFolderAsSequential(title, files);
-    else if (state.mode === 'embranchement-vertical') importFolderAsEmbranchement(title, files);
+    else if (state.mode === 'embranchement-vertical') importFolderAsEmbranchement(title, files, state.mode === folder.presetMode ? folder.recipe : null);
     // La fiche ne vaut que pour la structure pour laquelle elle a été écrite : changée à l'écran, elle est laissée de côté.
     else importFolderAsVertical(title, files, state.mode === folder.presetMode ? folder.recipe : null);
   });

@@ -223,10 +223,51 @@ const folderImportByName = (a, b) => a.name.localeCompare(b.name, undefined, { n
 // UNE seule définition, contrôlée deux fois : par le programme local avant l'envoi, puis par le Backstage avant d'appliquer (le plan
 // reçu est une donnée non fiable). Une clé inconnue est refusée : l'assistant ne doit pas promettre ce que LayerPitch ne sait pas faire.
 // Branchement mode par mode ; aujourd'hui : couches additives (vertical).
-const RECIPE_MODES = ['vertical'];
+const RECIPE_MODES = ['vertical', 'embranchement-vertical'];
 const RECIPE_KEYS = {
   vertical: ['layers', 'control', 'sliderLabel', 'sliderPoints', 'sliderStart', 'loopEngine', 'bpm', 'beatsPerBar', 'introBars', 'loopEndBar', 'loopCount', 'normalizeVolume', 'description', 'tags', 'note'],
+  'embranchement-vertical': ['loops', 'bpm', 'beatsPerBar', 'normalizeVolume', 'description', 'tags', 'note'],
 };
+// Réglages d'une boucle d'embranchement : les mêmes que ceux de la fenêtre du morceau, avec les mêmes conditions.
+const RECIPE_LOOP_KEYS = ['file', 'name', 'transition', 'initial', 'bars', 'switch', 'cut', 'detour', 'detourMode', 'autoReturn'];
+function checkRecipeLoops(raw, names, errors) {
+  const list = Array.isArray(raw) ? raw : [];
+  const seen = new Set(), loops = [];
+  const fail = m => errors.push('loops : ' + m);
+  const cite = f => {
+    if (!names.includes(f)) { fail('fichier inconnu « ' + f.slice(0, 80) + ' »'); return false; }
+    if (seen.has(f)) { fail('fichier cité deux fois « ' + f.slice(0, 80) + ' »'); return false; }
+    seen.add(f); return true;
+  };
+  list.forEach(l => {
+    if (!l || typeof l !== 'object') { fail('chaque boucle est un objet'); return; }
+    Object.keys(l).forEach(k => { if (!RECIPE_LOOP_KEYS.includes(k)) fail('réglage inconnu « ' + String(k).slice(0, 40) + ' »'); });
+    const file = typeof l.file === 'string' ? recipeFileKey(l.file) : '';
+    if (!cite(file)) return;
+    const o = { file };
+    if (l.name !== undefined) { if (typeof l.name === 'string' && l.name.trim() && l.name.length <= 80) o.name = l.name.trim(); else fail('nom de boucle vide ou trop long'); }
+    if (l.transition !== undefined && l.transition !== null) { const t = typeof l.transition === 'string' ? recipeFileKey(l.transition) : ''; if (cite(t)) o.transition = t; }
+    if (l.initial !== undefined) { if (typeof l.initial === 'boolean') { if (l.initial) o.initial = true; } else fail('« initial » : true ou false'); }
+    if (l.bars !== undefined) { if (Number.isInteger(l.bars) && l.bars >= 1 && l.bars <= 999) o.bars = l.bars; else fail('« bars » : un nombre de mesures (1 à 999)'); }
+    if (l.switch !== undefined) { if (['immediate', 'beat', 'bar'].includes(l.switch)) o.switch = l.switch; else fail('« switch » : « immediate », « beat » ou « bar »'); }
+    if (l.cut !== undefined) { if (['fade', 'hard'].includes(l.cut)) o.cut = l.cut; else fail('« cut » : « fade » ou « hard »'); }
+    if (l.detour !== undefined) { if (typeof l.detour === 'boolean') o.detour = l.detour; else fail('« detour » : true ou false'); }
+    if (l.detourMode !== undefined) { if (['once', 'loop'].includes(l.detourMode) && l.detour === true) o.detourMode = l.detourMode; else fail('« detourMode » : « once » ou « loop », seulement avec « detour » : true'); }
+    if (l.autoReturn !== undefined) {
+      const a = l.autoReturn, ok = a && typeof a === 'object' && Number.isInteger(a.after) && a.after >= 1 && a.after <= 999 && ['beats', 'bars', 'seconds'].includes(a.unit);
+      if (!ok) fail('« autoReturn » : { "after": 4, "unit": "bars" } (beats, bars ou seconds)');
+      else if (l.detour === true) fail('« autoReturn » ne vaut pas pour un détour');
+      else o.autoReturn = { after: a.after, unit: a.unit };
+    }
+    loops.push(o);
+  });
+  if (seen.size !== names.length) fail('cite chaque fichier une fois, comme boucle (« file ») ou comme « transition »');
+  const initial = loops.filter(l => l.initial);
+  if (initial.length > 1) fail('une seule boucle de départ (« initial »)');
+  const start = initial[0] || loops[0];
+  if (start && (start.detour || start.autoReturn)) fail('la boucle de départ ne peut être ni un détour ni à retour automatique');
+  return loops;
+}
 const RECIPE_LOOP_COUNTS = ['infinite', 1, 2, 3, 5, 10];
 // Même nom de fichier quelle que soit la façon dont les accents sont écrits (macOS les décompose).
 const recipeFileKey = s => String(s || '').normalize('NFC');
@@ -255,6 +296,7 @@ function checkRecipe(mode, raw, fileNames) {
     if (list.length !== names.length || seen.size !== names.length) errors.push('layers : cite chaque fichier une fois, de la première couche à la dernière');
     out.layers = layers;
   }
+  if (has('loops')) out.loops = checkRecipeLoops(raw.loops, names, errors);
   if (has('control')) take('control', ['buttons', 'slider'].includes(raw.control) ? raw.control : null, '« buttons » ou « slider »');
   if (out.control === 'slider' && names.length < 2) errors.push('control : un curseur demande au moins deux couches');
   ['sliderLabel', 'sliderPoints', 'sliderStart'].forEach(k => { if (has(k) && raw.control !== 'slider') errors.push(k + ' : ne vaut qu\'avec « control » : « slider »'); });
