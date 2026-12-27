@@ -9,6 +9,11 @@ const DEFAULT_SEPARATOR = { visible: false, color: '#E4E1DA', thickness: 1 };
 // visiteur. 'fr' par défaut si le pack est ouvert directement (lien ancien, accès direct sans AdReel).
 const pageLang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'fr';
 function currentLang() { return pageLang; }
+// Bouton = icône Lucide + libellé (lot 3, 16/12 ; styles layerpitch-icons.css). Le libellé reste du texte (pas d'injection HTML).
+function lpIconLabel(btn, icon, label) {
+  const i = document.createElement('span'); i.className = 'lp-i lp-i-' + icon; i.setAttribute('aria-hidden', 'true');
+  btn.replaceChildren(i, document.createTextNode(' ' + label));
+}
 // Intégration externe (?embed=1, généré par le backstage — bouton "Code d'intégration") : ce pack
 // tourne dans une iframe sur le site d'un tiers, pas sur layerpitch.com -- le lien "← Retour" n'a
 // alors plus aucun sens (l'auditeur n'est jamais passé par le site du compositeur), remplacé par un

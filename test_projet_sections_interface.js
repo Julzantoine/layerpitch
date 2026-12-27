@@ -7,7 +7,10 @@ const { JSDOM } = require('jsdom');
   const check = (label, cond) => { console.log((cond ? 'OK  ' : 'FAIL') + ' - ' + label); if (!cond) failures++; };
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const html = fs.readFileSync(path.join(__dirname, 'projet.html'), 'utf8');
-  const inline = html.match(/<script>\n(const shellTr[\s\S]*?)<\/script>/)[1];
+  const inlineAll = html.match(/<script>\n(const shellTr[\s\S]*?)<\/script>/)[1];
+  // Ouvert à tous le 18/12 : la barre de filtres du lot 7 remplace la colonne. Ce test garde l'ancienne colonne (encore servie en démo et tutoriel) : on force S.lot7 à faux.
+  const inline = inlineAll.replace('S.lot7 = (!DEMO && !TUTO) || VISITE_LESSON;', 'S.lot7 = false;');
+  if (inline === inlineAll) throw new Error('S.lot7 introuvable');
 
   async function boot(locked, channel, seed, opts) {
     opts = opts || {};
@@ -211,7 +214,7 @@ const { JSDOM } = require('jsdom');
   // ---- Tchat par section
   await tab(c, 'images');
   const chat = () => c.d.getElementById('chat');
-  check('sélecteur de canal dans la colonne de discussion', !!c.d.getElementById('chanSel') && /Discussion générale/.test(c.d.getElementById('chanSel').textContent));
+  check('sélecteur de canal dans la colonne du tchat', !!c.d.getElementById('chanSel') && /Tchat général/.test(c.d.getElementById('chanSel').textContent));
   await pickIn(c, 's1');
   click(c.w, nav().querySelector('[data-secact="chat"]')); await wait(200);
   check('ouvrir le canal de la section', /# Niveau 1/.test(chat().textContent) && /Personne n'a encore écrit/.test(chat().textContent));
@@ -226,7 +229,21 @@ const { JSDOM } = require('jsdom');
   check('pastille de non lus sur la section', !!nav().querySelector('.sec-unread') && nav().querySelector('.sec-unread').textContent === '3');
   check('non lus dans la liste des canaux', /Niveau 1 \(3\)/.test(c.d.getElementById('chanSel').textContent));
   const sel = c.d.getElementById('chanSel'); sel.value = ''; sel.dispatchEvent(new c.w.Event('change', { bubbles: true })); await wait(200);
-  check('retour au tchat général', /Discussion générale/.test(c.d.getElementById('chanSel').options[0].textContent) && !/# Niveau 1/.test(chat().textContent.split('Niveau 1 (')[0].slice(0, 80)) && !!c.d.getElementById('q'));
+  check('retour au tchat général', /Tchat général/.test(c.d.getElementById('chanSel').options[0].textContent) && !/# Niveau 1/.test(chat().textContent.split('Niveau 1 (')[0].slice(0, 80)) && !!c.d.getElementById('q'));
+
+  // Brouillon : un message reçu redessine le tchat sans effacer ce qu'on écrit (17/12)
+  const nm = () => c.d.getElementById('newMsg');
+  nm().value = 'en cours'; nm().focus(); nm().setSelectionRange(2, 2);
+  c.w.eval('renderChat()'); await wait(50);
+  check('brouillon, focus et curseur gardés au redessin', nm().value === 'en cours' && c.d.activeElement === nm() && nm().selectionStart === 2);
+  const pickChan = async v => { const s = c.d.getElementById('chanSel'); s.value = v; s.dispatchEvent(new c.w.Event('change', { bubbles: true })); await wait(200); };
+  await pickChan('s1');
+  check('chaque canal a son brouillon', nm().value === '');
+  nm().value = 'parti'; nm().dispatchEvent(new c.w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); await wait(250);
+  check('Entrée envoie et vide le champ', c.calls.some(x => x[0] === 'post' && x[2] === 'parti') && nm().value === '');
+  await pickChan('');
+  check('le brouillon du tchat général est revenu', nm().value === 'en cours');
+  nm().value = '';
 
   // pièce jointe dans le canal : rangée automatiquement dans la section
   const selB = c.d.getElementById('chanSel'); selB.value = 's1'; selB.dispatchEvent(new c.w.Event('change', { bubbles: true })); await wait(200);
@@ -327,25 +344,9 @@ const { JSDOM } = require('jsdom');
   k.calls.length = 0; k.w.eval("openMapSectionsDialog({ isNew: true, title: 'x' })"); await wait(50);
   check('carte pas encore enregistrée : pas de boîte, on demande d\'enregistrer', !k.d.querySelector('.sec-dialog'));
 
-  // ---- Apparence du Projet
-  const ap0 = await boot(true, null, null, { appearance: 'locked' });
-  check('apparence fermée : pas de bouton', !ap0.d.getElementById('appearanceBtn'));
-  const ap1 = await boot(false, null, null, { role: 'admin', appearance: {} });
-  check('apparence ouverte : bouton « Apparence » dans la barre du Projet', !!ap1.d.getElementById('appearanceBtn'));
-  click(ap1.w, ap1.d.getElementById('appearanceBtn')); await wait(50);
-  check('administrateur : réglage d\'équipe proposé, aucun choix « équipe / moi » tant que rien n\'est réglé', !!ap1.d.getElementById('appBgOn') && !ap1.d.querySelector('[name="appWho"]'));
-  const bgIn = ap1.d.getElementById('appBg'); bgIn.value = '#336699'; bgIn.dispatchEvent(new ap1.w.Event('input', { bubbles: true }));
-  check('aperçu en direct de la couleur', ap1.d.documentElement.style.getPropertyValue('--backstage-bg') === '#336699' && ap1.d.getElementById('appBgOn').checked);
-  click(ap1.w, ap1.d.querySelector('.sec-dialog [data-x="save"]')); await wait(150);
-  check('enregistrement du réglage d\'équipe', ap1.calls.some(x => x[0] === 'setApp' && x[1].bg === '#336699'));
-  const ap2 = await boot(false, null, null, { role: 'member', appearance: { bg: '#112233', image: null, opacity: 8, fixed: true } });
-  check('membre : l\'apparence d\'équipe est appliquée d\'office', ap2.d.documentElement.style.getPropertyValue('--backstage-bg') === '#112233');
-  click(ap2.w, ap2.d.getElementById('appearanceBtn')); await wait(50);
-  check('membre : pas de réglage d\'équipe, mais le choix équipe / ma propre apparence', !ap2.d.getElementById('appBgOn') && ap2.d.querySelectorAll('[name="appWho"]').length === 2);
-  ap2.d.querySelector('[name="appWho"][value="mine"]').checked = true; ap2.d.querySelector('[name="appWho"][value="mine"]').dispatchEvent(new ap2.w.Event('change', { bubbles: true }));
-  click(ap2.w, ap2.d.querySelector('.sec-dialog [data-x="save"]')); await wait(150);
-  check('« ma propre apparence » : l\'apparence d\'équipe n\'est plus appliquée, et le choix est mémorisé', ap2.d.documentElement.style.getPropertyValue('--backstage-bg') === '' && ap2.w.localStorage.getItem('layerpitch_project_appearance_mine_p1') === '1');
-  check('un membre n\'écrit jamais l\'apparence d\'équipe', !ap2.calls.some(x => x[0] === 'setApp'));
+  // ---- Apparence du Projet : le décor d'équipe a été retiré le 19/12 (tous les réglages d'apparence au même endroit)
+  const ap1 = await boot(false, null, null, { role: 'admin' });
+  check('plus de bouton « Apparence » dans la barre du Projet', !ap1.d.getElementById('appearanceBtn'));
 
   // ---- Modifier une note épinglée sur place (18/11)
   const ed = await boot(false, null, db => { db.assets.push({ id: 'n1', kind: 'note', origin: 'own', title: 'Ma note', body: 'Texte', notes: 0, pinned: true }); db.mood.push('n1'); });

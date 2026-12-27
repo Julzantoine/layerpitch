@@ -135,10 +135,12 @@
   // la langue de la page, et un bandeau propose d'aller voir ce qui prend de la place. Tout autre message passe tel quel.
   let storageNoticeAt = 0;
   function storageError(message) {
-    const m = /\[storage_full\|(\d+)\|(\d+)\]/.exec(String(message || ''));
-    if (!m) return message;
     const dict = window.LAYERPITCH_I18N || {};
     const t = key => ((dict[pageLang()] || {}).shell || {})[key] || ((dict.fr || {}).shell || {})[key] || key;
+    // Limite d'invitations (relecture du 18/12) : la base ajoute [invite_limit] au message, on le rend dans la langue de la page.
+    if (/\[invite_limit\]/.test(String(message || ''))) return t('invite_limit');
+    const m = /\[storage_full\|(\d+)\|(\d+)\]/.exec(String(message || ''));
+    if (!m) return message;
     const text = t('storage_full').split('{used}').join(formatStorageSize(m[1])).split('{limit}').join(formatStorageSize(m[2]));
     if (window.LayerPitchNotify && Date.now() - storageNoticeAt > 15000) {
       storageNoticeAt = Date.now();

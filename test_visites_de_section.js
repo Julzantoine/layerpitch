@@ -44,7 +44,7 @@ check('préférence acceptée par set_my_home_prefs', mig.includes("k = 'section
 // Page Projets : sa propre visite, même mémoire, mêmes textes.
 const proj = read('projets.html');
 check('Projets : visite proposée une seule fois, hors mode tutoriel', proj.includes('function maybeOfferProjectsTour') && /projectsTourTried \|\| TUTO \|\| !myFlags\.section_tours/.test(proj));
-['tourSkip', 'tourNext', 'tourPrev', 'tourClose', 'tourFinish', 'lessonMoveHint', 'lessonMoveNote'].forEach(k => ['fr', 'en'].forEach(lang => check('Projets : bouton « ' + k + ' » lisible en ' + lang + ' (dictionnaire du Backstage)', I18N[lang].backstage[k] && !I18N[lang].shared[k] && !I18N[lang].projects[k] ? proj.includes('trGuide') : !!I18N[lang].backstage[k])));
+['tourSkip', 'tourNext', 'tourPrev', 'tourClose', 'tourFinish', 'lessonMoveHint'].forEach(k => ['fr', 'en'].forEach(lang => check('Projets : bouton « ' + k + ' » lisible en ' + lang + ' (dictionnaire du Backstage)', I18N[lang].backstage[k] && !I18N[lang].shared[k] && !I18N[lang].projects[k] ? proj.includes('trGuide') : !!I18N[lang].backstage[k])));
 check('Projets : la bulle lit aussi le dictionnaire du Backstage', proj.includes('tr: trGuide'));
 check('Projets : zone de création ciblée', proj.includes("selector: '#createBtn'") && proj.includes('id="createBtn"'));
 ['fr', 'en'].forEach(lang => {

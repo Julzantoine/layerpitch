@@ -114,7 +114,7 @@ a { color: var(--accent); }
 }
 .share-btn:hover { color: var(--accent); border-color: var(--accent); }
 .share-btn:active { transform: scale(0.94); }
-.share-btn svg { width: 18px; height: 18px; }
+.share-btn svg, .share-btn .lp-i { width: 18px; height: 18px; }
 .share-btn.copied { color: #2a7; border-color: #2a7; }
 /* Bouton "Intégrer" public (?embed=1, liste de morceaux d'AdReel uniquement) : voir le commentaire
    équivalent dans pack.html. Ne s'affiche que si embedAllowed.adreels ET au moins un bloc "Morceaux". */
@@ -127,7 +127,7 @@ body.has-preview-banner .embed-public-btn { top: 56px; }
 #publicEmbedModal .sub { font-size: 12px; color: var(--text-dim); margin-bottom: 12px; }
 #publicEmbedModal textarea { width: 100%; box-sizing: border-box; min-height: 100px; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; font-family: 'JetBrains Mono', monospace; resize: vertical; background: var(--bg); color: var(--text); }
 #publicEmbedModal .actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 12px; }
-#publicEmbedModal .actions button { padding: 8px 16px; border-radius: 4px; border: 1px solid var(--border); background: transparent; color: var(--text); font-size: 12px; cursor: pointer; font-family: inherit; }
+#publicEmbedModal .actions button { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--text); font-size: 12px; cursor: pointer; font-family: inherit; }
 #publicEmbedModal .actions button:hover { border-color: var(--accent); color: var(--accent); }
 #publicEmbedCopyStatus { font-size: 11px; color: #2a7; margin-right: auto; opacity: 0; transition: opacity 0.2s; }
 #publicEmbedCopyStatus.visible { opacity: 1; }
@@ -145,7 +145,7 @@ body.has-preview-banner .embed-public-btn { top: 56px; }
 }
 .contact-form textarea { resize: vertical; min-height: 100px; font-family: inherit; }
 .contact-form button {
-  margin-top: 18px; align-self: flex-start; padding: 11px 26px; border-radius: 6px; border: none;
+  margin-top: 18px; align-self: flex-start; padding: 11px 26px; border-radius: 999px; border: none;
   background: var(--accent); color: #fff; font-family: 'JetBrains Mono', monospace; font-size: 12px;
   letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer;
 }
@@ -220,11 +220,6 @@ body.high-contrast .contrast-toggle { color: var(--text); font-weight: 600; }
 .cookie-text { font-size: 13px; line-height: 1.6; color: var(--text-dim); margin: 0; }
 .cookie-text a { color: var(--text); }
 .cookie-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-.cookie-btn { font-family: 'Inter', sans-serif; font-size: 13.5px; font-weight: 600; padding: 10px 20px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; flex: 1; min-width: 140px; }
-.cookie-btn.accept { background: var(--accent); color: #fff; }
-.cookie-btn.accept:hover { opacity: 0.9; }
-.cookie-btn.refuse { background: transparent; color: var(--text); border-color: var(--border); }
-.cookie-btn.refuse:hover { border-color: var(--text-dimmer); }
 .cookie-detail-toggle { align-self: flex-start; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-dimmer); background: none; border: none; cursor: pointer; padding: 0; text-decoration: underline; }
 .cookie-detail { font-size: 12.5px; color: var(--text-dim); line-height: 1.6; border-top: 1px solid var(--border); padding-top: 12px; }
 .cookie-detail[hidden] { display: none; }
@@ -248,7 +243,7 @@ body.high-contrast .contrast-toggle { color: var(--text); font-weight: 600; }
 .reel-map.skin-light { --bg: #f4f6f9; --bg-card: #ffffff; --text: #1f2933; --text-dim: #5b6673; --text-dimmer: #6f7a86; --border: #dfe4ea; --accent: #2f80c0; --accent-soft: #e4eef8; color: var(--text); }
 .reel-map.skin-dark .reel-map-stage, .reel-map.skin-light .reel-map-stage { background: var(--bg); border-radius: 12px; padding: 8px; }
 .reel-map .lm-toolbar #lmPlay { border-color: var(--accent); background: var(--accent); color: #fff; font-weight: 700; }
-.reel-map .reel-map-open, .reel-map .btn { font: inherit; font-size: 13px; padding: 7px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-card); color: var(--text); cursor: pointer; }
+.reel-map .reel-map-open, .reel-map .btn { font: inherit; font-size: 13px; padding: 7px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-card); color: var(--text); cursor: pointer; }
 .reel-map .reel-map-open { display: block; width: 100%; padding: 40px 12px; font-size: 16px; }
 .reel-map .btn.primary { border-color: var(--accent); font-weight: 700; }
 .reel-map .card { margin: 0; } .reel-map .hint { font-size: 12px; opacity: .8; }

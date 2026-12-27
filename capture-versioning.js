@@ -744,7 +744,7 @@
       const addable = (ctx.otherPacks || []).filter(x => extraPackIds.indexOf(x.id) < 0);
       if ((ctx.otherPacks || []).length) {
         h += `<div class="vcv-section">${esc(tr('versioningExtraPacksLabel'))}
-          ${extraPackIds.map(pid => { const pk = (ctx.otherPacks || []).find(x => x.id === pid); return `<button type="button" class="video-capture-download-btn" data-role="removePack" data-pack="${esc(pid)}" title="${esc(tr('versioningRemovePack'))}">${esc(pk ? pk.title : pid)} ✕</button>`; }).join(' ')}
+          ${extraPackIds.map(pid => { const pk = (ctx.otherPacks || []).find(x => x.id === pid); return `<button type="button" class="video-capture-download-btn" data-role="removePack" data-pack="${esc(pid)}" title="${esc(tr('versioningRemovePack'))}">${esc(pk ? pk.title : pid)} <span class="lp-i lp-i-x" aria-hidden="true"></span></button>`; }).join(' ')}
           ${addable.length ? `<select class="video-capture-load-select" data-role="addPack"><option value="">${esc(tr('versioningAddPack'))}</option>${addable.map(x => `<option value="${esc(x.id)}">${esc(x.title || x.id)}</option>`).join('')}</select>` : ''}
         </div>`;
       }

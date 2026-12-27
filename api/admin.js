@@ -168,6 +168,13 @@
   // à maintenant (admin_schedule_account_deletion, mêmes blocages que la suppression demandée par le compte), puis lance
   // process-account-deletions, qui efface tout ce qui n'est pas vendu et supprime l'identité de connexion (l'adresse e-mail
   // redevient libre). Si l'appel de la fonction échoue, la suppression reste échue : la tâche quotidienne la reprendra.
+  // « Ce que voit ce compte » (19/12) : fiche en lecture seule (palier réel, feux verts, fonctions accordées ou non et pourquoi).
+  async function getAccountView(profileId) {
+    const { data, error } = await getClient().rpc('admin_account_view', { p_profile_id: profileId });
+    if (error) return { view: null, error: error.message };
+    return { view: data, error: null };
+  }
+
   async function deleteAccountNow(profileId) {
     const { error } = await getClient().rpc('admin_schedule_account_deletion', { p_profile: profileId });
     if (error) return { ok: false, error: error.message };
@@ -186,5 +193,5 @@
     return { ok: true, others, warnings: errors.concat(allErrors.filter(e => !e.startsWith(profileId) && !e.startsWith('file '))), error: null };
   }
 
-  window.LayerPitchAdmin = { getAdReelsReport, getStats, getOnboardingProfileStats, getGrowthSeries, getTutorialStats, getLandingStats, listAccounts, deleteAccountNow, listAdminMessages, sendAdminMessage, deleteAdminMessage, updateAdminMessage, listNativeMessages, updateNativeMessage, deleteNativeMessage };
+  window.LayerPitchAdmin = { getAdReelsReport, getStats, getOnboardingProfileStats, getGrowthSeries, getTutorialStats, getLandingStats, listAccounts, getAccountView, deleteAccountNow, listAdminMessages, sendAdminMessage, deleteAdminMessage, updateAdminMessage, listNativeMessages, updateNativeMessage, deleteNativeMessage };
 })();

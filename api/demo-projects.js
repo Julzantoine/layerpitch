@@ -7,7 +7,9 @@
 // link-preview n'existe pas ici ; les aperçus sont préremplis (LINK_PREVIEWS) ou construits à partir de l'adresse.
 // Les données de départ (SEED) sont tout en haut, à ajuster librement. Tout ce qui n'est pas géré répond « rien, sans erreur ».
 (function () {
-  const ME = { id: 'demo-user', email: 'demo@layerpitch.com' };
+  const ME = { id: 'demo-user', email: 'demo@layerpitch.com', name: 'Alex' };
+  // Noms affichés du bac à sable (lot 5, 17/12) : les pages ne montrent plus d'adresse.
+  const demoName = email => ({ 'ines@dernier-etage.example': 'Inès', 'karim@dernier-etage.example': 'Karim', 'daniel.orcman@example.com': 'Daniel' })[email] || String(email || '').split('@')[0];
 
   // ---------- Données de départ (fil rouge fictif « Dernier Étage », 18/11 : remplace « Music City » dans l'espace Projet) ----------
   // Jeu d'horreur psychologique sur le burn-out en entreprise, mis en musique par le compositeur Daniel (le même que dans les leçons AdReel et album
@@ -101,13 +103,13 @@
     const ok = data => ({ data: data === undefined ? null : data, error: null });
     const log = [];
     let created = false; // leçon « créer un projet » : la liste des projets est vide tant qu'on n'en a pas créé un (opts.startEmpty)
-    const activity = (kind, payload) => log.unshift({ kind, payload: payload || {}, createdAt: now(), actorEmail: ME.email });
+    const activity = (kind, payload) => log.unshift({ kind, payload: payload || {}, createdAt: now(), actorName: ME.name });
 
     const project = { id: 'demo-dernier-etage', title: SEED.project.title, description: SEED.project.description, ownerKind: 'composer', archived: false, createdAt: stamp('09:00'), updatedAt: now() };
-    const members = SEED.members.map((m, i) => ({ profileId: 'm' + i, email: m.email, status: 'active', source: 'team', role: m.role, me: false }));
-    members.unshift({ profileId: ME.id, email: ME.email, status: 'active', source: 'owner', role: 'admin', me: true });
+    const members = SEED.members.map((m, i) => ({ profileId: 'm' + i, email: m.email, name: demoName(m.email), status: 'active', source: 'team', role: m.role, me: false }));
+    members.unshift({ profileId: ME.id, email: ME.email, name: ME.name, status: 'active', source: 'owner', role: 'admin', me: true });
 
-    const messages = SEED.messages.map(([t, who, text]) => ({ id: nid('m'), body: text, createdAt: stamp(t), editedAt: null, authorId: 'x-' + who, authorEmail: who, mine: false, attachments: [] }));
+    const messages = SEED.messages.map(([t, who, text]) => ({ id: nid('m'), body: text, createdAt: stamp(t), editedAt: null, authorId: 'x-' + who, authorName: demoName(who), mine: false, attachments: [] }));
     const secMessages = {};            // sectionId -> messages
     const followed = new Set();        // sections suivies (écrire dans un canal le suit)
     const files = {};                  // fileId -> { name, size, type, url }
@@ -115,11 +117,12 @@
     const moodboard = [];              // identifiants épinglés au Moodboard général (ordre)
     const sections = SEED.sections.map((title, i) => ({ id: nid('s'), parentId: null, title, position: i, mapId: null }));
     let links = [];                    // { sectionId, assetId }
+    let fixedList = [];                // « Fixer en haut » : { sectionId|null, assetId, fixedAt }
     let secPins = [];                  // { sectionId, assetId, position, starred }
     const annotations = [];
     // Musique du Projet : un pack déjà partagé par un autre compositeur ; le pack du compositeur fictif (api/demo-client.js) se partage en leçon.
     const PACK_TITLES = { 'p-music-city': 'Dernier Étage : le bureau (exemple)' };
-    const sharedPacks = [{ packId: 'p-cities', title: 'Dernier Étage : les ambiances (pack de Daniel)', illustration: null, mode: 'share', priceEurCents: null, subscriberCredits: null, mine: false, sharedByEmail: 'daniel.orcman@example.com' }];
+    const sharedPacks = [{ packId: 'p-cities', title: 'Dernier Étage : les ambiances (pack de Daniel)', illustration: null, mode: 'share', priceEurCents: null, subscriberCredits: null, mine: false, sharedByName: 'Daniel' }];
     const maps = [];
     // Leçons « musique » (opts.seedMap) et « balade » (opts.seedMapMusic) : la carte de Jules-Antoine (WALK_MAP), sans ses sons pour la
     // leçon « musique » (on les y pose un à un), complète pour la balade ; ses morceaux sont dans api/demo-client.js (DEMO_TRACKS_CITY_MAP).
@@ -129,18 +132,17 @@
       maps.push({ id: 'map-dernier-etage', title: 'Niveau 1 : le bureau, le couloir, les archives', updatedAt: now(), data });
     }
     const snapshots = [];
-    let appearance = {};
     // Leçons Vitrine (opts.seedVitrine) : images, vidéo de gameplay et morceaux favoris dans la réserve ; opts.seedVitrineBuilt ajoute
     // la vitrine déjà construite (leçon « apparence »).
     const vitrines = [];
     if (opts.seedVitrine || opts.seedVitrineBuilt) {
       const fileAsset = (kind, f, mime) => { const fileId = nid('f'); files[fileId] = { name: f.name, size: 0, type: mime, url: f.url };
-        const a = { id: nid('a'), kind, origin: 'own', title: f.title, body: '', url: null, fileId, fileName: f.name, mimeType: mime, createdAt: now(), authorEmail: 'ines@dernier-etage.example', preview: null }; assets.push(a); return a; };
+        const a = { id: nid('a'), kind, origin: 'own', title: f.title, body: '', url: null, fileId, fileName: f.name, mimeType: mime, createdAt: now(), authorName: 'Inès', preview: null }; assets.push(a); return a; };
       const imgs = SHOWCASE_IMAGES.map(f => fileAsset('image', f, 'image/png'));
       // Bloc « Vidéo » : le montage « Short SIW Test #1 » (menu des versions) (plus d'extrait mp4 à héberger : le bloc lit le montage directement).
-      const vid = { id: nid('a'), kind: 'montage', origin: 'own', title: 'Scène d’ouverture : version A (mélodie) et version B (texture)', body: '', montageId: 'cap-dernier-etage', montageTitle: 'Short SIW Test #1', url: null, fileId: null, createdAt: now(), authorEmail: 'daniel.orcman@example.com', preview: null };
+      const vid = { id: nid('a'), kind: 'montage', origin: 'own', title: 'Scène d’ouverture : version A (mélodie) et version B (texture)', body: '', montageId: 'cap-dernier-etage', montageTitle: 'Short SIW Test #1', url: null, fileId: null, createdAt: now(), authorName: 'Daniel', preview: null };
       assets.push(vid);
-      const trk = SHOWCASE_TRACKS.map(([trackId, title]) => { const a = { id: nid('a'), kind: 'track', origin: 'own', title, trackId, starred: true, createdAt: now(), authorEmail: 'daniel.orcman@example.com', preview: null }; assets.push(a); return a; });
+      const trk = SHOWCASE_TRACKS.map(([trackId, title]) => { const a = { id: nid('a'), kind: 'track', origin: 'own', title, trackId, starred: true, createdAt: now(), authorName: 'Daniel', preview: null }; assets.push(a); return a; });
       if (opts.seedVitrineBuilt) vitrines.push({ id: 'vit-dernier-etage', audience: 'players', display: 'page', title: 'Dernier Étage', subtitle: 'Un jeu d’horreur psychologique : le burn-out, étage par étage.', slug: 'dernier-etage',
         published: false, secretToken: null, logoAssetId: null, bgAssetId: null, theme: {},
         blocks: [{ id: 'vb1', type: 'header' }, { id: 'vb2', type: 'tracks', assetIds: trk.map(a => a.id) }, { id: 'vb3', type: 'text', title: 'Le pitch', content: SHOWCASE_PITCH, align: 'left' },
@@ -162,15 +164,15 @@
     }
     if (vitrines.length) storePreview(vitrines[0]);
 
-    const addNote = (title, body, pin) => { const a = { id: nid('a'), kind: 'note', origin: 'own', title, body, url: null, fileId: null, createdAt: now(), authorEmail: ME.email, preview: null }; assets.push(a); if (pin) moodboard.push(a.id); return a; };
+    const addNote = (title, body, pin) => { const a = { id: nid('a'), kind: 'note', origin: 'own', title, body, url: null, fileId: null, createdAt: now(), authorName: ME.name, preview: null }; assets.push(a); if (pin) moodboard.push(a.id); return a; };
     SEED.notes.forEach(([t, b]) => addNote(t, b, true));
     // Comme sur la vraie page, une adresse YouTube/Vimeo devient une vidéo, les autres un lien.
-    SEED.links.forEach(([title, url, body]) => { const a = { id: nid('a'), kind: /youtube\.com|youtu\.be|vimeo\.com/.test(url) ? 'video' : 'link', origin: 'external', title, body, url, fileId: null, createdAt: now(), authorEmail: 'ines@dernier-etage.example', preview: previewFromUrl(url) }; assets.push(a); moodboard.push(a.id); });
+    SEED.links.forEach(([title, url, body]) => { const a = { id: nid('a'), kind: /youtube\.com|youtu\.be|vimeo\.com/.test(url) ? 'video' : 'link', origin: 'external', title, body, url, fileId: null, createdAt: now(), authorName: 'Inès', preview: previewFromUrl(url) }; assets.push(a); moodboard.push(a.id); });
     // Leçon « Annoter un montage » (21/10, refaite le 18/11) : le montage « Short SIW Test #1 » de « Dernier Étage » (version d'origine + « Version alternative #2 »,
     // api/demo-client.js : cap-dernier-etage) déjà ajouté au Projet.
     if (opts.seedMontage) {
       const m = { id: nid('a'), kind: 'montage', origin: 'own', title: 'Scène d’ouverture : version A (mélodie) et version B (texture)', body: 'Bureau, photocopieuse, ascenseur, étage sombre : deux musiques sur la même scène. Laquelle garde-t-on ? Images de gameplay : Protocol Interactive, « Something Is Wrong » (en développement), avec leur aimable autorisation.',
-        montageId: 'cap-dernier-etage', montageTitle: 'Short SIW Test #1', url: null, fileId: null, createdAt: now(), authorEmail: 'daniel.orcman@example.com', preview: null };
+        montageId: 'cap-dernier-etage', montageTitle: 'Short SIW Test #1', url: null, fileId: null, createdAt: now(), authorName: 'Daniel', preview: null };
       assets.push(m); moodboard.push(m.id);
     }
 
@@ -192,9 +194,8 @@
       update: async (id, title, description) => { project.title = title; project.description = description; project.updatedAt = now(); return ok(null); },
       archive: async (id, archived) => { project.archived = !!archived; return ok(null); },
       remove: async () => ok({ filePaths: [] }),
-      content: async () => ok({ assets: assets.map(assetView), moodboard: moodboard.slice(), packs: sharedPacks.map(p => Object.assign({}, p)), albums: [], openAnnotations: annotations.filter(n => !n.resolved).length, autoSnapshot: 'weekly' }),
+      content: async () => ok({ assets: assets.map(assetView), moodboard: moodboard.slice(), packs: sharedPacks.map(p => Object.assign({}, p)), albums: [], openAnnotations: annotations.filter(n => !n.resolved && !n.parentId).length, autoSnapshot: 'weekly' }),
       markRead: async () => ok(null), markSeen: async () => ok(null),
-      appearance: async () => ok(appearance), setAppearance: async (id, p) => { appearance = p || {}; return ok(null); },
       // Membres : invitations simulées (aucun courriel).
       invite: async (id, email) => { members.push({ id: nid('inv'), email, status: 'invited', source: 'guest', role: 'editor', me: false }); return { data: nid('inv'), error: null, emailError: null, actionLink: null }; },
       resendInvite: async () => ok(null), removeMember: async () => ok(null), myInvitations: async () => ok([]), respondInvitation: async () => ok(null),
@@ -202,12 +203,12 @@
       // Discussion
       messages: async (id, before, query) => {
         const q = (query || '').trim().toLowerCase();
-        const list = messages.filter(m => !q || (m.body || '').toLowerCase().includes(q) || (m.authorEmail || '').toLowerCase().includes(q));
+        const list = messages.filter(m => !q || (m.body || '').toLowerCase().includes(q) || (m.authorName || '').toLowerCase().includes(q));
         return ok(list.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
       },
       post: async (id, body, attachments) => {
-        const att = (attachments || []).map(x => { const a = { id: nid('a'), kind: 'file', origin: 'own', title: x.title || '', fileId: x.fileId, createdAt: now(), authorEmail: ME.email, preview: null }; assets.push(a); return { assetId: a.id, kind: a.kind, title: a.title, fileId: a.fileId, fileName: (files[a.fileId] || {}).name, mimeType: (files[a.fileId] || {}).type }; });
-        const m = { id: nid('m'), body: body || '', createdAt: now(), editedAt: null, authorId: ME.id, authorEmail: ME.email, mine: true, attachments: att };
+        const att = (attachments || []).map(x => { const a = { id: nid('a'), kind: 'file', origin: 'own', title: x.title || '', fileId: x.fileId, createdAt: now(), authorName: ME.name, preview: null }; assets.push(a); return { assetId: a.id, kind: a.kind, title: a.title, fileId: a.fileId, fileName: (files[a.fileId] || {}).name, mimeType: (files[a.fileId] || {}).type }; });
+        const m = { id: nid('m'), body: body || '', createdAt: now(), editedAt: null, authorId: ME.id, authorName: ME.name, mine: true, attachments: att };
         messages.push(m); activity('message', {}); return ok(m.id);
       },
       editMessage: async (mid, body) => { const m = messages.find(x => x.id === mid); if (m) { m.body = body; m.editedAt = now(); } return ok(null); },
@@ -220,12 +221,13 @@
         const dup = p.url && assets.find(a => a.url === p.url);
         if (dup) { if (pin && !moodboard.includes(dup.id)) moodboard.push(dup.id); return ok({ id: dup.id, existed: true }); }
         const f = p.fileId ? files[p.fileId] : null;
-        const a = { id: nid('a'), kind: p.kind, origin: ['external', 'own', 'layerpitch'].includes(p.origin) ? p.origin : 'own', // comme le vrai serveur title: p.title || '', body: p.body || '', url: p.url || null, fileId: p.fileId || null,
+        const a = { id: nid('a'), kind: p.kind, origin: ['external', 'own', 'layerpitch'].includes(p.origin) ? p.origin : 'own', /* comme le vrai serveur */ title: p.title || '', body: p.body || '', url: p.url || null, fileId: p.fileId || null,
           fileName: f && f.name, fileSize: f && f.size, mimeType: f && f.type, trackId: p.trackId || null, packId: p.packId || null, albumId: p.albumId || null,
-          createdAt: now(), authorEmail: ME.email, preview: null };
+          createdAt: now(), authorName: ME.name, preview: null };
         assets.push(a); if (pin) moodboard.push(a.id); activity('asset_added', { kind: a.kind, title: a.title });
         return ok({ id: a.id, existed: false });
       },
+      myAssetIds: async () => ok(assets.map(a => a.id)),
       updateAsset: async (aid, patch) => { const a = asset(aid); if (a && patch) ['title', 'body', 'url'].forEach(k => { if (k in patch) a[k] = patch[k]; }); return ok(null); },
       deleteAsset: async aid => {
         const i = assets.findIndex(a => a.id === aid); if (i >= 0) assets.splice(i, 1);
@@ -237,6 +239,13 @@
       preview: async aid => { const a = asset(aid); if (!a || !a.url) return ok({ preview: { failed: true } }); a.preview = previewFromUrl(a.url); return ok({ preview: a.preview }); },
       pin: async (aid, pinned) => { const j = moodboard.indexOf(aid); if (pinned && j < 0) moodboard.push(aid); if (!pinned && j >= 0) moodboard.splice(j, 1); return ok(null); },
       star: async (aid, starred) => { const a = asset(aid); if (a) a.starred = !!starred; return ok(null); },
+      boardFixed: async () => ok(fixedList.slice()),
+      setBoardFixed: async (id, sid, aid, fixed) => {
+        const has = fixedList.findIndex(k => (k.sectionId || null) === (sid || null) && k.assetId === aid);
+        if (fixed && has < 0) { if (fixedList.filter(k => (k.sectionId || null) === (sid || null)).length >= 6) return { data: null, error: 'Six cartes fixées au plus : détache-en une d\'abord' }; fixedList.push({ sectionId: sid || null, assetId: aid, fixedAt: now() }); }
+        if (!fixed && has >= 0) fixedList.splice(has, 1);
+        return ok(null);
+      },
       reorderMoodboard: async (id, ids) => { moodboard.splice(0, moodboard.length, ...ids.filter(x => asset(x))); return ok(null); },
       setAutoSnapshot: async () => ok(null),
       snapshot: async (id, label) => { snapshots.unshift({ id: nid('v'), label: label || '', createdAt: now(), auto: false, assetIds: moodboard.slice() }); return ok(null); },
@@ -247,10 +256,18 @@
       annotations: async (id, tt, tid) => ok(annotations.filter(n => (!tt || n.targetType === tt) && (!tid || n.targetId === tid))),
       annotate: async (id, targetType, targetId, atSeconds, body, addresseeId, projectUrl, atPart) => {
         const n = { id: nid('n'), targetType, targetId, atSeconds: atSeconds == null ? null : atSeconds, atPart: atPart || null, body, private: addresseeId === '__me', addresseeId: addresseeId && addresseeId !== '__me' ? addresseeId : null,
-          resolved: false, createdAt: now(), authorEmail: ME.email, mine: true };
+          addresseeName: (members.find(m => m.profileId === addresseeId) || {}).name || null,
+          resolved: false, createdAt: now(), authorName: ME.name, mine: true };
         annotations.push(n); return ok(n.id);
       },
-      resolve: async (nid_, resolved) => { const n = annotations.find(x => x.id === nid_); if (n) n.resolved = !!resolved; return ok(null); },
+      resolve: async (nid_, resolved) => { annotations.filter(x => x.id === nid_ || x.parentId === nid_).forEach(n => { n.resolved = !!resolved; }); return ok(null); },
+      // Lot 8 (aperçu ?tuto&threads=1 seulement) : réponses accrochées à une note.
+      noteThreadsOpen: async () => true,
+      reply: async (parentId, body) => {
+        const p = annotations.find(x => x.id === parentId); if (!p) return { data: null, error: 'Note introuvable' };
+        const n = { id: nid('n'), targetType: p.targetType, targetId: p.targetId, parentId, atSeconds: null, body, resolved: false, createdAt: now(), authorName: ME.name, mine: true };
+        annotations.push(n); return ok(n.id);
+      },
       deleteAnnotation: async nid_ => { const i = annotations.findIndex(x => x.id === nid_); if (i >= 0) annotations.splice(i, 1); return ok(null); },
 
       // Sections
@@ -281,8 +298,8 @@
       // Tchat par section
       sectionMessages: async sid => ok((secMessages[sid] || []).slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt))),
       postSectionMessage: async (sid, body, attachments) => {
-        const att = (attachments || []).map(x => { const a = { id: nid('a'), kind: 'file', origin: 'own', title: x.title || '', fileId: x.fileId, createdAt: now(), authorEmail: ME.email, preview: null }; assets.push(a); links.push({ sectionId: sid, assetId: a.id }); return { assetId: a.id, kind: a.kind, title: a.title, fileId: a.fileId, fileName: (files[a.fileId] || {}).name, mimeType: (files[a.fileId] || {}).type }; });
-        const m = { id: nid('m'), body: body || '', createdAt: now(), authorId: ME.id, authorEmail: ME.email, mine: true, attachments: att };
+        const att = (attachments || []).map(x => { const a = { id: nid('a'), kind: 'file', origin: 'own', title: x.title || '', fileId: x.fileId, createdAt: now(), authorName: ME.name, preview: null }; assets.push(a); links.push({ sectionId: sid, assetId: a.id }); return { assetId: a.id, kind: a.kind, title: a.title, fileId: a.fileId, fileName: (files[a.fileId] || {}).name, mimeType: (files[a.fileId] || {}).type }; });
+        const m = { id: nid('m'), body: body || '', createdAt: now(), authorId: ME.id, authorName: ME.name, mine: true, attachments: att };
         (secMessages[sid] = secMessages[sid] || []).push(m); followed.add(sid); // écrire dans un canal le suit
         return ok(m.id);
       },

@@ -107,7 +107,7 @@ const { loadBackstage } = require('./scripts/test-harness.js');
   const seq = window.eval("LESSONS.find(l => l.id === 'hybrid-seq')");
   const order = window.eval("LESSONS.filter(l => l.theme === 'engine').map(l => l.id)");
   check('leçon 9 juste avant la 10 (à embranchement), en fin de thème', order.slice(-2).join() === 'hybrid-seq,hybrid');
-  check('titres : 9 · hybride à sections, 10 · hybride à embranchement', /^9 · Mode hybride à sections$/.test(window.eval("tr('lessonHybridSeqTitle')")) && /^10 · Mode hybride à embranchement$/.test(window.eval("tr('lessonHybridTitle')")));
+  check('titres : 10 · hybride à sections, 11 · hybride à embranchement', /^10 · Mode hybride à sections$/.test(window.eval("tr('lessonHybridSeqTitle')")) && /^11 · Mode hybride à embranchement$/.test(window.eval("tr('lessonHybridTitle')")));
   check('faux serveur : mêmes morceaux et feu vert pour la leçon 9', demo.includes("['hybrid', 'hybrid-seq'].includes(lessonParam())) return DEMO_TRACKS_HYBRID") && demo.includes("['hybrid', 'hybrid-seq'].includes(lessonParam()) ? ['hybrid_sequential']"));
   check('leçon 9 : aperçu linéaire en 2e bulle', seq.steps[1].preview === 'hybridSeqMap' && (window.eval('lhsMapPreviewHtml()').match(/<rect/g) || []).length === 4);
   window.eval("library.push({ id: 'h2', title: 'Ma suite', mode: 'static', layers: [{}] }); manageLibrarySelectedId = 'h2'; renderLibrary();");

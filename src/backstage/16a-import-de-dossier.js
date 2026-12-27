@@ -86,7 +86,7 @@ function registerImportedTrack(track, fileCount) {
   if (blockTracksRefresh) blockTracksRefresh(); packTracksRefreshers.forEach(fn => fn());
   window.LayerPitchNotify.info(tr('importFolderDone', { title: track.title, n: fileCount }));
   const done = activeFolderImport; activeFolderImport = null;
-  if (done) done();
+  if (done) done([track]);
 }
 if (typeof window !== 'undefined') window.groupFilesBySequentialSlot = groupFilesBySequentialSlot;
 
@@ -212,7 +212,7 @@ function importFilesAsStaticTracks(files) {
   if (blockTracksRefresh) blockTracksRefresh(); packTracksRefreshers.forEach(fn => fn());
   window.LayerPitchNotify.info(tr('importStaticBatchDone', { n: files.length }));
   const done = activeFolderImport; activeFolderImport = null;
-  if (done) done();
+  if (done) done(pairs.map(p => p.track));
   (async () => {
     for (const { track, layer, f } of pairs) {
       layer.duration = await probeAudioDuration(f);

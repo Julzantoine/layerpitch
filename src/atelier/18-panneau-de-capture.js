@@ -171,7 +171,9 @@ function syncAtelierFullscreenButtons() {
   document.querySelectorAll('.atelier-fullscreen-toggle').forEach(b => {
     const label = tr(on ? 'atelierFullscreenExitBtn' : 'atelierFullscreenBtn');
     b.title = label; b.setAttribute('aria-label', label);
-    if (b.dataset.withText) b.textContent = (on ? '✕ ' : '⛶ ') + label;
+    // Icône Lucide (lot 3) : « réduire » en plein écran, « agrandir » sinon ; le libellé reste du texte (textContent, pas d'injection).
+    const icon = document.createElement('span'); icon.className = 'lp-i lp-i-' + (on ? 'minimize-2' : 'maximize-2'); icon.setAttribute('aria-hidden', 'true');
+    if (b.dataset.withText) b.replaceChildren(icon, document.createTextNode(' ' + label)); else b.replaceChildren(icon);
   });
 }
 function wireAtelierFullscreenButtons(root) {
@@ -303,9 +305,9 @@ function openCapturePanel(file, opts) {
         </span>
         ${window.__lpCaptureIsAdmin ? `<button type="button" class="video-test-panel-btn" id="atelierRefreshBtn" title="${tr('atelierRefreshTitle')}" aria-label="${tr('atelierRefreshTitle')}">↻</button>` : ''}
         <button type="button" class="video-test-panel-btn" data-adv data-help="atelier_hideImage" id="videoCaptureHideImageBtn" title="${tr('captureHideImageBtn')}" aria-label="${tr('captureHideImageBtn')}">▭</button>
-        <button type="button" class="video-test-panel-btn atelier-fullscreen-toggle" data-help="atelier_fullscreen" title="${tr('atelierFullscreenBtn')}" aria-label="${tr('atelierFullscreenBtn')}">⛶</button>
+        <button type="button" class="video-test-panel-btn atelier-fullscreen-toggle" data-help="atelier_fullscreen" title="${tr('atelierFullscreenBtn')}" aria-label="${tr('atelierFullscreenBtn')}"><span class="lp-i lp-i-maximize-2" aria-hidden="true"></span></button>
         <button type="button" class="video-test-panel-btn" data-help="atelier_detach" id="videoCaptureDetachBtn" title="${tr('detachBtn')}" aria-label="${tr('detachBtn')}">⤢</button>
-        <button type="button" class="video-test-panel-btn" id="videoCaptureCloseBtn" title="${tr('closeBtn')}" aria-label="${tr('closeBtn')}">✕</button>
+        <button type="button" class="video-test-panel-btn" id="videoCaptureCloseBtn" title="${tr('closeBtn')}" aria-label="${tr('closeBtn')}"><span class="lp-i lp-i-x" aria-hidden="true"></span></button>
       </div>
     </div>
     ${stepsV2 ? `<div class="atelier-stepbar" id="atelierStepBar" role="tablist">
@@ -318,7 +320,7 @@ function openCapturePanel(file, opts) {
     <div class="video-capture-image-hidden-note" id="videoCaptureImageHiddenNote">${tr('captureImageHiddenNote')} <button type="button" class="video-capture-download-btn" id="videoCaptureShowImageBtn">${tr('captureShowImageBtn')}</button></div>
     <div class="video-capture-bar video-step-montage">
       <button type="button" class="video-capture-record-btn" data-help="atelier_record" id="videoCaptureRecordBtn"><span class="dot"></span><span id="videoCaptureRecordLabel">${tr('captureStartBtn')}</span></button>
-      <button type="button" class="video-capture-download-btn" data-help="atelier_listen" id="videoCaptureListenBtn" disabled title="${tr('captureListenHelp')}">${tr('captureListenBtn')}</button>
+      <button type="button" class="video-capture-download-btn" data-help="atelier_listen" id="videoCaptureListenBtn" disabled title="${tr('captureListenHelp')}"><span class="lp-i lp-i-play" aria-hidden="true"></span> ${tr('captureListenBtn')}</button>
       <span class="video-alt-group${window.__lpCaptureIsAdmin ? ' video-alt-group-v2' : ''}" id="videoAltGroup" hidden>
       ${window.__lpCaptureIsAdmin ? `<span class="video-alt-group-label">${tr('altGroupLabel')}</span>` : ''}
       <select class="video-capture-load-select video-alt-select" data-help="atelier_alternative" id="videoAltSelect" hidden title="${tr('altSelectTitle')}" aria-label="${tr('altSelectTitle')}"></select>
@@ -618,7 +620,7 @@ function openCapturePanel(file, opts) {
   const stopMontageListen = () => {
     const l = montageListen; montageListen = null;
     if (l) l.stop();
-    listenBtn.textContent = tr('captureListenBtn');
+    lpIconLabel(listenBtn, 'play', tr('captureListenBtn'));
     listenBtn.disabled = lastEvents.length === 0 || !!videoCaptureState;
   };
   async function startMontageListen() {
@@ -645,7 +647,7 @@ function openCapturePanel(file, opts) {
       // après un saut, une attente de données, un changement de vitesse ou une dérive.
       await videoEl.play().catch(() => {});
       if (disposed || videoCaptureState) return;
-      if (videoEl.paused) { listenBtn.disabled = false; listenBtn.textContent = tr('captureListenBtn'); return; } // lecture refusée par le navigateur
+      if (videoEl.paused) { listenBtn.disabled = false; lpIconLabel(listenBtn, 'play', tr('captureListenBtn')); return; } // lecture refusée par le navigateur
       // La pause est écoutée APRÈS le départ de l'image : celle posée par le bouton lecture de l'image (plus bas) arrive en retard et
       // couperait aussitôt l'écoute (lecture → pause → lecture… en boucle).
       const sync = window.LayerPitchAVSync.follow(videoEl, { buffers: [buffer], onEnded: () => stopMontageListen() });
@@ -657,11 +659,11 @@ function openCapturePanel(file, opts) {
         if (!videoEl.paused) videoEl.pause();
       } };
       listenBtn.disabled = false;
-      listenBtn.textContent = tr('captureStopListenBtn');
+      lpIconLabel(listenBtn, 'square', tr('captureStopListenBtn'));
     } catch (e) {
       console.error(e);
       montageListen = null;
-      listenBtn.textContent = tr('captureListenBtn');
+      lpIconLabel(listenBtn, 'play', tr('captureListenBtn'));
       listenBtn.disabled = false;
       countEl.textContent = tr('versioningListenFailed').replace('{error}', e.message);
     } finally {

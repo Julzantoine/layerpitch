@@ -9,12 +9,12 @@
 //   - Pas d'en-têtes CORS : un navigateur ne doit pas pouvoir appeler cette porte depuis un site tiers.
 //   - Chemins R2 construits par la base (incoming/<compositeur>/<import>/<uuid>.wav) : le programme n'en choisit aucun.
 //   - Envoi par URL pré-signée 15 min, type et taille signés, vers le seau PRIVÉ (R2_PROJECTS_BUCKET). Chaque fichier est
-//     contrôlé après envoi (taille exacte + signature RIFF/WAVE) ; un fichier invalide est effacé et l'import passe en « failed ».
+//     contrôlé après envoi (taille exacte + signature RIFF/WAVE, ou PNG/JPEG/WebP pour une image de 10 Mo au plus) ; un fichier invalide est effacé et l'import passe en « failed ».
 //   - Limites : 60 appels/min par jeton, 20 imports/jour par compte, 20 mauvais jetons/10 min par adresse IP.
 // Déploiement : npx supabase functions deploy assistant-import --no-verify-jwt
 import { AwsClient } from 'npm:aws4fetch@1.0.20';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.0';
-import { MAX_BODY_BYTES, PROGRAM_MIN_VERSION, compareVersions, dbErrorMessage, isUuid, isWavHeader, parseBearer, sha256Hex } from '../_shared/assistant-import-core.ts';
+import { MAX_BODY_BYTES, PROGRAM_MIN_VERSION, compareVersions, dbErrorMessage, isUuid, IMAGE_CONTENT_TYPES, fileExt, isValidFileHeader, parseBearer, sha256Hex } from '../_shared/assistant-import-core.ts';
 
 const json = (body: unknown, status = 200, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...extra } });
@@ -71,9 +71,10 @@ Deno.serve(async (req) => {
         if (error) { const e = dbErrorMessage(error.message); await log('begin_import', false, { code: e.code }); return json({ error: e.text, code: e.code }, e.code === 'internal' ? 500 : 400); }
         const out = [];
         for (const f of data.files as Array<{ id: string; name: string; size: number; path: string }>) {
-          const headers = { 'content-type': 'audio/wav', 'content-length': String(f.size) };
+          const ctype = IMAGE_CONTENT_TYPES[fileExt(f.path)] || 'audio/wav';
+          const headers = { 'content-type': ctype, 'content-length': String(f.size) };
           const signed = await r2.sign(objectUrl(f.path, '?X-Amz-Expires=900'), { method: 'PUT', headers, aws: { signQuery: true, allHeaders: true } });
-          out.push({ file_id: f.id, name: f.name, size: f.size, upload_url: signed.url, headers: { 'content-type': 'audio/wav' } });
+          out.push({ file_id: f.id, name: f.name, size: f.size, upload_url: signed.url, headers: { 'content-type': ctype } });
         }
         await log('begin_import', true, { import_id: data.import_id, files: out.length });
         return json({ ok: true, import_id: data.import_id, uploads: out, expires_in: 900 });
@@ -90,13 +91,13 @@ Deno.serve(async (req) => {
           else {
             const part = await r2.fetch(objectUrl(info.path), { headers: { Range: 'bytes=0-11' } });
             const bytes = new Uint8Array(await part.arrayBuffer());
-            if (isWavHeader(bytes.slice(0, 12))) { valid = true; why = 'ok'; } else why = 'not_wav';
+            if (isValidFileHeader(bytes.slice(0, 12), fileExt(info.path))) { valid = true; why = 'ok'; } else why = 'not_wav';
           }
         }
         if (!valid && head.ok) await r2.fetch(objectUrl(info.path), { method: 'DELETE' });
         const { data: status } = await admin.rpc('assistant_file_checked', { p_composer: composer, p_import: body.import_id, p_file: body.file_id, p_valid: valid });
         await log('complete_file', valid, { import_id: body.import_id, why });
-        if (!valid) return json({ error: why === 'size' ? "Le fichier reçu n'a pas la taille annoncée." : why === 'not_wav' ? "Ce fichier n'est pas un vrai WAV." : "Le fichier n'a pas été reçu.", code: why, import_status: status }, 422);
+        if (!valid) return json({ error: why === 'size' ? "Le fichier reçu n'a pas la taille annoncée." : why === 'not_wav' ? "Ce fichier n'est pas un vrai WAV (ou une vraie image)." : "Le fichier n'a pas été reçu.", code: why, import_status: status }, 422);
         return json({ ok: true, import_status: status });
       }
 

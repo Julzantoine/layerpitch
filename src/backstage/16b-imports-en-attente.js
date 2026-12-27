@@ -49,12 +49,13 @@ async function openPendingImport(id) {
   const status = () => document.querySelector(`[data-pi="${CSS.escape(id)}"] [data-pi-status]`);
   try {
     const { files } = await pendingImportsCall({ action: 'download_urls', import_id: id });
-    const out = [];
+    const out = [], images = []; // les sons ouvrent la fenêtre d'import ; les images (AdReel proposé) restent à part
     for (let i = 0; i < files.length; i++) {
       if (status()) status().textContent = tr('pendingImportsDownloading', { i: i + 1, n: files.length });
       const res = await fetch(files[i].url, { signal: ctl.signal });
       if (!res.ok) throw new Error(tr('pendingImportsDownloadError', { name: files[i].name }));
-      out.push(new File([await res.blob()], files[i].name, { type: 'audio/wav' }));
+      if (ADREEL_IMAGE_RE.test(files[i].name)) images.push(new File([await res.blob()], files[i].name));
+      else out.push(new File([await res.blob()], files[i].name, { type: 'audio/wav' }));
     }
     pendingImportDownload = null; renderPendingImports();
     const plan = p.plan || {};
@@ -68,7 +69,12 @@ async function openPendingImport(id) {
       recipe,
       name: p.title || plan.folder || '', files: out.sort(folderImportByName), ignored: [],
       presetMode: ['vertical', 'vertical-random', 'sequential', 'embranchement-vertical', 'static'].includes(plan.mode) ? plan.mode : null,
-      onRegistered: () => finishPendingImport(id, 'added'),
+      // Morceau créé : s'il y a une fiche d'AdReel, on la propose AVANT d'effacer les fichiers du serveur (les images sont déjà en mémoire).
+      onRegistered: async tracks => {
+        try { if (plan.adreel) await offerAssistantAdreel(plan.adreel, tracks, images); }
+        catch (e) { window.LayerPitchNotify.error(tr('errorPrefix', { message: e.message })); }
+        finishPendingImport(id, 'added');
+      },
     });
   } catch (e) {
     pendingImportDownload = null; renderPendingImports();

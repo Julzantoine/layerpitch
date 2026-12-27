@@ -24,7 +24,7 @@
 .wwise-node-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
 .wwise-node-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; text-align: left; }
 .wwise-node-controls { display: flex; gap: 3px; flex-shrink: 0; }
-.voice-ctrl-btn { width: 18px; height: 18px; border-radius: 3px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-dimmer); font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 600; line-height: 1; cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center; }
+.voice-ctrl-btn { width: 18px; height: 18px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-dimmer); font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 600; line-height: 1; cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center; }
 .voice-ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
 .voice-ctrl-btn[data-voice-action="solo"].active { background: var(--accent); border-color: var(--accent); color: #fff; }
 .voice-ctrl-btn[data-voice-action="mute"].active { background: #b5442e; border-color: #b5442e; color: #fff; }
@@ -44,7 +44,7 @@
 .wwise-wave-fg { clip-path: inset(0 100% 0 0); }
 .voice-meter.pulse { background: var(--accent); animation: voice-meter-fade 0.5s ease-out forwards; }
 @keyframes voice-meter-fade { 0% { opacity: 1; } 100% { opacity: 0.35; } }
-.voice-refresh-btn { margin-top: 8px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; padding: 3px 9px; border-radius: 10px; border: 1px solid var(--border); background: transparent; color: var(--text-dim); cursor: pointer; }
+.voice-refresh-btn { margin-top: 8px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--text-dim); cursor: pointer; }
 .voice-refresh-btn:hover { border-color: var(--accent); color: var(--accent); }
 .voice-refresh-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .seq-blocks { display: flex; gap: 6px; margin-top: 8px; margin-bottom: 4px; }
@@ -57,14 +57,14 @@
 .track-intensity-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--section-label-color, var(--accent)); margin-bottom: 6px; }
 .intensity-picker { display: flex; flex-wrap: wrap; gap: 6px; }
 .intensity-chip {
-  font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 3px 10px; border-radius: 10px;
+  font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 3px 10px; border-radius: 999px;
   border: 1px solid var(--border); background: transparent; color: var(--text-dim); cursor: pointer; line-height: 1.6;
 }
 .intensity-chip:hover { border-color: var(--accent); color: var(--accent); }
 .intensity-chip.active { background: var(--accent); border-color: var(--accent); color: var(--bg, #fff); }
 .intensity-chip-num { opacity: 0.55; margin-right: 5px; }
 .embr-loop-btn {
-  font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 3px 10px; border-radius: 10px;
+  font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 3px 10px; border-radius: 999px;
   border: 1px solid var(--border); background: transparent; color: var(--text-dim); cursor: pointer; line-height: 1.6;
 }
 .embr-loop-btn:hover { border-color: var(--accent); color: var(--accent); }
@@ -95,7 +95,7 @@
 /* Mode vertical additif (12/10) : une ligne de forme d'onde par couche, mêmes règles que l'embranchement vertical (.embr-wave-*). Les couches
    « actives » (qui sonnent au niveau en cours) ont leurs barres pleines ; les autres restent visibles mais atténuées. */
 .vert-layer-rows { position: relative; display: flex; flex-direction: column; gap: 4px; }
-.vert-layer-btn { position: relative; display: block; width: 100%; height: var(--embr-row-h, 34px); border-radius: 4px; overflow: hidden; text-align: left; padding: 0; border: 1px solid var(--border); background: var(--bg-card, transparent); color: var(--text); cursor: pointer; font: inherit; }
+.vert-layer-btn { position: relative; display: block; width: 100%; height: var(--embr-row-h, 34px); border-radius: 999px; overflow: hidden; text-align: left; padding: 0; border: 1px solid var(--border); background: var(--bg-card, transparent); color: var(--text); cursor: pointer; font: inherit; }
 .vert-layer-btn:hover { border-color: var(--accent); }
 .vert-layer-btn.active { border-color: var(--accent); }
 .vert-wave-bg, .vert-wave-fg { position: absolute; inset: 0; width: 100%; height: 100%; }

@@ -11,7 +11,7 @@ const read = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
 // ---- Page Projet : détection, bandeau, choix ----
 const pj = read('projet.html');
 check('invité = membre invité (ni créateur, ni équipe d’un studio), hors démo et hors tutoriel', /S\.isGuest = !p\.data\.isDemo && !TUTO && !!meRow && meRow\.source === 'guest'/.test(pj));
-check('bandeau seulement pour un compte dont l’accueil n’est pas fait', /S\.needsWelcome = !pr\.error && !!pr\.profile && !pr\.profile\.onboardingCompleted/.test(pj) && /\$\{S\.needsWelcome \? `<div class="demo-banner" data-guest-welcome>/.test(pj));
+check('bandeau seulement pour un compte dont l’accueil n’est pas fait', /S\.needsWelcome = !pr\.error && !!pr\.profile && !pr\.profile\.onboardingCompleted/.test(pj) && /\$\{S\.needsWelcome && !bannerClosed\('welcome'\) \? `<div class="demo-banner" data-guest-welcome>/.test(pj));
 check('deux boutons : compositeur et studio', /data-guest-as="composer"/.test(pj) && /data-guest-as="studio"/.test(pj));
 const choose = pj.slice(pj.indexOf('async function guestWelcomeChoose'), pj.indexOf('async function reloadContent'));
 check('choix : profil studio ou compositeur, accueil marqué fait, démo préparée', /ensureMyStudioProfile\(\) : await LayerPitchAuth\.ensureMyComposerProfile\(\)/.test(choose) && /markOnboardingComplete\(\)/.test(choose) && /seed_my_demo_project', \{ p_as_studio: !!asStudio \}/.test(choose));
@@ -35,6 +35,13 @@ check('invité déjà accueilli : visite à la première ouverture de chaque Pro
   check('onglets présents montrés (tableau, discussion, musique, membres)', ['stPjBoardTitle', 'stPjChatTitle', 'stPjMusicTitle', 'stPjMembersTitle'].every(k => keys.includes(k)));
   check('onglets absents sautés (carte, vidéos, vitrine)', !['stPjMapTitle', 'stPjVideosTitle', 'stPjShowcaseTitle'].some(k => keys.includes(k)));
   check('aucune mention du projet d’exemple', !keys.includes('stPjTourTitle') && !keys.includes('stPjCopyTourTitle'));
+  check('onglets pleins : pas de schéma ni de lien vers la démo', !opened.steps.some(st => st.emptyTab));
+  // 12/12 : onglet encore vide -> schéma du projet de démo + lien « Voir dans le projet de démo » vers le bon onglet.
+  const L2 = w.LayerPitchProjetLessons.init({ lang: 'fr', S: {}, $: id => w.document.getElementById(id), demo: false, guest: true, emptyTabs: () => ({ board: true, music: false }) });
+  L2.start('pj-tour');
+  const board = opened.steps.find(st => st.titleKey === 'stPjBoardTitle'), music = opened.steps.find(st => st.titleKey === 'stPjMusicTitle');
+  check('Moodboard vide : schéma du Moodboard de la démo et lien vers son onglet', board.emptyTab === 'board' && board.preview === 'pj-moodboard');
+  check('musique non vide : bulle inchangée', !music.emptyTab && !music.preview);
 }
 
 // ---- Page Tutoriels : studio seul = un chapitre, renommé ----
@@ -58,7 +65,7 @@ check('Accueil : rappel « Ouvrir le Projet » + croix pour l’effacer', /data-
 
 // ---- Textes FR et EN ----
 const i18n = read('layerpitch-i18n.js');
-check('textes FR et EN présents', ['guestWelcomeTitle', 'guestWelcomeText', 'guestWelcomeComposer', 'guestWelcomeStudio', 'stPjGuestTourTitle', 'stPjGuestTourText', 'stPjGuestEndText', 'stPjGuestLearn', 'homeInvitedProject', 'homeInvitedOpen', 'themePreprodStudioTitle']
+check('textes FR et EN présents', ['stPjEmptyNote', 'stPjDemoLink', 'guestWelcomeTitle', 'guestWelcomeText', 'guestWelcomeComposer', 'guestWelcomeStudio', 'stPjGuestTourTitle', 'stPjGuestTourText', 'stPjGuestEndText', 'stPjGuestLearn', 'homeInvitedProject', 'homeInvitedOpen', 'themePreprodStudioTitle']
   .every(k => (i18n.match(new RegExp('^      ' + k + ':', 'gm')) || []).length === 2));
 
 if (failures) { console.log(`\n${failures} échec(s)`); process.exit(1); }

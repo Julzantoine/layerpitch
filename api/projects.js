@@ -80,8 +80,6 @@
     reorderTasks: (id, taskIds) => rpc('reorder_project_tasks', { p_project_id: id, p_task_ids: taskIds || [] }),
     deleteTask: taskId => rpc('delete_project_task', { p_task_id: taskId }),
     // Apparence d'équipe d'un Projet (migration 20261008010000) : { bg, image, opacity, fixed } ; {} = rien de réglé. Réglage : administrateur du Projet.
-    appearance: id => rpc('get_project_appearance', { p_project_id: id }),
-    setAppearance: (id, p) => rpc('set_project_appearance', { p_project_id: id, p: p || {} }),
     create: (title, description, asStudio) => rpc('create_project', { p_title: title, p_description: description || '', p_as_studio: !!asStudio }),
     get: id => rpc('get_project', { p_project_id: id }),
     content: id => rpc('get_project_content', { p_project_id: id }),
@@ -97,7 +95,11 @@
     // Membres et invitations
     async invite(id, email, redirectTo) {
       const r = await rpc('invite_project_member', { p_project_id: id, p_email: email });
-      if (r.error) return r;
+      if (r.error) {
+        const A = window.LayerPitchAuth;
+        const limit = /\[invite_limit\]/.test(r.error);
+        return { ...r, error: A && A.storageError ? A.storageError(r.error) : r.error, limit };
+      }
       const mail = await invoke('project-notify', { action: 'invite', memberId: r.data, redirectTo });
       return { data: r.data, error: null, emailError: mail.error };
     },
@@ -123,10 +125,19 @@
     markRead: id => rpc('mark_project_notifications_read', { p_project_id: id || null }),
     // Dernière visite de ce Projet (cloche commune : « nouveau depuis ta dernière visite », suit d'un appareil à l'autre).
     markSeen: id => rpc('mark_project_seen', { p_project_id: id }),
+    // Date de ta dernière visite (serveur, par compte) : repère de la pastille du tchat replié, valable sur tout appareil (19/12).
+    lastSeen: id => rpc('project_last_seen', { p_project_id: id }),
     // Réserve de contenus (un objet par chose réelle du Projet) et Moodboard (épingles), étape 1 du 28/09.
     // addAsset renvoie { data: { id, existed } } : existed = la même chose était déjà dans le Projet.
     addAsset: (id, asset, pin) => rpc('add_project_asset', { p_project_id: id, p: asset, p_pin: !!pin }),
     updateAsset: (assetId, patch) => rpc('update_project_asset', { p_asset_id: assetId, p: patch }),
+    // Objets que j'ai ajoutés (seul l'auteur modifie la description d'un objet).
+    myAssetIds: id => rpc('my_project_asset_ids', { p_project_id: id }),
+    // Lot 7 bis : usage d'un fichier audio déposé (sfx / music / reference), noté à chaque dépôt.
+    assetsUsage: id => rpc('project_assets_usage', { p_project_id: id }),
+    // { identifiant de fichier : { hash, size } } des fichiers du Projet qui ont une empreinte (lot R4 : doublons reconnus sur le contenu).
+    fileHashes: id => rpc('project_file_hashes', { p_project_id: id }),
+    setAssetsUsage: (id, assetIds, usage) => rpc('set_assets_usage', { p_project_id: id, p_asset_ids: assetIds, p_usage: usage || null }),
     // Supprimer du Projet : la base rend le chemin du fichier envoyé (s'il y en a un), effacé ensuite du stockage.
     async deleteAsset(assetId) {
       const r = await rpc('delete_project_asset', { p_asset_id: assetId });
@@ -137,6 +148,9 @@
     preview: assetId => invoke('link-preview', { assetId }),
     pin: (assetId, pinned) => rpc('pin_project_asset', { p_asset_id: assetId, p_pinned: !!pinned }),
     star: (assetId, starred) => rpc('star_project_asset', { p_asset_id: assetId, p_starred: !!starred }),
+    // « Fixer en haut » (19/12) : cartes restant en tête d'un Moodboard (sectionId null = général), six au plus ; ouvert à tout membre.
+    boardFixed: id => rpc('list_board_fixed', { p_project_id: id }),
+    setBoardFixed: (id, sectionId, assetId, fixed) => rpc('set_board_fixed', { p_project_id: id, p_section_id: sectionId || null, p_asset_id: assetId, p_fixed: !!fixed }),
     reorderMoodboard: (id, assetIds) => rpc('reorder_moodboard', { p_project_id: id, p_asset_ids: assetIds }),
     // Sauvegarde auto du Moodboard (étape 4) : 'off' | 'daily' | 'weekly' (administrateur du Projet).
     setAutoSnapshot: (id, mode) => rpc('set_project_auto_snapshot', { p_project_id: id, p_mode: mode }),
@@ -149,7 +163,8 @@
     // addresseeId = un membre, null = pour tout le monde, P.PRIVATE = « juste pour moi » (visible par son seul auteur).
     PRIVATE: '__me',
     // opts (notes de morceau, 11/12, feu vert project_track_notes) : { state } = état du lecteur (wrapper.lpReview.state()),
-    // gardé avec la note ; { recap: true } = l'e-mail part dans le récapitulatif groupé au lieu de partir tout de suite.
+    // gardé avec la note ; { recap: true } = pas d'e-mail tout de suite : le serveur envoie le récapitulatif groupé (tâche
+    // project-notes-digest, envois à 8 h et 13 h heure de Paris, migration 20261212090000).
     async annotate(id, targetType, targetId, atSeconds, body, addresseeId, projectUrl, atPart, opts) {
       opts = opts || {};
       const priv = addresseeId === P.PRIVATE;
@@ -157,27 +172,22 @@
       const args = { p_project_id: id, p_target_type: targetType, p_target_id: targetId, p_at_seconds: atSeconds == null ? null : atSeconds, p_body: body, p_addressee: to, p_at_part: atPart || null, p_private: priv };
       if (opts.state) args.p_state = opts.state; // envoyé seulement quand il existe (ancienne base : signature sans p_state)
       const r = await rpc('add_project_annotation', args);
-      if (!r.error && opts.recap) P.noteRecap(id, false);
-      else if (!r.error && to) invoke('project-notify', { action: 'annotation', annotationId: r.data, projectUrl }); // e-mail en arrière-plan
+      if (!r.error && to && !opts.recap) invoke('project-notify', { action: 'annotation', annotationId: r.data, projectUrl }); // e-mail en arrière-plan
       return r;
     },
     // Notes de morceau (11/12) : la fonction est-elle ouverte dans ce Projet (pour moi OU pour son créateur) ? Base sans la
     // migration 20261211070000 : non.
+    // Lot 8 (17/12, feu vert project_note_threads, ouvert pour moi OU pour le créateur du Projet) : réponses aux notes, pastilles,
+    // fil d'un fichier dans la colonne du tchat. Base sans la migration 20261218040000 : non.
+    noteThreadsOpen: async id => { const r = await rpc('project_note_threads_open', { p_project_id: id }); return r.data === true; },
+    reply: (parentId, body) => rpc('add_project_reply', { p_parent_id: parentId, p_body: body }),
     trackNotesOpen: async id => { const r = await rpc('project_track_notes_open', { p_project_id: id }); return r.data === true; },
-    // E-mail récapitulatif des notes : juste après une note (un e-mail au plus toutes les 10 minutes par personne, le reste attend)
-    // et en quittant la page (leaving : tout ce qui attend part ; fetch keepalive, l'envoi survit à la fermeture de l'onglet).
-    async noteRecap(id, leaving) {
-      if (!leaving) { invoke('project-notify', { action: 'recap', projectId: id, leaving: false }); return; }
-      const sb = window.LayerPitchSupabaseClient;
-      try {
-        const { data } = await getClient().auth.getSession();
-        const token = data && data.session && data.session.access_token;
-        if (!token || !sb || !sb.url) return;
-        fetch(sb.url + '/functions/v1/project-notify', { method: 'POST', keepalive: true,
-          headers: { 'Content-Type': 'application/json', apikey: sb.publishableKey, Authorization: 'Bearer ' + token },
-          body: JSON.stringify({ action: 'recap', projectId: id, leaving: true }) }).catch(() => {});
-      } catch (e) { /* tant pis : la cloche l'affiche quand même */ }
-    },
+    // Onglet Musique (12/12, feu vert project_music_import) : ajout groupé, import d'un AdReel ou d'un pack.
+    musicImportOpen: async id => { const r = await rpc('project_music_import_open', { p_project_id: id }); return r.data === true; },
+    // Télécharger un morceau du Projet (19/12, feu vert project_track_download) : le compositeur autorise l'équipe, morceau par morceau.
+    trackDownloadOpen: async id => { const r = await rpc('project_track_download_open', { p_project_id: id }); return r.data === true; },
+    setTeamDownload: (assetId, on) => rpc('set_track_team_download', { p_asset_id: assetId, p_on: !!on }),
+    importablePacks: id => rpc('project_importable_packs', { p_project_id: id }),
     resolve: (annotationId, resolved) => rpc('resolve_project_annotation', { p_annotation_id: annotationId, p_resolved: !!resolved }),
     deleteAnnotation: annotationId => rpc('delete_project_annotation', { p_annotation_id: annotationId }),
     // Musique
@@ -196,7 +206,17 @@
     vitrineStats: (vitrineId, days) => rpc('get_vitrine_stats', { p_vitrine_id: vitrineId, p_days: days || 30 }),
     getVitrine: ({ slug, token, id } = {}) => rpc('get_vitrine', { p_slug: slug || null, p_token: token || null, p_id: id || null }),
     // Fichiers : réservation + envoi (URL signée, type et taille verrouillés), lecture signée, effacement.
-    async upload(id, file, onProgress) {
+    // Empreinte SHA-256 du contenu (hexadécimal), ou null : fichier trop gros pour être lu d'un bloc, ou navigateur sans crypto.subtle.
+    // Au-delà de HASH_MAX_BYTES on ne calcule rien : le fichier n'est alors jamais reconnu comme doublon (il est envoyé).
+    async hashFile(file) {
+      try {
+        if (!file || file.size > P.HASH_MAX_BYTES || !(window.crypto && window.crypto.subtle) || !file.arrayBuffer) return null;
+        const d = await window.crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+        return Array.from(new Uint8Array(d)).map(b => b.toString(16).padStart(2, '0')).join('');
+      } catch (e) { return null; }
+    },
+    HASH_MAX_BYTES: 100 * 1024 * 1024,
+    async upload(id, file, onProgress, knownHash) {
       const signed = await invoke('project-file-url', { action: 'upload', projectId: id, name: file.name, size: file.size });
       if (signed.error) return { data: null, error: signed.error };
       const res = await fetch(signed.data.url, { method: 'PUT', headers: signed.data.headers || {}, body: file }).catch(e => ({ ok: false, statusText: e.message }));
@@ -204,7 +224,8 @@
         await rpc('delete_project_file', { p_file_id: signed.data.fileId });
         return { data: null, error: 'Envoi interrompu (' + (res.statusText || res.status) + ')' };
       }
-      const done = await rpc('complete_project_file', { p_file_id: signed.data.fileId });
+      const hash = knownHash !== undefined ? knownHash : await P.hashFile(file);
+      const done = await rpc('complete_project_file', hash ? { p_file_id: signed.data.fileId, p_hash: hash } : { p_file_id: signed.data.fileId });
       if (onProgress) onProgress(1);
       return done.error ? done : { data: { fileId: signed.data.fileId }, error: null };
     },

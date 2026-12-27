@@ -196,7 +196,7 @@ const { loadBackstage } = require('./scripts/test-harness.js');
   // ---- Dépôt groupé « + Boucle » d'un embranchement existant : mêmes règles (transitions, intro2M) ----
   window.eval("myFlags.bulk_drop = true");
   click(q('#btnAddLibraryTrack'));
-  const tiE = window.eval('library.length - 1');
+  const tiE = window.eval('0');
   setValue(q(`#libraryContainer select[data-field="mode"][data-ti="${tiE}"]`), 'embranchement-vertical');
   const trackE = () => window.eval(`library[${tiE}]`);
   const resE = window.addFilesToEmbranchementLoops(trackE(), monte);
@@ -209,7 +209,7 @@ const { loadBackstage } = require('./scripts/test-harness.js');
 
   // Une boucle vide déjà présente (« + Boucle ») reçoit le premier fichier : pas de boucle vide laissée derrière
   click(q('#btnAddLibraryTrack'));
-  const tiEmpty = window.eval('library.length - 1');
+  const tiEmpty = window.eval('0');
   setValue(q(`#libraryContainer select[data-field="mode"][data-ti="${tiEmpty}"]`), 'embranchement-vertical');
   click(q(`#libraryContainer [data-action="add-embr-loop"][data-ti="${tiEmpty}"]`));
   const trackEmpty = window.eval(`library[${tiEmpty}]`);
@@ -219,7 +219,7 @@ const { loadBackstage } = require('./scripts/test-harness.js');
 
   // Même chose par le vrai dépôt de fichiers sur la liste des boucles
   click(q('#btnAddLibraryTrack'));
-  const tiU = window.eval('library.length - 1');
+  const tiU = window.eval('0');
   setValue(q(`#libraryContainer select[data-field="mode"][data-ti="${tiU}"]`), 'embranchement-vertical');
   const zoneU = q('#libraryContainer [data-role="modeMaster"]');
   const dtU = { files: monte, types: ['Files'] };
@@ -231,7 +231,7 @@ const { loadBackstage } = require('./scripts/test-harness.js');
 
   // Morceau vertical : la fenêtre de confirmation règle intro + fin de boucle (mesure 3 à 18)
   click(q('#btnAddLibraryTrack'));
-  const tiV = window.eval('library.length - 1');
+  const tiV = window.eval('0');
   const introFile = F('#1 Everything is fine_120bpm_18M_intro2M.wav');
   window.__introFile = introFile;
   window.eval(`offerTrackTempoFromFilenames(library[${tiV}], [window.__introFile], true)`);

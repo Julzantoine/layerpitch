@@ -156,6 +156,9 @@
   const anonGrants = await q(`select count(*)::int as n from information_schema.routine_privileges where grantee = 'anon' and routine_name in ('get_video_review_link','set_video_review_link','list_video_review_comments','reply_review_comment','resolve_review_comment','delete_review_comment','video_review_capture','review_link_open','review_link_save','get_track_review_link','set_track_review_link','list_track_review_comments','my_review_updates','claim_review_notices','release_review_notices')`);
   check('les fonctions du compositeur ne sont pas ouvertes à anon', anonGrants[0].n === 0);
 
+  const relays = await q(`select count(*)::int as n from pg_proc where proname in ('reply_video_review_comment','resolve_video_review_comment','delete_video_review_comment')`);
+  check('anciens noms vidéo retirés (migration 20261215010000) : seules les fonctions communes restent', relays[0].n === 0);
+
   console.log(failures ? `\n${failures} échec(s)` : '\nTous les tests passent.');
   process.exit(failures ? 1 : 0);
 })();

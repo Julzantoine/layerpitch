@@ -27,7 +27,7 @@ async function card(sales) {
     { kind: 'album', title: 'Essai', purchasedAt: '2026-09-18T10:00:00Z', grossCents: 0, shareCents: null, status: 'test', isTest: true }];
   const h = await card({ open: true, rows, totals: { count: 2, grossCents: 1500, shareCents: 350 } });
   check('totaux : 2 ventes, 15 € bruts, part connue 3,50 €', /2 vente\(s\)/.test(h) && /15,00[\s  ]€/.test(h) && /3,50[\s  ]€/.test(h));
-  check('lignes : type, titre échappé, montants, part inconnue « sur la facture », statut', /Album/.test(h) && !/<b>x<\/b>/.test(h) && /&lt;b&gt;x/.test(h) && /sur la facture/.test(h) && /Versé/.test(h) && /Payé/.test(h));
+  check('lignes : type, titre échappé, montants, part inconnue « sur la facture », statut', /Adaptive OST/.test(h) && !/<b>x<\/b>/.test(h) && /&lt;b&gt;x/.test(h) && /sur la facture/.test(h) && /Versé/.test(h) && /Payé/.test(h));
   check('achat de test : grisé et marqué « test »', /opacity:\.6/.test(h) && /\(test\)/.test(h));
   check('vide : message « Aucune vente »', /Aucune vente/.test(await card({ open: true, rows: [], totals: { count: 0, grossCents: 0, shareCents: 0 } })));
   console.log(failures ? `\n${failures} échec(s)` : '\nTout est bon.');

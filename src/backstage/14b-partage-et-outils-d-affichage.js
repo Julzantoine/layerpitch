@@ -114,7 +114,7 @@ const collapsedBlockIds = new Set();
 const expandedAltPoolKeys = new Set();
 function altPoolToggleHtml(key, count) {
   const expanded = expandedAltPoolKeys.has(key);
-  return `<button type="button" class="btn btn-small alt-pool-toggle" data-role="altPoolToggle" data-key="${key}"><span data-role="caret">${expanded ? '▾' : '▸'}</span> ${tr('viewVariationsBtn', { n: count })}</button>`;
+  return `<button type="button" class="btn btn-small alt-pool-toggle" data-role="altPoolToggle" data-key="${key}"><span data-role="caret">${expanded ? '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>'}</span> ${tr('viewVariationsBtn', { n: count })}</button>`;
 }
 // Branche le clic du bouton ci-dessus sur le corps du pool juste à côté — lien direct plutôt que délégué,
 // pour ne pas avoir à toucher aux gestionnaires de clic partagés (#libraryContainer/#sfxLibraryContainer).
@@ -124,7 +124,7 @@ function wireAltPoolToggle(hostEl) {
   if (!btn || !poolBody) return;
   btn.addEventListener('click', () => {
     const collapsed = poolBody.classList.toggle('collapsed');
-    btn.querySelector('[data-role="caret"]').textContent = collapsed ? '▸' : '▾';
+    btn.querySelector('[data-role="caret"]').innerHTML = lpCaret(collapsed);
     if (collapsed) expandedAltPoolKeys.delete(btn.dataset.key); else expandedAltPoolKeys.add(btn.dataset.key);
   });
 }
@@ -141,13 +141,13 @@ const packSelectedEntry = new Map();
 // carte de morceau, `querySelector` sur un data-role commun n'attraperait que le premier des deux.
 function collapsibleBlockToggleHtml(key, label, toggleRole, helpKey) {
   const expanded = expandedAltPoolKeys.has(key);
-  return `<button type="button" class="btn btn-small alt-pool-toggle" data-role="${toggleRole}" ${helpKey ? `data-help="${helpKey}"` : ''}><span data-role="caret">${expanded ? '▾' : '▸'}</span> ${label}</button>`;
+  return `<button type="button" class="btn btn-small alt-pool-toggle" data-role="${toggleRole}" ${helpKey ? `data-help="${helpKey}"` : ''}><span data-role="caret">${expanded ? '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>'}</span> ${label}</button>`;
 }
 function wireCollapsibleBlockToggle(btn, body, key) {
   if (!btn || !body) return;
   btn.addEventListener('click', () => {
     const collapsed = body.classList.toggle('collapsed');
-    btn.querySelector('[data-role="caret"]').textContent = collapsed ? '▸' : '▾';
+    btn.querySelector('[data-role="caret"]').innerHTML = lpCaret(collapsed);
     if (collapsed) expandedAltPoolKeys.delete(key); else expandedAltPoolKeys.add(key);
   });
 }

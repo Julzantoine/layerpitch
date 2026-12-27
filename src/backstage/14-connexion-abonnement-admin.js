@@ -162,7 +162,7 @@ const ADMIN_ONLY_MARK_TARGETS = {
   studio_space: ['#accountMenuStudio', '#navSectionStudio', '#navLinkStudioLibrary', '#navLinkStudioTeam', '#navLinkStudioPlan'],
   composer_directory: ['#accountMenuDirectory', '#navLinkDirectory'],
   projects: ['#accountMenuProjects', '#navLinkProjects'],
-  shop: ['#navLinkCatalog'],
+  shop: ['#navLinkCatalog', '#accountMenuShop'],
   adreel_socials: ['#btnAddSocialsBlock'],
   adreel_link_preview_block: ['#btnAddLinkPreviewBlock'],
   adreel_map: ['#btnAddMapBlock'],
@@ -239,6 +239,11 @@ async function renderAdminOnlyPanels(session) {
   // Shop public (29/09) : lien dans la rubrique Compte, feu vert « shop » (admin seulement pendant la bêta).
   const navShop = document.getElementById('navLinkCatalog');
   if (navShop) navShop.hidden = !flagOpen('shop');
+  // Boutique et Mes Adaptive OST dans le menu du compte (16/12, retour bêta : sorties de la barre).
+  const menuShop = document.getElementById('accountMenuShop');
+  if (menuShop) menuShop.hidden = !flagOpen('shop');
+  const menuMyAlbums = document.getElementById('accountMenuMyAlbums');
+  if (menuMyAlbums) menuMyAlbums.hidden = !isAdmin;
   const navDirectory = document.getElementById('navLinkDirectory');
   if (navDirectory) navDirectory.hidden = !flagOpen('composer_directory');
   // Jauge de stockage sous « Mon compte » (9/12) : le serveur décide si elle est visible (feu vert « storage_cap » ou admin).
@@ -264,8 +269,6 @@ async function renderAdminOnlyPanels(session) {
   // Suivi des envois (23/11) : bouton « Envoyer à… » et onglet Envois, admin seulement jusqu'au feu vert (50-envois.js).
   const sendsOn = flagOpen('sends_tracking');
   ['navItemSends', 'btnSendAdReel'].forEach(id => { const el = document.getElementById(id); if (el) el.hidden = !sendsOn; });
-  // Taille des images d'un bloc Photo (7/12) : admin seulement. Une taille déjà publiée s'affiche pour tout le monde.
-  document.querySelectorAll('input[data-photo-size]').forEach(el => { el.disabled = !isAdmin; });
   // Bloc « Carte interactive » (5/12) : admin seulement jusqu'au feu vert 'adreel_map'.
   const mapBlockBtn = document.getElementById('btnAddMapBlock');
   if (mapBlockBtn) mapBlockBtn.hidden = !flagOpen('adreel_map');
@@ -307,6 +310,8 @@ async function renderAccountMenu(session) {
     // part dans cette langue -- jusqu'ici elle n'existait que dans localStorage, illisible côté
     // serveur. Fire-and-forget : jamais bloquant pour l'ouverture du backstage.
     loadPostgresReadScripts().then(() => window.LayerPitchNotificationPrefs.syncMyLang(currentLang())).catch(() => {});
+    // Nom affiché (lot 5, 17/12) : demandé une fois à un compte qui n'en a pas (layerpitch-people.js).
+    if (window.LayerPitchPeople) loadPostgresReadScripts().then(() => window.LayerPitchPeople.ensure()).catch(() => {});
     // Palier affiché directement dans le menu (15/09, chantier de regroupement des réglages de
     // compte) : évite d'ouvrir "Mon compte" juste pour savoir où on en est.
     if (planEl) {
@@ -365,9 +370,9 @@ function initAccountMenuUi() {
 // simple flag seen_at, un message ici a exactement un destinataire) : seule la présentation est
 // unifiée. Depuis le 21 septembre (retour direct : "s'inspirer de YT"), une seule liste
 // chronologique mêle les deux sources au lieu de deux sections empilées.
-const INBOX_ICON_ANNOUNCEMENT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="M3.5 7l8.5 6.5L20.5 7"/></svg>'; // enveloppe (8/10) : l'ancien mégaphone ressemblait à un bouton de lecture audio
-const INBOX_ICON_MESSAGE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16a1 1 0 0 1 1 1V15a1 1 0 0 1-1 1H9.5l-4 4V16H4a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1z"/></svg>';
-const INBOX_ICON_COLLAPSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
+const INBOX_ICON_ANNOUNCEMENT = '<span class="lp-i lp-i-mail" aria-hidden="true"></span>'; // enveloppe (8/10) : l'ancien mégaphone ressemblait à un bouton de lecture audio
+const INBOX_ICON_MESSAGE = '<span class="lp-i lp-i-message-square" aria-hidden="true"></span>';
+const INBOX_ICON_COLLAPSE = '<span class="lp-i lp-i-chevron-up" aria-hidden="true"></span>';
 function formatRelativeTime(iso) {
   const lang = currentLang() === 'en' ? 'en' : 'fr';
   const diffSec = Math.round((new Date(iso).getTime() - Date.now()) / 1000);

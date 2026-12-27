@@ -2,6 +2,7 @@
 // layerpitch — programme local d'import par assistant (pièce 2 du chantier MCP, 3/11).
 //   layerpitch login <jeton>                 enregistre le jeton créé dans Mon compte → Connecter un assistant
 //   layerpitch import <dossier> [options]    dépose les .wav du dossier dans la zone d'attente de ton compte LayerPitch
+//     --adreel adreel.json                   AdReel à créer avec le morceau (blocs, images du dossier, texte du lien)
 //     --settings fiche.json                  réglages dictés par le compositeur (couches additives pour l'instant, voir help)
 //   layerpitch logout                        oublie le jeton
 //   layerpitch help [--lang fr|en]           le guide destiné à l'assistant IA (cli/guide.*.md)
@@ -21,7 +22,8 @@ const readline = require('readline');
 const engine = require('../layerpitch-import-engine.js');
 const GUIDES = Object.fromEntries(['fr', 'en'].map((l) => [l, fs.readFileSync(path.join(__dirname, 'guide.' + l + '.md'), 'utf8')]));
 
-const VERSION = '0.3.0';
+const VERSION = '0.4.0';
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 const DEFAULT_API = 'https://ypygllyjfynrnvapufow.supabase.co/functions/v1/assistant-import';
 const MAX_FILE_BYTES = 150 * 1024 * 1024;
 const MAX_FILES = 60;
@@ -79,13 +81,16 @@ async function call(u, token, body) {
 }
 
 // Envoi d'un fichier vers l'adresse pré-signée, en flux (le fichier n'est jamais chargé entièrement en mémoire).
-function putFile(uploadUrl, file, size, localDoor) {
+// Le type est SIGNÉ dans l'adresse d'envoi : il doit être celui que la porte a signé (selon l'extension), sinon le stockage refuse (403).
+const CONTENT_TYPES = { wav: 'audio/wav', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' };
+const contentTypeOf = (name) => CONTENT_TYPES[String(name).split('.').pop().toLowerCase()] || 'audio/wav';
+function putFile(uploadUrl, file, size, localDoor, contentType) {
   return new Promise((resolve, reject) => {
     const u = new URL(uploadUrl);
     // http : seulement pour des essais sur la machine, porte et adresse d'envoi toutes deux locales.
     const local = localDoor && u.protocol === 'http:' && isLocalHost(u.hostname);
     if (u.protocol !== 'https:' && !local) return reject(new Error('adresse d\'envoi non sécurisée, refusée'));
-    const req = (local ? require('http') : https).request(u, { method: 'PUT', headers: { 'Content-Type': 'audio/wav', 'Content-Length': size } }, (res) => { res.resume(); res.on('end', () => resolve(res.statusCode)); });
+    const req = (local ? require('http') : https).request(u, { method: 'PUT', headers: { 'Content-Type': contentType || 'audio/wav', 'Content-Length': size } }, (res) => { res.resume(); res.on('end', () => resolve(res.statusCode)); });
     req.on('error', reject); req.setTimeout(30 * 60 * 1000, () => req.destroy(new Error('délai dépassé')));
     const rs = fs.createReadStream(file); rs.on('error', reject); rs.pipe(req);
   });
@@ -97,7 +102,7 @@ function parseArgs(argv) {
     const a = argv[i];
     if (a === '--yes' || a === '-y') out.yes = true;
     else if (a === '--dry-run') out.dryRun = true;
-    else if (a === '--title' || a === '--mode' || a === '--api' || a === '--lang' || a === '--settings') out[a.slice(2)] = argv[++i];
+    else if (a === '--title' || a === '--mode' || a === '--api' || a === '--lang' || a === '--settings' || a === '--adreel') out[a.slice(2)] = argv[++i];
     else if (a.startsWith('--')) die('Option inconnue : ' + clean(a));
     else out._.push(a);
   }
@@ -108,18 +113,19 @@ function parseArgs(argv) {
 function scanFolder(dir) {
   let st; try { st = fs.lstatSync(dir); } catch { die('Dossier introuvable : ' + clean(dir)); }
   if (!st.isDirectory()) die('Ce n\'est pas un dossier : ' + clean(dir));
-  const files = [], skipped = [];
+  const files = [], skipped = [], images = [];
   for (const name of fs.readdirSync(dir).sort((a, b) => a.localeCompare(b, 'fr', { numeric: true }))) {
     if (name.startsWith('.')) continue;
     const full = path.join(dir, name);
     const s = fs.lstatSync(full);
     if (!s.isFile()) { if (/\.wav$/i.test(name)) skipped.push([name, 'raccourci ou dossier, ignoré']); continue; }
+    if (engine.ADREEL_IMAGE_RE.test(name)) { if (s.size >= 1 && s.size <= MAX_IMAGE_BYTES) images.push({ name, size: s.size, full }); else skipped.push([name, s.size ? 'image de plus de 10 Mo' : 'fichier vide']); continue; }
     if (!/\.wav$/i.test(name)) { if (/\.(mp3|flac|aiff?|ogg|m4a)$/i.test(name)) skipped.push([name, 'pas du WAV : convertis-le d\'abord (la conversion automatique viendra plus tard)']); continue; }
     if (s.size < 1) { skipped.push([name, 'fichier vide']); continue; }
     if (s.size > MAX_FILE_BYTES) { skipped.push([name, 'plus de 150 Mo']); continue; }
     files.push({ name, size: s.size, full });
   }
-  return { files, skipped };
+  return { files, skipped, images };
 }
 
 const ask = (q) => new Promise((res) => { const rl = readline.createInterface({ input: process.stdin, output: process.stdout }); rl.question(q, (a) => { rl.close(); res(a.trim()); }); });
@@ -140,6 +146,36 @@ function readRecipe(file, mode, names) {
 
 // Récapitulatif des couches additives : TOUS les réglages possibles, avec la valeur qui sera prise -- c'est ainsi que le
 // compositeur découvre ce qu'il peut demander. « habituel » : réglage de l'application, repris si rien n'est dicté.
+// Fiche d'AdReel lue et contrôlée avec les mêmes règles que le Backstage.
+function readAdreel(file, imageNames) {
+  let raw;
+  try {
+    const s = fs.lstatSync(file);
+    if (!s.isFile() || s.size > 30000) die('La fiche d\'AdReel doit être un petit fichier JSON (30 Ko au plus).');
+    raw = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (e) { die('Fiche d\'AdReel illisible : ' + clean(e.message)); }
+  const { errors, adreel } = engine.checkAdreelRecipe(raw, imageNames);
+  if (errors.length) die('Fiche d\'AdReel refusée :\n' + errors.map((x) => '  · ' + clean(x)).join('\n'));
+  return adreel;
+}
+// Ce que fera le Backstage, bloc par bloc, dans l'ordre de la page : à montrer en entier avant tout envoi.
+function adreelRecap(a, trackTitle) {
+  const BLOCK = {
+    text: (b) => 'texte' + (b.title ? ' « ' + b.title + ' »' : '') + ' : « ' + b.content + ' »' + (b.align ? ' (' + b.align + ')' : ''),
+    tracks: () => 'les morceaux : « ' + trackTitle + ' »',
+    bio: () => 'la bio' + (a.copyFrom ? ' (copiée de l\'AdReel principal)' : ' (vide : aucune source indiquée)'),
+    testimonials: () => 'les témoignages' + (a.copyFrom ? ' (copiés de l\'AdReel principal)' : ' (vides : aucune source indiquée)'),
+    photo: (b) => 'image « ' + b.file + ' »' + (b.size ? ', taille ' + b.size + ' %' : ', pleine taille (habituel)') + (b.caption ? ', légende « ' + b.caption + ' »' : ''),
+    linkpreview: (b) => 'aperçu du lien : titre « ' + b.title + ' »' + (b.description ? ', description « ' + b.description + ' »' : ', pas de description') + (b.image ? ', image « ' + b.image + ' »' : ', pas d\'image'),
+  };
+  return ['AdReel « ' + a.name + ' » (créé en brouillon, tu le vérifies avant de publier)',
+    '  langue : ' + (a.lang || 'celle du Backstage (habituel)'),
+    '  Blocs, de haut en bas :',
+    ...a.blocks.map((b, i) => '    ' + (i + 1) + '. ' + clean(BLOCK[b.type](b))),
+    '  filigrane (image de fond, background) : ' + (a.background ? clean((a.background.file || '?') + ' à ' + Math.round((a.background.opacity || 0.15) * 100) + ' % d\'opacité' + (a.background.opacity ? '' : ' (habituel)')) : 'aucun (habituel)'),
+    '  Non réglable ici : couleurs, polices, adresse personnalisée, en-tête.'].join('\n');
+}
+
 function verticalRecap(recipe, files) {
   const r = recipe || {};
   const hint = files.map((f) => engine.parseAudioFilenameHints(f.name)).find((h) => h.bpm) || {};
@@ -178,9 +214,9 @@ function verticalRecap(recipe, files) {
 
 async function cmdImport(args) {
   const dir = path.resolve(args._[1] || die('Indique le dossier : layerpitch import <dossier>'));
-  const { files, skipped } = scanFolder(dir);
+  const { files, skipped, images } = scanFolder(dir);
   if (!files.length) die('Aucun fichier .wav directement dans ce dossier.');
-  if (files.length > MAX_FILES) die(`Trop de fichiers (${files.length}, maximum ${MAX_FILES} par import).`);
+  if (files.length + images.length > MAX_FILES) die(`Trop de fichiers (${files.length}, maximum ${MAX_FILES} par import).`);
   const folderName = path.basename(dir);
   let guess = engine.guessFolderStructure(folderName, files);
   if (args.mode) {
@@ -196,13 +232,23 @@ async function cmdImport(args) {
     if (toConfirm) die('Confirme d\'abord la structure avec --mode, puis donne la fiche de réglages.');
     recipe = readRecipe(args.settings, guess.mode, names);
   }
+  let adreel = null;
+  if (args.adreel) {
+    if (toConfirm) die('Confirme d\'abord la structure avec --mode, puis donne la fiche d\'AdReel.');
+    adreel = readAdreel(args.adreel, images.map((i) => i.name));
+  }
+  const used = adreel ? engine.adreelImageFiles(adreel) : [];
+  const sendImages = images.filter((i) => used.includes(engine.recipeFileKey(i.name)));
+  const uploadList = files.concat(sendImages);
 
   console.log(`\nDossier : ${clean(folderName)} — ${files.length} fichier(s), ${mb(total)}`);
   files.forEach((f) => console.log('  · ' + clean(f.name) + '  (' + mb(f.size) + ')'));
+  images.forEach((i) => console.log('  ' + (sendImages.includes(i) ? '🖼 ' : '· ') + clean(i.name) + '  (' + mb(i.size) + ', image' + (sendImages.includes(i) ? ', sera envoyée' : ', pas utilisée par la fiche') + ')'));
   skipped.forEach(([n, why]) => console.log('  ✗ ' + clean(n) + ' — ' + why));
   console.log(`Structure proposée : ${MODE_LABEL[guess.mode]} (${guess.why === 'chosen' ? 'choisie par toi' : WHY[guess.why] || guess.why})`);
   if (toConfirm) console.log('  → ce n\'est qu\'une suggestion : demande au compositeur, puis envoie avec --mode ' + MODES.join('|') + '.');
   if (engine.RECIPE_MODES.includes(guess.mode)) console.log('\n' + verticalRecap(recipe, files));
+  if (adreel) console.log('\n' + adreelRecap(adreel, (args.title || folderName).slice(0, 120)));
   if (args.dryRun) { console.log('\n(essai à blanc : rien n\'a été envoyé)'); return; }
   const token = readToken();
   if (!TOKEN_RE.test(token)) die('Pas de jeton. Crée-le dans LayerPitch (Mon compte → Connecter un assistant), puis : layerpitch login <jeton>');
@@ -217,7 +263,8 @@ async function cmdImport(args) {
   const title = (args.title || folderName).slice(0, 120);
   const plan = { version: 1, source: 'cli ' + VERSION, folder: folderName.slice(0, 120), mode: guess.mode, why: guess.why, order: names };
   if (recipe) plan.settings = recipe;
-  const begin = await call(u, token, { action: 'begin_import', title, plan, files: files.map((f) => ({ name: f.name, size: f.size })) });
+  if (adreel) plan.adreel = adreel;
+  const begin = await call(u, token, { action: 'begin_import', title, plan, files: uploadList.map((f) => ({ name: f.name, size: f.size })) });
   if (begin.status !== 200) return explain(begin);
   const uploads = begin.body.uploads;
   const importId = begin.body.import_id;
@@ -231,11 +278,11 @@ async function cmdImport(args) {
   process.once('SIGINT', onInterrupt);
   try {
     // La porte renvoie les fichiers dans l'ordre envoyé ; on recoupe par nom nettoyé + taille pour ne rien confondre.
-    for (let i = 0; i < files.length; i++) {
-      const f = files[i], up = uploads[i];
+    for (let i = 0; i < uploadList.length; i++) {
+      const f = uploadList[i], up = uploads[i];
       if (!up || up.size !== f.size) return await giveUp('Réponse de la porte inattendue.');
       process.stdout.write(`  ↑ ${clean(f.name)} … `);
-      const code = await putFile(up.upload_url, f.full, f.size, isLocalHost(u.hostname));
+      const code = await putFile(up.upload_url, f.full, f.size, isLocalHost(u.hostname), contentTypeOf(f.name));
       if (code < 200 || code >= 300) return await giveUp(`Envoi refusé (${code}).`);
       const done = await call(u, token, { action: 'complete_file', import_id: importId, file_id: up.file_id });
       if (done.status !== 200) { console.log('✗'); return await giveUp((done.body && done.body.error) || 'Erreur ' + done.status); }
@@ -278,6 +325,6 @@ function explain(r) {
   } else if (cmd === '--version' || cmd === 'version') {
     console.log(VERSION);
   } else {
-    console.log('layerpitch ' + VERSION + '\n  layerpitch login <jeton>\n  layerpitch import <dossier> [--title "Nom"] [--mode …] [--settings fiche.json] [--yes] [--dry-run]\n  layerpitch hello\n  layerpitch logout\n  layerpitch help [--lang fr|en]   (guide à lire avant le premier import)');
+    console.log('layerpitch ' + VERSION + '\n  layerpitch login <jeton>\n  layerpitch import <dossier> [--title "Nom"] [--mode …] [--settings fiche.json] [--adreel adreel.json] [--yes] [--dry-run]\n  layerpitch hello\n  layerpitch logout\n  layerpitch help [--lang fr|en]   (guide à lire avant le premier import)');
   }
 })().catch((e) => die('Problème réseau ou fichier : ' + clean(e.message)));

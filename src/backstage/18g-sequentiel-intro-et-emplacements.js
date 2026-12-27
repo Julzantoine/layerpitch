@@ -197,7 +197,7 @@
                   <label>${tr('branchLabelOverrideLabel')}</label>
                   <input type="text" placeholder="${tr('branchLabelOverridePlaceholder')}" data-branch-field="label" data-ti="${ti}" data-si="${si}" data-bi="${bi}" value="${escapeAttr(opt.label)}">
                 </div>
-                <button class="btn btn-icon btn-danger" data-action="remove-branch-option" data-ti="${ti}" data-si="${si}" data-bi="${bi}" title="${tr('removeBranchOptionBtn')}" style="align-self:flex-end">×</button>
+                <button class="btn btn-icon" data-action="remove-branch-option" data-ti="${ti}" data-si="${si}" data-bi="${bi}" aria-label="${tr('removeBranchOptionBtn')}" style="align-self:flex-end"><span class="lp-i lp-i-x" aria-hidden="true"></span></button>
               </div>
               <label class="switch-row" style="margin-top:8px">
                 <input type="checkbox" data-branch-field="hasTransition" data-ti="${ti}" data-si="${si}" data-bi="${bi}" ${opt.transition ? 'checked' : ''}>

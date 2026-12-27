@@ -18,7 +18,7 @@ const { JSDOM } = require('jsdom');
     w.LayerPitchShell.startInbox(); await wait(200);
     return got || [];
   }
-  const list = await run({ data: [{ projectId: 'p1', title: 'Hollow Manor', sectionId: 's9', sectionTitle: 'Niveau 2', unread: 3, lastMessage: { authorEmail: 'a@x.test', excerpt: 'Tu as vu le plan ?', createdAt: '2026-10-07T10:00:00Z' }, latestAt: '2026-10-07T10:00:00Z' }], error: null });
+  const list = await run({ data: [{ projectId: 'p1', title: 'Hollow Manor', sectionId: 's9', sectionTitle: 'Niveau 2', unread: 3, lastMessage: { authorName: 'a@x.test', excerpt: 'Tu as vu le plan ?', createdAt: '2026-10-07T10:00:00Z' }, latestAt: '2026-10-07T10:00:00Z' }], error: null });
   const it = list.find(x => /^section:/.test(x.key));
   check('un élément de cloche pour le canal suivi', !!it);
   check('titre : projet, # section et nombre de messages', !!it && /Hollow Manor/.test(it.title) && /# Niveau 2/.test(it.title) && /3 nouveau/.test(it.title));

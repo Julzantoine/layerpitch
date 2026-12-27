@@ -48,6 +48,7 @@ Deno.serve(async (req) => {
     let expires = 3600;
     let headers: Record<string, string> | undefined;
     let fileId: string | null = null;
+    let stalePaths: string[] = [];
 
     if (action === 'upload') {
       if (!authHeader) return json({ error: 'Connexion requise.' }, 401);
@@ -57,6 +58,7 @@ Deno.serve(async (req) => {
       if (error) console.error('project-file-url: reserve_project_file', error);
       if (error || !data) return json({ error: (error && error.code === 'P0001' && error.message) || 'Envoi refusé.' }, 400);
       path = data.path; fileId = data.fileId; method = 'PUT'; expires = 900;
+      stalePaths = Array.isArray(data.stalePaths) ? data.stalePaths : [];
       headers = { 'content-type': data.mimeType, 'content-length': String(data.size) };
       if (data.mimeType === 'application/pdf') headers['content-disposition'] = 'attachment';
     } else if (action === 'read') {
@@ -98,6 +100,17 @@ Deno.serve(async (req) => {
     const client = new AwsClient({
       accessKeyId: Deno.env.get('R2_ACCESS_KEY_ID')!, secretAccessKey: Deno.env.get('R2_SECRET_ACCESS_KEY')!, service: 's3', region: 'auto',
     });
+    // Lot R4 : envois interrompus (onglet fermé) dont la place vient d'être libérée en base : on efface aussi ce qui a pu arriver sur R2.
+    // Au mieux (un échec ici ne gêne pas l'envoi en cours) ; seuls des chemins « projects/<id>/<id>.<ext> » sont acceptés.
+    if (action === 'upload' && stalePaths.length) {
+      for (const sp of stalePaths.slice(0, 50)) {
+        if (!/^projects\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.[a-z0-9]+$/.test(sp)) continue;
+        try {
+          const del = await client.sign(`https://${accountId}.r2.cloudflarestorage.com/${bucket}/${sp.split('/').map(encodeURIComponent).join('/')}`, { method: 'DELETE' });
+          await fetch(del.url, { method: 'DELETE', headers: del.headers });
+        } catch (e) { console.error('project-file-url: effacement d\'un envoi interrompu', e); }
+      }
+    }
     const encodedPath = path!.split('/').map(encodeURIComponent).join('/');
     const signed = await client.sign(`https://${accountId}.r2.cloudflarestorage.com/${bucket}/${encodedPath}?X-Amz-Expires=${expires}`, {
       method, ...(headers ? { headers } : {}), aws: { signQuery: true, allHeaders: true },

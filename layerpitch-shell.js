@@ -33,6 +33,8 @@
   const withLang = href => (lang() === 'en' ? href + (href.includes('?') ? '&' : '?') + 'lang=en' : href);
 
   // Icônes au trait (même esprit que la barre du Backstage).
+  // Icônes de la barre : tracés de Feather (https://feathericons.com, licence MIT, Cole Bemis), mentionnés dans « Crédits et
+  // licences » (lot 3, 16/12). Les boutons du reste du site utilisent Lucide, son successeur (layerpitch-icons.css).
   const ICONS = {
     home: '<path d="M4 11l8-7 8 7"/><path d="M6 10v10h4v-6h4v6h4V10"/>',
     backstage: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
@@ -47,6 +49,7 @@
     inviter: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M19 8v6M22 11h-6"/>',
     invitations: '<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM22 6l-10 7L2 6"/>',
     albums: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/>',
+    collections: '<rect x="3.5" y="8.5" width="11" height="11" rx="2"/><rect x="9.5" y="4.5" width="11" height="11" rx="2"/>',
     video: '<rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4z"/>',
     account: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8"/>',
     appearance: '<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
@@ -84,6 +87,7 @@
   .lp-ap-btn:hover { background: rgba(47, 128, 192, .08); }
   .lp-ap-pop { position: fixed; left: 244px; bottom: 16px; z-index: 1100; width: min(320px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow-y: auto; box-sizing: border-box;
     background: var(--bg-card, #fff); border: 1px solid var(--border, #e2e2e6); border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,.18); padding: 14px; }
+  .lp-ap-pop.from-gear { left: auto; right: 16px; top: 64px; bottom: auto; }
   .lp-ap-pop-head { font-weight: 600; font-size: 13px; margin-bottom: 10px; color: var(--text, #24262b); }
   html.lp-sidebar-collapsed .lp-ap-pop { left: 76px; }
   html.lp-sidebar-collapsed .lp-ap-btn span { display: none; }
@@ -107,7 +111,7 @@
   .lp-crumbs .lp-back { font-size: 16px; line-height: 1; margin-right: 2px; }
   .lp-crumb-sep { color: var(--text-dimmer, #9a9ea6); }
   .lp-preview-banner { margin-left: auto; font-size: 11.5px; background: #e6eef8; color: var(--accent, #2f80c0); border-radius: 999px; padding: 3px 10px; }
-  .lp-menu-btn { display: none; border: 1px solid var(--border, #e2e2e6); background: var(--bg-card, #fff); border-radius: 8px; padding: 5px 10px; font: inherit; font-size: 13px; cursor: pointer; color: var(--text, #24262b); }
+  .lp-menu-btn { display: none; border: 1px solid var(--border, #e2e2e6); background: var(--bg-card, #fff); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer; color: var(--text, #24262b); }
   .lp-nav-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
   .lp-nav, .lp-nav a.lp-item { transition: width .15s ease, flex-basis .15s ease, padding .15s ease; }
   @media (min-width: 821px) {
@@ -127,7 +131,7 @@
   .lp-preview-banner + .lp-bell-host { margin-left: 8px; }
   .lp-bell-host { position: relative; }
   .lp-bell-floating { position: fixed; top: 10px; right: 14px; z-index: 900; }
-  .lp-bell { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px;
+  .lp-bell { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%;
     border: 1px solid var(--border, #e2e2e6); background: var(--bg-card, #fff); color: var(--text-dim, #5f636b); cursor: pointer; }
   .lp-bell:hover, .lp-bell[aria-expanded="true"] { color: var(--accent, #2f80c0); border-color: var(--accent, #2f80c0); }
   .lp-bell-badge { position: absolute; top: -6px; right: -7px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: var(--accent, #2f80c0);
@@ -148,10 +152,10 @@
   .lp-bell-item-time { font-size: 11px; color: var(--text-dimmer, #9a9ea6); margin-top: 4px; }
   .lp-bell-empty { padding: 18px 14px; font-size: 13px; color: var(--text-dim, #5f636b); text-align: center; }
   .lp-header-actions { display: flex; gap: 8px; align-items: center; }
-  .lp-header-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 27px; min-width: 32px; padding: 0 9px; box-sizing: border-box; border-radius: 4px;
+  .lp-header-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 27px; min-width: 32px; padding: 0 10px; box-sizing: border-box; border-radius: 999px;
     border: 1px solid var(--border, #d0d0d5); background: var(--bg-card, #fff); color: var(--text-dim, #5f636b); font: inherit; font-size: 12px; text-decoration: none; cursor: pointer; }
-  .lp-header .lp-bell { height: 27px; border-radius: 4px; }
-  .lp-header-btn svg { width: 14px; height: 14px; }
+  .lp-header .lp-bell { width: 27px; height: 27px; border-radius: 50%; }
+  .lp-header-btn svg, .lp-header-btn .lp-i { width: 14px; height: 14px; }
   .lp-header-btn:hover, .lp-header-btn[aria-expanded="true"] { color: var(--accent, #2f80c0); border-color: var(--accent, #2f80c0); }
   .lp-header-menu { position: relative; }
   .lp-header-pop { position: absolute; right: 0; top: 40px; min-width: 190px; padding: 6px; background: var(--bg-card, #fff); border: 1px solid var(--border, #e2e2e6);
@@ -160,6 +164,9 @@
     font: inherit; font-size: 13px; color: var(--text, #24262b); text-decoration: none; cursor: pointer; }
   .lp-header-pop a:hover, .lp-header-pop button:hover { background: rgba(47, 128, 192, .08); }
   .lp-header-pop[hidden] { display: none; }
+  .lp-version-row { margin-top: 4px; padding: 6px 4px 2px; border-top: 1px solid var(--border, #e2e2e6); font-size: 11.5px; color: var(--muted, #6b6f78); }
+  .lp-version-label { display: block; padding: 0 6px 2px; }
+  .lp-header-pop .lp-version-row button { display: flex; align-items: center; gap: 6px; padding: 5px 6px; font-size: 12px; color: inherit; }
   /* Disposition « Backstage » (28/11, mode Projet) : bandeau sur toute la largeur, puis barre de gauche en bloc et contenu,
      mêmes dimensions et mêmes couleurs que layerpitch-backstage.html (src/backstage/02-styles.css). */
   :where(html.lp-framed) { --backstage-bg: #f2f3f5; --bg-sidebar: #e9ebef; }
@@ -169,6 +176,7 @@
     padding: 8px 12px; border-radius: 12px; box-shadow: 0 1px 3px rgba(20,22,28,.08);
     background: color-mix(in srgb, var(--backstage-bg, #f2f3f5) 72%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
   .lp-header-title { font-size: 18px; font-weight: 700; color: var(--text, #24262b); }
+  .lp-logo-title .lp-home-link { display: inline-flex; align-items: center; color: inherit; text-decoration: none; }
   .lp-framed .lp-crumbs, .lp-framed .lp-main .page { max-width: none; }
   @media (min-width: 821px) {
     .lp-shell.lp-framed { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; align-content: start; gap: 20px 28px;
@@ -251,8 +259,8 @@
   .lp-collapse-btn { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; flex: 0 0 auto;
     border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--text-dim, #5f636b); cursor: pointer; }
   .lp-collapse-btn:hover { background: rgba(47, 128, 192, .08); border-color: var(--border, #e2e2e6); color: var(--accent, #2f80c0); }
-  .lp-collapse-btn svg { transition: transform .15s ease; }
-  html.lp-sidebar-collapsed .lp-collapse-btn svg { transform: rotate(180deg); }
+  .lp-collapse-btn svg, .lp-collapse-btn .lp-i { transition: transform .15s ease; }
+  html.lp-sidebar-collapsed .lp-collapse-btn svg, html.lp-sidebar-collapsed .lp-collapse-btn .lp-i { transform: rotate(180deg); }
   @media (max-width: 820px) { .lp-collapse-btn { display: none; } }`;
   function syncCollapseBtn(b) {
     const label = tr(isCollapsed() ? 'expand' : 'collapse');
@@ -263,7 +271,7 @@
       const st = document.createElement('style'); st.id = 'lpCollapseCss'; st.textContent = COLLAPSE_CSS; document.head.appendChild(st);
     }
     const b = document.createElement('button'); b.type = 'button'; b.className = 'lp-collapse-btn';
-    b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg>';
+    b.innerHTML = '<span class="lp-i lp-i-chevrons-left" aria-hidden="true"></span>';
     b.addEventListener('click', () => setCollapsed(!isCollapsed()));
     syncCollapseBtn(b);
     return b;
@@ -332,7 +340,13 @@
   .lp-help-btn-own { display: flex; margin: -6px -4px 8px auto; }
   html.lp-sidebar-collapsed .lp-help-btn-own { margin: 0 auto 10px; }
   html.lp-sidebar-collapsed .lp-nav-top .lp-help-btn { margin: 4px 0 0; }
-  html.lp-sidebar-collapsed .lp-nav-top { flex-wrap: wrap; }`;
+  html.lp-sidebar-collapsed .lp-nav-top { flex-wrap: wrap; }
+  /* Aide coupée (16/12, retour bêta : « quand désactivé, le point d'interrogation apparaît quand même ») : le bouton reste
+     (c'est lui qui la rallume) mais se voit barré et estompé ; les « ? » des sections de la barre disparaissent. */
+  .lp-help-btn { position: relative; }
+  .lp-help-btn[aria-pressed="false"] svg { opacity: .45; }
+  .lp-help-btn[aria-pressed="false"]::after { content: ''; position: absolute; left: 5px; right: 5px; top: 50%; border-top: 1.6px solid currentColor; transform: rotate(-45deg); opacity: .7; pointer-events: none; }
+  body.lp-help-off .lp-group-info, body.lp-help-off .lp-group-help { display: none !important; }`;
   function syncHelpBtn(b) {
     const on = !helpIsOff(), label = tr(on ? 'helpOn' : 'helpOff');
     b.setAttribute('aria-pressed', String(on)); b.title = label; b.setAttribute('aria-label', label);
@@ -342,7 +356,7 @@
       const st = document.createElement('style'); st.id = 'lpHelpCss'; st.textContent = HELP_CSS; document.head.appendChild(st);
     }
     const b = document.createElement('button'); b.type = 'button'; b.className = 'lp-help-btn'; b.hidden = true;
-    b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg>';
+    b.innerHTML = '<span class="lp-i lp-i-circle-help" aria-hidden="true"></span>';
     b.addEventListener('click', () => helpSetOff(!helpIsOff()));
     syncHelpBtn(b);
     return b;
@@ -401,6 +415,7 @@
     if (vars) Object.keys(vars).forEach(k => { s = s.split('{' + k + '}').join(vars[k] == null ? '' : vars[k]); });
     return s;
   }
+  const personName = n => n || i18nOf('people', 'unnamed');
   function relTime(iso) {
     try {
       const diff = Math.round((new Date(iso).getTime() - Date.now()) / 1000), abs = Math.abs(diff);
@@ -424,11 +439,12 @@
     if (u.newMessages) parts.push(tr('inboxMessages', { n: u.newMessages }));
     if (u.addressedNotes) parts.push(tr('inboxNotes', { n: u.addressedNotes }));
     if (u.assignedTasks) parts.push(tr('inboxTasks', { n: u.assignedTasks })); // tâches qui te sont assignées (4/11)
-    if (u.changes) parts.push(tr('inboxChanges', { n: u.changes }));
+    if (u.addedAssets) parts.push(tr('inboxAssets', { n: u.addedAssets })); // dépôt groupé = une seule mention (lot 10, 18/12)
+    if (u.changes - (u.addedAssets || 0) > 0) parts.push(tr('inboxChanges', { n: u.changes - (u.addedAssets || 0) }));
     const c = (u.lastChanges || [])[0];
     const detail = u.lastMessage && (!c || u.lastMessage.createdAt >= c.createdAt)
-      ? `${u.lastMessage.authorEmail || ''} : « ${u.lastMessage.excerpt || '📎'} »`
-      : c ? `${c.actorEmail || ''} ${i18nOf('projects', 'act_' + c.kind, { title: (c.payload && (c.payload.title || c.payload.label || c.payload.email)) || '' })}` : '';
+      ? `${personName(u.lastMessage.authorName)} : « ${u.lastMessage.excerpt || '📎'} »`
+      : c ? `${personName(c.actorName)} ${i18nOf('projects', 'act_' + c.kind, { title: (c.payload && (c.payload.title || c.payload.label)) || (/^(member|transfer|project_transferred)/.test(c.kind) ? personName('') : '') })}` : '';
     return { key: 'project:' + u.projectId + ':' + u.latestAt, kind: 'project', unread: true, createdAt: u.latestAt, projectTitle: u.title,
       title: tr('inboxProjectTitle', { title: u.title, what: parts.join(' · ') }), text: detail, href: 'projet.html?id=' + encodeURIComponent(u.projectId) };
   }
@@ -436,12 +452,22 @@
   function sectionItem(u) {
     return { key: 'section:' + u.sectionId + ':' + u.latestAt, kind: 'project', unread: true, createdAt: u.latestAt, projectTitle: u.title,
       title: tr('inboxSectionTitle', { title: u.title, section: u.sectionTitle, n: u.unread }),
-      text: u.lastMessage ? `${u.lastMessage.authorEmail || ''} : « ${u.lastMessage.excerpt || '📎'} »` : '',
+      text: u.lastMessage ? `${personName(u.lastMessage.authorName)} : « ${u.lastMessage.excerpt || '📎'} »` : '',
       href: 'projet.html?id=' + encodeURIComponent(u.projectId) + '&channel=' + encodeURIComponent(u.sectionId) };
+  }
+  // Notification déjà vue (19/12, migration 20261219100000) : événement des 30 derniers jours antérieur à ta dernière visite du Projet ;
+  // elle reste dans la cloche, sans point ni compte, et mène au Projet. Feu vert fermé ou base pas migrée = aucune ligne.
+  function historyItem(u) {
+    const who = personName(u.actorName);
+    const what = u.source === 'message' ? `« ${u.excerpt || '📎'} »`
+      : i18nOf('projects', 'act_' + u.kind, { title: (u.payload && (u.payload.title || u.payload.label)) || (/^(member|transfer|project_transferred)/.test(u.kind) ? personName('') : '') });
+    return { key: 'history:' + u.projectId + ':' + u.kind + ':' + u.createdAt, kind: 'history', unread: false, createdAt: u.createdAt, projectTitle: u.title,
+      title: tr('inboxHistoryTitle', { title: u.title }), text: u.source === 'message' ? `${who} : ${what}` : `${who} ${what}`,
+      href: 'projet.html?id=' + encodeURIComponent(u.projectId) };
   }
   async function fetchInbox() {
     const client = window.LayerPitchSupabaseClient.getClient();
-    const [ann, reads, contact, updates, invitations, sectionUpdates, accessReqs, reviews] = await Promise.all([
+    const [ann, reads, contact, updates, invitations, sectionUpdates, accessReqs, reviews, history] = await Promise.all([
       client.from('admin_messages').select('id, body, title, created_at').order('created_at', { ascending: false }).limit(20),
       client.from('admin_message_reads').select('message_id'),
       client.from('contact_messages').select('id, ad_reel_label, sender_name, sender_email, created_at, seen_at').order('created_at', { ascending: false }).limit(20),
@@ -450,6 +476,7 @@
       client.rpc('my_section_updates'), // canaux de section suivis (migration 20261007070000) ; absent ou fermé = liste vide
       client.rpc('get_pending_access_requests'), // demandes d'accès à la bêta en attente : liste vide pour un compte non admin (filtrée par is_admin() côté base)
       client.rpc('my_review_updates'), // relecture client (23/11, migration 20261123010000) : remarques et décisions reçues ; base pas migrée = erreur, ignorée
+      client.rpc('my_project_history'), // notifications déjà vues, 30 jours (19/12) ; feu vert fermé ou base pas migrée = liste vide
     ]);
     const seen = new Set((reads.data || []).map(r => r.message_id));
     const L = lang();
@@ -460,6 +487,7 @@
       title: i18nOf('backstage', 'inboxContactTitle', { name: m.sender_name }), text: i18nOf('backstage', 'inboxContactBody', { adreel: m.ad_reel_label, email: m.sender_email }) }));
     (Array.isArray(updates.data) ? updates.data : []).forEach(u => list.push(projectItem(u)));
     (Array.isArray(sectionUpdates && sectionUpdates.data) ? sectionUpdates.data : []).forEach(u => list.push(sectionItem(u)));
+    (Array.isArray(history && history.data) ? history.data : []).forEach(u => list.push(historyItem(u)));
     // Demandes d'accès à la bêta en attente (admin) : une seule ligne, dont la clé change à chaque nouvelle demande (donc le bandeau
     // d'arrivée s'affiche) ; un clic mène au panneau admin, famille « Accès et invitations ».
     const pending = Array.isArray(accessReqs && accessReqs.data) ? accessReqs.data : [];
@@ -478,14 +506,16 @@
       const excerpt = u.lastKind === 'decision' ? String(u.lastExcerpt || '').replace(/:.*$/, '') : (u.lastExcerpt || '');
       list.push({ key: 'review:' + u.linkId + ':' + u.latestAt, kind: 'review', unread: true, createdAt: u.latestAt,
         title: tr('inboxReviewTitle', { title: u.title || '', who: u.label ? ' (' + u.label + ')' : '', what }),
-        text: `${u.lastAuthor || ''} : « ${excerpt} »`,
+        text: `${u.kind === 'track' || u.lastAuthor ? u.lastAuthor || '' : personName('')} : « ${excerpt} »`,
         href: u.kind === 'track' ? 'layerpitch-backstage.html?tab=library&review=' + encodeURIComponent(u.targetId)
           : 'atelier.html?' + new URLSearchParams(Object.assign(u.packId ? { id: u.packId } : {}, { montage: u.targetId })).toString() });
     });
     if (invitations) list.push({ key: 'invitations:' + invitations, kind: 'invitation', unread: true, createdAt: new Date().toISOString(),
       title: tr('inboxInvitations', { n: invitations }), text: '', href: 'invitation.html' });
     list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-    return list.slice(0, 30);
+    // Le non lu passe toujours ; les éléments déjà vus (dont l'historique des Projets) complètent jusqu'à 30.
+    const room = Math.max(0, 30 - list.filter(it => it.unread).length); let kept = 0;
+    return list.filter(it => it.unread || kept++ < room);
   }
   // Début d'un texte pour le petit bandeau d'arrivée : une ligne, coupé proprement sur un mot.
   function toastExcerpt(text, max) {
@@ -507,11 +537,17 @@
       if (!session) return;
       const list = await fetchInbox();
       // Petit bandeau pour ce qui vient d'arriver (pas au premier chargement de la page).
+      let held = [];
       if (inbox.known && window.LayerPitchNotify) {
         // Seules les annonces de LayerPitch ouvrent une carte (8/10, décision de Jules-Antoine) : les autres notifications (messages de contact, Projets, invitations) restent dans la cloche, sans pop-up.
         const fresh = list.filter(it => it.kind === 'announcement' && it.unread && !inbox.known.has(it.key));
         // Carte sous la cloche : le titre et le début du message seulement (une annonce longue montrée en entier faisait un bandeau plus haut que l'écran) ; un clic ouvre la cloche, où le message est en entier.
-        if (fresh.length) {
+        // Pendant une visite guidée ou une leçon, pas de carte sous la cloche (16/12, retour bêta : « la cloche qui s'ouvre pendant
+        // le tutoriel, c'est confusant ») ; l'annonce reste non lue dans la cloche.
+        // La carte attend la fin de la visite : ces messages ne sont pas comptés comme « déjà vus », le relevé suivant les montre.
+        const touring = document.body && document.body.classList.contains('lp-guide-active');
+        if (touring) held = fresh.map(it => it.key);
+        if (fresh.length && !touring) {
           const one = fresh.length === 1 ? fresh[0] : null;
           window.LayerPitchNotify.inbox({
             title: one ? one.title : tr('inboxSeveral', { n: fresh.length }),
@@ -521,7 +557,7 @@
           });
         }
       }
-      inbox.known = new Set(list.map(it => it.key));
+      inbox.known = new Set(list.map(it => it.key).filter(k => !held.includes(k)));
       inbox.items = list;
       inbox.listeners.forEach(fn => { try { fn(list); } catch (e) { console.warn(e); } });
     } catch (e) { console.warn('notifications indisponibles', e); }
@@ -541,7 +577,7 @@
     inbox.items.forEach(it => { if (it.kind === 'announcement' || it.kind === 'contact') it.unread = false; });
     inbox.listeners.forEach(fn => { try { fn(inbox.items); } catch (e) {} });
   }
-  const BELL_ICON = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
+  const BELL_ICON = '<span class="lp-i lp-i-bell" aria-hidden="true" style="width:17px;height:17px"></span>'; // Lucide (lot 3, layerpitch-icons.css)
   function renderBell() {
     const host = document.getElementById('lpBellHost'); if (!host) return;
     const list = inbox.items;
@@ -573,15 +609,16 @@
   // Fenêtre « Apparence » (jour / nuit, couleur de fond, image de fond) : réglage local et commun à toutes les pages,
   // dessiné par layerpitch-appearance.js.
   function closeAppearance() { const p = document.getElementById('lpApPop'); if (p) p.remove(); }
-  function toggleAppearance() {
+  // fromGear : ouvert depuis le menu de la roue (pages à barre du haut, 19/12) ; sinon depuis la colonne de gauche (pages sans barre du haut).
+  function toggleAppearance(fromGear) {
     if (document.getElementById('lpApPop')) { closeAppearance(); return; }
-    const pop = document.createElement('div'); pop.className = 'lp-ap-pop'; pop.id = 'lpApPop'; pop.setAttribute('role', 'dialog');
+    const pop = document.createElement('div'); pop.className = 'lp-ap-pop' + (fromGear ? ' from-gear' : ''); pop.id = 'lpApPop'; pop.setAttribute('role', 'dialog');
     pop.innerHTML = `<div class="lp-ap-pop-head">${esc(tr('appearance'))}</div><div id="lpApHost"></div>`;
     document.body.appendChild(pop);
     window.LayerPitchAppearance.mountPanel(pop.querySelector('#lpApHost'));
   }
   // composedPath : le panneau se redessine au clic, l'élément cliqué n'est alors plus dans la page au moment du test.
-  document.addEventListener('click', e => { if (!e.composedPath().some(n => n.id === 'lpApPop' || n.id === 'lpApBtn')) closeAppearance(); });
+  document.addEventListener('click', e => { if (!e.composedPath().some(n => n.id === 'lpApPop' || n.id === 'lpApBtn' || n.id === 'lpGearAp')) closeAppearance(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAppearance(); });
 
   let state = { active: null, crumbs: [], ctx: null, navHandler: null };
@@ -667,17 +704,16 @@
       sections.push({ label: 'sectionStudio', items: studio });
     }
     const common = [];
-    // Shop public (29/09) : packs et OST adaptive ; remplace l'ancienne entrée « Catalogue ». Feu vert « shop » (admin seulement pendant la bêta).
-    if (ctx.flags.shop) common.push({ id: 'shop', icon: 'catalog', href: 'shop.html' });
+    // Boutique et Mes Adaptive OST (16/12, retour bêta) : rangées dans le menu du compte (roue de l'en-tête), plus dans la barre.
     // Annuaire des compositeurs (23/10) : feu vert « composer_directory » (admin seulement pendant la bêta).
     if (ctx.flags.composer_directory) common.push({ id: 'directory', icon: 'directory', href: 'annuaire.html' });
     if (ctx.flags.projects) common.push({ id: 'projects', icon: 'projects', href: 'projets.html' });
     // Page « Inviter » (17/11) : saisie d'e-mails + choix de la destination (Projet ou équipe studio) ; même feu vert que les Projets.
     if (ctx.flags.projects) common.push({ id: 'inviter', icon: 'inviter', href: 'inviter.html' });
-    common.push({ id: 'invitations', icon: 'invitations', href: 'invitation.html', badge: ctx.invitations });
+    // Invitations (16/12, retour bêta) : plus d'entrée, une pastille sur Projets et la cloche.
+    const projectsItem = common.find(i => i.id === 'projects'); if (projectsItem) projectsItem.badge = ctx.invitations;
     // Sans studio, aucune autre entrée ne mène aux achats (03/12). Même id que « Mes achats » : library.html le déclare actif.
     if (!ctx.studioId) common.push({ id: 'studio.library', icon: 'purchases', href: 'library.html', label: 'item_library' });
-    if (ctx.isAdmin && !(ctx.preview && ctx.preview.hideUnreleased)) common.push({ id: 'albums', icon: 'albums', href: 'mes-albums.html' });
     common.push({ id: 'account', icon: 'account', href: 'mon-compte.html', children: [
       { id: 'account.profile', href: 'mon-compte.html?section=profile' },
       { id: 'account.subscription', href: 'mon-compte.html?section=subscription' },
@@ -696,7 +732,8 @@
   const store = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* stockage indisponible */ } };
   const closedSections = () => { try { const a = JSON.parse(stored(NAV_CLOSED_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
   const isDemo = () => { const q = new URLSearchParams(location.search); return q.has('tuto') || q.has('demo'); };
-  const useNewNav = ctx => !!ctx.flags.new_nav && !isDemo() && stored(NAV_CHOICE_KEY) !== 'old';
+  // « Ancienne barre » retirée (16/12, retour bêta) : un ancien choix « old » n'est plus suivi.
+  const useNewNav = ctx => !!ctx.flags.new_nav && !isDemo();
   const hasBothSpaces = ctx => !!(ctx.composerId && ctx.studioId && ctx.flags.studio_space);
   // L'espace affiché : celui de la page quand elle en a un (studio.*), sinon le dernier choisi (Projets, Boutique, Compte…).
   function currentSpace(ctx) {
@@ -709,35 +746,30 @@
     const f = ctx.flags;
     const bk = (tab, extra) => 'layerpitch-backstage.html?tab=' + tab + (extra || '');
     const admin = ctx.isAdmin && !(ctx.preview && ctx.preview.hideUnreleased);
-    const common = [
-      ...(f.projects ? [{ id: 'projects', icon: 'projects', href: 'projets.html', count: true }] : []),
-      { id: 'invitations', icon: 'invitations', href: 'invitation.html', badge: ctx.invitations },
-      ...(ctx.studioId ? [] : [{ id: 'studio.library', icon: 'purchases', href: 'library.html', label: 'item_library' }]),
-      ...(f.shop ? [{ id: 'shop', icon: 'catalog', href: 'shop.html', label: 'new_shop' }] : []),
-      ...(admin ? [{ id: 'albums', icon: 'albums', href: 'mes-albums.html' }] : []),
-    ];
+    // Retours bêta du 16/12 (lot 2) : Invitations n'a plus d'entrée (pastille sur Projets + la cloche) ; Boutique et Mes Adaptive OST
+    // passent dans le menu du compte ; Collections et Tarifs sortent de la barre ; ce qui touche à la vente est grisé « Bientôt ».
+    const projects = f.projects ? [{ id: 'projects', icon: 'projects', href: 'projets.html', count: true, badge: ctx.invitations }] : [];
+    const sellingSoon = !(f.sell_packs || f.sell_albums);
     if (space === 'studio') {
+      // Barre studio réduite au strict nécessaire (un seul Projet par studio pour l'instant) : Accueil, Projets, une section
+      // « Bientôt » grisée, puis le bas commun (Tutoriels, Faire un retour, Mon compte avec Mon palier, jauge de stockage).
+      // Cachés pour l'instant : Vidéos, Musique, Équipe, Packs custom, Invitations, Mes Adaptive OST (pas de Vidéos dans Mon compte).
       const full = !!f.studio_space;
       return {
         home: full && f.studio_home ? { id: 'studio.home', icon: 'home', href: 'studio.html?tab=home' } : null,
+        top: projects,
         sections: [
-          { key: 'resources', title: 'navSecResources', help: 'new_helpStudioResources', items: [
-            { id: 'studio.library', icon: 'purchases', href: full ? 'studio.html?tab=library' : 'library.html', label: 'new_purchases' },
-            ...(full ? [{ id: 'studio.video', icon: 'video', href: 'studio.html?tab=video', label: 'new_videos' }] : []),
-          ] },
-          { key: 'creations', title: 'navSecCreations', help: 'navHelpCreations', items: full ? [
-            { id: 'studio.custom', icon: 'custom', href: 'studio.html?tab=custom' },
-            ...(f.sell_albums ? [{ id: 'studio.albums', icon: 'albums', href: 'studio.html?tab=albums' }] : []),
-          ] : [] },
-          { key: 'common', title: 'navCommon', help: 'navHelpCommon', items: common },
-          { key: 'management', title: 'new_management', help: 'new_helpManagement', items: [
-            { id: 'account.sales', icon: 'sales', href: 'mon-compte.html?section=sales', label: 'new_sales' },
-            ...(full ? [{ id: 'studio.team', icon: 'team', href: 'studio.html?tab=team' }, { id: 'studio.plan', icon: 'plan', href: 'studio.html?tab=plan' }] : []),
+          { key: 'studioSoon', title: 'new_soon', help: 'new_helpStudioSoon', items: [
+            { id: 'studio.albums', icon: 'albums', href: 'studio.html?tab=albums', soon: !(full && f.sell_albums) },
+            { id: 'shop', icon: 'catalog', href: 'shop.html', label: 'new_shop', soon: !f.shop },
+            { id: 'studio.library', icon: 'purchases', href: full ? 'studio.html?tab=library' : 'library.html', soon: !f.shop },
           ] },
         ],
+        plan: full ? { id: 'studio.plan', href: 'studio.html?tab=plan', label: 'new_myPlan' } : null,
       };
     }
     const mine = !!ctx.composerId;
+    // L'ordre des entrées ne change pas (rangé par usage, 16/12).
     return {
       home: mine && f.home_dashboard ? { id: 'composer.home', icon: 'home', href: bk('home'), label: 'item_studio.home' } : null,
       sections: [
@@ -749,14 +781,17 @@
         { key: 'creations', title: 'navSecCreations', help: 'navHelpCreations', items: mine ? [
           { id: 'backstage', icon: 'adreels', href: bk('content'), label: 'new_adreels' },
           { id: 'composer.packs', icon: 'custom', href: bk('packs'), label: 'new_packs' },
-          { id: 'composer.collections', icon: 'catalog', href: bk('collections'), label: 'new_collections' },
-          ...(f.sell_albums ? [{ id: 'composer.albums', icon: 'albums', href: bk('albums'), label: 'item_studio.albums' }] : []),
+          { id: 'composer.collections', icon: 'collections', href: bk('collections'), label: 'new_collections' },
+          { id: 'composer.albums', icon: 'albums', href: bk('albums'), label: 'item_studio.albums', soon: !f.sell_albums },
           { id: 'composer.montage', icon: 'montage', href: bk('videoLibrary', '&sub=capture'), label: 'new_montage', soon: !f.video_upload },
         ] : [] },
-        { key: 'common', title: 'navCommon', help: 'navHelpCommon', items: common },
+        { key: 'common', title: 'navCommon', help: 'navHelpCommon', items: [
+          ...projects,
+          ...(ctx.studioId ? [] : [{ id: 'studio.library', icon: 'purchases', href: 'library.html', label: 'item_library' }]),
+        ] },
         { key: 'audience', title: 'navSecAudience', help: 'navHelpAudience', items: mine ? [
           { id: 'composer.analytics', icon: 'analytics', href: bk('analytics'), label: 'new_analytics' },
-          { id: 'account.sales', icon: 'sales', href: 'mon-compte.html?section=sales', label: 'new_sales' },
+          { id: 'account.sales', icon: 'sales', href: 'mon-compte.html?section=sales', label: 'new_sales', soon: sellingSoon },
           { id: 'composer.socials', icon: 'socials', href: bk('socials'), label: 'new_socials' },
         ] : [] },
       ],
@@ -772,27 +807,32 @@
       html += `<div class="lp-space" role="group" aria-label="${esc(tr('new_spaceLabel'))}">${tab('composer', 'layerpitch-backstage.html', tr('sectionComposer'))}${tab('studio', ctx.flags.studio_home ? 'studio.html?tab=home' : 'studio.html?tab=library', tr('sectionStudio'))}</div>`;
     }
     if (menu.home) html += link(menu.home, false);
+    (menu.top || []).forEach(it => { html += link(it, false); });
     for (const s of menu.sections) {
       if (!s.items.length) continue;
       const shut = closed.includes(s.key) && !s.items.some(i => i.id === state.active);
-      const pending = s.items.some(i => i.badge || (i.count && projectsNews()));
+      const pending = s.items.some(i => !i.soon && (i.badge || (i.count && projectsNews())));
       html += `<div class="lp-group${shut ? ' lp-closed' : ''}" data-section="${s.key}">
         <div class="lp-group-row"><button type="button" class="lp-group-title" aria-expanded="${!shut}" data-tip="${esc(sectionText(s.help))}"><span>${esc(sectionText(s.title))}</span>${pending ? '<span class="lp-group-dot"></span>' : ''}<span class="lp-chevron" aria-hidden="true"></span></button>
         <button type="button" class="lp-group-info" aria-label="${esc(sectionText(s.help))}">?</button></div>
         <p class="lp-group-help" hidden>${esc(sectionText(s.help))}</p>
         <div class="lp-group-body">${s.items.map(it => link(it, false) + (it.children && state.active && state.active.startsWith(it.id) ? it.children.map(c => link(c, true)).join('') : '')).join('')}</div></div>`;
     }
-    // En bas : Tutoriels, Faire un retour (formulaire du Backstage), Compte, Tarifs.
+    // En bas : Tutoriels, Faire un retour, Compte (côté studio : avec Mon palier). Tarifs retiré le 12/12 (lot 2 du 16/12) ;
+    // la page tarifs.html reste en place. Sans espace compositeur, « Faire un retour » ouvre le petit formulaire de cette page
+    // (celui du Backstage n'est pas accessible à un compte studio seul).
     const foot = [{ id: 'tutorials', icon: 'tutorials', href: 'tutoriels.html' },
-      ...(ctx.composerId ? [{ id: 'feedback', icon: 'feedback', href: 'layerpitch-backstage.html?feedback=1', label: 'new_feedback' }] : []),
+      ctx.composerId ? { id: 'feedback', icon: 'feedback', href: 'layerpitch-backstage.html?feedback=1', label: 'new_feedback' }
+        : { id: 'feedback', icon: 'feedback', href: '#feedback', label: 'new_feedback', action: 'feedback' },
       { id: 'account', icon: 'account', href: 'mon-compte.html', label: 'new_account', children: [
-        { id: 'account.profile', href: 'mon-compte.html?section=profile' }, { id: 'account.subscription', href: 'mon-compte.html?section=subscription' },
-        { id: 'account.billing', href: 'mon-compte.html?section=billing' }, { id: 'account.documents', href: 'mon-compte.html?section=documents' }] },
-      { id: 'pricing', icon: 'pricing', href: 'tarifs.html' }];
+        { id: 'account.profile', href: 'mon-compte.html?section=profile' },
+        menu.plan || { id: 'account.subscription', href: 'mon-compte.html?section=subscription' },
+        { id: 'account.billing', href: 'mon-compte.html?section=billing' }, { id: 'account.documents', href: 'mon-compte.html?section=documents' }] }];
     html += '<div class="lp-foot-links">';
     for (const it of foot) {
       html += link(it, false);
-      if (it.children && (state.active || '').startsWith(it.id + '.') && state.active !== 'account.sales') html += it.children.map(c => link(c, true)).join('');
+      const here = (state.active || '').startsWith(it.id + '.') || (it.children || []).some(c => c.id === state.active);
+      if (it.children && here && state.active !== 'account.sales') html += it.children.map(c => link(c, true)).join('');
     }
     return html + '</div>';
   }
@@ -812,19 +852,32 @@
     nav.querySelectorAll('.lp-space-tab').forEach(a => a.addEventListener('click', () => store(NAV_SPACE_KEY, a.dataset.space)));
   }
 
+  // Accueil de la personne (16/12, retour bêta : le logo menait à la page Compte) : celui de l'espace affiché ; sans Accueil
+  // (invité sans espace compositeur ni studio), ses Projets.
+  function homeHref(ctx) {
+    if (!ctx) return 'projets.html';
+    const f = ctx.flags || {};
+    if (currentSpace(ctx) === 'studio' && ctx.studioId) return f.studio_space && f.studio_home ? 'studio.html?tab=home' : 'projets.html';
+    if (ctx.composerId) return 'layerpitch-backstage.html?tab=home';
+    return f.projects ? 'projets.html' : 'mon-compte.html';
+  }
+  function syncHomeLinks(ctx) {
+    document.querySelectorAll('.lp-home-link').forEach(a => { a.href = withLang(homeHref(ctx)); });
+  }
   function renderNav() {
     const nav = document.querySelector('.lp-nav'); if (!nav || !state.ctx) return;
     const ctx = state.ctx;
+    syncHomeLinks(ctx);
     const fresh = useNewNav(ctx);
     nav.classList.toggle('lp-nav-new', fresh);
     const isActive = id => state.active === id || (state.active || '').startsWith(id + '.');
     const link = (it, sub) => {
-      const badge = it.badge || (it.count && fresh ? projectsNews() : 0);
+      const badge = (it.badge || 0) + (it.count && fresh ? projectsNews() : 0);
       const body = `${sub ? '' : icon(it.icon)}<span>${esc(tr(it.label || 'item_' + it.id))}</span>${it.soon ? `<span class="lp-soon">${esc(tr('new_soon'))}</span>` : ''}${badge ? `<span class="lp-badge">${esc(badge > 9 ? '9+' : badge)}</span>` : ''}`;
       if (it.soon) return `<span class="lp-item lp-disabled" aria-disabled="true">${body}</span>`;
-      return `<a class="lp-item${sub ? ' lp-sub' : ''}" data-nav="${esc(it.id)}" href="${esc(withLang(it.href))}"${state.active === it.id || (!sub && !it.children && isActive(it.id)) ? ' aria-current="page"' : ''}>${body}</a>`;
+      return `<a class="lp-item${sub ? ' lp-sub' : ''}" data-nav="${esc(it.id)}"${it.action ? ` data-action="${esc(it.action)}"` : ''} href="${esc(withLang(it.href))}"${state.active === it.id || (!sub && !it.children && isActive(it.id)) ? ' aria-current="page"' : ''}>${body}</a>`;
     };
-    let html = `<div class="lp-nav-top"><a class="lp-nav-brand" href="${esc(withLang(ctx.composerId ? 'layerpitch-backstage.html' : 'mon-compte.html'))}" aria-label="LayerPitch"><span class="lp-logo"></span></a></div>`;
+    let html = `<div class="lp-nav-top"><a class="lp-nav-brand lp-home-link" href="${esc(withLang(homeHref(ctx)))}" aria-label="LayerPitch"><span class="lp-logo"></span></a></div>`;
     if (fresh) html += newNavHtml(ctx, link);
     else {
       // Tutoriels (21/11) : lien mis en valeur en haut de la barre, pour les compositeurs comme pour les studios ; la page est publique.
@@ -836,11 +889,11 @@
           if (it.children && isActive(it.id)) html += it.children.map(c => link(c, true)).join('');
         }
       }
-      html += `<a class="lp-item" href="${esc(withLang('tarifs.html'))}" style="margin-top:6px"${state.active === 'pricing' ? ' aria-current="page"' : ''}>${icon('pricing')}<span>${esc(tr('item_pricing'))}</span></a>`;
+      // Lien Tarifs retiré (12/12, repris dans le lot 2 du 16/12) ; la page tarifs.html reste en place.
     }
     if (ctx.isAdmin) html += previewHtml(ctx.preview || {});
-    if (window.LayerPitchAppearance) html += `<button type="button" class="lp-ap-btn" id="lpApBtn" title="${esc(tr('appearance'))}">${icon('appearance')}<span>${esc(tr('appearance'))}</span></button>`;
-    if (ctx.flags.new_nav && !isDemo()) html += `<button type="button" class="lp-ap-btn lp-nav-switch" id="lpNavSwitch" title="${esc(i18nOf('backstage', 'navSwitchTitle'))}">${icon('swap')}<span>${esc(i18nOf('backstage', fresh ? 'navOldBar' : 'navNewBar'))}</span></button>`;
+    // Pages à barre du haut : « Apparence » est dans le menu de la roue (19/12, tous les réglages au même endroit) ; les autres pages gardent le bouton ici.
+    if (window.LayerPitchAppearance && !state.header) html += `<button type="button" class="lp-ap-btn" id="lpApBtn" title="${esc(tr('appearance'))}">${icon('appearance')}<span>${esc(tr('appearance'))}</span></button>`;
     // Confidentialité et mentions légales (audit vie privée du 9/12, B2) : liens discrets en bas de la barre.
     const legal = lang() === 'en' ? ['https://www.layerpitch.com/en/privacy', 'Privacy', 'https://www.layerpitch.com/en/legal', 'Legal notice']
       : ['https://www.layerpitch.com/confidentialite', 'Confidentialité', 'https://www.layerpitch.com/mentions-legales', 'Mentions légales'];
@@ -852,6 +905,7 @@
     const swap = nav.querySelector('#lpNavSwitch');
     if (swap) swap.onclick = () => { store(NAV_CHOICE_KEY, stored(NAV_CHOICE_KEY) === 'old' ? null : 'old'); renderNav(); };
     nav.querySelectorAll('a.lp-item').forEach(a => a.addEventListener('click', e => {
+      if (a.dataset.action === 'feedback') { e.preventDefault(); document.querySelector('.lp-shell').classList.remove('lp-open'); openFeedback(); return; }
       const url = new URL(a.href);
       if (state.navHandler && url.pathname === location.pathname && state.navHandler(url) === true) {
         e.preventDefault(); document.querySelector('.lp-shell').classList.remove('lp-open');
@@ -964,28 +1018,108 @@
 
   // Bandeau « LayerPitch — Projet » (28/11) : même en-tête que le Backstage (titre à gauche ; cloche, Tutoriel et réglages à
   // droite), identique sur toutes les pages qui le demandent. Posé au-dessus du fil d'Ariane ; la cloche y loge.
-  const GEAR_ICON = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/><path d="M19.4 13.6c.06-.53.06-1.07 0-1.6l1.9-1.3-1.5-2.6-2.2.7a7.4 7.4 0 0 0-1.4-.8L15.8 5.8h-3l-.4 2.2a7.4 7.4 0 0 0-1.4.8l-2.2-.7-1.5 2.6 1.9 1.3c-.06.53-.06 1.07 0 1.6l-1.9 1.3 1.5 2.6 2.2-.7c.43.34.9.62 1.4.8l.4 2.2h3l.4-2.2c.5-.18.97-.46 1.4-.8l2.2.7 1.5-2.6-1.9-1.3z"/></svg>';
-  const CAP_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5v4.2c0 1.2 2.5 2.8 5.5 2.8s5.5-1.6 5.5-2.8v-4.2"/><path d="M21.5 9.5v5"/></svg>';
+  const GEAR_ICON = '<span class="lp-i lp-i-settings" aria-hidden="true" style="width:17px;height:17px"></span>'; // Lucide (lot 3)
+  const CAP_ICON = '<span class="lp-i lp-i-graduation-cap" aria-hidden="true"></span>'; // Lucide (lot 3)
+  // Emplacement libre dans la barre du haut (18/12) : une page y pose un élément (titre, onglets) qui reste entre le titre de la
+  // barre et ses actions, même quand la barre est redessinée. setHeaderSlot(null) le retire.
+  let headerSlotEl = null;
+  function placeHeaderSlot(bar) {
+    bar = bar || document.querySelector('.lp-shell > .lp-header'); if (!bar) return;
+    if (!headerSlotEl) return;
+    const actions = bar.querySelector('.lp-header-actions');
+    if (headerSlotEl.parentNode !== bar || headerSlotEl.nextElementSibling !== actions) bar.insertBefore(headerSlotEl, actions);
+  }
+  function setHeaderSlot(el) {
+    if (headerSlotEl && headerSlotEl !== el && headerSlotEl.parentNode) headerSlotEl.parentNode.removeChild(headerSlotEl);
+    headerSlotEl = el || null; placeHeaderSlot();
+  }
+  // Pastille « version » du menu du compte (19/12) : le numéro « ?v= » des scripts de la page chargée, en date lisible, pour qu'un
+  // testeur puisse la lire en une seconde ; « Recharger » redemande la page sans cache.
+  function versionBlock() {
+    const tag = document.querySelector('script[src*="layerpitch-i18n.js?v="]');
+    const m = /[?&]v=(\d+)/.exec((tag && tag.getAttribute('src')) || '');
+    if (!m) return '';
+    const d = new Date(Number(m[1]));
+    if (isNaN(d)) return '';
+    const p = n => String(n).padStart(2, '0');
+    const when = p(d.getDate()) + '/' + p(d.getMonth() + 1) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    return `<div class="lp-version-row"><span class="lp-version-label">${esc(tr('versionLabel', { when }))}</span><button type="button" id="lpGearReload" title="${esc(tr('versionReloadHint'))}"><span class="lp-i lp-i-refresh-cw" aria-hidden="true"></span>${esc(tr('versionReload'))}</button></div>`;
+  }
   function renderHeader() {
     const shell = document.querySelector('.lp-shell'); if (!shell || !state.header || state.bare) return;
     shell.classList.add('lp-framed'); document.documentElement.classList.add('lp-framed');
     let bar = shell.querySelector(':scope > .lp-header');
     if (!bar) { bar = document.createElement('header'); bar.className = 'lp-header'; shell.insertBefore(bar, shell.firstChild); }
-    bar.innerHTML = `<div class="lp-header-title lp-logo-title"><span class="lp-logo" role="img" aria-label="LayerPitch"></span><span>${esc(tr(state.header).replace(/^LayerPitch\s*—\s*/, ''))}</span></div>
+    bar.innerHTML = `<div class="lp-header-title lp-logo-title"><a class="lp-home-link" href="${esc(withLang(homeHref(state.ctx)))}" title="${esc(tr('item_studio.home'))}"><span class="lp-logo" role="img" aria-label="LayerPitch"></span></a><span>${esc(tr(state.header).replace(/^LayerPitch\s*—\s*/, ''))}</span></div>
       <div class="lp-header-actions">
         <span class="lp-bell-host" id="lpBellHost"></span>
-        <a class="lp-header-btn" href="${esc(withLang('tutoriels.html'))}">${CAP_ICON}<span>${esc(tr('headerTutorial'))}</span></a>
         <div class="lp-header-menu">
           <button type="button" class="lp-header-btn" id="lpGear" aria-haspopup="true" aria-expanded="false" title="${esc(tr('headerSettings'))}" aria-label="${esc(tr('headerSettings'))}">${GEAR_ICON}</button>
           <div class="lp-header-pop" id="lpGearPop" hidden>
             <a href="${esc(withLang('mon-compte.html'))}">${esc(tr('item_account'))}</a>
+            ${window.LayerPitchAppearance ? `<button type="button" id="lpGearAp">${icon('appearance')} ${esc(tr('appearance'))}</button>` : ''}
             <button type="button" id="lpGearSignOut">${esc(tr('signOut'))}</button>
+            ${versionBlock()}
           </div>
         </div>
       </div>`;
+    placeHeaderSlot(bar);
     const gear = bar.querySelector('#lpGear');
     gear.onclick = () => { const pop = bar.querySelector('#lpGearPop'); pop.hidden = !pop.hidden; gear.setAttribute('aria-expanded', String(!pop.hidden)); };
+    const reload = bar.querySelector('#lpGearReload');
+    if (reload) reload.onclick = async () => {
+      reload.disabled = true;
+      // Recharge sans cache : on redemande la page au serveur (elle porte le numéro de version des scripts), puis on recharge.
+      try { await fetch(location.href, { cache: 'reload' }); } catch (e) { /* hors ligne : rechargement simple */ }
+      location.reload();
+    };
+    const gearAp = bar.querySelector('#lpGearAp');
+    if (gearAp) gearAp.onclick = e => { e.stopPropagation(); closeGear(); toggleAppearance(true); };
     bar.querySelector('#lpGearSignOut').onclick = async () => { await window.LayerPitchAuth.signOut(); location.href = withLang('mon-compte.html'); };
+  }
+  // « Faire un retour » pour un compte sans espace compositeur (16/12) : même destinataire que le formulaire du Backstage
+  // (src/backstage/22-retour-beta.js), texte seul.
+  const FEEDBACK_ENDPOINT = 'https://formspree.io/f/mojognrj';
+  function openFeedback() {
+    let dlg = document.getElementById('lpFeedback');
+    if (!dlg) {
+      dlg = document.createElement('dialog'); dlg.id = 'lpFeedback'; dlg.className = 'lp-feedback';
+      dlg.innerHTML = `<style>
+        .lp-feedback { width: min(460px, calc(100vw - 32px)); border: 1px solid var(--border, #e2e2e6); border-radius: 10px; padding: 18px; background: var(--bg-card, #fff); color: var(--text, #24262b); font: inherit; }
+        .lp-feedback::backdrop { background: rgba(0, 0, 0, .35); }
+        .lp-feedback h2 { margin: 0 0 6px; font-size: 17px; }
+        .lp-feedback p { margin: 0 0 10px; font-size: 13px; color: var(--text-dim, #5f636b); }
+        .lp-feedback textarea { width: 100%; min-height: 130px; box-sizing: border-box; padding: 8px; border: 1px solid var(--border, #e2e2e6); border-radius: 6px; font: inherit; font-size: 14px; background: var(--bg, #fff); color: inherit; }
+        .lp-feedback-row { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 10px; }
+        .lp-feedback-row span { margin-right: auto; font-size: 13px; }
+        .lp-feedback button { font: inherit; font-size: 13px; padding: 6px 14px; border-radius: 999px; cursor: pointer; border: 1px solid var(--border, #e2e2e6); background: none; color: inherit; }
+        .lp-feedback button.lp-feedback-send { background: var(--accent, #2f80c0); border-color: var(--accent, #2f80c0); color: #fff; }
+      </style>
+      <h2>${esc(tr('new_feedback'))}</h2><p>${esc(tr('feedbackIntro'))}</p>
+      <textarea aria-label="${esc(tr('new_feedback'))}"></textarea>
+      <div class="lp-feedback-row"><span role="status"></span><button type="button" data-act="close">${esc(tr('feedbackClose'))}</button><button type="button" class="lp-feedback-send" data-act="send">${esc(tr('feedbackSend'))}</button></div>`;
+      document.body.appendChild(dlg);
+      const status = dlg.querySelector('[role="status"]'), text = dlg.querySelector('textarea'), send = dlg.querySelector('[data-act="send"]');
+      dlg.querySelector('[data-act="close"]').onclick = () => dlg.close();
+      send.onclick = async () => {
+        const message = text.value.trim(); if (!message) { text.focus(); return; }
+        send.disabled = true; status.textContent = tr('feedbackSending');
+        try {
+          let email = '';
+          try { const { session } = await window.LayerPitchAuth.getSession(); email = (session && session.user && session.user.email) || ''; } catch (e) { /* envoyé sans e-mail */ }
+          const body = new FormData();
+          body.append('message', message); body.append('email', email); body.append('page', location.pathname);
+          body.append('_subject', `Retour LayerPitch (studio) — ${email || 'studio'}`);
+          const res = await fetch(FEEDBACK_ENDPOINT, { method: 'POST', headers: { Accept: 'application/json' }, body });
+          if (!res.ok) throw new Error(String(res.status));
+          status.textContent = tr('feedbackSent'); text.value = '';
+          setTimeout(() => dlg.close(), 1200);
+        } catch (e) { status.textContent = tr('feedbackError'); }
+        finally { send.disabled = false; }
+      };
+    }
+    dlg.querySelector('[role="status"]').textContent = '';
+    dlg.showModal(); dlg.querySelector('textarea').focus();
   }
   function closeGear() {
     const pop = document.getElementById('lpGearPop'); if (!pop || pop.hidden) return;
@@ -1098,5 +1232,5 @@
     if (window.LayerPitchAuth.onAuthStateChange) window.LayerPitchAuth.onAuthStateChange((event, session) => { if (event === 'SIGNED_IN') resumeTrack(session); });
   }
 
-  window.LayerPitchShell = { storageGauge, mount, update, onNavigate, tr, collapsible, isCollapsed, setCollapsed, helpIsOff, helpSetOff, setHelpAllowed, startInbox, onInbox, refreshInbox, markInboxSeen, relTime };
+  window.LayerPitchShell = { setHeaderSlot, storageGauge, mount, update, onNavigate, tr, collapsible, isCollapsed, setCollapsed, helpIsOff, helpSetOff, setHelpAllowed, startInbox, onInbox, refreshInbox, markInboxSeen, relTime };
 })();

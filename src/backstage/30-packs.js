@@ -31,7 +31,7 @@ function renderPacks() {
     el.innerHTML = framed ? '<div class="seq-detail-col" data-role="packDetail"></div>' : `
       <div class="list-block-head">
         <div class="list-block-head-left">
-          <button class="btn btn-icon btn-toggle-collapse" data-action="toggle-collapse-pack" data-pi="${pi}" type="button">${packCollapsed ? '▸' : '▾'}</button>
+          <button class="btn btn-icon btn-toggle-collapse" aria-label="${tr('toggleOpenTitle')}" title="${tr('toggleOpenTitle')}" data-action="toggle-collapse-pack" data-pi="${pi}" type="button">${packCollapsed ? '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>'}</button>
           <input type="text" class="seq-header-title" data-pack-field="title" data-pi="${pi}" value="${escapeAttr(pack.title)}" placeholder="${tr('packFallback', { n: pi + 1 })}">
           ${packKindBadge}
           ${isExample(pack) ? exampleBadgeHtml() : ''}
@@ -293,7 +293,7 @@ function createPackFromFolder(kind, folderId) {
     window.LayerPitchNotify.info(tr('packFromFolderEmpty'));
     return;
   }
-  packs.push(pack);
+  packs.unshift(pack);
   packSelectedEntry.set(pack.id, 'content');
   packShow(pack.id);
   hasUnsavedEdits = true;
@@ -301,13 +301,13 @@ function createPackFromFolder(kind, folderId) {
   renderPacks();
   openTab('packs');
   const blocks = document.querySelectorAll('#packsContainer > .list-block');
-  const last = blocks[blocks.length - 1];
+  const last = blocks[0];
   if (last) last.scrollIntoView({ behavior: 'smooth', block: 'start' });
   window.LayerPitchNotify.info(tr('packFromFolderDone', { tracks: pack.trackIds.length, sfx: pack.sfxIds.length }));
 }
 document.getElementById('btnAddPack').addEventListener('click', () => {
   const added = newPackObject();
-  packs.push(added);
+  packs.unshift(added);
   packShow(added.id);
   hasUnsavedEdits = true;
   trackBackstageEvent('pack_add', {});
@@ -328,7 +328,7 @@ document.getElementById('packsContainer').addEventListener('click', async e => {
     const body = rowEl.querySelector('[data-role="packBody"]');
     const collapsed = body.classList.toggle('collapsed');
     const topToggle = rowEl.querySelector('.list-block-head [data-action="toggle-collapse-pack"]');
-    if (topToggle) topToggle.textContent = collapsed ? '▸' : '▾';
+    if (topToggle) topToggle.innerHTML = lpCaret(collapsed);
     const pi = parseInt(toggleBtn.dataset.pi, 10);
     const packId = packs[pi].id;
     if (collapsed) collapsedPackIds.add(packId); else collapsedPackIds.delete(packId);

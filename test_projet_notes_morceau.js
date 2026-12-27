@@ -76,26 +76,35 @@
   await as(3);
   check('Backstage : un compte sans profil compositeur ne voit rien', Object.keys(await val(`select public.list_my_track_project_notes(null)`)).length === 0);
 
-  // ---- E-mail récapitulatif ----
+  // ---- E-mail récapitulatif (envoyé par le serveur, 12/12) ----
   await as(null);
-  check('récapitulatif : appelant hors Projet, rien', (await val(`select public.claim_project_note_emails($1, $2, false)`, [pj, U(5)])).length === 0);
-  const first = await val(`select public.claim_project_note_emails($1, $2, false)`, [pj, U(2)]);
+  const claim = () => val(`select public.claim_due_project_note_emails()`);
+  const hour = ts => val(`select public.project_note_digest_hour($1::timestamptz)`, [ts]);
+  check('heures d\'envoi : 8 h et 13 h à Paris en hiver (UTC+1)', await hour('2026-12-14 07:00:00+00') && await hour('2026-12-14 12:00:00+00'));
+  check('heures d\'envoi : 8 h et 13 h à Paris en été (UTC+2)', await hour('2027-07-14 06:00:00+00') && await hour('2027-07-14 11:00:00+00'));
+  check('heures d\'envoi : rien à 9 h, 12 h, minuit ni 7 h', !(await hour('2026-12-14 08:00:00+00')) && !(await hour('2026-12-14 11:00:00+00'))
+    && !(await hour('2026-12-14 23:00:00+00')) && !(await hour('2026-12-14 06:00:00+00')));
+  const first = await claim();
   const forOwner = first.find(r => r.profileId === U(1));
-  check('récapitulatif : les notes du propriétaire groupées dans un seul envoi', forOwner && forOwner.notices.length === 2 && forOwner.projectTitle === 'Kou de Maître');
+  check('récapitulatif : les notes du propriétaire groupées dans un seul envoi', forOwner && forOwner.notices.length === 2 && forOwner.projectTitle === 'Kou de Maître' && forOwner.projectId === pj);
+  check('récapitulatif : un seul élément par destinataire', new Set(first.map(r => r.profileId + r.projectId)).size === first.length);
   check('récapitulatif : la note adressée avant l\'ouverture (e-mail immédiat) n\'y est pas', !first.some(r => r.profileId === U(3)));
-  check('récapitulatif : rien de neuf, rien ne part', (await val(`select public.claim_project_note_emails($1, $2, false)`, [pj, U(2)])).length === 0);
-  await as(2); await add({ at: 80, body: 'Encore une', state }); await as(null);
-  check('récapitulatif : moins de 10 minutes après un e-mail, la note attend', (await val(`select public.claim_project_note_emails($1, $2, false)`, [pj, U(2)])).length === 0);
-  const leaving = await val(`select public.claim_project_note_emails($1, $2, true)`, [pj, U(2)]);
-  check('récapitulatif : au départ de l\'auteur, elle part', leaving.length === 1 && leaving[0].notices.length === 1 && leaving[0].notices[0].excerpt === 'Encore une');
-  await q(`select public.release_project_note_emails($1::bigint[])`, [[leaving[0].notices[0].id]]);
-  check('échec d\'envoi : la note est rendue pour le prochain e-mail', (await val(`select public.claim_project_note_emails($1, $2, true)`, [pj, U(2)])).length === 1);
-  await as(2); await add({ at: 90, body: 'Vue avant envoi', state });
+  check('récapitulatif : rien de neuf, rien ne part', (await claim()).length === 0);
+  await as(2); await add({ at: 80, body: 'Encore une', state });
+  await as(3); await add({ at: 85, body: 'Et une autre personne', state }); await as(null);
+  const second = await claim();
+  const own2 = second.filter(r => r.profileId === U(1));
+  check('récapitulatif : deux auteurs, un seul e-mail au propriétaire', own2.length === 1 && own2[0].notices.length === 2);
+  await q(`select public.release_project_note_emails($1::bigint[])`, [own2[0].notices.map(n => n.id)]);
+  check('échec d\'envoi : les notes sont rendues pour le prochain e-mail', (await claim()).filter(r => r.profileId === U(1)).length === 1);
+  await as(2); await add({ at: 95, body: 'Vue avant envoi', state });
   await as(1); await q(`select public.mark_project_notifications_read($1)`, [pj]);
   await as(null);
-  check('récapitulatif : une note déjà vue ne part jamais', (await val(`select public.claim_project_note_emails($1, $2, true)`, [pj, U(2)])).length === 0);
+  check('récapitulatif : une note déjà vue ne part jamais', (await claim()).every(r => r.profileId !== U(1)));
+  check('tâche programmée : passe sans erreur', await (async () => { await q(`select public.project_note_digest_tick()`); return true; })());
+  check('tâche programmée : à chaque heure pile', /cron\.schedule\('project-notes-digest', '0 \* \* \* \*'/.test(require('fs').readFileSync(require('path').join(__dirname, 'supabase/migrations/20261212090000_project_note_digest.sql'), 'utf8')));
   check('récapitulatif : réservé au serveur (ni anon ni authenticated)', (await val(`select bool_or(has_function_privilege(r, f, 'execute')) from unnest(array['anon','authenticated']) r,
-    unnest(array['public.claim_project_note_emails(uuid, uuid, boolean)', 'public.release_project_note_emails(bigint[])']) f`)) === false);
+    unnest(array['public.claim_due_project_note_emails()', 'public.release_project_note_emails(bigint[])', 'public.project_note_digest_tick()', 'public.project_note_digest_due()']) f`)) === false);
 
   console.log(failures ? `${failures} échec(s)` : 'Tout est OK');
   process.exit(failures ? 1 : 0);

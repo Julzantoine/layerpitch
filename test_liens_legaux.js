@@ -18,7 +18,7 @@ for (const f of ['nouvelle-landing/confidentialite.html', 'nouvelle-landing/en/p
   check(f + ' : base de données à Londres, plus d\'« Irlande »', /Londres|London/.test(t) && !/Irlande|Ireland/.test(t));
 }
 
-for (const f of ['index.html', 'pack.html', 'collection.html', 'album.html', 'vitrine.html', 'relecture.html', 'bienvenue.html', 'invitation.html']) {
+for (const f of ['index.html', 'pack.html', 'collection.html', 'album.html', 'vitrine.html', 'relecture.html', 'bienvenue.html', 'invitation.html', 'rejoindre.html']) {
   check(f + ' : charge les liens légaux', /<script defer src="layerpitch-legal-links\.js(\?v=\d+)?"><\/script>/.test(rd(f)));
 }
 for (const [lang, privacy] of [['fr', 'https://www.layerpitch.com/confidentialite'], ['en', 'https://www.layerpitch.com/en/privacy']]) {

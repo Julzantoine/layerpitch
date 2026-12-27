@@ -40,8 +40,8 @@ function removeInPlace(list, drop) {
 }
 function genId() { return 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
-const UPLOAD_ICON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.5V4M8 8l4-4 4 4"/><path d="M4 15.5v3.5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3.5"/></svg>';
-const TRASH_ICON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h16"/><path d="M8.5 6.5V4.8a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1V6.5"/><path d="M6.5 6.5l.9 12.7a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9l.9-12.7"/><path d="M10.2 10.5v6M13.8 10.5v6"/></svg>';
+const UPLOAD_ICON_SVG = '<span class="lp-i lp-i-upload" aria-hidden="true"></span>';
+const TRASH_ICON_SVG = '<span class="lp-i lp-i-trash-2" aria-hidden="true"></span>';
 // basenameOf (29/08) : extrait le nom de fichier affichable d'un chemin distant publié (ex.
 // "audio/ev1/ref.wav" -> "ref.wav") -- remoteFile est toujours un simple chemin/nom en chaîne partout
 // dans ce fichier (jamais un objet), donc réutilisable tel quel pour tous les contrôles de fichier.
@@ -78,7 +78,7 @@ function dragHandleHtml(extraClass) {
 }
 function deleteIconBtnHtml(action, dataAttrs, label) {
   const attrs = Object.entries(dataAttrs).map(([k, v]) => `data-${k}="${v}"`).join(' ');
-  return `<button type="button" class="btn btn-icon btn-danger" data-action="${action}" ${attrs} title="${label}" aria-label="${label}">${TRASH_ICON_SVG}</button>`;
+  return `<button type="button" class="btn btn-icon btn-danger" data-action="${action}" ${attrs} aria-label="${label}">${TRASH_ICON_SVG}</button>`;
 }
 // Réglages posés à l'activation d'un effet (data-fx-param="enabled") -- valeurs de départ raisonnables,
 // pas des zéros muets, pour qu'activer une case coche produise un effet audible immédiatement.
@@ -137,3 +137,5 @@ function sfxProtectionHtml(sfx, si) {
     </div>
     <div class="hint-inline">${tr('sfxProtectionHint')}</div>`;
 }
+// Flèche de repli d'un bouton (lot 3, icônes Lucide de layerpitch-icons.css) : ▸ replié, ▾ ouvert.
+function lpCaret(collapsed) { return `<span class="lp-i lp-i-${collapsed ? 'chevron-right' : 'chevron-down'}" aria-hidden="true"></span>`; }

@@ -46,7 +46,7 @@
 .lpvt-blk{position:absolute;top:24px;height:30px;border-radius:4px;color:#fff;font-size:11px;line-height:30px;padding:0 6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;box-sizing:border-box;border-right:1px solid var(--bg)}
 .lpvt-blk.tr{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.25) 0 4px,transparent 4px 8px)}
 .lpvt-line{position:absolute;top:18px;bottom:0;width:0;border-left:1px dashed var(--text-dim);pointer-events:none;opacity:.6}
-.lpvt-chip{position:absolute;height:20px;line-height:18px;padding:0 6px;border-radius:10px;font-size:11px;white-space:nowrap;border:1px solid var(--accent,#2f80c0);background:var(--bg);color:var(--text);cursor:grab;box-sizing:border-box;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.lpvt-chip{position:absolute;height:20px;line-height:18px;padding:0 6px;border-radius:999px;font-size:11px;white-space:nowrap;border:1px solid var(--accent,#2f80c0);background:var(--bg);color:var(--text);cursor:grab;box-sizing:border-box;max-width:220px;overflow:hidden;text-overflow:ellipsis}
 .lpvt-chip.sw{top:60px}
 .lpvt-chip.sw.r1{top:84px}
 .lpvt-chip.st{top:112px;border-color:${STING}}

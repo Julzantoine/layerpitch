@@ -43,7 +43,7 @@ function projectNotesRender(track, ti, cardEl) {
     const desc = n.state ? window.LayerPitchReviewState.describe(n.state, lang) : { at: n.atSeconds != null ? window.LayerPitchReviewState.clock(n.atSeconds) : '', where: n.atPart || '', chips: [] };
     const at = [desc.at, desc.where].filter(Boolean).join(' · ');
     return `<div class="tr-comment${n.resolved ? ' tr-resolved' : ''}">
-      <div class="tr-comment-meta">${at ? `<strong>${escapeHtml(at)}</strong> · ` : ''}${escapeHtml(n.authorEmail || '')}${n.addresseeEmail ? ' → ' + escapeHtml(n.addresseeEmail) : ''}${n.private ? ' · 🔒' : ''}${n.resolved ? ' · ✓ ' + escapeHtml(tr('trResolved')) : ''}</div>
+      <div class="tr-comment-meta">${at ? `<strong>${escapeHtml(at)}</strong> · ` : ''}${escapeHtml(n.authorName || (window.LayerPitchPeople ? window.LayerPitchPeople.label('') : ''))}${n.addresseeName ? ' → ' + escapeHtml(n.addresseeName) : ''}${n.private ? ' · 🔒' : ''}${n.resolved ? ' · ✓ ' + escapeHtml(tr('trResolved')) : ''}</div>
       ${desc.chips.length ? `<div class="tr-chips">${desc.chips.map(x => `<span class="tr-chip">${escapeHtml(x)}</span>`).join('')}</div>` : ''}
       <div class="tr-body">${escapeHtml(n.body)}</div>
       <div class="tr-actions">

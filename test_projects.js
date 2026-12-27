@@ -25,6 +25,7 @@
   await as(1);
   check('feu vert fermé : création refusée à un non-admin', await fails(`select public.create_project('X')`, [], /pas inclus/));
   await db.query(`update public.feature_flags set released = true where key in ('projects', 'studio_space')`);
+  await db.query(`update public.feature_flags set released = false where key in ('project_note_threads', 'project_track_notes')`); // ouverts à tous le 18/12 (migration 20261218110000) : on les referme ici pour tester le feu vert fermé
   const pc = await val(`select public.create_project('Jeu forêt', 'préprod')`);
   check('compositeur Warrior : 1 Projet créé', !!pc);
   check('compositeur Warrior : 2e Projet refusé (limite 1)', await fails(`select public.create_project('Deux')`, [], /Limite atteinte : 1/));
@@ -83,7 +84,7 @@
   const it = await add({ kind: 'track', trackId: 't1', title: 'Thème' }, true);
   check('le compositeur ajoute son propre morceau (lien, pas de copie, origine LayerPitch)', !!it.id && (await val(`select origin from public.project_assets where id = $1`, [it.id])) === 'layerpitch');
   let content = await val(`select public.get_project_content($1)`, [ps]);
-  check('Moodboard : les épingles dans l\'ordre d\'ajout', JSON.stringify(content.moodboard) === JSON.stringify([yt.id, ref.id, note.id, it.id]));
+  check('Moodboard : la dernière épingle en tête', JSON.stringify(content.moodboard) === JSON.stringify([it.id, note.id, ref.id, yt.id]));
   await q(`select public.reorder_moodboard($1, $2)`, [ps, [it.id, yt.id, ref.id, note.id]]);
   check('Moodboard réordonné', (await val(`select public.get_project_content($1)`, [ps])).moodboard[0] === it.id);
   check('ordre incomplet refusé', await fails(`select public.reorder_moodboard($1, $2)`, [ps, [it.id]], /incomplet/));

@@ -15,11 +15,13 @@
     { label: 'Chernobyl : « Bridge of Death » (YouTube)', value: 'https://www.youtube.com/watch?v=aM_HhU_CV44' },
     { label: 'Silent Hill 2 : bande originale (Spotify)', value: 'https://open.spotify.com/album/5XjZ6xhbPbALPVGd5Zx0Cw' },
   ];
-  const LESSON_IMAGES = []; // [{ label, name, url }]
+  // Image du Moodboard (12/12) : bureau de nuit de « Dernier Étage », générée pour la leçon et téléversée par Jules-Antoine.
+  const LESSON_IMAGES = [{ label: 'Dernier Etage.jpg', name: 'Dernier Etage.jpg', url: 'https://media.layerpitch.com/tuto/Dernier%20Etage.jpg' }];
 
-  // Sons d'exemple de la carte : { label, name, url }. Fond d'ambiance général : VIDE tant qu'aucun fichier n'est choisi (étapes sautées).
+  // Sons d'exemple de la carte : { label, name, url }. Fond d'ambiance général : les étapes sont sautées si la liste est vide.
   // Musique de la carte (02/11) : celle que Jules-Antoine a posée sur sa carte « Music City » (WALK_MAP dans api/demo-projects.js).
-  const MAP_AMBIANCE = [];
+  // 12/12 : « RoomTone », déjà l'ambiance de fond de la carte du projet de démo « Dernier Étage » (media.layerpitch.com/tuto/RoomTone.wav).
+  const MAP_AMBIANCE = [{ label: 'RoomTone.wav', name: 'RoomTone.wav', url: 'https://media.layerpitch.com/tuto/RoomTone.wav' }];
   const WALK_MAP = (window.LayerPitchDemoProjects && window.LayerPitchDemoProjects.WALK_MAP) || null;
 
   const LESSON_THEME_ID = 'preprod';
@@ -301,7 +303,9 @@
 
     const G = window.LayerPitchGuide.create({
       tr,
-      cardExtras: step => (step.preview && PV ? PV.html(step.preview, tr) : ''),
+      cardTop: step => visitTop(step),
+      cardExtras: step => visitExtras(step) + (step.emptyTab ? `<p class="tour-empty-note">${tr('stPjEmptyNote')}</p>` : '') + (step.preview && PV ? PV.html(step.preview, tr) : '')
+        + (step.emptyTab ? `<p><a class="tour-demo-link" href="./projet.html?demo&tab=${encodeURIComponent(step.emptyTab)}&lang=${encodeURIComponent(ctx.lang || 'fr')}" target="_blank" rel="noopener">${tr('stPjDemoLink')} ↗</a></p>` : ''),
       textVars: step => step.textVars || {},
       nextLesson: lessonId => {
         const i = LESSON_LIST.findIndex(l => l.id === lessonId), next = i >= 0 ? LESSON_LIST[i + 1] : null;
@@ -314,7 +318,10 @@
         start(id);
       },
       // Fin de la visite de la démo : le tutoriel complet (Projet d'exemple « Music City ») s'ouvre dans un nouvel onglet.
-      choiceAction: action => { if (action === 'tuto') window.open('./tutoriels.html?lang=' + encodeURIComponent(ctx.lang || 'fr'), '_blank', 'noopener'); },
+      choiceAction: action => {
+        if (action === 'visitBack') { const c = visitCtx(); try { sessionStorage.removeItem('lp_visit_ctx'); } catch (e) { /* stockage indisponible */ } location.href = c.from ? './projet.html?id=' + encodeURIComponent(c.from) + '&lang=' + encodeURIComponent(ctx.lang || 'fr') : './projets.html?lang=' + encodeURIComponent(ctx.lang || 'fr'); return; }
+        if (action === 'visitStay') return;
+        if (action === 'tuto') window.open('./tutoriels.html?lang=' + encodeURIComponent(ctx.lang || 'fr'), '_blank', 'noopener'); },
       onLessonDone: id => { try { const d = JSON.parse(localStorage.getItem('layerpitch_lessons_done_v1') || '{}'); d[id] = true; localStorage.setItem('layerpitch_lessons_done_v1', JSON.stringify(d)); } catch (e) { /* stockage indisponible */ } },
     });
     // Visite du projet d'exemple « Music City » (14/11) : proposée en fin de la visite de la page Projets (projets.html). Onglet par onglet, sans
@@ -357,26 +364,98 @@
     if (ctx.guest) {
       const TAB_STEP = { board: 'stPjBoardTitle', map: 'stPjMapTitle', music: 'stPjMusicTitle', videos: 'stPjVideosTitle', showcase: 'stPjShowcaseTitle', members: 'stPjMembersTitle' };
       const hasTab = name => !!document.querySelector('.tab[data-tab="' + name + '"]');
-      lessons['pj-tour'] = () => [
+      // Onglet encore vide (12/12, reco validée par Jules-Antoine) : la bulle montre le schéma du projet de démo et un lien pour l'y voir.
+      // ctx.emptyTabs() est calculé par projet.html juste avant la visite (moodboard, cartes, musique, vidéos, vitrines).
+      const EMPTY_PREVIEW = { board: 'pj-moodboard', map: 'pj-map-music', music: 'pj-music' };
+      lessons['pj-tour'] = () => {
+        const empty = (ctx.emptyTabs && ctx.emptyTabs()) || {};
+        return [
         { titleKey: 'stPjGuestTourTitle', textKey: 'stPjGuestTourText' },
         { selector: '.tabs', titleKey: 'stPjTabsTitle', textKey: 'stPjTabsText', enter: openTab('board') },
         ...base.filter(st => {
           const tab = Object.keys(TAB_STEP).find(k => TAB_STEP[k] === st.titleKey);
           if (st.titleKey === 'stPjChatTitle') return !!document.getElementById('chat');
           return tab && hasTab(tab);
+        }).map(st => {
+          const tab = Object.keys(TAB_STEP).find(k => TAB_STEP[k] === st.titleKey);
+          return tab && empty[tab] ? Object.assign({}, st, { emptyTab: tab, preview: EMPTY_PREVIEW[tab] || null }) : st;
         }),
         { titleKey: 'stEndTitle', textKey: 'stPjGuestEndText', enter: openTab('board'), choices: [{ labelKey: 'stPjGuestLearn', action: 'tuto' }] },
-      ];
+        ];
+      };
     }
+    // ---- Visite guidée d'un invité (lot 9, 18/12) ----
+    // Se joue dans le projet de démo « Dernier Étage » (bac à sable, projet.html?tuto&lesson=pj-visite-comp|pj-visite-studio), proposée
+    // après « Rejoindre ». Deux parcours : un compositeur invité par un studio (6 étapes), un studio invité par un compositeur (5 étapes).
+    // Chaque étape parle directement à la personne ; la frise (cardTop) n'affiche que SES étapes, dans son ordre. Le contexte (nom du Projet,
+    // prénom, Projet d'origine) est posé par projet.html dans sessionStorage « lp_visit_ctx » avant l'ouverture du bac à sable.
+    const VISIT_FRISE = { comp: ['viFrC1', 'viFrC2', 'viFrC3', 'viFrC4', 'viFrC5', 'viFrC6'], studio: ['viFrS1', 'viFrS2', 'viFrS3', 'viFrS4', 'viFrS5'] };
+    // Contexte gardé dans l'onglet seulement (sessionStorage, R3 18/12) : le prénom de la personne ne reste pas dans le navigateur après la visite.
+    const visitCtx = () => { try { return JSON.parse(sessionStorage.getItem('lp_visit_ctx') || '{}') || {}; } catch (e) { return {}; } };
+    const markVisitDone = () => { try { const c = visitCtx(); const d = JSON.parse(localStorage.getItem('layerpitch_visite_done_v1') || '{}'); d[c.from || '_'] = true; localStorage.setItem('layerpitch_visite_done_v1', JSON.stringify(d)); } catch (e) { /* stockage indisponible */ } };
+    function visitSteps(kind) {
+      const c = visitCtx();
+      const K = kind === 'comp' ? 'C' : 'S';
+      const vars = { project: c.project || tr('viEndProjectFallback'), name: c.name ? ', ' + c.name : '' };
+      const st = (i, o) => Object.assign({ visit: { kind, i }, textVars: vars }, o);
+      const page = (i, tab, sel, key, o) => st(i, Object.assign({ selector: sel, titleKey: 'vi' + K + key + 'Title', textKey: 'vi' + K + key + 'Text', tryKey: 'vi' + K + key + 'Try', enter: openTab(tab) }, o || {}));
+      const welcome = st(-1, { titleKey: 'viWelcomeTitle', textKey: 'vi' + K + 'WelcomeText', enter: openTab('board') });
+      const end = st(VISIT_FRISE[kind].length, { titleKey: 'viEndTitle', textKey: 'vi' + K + 'EndText', enter: () => { openTab('board')(); markVisitDone(); },
+        choices: [{ labelKey: 'viEndGo', labelVars: vars, action: 'visitBack' }, { labelKey: 'viEndStay', action: 'visitStay' }] });
+      if (kind === 'comp') return [welcome,
+        page(0, 'board', '#panel', 'Board'),
+        page(1, 'board', '#chat', 'Notes'),
+        page(2, 'map', '#panel', 'Map'),
+        page(3, 'music', '#panel', 'Music', { tuto: true }),
+        page(4, 'videos', '#panel', 'Video', { tuto: true }),
+        page(5, 'showcase', '#panel', 'Vit'),
+        end];
+      return [welcome,
+        page(0, 'board', '#panel', 'Board'),
+        page(1, 'videos', '#panel', 'Video', { tuto: true }),
+        page(2, 'music', '#panel', 'Music'),
+        page(3, 'map', '#panel', 'Map'),
+        page(4, 'showcase', '#panel', 'Vit'),
+        end];
+    }
+    lessons['pj-visite-comp'] = () => visitSteps('comp');
+    lessons['pj-visite-studio'] = () => visitSteps('studio');
+    const visitTop = step => {
+      if (!step.visit) return '';
+      const labels = VISIT_FRISE[step.visit.kind], now = step.visit.i;
+      return '<div class="tour-frise" role="list">' + labels.map((k, i) => `<span role="listitem" class="${i < now ? 'done' : i === now ? 'now' : ''}">${tr(k)}</span>`).join('') + '</div>';
+    };
+    const visitExtras = step => (step.tryKey ? `<div class="tour-try"><b>${tr('viTryLabel')}</b> ${tr(step.tryKey)}</div>` : '')
+      + (step.tuto ? `<a class="tour-link" href="./tutoriels.html?lang=${encodeURIComponent(ctx.lang || 'fr')}" target="_blank" rel="noopener">${tr('viTutoLink')} ↗</a>` : '');
+    // Compteur sur toute la leçon (12/12) : une leçon du projet passe par le Backstage, la liste des projets puis le projet.
+    // ?lstep=<n> = étapes déjà vues sur les pages d'avant ; « Ouvre le projet » (pj-open) ajoute celles du projet qui suivent.
+    const lstep = () => Math.max(0, Number(new URLSearchParams(location.search).get('lstep')) || 0);
     function start(id) {
       const steps = typeof lessons[id] === 'function' ? lessons[id]() : lessons[id];
       const meta = LESSON_LIST.find(l => l.id === id);
       if (!steps || (meta && meta.soon)) return false;
-      G.open(id === 'pj-tour' ? 'tour' : 'lesson', steps, id === 'pj-tour' ? 'section:project-tour' : id);
+      const target = new URLSearchParams(location.search).get('lesson');
+      if (id.indexOf('pj-visite-') === 0) { G.open('tour', steps, 'section:' + id, null); return true; } // visite guidée d'un invité (lot 9)
+      const span = id === 'pj-tour' ? null : { before: lstep(), after: id === 'pj-open' ? countSteps(target) : 0 };
+      G.open(id === 'pj-tour' ? 'tour' : 'lesson', steps, id === 'pj-tour' ? 'section:project-tour' : id, span);
       return true;
     }
-    return { start, close: () => G.close(), list: LESSON_LIST, guide: G, tr };
+    // Valeur de ?lstep à passer au projet quand on l'ouvre depuis la liste (pj-open).
+    const nextLstep = () => lstep() + countSteps('pj-open');
+    return { start, close: () => G.close(), list: LESSON_LIST, guide: G, tr, nextLstep, lessons };
   }
 
-  window.LayerPitchProjetLessons = { init, LESSON_LIST, LESSON_LINKS, LESSON_IMAGES, MAP_AMBIANCE };
+  // Nombre d'étapes affichées d'une leçon (sans les étapes sautées), sans rien ouvrir : sert au compteur « n / total »
+  // des pages qui précèdent (Backstage, liste des projets). Les leçons sont construites une fois, hors page, puis gardées.
+  let countCache = null;
+  function countSteps(id) {
+    try {
+      if (!countCache) countCache = init({ lang: 'fr', S: {}, $: () => null }).lessons;
+      const steps = countCache[id];
+      if (!Array.isArray(steps)) return 0;
+      return steps.filter(st => { try { return !(st.skip && st.skip({})); } catch (e) { return true; } }).length;
+    } catch (e) { return 0; }
+  }
+
+  window.LayerPitchProjetLessons = { init, countSteps, LESSON_LIST, LESSON_LINKS, LESSON_IMAGES, MAP_AMBIANCE };
 })();

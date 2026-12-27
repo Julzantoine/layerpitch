@@ -58,6 +58,17 @@ const open = { open: true, tokens: [
   const prompt = s.d.getElementById('assistantPromptText');
   check('jeton affiché une fois dans le texte à coller, avec l\'adresse du programme', !!prompt && prompt.value.includes(TOKEN) && prompt.value.includes('http://localhost/layerpitch-cli.js'));
   check('le jeton n\'apparaît nulle part ailleurs dans la page', s.d.body.innerHTML.split(TOKEN).length - 1 <= 1 || s.d.getElementById('assistantPromptText').value.includes(TOKEN));
+  // Bouton « Copier » : ne dit « Copié » que si la copie a réussi, puis revient à « Copier ».
+  const copyBtn = s.d.getElementById('btnCopyPrompt');
+  check('avant le clic : le bouton dit « Copier »', copyBtn.textContent === I.fr.monCompte.assistantCopyBtn);
+  let copied = null; s.w.navigator.clipboard = { writeText: async t => { copied = t; } };
+  copyBtn.click(); await tick(); await tick();
+  check('copie réussie : texte envoyé au presse-papiers et bouton « Copié »', copied === prompt.value && copyBtn.textContent === I.fr.monCompte.assistantCopied && copyBtn.style.background !== '');
+  s.w.navigator.clipboard = { writeText: async () => { throw new Error('refusé'); } };
+  s.w.document.execCommand = () => false;
+  copyBtn.click(); await tick(); await tick();
+  check('copie refusée : le bouton ne ment pas, il dit de copier à la main', copyBtn.textContent === I.fr.monCompte.assistantCopyFailed && copyBtn.style.background === '');
+  check('« Copié » existe en FR et EN, avec le cas d\'échec', I.en.monCompte.assistantCopied && I.en.monCompte.assistantCopyFailed);
   s.d.querySelector('[data-revoke-token="t1"]').click(); await tick(); await tick(); await tick();
   check('révocation : appel serveur puis page rechargée', s.calls.revoke[0] === 't1' && s.calls.reload === 1);
 

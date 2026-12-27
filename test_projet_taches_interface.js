@@ -15,14 +15,14 @@ const { JSDOM } = require('jsdom');
     const w = dom.window;
     w.eval(fs.readFileSync(path.join(__dirname, 'layerpitch-i18n.js'), 'utf8'));
     w.eval(fs.readFileSync(path.join(__dirname, 'layerpitch-appearance.js'), 'utf8'));
-    const db = { n: 0, tasks: [], msgs: [{ id: 'm1', body: 'Refaire la boucle combat\nelle est trop longue', createdAt: new Date().toISOString(), authorEmail: 'autre@x.test', mine: false, attachments: [] }],
+    const db = { n: 0, tasks: [], msgs: [{ id: 'm1', body: 'Refaire la boucle combat\nelle est trop longue', createdAt: new Date().toISOString(), authorName: 'Autre', mine: false, attachments: [] }],
       sections: [{ id: 's1', parentId: null, title: 'Forêt', position: 0 }, { id: 's2', parentId: null, title: 'Château', position: 1 }],
       assets: [{ id: 'a1', kind: 'image', origin: 'own', title: 'Plan du château', fileId: 'f1', notes: 0, pinned: false },
         { id: 'v1', kind: 'video', origin: 'own', title: 'Trailer', url: 'https://youtu.be/abcdefghij', notes: 0, pinned: false }] };
     const calls = [];
     const ok = data => Promise.resolve({ data, error: null });
     const email = id => ({ u1: 'me@x.test', u2: 'autre@x.test' }[id] || null);
-    const view = t => Object.assign({}, t, { assigneeEmail: email(t.assigneeId), canDelete: true, mine: true });
+    const view = t => Object.assign({}, t, { assigneeName: email(t.assigneeId), canDelete: true, mine: true });
     const P = {
       PRIVATE: '__me',
       get: () => ok({ id: 'p1', title: 'Hollow Manor', description: '', role: 'admin', archived: false,
@@ -36,7 +36,7 @@ const { JSDOM } = require('jsdom');
       tasks: () => locked ? Promise.resolve({ data: null, error: 'Les tâches ne sont pas encore ouvertes' }) : ok(db.tasks.filter(t => !t.done).sort((a, b) => a.position - b.position).concat(db.tasks.filter(t => t.done)).map(view)),
       createTask: (pid, p) => { calls.push(['create', p]); const id = 't' + (++db.n); db.tasks.push(Object.assign({ id, notes: '', done: false, assigneeId: null, dueDate: null, sectionId: null, link: null }, p, { position: -db.n })); return ok({ id }); },
       updateTask: (id, p) => { calls.push(['update', id, p]); Object.assign(db.tasks.find(t => t.id === id), p); return ok(null); },
-      setTaskDone: (id, done) => { calls.push(['done', id, done]); Object.assign(db.tasks.find(t => t.id === id), { done, doneByEmail: done ? 'me@x.test' : null }); return ok(null); },
+      setTaskDone: (id, done) => { calls.push(['done', id, done]); Object.assign(db.tasks.find(t => t.id === id), { done, doneByName: done ? 'me@x.test' : null }); return ok(null); },
       reorderTasks: (pid, ids) => { calls.push(['reorder', ids]); ids.forEach((id, i) => { db.tasks.find(t => t.id === id).position = i; }); return ok(null); },
       deleteTask: id => { calls.push(['delete', id]); db.tasks = db.tasks.filter(t => t.id !== id); return ok(null); },
     };
@@ -150,7 +150,7 @@ const { JSDOM } = require('jsdom');
   check('Discussion : bouton ☑ sur les messages des autres', !!tk);
   click(c.w, tk); await wait(120);
   box = c.d.querySelector('.sec-dialog');
-  check('message → tâche : titre = première ligne, précisions = message + auteur', box && box.querySelector('#tTitle').value === 'Refaire la boucle combat' && /trop longue[\s\S]*autre@x\.test/.test(box.querySelector('#tNotes').value));
+  check('message → tâche : titre = première ligne, précisions = message + auteur', box && box.querySelector('#tTitle').value === 'Refaire la boucle combat' && /trop longue[\s\S]*— Autre/.test(box.querySelector('#tNotes').value));
   click(c.w, box.querySelector('[data-x="save"]')); await wait(150);
   check('message → tâche : créée', c.calls.filter(x => x[0] === 'create').pop()[1].title === 'Refaire la boucle combat');
 

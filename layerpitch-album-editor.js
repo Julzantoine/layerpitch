@@ -79,7 +79,7 @@
     const mine = c.tracks || [], durations = {};
     mine.forEach(t => { if (t.hasOfficial) durations[t.trackId] = Number(t.duration) || 0; });
     return Object.assign(blank(), {
-      id: c.albumId, title: c.title || '', contribution: true, studioName: c.studioName || c.studioEmail || '', buyable: !!c.buyable,
+      id: c.albumId, title: c.title || '', contribution: true, studioName: c.studioName || (window.LayerPitchPeople ? window.LayerPitchPeople.label('') : ''), buyable: !!c.buyable,
       trackIds: mine.map(t => t.trackId), saved: true, savedBuyable: !!c.buyable, savedTrackIds: mine.map(t => t.trackId),
       officialDurations: durations, illustration: c.illustration || null,
     });

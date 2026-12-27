@@ -1,5 +1,5 @@
 // Nouvelle barre latérale « Ressources / Créations » (01/12, feu vert « new_nav ») : rien ne change sans le feu vert ; avec lui, les
-// MÊMES entrées sont rangées en sections ; « Ancienne barre » remet la barre exactement comme avant.
+// MÊMES entrées sont rangées en sections ; « Ancienne barre » retirée le 16/12 (la barre d'avant ne revient que sans le feu vert).
 const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
@@ -60,11 +60,19 @@ myFlags = { new_nav: false }; syncNewNav();
 check('feu vert refusé : barre inchangée', withoutSwitch() === before && sw().hidden);
 
 myFlags = { new_nav: true, projects: true, video_upload: true }; syncNewNav();
-check('feu vert : nouvelle barre posée, bouton visible', !!document.querySelector('.nn-root') && !sw().hidden);
+check('feu vert : nouvelle barre posée, bouton « Ancienne barre » toujours caché (retiré le 16/12)', !!document.querySelector('.nn-root') && sw().hidden);
 check('Ressources = Musiques, Sfx, Vidéos', keys('resources').join() === 'library,sfxLibrary,videoLibrary');
-check('Créations = AdReels (une seule ligne), Packs, Collections, Albums, Montage', keys('creations').join() === 'navItemAdreels,packs,collections,albums,navItemMontage');
-check('Commun = Projets, Invitations (une seule ligne), Boutique, Bibliothèque', keys('common').join() === 'navLinkProjects,navLinkInvitations,navLinkCatalog,navLinkLibrary');
-check('Audience = Analytics, Envois, Ventes et versements, Réseaux sociaux', keys('audience').join() === 'analytics,sends,navLinkSales,socials');
+// Retours bêta du 16/12 (lot 2) : même ordre ; Collections, Invitations et Boutique sortent ; vente et Adaptive OST grisées « Bientôt ».
+check('Créations = AdReels (une seule ligne), Packs, Adaptive OST, Montage', keys('creations').join() === 'navItemAdreels,packs,collections,albums,navItemAlbumsSoon,navItemMontage');
+check('Commun = Projets, Bibliothèque', keys('common').join() === 'navLinkProjects,navLinkLibrary');
+check('Audience = Analytics, Envois, Ventes et versements, Réseaux sociaux', keys('audience').join() === 'analytics,sends,navLinkSales,navLinkSalesSoon,socials');
+check('Invitations et Boutique rangées hors de la barre ; Collections de retour dans Créations (18/12)', ['navLinkInvitations', 'navLinkCatalog'].every(id => !!document.getElementById(id).closest('.nav-parked')) && !bar().querySelector('.nav-parked [data-tab="collections"]'));
+const soonOn = id => { const el = document.getElementById(id); return !el.hidden && el.disabled && !!el.querySelector('.nav-badge'); };
+check('vente fermée : Adaptive OST et Ventes grisées « Bientôt », entrées réelles cachées', soonOn('navItemAlbumsSoon') && soonOn('navLinkSalesSoon') && document.getElementById('navItemAlbums').hidden && document.getElementById('navLinkSales').hidden);
+check('Adaptive OST : le nouveau nom', document.querySelector('#navItemAlbumsSoon [data-i18n]').textContent === 'Adaptive OST');
+myFlags = { new_nav: true, projects: true, video_upload: true, sell_packs: true }; syncNewNav();
+check('vente ouverte : Ventes redevient un lien', !document.getElementById('navLinkSales').hidden && document.getElementById('navLinkSalesSoon').hidden);
+myFlags = { new_nav: true, projects: true, video_upload: true }; syncNewNav();
 check('Ventes mène à la section ventes du compte', document.getElementById('navLinkSales').getAttribute('href') === 'mon-compte.html?section=sales');
 check('en bas : Tutoriels, Faire un retour, Compte', [...document.querySelectorAll('.nn-foot .nav-item')].map(e => e.id).join() === 'navItemTutorials,btnOpenFeedback,navLinkAccount');
 check('libellés de la nouvelle barre', document.querySelector('[data-tab="library"]').textContent.trim() === 'Musiques');
@@ -81,9 +89,11 @@ switchTab('packs');
 check('sur les Packs, l’en-tête disparaît', !head().classList.contains('nn-open') && !tabs().classList.contains('nn-open') && !document.getElementById('navItemAdreels').classList.contains('active'));
 section('resources').querySelector('.nn-title').click();
 check('section repliée et mémorisée', section('resources').classList.contains('nn-closed') && localStorage.getItem('layerpitch_nav_closed') === '["resources"]');
+document.getElementById('navLinkProjects').hidden = false; // feu vert « projects » (posé par 14-… dans la vraie page)
 navInboxItems = [{ kind: 'invitation', key: 'invitations:2' }]; navApplyCounts();
-check('pastille d’invitation signalée sur le titre', !section('common').querySelector('.nn-dot').hidden && document.querySelector('#navLinkInvitations .nn-count').textContent === '2');
+check('invitations en attente : pastille sur Projets, signalée sur le titre', !section('common').querySelector('.nn-dot').hidden && document.querySelector('#navLinkProjects .nn-count').textContent === '2');
 navInboxItems = []; navApplyCounts();
+document.getElementById('navLinkProjects').hidden = true;
 
 // Épingles (07/12, feu vert « nav_pins »)
 const pinsBox = () => bar().querySelector('.nn-pins'), pinned = () => [...bar().querySelectorAll('.nn-pins-body > .nav-item')].map(e => e.dataset.tab || e.id).join();
@@ -101,14 +111,12 @@ check('épingler fait monter l’entrée sous Accueil, sans la copier ni l’ouv
 check('épingles enregistrées dans les préférences', JSON.stringify(homePrefs.menu_pinned) === '["library","navItemMontage"]');
 item('library').click();
 check('une entrée épinglée ouvre toujours sa page', document.querySelector('[data-panel="library"]').classList.contains('active'));
-['sfxLibrary', 'packs', 'collections', 'analytics'].forEach(pin);
+['sfxLibrary', 'packs', 'socials', 'analytics'].forEach(pin);
 check('5 épingles au plus, avec un message', homePrefs.menu_pinned.length === 5 && !homePrefs.menu_pinned.includes('analytics') && !pinsBox().querySelector('.nn-pins-full').hidden);
-['sfxLibrary', 'packs', 'collections'].forEach(pin);
+['sfxLibrary', 'packs', 'socials'].forEach(pin);
 pin('library');
 check('retirer remet l’entrée à sa place', keys('resources').join() === 'library,sfxLibrary,videoLibrary' && pinned() === 'navItemMontage');
-sw().click();
-check('ancienne barre avec une épingle : barre d’origine, sans punaise', !bar().querySelector('.nn-pin, .nn-pins'));
-sw().click(); syncNewNav();
+syncNewNav();
 check('retour à la nouvelle barre : l’épingle est retrouvée', pinned() === 'navItemMontage');
 pin('navItemMontage'); homePrefs = {};
 myFlags = { new_nav: true, projects: true, video_upload: true }; syncNewNav();
@@ -136,7 +144,7 @@ switchTab('packs'); renderPacks();
 check('Packs sans pack : cadre avec « + Nouveau », pas d’onglets, texte d’état vide', !!box().querySelector('.nn-pack-head #btnAddPack') && !box().querySelector('.nn-pack-tabs') && !!box().querySelector('.nn-pack-empty'));
 check('le réglage « Aide à l’implémentation » reste accessible', !!box().querySelector('.nn-pack-all #skillWwise'));
 addBtn().click(); addBtn().click();
-check('+ Nouveau : le nouveau pack est affiché, un seul à la fois', packs.length === 2 && box().querySelectorAll('.nn-pack-block').length === 1 && box().querySelector('[data-role="packPick"]').value === packs[1].id);
+check('+ Nouveau : le nouveau pack est affiché, un seul à la fois', packs.length === 2 && box().querySelectorAll('.nn-pack-block').length === 1 && box().querySelector('[data-role="packPick"]').value === packs[0].id);
 check('quatre onglets puis « Tous les packs »', [...box().querySelectorAll('.nn-pack-tab')].map(e => e.dataset.entry || e.dataset.action).join() === 'presentation,content,appearance,distribution,pack-view-all');
 check('lien, Aperçu, Copier, Partager, Intégrer dans le cadre', ['preview-pack','copy-pack-url','share-pack-url','embed-pack'].every(a => box().querySelectorAll('[data-action="' + a + '"]').length === 1 && box().querySelector('.nn-pack-head [data-action="' + a + '"]')));
 box().querySelector('[data-entry="distribution"]').click();
@@ -158,7 +166,7 @@ const cbox = () => document.getElementById('collectionsContainer'), cadd = () =>
 switchTab('collections'); renderCollections();
 check('Collections sans collection : cadre avec « + Nouveau », pas d’onglets, état vide', !!cbox().querySelector('.nn-pack-head #btnAddCollection') && !cbox().querySelector('.nn-pack-tabs') && !!cbox().querySelector('.nn-pack-empty'));
 cadd().click(); cadd().click();
-check('+ Nouveau : la nouvelle collection est affichée, une seule à la fois', collections.length === 2 && cbox().querySelectorAll('.nn-pack-block').length === 1 && cbox().querySelector('[data-role="collPick"]').value === collections[1].id);
+check('+ Nouveau : la nouvelle collection est affichée, une seule à la fois', collections.length === 2 && cbox().querySelectorAll('.nn-pack-block').length === 1 && cbox().querySelector('[data-role="collPick"]').value === collections[0].id);
 check('quatre onglets puis « Toutes les collections »', [...cbox().querySelectorAll('.nn-pack-tab')].map(e => e.dataset.entry || e.dataset.action).join() === 'presentation,content,appearance,distribution,coll-view-all');
 check('lien, Aperçu, Copier, Partager, Intégrer dans le cadre', ['preview-collection','copy-collection-url','share-collection-url','embed-collection'].every(a => cbox().querySelectorAll('[data-action="' + a + '"]').length === 1 && cbox().querySelector('.nn-pack-head [data-action="' + a + '"]')));
 cbox().querySelector('[data-entry="distribution"]').click();
@@ -175,17 +183,9 @@ check('Toutes les collections : deux lignes', cbox().querySelectorAll('.nn-pack-
 cbox().querySelector('.nn-pack-line [data-action="edit-collection"][data-ci="1"]').click();
 check('Éditer depuis la liste ouvre cette collection', cbox().querySelector('[data-role="collPick"]').value === collections[1].id && cbox().querySelectorAll('.nn-pack-block').length === 1);
 
-sw().click();
-check('Ancienne barre : page Packs d’avant (liste, + Pack, réglage global à leur place)', box().querySelectorAll(':scope > .list-block').length === 2 && !box().querySelector('.nn-pack-head') && addBtn().parentElement.className === 'actions' && !box().querySelector('#btnAddPack') && !!document.querySelector('.backstage-panel[data-panel="packs"] > [data-help="implementationSkills"] #skillWwise') && !document.querySelector('.backstage-panel[data-panel="packs"]').classList.contains('nn-framed'));
-check('Ancienne barre : page Collections d’avant (liste, + Collection à sa place)', cbox().querySelectorAll(':scope > .list-block').length === 2 && !cbox().querySelector('.nn-pack-head') && cadd().parentElement.className === 'actions' && !cbox().querySelector('#btnAddCollection') && !cbox().closest('.backstage-panel').classList.contains('nn-framed'));
-check('ancienne disposition : le lien est toujours dans Diffusion', (() => { box().querySelector('[data-entry="distribution"]').click(); return !!box().querySelector('.seq-detail-col [data-action="copy-pack-url"]'); })());
-check('Ancienne barre : barre d’avant, à l’identique', withoutSwitch() === before && !bar().classList.contains('nn-on'));
-check('Ancienne barre : plus d’en-tête AdReel dans la page', !head() && !tabs() && document.querySelector('[data-panel="manageAdreels"] > .sub').dataset.i18n === 'manageAdreelsPanelSub');
-check('choix mémorisé, bouton pour revenir', localStorage.getItem('layerpitch_nav_choice') === 'old' && !sw().hidden);
-syncNewNav();
-check('le choix tient à la relecture des droits', !document.querySelector('.nn-root'));
-sw().click();
-check('Essayer la nouvelle barre : elle revient, section toujours repliée', !!document.querySelector('.nn-root') && section('resources').classList.contains('nn-closed'));
+// « Ancienne barre » retirée (16/12, retour bêta) : un ancien choix « old » est oublié, la nouvelle barre reste.
+localStorage.setItem('layerpitch_nav_choice', 'old'); applyNavChoice(); syncNewNav();
+check('ancien choix « ancienne barre » oublié : la nouvelle barre reste', !!document.querySelector('.nn-root') && localStorage.getItem('layerpitch_nav_choice') === null && sw().hidden);
 // Visites et leçons avec la nouvelle barre (03/12, 51-visites-nouvelle-barre.js)
 const tourKeys = navTourSteps().map(s => s.titleKey);
 check('visite : sections et AdReels dans l’ordre de la nouvelle barre', ['tourSecResourcesTitle', 'tourAdreelsNavTitle', 'tourContentTitle', 'tourSecCommonTitle'].every(k => tourKeys.includes(k)) && tourKeys.indexOf('tourLibraryTitle') < tourKeys.indexOf('tourContentTitle'));

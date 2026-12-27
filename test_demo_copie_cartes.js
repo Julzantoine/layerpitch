@@ -19,6 +19,7 @@
     await q(`insert into public.composer_profiles (profile_id, handle, plan) values ($1, $2, 'pro')`, [U(n), 'h' + n]);
   };
   await q(`update public.feature_flags set released = true where key in ('projects', 'project_sections', 'level_map', 'example_project')`);
+  await q(`update public.feature_flags set released = false where key in ('project_retired_trace')`); // ouverts à tous le 18/12 (migration 20261218110000) : on les referme ici pour tester le feu vert fermé
   await mk(1, 'jules@x.test'); await mk(2, 'ana@x.test');
   await q(`insert into public.admins (profile_id) values ($1)`, [U(1)]);
   const c1 = await val(`select id from public.composer_profiles where profile_id = $1`, [U(1)]);

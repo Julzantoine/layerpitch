@@ -48,7 +48,7 @@
   const foret = await sec(pid, 'Forêt', niv1), chateau = await sec(pid, 'Château', niv1), boss = await sec(pid, 'Boss', chateau);
   let l = await list(pid);
   check('un membre crée des sections (arbre sur trois niveaux)', l.sections.length === 4 && l.sections.find(s => s.id === boss).parentId === chateau);
-  check('nouvelles sections à la fin de leur fratrie', l.sections.find(s => s.id === foret).position === 0 && l.sections.find(s => s.id === chateau).position === 1);
+  check('nouvelles sections en tête de leur fratrie', l.sections.find(s => s.id === foret).position === 0 && l.sections.find(s => s.id === chateau).position === -1);
   check('nom vide refusé', await fails(`select public.create_project_section($1, '   ')`, [pid], /1 à 120/));
   await as(1);
   check('parent d\'un autre Projet refusé', await fails(`select public.create_project_section($1, 'x', $2)`, [pid2, niv1], /parente introuvable/));
@@ -102,7 +102,7 @@
   await q(`select public.pin_asset_in_section($1, $2, true)`, [chateau, a2]);
   await q(`select public.pin_asset_in_section($1, $2, true)`, [chateau, a3]);
   let pl = await pins();
-  check('épingler dans une section : ordre à la suite', pl.length === 2 && pl.find(x => x.assetId === a2).position === 0 && pl.find(x => x.assetId === a3).position === 1);
+  check('épingler dans une section : nouvelle épingle en tête', pl.length === 2 && pl.find(x => x.assetId === a2).position === 0 && pl.find(x => x.assetId === a3).position === -1);
   check('épingler range aussi l\'objet dans la section', (await list(pid)).links.some(x => x.sectionId === chateau && x.assetId === a3));
   await q(`select public.pin_asset_in_section($1, $2, true)`, [boss, a2]);
   check('même objet épinglé dans deux Moodboards (épingles indépendantes)', (await pins()).filter(x => x.assetId === a2).length === 2);

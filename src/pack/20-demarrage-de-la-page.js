@@ -74,7 +74,7 @@ async function init() {
       const triggerBtn = document.createElement('button');
       triggerBtn.type = 'button';
       triggerBtn.className = 'video-test-trigger-btn';
-      triggerBtn.textContent = tr('videoTestTriggerBtn');
+      lpIconLabel(triggerBtn, 'gamepad-2', tr('videoTestTriggerBtn'));
       triggerBtn.title = tr('videoTestTriggerBtnHelp');
       triggerBtn.addEventListener('click', () => openVideoTestDialog());
       container.appendChild(triggerBtn);

@@ -43,6 +43,14 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   w.document.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   check('Échap ferme la bulle', !w.document.querySelector('.tour-root'));
   check('plus aucune minuterie après fermeture', w.G.state() === null);
+  // Leçon sur plusieurs pages (12/12) : le compteur reprend où la page d'avant s'est arrêtée et annonce le total de la leçon entière ;
+  // une étape sautée n'est pas comptée.
+  w.eval(`G.open('lesson', [{ titleKey: 'A', textKey: 'A' }, { titleKey: 'S', textKey: 'S', skip: () => true }, { titleKey: 'B', textKey: 'B' }], 'multi', { before: 3, after: 2 });`);
+  const cnt = () => ((w.document.querySelector('.tour-count') || {}).textContent || '').replace('⠿', '').trim();
+  check('compteur de leçon multi-pages : « 4 / 7 »', cnt() === '4 / 7');
+  w.eval('G.go(1)');
+  check('étape sautée non comptée : « 5 / 7 »', cnt() === '5 / 7');
+  w.eval('G.close()');
   console.log(failures ? failures + ' échec(s)' : 'Tout est OK');
   process.exit(failures ? 1 : 0);
 })();

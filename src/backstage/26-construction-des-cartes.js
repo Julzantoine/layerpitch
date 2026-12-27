@@ -16,13 +16,13 @@ function makeCardShell(block) {
       <span class="block-drag-handle" aria-hidden="true" title="${tr('dragHandleTitle')}">
         <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>
       </span>
-      <button class="btn btn-icon btn-toggle-collapse" data-action="toggle-collapse" type="button">${blockCollapsed ? '▸' : '▾'}</button>
+      <button class="btn btn-icon btn-toggle-collapse" aria-label="${tr('toggleOpenTitle')}" title="${tr('toggleOpenTitle')}" data-action="toggle-collapse" type="button">${blockCollapsed ? '<span class="lp-i lp-i-chevron-right" aria-hidden="true"></span>' : '<span class="lp-i lp-i-chevron-down" aria-hidden="true"></span>'}</button>
       <span class="pos"></span>
       <strong>${BLOCK_LABELS[block.type] || block.type}</strong>
       <span class="block-summary"></span>
     </div>
     <div class="block-order-btns">
-      ${canDelete ? `<button class="btn btn-icon btn-danger" data-action="remove-block">×</button>` : ''}
+      ${canDelete ? `<button class="btn btn-icon btn-danger" data-action="remove-block" type="button" aria-label="${tr('removeBlockTitle')}" title="${tr('removeBlockTitle')}"><span class="lp-i lp-i-x" aria-hidden="true"></span></button>` : ''}
     </div>
   `;
   const body = document.createElement('div');
@@ -197,7 +197,7 @@ function buildPhotoCard(block) {
     </select>
     <div class="hint-inline">${tr('photoAlignHint')}</div>
     <label>${tr('photoSizeLabel')} <span data-role="sizeValue">${block.size || 100} %</span></label>
-    <input type="range" data-role="size" data-photo-size min="20" max="100" step="5" value="${block.size || 100}" ${currentUserIsAdmin ? '' : 'disabled'}>
+    <input type="range" data-role="size" data-photo-size min="20" max="100" step="5" value="${block.size || 100}">
     <label>${tr('photoBlockCaptionLabel')}</label>
     <input type="text" data-role="caption" value="${escapeAttr(block.caption || '')}">
     <div data-role="list" style="margin-top:10px"></div>
@@ -205,7 +205,7 @@ function buildPhotoCard(block) {
   `;
   body.querySelector('[data-role="align"]').value = block.align || 'left';
   body.querySelector('[data-role="align"]').addEventListener('change', e => { block.align = e.target.value; hasUnsavedEdits = true; });
-  // Taille (7/12) : admin seulement jusqu'au feu vert (voir renderAdminOnlyPanels, qui réactive les curseurs déjà dessinés).
+  // Taille (7/12) : ouverte à tous le 12/12.
   body.querySelector('[data-role="size"]').addEventListener('input', e => {
     const size = Number(e.target.value);
     if (size < 100) block.size = size; else delete block.size;

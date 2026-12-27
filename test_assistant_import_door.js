@@ -99,6 +99,12 @@
   const evil = await begin(c1, 'x', plan, [{ name: '../../etc/pass\u0007wd\u001b/..\\x.WAV', size: MB }]);
   check('nom piégé : séparateurs et caractères de contrôle retirés, chemin intact', !/[\\/\u0001-\u001f]/.test(evil.files[0].name) && evil.files[0].path.startsWith(`incoming/${c1}/`) && !evil.files[0].path.includes('..'));
   const bad = async (files, p, re) => fails(`select public.assistant_begin_import($1, null, 't', $2::jsonb, $3::jsonb)`, [c1, JSON.stringify(p || plan), JSON.stringify(files)], re);
+  check('images : png/jpg/jpeg/webp acceptées à côté des .wav, chemin à la bonne extension', await (async () => {
+    const r = await begin(c1, 'Avec images', plan, [{ name: 'a.wav', size: MB }, { name: 'Logo.PNG', size: MB }, { name: 'p.jpeg', size: MB }, { name: 'w.webp', size: MB }]);
+    const ext = f => f.path.split('.').pop();
+    return r.files.map(ext).join() === 'wav,png,jpg,webp';
+  })());
+  check('images : 10 Mo au plus, et jamais d\'import sans son', await bad([{ name: 'a.wav', size: MB }, { name: 'i.png', size: 11 * MB }], null, /image_too_big/) && await bad([{ name: 'i.png', size: MB }], null, /no_files/));
   check('refus : fichier qui n\'est pas un WAV', await bad([{ name: 'virus.exe', size: MB }], null, /bad_file_name/));
   check('refus : nom vide ou réduit à l\'extension', await bad([{ name: '.wav', size: MB }], null, /bad_file_name/));
   check('refus : taille nulle ou négative', await bad([{ name: 'a.wav', size: 0 }], null, /file_too_big/) && await bad([{ name: 'a.wav', size: -5 }], null, /file_too_big/));
@@ -176,6 +182,10 @@
   const forDiscard = (comp, id) => one(`select jsonb_array_length(public.assistant_import_files_for_discard($1, $2))`, [comp, id]);
   check('écarter : chemins d\'un import complet ou incomplet, pour son propriétaire seulement', (await forDiscard(c1, half[1].import_id)) === 1 && (await forDiscard(c1, half[2].import_id)) === 1 && (await forDiscard(c2, half[2].import_id)) === 0);
   check('écarter un envoi incomplet : accepté', (await one(`select public.discard_pending_import($1)`, [half[2].import_id])) === true);
+  await q(`delete from public.pending_imports where composer_id = $1`, [c1]);
+  const failedOne = await begin(c1, 'avec un faux', plan, [{ name: 'a.wav', size: MB }, { name: 'faux.png', size: MB }]);
+  await q(`update public.pending_imports set status = 'failed' where id = $1`, [failedOne.import_id]);
+  check('annulation : un envoi jugé invalide par la porte (« failed ») peut aussi être annulé par le programme', (await cancel(c1, failedOne.import_id)).length === 2 && (await cancel(c1, failedOne.import_id)) === null);
   await q(`delete from public.pending_imports where composer_id = $1`, [c1]);
 
   // ---- Journal : jamais de secret ----

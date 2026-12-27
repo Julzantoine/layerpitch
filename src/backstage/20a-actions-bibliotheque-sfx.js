@@ -1,6 +1,6 @@
 document.getElementById('btnAddSfx').addEventListener('click', () => {
   const newSfx = { id: genId(), title: tr('defaultSfxTitle'), descriptionFr: '', descriptionEn: '', rrMode: 'random', duckMainTrack: false, alternatives: [], folderId: null };
-  sfxLibrary.push(newSfx);
+  sfxLibrary.unshift(newSfx);
   manageSfxSelectedId = newSfx.id;
   hasUnsavedEdits = true;
   trackBackstageEvent('sfx_add', {});
@@ -20,7 +20,7 @@ document.getElementById('btnAddSfx').addEventListener('click', () => {
   host.addEventListener('drop', e => e.preventDefault());
 })();
 document.getElementById('btnAddSfxFolder').addEventListener('click', () => {
-  sfxFolders.push({ id: genId(), label: tr('defaultOrgFolderLabel', { n: sfxFolders.length + 1 }) });
+  sfxFolders.unshift({ id: genId(), label: tr('defaultOrgFolderLabel', { n: sfxFolders.length + 1 }) });
   hasUnsavedEdits = true;
   renderSfxLibrary();
 });
