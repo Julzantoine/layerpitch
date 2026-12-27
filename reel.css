@@ -251,3 +251,15 @@ body.high-contrast .contrast-toggle { color: var(--text); font-weight: 600; }
 .reel-map .reel-map-bar { margin-bottom: 8px; } .reel-map select { font: inherit; padding: 5px 8px; }
 .reel-map .lm-viewer { background: var(--bg); }
 .reel-map .lm-canvas { height: min(60vh, 520px); }
+
+/* Histoire guidée (27/12, src/reel/37-histoire.js) : la phrase et son bouton, puis le lecteur du morceau. */
+.reel-story-card { border: 1px solid var(--border); border-left: 3px solid var(--section-label-color, var(--accent)); border-radius: 10px; padding: 20px 22px; margin-bottom: 14px; }
+.reel-story-text { font-size: 18px; line-height: 1.5; min-height: 54px; margin: 0 0 14px; }
+.reel-story-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.reel-story-btn { font: inherit; font-weight: 600; font-size: 14px; color: #fff; background: var(--accent); border: 0; border-radius: 8px; padding: 11px 20px; cursor: pointer; }
+.reel-story-btn:disabled { opacity: 0.6; cursor: progress; }
+.reel-story-dots { display: flex; flex-wrap: wrap; gap: 6px; }
+.reel-story-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--border); }
+.reel-story-dots i.on { background: var(--accent); }
+.reel-story.is-locked .track-row-wrapper { pointer-events: none; }
+.reel-story.is-locked .play-btn, .reel-story.is-locked .stop-btn { pointer-events: auto; }

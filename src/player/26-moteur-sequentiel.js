@@ -253,7 +253,7 @@
       playingTrackIds.delete(track.id); releaseWakeLockIfIdle();
       setStoppedUI();
       if (goToEndBtn) { goToEndBtn.disabled = true; goToEndBtn.textContent = t('goToEndBtn'); }
-      if (activeTrackId === track.id) activeTrackId = null;
+      if (activeTrackId === playKey) activeTrackId = null;
     };
   }
   function seqSchedulerTick() {

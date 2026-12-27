@@ -137,7 +137,7 @@
     updateProgressAt(offsetAt);
     if (take) take.resumable = false;
     if (statusEl) statusEl.textContent = t('readyStatus');
-    if (activeTrackId === track.id) activeTrackId = null;
+    if (activeTrackId === playKey) activeTrackId = null;
     trackPublicEvent('track_stop', { trackId: track.id, mode: track.mode });
     updateStopBtn();
   }
@@ -196,19 +196,19 @@
     offsetAt = 0;
     updateProgressAt(0);
     setStoppedUI();
-    if (activeTrackId === track.id) activeTrackId = null;
+    if (activeTrackId === playKey) activeTrackId = null;
   }
   let lpPlayStartedAt = 0; // instant (horloge audio) du dernier vrai départ : repère de la grille musicale pour la Carte de niveau
   function playThisTrack(reroll, isContinuation) {
     if (!concurrent) {
-      if (activeTrackId && activeTrackId !== track.id) {
+      if (activeTrackId && activeTrackId !== playKey) {
         lpStopOtherTrack(activeTrackId); // en fondu dans l'atelier vidéo (05/11)
         if (trackStingerKillers[activeTrackId]) trackStingerKillers[activeTrackId]();
       }
       Object.keys(trackCollapsers).forEach(id => {
-        if (id !== track.id) trackCollapsers[id]();
+        if (id !== playKey) trackCollapsers[id]();
       });
-      activeTrackId = track.id;
+      activeTrackId = playKey;
     }
     lpPlayStartedAt = ctx.currentTime;
     lpManualStop = false;
@@ -380,8 +380,8 @@
     block.addEventListener('pointercancel', () => { dragging = false; });
   });
 
-  document.addEventListener('stop-track', (e) => { if (e.detail === track.id) stopAllSources(); });
-  document.addEventListener('fade-stop-track', (e) => { if (e.detail === track.id) fadeThenStop(() => stopAllSources()); });
+  document.addEventListener('stop-track', (e) => { if (e.detail === playKey) stopAllSources(); });
+  document.addEventListener('fade-stop-track', (e) => { if (e.detail === playKey) fadeThenStop(() => stopAllSources()); });
   // Reprise après mise en veille de l'écran ou passage en arrière-plan : les minuteurs de programmation
   // et l'horloge audio peuvent avoir été suspendus pendant ce temps, laissant une programmation obsolète
   // qui resterait silencieuse indéfiniment sans ça. On relance proprement depuis la position actuelle

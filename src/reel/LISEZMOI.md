@@ -12,6 +12,7 @@ compare l'affichage d'une série d'AdReels types à l'instantané pris avant le 
 | `20-blocs.js` | rendu des blocs : en-tête, bio, témoignages, texte, photo, packs, collections, réseaux sociaux, Sfx |
 | `30-themes-et-apparence.js` | thèmes prêts à l'emploi du palier Free, réglages d'apparence par bloc et par élément |
 | `35-blocs-contact-video.js` | blocs contact et vidéo, surcharges de morceau |
+| `37-histoire.js` | bloc « Histoire guidée » : phrase, bouton, progression, lecteur du morceau verrouillé puis libre |
 | `40-moteur.js` | `reelResolveTheme`, `reelApplyTheme`, `reelRenderBlocks` : ce qu'appelle une page |
 
 ## Contrat de la page hôte

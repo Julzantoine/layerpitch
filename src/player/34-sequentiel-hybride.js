@@ -77,12 +77,13 @@ function buildHybridRow(track, isNoAiCertified) {
   return wrapper;
 }
 
-function initHybridPlayer(track, wrapper, elementColors) {
+function initHybridPlayer(track, wrapper, elementColors, opts) {
+  const playKey = (opts && opts.playKey) || track.id;
   const sections = hybridPlayableSections(track);
   const q = role => wrapper.querySelector(`[data-role="${role}"]`);
   const playBtn = q('playBtn'), playIcon = q('playIcon'), stopBtn = q('stopBtn'), details = q('details');
   const statusEl = q('status'), nextBtn = q('hybridNext'), childrenHost = q('hybridChildren'), branchesEl = q('hybridBranches');
-  trackCollapsers[track.id] = () => setDetailsExpanded(details, false);
+  trackCollapsers[playKey] = () => setDetailsExpanded(details, false);
   if (!sections.length) { playIcon.classList.remove('loading-icon'); playIcon.innerHTML = HYBRID_PLAY_SVG; return; }
   const branchesBlock = q('hybridBranchesBlock'), mapNodes = q('hybridMapNodes'), mapLines = q('hybridMapLines'), mapCanvas = q('hybridMapCanvas');
   const visited = new Set();
@@ -267,12 +268,12 @@ function initHybridPlayer(track, wrapper, elementColors) {
     }
   }
   function startChain() {
-    if (activeTrackId && activeTrackId !== track.id) {
+    if (activeTrackId && activeTrackId !== playKey) {
       lpStopOtherTrack(activeTrackId); // en fondu dans l'atelier vidéo (05/11)
       if (trackStingerKillers[activeTrackId]) trackStingerKillers[activeTrackId]();
     }
-    Object.keys(trackCollapsers).forEach(id => { if (id !== track.id) trackCollapsers[id](); });
-    activeTrackId = track.id;
+    Object.keys(trackCollapsers).forEach(id => { if (id !== playKey) trackCollapsers[id](); });
+    activeTrackId = playKey;
     resumeAudioContext();
     setDetailsExpanded(details, true);
   }
@@ -336,7 +337,7 @@ function initHybridPlayer(track, wrapper, elementColors) {
     if (playing || paused) trackPublicEvent('track_stop', { trackId: track.id, mode: track.mode });
     playing = false; paused = false; ending = false; pending = null; queuedAt = null; chosen = null; cur = -1;
     visited.clear();
-    if (activeTrackId === track.id) activeTrackId = null;
+    if (activeTrackId === playKey) activeTrackId = null;
     setPlayUI();
   }
 
@@ -369,8 +370,8 @@ function initHybridPlayer(track, wrapper, elementColors) {
     } else if (boundaryAt != null) planFrom(cur, boundaryAt);
     refreshNext();
   });
-  document.addEventListener('stop-track', e => { if (e.detail === track.id) { stopAll(); } });
-  document.addEventListener('fade-stop-track', e => { if (e.detail === track.id) fadeThenStopAll(); });
+  document.addEventListener('stop-track', e => { if (e.detail === playKey) { stopAll(); } });
+  document.addEventListener('fade-stop-track', e => { if (e.detail === playKey) fadeThenStopAll(); });
 
   // Le bouton Lecture s'active quand TOUTES les sections sont chargées : un passage ne peut pas attendre un téléchargement.
   const isReady = () => transitionsLoaded && players.every(p => p.control.isReady());

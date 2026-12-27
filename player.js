@@ -3291,7 +3291,10 @@ function runStoryStep(step, control) {
 // opts.concurrent (6/10, Carte de niveau du Projet) : ce lecteur joue EN MÊME TEMPS que d'autres (fond d'ambiance, morceau qui entre pendant
 // que l'autre s'éteint) au lieu d'arrêter le morceau actif ; il expose alors wrapper.lpControl (voir 32-pause-reprise-lecture.js).
 function initTrackPlayer(track, wrapper, elementColors, opts) {
-  if (track.mode === HYBRID_MODE) return initHybridPlayer(track, wrapper, elementColors);
+  if (track.mode === HYBRID_MODE) return initHybridPlayer(track, wrapper, elementColors, opts);
+  // Identité de CE lecteur dans le registre « un seul morceau joue à la fois » : le morceau, sauf si le même morceau a un second
+  // lecteur sur la page (histoire guidée, 27/12) -- sans cela les deux joueraient l'un sur l'autre.
+  const playKey = (opts && opts.playKey) || track.id;
   const concurrent = !!(opts && opts.concurrent);
   // Section d'un séquentiel hybride (31/10) : le chef d'orchestre impose l'instant de départ (chainStartAt) et peut demander de finir à
   // la fin de la boucle en cours (chainFinishRequested) ; onFinalBoundary reçoit alors l'instant où la section suivante doit démarrer.
@@ -5320,7 +5323,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
       playingTrackIds.delete(track.id); releaseWakeLockIfIdle();
       setStoppedUI();
       if (goToEndBtn) { goToEndBtn.disabled = true; goToEndBtn.textContent = t('goToEndBtn'); }
-      if (activeTrackId === track.id) activeTrackId = null;
+      if (activeTrackId === playKey) activeTrackId = null;
     };
   }
   function seqSchedulerTick() {
@@ -5497,8 +5500,8 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     activeStingerSources = [];
     stopSfxLoops(0.05); // un autre morceau démarre : les boucles d'événement de celui-ci se taisent aussi
   }
-  trackCollapsers[track.id] = () => { setDetailsExpanded(details, false); updateStingerAvailability(); };
-  trackStingerKillers[track.id] = killStingers;
+  trackCollapsers[playKey] = () => { setDetailsExpanded(details, false); updateStingerAvailability(); };
+  trackStingerKillers[playKey] = killStingers;
 
   function updateProgressAt(elapsed) {
     if (!wrap) return;
@@ -5806,7 +5809,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
       offsetAt = startTrackSec;
       updateProgressAt(offsetAt);
       setStoppedUI();
-      if (activeTrackId === track.id) activeTrackId = null;
+      if (activeTrackId === playKey) activeTrackId = null;
     };
   }
   // Séquentiel hybride : position dans le fichier de ce qu'on entend, et limite au-delà de laquelle on ne coupe plus (fin de boucle).
@@ -7015,7 +7018,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
       setStoppedUI();
       if (goToEndBtn) { goToEndBtn.disabled = true; goToEndBtn.textContent = t('goToEndBtn'); }
       if (goToNextSectionBtn) goToNextSectionBtn.disabled = true;
-      if (activeTrackId === track.id) activeTrackId = null;
+      if (activeTrackId === playKey) activeTrackId = null;
   }
   function stopVerticalRandom() {
     vrFree = null;
@@ -7234,7 +7237,7 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     updateProgressAt(offsetAt);
     if (take) take.resumable = false;
     if (statusEl) statusEl.textContent = t('readyStatus');
-    if (activeTrackId === track.id) activeTrackId = null;
+    if (activeTrackId === playKey) activeTrackId = null;
     trackPublicEvent('track_stop', { trackId: track.id, mode: track.mode });
     updateStopBtn();
   }
@@ -7293,19 +7296,19 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     offsetAt = 0;
     updateProgressAt(0);
     setStoppedUI();
-    if (activeTrackId === track.id) activeTrackId = null;
+    if (activeTrackId === playKey) activeTrackId = null;
   }
   let lpPlayStartedAt = 0; // instant (horloge audio) du dernier vrai départ : repère de la grille musicale pour la Carte de niveau
   function playThisTrack(reroll, isContinuation) {
     if (!concurrent) {
-      if (activeTrackId && activeTrackId !== track.id) {
+      if (activeTrackId && activeTrackId !== playKey) {
         lpStopOtherTrack(activeTrackId); // en fondu dans l'atelier vidéo (05/11)
         if (trackStingerKillers[activeTrackId]) trackStingerKillers[activeTrackId]();
       }
       Object.keys(trackCollapsers).forEach(id => {
-        if (id !== track.id) trackCollapsers[id]();
+        if (id !== playKey) trackCollapsers[id]();
       });
-      activeTrackId = track.id;
+      activeTrackId = playKey;
     }
     lpPlayStartedAt = ctx.currentTime;
     lpManualStop = false;
@@ -7477,8 +7480,8 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
     block.addEventListener('pointercancel', () => { dragging = false; });
   });
 
-  document.addEventListener('stop-track', (e) => { if (e.detail === track.id) stopAllSources(); });
-  document.addEventListener('fade-stop-track', (e) => { if (e.detail === track.id) fadeThenStop(() => stopAllSources()); });
+  document.addEventListener('stop-track', (e) => { if (e.detail === playKey) stopAllSources(); });
+  document.addEventListener('fade-stop-track', (e) => { if (e.detail === playKey) fadeThenStop(() => stopAllSources()); });
   // Reprise après mise en veille de l'écran ou passage en arrière-plan : les minuteurs de programmation
   // et l'horloge audio peuvent avoir été suspendus pendant ce temps, laissant une programmation obsolète
   // qui resterait silencieuse indéfiniment sans ça. On relance proprement depuis la position actuelle
@@ -8546,12 +8549,13 @@ function buildHybridRow(track, isNoAiCertified) {
   return wrapper;
 }
 
-function initHybridPlayer(track, wrapper, elementColors) {
+function initHybridPlayer(track, wrapper, elementColors, opts) {
+  const playKey = (opts && opts.playKey) || track.id;
   const sections = hybridPlayableSections(track);
   const q = role => wrapper.querySelector(`[data-role="${role}"]`);
   const playBtn = q('playBtn'), playIcon = q('playIcon'), stopBtn = q('stopBtn'), details = q('details');
   const statusEl = q('status'), nextBtn = q('hybridNext'), childrenHost = q('hybridChildren'), branchesEl = q('hybridBranches');
-  trackCollapsers[track.id] = () => setDetailsExpanded(details, false);
+  trackCollapsers[playKey] = () => setDetailsExpanded(details, false);
   if (!sections.length) { playIcon.classList.remove('loading-icon'); playIcon.innerHTML = HYBRID_PLAY_SVG; return; }
   const branchesBlock = q('hybridBranchesBlock'), mapNodes = q('hybridMapNodes'), mapLines = q('hybridMapLines'), mapCanvas = q('hybridMapCanvas');
   const visited = new Set();
@@ -8736,12 +8740,12 @@ function initHybridPlayer(track, wrapper, elementColors) {
     }
   }
   function startChain() {
-    if (activeTrackId && activeTrackId !== track.id) {
+    if (activeTrackId && activeTrackId !== playKey) {
       lpStopOtherTrack(activeTrackId); // en fondu dans l'atelier vidéo (05/11)
       if (trackStingerKillers[activeTrackId]) trackStingerKillers[activeTrackId]();
     }
-    Object.keys(trackCollapsers).forEach(id => { if (id !== track.id) trackCollapsers[id](); });
-    activeTrackId = track.id;
+    Object.keys(trackCollapsers).forEach(id => { if (id !== playKey) trackCollapsers[id](); });
+    activeTrackId = playKey;
     resumeAudioContext();
     setDetailsExpanded(details, true);
   }
@@ -8805,7 +8809,7 @@ function initHybridPlayer(track, wrapper, elementColors) {
     if (playing || paused) trackPublicEvent('track_stop', { trackId: track.id, mode: track.mode });
     playing = false; paused = false; ending = false; pending = null; queuedAt = null; chosen = null; cur = -1;
     visited.clear();
-    if (activeTrackId === track.id) activeTrackId = null;
+    if (activeTrackId === playKey) activeTrackId = null;
     setPlayUI();
   }
 
@@ -8838,8 +8842,8 @@ function initHybridPlayer(track, wrapper, elementColors) {
     } else if (boundaryAt != null) planFrom(cur, boundaryAt);
     refreshNext();
   });
-  document.addEventListener('stop-track', e => { if (e.detail === track.id) { stopAll(); } });
-  document.addEventListener('fade-stop-track', e => { if (e.detail === track.id) fadeThenStopAll(); });
+  document.addEventListener('stop-track', e => { if (e.detail === playKey) { stopAll(); } });
+  document.addEventListener('fade-stop-track', e => { if (e.detail === playKey) fadeThenStopAll(); });
 
   // Le bouton Lecture s'active quand TOUTES les sections sont chargées : un passage ne peut pas attendre un téléchargement.
   const isReady = () => transitionsLoaded && players.every(p => p.control.isReady());

@@ -177,6 +177,8 @@ function buildDataSnapshot(effectivePlan, publishedAt, opts) {
         else if (b.type === 'map') out = { id: b.id, type: 'map', mapId: b.mapId || null, mapTitle: (b.mapTitle || '').trim(), versions: b.versions === 'all' ? 'all' : 'latest', skin: b.skin === 'light' || b.skin === 'page' ? b.skin : 'dark', accent: /^#[0-9a-f]{6}$/i.test(b.accent || '') ? b.accent : '' };
         else if (b.type === 'socials') out = { id: b.id, type: 'socials', socialIds: b.socialIds || [] };
         else if (b.type === 'linkpreview') out = { id: b.id, type: 'linkpreview', title: (b.title || '').trim(), description: (b.description || '').trim(), image: b.image || null, imageOriginalName: b.imageOriginalName || null, autoFit: b.autoFit !== false, fitMode: b.fitMode === 'contain' ? 'contain' : 'fill', fitColor: /^#[0-9a-f]{6}$/i.test(b.fitColor || '') ? b.fitColor : '#ffffff' };
+        // Histoire guidée (27/12) : tout le contenu est gardé tel quel (voir src/player/13-histoire.js), sinon la publication la viderait.
+        else if (b.type === 'story') out = Object.assign({}, window.LayerPlayerCore.normalizeStoryBlock(b));
         else out = { id: b.id, type: b.type };
         // Champ commun à tous les types de bloc, sans exception (décision : réglages par bloc partout) —
         // ajouté une seule fois ici plutôt que dupliqué dans chacune des branches ci-dessus. Image de

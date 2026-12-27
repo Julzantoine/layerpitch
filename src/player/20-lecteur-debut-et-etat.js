@@ -1,7 +1,10 @@
 // opts.concurrent (6/10, Carte de niveau du Projet) : ce lecteur joue EN MÊME TEMPS que d'autres (fond d'ambiance, morceau qui entre pendant
 // que l'autre s'éteint) au lieu d'arrêter le morceau actif ; il expose alors wrapper.lpControl (voir 32-pause-reprise-lecture.js).
 function initTrackPlayer(track, wrapper, elementColors, opts) {
-  if (track.mode === HYBRID_MODE) return initHybridPlayer(track, wrapper, elementColors);
+  if (track.mode === HYBRID_MODE) return initHybridPlayer(track, wrapper, elementColors, opts);
+  // Identité de CE lecteur dans le registre « un seul morceau joue à la fois » : le morceau, sauf si le même morceau a un second
+  // lecteur sur la page (histoire guidée, 27/12) -- sans cela les deux joueraient l'un sur l'autre.
+  const playKey = (opts && opts.playKey) || track.id;
   const concurrent = !!(opts && opts.concurrent);
   // Section d'un séquentiel hybride (31/10) : le chef d'orchestre impose l'instant de départ (chainStartAt) et peut demander de finir à
   // la fin de la boucle en cours (chainFinishRequested) ; onFinalBoundary reçoit alors l'instant où la section suivante doit démarrer.

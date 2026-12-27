@@ -88,6 +88,7 @@ function reelRenderBlocks(container, blocks, ctx) {
       case 'contact': renderContactBlockItem(container, profile, ctx.onContactSubmit); break;
       case 'links': renderLinksBlockItem(container, block); break;
       case 'audio': renderAudioBlockItem(container, block); break;
+      case 'story': renderStoryBlockItem(container, block, ctx); break;
       case 'tracks': {
         // Un AdReel n'a qu'une liste de morceaux (ctx.trackIds) ; un bloc de vitrine porte la sienne (block.trackIds).
         const orderedTracks = (block.trackIds || ctx.trackIds || []).map(id => ctx.libraryById[id]).filter(Boolean)

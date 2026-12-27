@@ -23,8 +23,8 @@
     activeStingerSources = [];
     stopSfxLoops(0.05); // un autre morceau démarre : les boucles d'événement de celui-ci se taisent aussi
   }
-  trackCollapsers[track.id] = () => { setDetailsExpanded(details, false); updateStingerAvailability(); };
-  trackStingerKillers[track.id] = killStingers;
+  trackCollapsers[playKey] = () => { setDetailsExpanded(details, false); updateStingerAvailability(); };
+  trackStingerKillers[playKey] = killStingers;
 
   function updateProgressAt(elapsed) {
     if (!wrap) return;

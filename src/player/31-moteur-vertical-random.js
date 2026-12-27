@@ -313,7 +313,7 @@
       setStoppedUI();
       if (goToEndBtn) { goToEndBtn.disabled = true; goToEndBtn.textContent = t('goToEndBtn'); }
       if (goToNextSectionBtn) goToNextSectionBtn.disabled = true;
-      if (activeTrackId === track.id) activeTrackId = null;
+      if (activeTrackId === playKey) activeTrackId = null;
   }
   function stopVerticalRandom() {
     vrFree = null;
