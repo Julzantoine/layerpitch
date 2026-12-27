@@ -48,9 +48,10 @@ const adReels = [{
   testimonials: [{ quote: 'Super', author: 'A' }],
   blocks: [{ id: 'm1', type: 'bio', appearance: { align: 'center' } }, { id: 'm2', type: 'testimonials', elementAppearance: { quote: { color: '#111' } } }],
 }];
+let storyFlag = true;
 const ctx = {
   tr: (k, v) => k + (v ? ' ' + JSON.stringify(v) : ''), slug: s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
-  get currentUserIsAdmin() { return admin; }, flagOpen: () => linkOpen, currentLang: () => 'fr', NEW_BG_IMAGE_OPACITY: 0.15,
+  get currentUserIsAdmin() { return admin; }, flagOpen: k => (k === 'adreel_story' ? storyFlag : linkOpen), currentLang: () => 'fr', NEW_BG_IMAGE_OPACITY: 0.15,
   DEFAULT_THEME: { bgColor: '#f5f6f8' }, adReels, collapsedBlockIds: new Set(), genId: (() => { let n = 0; return () => 'id' + (++n); })(),
   hasUnsavedEdits: false, trackBackstageEvent: () => {}, recipeFileKey: engine.recipeFileKey, checkAdreelRecipe: engine.checkAdreelRecipe,
   switchAdReel: id => { calls.switched.push(id); }, onNewThemeBgImage: f => calls.newBg.push(f.name),

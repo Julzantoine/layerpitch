@@ -12,9 +12,9 @@ function assistantMainBlock(type) {
   return (main && main.blocks.find(b => b.type === type)) || null;
 }
 
-// Mode histoire : réservé comme le bouton « + Histoire guidée » (admin), et seulement si cette version de la page le connaît.
+// Mode histoire : même feu vert que le bouton « + Histoire guidée », et seulement si cette version de la page le connaît.
 function assistantStoryOpen() {
-  return currentUserIsAdmin && !!(window.LayerPlayerCore && window.LayerPlayerCore.normalizeStoryBlock);
+  return (currentUserIsAdmin || flagOpen('adreel_story')) && !!(window.LayerPlayerCore && window.LayerPlayerCore.normalizeStoryBlock);
 }
 // Étapes dictées -> format du bloc : un numéro (à partir de 1) devient la couche/boucle ou l'emplacement du morceau ; hors du morceau : ignoré.
 function assistantStorySteps(steps, track) {
