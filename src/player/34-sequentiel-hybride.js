@@ -407,6 +407,7 @@ function initHybridPlayer(track, wrapper, elementColors) {
     canRefreshPool: () => false, refreshPool: () => false,
     layerCount: () => 0, layerKind: () => 'layers', layerLabels: () => null, layerAuto: () => 0, intensityLevel: () => 0, setIntensity() {},
     sequenceCount: () => 0, sequenceLabels: () => null, sequenceCurrent: () => -1, sequenceReachable: () => [], sequencePending: () => -1, goToSequence: () => false,
+    eventList: () => [], isEventActive: () => false, setEvent: () => false, sfxList: () => [], playSfx: () => false,
   };
   // Relecture client (23/11) : la section entendue et l'état de son lecteur sont notés ; la remise en place se limite à relancer le
   // morceau depuis le début (le chef d'orchestre ne sait pas encore démarrer au milieu d'une section).

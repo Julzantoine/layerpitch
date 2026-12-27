@@ -18,6 +18,7 @@ Les fichiers sont des **tranches du même script**, collées dans l'ordre de leu
 | 10-aides-rendu-hors-ligne.js | aides pour le rendu hors-ligne (outil vidéo) |
 | 11-regles-entre-triggers.js | règles entre triggers |
 | 12-curseurs-de-parametre.js | curseurs de paramètre (RTPC) |
+| 13-histoire.js | histoire guidée : format du bloc et application d'une étape |
 | **20 à 33 : le lecteur d'un morceau** (`initTrackPlayer`, une seule fonction ouverte dans `20-` et fermée dans `33-`) | |
 | 20-lecteur-debut-et-etat.js | début de la fonction, état du morceau, vitesse (pitch) |
 | 21-triggers-d-effets.js | triggers d'effets : état, boutons, fusion des effets |

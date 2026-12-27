@@ -3248,6 +3248,46 @@ function disconnectLeakyFxNodes(fxChain) {
 function fxChainHasLeakyNode(fxChain) {
   return !!(fxChain && (fxChain.nodes.bitcrush || fxChain.nodes.pitchShift));
 }
+// ---- Histoire guidée (27/12) : format du bloc d'AdReel et application d'une étape au lecteur ----
+// Bloc rangé dans ad_reels.blocks, sans migration :
+//   { type:'story', id, trackId, endText, steps:[{ text, button, clicks, actions:[...] }] }
+// Actions : { type:'level', index } (couche ou boucle) | { type:'event', eventId, on } | { type:'sfx', sfxId }
+//           | { type:'sequence', index } (emplacement d'un morceau séquentiel).
+// Fonctions PURES, ou pilotant le lecteur par wrapper.lpControl seulement.
+const STORY_MAX_STEPS = 40, STORY_MAX_ACTIONS = 8, STORY_MAX_CLICKS = 10;
+function normalizeStoryAction(a) {
+  if (!a) return null;
+  const index = Math.max(0, Math.round(+a.index) || 0);
+  if (a.type === 'level' || a.type === 'sequence') return { type: a.type, index };
+  if (a.type === 'event' && a.eventId) return { type: 'event', eventId: String(a.eventId), on: a.on !== false };
+  if (a.type === 'sfx' && a.sfxId) return { type: 'sfx', sfxId: String(a.sfxId) };
+  return null;
+}
+function normalizeStoryBlock(block) {
+  const b = block || {};
+  const str = (v, max) => String(v == null ? '' : v).slice(0, max);
+  return Object.assign({}, b, {
+    type: 'story',
+    trackId: b.trackId ? String(b.trackId) : null,
+    endText: str(b.endText, 300),
+    steps: (Array.isArray(b.steps) ? b.steps : []).filter(Boolean).slice(0, STORY_MAX_STEPS).map(s => ({
+      text: str(s.text, 300),
+      button: str(s.button, 60),
+      clicks: Math.min(STORY_MAX_CLICKS, Math.max(1, Math.round(+s.clicks) || 1)),
+      actions: (Array.isArray(s.actions) ? s.actions : []).map(normalizeStoryAction).filter(Boolean).slice(0, STORY_MAX_ACTIONS)
+    }))
+  });
+}
+// Une action sur un élément disparu du morceau (événement ou bruitage supprimé depuis) est ignorée.
+function runStoryStep(step, control) {
+  if (!control) return;
+  ((step && step.actions) || []).forEach(a => {
+    if (a.type === 'level') control.setIntensity(a.index);
+    else if (a.type === 'event') control.setEvent(a.eventId, a.on !== false);
+    else if (a.type === 'sfx') control.playSfx(a.sfxId);
+    else if (a.type === 'sequence') control.goToSequence(a.index);
+  });
+}
 // opts.concurrent (6/10, Carte de niveau du Projet) : ce lecteur joue EN MÊME TEMPS que d'autres (fond d'ambiance, morceau qui entre pendant
 // que l'autre s'éteint) au lieu d'arrêter le morceau actif ; il expose alors wrapper.lpControl (voir 32-pause-reprise-lecture.js).
 function initTrackPlayer(track, wrapper, elementColors, opts) {
@@ -7610,6 +7650,19 @@ function initTrackPlayer(track, wrapper, elementColors, opts) {
         handleSeqBranchChoice(target.id, cur);
         return true;
       },
+      // Histoire guidée (27/12) : les événements et les Sfx du morceau, déclenchés par programme. Les étapes internes d'un événement
+      // ne sont pas listées. setEvent passe par les mêmes règles que le bouton, sans la condition « Nécessite » (choix du compositeur).
+      // playSfx = appui sur le bouton du Sfx (tirage, spatialisation, coupures d'événement compris) ; faux tant que le morceau ne joue pas.
+      eventList: () => [...fxTriggerDefs.values()].filter(d => !d.stepOf).map((d, i) => ({ id: d.id, label: d.label || t('fxTriggerFallbackLabel', { n: i + 1 }), kind: triggerRowKind(d) })),
+      isEventActive: id => fxRules.isActive(id),
+      setEvent: (id, on) => setFxTrigger(id, on !== false, null, 'composer'),
+      sfxList: () => stingerBtns.map(b => ({ id: b.dataset.sfxId, label: b.textContent.trim() })),
+      playSfx(id) {
+        const btn = stingerBtns.find(b => b.dataset.sfxId === id);
+        if (!btn || btn.disabled) return false;
+        btn.click();
+        return true;
+      },
       nextBoundary(grid) {
         if (!playing) return null;
         const tt = trackTempo(track);
@@ -8823,6 +8876,7 @@ function initHybridPlayer(track, wrapper, elementColors) {
     canRefreshPool: () => false, refreshPool: () => false,
     layerCount: () => 0, layerKind: () => 'layers', layerLabels: () => null, layerAuto: () => 0, intensityLevel: () => 0, setIntensity() {},
     sequenceCount: () => 0, sequenceLabels: () => null, sequenceCurrent: () => -1, sequenceReachable: () => [], sequencePending: () => -1, goToSequence: () => false,
+    eventList: () => [], isEventActive: () => false, setEvent: () => false, sfxList: () => [], playSfx: () => false,
   };
   // Relecture client (23/11) : la section entendue et l'état de son lecteur sont notés ; la remise en place se limite à relancer le
   // morceau depuis le début (le chef d'orchestre ne sait pas encore démarrer au milieu d'une section).
@@ -9310,6 +9364,8 @@ window.LayerPlayerCore = {
   liveFxLatencySec: () => fxSpLatencySec(ctx),
   CAPTURE_RAMPS: { intensity: INTENSITY_RAMP_SEC, voice: VOICE_RAMP_SEC, duckLevel: DUCK_LEVEL, duckAttack: DUCK_ATTACK_SEC, duckRelease: DUCK_RELEASE_SEC },
   createTriggerRuleEngine,
+  normalizeStoryBlock,
+  runStoryStep,
   expandTriggerSteps,
   triggerTargets,
   fxEffectChipsHtml,

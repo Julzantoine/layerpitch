@@ -553,6 +553,19 @@
         handleSeqBranchChoice(target.id, cur);
         return true;
       },
+      // Histoire guidée (27/12) : les événements et les Sfx du morceau, déclenchés par programme. Les étapes internes d'un événement
+      // ne sont pas listées. setEvent passe par les mêmes règles que le bouton, sans la condition « Nécessite » (choix du compositeur).
+      // playSfx = appui sur le bouton du Sfx (tirage, spatialisation, coupures d'événement compris) ; faux tant que le morceau ne joue pas.
+      eventList: () => [...fxTriggerDefs.values()].filter(d => !d.stepOf).map((d, i) => ({ id: d.id, label: d.label || t('fxTriggerFallbackLabel', { n: i + 1 }), kind: triggerRowKind(d) })),
+      isEventActive: id => fxRules.isActive(id),
+      setEvent: (id, on) => setFxTrigger(id, on !== false, null, 'composer'),
+      sfxList: () => stingerBtns.map(b => ({ id: b.dataset.sfxId, label: b.textContent.trim() })),
+      playSfx(id) {
+        const btn = stingerBtns.find(b => b.dataset.sfxId === id);
+        if (!btn || btn.disabled) return false;
+        btn.click();
+        return true;
+      },
       nextBoundary(grid) {
         if (!playing) return null;
         const tt = trackTempo(track);
