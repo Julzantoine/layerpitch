@@ -3,7 +3,7 @@
 //   layerpitch login <jeton>                 enregistre le jeton créé dans Mon compte → Connecter un assistant
 //   layerpitch import <dossier> [options]    dépose les .wav du dossier dans la zone d'attente de ton compte LayerPitch
 //     --adreel adreel.json                   AdReel à créer avec le morceau (blocs, images du dossier, texte du lien)
-//     --settings fiche.json                  réglages dictés par le compositeur (toutes les structures sauf statique, voir help)
+//     --settings fiche.json                  réglages dictés par le compositeur (voir help)
 //   layerpitch logout                        oublie le jeton
 //   layerpitch help [--lang fr|en]           le guide destiné à l'assistant IA (cli/guide.*.md)
 // Options d'import : --title "Nom"  --mode vertical|vertical-random|sequential|embranchement-vertical|static  --yes  --dry-run
@@ -185,8 +185,22 @@ function groupedRecap(mode, recipe, files) {
         + ' · pas deux fois de suite la même variante (noRepeat) : ' + (g.noRepeat === false ? 'non' : 'oui' + (g.noRepeat === undefined ? ' (habituel)' : '')) + (g.bpm ? ' · ' + g.bpm + ' BPM' : '')
         : ' · silence possible (silent) : ' + (g.silent ? 'oui' : 'non' + (g.silent === undefined ? ' (habituel)' : '')))),
     '  outro : ' + (solo('outro') ? clean(solo('outro')) : 'aucune'),
+    ...(seq ? [] : ['  couches libres (freeLayers) : ' + (r.freeLayers ? 'oui' : 'non' + (r.freeLayers === undefined ? ' (habituel)' : ''))]),
     '  tempo (bpm) : ' + (r.bpm || 'habituel, ou lu dans les noms') + ' · temps par mesure (beatsPerBar) : ' + (r.beatsPerBar || '4 (habituel)')
       + (seq ? '' : ' · boucle : ' + (r.loopEndBar ? 'mesures ' + ((r.introBars || 0) + 1) + ' à ' + r.loopEndBar : 'habituelle')),
+    '  volume harmonisé (normalizeVolume) : ' + (r.normalizeVolume ? 'oui' : 'non' + (r.normalizeVolume === undefined ? ' (habituel)' : '')),
+    '  description : ' + (r.description ? clean(r.description) : 'aucune (habituel)') + ' · mots-clés (tags) : ' + (r.tags ? clean(r.tags.join(', ')) : 'aucun (habituel)') + ' · note : ' + (r.note ? clean(r.note) : 'aucune (habituel)')].join('\n');
+}
+
+function staticRecap(recipe, files) {
+  const r = recipe || {};
+  const loop = r.loop === undefined ? 'non (habituel)' : r.loop ? 'oui' : 'non';
+  const quantized = r.loopEngine === 'quantized' || (!r.loopEngine && !!r.loopEndBar);
+  return ['Fiche du morceau (statique)',
+    '  fichier : ' + clean(files[0].name),
+    '  en boucle (loop) : ' + loop + (r.loop ? ' · mode (loopEngine) : ' + (quantized ? 'quantifié' : 'simple' + (r.loopEngine ? '' : ' (habituel)')) : ''),
+    ...(quantized ? ['  boucle : ' + (r.loopEndBar ? 'mesures ' + ((r.introBars || 0) + 1) + ' à ' + r.loopEndBar : 'jusqu\'à la fin du fichier') + ' · nombre de tours (loopCount) : ' + (r.loopCount || 'infini (habituel)')] : []),
+    '  tempo (bpm) : ' + (r.bpm || 'habituel, ou lu dans le nom') + ' · temps par mesure (beatsPerBar) : ' + (r.beatsPerBar || '4 (habituel)'),
     '  volume harmonisé (normalizeVolume) : ' + (r.normalizeVolume ? 'oui' : 'non' + (r.normalizeVolume === undefined ? ' (habituel)' : '')),
     '  description : ' + (r.description ? clean(r.description) : 'aucune (habituel)') + ' · mots-clés (tags) : ' + (r.tags ? clean(r.tags.join(', ')) : 'aucun (habituel)') + ' · note : ' + (r.note ? clean(r.note) : 'aucune (habituel)')].join('\n');
 }
@@ -292,7 +306,7 @@ async function cmdImport(args) {
   skipped.forEach(([n, why]) => console.log('  ✗ ' + clean(n) + ' — ' + why));
   console.log(`Structure proposée : ${MODE_LABEL[guess.mode]} (${guess.why === 'chosen' ? 'choisie par toi' : WHY[guess.why] || guess.why})`);
   if (toConfirm) console.log('  → ce n\'est qu\'une suggestion : demande au compositeur, puis envoie avec --mode ' + MODES.join('|') + '.');
-  if (engine.RECIPE_MODES.includes(guess.mode)) console.log('\n' + (guess.mode === 'vertical' ? verticalRecap(recipe, files) : guess.mode === 'embranchement-vertical' ? embranchementRecap(recipe, files) : groupedRecap(guess.mode, recipe, files)));
+  if (engine.RECIPE_MODES.includes(guess.mode)) console.log('\n' + (guess.mode === 'vertical' ? verticalRecap(recipe, files) : guess.mode === 'embranchement-vertical' ? embranchementRecap(recipe, files) : guess.mode === 'static' ? staticRecap(recipe, files) : groupedRecap(guess.mode, recipe, files)));
   if (adreel) console.log('\n' + adreelRecap(adreel, (args.title || folderName).slice(0, 120)));
   if (args.dryRun) { console.log('\n(essai à blanc : rien n\'a été envoyé)'); return; }
   const token = readToken();

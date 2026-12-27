@@ -7941,6 +7941,8 @@ function recipeSummaryHtml(recipe) {
     if (det) bits.push(tr('importRecipeDetours', { n: det }));
     if (ret) bits.push(tr('importRecipeReturns', { n: ret }));
   }
+  if (recipe.loop !== undefined) bits.push(tr(recipe.loop ? 'importRecipeLooped' : 'importRecipeOnce'));
+  if (recipe.freeLayers) bits.push(tr('importRecipeFree'));
   if (recipe.slots) bits.push(tr('importRecipeSlots', { n: recipe.slots.length }));
   if (recipe.pools) bits.push(tr('importRecipePools', { n: recipe.pools.length }));
   if (recipe.intro) bits.push(tr('importRecipeHasIntro'));
@@ -7956,12 +7958,16 @@ function recipeSummaryHtml(recipe) {
 }
 // Vertical : une couche par fichier. Rien n'est supposé : chaque fichier est une couche, sauf ceux que le compositeur écarte.
 // Morceau statique : l'unique fichier devient la piste ; titre, tempo et mesures lus dans son nom comme au choix d'un fichier.
-function importFolderAsStatic(title, files) {
+function importFolderAsStatic(title, files, recipe) {
   const f = files[0];
   const track = newFolderImportTrack(title, 'static');
   const layer = { id: genId(), label: titleFromFilenameStrippingHints(f.name), remoteFile: null, pendingFile: f };
   track.layers.push(layer);
   applyStaticFileNameHints(track, f);
+  if (recipe) { // mêmes réglages de boucle que les couches additives ; « loop » est propre au statique
+    applyVerticalRecipe(track, [f], recipe);
+    if (recipe.loop !== undefined) track.loopable = recipe.loop;
+  }
   registerImportedTrack(track, 1);
   probeImportedDurations(track, [[layer, f]]);
 }
@@ -8197,6 +8203,9 @@ function applySequentialRecipe(track, slotFiles, recipe) {
 }
 function applyRandomRecipe(track, section, recipe) {
   applyRecipeCommon(track, recipe);
+  if (recipe.freeLayers) { // même réserve que la case à l'écran (réservée aux admins)
+    if (currentUserIsAdmin) section.freeLayers = true; else window.LayerPitchNotify.info(tr('importRecipeFreeClosed'));
+  }
   if (recipe.bpm) section.bpm = recipe.bpm;
   if (recipe.beatsPerBar) section.beatsPerBar = recipe.beatsPerBar;
   const bpb = section.beatsPerBar || 4;
@@ -8346,7 +8355,7 @@ function openFolderImportDialog(folder) {
     close();
     const title = (state.title || '').trim() || tr('defaultTrackTitle');
     if (state.mode === 'static-batch') importFilesAsStaticTracks(files);
-    else if (state.mode === 'static') importFolderAsStatic(title, files);
+    else if (state.mode === 'static') importFolderAsStatic(title, files, state.mode === folder.presetMode ? folder.recipe : null);
     else if (state.mode === 'vertical-random') importFolderAsVerticalRandom(title, files, state.mode === folder.presetMode ? folder.recipe : null);
     else if (state.mode === 'sequential') importFolderAsSequential(title, files, state.mode === folder.presetMode ? folder.recipe : null);
     else if (state.mode === 'embranchement-vertical') importFolderAsEmbranchement(title, files, state.mode === folder.presetMode ? folder.recipe : null);

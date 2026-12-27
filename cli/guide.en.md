@@ -91,7 +91,7 @@ Files sorted into **groups**, with an optional intro and outro. **Every file is 
 - **Sequential**: `slots` = the steps, in order; each has `name`, `files` (its variants) and optionally `bpm`, `cut` (`fade`, `hard`), `noRepeat` (never the same variant twice in a row).
 - **Random** (`vertical-random`): `pools` = groups played together, one variant drawn from each; `name`, `files`, `silent` (the group may stay quiet). `introBars` and `loopEndBar` set the loop.
 
-Common keys: `intro`, `outro`, `bpm`, `beatsPerBar`, `normalizeVolume`, `description`, `tags`, `note`. Free (rubato) layers are set in the Backstage.
+Common keys: `intro`, `outro`, `bpm`, `beatsPerBar`, `normalizeVolume`, `description`, `tags`, `note`. Random only: `freeLayers` set to `true` for free layers (no shared tempo, rubato); then no `bpm` and no bars.
 
 ```json
 {"bpm": 100, "intro": "intro.wav", "outro": "end.wav", "slots": [
@@ -99,6 +99,10 @@ Common keys: `intro`, `outro`, `bpm`, `beatsPerBar`, `normalizeVolume`, `descrip
   {"name": "Chorus", "files": ["chorus.wav"], "cut": "hard"}
 ]}
 ```
+
+### Settings for a static track
+
+A single file. Keys: `loop` (`true` to loop it), then, if looping: `loopEngine`, `introBars`, `loopEndBar`, `loopCount` (same meaning as above), plus `bpm`, `beatsPerBar`, `normalizeVolume`, `description`, `tags`, `note`.
 
 ### Settings for a branching track
 

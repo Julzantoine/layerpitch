@@ -19,7 +19,7 @@ const refused = (raw, mode, names) => {
   const r = engine.checkRecipe(mode || 'vertical', raw, names || files);
   assert.ok(r.errors.length && r.recipe === null, 'devait être refusé : ' + JSON.stringify(raw));
 };
-refused(null); refused([]); refused({ bpm: 120 }, 'static');
+refused(null); refused([]); refused({ bpm: 120 }, 'autre');
 refused({ reverb: 'hall' }); refused({ layers: [{ file: 'calme.wav' }] }); refused({ layers: [{ file: '../x.wav' }] });
 refused({ layers: [{ file: 'calme.wav' }, { file: 'calme.wav' }, { file: 'combat.wav' }] });
 refused({ control: 'knob' }); refused({ control: 'slider' }, 'vertical', ['seul.wav']);
@@ -38,7 +38,7 @@ const fns = src.slice(src.indexOf('function applyVerticalRecipe'), src.indexOf('
 let open = true; const notes = []; let n = 0;
 const ctx = {
   recipeFileKey: engine.recipeFileKey, fxOpen: () => open, genId: () => 'id' + (++n), tr: k => k, escapeHtml: s => String(s).replace(/</g, '&lt;'),
-  window: { LayerPitchNotify: { error: m => notes.push(m) } },
+  window: { LayerPitchNotify: { error: m => notes.push(m), info: m => notes.push(m) } },
 };
 vm.createContext(ctx); vm.runInContext(fns, ctx);
 const track = () => ({ layers: files.map(f => ({ label: f })), loopable: false, normalizeVolume: false, description: '' });
@@ -119,6 +119,23 @@ assert.deepStrictEqual([sec.bpm, sec.loopInBeat, sec.loopOutBeat], [80, 8, 40]);
 for (const lang of ['fr', 'en']) {
   const guide = fs.readFileSync(path.join(__dirname, 'cli/guide.' + lang + '.md'), 'utf8');
   ['slots', 'pools', 'intro', 'outro', 'noRepeat', 'silent', 'files'].forEach(k => assert.ok(guide.includes('`' + k + '`'), lang + ' : ' + k));
+}
+
+// Statique et couches libres.
+const one = ['theme.wav'];
+const st1 = engine.checkRecipe('static', { loop: true, loopEngine: 'quantized', bpm: 90, loopEndBar: 8, loopCount: 2 }, one);
+assert.deepStrictEqual(st1.errors, []);
+refused({ loopEngine: 'simple' }, 'static', one); refused({ loop: false, loopCount: 2 }, 'static', one); refused({ loop: 'yes' }, 'static', one); refused({ layers: [] }, 'static', one);
+assert.deepStrictEqual(engine.checkRecipe('static', { loop: true }, one).errors, []);
+const free = { freeLayers: true, pools: [{ name: 'A', files: gf }] };
+assert.deepStrictEqual(engine.checkRecipe('vertical-random', free, gf).errors, []);
+refused(Object.assign({ bpm: 90 }, free), 'vertical-random', gf); refused(Object.assign({}, free, { slots: [] }), 'vertical-random', gf);
+ctx.currentUserIsAdmin = true; const s1 = {}; ctx.applyRandomRecipe({}, s1, { freeLayers: true }); assert.strictEqual(s1.freeLayers, true);
+ctx.currentUserIsAdmin = false; const s2 = {}; ctx.applyRandomRecipe({}, s2, { freeLayers: true }); assert.ok(!s2.freeLayers && notes.length);
+ctx.window.LayerPitchNotify.info = m => notes.push(m);
+for (const lang of ['fr', 'en']) {
+  const guide = fs.readFileSync(path.join(__dirname, 'cli/guide.' + lang + '.md'), 'utf8');
+  ['loop', 'freeLayers'].forEach(k => assert.ok(guide.includes('`' + k + '`'), lang + ' : ' + k));
 }
 
 // Les clés du moteur sont toutes décrites dans les deux guides.

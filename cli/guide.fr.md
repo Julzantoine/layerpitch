@@ -44,7 +44,7 @@ N'utilise jamais `static` avec plusieurs fichiers.
 
 Les structures hybrides (plusieurs structures dans un même morceau) et les bifurcations d'un séquentiel ne s'importent pas : le compositeur les monte ensuite dans le Backstage.
 
-## La fiche de réglages (toutes les structures sauf statique)
+## La fiche de réglages
 
 Le compositeur peut dicter les réglages en parlant : « trois couches d'intensité, avec un curseur, à 120 bpm ». Tu les écris dans un petit fichier JSON, **hors du dossier audio**, et tu ajoutes `--settings fiche.json` à l'essai à blanc puis à l'envoi (avec `--mode vertical`).
 
@@ -114,7 +114,7 @@ Des fichiers rangés par **groupes**, avec au besoin une intro et une outro. Cha
 - **Séquentiel** (`sequential`) : `slots` = les étapes, dans l'ordre ; chaque étape a `name`, `files` (ses variantes) et au besoin `bpm`, `cut` (`fade` ou `hard`), `noRepeat` (ne pas rejouer deux fois de suite la même variante).
 - **Tirage au sort** (`vertical-random`) : `pools` = les groupes joués ensemble, dans lesquels une variante est tirée ; `name`, `files`, `silent` (le groupe peut se taire). `introBars` et `loopEndBar` règlent la boucle.
 
-Clés communes : `intro`, `outro`, `bpm`, `beatsPerBar`, `normalizeVolume`, `description`, `tags`, `note`. Les couches libres (rubato) se règlent dans le Backstage.
+Clés communes : `intro`, `outro`, `bpm`, `beatsPerBar`, `normalizeVolume`, `description`, `tags`, `note`. Tirage au sort seulement : `freeLayers` à `true` pour des couches libres (musique sans tempo commun, rubato) ; alors ni `bpm` ni mesures.
 
 ```json
 {"bpm": 100, "intro": "intro.wav", "outro": "fin.wav", "slots": [
@@ -122,6 +122,10 @@ Clés communes : `intro`, `outro`, `bpm`, `beatsPerBar`, `normalizeVolume`, `des
   {"name": "Refrain", "files": ["refrain.wav"], "cut": "hard"}
 ]}
 ```
+
+### Fiche d'un morceau statique
+
+Un seul fichier. Clés : `loop` (`true` pour le faire boucler), puis, si `loop` : `loopEngine`, `introBars`, `loopEndBar`, `loopCount` (mêmes sens que plus haut), et `bpm`, `beatsPerBar`, `normalizeVolume`, `description`, `tags`, `note`.
 
 ## Proposer un AdReel avec le morceau (fiche d'AdReel)
 

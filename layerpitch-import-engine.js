@@ -223,12 +223,13 @@ const folderImportByName = (a, b) => a.name.localeCompare(b.name, undefined, { n
 // UNE seule définition, contrôlée deux fois : par le programme local avant l'envoi, puis par le Backstage avant d'appliquer (le plan
 // reçu est une donnée non fiable). Une clé inconnue est refusée : l'assistant ne doit pas promettre ce que LayerPitch ne sait pas faire.
 // Branchement mode par mode ; aujourd'hui : couches additives (vertical).
-const RECIPE_MODES = ['vertical', 'embranchement-vertical', 'sequential', 'vertical-random'];
+const RECIPE_MODES = ['vertical', 'embranchement-vertical', 'sequential', 'vertical-random', 'static'];
 const RECIPE_KEYS = {
   vertical: ['layers', 'control', 'sliderLabel', 'sliderPoints', 'sliderStart', 'loopEngine', 'bpm', 'beatsPerBar', 'introBars', 'loopEndBar', 'loopCount', 'normalizeVolume', 'description', 'tags', 'note'],
   'embranchement-vertical': ['loops', 'bpm', 'beatsPerBar', 'normalizeVolume', 'description', 'tags', 'note'],
+  static: ['loop', 'loopEngine', 'bpm', 'beatsPerBar', 'introBars', 'loopEndBar', 'loopCount', 'normalizeVolume', 'description', 'tags', 'note'],
   sequential: ['slots', 'intro', 'outro', 'bpm', 'beatsPerBar', 'normalizeVolume', 'description', 'tags', 'note'],
-  'vertical-random': ['pools', 'intro', 'outro', 'bpm', 'beatsPerBar', 'introBars', 'loopEndBar', 'normalizeVolume', 'description', 'tags', 'note'],
+  'vertical-random': ['pools', 'freeLayers', 'intro', 'outro', 'bpm', 'beatsPerBar', 'introBars', 'loopEndBar', 'normalizeVolume', 'description', 'tags', 'note'],
 };
 // Étapes d'un séquentiel et groupes d'un tirage au sort : des fichiers rangés ensemble, avec l'intro et l'outro à part.
 const RECIPE_GROUP_KEYS = { slots: ['name', 'files', 'bpm', 'cut', 'noRepeat'], pools: ['name', 'files', 'silent'] };
@@ -332,6 +333,12 @@ function checkRecipe(mode, raw, fileNames) {
     out.layers = layers;
   }
   if (mode === 'sequential' || mode === 'vertical-random') Object.assign(out, checkRecipeGroups(mode === 'sequential' ? 'slots' : 'pools', raw, names, errors));
+  if (has('loop')) take('loop', typeof raw.loop === 'boolean' ? raw.loop : null, 'true ou false');
+  if (mode === 'static' && raw.loop !== true && ['loopEngine', 'introBars', 'loopEndBar', 'loopCount'].some(has)) errors.push('loop : les réglages de boucle demandent « loop » : true');
+  if (has('freeLayers')) {
+    take('freeLayers', typeof raw.freeLayers === 'boolean' ? raw.freeLayers : null, 'true ou false');
+    if (raw.freeLayers === true && ['bpm', 'beatsPerBar', 'introBars', 'loopEndBar'].some(has)) errors.push('freeLayers : les couches libres n\'ont ni tempo ni mesures');
+  }
   if (has('loops')) out.loops = checkRecipeLoops(raw.loops, names, errors);
   if (has('control')) take('control', ['buttons', 'slider'].includes(raw.control) ? raw.control : null, '« buttons » ou « slider »');
   if (out.control === 'slider' && names.length < 2) errors.push('control : un curseur demande au moins deux couches');
@@ -352,8 +359,8 @@ function checkRecipe(mode, raw, fileNames) {
   // Un moteur « simple » reboucle tout le fichier : les réglages au tempo n'existent qu'en « quantized » (donner « loopEndBar » le suffit).
   const quantized = raw.loopEngine === 'quantized' || (!has('loopEngine') && has('loopEndBar'));
   if (raw.loopEngine === 'simple' && ['introBars', 'loopEndBar', 'loopCount'].some(has)) errors.push('loopEngine : « simple » reboucle le fichier entier, sans « introBars », « loopEndBar » ni « loopCount »');
-  else if (mode === 'vertical' && !quantized && (has('introBars') || has('loopCount'))) errors.push('introBars / loopCount : demandent « loopEngine » : « quantized »');
-  if (mode === 'vertical' && quantized && !has('bpm')) errors.push('loopEngine : le bouclage quantifié demande « bpm »');
+  else if ((mode === 'vertical' || mode === 'static') && !quantized && (has('introBars') || has('loopCount'))) errors.push('introBars / loopCount : demandent « loopEngine » : « quantized »');
+  if ((mode === 'vertical' || mode === 'static') && quantized && !has('bpm')) errors.push('loopEngine : le bouclage quantifié demande « bpm »');
   if (out.introBars && out.loopEndBar && out.introBars >= out.loopEndBar) errors.push('introBars : doit être plus petit que « loopEndBar »');
   if (has('normalizeVolume')) take('normalizeVolume', typeof raw.normalizeVolume === 'boolean' ? raw.normalizeVolume : null, 'true ou false');
   if (has('description')) take('description', text(raw.description, 1000), '1000 caractères au plus');
