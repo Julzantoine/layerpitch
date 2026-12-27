@@ -272,6 +272,9 @@ async function renderAdminOnlyPanels(session) {
   // Bloc « Carte interactive » (5/12) : admin seulement jusqu'au feu vert 'adreel_map'.
   const mapBlockBtn = document.getElementById('btnAddMapBlock');
   if (mapBlockBtn) mapBlockBtn.hidden = !flagOpen('adreel_map');
+  // Bloc « Histoire guidée » (27/12) : admin seulement jusqu'au feu vert (pas encore de ligne dans feature_flags : lot 4).
+  const storyBlockBtn = document.getElementById('btnAddStoryBlock');
+  if (storyBlockBtn) storyBlockBtn.hidden = !isAdmin;
   const folderImportHost = document.getElementById('libraryFolderImport');
   if (folderImportHost) folderImportHost.hidden = !flagOpen('bulk_drop'); // import d'un dossier -> morceau (11/10), même feu vert que les dépôts groupés
   if (typeof refreshPendingImports === 'function') refreshPendingImports(); // imports déposés par un assistant IA (feu vert assistant_import)
