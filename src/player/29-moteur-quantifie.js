@@ -84,7 +84,7 @@
       offsetAt = startTrackSec;
       updateProgressAt(offsetAt);
       setStoppedUI();
-      if (activeTrackId === track.id) activeTrackId = null;
+      if (activeTrackId === playKey) activeTrackId = null;
     };
   }
   // Séquentiel hybride : position dans le fichier de ce qu'on entend, et limite au-delà de laquelle on ne coupe plus (fin de boucle).

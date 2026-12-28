@@ -25,7 +25,7 @@ const withBlocks = blocks => Object.assign({}, full, { blocks });
 refused(null); refused([]); refused({}); refused(Object.assign({}, full, { name: '' })); refused(Object.assign({}, full, { couleur: 'rouge' }));
 refused(Object.assign({}, full, { copyFrom: 'autre' })); refused(Object.assign({}, full, { lang: 'de' }));
 refused(withBlocks([])); refused(withBlocks([{ type: 'text', content: 'x' }])); // pas de bloc morceaux
-refused(withBlocks([{ type: 'tracks' }, { type: 'tracks' }])); refused(withBlocks([{ type: 'tracks' }, { type: 'video' }]));
+refused(withBlocks([{ type: 'tracks' }, { type: 'tracks' }])); refused(withBlocks([{ type: 'tracks' }, { type: 'sfx' }]));
 refused(withBlocks([{ type: 'tracks' }, { type: 'text' }])); refused(withBlocks([{ type: 'tracks', extra: 1 }]));
 refused(withBlocks([{ type: 'tracks' }, { type: 'photo', file: 'absente.png' }])); refused(withBlocks([{ type: 'tracks' }, { type: 'photo', file: '../I.png' }]));
 refused(withBlocks([{ type: 'tracks' }, { type: 'photo', file: 'I.png', size: 15 }])); refused(withBlocks([{ type: 'tracks' }, { type: 'photo', file: 'I.png', size: 42 }]));
@@ -44,13 +44,14 @@ let confirmAnswer = true, admin = true, linkOpen = true;
 const el = { value: '', textContent: '' };
 const adReels = [{
   id: 'main', label: 'Principal',
-  profile: { bio: 'Ma bio', photo: 'moi.jpg', photoOriginalName: 'moi.jpg' },
+  profile: { title: 'Jules-Antoine', subtitle: 'Compositeur', bio: 'Ma bio', photo: 'moi.jpg', photoOriginalName: 'moi.jpg' },
   testimonials: [{ quote: 'Super', author: 'A' }],
   blocks: [{ id: 'm1', type: 'bio', appearance: { align: 'center' } }, { id: 'm2', type: 'testimonials', elementAppearance: { quote: { color: '#111' } } }],
 }];
+let storyFlag = true;
 const ctx = {
   tr: (k, v) => k + (v ? ' ' + JSON.stringify(v) : ''), slug: s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
-  get currentUserIsAdmin() { return admin; }, flagOpen: () => linkOpen, currentLang: () => 'fr', NEW_BG_IMAGE_OPACITY: 0.15,
+  get currentUserIsAdmin() { return admin; }, flagOpen: k => (k === 'adreel_story' ? storyFlag : linkOpen), currentLang: () => 'fr', NEW_BG_IMAGE_OPACITY: 0.15,
   DEFAULT_THEME: { bgColor: '#f5f6f8' }, adReels, collapsedBlockIds: new Set(), genId: (() => { let n = 0; return () => 'id' + (++n); })(),
   hasUnsavedEdits: false, trackBackstageEvent: () => {}, recipeFileKey: engine.recipeFileKey, checkAdreelRecipe: engine.checkAdreelRecipe,
   switchAdReel: id => { calls.switched.push(id); }, onNewThemeBgImage: f => calls.newBg.push(f.name),
@@ -67,21 +68,22 @@ const tracks = [{ id: 't1', title: 'Combat' }];
   assert.strictEqual(id, 'studio-z');
   const ar = adReels.find(a => a.id === 'studio-z');
   eq([ar.label, ar.lang, ar.allowIndexing, ar.trackIds], ['Studio Z', 'fr', false, ['t1']]);
-  eq(ar.blocks.map(b => b.type), ['text', 'photo', 'tracks', 'bio', 'testimonials', 'linkpreview']);
-  assert.strictEqual(ar.blocks[0].content, 'salut ça va? Voici une musique comme évoqué');
-  const photo = ar.blocks[1];
+  eq(ar.blocks.map(b => b.type), ['header', 'text', 'photo', 'tracks', 'bio', 'testimonials', 'linkpreview']);
+  assert.strictEqual(ar.blocks[1].content, 'salut ça va? Voici une musique comme évoqué');
+  const photo = ar.blocks[2];
   eq([photo.size, photo.align, photo.caption, photo.images[0].pendingFile.name, photo.images[0].file], [40, 'center', 'Pour vous', 'I.png', null]);
-  const lp = ar.blocks[5];
+  const lp = ar.blocks[6];
   eq([lp.title, lp.description, lp.pendingFile.name, lp.autoFit, lp.fitMode], ['For Jim_From Joe', '', 'I.png', true, 'fill']);
   eq([ar.profile.bio, ar.profile.photo], ['Ma bio', 'moi.jpg']); // copiés de l'AdReel principal
+  eq([ar.profile.title, ar.profile.subtitle], ['Jules-Antoine', 'Compositeur']); // en-tête rempli, comme sur ses AdReels
   eq(ar.testimonials, [{ quote: 'Super', author: 'A' }]);
   assert.notStrictEqual(ar.testimonials[0], adReels[0].testimonials[0]); // copie indépendante
-  eq(ar.blocks[3].appearance, { align: 'center' });
-  eq(ar.blocks[4].elementAppearance, { quote: { color: '#111' } });
+  eq(ar.blocks[4].appearance, { align: 'center' });
+  eq(ar.blocks[5].elementAppearance, { quote: { color: '#111' } });
   assert.strictEqual(ar.themeBgImagePendingFile.name, 'I.png');
   eq([ar.profile.theme.bgImageOriginalName, ar.profile.theme.bgImageOpacity], ['I.png', 0.1]);
   eq([calls.switched, calls.newBg, calls.theme, calls.tabs], [['studio-z'], ['I.png'], [['bgImageOpacity', 0.1]], ['content']]);
-  assert.ok(ctx.hasUnsavedEdits && [...ctx.collapsedBlockIds].length === 6); // brouillon : rien n'est publié tout seul
+  assert.ok(ctx.hasUnsavedEdits && [...ctx.collapsedBlockIds].length === 7); // brouillon : rien n'est publié tout seul
   assert.ok(/Studio Z/.test(calls.confirmMsg) && /For Jim_From Joe/.test(calls.confirmMsg) && /40 %/.test(calls.confirmMsg), 'le récapitulatif montre les blocs avant la création');
 
   // Refus du compositeur : rien n'est créé.
@@ -93,10 +95,32 @@ const tracks = [{ id: 't1', title: 'Combat' }];
   id = await ctx.offerAssistantAdreel(full, tracks, files());
   assert.strictEqual(id, 'studio-z-2'); assert.ok(/adreelAsstTaken/.test(calls.confirmMsg));
   // Pas admin : taille de l'image non appliquée (comme le curseur de l'écran), dit au compositeur. Aperçu du lien fermé : laissé de côté.
+  // Vidéo, packs, contact, réseaux : repris de l'AdReel principal, à la place dictée ; absent ou fermé : laissé de côté et dit.
+  adReels[0].blocks.push({ id: 'm3', type: 'video', videos: [{ title: 'Trailer', url: 'u', thumbnail: 't.png' }] }, { id: 'm4', type: 'packs', packIds: ['p1'] }, { id: 'm5', type: 'socials', socialIds: ['s1'] });
+  ctx.buildBlocksForNewAdReel = src2 => src2.blocks.map(b => Object.assign(JSON.parse(JSON.stringify(b)), { id: ctx.genId() }));
+  const extra = { name: 'Complet', copyFrom: 'main', blocks: ['tracks', 'video', 'packs', 'contact', 'socials'].map(type => ({ type })) };
+  id = await ctx.offerAssistantAdreel(extra, tracks, []);
+  const full2 = adReels.find(a => a.id === id);
+  eq(full2.blocks.map(b => b.type), ['header', 'tracks', 'video', 'packs', 'socials']); // pas de « contact » sur le principal
+  eq([full2.blocks[2].videos[0].title, full2.blocks[3].packIds], ['Trailer', ['p1']]);
+  assert.ok(full2.blocks[2].id !== 'm3' && /adreelAsstBlkMissing_contact/.test(calls.confirmMsg) && /adreelAsstBlkCopied_video/.test(calls.confirmMsg));
+  assert.ok(engine.checkAdreelRecipe({ name: 'X', blocks: [{ type: 'tracks' }, { type: 'video' }] }, []).errors.some(x => /copyFrom/.test(x)), 'sans copyFrom : refusé');
+
+  // Mode histoire : des étapes sur le morceau importé ; numéros -> couches, hors du morceau ignoré ; page qui ne le connaît pas : laissé de côté.
+  const story = { name: 'Scène', blocks: [{ type: 'tracks' }, { type: 'story', endText: 'Fin', steps: [{ text: 'Grotte', button: 'Avancer', level: 1 }, { text: 'Ennemi', level: 3 }] }] };
+  const layered = [{ id: 't9', title: 'Combat', layers: [{}, {}] }];
+  id = await ctx.offerAssistantAdreel(story, layered, []);
+  assert.ok(!adReels.find(a => a.id === id).blocks.some(b => b.type === 'story') && /adreelAsstNoStory/.test(calls.confirmMsg));
+  ctx.window.LayerPlayerCore = { normalizeStoryBlock: x => x };
+  id = await ctx.offerAssistantAdreel(Object.assign({}, story, { name: 'Scène 2' }), layered, []);
+  const sb2 = adReels.find(a => a.id === id).blocks.find(b => b.type === 'story');
+  eq([sb2.trackId, sb2.endText, sb2.steps[0].actions, sb2.steps[1].actions, sb2.steps[0].button, sb2.steps[1].clicks], ['t9', 'Fin', [{ type: 'level', index: 0 }], [], 'Avancer', 1]);
+  assert.ok(engine.checkAdreelRecipe({ name: 'X', blocks: [{ type: 'tracks' }, { type: 'story', steps: [{ level: 0 }] }] }, []).errors.length >= 2);
+
   admin = false; linkOpen = false; calls.info.length = 0;
   id = await ctx.offerAssistantAdreel(Object.assign({}, full, { name: 'Sans droits' }), tracks, files());
   const lim = adReels.find(a => a.id === id);
-  assert.strictEqual(lim.blocks[1].size, undefined);
+  assert.strictEqual(lim.blocks[2].size, undefined);
   assert.ok(!lim.blocks.some(b => b.type === 'linkpreview'));
   assert.ok(calls.info.some(m => /adreelAsstPhotoSize/.test(m)) && calls.info.some(m => /adreelAsstNoLinkFlag/.test(m)));
   // Fiche qui ne colle pas aux fichiers reçus : ignorée, dit, rien créé.

@@ -223,10 +223,87 @@ const folderImportByName = (a, b) => a.name.localeCompare(b.name, undefined, { n
 // UNE seule définition, contrôlée deux fois : par le programme local avant l'envoi, puis par le Backstage avant d'appliquer (le plan
 // reçu est une donnée non fiable). Une clé inconnue est refusée : l'assistant ne doit pas promettre ce que LayerPitch ne sait pas faire.
 // Branchement mode par mode ; aujourd'hui : couches additives (vertical).
-const RECIPE_MODES = ['vertical'];
+const RECIPE_MODES = ['vertical', 'embranchement-vertical', 'sequential', 'vertical-random', 'static'];
 const RECIPE_KEYS = {
   vertical: ['layers', 'control', 'sliderLabel', 'sliderPoints', 'sliderStart', 'loopEngine', 'bpm', 'beatsPerBar', 'introBars', 'loopEndBar', 'loopCount', 'normalizeVolume', 'description', 'tags', 'note'],
+  'embranchement-vertical': ['loops', 'bpm', 'beatsPerBar', 'normalizeVolume', 'description', 'tags', 'note'],
+  static: ['loop', 'loopEngine', 'bpm', 'beatsPerBar', 'introBars', 'loopEndBar', 'loopCount', 'normalizeVolume', 'description', 'tags', 'note'],
+  sequential: ['slots', 'intro', 'outro', 'bpm', 'beatsPerBar', 'normalizeVolume', 'description', 'tags', 'note'],
+  'vertical-random': ['pools', 'freeLayers', 'intro', 'outro', 'bpm', 'beatsPerBar', 'introBars', 'loopEndBar', 'normalizeVolume', 'description', 'tags', 'note'],
 };
+// Étapes d'un séquentiel et groupes d'un tirage au sort : des fichiers rangés ensemble, avec l'intro et l'outro à part.
+const RECIPE_GROUP_KEYS = { slots: ['name', 'files', 'bpm', 'cut', 'noRepeat'], pools: ['name', 'files', 'silent'] };
+function checkRecipeGroups(key, raw, names, errors) {
+  const list = Array.isArray(raw[key]) ? raw[key] : [];
+  const seen = new Set(), out = {}, groups = [], used = new Set();
+  const fail = m => errors.push(key + ' : ' + m);
+  const cite = (v, where) => {
+    const f = typeof v === 'string' ? recipeFileKey(v) : '';
+    if (!names.includes(f)) { errors.push(where + ' : fichier inconnu « ' + f.slice(0, 80) + ' »'); return null; }
+    if (seen.has(f)) { errors.push(where + ' : fichier cité deux fois « ' + f.slice(0, 80) + ' »'); return null; }
+    seen.add(f); return f;
+  };
+  ['intro', 'outro'].forEach(k => { if (raw[k] !== undefined && raw[k] !== null) { const f = cite(raw[k], k); if (f) out[k] = f; } });
+  if (!list.length) fail('au moins un groupe de fichiers');
+  list.forEach(g => {
+    if (!g || typeof g !== 'object') { fail('chaque groupe est un objet'); return; }
+    Object.keys(g).forEach(k => { if (!RECIPE_GROUP_KEYS[key].includes(k)) fail('réglage inconnu « ' + String(k).slice(0, 40) + ' »'); });
+    const name = typeof g.name === 'string' && g.name.trim() && g.name.length <= 80 ? g.name.trim() : null;
+    if (!name) { fail('chaque groupe a un « name » (80 caractères au plus)'); return; }
+    if (used.has(name.toLowerCase())) fail('deux groupes portent le nom « ' + name.slice(0, 40) + ' »');
+    used.add(name.toLowerCase());
+    const files = (Array.isArray(g.files) ? g.files : []).map(f => cite(f, key)).filter(Boolean);
+    if (!files.length) fail('le groupe « ' + name.slice(0, 40) + ' » n\'a aucun fichier');
+    const o = { name, files };
+    if (g.bpm !== undefined) { if (typeof g.bpm === 'number' && g.bpm >= 20 && g.bpm <= 400) o.bpm = g.bpm; else fail('« bpm » : un nombre de 20 à 400'); }
+    if (g.cut !== undefined) { if (['fade', 'hard'].includes(g.cut)) o.cut = g.cut; else fail('« cut » : « fade » ou « hard »'); }
+    ['noRepeat', 'silent'].forEach(k => { if (g[k] !== undefined) { if (typeof g[k] === 'boolean') o[k] = g[k]; else fail('« ' + k + ' » : true ou false'); } });
+    groups.push(o);
+  });
+  if (seen.size !== names.length) fail('cite chaque fichier une fois, dans un groupe, « intro » ou « outro »');
+  out[key] = groups;
+  return out;
+}
+// Réglages d'une boucle d'embranchement : les mêmes que ceux de la fenêtre du morceau, avec les mêmes conditions.
+const RECIPE_LOOP_KEYS = ['file', 'name', 'transition', 'initial', 'bars', 'switch', 'cut', 'detour', 'detourMode', 'autoReturn'];
+function checkRecipeLoops(raw, names, errors) {
+  const list = Array.isArray(raw) ? raw : [];
+  const seen = new Set(), loops = [];
+  const fail = m => errors.push('loops : ' + m);
+  const cite = f => {
+    if (!names.includes(f)) { fail('fichier inconnu « ' + f.slice(0, 80) + ' »'); return false; }
+    if (seen.has(f)) { fail('fichier cité deux fois « ' + f.slice(0, 80) + ' »'); return false; }
+    seen.add(f); return true;
+  };
+  list.forEach(l => {
+    if (!l || typeof l !== 'object') { fail('chaque boucle est un objet'); return; }
+    Object.keys(l).forEach(k => { if (!RECIPE_LOOP_KEYS.includes(k)) fail('réglage inconnu « ' + String(k).slice(0, 40) + ' »'); });
+    const file = typeof l.file === 'string' ? recipeFileKey(l.file) : '';
+    if (!cite(file)) return;
+    const o = { file };
+    if (l.name !== undefined) { if (typeof l.name === 'string' && l.name.trim() && l.name.length <= 80) o.name = l.name.trim(); else fail('nom de boucle vide ou trop long'); }
+    if (l.transition !== undefined && l.transition !== null) { const t = typeof l.transition === 'string' ? recipeFileKey(l.transition) : ''; if (cite(t)) o.transition = t; }
+    if (l.initial !== undefined) { if (typeof l.initial === 'boolean') { if (l.initial) o.initial = true; } else fail('« initial » : true ou false'); }
+    if (l.bars !== undefined) { if (Number.isInteger(l.bars) && l.bars >= 1 && l.bars <= 999) o.bars = l.bars; else fail('« bars » : un nombre de mesures (1 à 999)'); }
+    if (l.switch !== undefined) { if (['immediate', 'beat', 'bar'].includes(l.switch)) o.switch = l.switch; else fail('« switch » : « immediate », « beat » ou « bar »'); }
+    if (l.cut !== undefined) { if (['fade', 'hard'].includes(l.cut)) o.cut = l.cut; else fail('« cut » : « fade » ou « hard »'); }
+    if (l.detour !== undefined) { if (typeof l.detour === 'boolean') o.detour = l.detour; else fail('« detour » : true ou false'); }
+    if (l.detourMode !== undefined) { if (['once', 'loop'].includes(l.detourMode) && l.detour === true) o.detourMode = l.detourMode; else fail('« detourMode » : « once » ou « loop », seulement avec « detour » : true'); }
+    if (l.autoReturn !== undefined) {
+      const a = l.autoReturn, ok = a && typeof a === 'object' && Number.isInteger(a.after) && a.after >= 1 && a.after <= 999 && ['beats', 'bars', 'seconds'].includes(a.unit);
+      if (!ok) fail('« autoReturn » : { "after": 4, "unit": "bars" } (beats, bars ou seconds)');
+      else if (l.detour === true) fail('« autoReturn » ne vaut pas pour un détour');
+      else o.autoReturn = { after: a.after, unit: a.unit };
+    }
+    loops.push(o);
+  });
+  if (seen.size !== names.length) fail('cite chaque fichier une fois, comme boucle (« file ») ou comme « transition »');
+  const initial = loops.filter(l => l.initial);
+  if (initial.length > 1) fail('une seule boucle de départ (« initial »)');
+  const start = initial[0] || loops[0];
+  if (start && (start.detour || start.autoReturn)) fail('la boucle de départ ne peut être ni un détour ni à retour automatique');
+  return loops;
+}
 const RECIPE_LOOP_COUNTS = ['infinite', 1, 2, 3, 5, 10];
 // Même nom de fichier quelle que soit la façon dont les accents sont écrits (macOS les décompose).
 const recipeFileKey = s => String(s || '').normalize('NFC');
@@ -255,6 +332,14 @@ function checkRecipe(mode, raw, fileNames) {
     if (list.length !== names.length || seen.size !== names.length) errors.push('layers : cite chaque fichier une fois, de la première couche à la dernière');
     out.layers = layers;
   }
+  if (mode === 'sequential' || mode === 'vertical-random') Object.assign(out, checkRecipeGroups(mode === 'sequential' ? 'slots' : 'pools', raw, names, errors));
+  if (has('loop')) take('loop', typeof raw.loop === 'boolean' ? raw.loop : null, 'true ou false');
+  if (mode === 'static' && raw.loop !== true && ['loopEngine', 'introBars', 'loopEndBar', 'loopCount'].some(has)) errors.push('loop : les réglages de boucle demandent « loop » : true');
+  if (has('freeLayers')) {
+    take('freeLayers', typeof raw.freeLayers === 'boolean' ? raw.freeLayers : null, 'true ou false');
+    if (raw.freeLayers === true && ['bpm', 'beatsPerBar', 'introBars', 'loopEndBar'].some(has)) errors.push('freeLayers : les couches libres n\'ont ni tempo ni mesures');
+  }
+  if (has('loops')) out.loops = checkRecipeLoops(raw.loops, names, errors);
   if (has('control')) take('control', ['buttons', 'slider'].includes(raw.control) ? raw.control : null, '« buttons » ou « slider »');
   if (out.control === 'slider' && names.length < 2) errors.push('control : un curseur demande au moins deux couches');
   ['sliderLabel', 'sliderPoints', 'sliderStart'].forEach(k => { if (has(k) && raw.control !== 'slider') errors.push(k + ' : ne vaut qu\'avec « control » : « slider »'); });
@@ -274,8 +359,8 @@ function checkRecipe(mode, raw, fileNames) {
   // Un moteur « simple » reboucle tout le fichier : les réglages au tempo n'existent qu'en « quantized » (donner « loopEndBar » le suffit).
   const quantized = raw.loopEngine === 'quantized' || (!has('loopEngine') && has('loopEndBar'));
   if (raw.loopEngine === 'simple' && ['introBars', 'loopEndBar', 'loopCount'].some(has)) errors.push('loopEngine : « simple » reboucle le fichier entier, sans « introBars », « loopEndBar » ni « loopCount »');
-  else if (!quantized && (has('introBars') || has('loopCount'))) errors.push('introBars / loopCount : demandent « loopEngine » : « quantized »');
-  if (quantized && !has('bpm')) errors.push('loopEngine : le bouclage quantifié demande « bpm »');
+  else if ((mode === 'vertical' || mode === 'static') && !quantized && (has('introBars') || has('loopCount'))) errors.push('introBars / loopCount : demandent « loopEngine » : « quantized »');
+  if ((mode === 'vertical' || mode === 'static') && quantized && !has('bpm')) errors.push('loopEngine : le bouclage quantifié demande « bpm »');
   if (out.introBars && out.loopEndBar && out.introBars >= out.loopEndBar) errors.push('introBars : doit être plus petit que « loopEndBar »');
   if (has('normalizeVolume')) take('normalizeVolume', typeof raw.normalizeVolume === 'boolean' ? raw.normalizeVolume : null, 'true ou false');
   if (has('description')) take('description', text(raw.description, 1000), '1000 caractères au plus');
@@ -289,8 +374,29 @@ function checkRecipe(mode, raw, fileNames) {
 // ---- Fiche d'AdReel (13/12) : l'AdReel que l'assistant propose de créer avec le morceau importé ----
 // Même principe que la fiche de réglages : définition unique, contrôle strict (clé inconnue = fiche refusée), refait côté Backstage.
 // Les images viennent du MÊME dossier que les sons ; chaque bloc cite le nom du fichier.
-const ADREEL_BLOCK_TYPES = ['text', 'photo', 'tracks', 'bio', 'testimonials', 'linkpreview'];
-const ADREEL_ONCE = ['tracks', 'bio', 'testimonials', 'linkpreview'];
+// Blocs repris tels quels de l'AdReel principal : leur contenu existe déjà dans le compte, l'assistant ne dit que leur place.
+const ADREEL_FROM_MAIN = ['video', 'packs', 'contact', 'socials'];
+const ADREEL_BLOCK_TYPES = ['text', 'photo', 'tracks', 'bio', 'testimonials', 'linkpreview', 'story'].concat(ADREEL_FROM_MAIN);
+const ADREEL_ONCE = ['tracks', 'bio', 'testimonials', 'linkpreview', 'story'].concat(ADREEL_FROM_MAIN);
+// Mode histoire : des étapes sur le morceau importé. « level » = numéro de couche ou de boucle (à partir de 1), « sequence » = numéro d'étape d'un séquentiel.
+function checkStoryBlock(b, o, where, fail) {
+  Object.keys(b).forEach(k => { if (!['type', 'steps', 'endText'].includes(k)) fail(where + ' : réglage inconnu « ' + String(k).slice(0, 40) + ' »'); });
+  const str = (v, max) => typeof v === 'string' && v.length <= max;
+  if (b.endText !== undefined) { if (str(b.endText, 300)) o.endText = b.endText.trim(); else fail(where + ' : « endText » 300 caractères au plus'); }
+  const list = Array.isArray(b.steps) ? b.steps : [];
+  if (!list.length || list.length > 40) fail(where + ' : « steps » : 1 à 40 étapes');
+  o.steps = list.map((s, i) => {
+    const at = where + ' étape ' + (i + 1);
+    if (!s || typeof s !== 'object') { fail(at + ' : une étape est un objet'); return {}; }
+    Object.keys(s).forEach(k => { if (!['text', 'button', 'clicks', 'level', 'sequence'].includes(k)) fail(at + ' : réglage inconnu « ' + String(k).slice(0, 40) + ' »'); });
+    const out = {};
+    if (str(s.text, 300) && s.text.trim()) out.text = s.text.trim(); else fail(at + ' : « text » est obligatoire (300 caractères au plus)');
+    if (s.button !== undefined) { if (str(s.button, 60)) out.button = s.button.trim(); else fail(at + ' : « button » 60 caractères au plus'); }
+    if (s.clicks !== undefined) { if (Number.isInteger(s.clicks) && s.clicks >= 1 && s.clicks <= 10) out.clicks = s.clicks; else fail(at + ' : « clicks » de 1 à 10'); }
+    ['level', 'sequence'].forEach(k => { if (s[k] !== undefined) { if (Number.isInteger(s[k]) && s[k] >= 1 && s[k] <= 40) out[k] = s[k]; else fail(at + ' : « ' + k + ' » : un numéro à partir de 1'); } });
+    return out;
+  });
+}
 const ADREEL_IMAGE_RE = /\.(png|jpe?g|webp)$/i;
 const ADREEL_ALIGNS = ['left', 'center', 'right'];
 function checkAdreelRecipe(raw, imageNames) {
@@ -337,7 +443,11 @@ function checkAdreelRecipe(raw, imageNames) {
         const t = text(b.title, 90); if (t === null) fail(where + ' : « title » est obligatoire (90 caractères au plus)'); else o.title = t;
         if (b.description !== undefined) { const d = text(b.description, 200); if (d === null) fail(where + ' : « description » 200 caractères au plus'); else o.description = d; }
         if (b.image !== undefined) { const f = image(b.image, where + ' image'); if (f) o.image = f; }
-      } else known(b, ['type'], where);
+      } else if (b.type === 'story') checkStoryBlock(b, o, where, fail);
+      else {
+        known(b, ['type'], where);
+        if (ADREEL_FROM_MAIN.includes(b.type) && raw.copyFrom !== 'main') fail(where + ' : le bloc « ' + b.type + ' » est repris de l\'AdReel principal, il demande « copyFrom » : « main »');
+      }
       blocks.push(o);
     });
     if (!seen.tracks) fail('blocks : il faut un bloc « tracks » (c\'est lui qui montre le morceau importé)');

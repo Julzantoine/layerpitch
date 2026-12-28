@@ -57,6 +57,18 @@
   check('plafond : 10 jetons actifs au plus', await fails(`select public.create_assistant_token('de trop')`, [], /too_many_tokens/));
 
   const resolved = await one(`select public.assistant_resolve_token($1)`, [sha(t1.token)]);
+  check('autorisations : un jeton créé sans rien préciser ne fait que déposer', resolved.scopes.join() === 'import');
+  await q(`update public.assistant_tokens set revoked_at = now() where label = 't8'`); // fait de la place sous le plafond
+  const both = await one(`select public.create_assistant_token('tout', 7, '{read,import}')`);
+  check('autorisations : les deux d\'un coup, sur un seul jeton', (await one(`select public.assistant_resolve_token($1)`, [sha(both.token)])).scopes.join() === 'import,read');
+  check('autorisations : vide ou inconnue refusée', await fails(`select public.create_assistant_token('x', 7, '{}')`, [], /bad_scopes/) && await fails(`select public.create_assistant_token('x', 7, '{admin}')`, [], /bad_scopes/));
+  await one(`select public.revoke_assistant_token($1)`, [both.id]);
+  await q(`insert into public.tracks (id, owner_id, title, description, mode) values ('t-a', $1, 'Combat', 'Tambours', 'static'), ('t-b', $2, 'Secret', 'autre compte', 'static')`, [c1, c2]);
+  await q(`insert into public.ad_reels (id, owner_id, label, lang, blocks, testimonials, profile) values ('main', $1, 'Principal', 'fr', '[{"type":"header"},{"type":"tracks"}]', '[{"quote":"privé"}]', '{"contactEmail":"moi@x.test"}')`, [c1]);
+  const cat = await one(`select public.assistant_read_catalog($1)`, [c1]);
+  const flat = JSON.stringify(cat);
+  check('catalogue : mes morceaux et AdReels, pas ceux d\'un autre compte', cat.tracks.length === 1 && cat.tracks[0].title === 'Combat' && cat.adreels[0].blocks.join() === 'header,tracks' && !flat.includes('Secret'));
+  check('catalogue : ni e-mail ni témoignage', !flat.includes('moi@x.test') && !flat.includes('privé'));
   check('résolution : l\'empreinte du jeton donne le bon compositeur', resolved && resolved.composer_id === c1 && resolved.scope === 'import');
   check('résolution : un jeton inconnu ne donne rien', (await one(`select public.assistant_resolve_token($1)`, [sha('lpa_inconnu')])) === null);
   check('dernière utilisation notée', (await one(`select last_used_at is not null from public.assistant_tokens where id = $1`, [t1.id])) === true);
@@ -201,7 +213,7 @@
     [`select public.assistant_import_status(null, null)`], [`select public.assistant_import_files_for_download(null, null)`],
     [`select * from public.assistant_files_to_purge(1)`], [`select public.assistant_mark_purged(null)`], [`select public.assistant_housekeeping()`],
     [`select public.assistant_log(null, null, 'x', true, '{}'::jsonb)`],
-    [`select public.assistant_cancel_import(null, null)`], [`select public.assistant_import_files_for_discard(null, null)`],
+    [`select public.assistant_cancel_import(null, null)`], [`select public.assistant_import_files_for_discard(null, null)`], [`select public.assistant_read_catalog(null)`],
   ];
   for (const role of ['authenticated', 'anon']) {
     let all = true; for (const [sql] of doorCalls) all = all && await asRole(role, sql);

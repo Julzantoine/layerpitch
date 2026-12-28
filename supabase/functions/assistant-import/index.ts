@@ -58,7 +58,21 @@ Deno.serve(async (req) => {
     const r2 = new AwsClient({ accessKeyId: Deno.env.get('R2_ACCESS_KEY_ID')!, secretAccessKey: Deno.env.get('R2_SECRET_ACCESS_KEY')!, service: 's3', region: 'auto' });
     const objectUrl = (path: string, query = '') => `https://${accountId}.r2.cloudflarestorage.com/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}${query}`;
 
+    // Autorisations du jeton (cochées à sa création) : le dépôt et la lecture sont deux droits distincts.
+    const scopes: string[] = Array.isArray(who.scopes) ? who.scopes : ['import'];
+    const needed = body.action === 'catalog' ? 'read' : ['begin_import', 'complete_file', 'cancel_import', 'import_status'].includes(body.action) ? 'import' : null;
+    if (needed && !scopes.includes(needed)) {
+      await log('refused_scope', false, { action: String(body.action).slice(0, 40) });
+      return json({ error: needed === 'read' ? 'Ce jeton n’a pas le droit de lire le catalogue : crée un jeton avec « Lire mon catalogue » dans Mon compte.' : 'Ce jeton n’a pas le droit de déposer des fichiers.', code: 'scope_missing' }, 403);
+    }
+
     switch (body.action) {
+      case 'catalog': {
+        const { data, error } = await admin.rpc('assistant_read_catalog', { p_composer: composer });
+        if (error) throw error;
+        await log('catalog', true);
+        return json({ ok: true, catalog: data });
+      }
       case 'hello':
         await log('hello', true);
         return json({ ok: true, min_version: PROGRAM_MIN_VERSION });

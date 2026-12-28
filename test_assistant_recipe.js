@@ -19,7 +19,7 @@ const refused = (raw, mode, names) => {
   const r = engine.checkRecipe(mode || 'vertical', raw, names || files);
   assert.ok(r.errors.length && r.recipe === null, 'devait être refusé : ' + JSON.stringify(raw));
 };
-refused(null); refused([]); refused({ bpm: 120 }, 'sequential');
+refused(null); refused([]); refused({ bpm: 120 }, 'autre');
 refused({ reverb: 'hall' }); refused({ layers: [{ file: 'calme.wav' }] }); refused({ layers: [{ file: '../x.wav' }] });
 refused({ layers: [{ file: 'calme.wav' }, { file: 'calme.wav' }, { file: 'combat.wav' }] });
 refused({ control: 'knob' }); refused({ control: 'slider' }, 'vertical', ['seul.wav']);
@@ -38,7 +38,7 @@ const fns = src.slice(src.indexOf('function applyVerticalRecipe'), src.indexOf('
 let open = true; const notes = []; let n = 0;
 const ctx = {
   recipeFileKey: engine.recipeFileKey, fxOpen: () => open, genId: () => 'id' + (++n), tr: k => k, escapeHtml: s => String(s).replace(/</g, '&lt;'),
-  window: { LayerPitchNotify: { error: m => notes.push(m) } },
+  window: { LayerPitchNotify: { error: m => notes.push(m), info: m => notes.push(m) } },
 };
 vm.createContext(ctx); vm.runInContext(fns, ctx);
 const track = () => ({ layers: files.map(f => ({ label: f })), loopable: false, normalizeVolume: false, description: '' });
@@ -67,6 +67,76 @@ assert.ok(!t3.fxSliders && notes.includes('importRecipeSliderClosed'));
 // Résumé affiché avant création : échappé.
 assert.ok(!ctx.recipeSummaryHtml({ tags: ['<img>'] }).includes('<img>'));
 assert.strictEqual(ctx.recipeSummaryHtml({}), '');
+
+// Embranchement : mêmes règles de contrôle strict, puis application aux boucles retrouvées par leur fichier.
+const ef = ['explo.wav', 'combat.wav', 'transition combat.wav', 'fuite.wav'];
+const emb = { bpm: 100, loops: [
+  { file: 'explo.wav', name: 'Exploration' },
+  { file: 'combat.wav', transition: 'transition combat.wav', switch: 'bar', cut: 'hard', autoReturn: { after: 8, unit: 'bars' } },
+  { file: 'fuite.wav', detour: true, detourMode: 'loop', bars: 4 },
+] };
+const eok = engine.checkRecipe('embranchement-vertical', emb, ef);
+assert.deepStrictEqual(eok.errors, []);
+const badLoops = loops => refused({ loops }, 'embranchement-vertical', ef);
+badLoops([{ file: 'explo.wav' }]); // pas tous les fichiers
+const three = x => [{ file: 'explo.wav' }, Object.assign({ file: 'combat.wav', transition: 'transition combat.wav' }, x), { file: 'fuite.wav' }];
+badLoops(three({ switch: 'now' })); badLoops(three({ cut: 'x' })); badLoops(three({ detourMode: 'loop' })); badLoops(three({ detour: true, autoReturn: { after: 2, unit: 'bars' } }));
+badLoops(three({ autoReturn: { after: 0, unit: 'bars' } })); badLoops(three({ transition: 'fuite.wav' })); badLoops(three({ volume: 1 }));
+badLoops(three({ initial: true, detour: true }));
+refused({ control: 'slider' }, 'embranchement-vertical', ef); refused({ loops: [] }, 'vertical');
+vm.runInContext(src.slice(src.indexOf('function applyEmbranchementRecipe'), src.indexOf('function importFolderAsEmbranchement')), ctx);
+const et = { loops: ['explo.wav', 'combat.wav', 'fuite.wav'].map((f, i) => ({ label: f, bars: 8, isInitial: i === 0, switchQuantize: 'immediate', cutStyle: 'fade', isDetour: false, autoReturnEnabled: false })) };
+ctx.applyEmbranchementRecipe(et, ['explo.wav', 'combat.wav', 'fuite.wav'].map(name => ({ name })), eok.recipe);
+const l = JSON.parse(JSON.stringify(et.loops));
+assert.deepStrictEqual([et.bpm, l[0].label, l[1].switchQuantize, l[1].cutStyle, l[1].autoReturnEnabled, l[1].autoReturnValue, l[1].autoReturnUnit], [100, 'Exploration', 'bar', 'hard', true, 8, 'bars']);
+assert.deepStrictEqual([l[2].isDetour, l[2].detourMode, l[2].bars], [true, 'loop', 4]);
+for (const lang of ['fr', 'en']) {
+  const guide = fs.readFileSync(path.join(__dirname, 'cli/guide.' + lang + '.md'), 'utf8');
+  ['loops', 'transition', 'initial', 'switch', 'cut', 'detour', 'detourMode', 'autoReturn'].forEach(k => assert.ok(guide.includes('`' + k + '`'), lang + ' : ' + k));
+}
+
+// Séquentiel et tirage au sort : groupes, intro et outro, puis application.
+const gf = ['intro.wav', 'a1.wav', 'a2.wav', 'b.wav', 'fin.wav'];
+const seqRaw = { bpm: 100, intro: 'intro.wav', outro: 'fin.wav', slots: [{ name: 'Couplet', files: ['a1.wav', 'a2.wav'], noRepeat: false }, { name: 'Refrain', files: ['b.wav'], cut: 'hard', bpm: 90 }] };
+const sok = engine.checkRecipe('sequential', seqRaw, gf);
+assert.deepStrictEqual(sok.errors, []);
+const pok = engine.checkRecipe('vertical-random', { bpm: 80, introBars: 2, loopEndBar: 10, intro: 'intro.wav', pools: [{ name: 'A', files: ['a1.wav', 'a2.wav', 'fin.wav'], silent: true }, { name: 'B', files: ['b.wav'] }] }, gf);
+assert.deepStrictEqual(pok.errors, []);
+const badSeq = x => refused(Object.assign({}, seqRaw, x), 'sequential', gf);
+badSeq({ slots: [] }); badSeq({ intro: 'x.wav' }); badSeq({ outro: 'intro.wav' }); badSeq({ slots: [{ name: 'S', files: ['a1.wav'] }] });
+badSeq({ slots: [{ files: ['a1.wav', 'a2.wav', 'b.wav'] }] }); badSeq({ slots: [{ name: 'S', files: ['a1.wav', 'a2.wav', 'b.wav'], silent: true }] });
+badSeq({ slots: [{ name: 'S', files: ['a1.wav', 'a2.wav', 'b.wav'], cut: 'x' }] }); refused({ pools: [] }, 'sequential', gf);
+vm.runInContext(src.slice(src.indexOf('function recipeGroupsGuess'), src.indexOf('function importFolderAsVerticalRandom')), ctx);
+const gfiles = gf.map(name => ({ name }));
+const guess = ctx.recipeGroupsGuess(gfiles, sok.recipe.slots, sok.recipe);
+assert.deepStrictEqual([guess.intro.name, guess.outro.name, guess.groups.map(g => g.label + ':' + g.files.length).join()], ['intro.wav', 'fin.wav', 'Couplet:2,Refrain:1']);
+const st = { segmentSlots: [{ avoidImmediateRepeat: true }, { avoidImmediateRepeat: true }] };
+ctx.applySequentialRecipe(st, [{ files: [{ name: 'a2.wav' }] }, { files: [{ name: 'b.wav' }] }], sok.recipe);
+assert.deepStrictEqual([st.bpm, st.segmentSlots[0].avoidImmediateRepeat, st.segmentSlots[1].cutStyle, st.segmentSlots[1].bpm], [100, false, 'hard', 90]);
+const sec = { beatsPerBar: 4 };
+ctx.applyRandomRecipe({}, sec, pok.recipe);
+assert.deepStrictEqual([sec.bpm, sec.loopInBeat, sec.loopOutBeat], [80, 8, 40]);
+for (const lang of ['fr', 'en']) {
+  const guide = fs.readFileSync(path.join(__dirname, 'cli/guide.' + lang + '.md'), 'utf8');
+  ['slots', 'pools', 'intro', 'outro', 'noRepeat', 'silent', 'files'].forEach(k => assert.ok(guide.includes('`' + k + '`'), lang + ' : ' + k));
+}
+
+// Statique et couches libres.
+const one = ['theme.wav'];
+const st1 = engine.checkRecipe('static', { loop: true, loopEngine: 'quantized', bpm: 90, loopEndBar: 8, loopCount: 2 }, one);
+assert.deepStrictEqual(st1.errors, []);
+refused({ loopEngine: 'simple' }, 'static', one); refused({ loop: false, loopCount: 2 }, 'static', one); refused({ loop: 'yes' }, 'static', one); refused({ layers: [] }, 'static', one);
+assert.deepStrictEqual(engine.checkRecipe('static', { loop: true }, one).errors, []);
+const free = { freeLayers: true, pools: [{ name: 'A', files: gf }] };
+assert.deepStrictEqual(engine.checkRecipe('vertical-random', free, gf).errors, []);
+refused(Object.assign({ bpm: 90 }, free), 'vertical-random', gf); refused(Object.assign({}, free, { slots: [] }), 'vertical-random', gf);
+ctx.currentUserIsAdmin = true; const s1 = {}; ctx.applyRandomRecipe({}, s1, { freeLayers: true }); assert.strictEqual(s1.freeLayers, true);
+ctx.currentUserIsAdmin = false; const s2 = {}; ctx.applyRandomRecipe({}, s2, { freeLayers: true }); assert.ok(!s2.freeLayers && notes.length);
+ctx.window.LayerPitchNotify.info = m => notes.push(m);
+for (const lang of ['fr', 'en']) {
+  const guide = fs.readFileSync(path.join(__dirname, 'cli/guide.' + lang + '.md'), 'utf8');
+  ['loop', 'freeLayers'].forEach(k => assert.ok(guide.includes('`' + k + '`'), lang + ' : ' + k));
+}
 
 // Les clés du moteur sont toutes décrites dans les deux guides.
 for (const lang of ['fr', 'en']) {

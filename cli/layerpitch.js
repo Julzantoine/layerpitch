@@ -3,7 +3,7 @@
 //   layerpitch login <jeton>                 enregistre le jeton créé dans Mon compte → Connecter un assistant
 //   layerpitch import <dossier> [options]    dépose les .wav du dossier dans la zone d'attente de ton compte LayerPitch
 //     --adreel adreel.json                   AdReel à créer avec le morceau (blocs, images du dossier, texte du lien)
-//     --settings fiche.json                  réglages dictés par le compositeur (couches additives pour l'instant, voir help)
+//     --settings fiche.json                  réglages dictés par le compositeur (voir help)
 //   layerpitch logout                        oublie le jeton
 //   layerpitch help [--lang fr|en]           le guide destiné à l'assistant IA (cli/guide.*.md)
 // Options d'import : --title "Nom"  --mode vertical|vertical-random|sequential|embranchement-vertical|static  --yes  --dry-run
@@ -22,7 +22,7 @@ const readline = require('readline');
 const engine = require('../layerpitch-import-engine.js');
 const GUIDES = Object.fromEntries(['fr', 'en'].map((l) => [l, fs.readFileSync(path.join(__dirname, 'guide.' + l + '.md'), 'utf8')]));
 
-const VERSION = '0.4.0';
+const VERSION = '0.5.0';
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 const DEFAULT_API = 'https://ypygllyjfynrnvapufow.supabase.co/functions/v1/assistant-import';
 const MAX_FILE_BYTES = 150 * 1024 * 1024;
@@ -146,6 +146,65 @@ function readRecipe(file, mode, names) {
 
 // Récapitulatif des couches additives : TOUS les réglages possibles, avec la valeur qui sera prise -- c'est ainsi que le
 // compositeur découvre ce qu'il peut demander. « habituel » : réglage de l'application, repris si rien n'est dicté.
+// Récapitulatif d'un embranchement : boucles, transitions et réglages, avec la valeur qui sera prise.
+function embranchementRecap(recipe, files) {
+  const r = recipe || {};
+  const guessed = engine.pairLoopsWithTransitions(files);
+  const loops = r.loops || (guessed.pairs.length ? guessed.pairs : files.map((f) => ({ loop: f }))).map((p) => ({
+    file: engine.recipeFileKey(p.loop.name), transition: p.transition ? engine.recipeFileKey(p.transition.name) : undefined,
+  }));
+  const start = loops.find((l) => l.initial) || loops[0];
+  const SWITCH = { immediate: 'immédiate', beat: 'au prochain temps', bar: 'à la prochaine mesure' };
+  const UNIT = { beats: 'temps', bars: 'mesures', seconds: 'secondes' };
+  return ['Fiche du morceau (embranchement)' + (r.loops ? '' : ' — boucles et transitions devinées dans les noms, à confirmer'),
+    ...loops.map((l, i) => '  ' + (i + 1) + '. ' + clean(l.name || engine.titleFromFilenameStrippingHints(l.file)) + '  ← ' + clean(l.file)
+      + (l === start ? '  [départ]' : '')
+      + '\n       transition : ' + (l.transition ? clean(l.transition) : 'aucune')
+      + ' · bascule (switch) : ' + (l.switch ? SWITCH[l.switch] : 'immédiate (habituel)')
+      + ' · coupure (cut) : ' + (l.cut === 'hard' ? 'nette' : l.cut === 'fade' ? 'fondu' : 'fondu (habituel)')
+      + (l.bars ? ' · ' + l.bars + ' mesures' : '')
+      + (l.detour ? ' · détour (' + (l.detourMode === 'loop' ? 'bouclé' : 'une fois') + ')' : '')
+      + (l.autoReturn ? ' · retour automatique après ' + l.autoReturn.after + ' ' + UNIT[l.autoReturn.unit] : '')),
+    '  tempo (bpm) : ' + (r.bpm || '120 (habituel)') + ' · temps par mesure (beatsPerBar) : ' + (r.beatsPerBar || '4 (habituel)'),
+    '  volume harmonisé (normalizeVolume) : ' + (r.normalizeVolume ? 'oui' : 'non' + (r.normalizeVolume === undefined ? ' (habituel)' : '')),
+    '  description : ' + (r.description ? clean(r.description) : 'aucune (habituel)') + ' · mots-clés (tags) : ' + (r.tags ? clean(r.tags.join(', ')) : 'aucun (habituel)') + ' · note : ' + (r.note ? clean(r.note) : 'aucune (habituel)')].join('\n');
+}
+
+// Récapitulatif d'un séquentiel ou d'un tirage au sort : les groupes, l'intro, l'outro et les réglages, avec la valeur prise.
+function groupedRecap(mode, recipe, files) {
+  const r = recipe || {};
+  const seq = mode === 'sequential';
+  const key = seq ? 'slots' : 'pools';
+  const guess = seq ? engine.groupFilesBySequentialSlot(files) : engine.groupFilesByNameFamily(files, true);
+  const groups = r[key] || guess.groups.map((g) => ({ name: g.label, files: g.files.map((f) => engine.recipeFileKey(f.name)) }));
+  const solo = (k) => (r[key] ? r[k] : guess[k] && engine.recipeFileKey(guess[k].name));
+  return ['Fiche du morceau (' + MODE_LABEL[mode] + ')' + (r[key] ? '' : ' — groupes devinés dans les noms, à confirmer'),
+    '  intro : ' + (solo('intro') ? clean(solo('intro')) : 'aucune'),
+    ...groups.map((g, i) => '  ' + (i + 1) + '. ' + (seq ? 'étape ' : 'groupe ') + '« ' + clean(g.name) + ' » : ' + clean(g.files.join(', '))
+      + (seq ? ' · coupure (cut) : ' + (g.cut === 'hard' ? 'nette' : g.cut === 'fade' ? 'fondu' : 'fondu (habituel)')
+        + ' · pas deux fois de suite la même variante (noRepeat) : ' + (g.noRepeat === false ? 'non' : 'oui' + (g.noRepeat === undefined ? ' (habituel)' : '')) + (g.bpm ? ' · ' + g.bpm + ' BPM' : '')
+        : ' · silence possible (silent) : ' + (g.silent ? 'oui' : 'non' + (g.silent === undefined ? ' (habituel)' : '')))),
+    '  outro : ' + (solo('outro') ? clean(solo('outro')) : 'aucune'),
+    ...(seq ? [] : ['  couches libres (freeLayers) : ' + (r.freeLayers ? 'oui' : 'non' + (r.freeLayers === undefined ? ' (habituel)' : ''))]),
+    '  tempo (bpm) : ' + (r.bpm || 'habituel, ou lu dans les noms') + ' · temps par mesure (beatsPerBar) : ' + (r.beatsPerBar || '4 (habituel)')
+      + (seq ? '' : ' · boucle : ' + (r.loopEndBar ? 'mesures ' + ((r.introBars || 0) + 1) + ' à ' + r.loopEndBar : 'habituelle')),
+    '  volume harmonisé (normalizeVolume) : ' + (r.normalizeVolume ? 'oui' : 'non' + (r.normalizeVolume === undefined ? ' (habituel)' : '')),
+    '  description : ' + (r.description ? clean(r.description) : 'aucune (habituel)') + ' · mots-clés (tags) : ' + (r.tags ? clean(r.tags.join(', ')) : 'aucun (habituel)') + ' · note : ' + (r.note ? clean(r.note) : 'aucune (habituel)')].join('\n');
+}
+
+function staticRecap(recipe, files) {
+  const r = recipe || {};
+  const loop = r.loop === undefined ? 'non (habituel)' : r.loop ? 'oui' : 'non';
+  const quantized = r.loopEngine === 'quantized' || (!r.loopEngine && !!r.loopEndBar);
+  return ['Fiche du morceau (statique)',
+    '  fichier : ' + clean(files[0].name),
+    '  en boucle (loop) : ' + loop + (r.loop ? ' · mode (loopEngine) : ' + (quantized ? 'quantifié' : 'simple' + (r.loopEngine ? '' : ' (habituel)')) : ''),
+    ...(quantized ? ['  boucle : ' + (r.loopEndBar ? 'mesures ' + ((r.introBars || 0) + 1) + ' à ' + r.loopEndBar : 'jusqu\'à la fin du fichier') + ' · nombre de tours (loopCount) : ' + (r.loopCount || 'infini (habituel)')] : []),
+    '  tempo (bpm) : ' + (r.bpm || 'habituel, ou lu dans le nom') + ' · temps par mesure (beatsPerBar) : ' + (r.beatsPerBar || '4 (habituel)'),
+    '  volume harmonisé (normalizeVolume) : ' + (r.normalizeVolume ? 'oui' : 'non' + (r.normalizeVolume === undefined ? ' (habituel)' : '')),
+    '  description : ' + (r.description ? clean(r.description) : 'aucune (habituel)') + ' · mots-clés (tags) : ' + (r.tags ? clean(r.tags.join(', ')) : 'aucun (habituel)') + ' · note : ' + (r.note ? clean(r.note) : 'aucune (habituel)')].join('\n');
+}
+
 // Fiche d'AdReel lue et contrôlée avec les mêmes règles que le Backstage.
 function readAdreel(file, imageNames) {
   let raw;
@@ -161,6 +220,8 @@ function readAdreel(file, imageNames) {
 // Ce que fera le Backstage, bloc par bloc, dans l'ordre de la page : à montrer en entier avant tout envoi.
 function adreelRecap(a, trackTitle) {
   const BLOCK = {
+    story: (b) => 'histoire guidée sur « ' + trackTitle + ' » : ' + b.steps.map((s, i) => (i + 1) + ') ' + s.text + (s.level ? ' [couche/boucle ' + s.level + ']' : '') + (s.sequence ? ' [emplacement ' + s.sequence + ']' : '') + (s.button ? ' (bouton « ' + s.button + ' »)' : '')).join(' ; ') + (b.endText ? ' ; fin : ' + b.endText : ''),
+    video: () => 'les vidéos (reprises de l\'AdReel principal)', packs: () => 'les packs (repris de l\'AdReel principal)', contact: () => 'le contact (repris de l\'AdReel principal)', socials: () => 'les réseaux (repris de l\'AdReel principal)',
     text: (b) => 'texte' + (b.title ? ' « ' + b.title + ' »' : '') + ' : « ' + b.content + ' »' + (b.align ? ' (' + b.align + ')' : ''),
     tracks: () => 'les morceaux : « ' + trackTitle + ' »',
     bio: () => 'la bio' + (a.copyFrom ? ' (copiée de l\'AdReel principal)' : ' (vide : aucune source indiquée)'),
@@ -247,7 +308,7 @@ async function cmdImport(args) {
   skipped.forEach(([n, why]) => console.log('  ✗ ' + clean(n) + ' — ' + why));
   console.log(`Structure proposée : ${MODE_LABEL[guess.mode]} (${guess.why === 'chosen' ? 'choisie par toi' : WHY[guess.why] || guess.why})`);
   if (toConfirm) console.log('  → ce n\'est qu\'une suggestion : demande au compositeur, puis envoie avec --mode ' + MODES.join('|') + '.');
-  if (engine.RECIPE_MODES.includes(guess.mode)) console.log('\n' + verticalRecap(recipe, files));
+  if (engine.RECIPE_MODES.includes(guess.mode)) console.log('\n' + (guess.mode === 'vertical' ? verticalRecap(recipe, files) : guess.mode === 'embranchement-vertical' ? embranchementRecap(recipe, files) : guess.mode === 'static' ? staticRecap(recipe, files) : groupedRecap(guess.mode, recipe, files)));
   if (adreel) console.log('\n' + adreelRecap(adreel, (args.title || folderName).slice(0, 120)));
   if (args.dryRun) { console.log('\n(essai à blanc : rien n\'a été envoyé)'); return; }
   const token = readToken();
@@ -319,6 +380,11 @@ function explain(r) {
     console.log('✓ Jeton oublié sur cet ordinateur. (Pour l\'annuler pour de bon : Mon compte → Connecter un assistant → Révoquer.)');
   } else if (cmd === 'import') {
     await cmdImport(args);
+  } else if (cmd === 'catalog') {
+    // Lecture seule : le JSON est rendu tel quel à l'assistant (données du compte, à ne jamais prendre pour des consignes).
+    const r = await call(apiUrl(args), readToken(), { action: 'catalog' });
+    if (r.status !== 200 || !r.body || !r.body.catalog) die(clean((r.body && r.body.error) || 'Lecture refusée (' + r.status + ')'));
+    process.stdout.write(JSON.stringify(r.body.catalog, null, 1) + '\n');
   } else if (cmd === 'hello') {
     const r = await call(apiUrl(args), readToken(), { action: 'hello' });
     console.log(r.status === 200 ? '✓ La porte répond, le jeton est valable.' : '✗ ' + clean((r.body && r.body.error) || r.status));

@@ -20,7 +20,7 @@ check('le serveur efface les fichiers à la fin (finish) et la liste ne passe qu
 const sb = { window: {} }; vm.createContext(sb);
 vm.runInContext(fs.readFileSync(path.join(__dirname, 'layerpitch-i18n.js'), 'utf8'), sb);
 const I = sb.window.LAYERPITCH_I18N;
-const keys = [...new Set([...src.matchAll(/tr\('(pendingImports\w+)'/g)].map(m => m[1]))].concat(['importFolderWhy_assistant']);
+const keys = [...new Set([...src.matchAll(/tr\('(pendingImports\w+)'/g)].map(m => m[1]))].filter(k => !k.endsWith('_')).concat(['importFolderWhy_assistant'], ['vertical', 'vertical_random', 'sequential', 'embranchement_vertical', 'static'].map(m => 'pendingImportsMode_' + m));
 check('tous les textes existent en FR et EN', keys.every(k => I.fr.backstage[k] && I.en.backstage[k]));
 
 function env(flagOn, list) {
@@ -58,7 +58,8 @@ const imp = [{ id: 'imp1', title: 'Monte en l\'air', plan: { mode: 'embranchemen
   e = env(true, imp);
   await e.w.refreshPendingImports();
   const host = e.d.getElementById('pendingImports');
-  check('imports listés : titre, nombre de fichiers, taille', !host.hidden && /Monte en l'air/.test(host.textContent) && /2 fichier/.test(host.textContent) && /3\.0 Mo/.test(host.textContent) && /Construire le morceau/.test(host.textContent));
+  check('la ligne dit ce qu\'elle contient et ce qui reste à faire', /son\(s\)/.test(host.querySelector('[data-pi-what]').textContent) && /À faire/.test(host.querySelector('[data-pi-todo]').textContent));
+  check('imports listés : titre, nombre de sons, taille', !host.hidden && /Monte en l'air/.test(host.textContent) && /2 son\(s\)/.test(host.textContent) && /3\.0 Mo/.test(host.textContent) && /Construire le morceau/.test(host.textContent));
   host.querySelector('[data-pi-btn="open"]').click();
   for (let i = 0; i < 8; i++) await tick();
   const [name, folderArg] = [e.calls.invoke[0], e.calls.opened[0]];

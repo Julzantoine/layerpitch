@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="pageTitle">LayerPitch — Mon compte</title>
-<link rel="stylesheet" href="layerpitch-buttons.css?v=1798414139289">
-<link rel="stylesheet" href="layerpitch-icons.css?v=1798414139289">
+<link rel="stylesheet" href="layerpitch-buttons.css?v=1798415902805">
+<link rel="stylesheet" href="layerpitch-icons.css?v=1798415902805">
 <style>
   @import url('vendor/fonts/google/ui.css');
   :root {
@@ -39,7 +39,7 @@
   .checkbox-row input { width: auto; }
   .checkbox-row span { font-size: 12px; color: var(--text-dim); }
 </style>
-<link rel="stylesheet" href="layerpitch-guide.css?v=1798414139289">
+<link rel="stylesheet" href="layerpitch-guide.css?v=1798415902805">
 </head>
 <body>
 <div class="page">
@@ -47,27 +47,27 @@
   <div id="content"></div>
 </div>
 
-<script src="layerpitch-i18n.js?v=1798414139289"></script>
-<script src="layerpitch-version-check.js?v=1798414139289"></script>
-<script src="layerpitch-notify.js?v=1798414139289"></script>
-<script src="vendor/lib/supabase-js@2.119.0.js?v=1798414139289" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
-<script src="api/supabase-client.js?v=1798414139289"></script>
-<script src="layerpitch-tuto.js?v=1798414139289"></script>
-<script src="api/demo-client.js?v=1798414139289"></script>
-<script src="api/auth.js?v=1798414139289"></script>
-<script src="layerpitch-people.js?v=1798414139289"></script>
-<script src="layerpitch-appearance.js?v=1798414139289"></script>
-<script src="layerpitch-guide.js?v=1798414139289"></script>
-<script src="layerpitch-shell.js?v=1798414139289"></script>
-<script src="api/subscriptions.js?v=1798414139289"></script>
-<script src="api/notification-prefs.js?v=1798414139289"></script>
-<script src="api/composers.js?v=1798414139289"></script>
-<script src="layerpitch-photo-frame.js?v=1798414139289"></script>
-<script src="layerpitch-tag-picker.js?v=1798414139289"></script>
-<script src="api/studio.js?v=1798414139289"></script>
-<script src="api/connect.js?v=1798414139289"></script>
-<script src="api/invoices.js?v=1798414139289"></script>
-<script src="layerpitch-storage.js?v=1798414139289"></script>
+<script src="layerpitch-i18n.js?v=1798415902805"></script>
+<script src="layerpitch-version-check.js?v=1798415902805"></script>
+<script src="layerpitch-notify.js?v=1798415902805"></script>
+<script src="vendor/lib/supabase-js@2.119.0.js?v=1798415902805" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+<script src="api/supabase-client.js?v=1798415902805"></script>
+<script src="layerpitch-tuto.js?v=1798415902805"></script>
+<script src="api/demo-client.js?v=1798415902805"></script>
+<script src="api/auth.js?v=1798415902805"></script>
+<script src="layerpitch-people.js?v=1798415902805"></script>
+<script src="layerpitch-appearance.js?v=1798415902805"></script>
+<script src="layerpitch-guide.js?v=1798415902805"></script>
+<script src="layerpitch-shell.js?v=1798415902805"></script>
+<script src="api/subscriptions.js?v=1798415902805"></script>
+<script src="api/notification-prefs.js?v=1798415902805"></script>
+<script src="api/composers.js?v=1798415902805"></script>
+<script src="layerpitch-photo-frame.js?v=1798415902805"></script>
+<script src="layerpitch-tag-picker.js?v=1798415902805"></script>
+<script src="api/studio.js?v=1798415902805"></script>
+<script src="api/connect.js?v=1798415902805"></script>
+<script src="api/invoices.js?v=1798415902805"></script>
+<script src="layerpitch-storage.js?v=1798415902805"></script>
 <script>
 const shellTr = k => (window.LayerPitchShell ? window.LayerPitchShell.tr(k) : k); // libellés de la barre commune
 const content = document.getElementById('content');
@@ -176,7 +176,7 @@ async function assistantCardHtml() {
   if (!status || !status.open) return '';
   const fmt = d => new Date(d).toLocaleDateString(currentLang());
   const rows = (status.tokens || []).filter(t => !t.revoked_at && new Date(t.expires_at) > new Date()).map(t => `<div class="invoice-row">
-      <span>${escapeHtml(tr('assistantTokenLine', { label: t.label || '—', prefix: t.prefix, date: fmt(t.expires_at), used: t.last_used_at ? tr('assistantUsedOn', { date: fmt(t.last_used_at) }) : tr('assistantUsedNever') }))}</span>
+      <span>${escapeHtml(tr('assistantTokenLine', { label: t.label || '—', prefix: t.prefix, scopes: (t.scopes || ['import']).map(s => tr('assistantScopeShort_' + s)).join(', '), date: fmt(t.expires_at), used: t.last_used_at ? tr('assistantUsedOn', { date: fmt(t.last_used_at) }) : tr('assistantUsedNever') }))}</span>
       <button class="btn btn-small danger" type="button" data-revoke-token="${escapeHtml(t.id)}">${escapeHtml(tr('assistantRevokeBtn'))}</button></div>`).join('');
   const lim = status.limits || {};
   const options = [7, 30, 90, 365].map(n => `<option value="${n}"${n === (lim.token_days || 90) ? ' selected' : ''}>${escapeHtml(n === 365 ? tr('assistantYear') : tr('assistantDays', { n }))}</option>`).join('');
@@ -187,6 +187,12 @@ async function assistantCardHtml() {
     <div class="row">
       <div><label>${escapeHtml(tr('assistantLabelLabel'))}</label><input type="text" id="assistantLabel" maxlength="60" autocomplete="off"></div>
       <div><label>${escapeHtml(tr('assistantDurationLabel'))}</label><select id="assistantDays">${options}</select></div>
+    </div>
+    <div style="margin:8px 0">
+      <label>${escapeHtml(tr('assistantScopesLabel'))}</label>
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="assistantScopeImport" checked style="width:auto;margin:0"><span>${escapeHtml(tr('assistantScope_import'))}</span></label>
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="assistantScopeRead" style="width:auto;margin:0"><span>${escapeHtml(tr('assistantScope_read'))}</span></label>
+      <div class="hint">${escapeHtml(tr('assistantReadHint'))}</div>
     </div>
     <div class="actions"><button class="btn" id="btnCreateToken" type="button">${escapeHtml(tr('assistantCreateBtn'))}</button></div>
     <div class="hint" style="margin-top:8px">${escapeHtml(tr('assistantLimitHint', { n: lim.max_active_tokens || 10 }))}</div>
@@ -200,7 +206,9 @@ function wireAssistantCard() {
   const errText = e => { const m = /assistant:([a-z_]+)/.exec(e || ''); const k = m && 'assistantErr_' + m[1]; return k && tr(k) !== k ? tr(k) : tr('errorPrefix', { message: e }); };
   document.getElementById('btnCreateToken').addEventListener('click', async (ev) => {
     const btn = ev.currentTarget; btn.disabled = true; msg.textContent = '…'; msg.className = 'msg';
-    const { token, error } = await LayerPitchAuth.createAssistantToken(document.getElementById('assistantLabel').value.trim(), parseInt(document.getElementById('assistantDays').value, 10));
+    const scopes = [['assistantScopeImport', 'import'], ['assistantScopeRead', 'read']].filter(([id]) => document.getElementById(id).checked).map(([, s]) => s);
+    if (!scopes.length) { msg.textContent = tr('assistantErr_bad_scopes'); return; }
+    const { token, error } = await LayerPitchAuth.createAssistantToken(document.getElementById('assistantLabel').value.trim(), parseInt(document.getElementById('assistantDays').value, 10), scopes);
     btn.disabled = false;
     if (error) { msg.textContent = errText(error); msg.className = 'msg err'; return; }
     msg.textContent = '';
